@@ -1,6 +1,6 @@
 {
- "jahr": 34,
- "stand": "2026-11-29T10:41:48+00:00",
+ "jahr": 35,
+ "stand": "2026-11-30T11:56:12+00:00",
  "version": "1.0.0",
  "plan_version": "1.1.0",
  "folge": [
@@ -522,14 +522,21 @@
      7946,
      354,
      81
+    ],
+    [
+     35,
+     25936,
+     7946,
+     354,
+     81
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.63,
+    "regenfaktor": 0.73,
     "wasserbedarf_m3": 2334240,
-    "regenernte_m3": 112494,
+    "regenernte_m3": 131786,
     "brauchwasser_m3": 1517256,
-    "wasser_eigenanteil": 0.7,
+    "wasser_eigenanteil": 0.71,
     "pv_gwh": 33.3,
     "strombedarf_gwh": 116.7,
     "arbeitsplaetze": 1295,
@@ -550,10 +557,10 @@
   "neu_negev_nord": {
    "status": "gegruendet",
    "gruendung": 8,
-   "ew": 24217,
-   "we": 7648,
-   "bloecke_gebaut": 140,
-   "schulen": 5,
+   "ew": 26062,
+   "we": 8227,
+   "bloecke_gebaut": 152,
+   "schulen": 6,
    "meilensteine": [
     "zufahrt",
     "platz",
@@ -756,37 +763,44 @@
      7648,
      140,
      76
+    ],
+    [
+     35,
+     26062,
+     8227,
+     152,
+     76
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.63,
-    "wasserbedarf_m3": 2179530,
-    "regenernte_m3": 50996,
-    "brauchwasser_m3": 1416694,
-    "wasser_eigenanteil": 0.67,
-    "pv_gwh": 32.9,
-    "strombedarf_gwh": 109.0,
+    "regenfaktor": 0.73,
+    "wasserbedarf_m3": 2345580,
+    "regenernte_m3": 64264,
+    "brauchwasser_m3": 1524627,
+    "wasser_eigenanteil": 0.68,
+    "pv_gwh": 35.4,
+    "strombedarf_gwh": 117.3,
     "arbeitsplaetze": 1580,
-    "jobs_je_erwerbsperson": 0.16,
-    "freiraum_m2_je_ew": 6.0,
-    "schulen": 5,
-    "synagogen": 23,
-    "synagogen_soll": 16,
+    "jobs_je_erwerbsperson": 0.14,
+    "freiraum_m2_je_ew": 6.1,
+    "schulen": 6,
+    "synagogen": 25,
+    "synagogen_soll": 17,
     "batei_midrasch": 7,
-    "schulen_soll": 5,
+    "schulen_soll": 6,
     "quartierszentren_plan": 6,
-    "ausbau": 0.854,
+    "ausbau": 0.919,
     "lebensqualitaet": 76
    },
-   "synagogen": 23,
+   "synagogen": 25,
    "batei_midrasch": 7
   },
   "adullam": {
    "status": "gegruendet",
    "gruendung": 16,
-   "ew": 12761,
-   "we": 4053,
-   "bloecke_gebaut": 92,
+   "ew": 13918,
+   "we": 4416,
+   "bloecke_gebaut": 100,
    "schulen": 3,
    "meilensteine": [
     "zufahrt",
@@ -934,37 +948,44 @@
      4053,
      92,
      81
+    ],
+    [
+     35,
+     13918,
+     4416,
+     100,
+     79
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.63,
-    "wasserbedarf_m3": 1148490,
-    "regenernte_m3": 64752,
-    "brauchwasser_m3": 746518,
-    "wasser_eigenanteil": 0.71,
-    "pv_gwh": 19.9,
-    "strombedarf_gwh": 57.4,
+    "regenfaktor": 0.73,
+    "wasserbedarf_m3": 1252620,
+    "regenernte_m3": 82650,
+    "brauchwasser_m3": 814203,
+    "wasser_eigenanteil": 0.72,
+    "pv_gwh": 21.7,
+    "strombedarf_gwh": 62.6,
     "arbeitsplaetze": 1451,
-    "jobs_je_erwerbsperson": 0.27,
-    "freiraum_m2_je_ew": 6.0,
+    "jobs_je_erwerbsperson": 0.25,
+    "freiraum_m2_je_ew": 5.5,
     "schulen": 3,
-    "synagogen": 15,
+    "synagogen": 16,
     "synagogen_soll": 9,
     "batei_midrasch": 6,
     "schulen_soll": 3,
     "quartierszentren_plan": 6,
-    "ausbau": 0.773,
-    "lebensqualitaet": 81
+    "ausbau": 0.842,
+    "lebensqualitaet": 79
    },
-   "synagogen": 15,
+   "synagogen": 16,
    "batei_midrasch": 6
   },
   "gat": {
    "status": "gegruendet",
    "gruendung": 26,
-   "ew": 4240,
-   "we": 1379,
-   "bloecke_gebaut": 17,
+   "ew": 4887,
+   "we": 1582,
+   "bloecke_gebaut": 21,
    "schulen": 0,
    "meilensteine": [
     "zufahrt",
@@ -1039,44 +1060,52 @@
      1379,
      17,
      47
+    ],
+    [
+     35,
+     4887,
+     1582,
+     21,
+     46
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.63,
-    "wasserbedarf_m3": 381600,
-    "regenernte_m3": 18459,
-    "brauchwasser_m3": 248040,
-    "wasser_eigenanteil": 0.7,
-    "pv_gwh": 7.2,
-    "strombedarf_gwh": 19.1,
+    "regenfaktor": 0.73,
+    "wasserbedarf_m3": 439830,
+    "regenernte_m3": 24808,
+    "brauchwasser_m3": 285890,
+    "wasser_eigenanteil": 0.71,
+    "pv_gwh": 8.3,
+    "strombedarf_gwh": 22.0,
     "arbeitsplaetze": 399,
-    "jobs_je_erwerbsperson": 0.22,
+    "jobs_je_erwerbsperson": 0.19,
     "freiraum_m2_je_ew": 0.0,
     "schulen": 0,
-    "synagogen": 4,
+    "synagogen": 5,
     "synagogen_soll": 3,
     "batei_midrasch": 1,
     "schulen_soll": 1,
     "quartierszentren_plan": 6,
-    "ausbau": 0.222,
-    "lebensqualitaet": 47
+    "ausbau": 0.255,
+    "lebensqualitaet": 46
    },
-   "synagogen": 4,
+   "synagogen": 5,
    "batei_midrasch": 1
   },
   "neu_lachisch": {
    "status": "gegruendet",
    "gruendung": 32,
-   "ew": 1067,
-   "we": 382,
-   "bloecke_gebaut": 5,
+   "ew": 1520,
+   "we": 525,
+   "bloecke_gebaut": 7,
    "schulen": 0,
    "meilensteine": [
     "zufahrt",
     "synagoge",
     "beitmidrasch",
     "mikwe",
-    "platz"
+    "platz",
+    "schule1"
    ],
    "verlauf": [
     [
@@ -1099,18 +1128,25 @@
      382,
      5,
      41
+    ],
+    [
+     35,
+     1520,
+     525,
+     7,
+     41
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.63,
-    "wasserbedarf_m3": 96030,
-    "regenernte_m3": 4130,
+    "regenfaktor": 0.73,
+    "wasserbedarf_m3": 136800,
+    "regenernte_m3": 6649,
     "brauchwasser_m3": 0,
-    "wasser_eigenanteil": 0.04,
-    "pv_gwh": 1.9,
-    "strombedarf_gwh": 4.8,
-    "arbeitsplaetze": 526,
-    "jobs_je_erwerbsperson": 1.17,
+    "wasser_eigenanteil": 0.05,
+    "pv_gwh": 2.5,
+    "strombedarf_gwh": 6.8,
+    "arbeitsplaetze": 661,
+    "jobs_je_erwerbsperson": 1.04,
     "freiraum_m2_je_ew": 0.0,
     "schulen": 0,
     "synagogen": 2,
@@ -1118,7 +1154,7 @@
     "batei_midrasch": 1,
     "schulen_soll": 1,
     "quartierszentren_plan": 6,
-    "ausbau": 0.039,
+    "ausbau": 0.053,
     "lebensqualitaet": 41
    },
    "synagogen": 2,
@@ -1171,9 +1207,9 @@
   "keila": {
    "status": "gegruendet",
    "gruendung": 21,
-   "ew": 7885,
-   "we": 2523,
-   "bloecke_gebaut": 42,
+   "ew": 8749,
+   "we": 2794,
+   "bloecke_gebaut": 47,
    "schulen": 2,
    "meilensteine": [
     "zufahrt",
@@ -1285,29 +1321,36 @@
      2523,
      42,
      78
+    ],
+    [
+     35,
+     8749,
+     2794,
+     47,
+     76
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.63,
-    "wasserbedarf_m3": 709650,
-    "regenernte_m3": 34102,
-    "brauchwasser_m3": 461272,
-    "wasser_eigenanteil": 0.7,
-    "pv_gwh": 12.6,
-    "strombedarf_gwh": 35.5,
+    "regenfaktor": 0.73,
+    "wasserbedarf_m3": 787410,
+    "regenernte_m3": 44242,
+    "brauchwasser_m3": 511816,
+    "wasser_eigenanteil": 0.71,
+    "pv_gwh": 13.9,
+    "strombedarf_gwh": 39.4,
     "arbeitsplaetze": 679,
-    "jobs_je_erwerbsperson": 0.21,
-    "freiraum_m2_je_ew": 5.6,
+    "jobs_je_erwerbsperson": 0.18,
+    "freiraum_m2_je_ew": 5.1,
     "schulen": 2,
-    "synagogen": 11,
-    "synagogen_soll": 5,
+    "synagogen": 12,
+    "synagogen_soll": 6,
     "batei_midrasch": 7,
     "schulen_soll": 2,
     "quartierszentren_plan": 6,
-    "ausbau": 0.556,
-    "lebensqualitaet": 78
+    "ausbau": 0.616,
+    "lebensqualitaet": 76
    },
-   "synagogen": 11,
+   "synagogen": 12,
    "batei_midrasch": 7
   },
   "sif": {
@@ -2123,13 +2166,49 @@
    "stadt": "neu_lachisch",
    "art": "ereignis",
    "text": "Dürrejahr: nur 63% des mittleren Niederschlags – die Regenernte bricht ein, der Fernwasserbezug steigt entsprechend."
+  },
+  {
+   "jahr": 35,
+   "stadt": "neu_negev_nord",
+   "art": "ereignis",
+   "text": "Quartierszentrum 6 mit Grundschule, Synagoge und Mikwe eröffnet."
+  },
+  {
+   "jahr": 35,
+   "stadt": "neu_negev_nord",
+   "art": "ereignis",
+   "text": "Weitere Synagoge eröffnet – 25 von 25 in Betrieb."
+  },
+  {
+   "jahr": 35,
+   "stadt": "adullam",
+   "art": "ereignis",
+   "text": "Weitere Synagoge eröffnet – 16 von 17 in Betrieb."
+  },
+  {
+   "jahr": 35,
+   "stadt": "keila",
+   "art": "ereignis",
+   "text": "Weitere Synagoge eröffnet – 12 von 15 in Betrieb."
+  },
+  {
+   "jahr": 35,
+   "stadt": "gat",
+   "art": "ereignis",
+   "text": "Weitere Synagoge eröffnet – 5 von 19 in Betrieb."
+  },
+  {
+   "jahr": 35,
+   "stadt": "neu_lachisch",
+   "art": "ereignis",
+   "text": "Die erste Grundschule nimmt den Unterricht auf."
   }
  ],
  "summe": {
   "staedte": 6,
-  "einwohner": 76106,
-  "wohneinheiten": 23931,
-  "lebensqualitaet": 67
+  "einwohner": 81072,
+  "wohneinheiten": 25490,
+  "lebensqualitaet": 66
  },
- "letzte_tagesrunde": "2026-11-29"
+ "letzte_tagesrunde": "2026-11-30"
 }
