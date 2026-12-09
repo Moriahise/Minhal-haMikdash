@@ -1,28 +1,28 @@
 {
- "stand": "2026-12-08T13:27:35+00:00",
+ "stand": "2026-12-09T15:05:53+00:00",
  "methoden_version": "1.0.0",
  "software_version": "1.0.0",
  "kacheln_gesamt": 777,
- "kacheln_ok": 477,
+ "kacheln_ok": 497,
  "kacheln_fehler": 4,
- "flaeche_km2": 5707.0,
- "kandidaten": 4844,
- "kandidaten_unregistriert": 4693,
+ "flaeche_km2": 5882.0,
+ "kandidaten": 5002,
+ "kandidaten_unregistriert": 4847,
  "kandidaten_bestaetigt": 0,
- "fundorte": 1373,
- "fundorte_et": 105,
- "fundorte_zt": 101,
+ "fundorte": 1419,
+ "fundorte_et": 106,
+ "fundorte_zt": 110,
  "validierung": {
-  "n": 727,
-  "n_kacheln": 238,
-  "auc": 0.547,
+  "n": 740,
+  "n_kacheln": 247,
+  "auc": 0.549,
   "ki95": [
    0.516,
-   0.58
+   0.581
   ],
   "p_einseitig": 0.00175,
   "verfahren": "Cluster-Bootstrap über Kacheln",
-  "anteil_top10": 0.14
+  "anteil_top10": 0.142
  },
  "regionen": {
   "schefela": {
@@ -110,19 +110,19 @@
     31.7
    ],
    "kacheln_gesamt": 28,
-   "kacheln_ok": 23,
-   "kandidaten": 276,
+   "kacheln_ok": 24,
+   "kandidaten": 288,
    "validierung": {
-    "n": 54,
-    "n_kacheln": 17,
-    "auc": 0.391,
+    "n": 55,
+    "n_kacheln": 18,
+    "auc": 0.4,
     "ki95": [
-     0.336,
-     0.45
+     0.342,
+     0.464
     ],
-    "p_einseitig": 1.0,
+    "p_einseitig": 0.9985,
     "verfahren": "Cluster-Bootstrap über Kacheln",
-    "anteil_top10": 0.019
+    "anteil_top10": 0.018
    }
   },
   "beerscheba": {
@@ -135,7 +135,7 @@
     31.35
    ],
    "kacheln_gesamt": 27,
-   "kacheln_ok": 24,
+   "kacheln_ok": 25,
    "kandidaten": 288,
    "validierung": {
     "n": 27,
@@ -160,8 +160,8 @@
     31.75
    ],
    "kacheln_gesamt": 35,
-   "kacheln_ok": 24,
-   "kandidaten": 216,
+   "kacheln_ok": 25,
+   "kandidaten": 228,
    "validierung": {
     "n": 16,
     "n_kacheln": 7,
@@ -185,8 +185,8 @@
     31.05
    ],
    "kacheln_gesamt": 42,
-   "kacheln_ok": 23,
-   "kandidaten": 192,
+   "kacheln_ok": 25,
+   "kandidaten": 200,
    "validierung": {
     "n": 33,
     "n_kacheln": 7,
@@ -235,17 +235,17 @@
     32.35
    ],
    "kacheln_gesamt": 25,
-   "kacheln_ok": 23,
-   "kandidaten": 276,
+   "kacheln_ok": 25,
+   "kandidaten": 300,
    "validierung": {
-    "n": 28,
-    "n_kacheln": 15,
-    "auc": 0.472,
+    "n": 31,
+    "n_kacheln": 17,
+    "auc": 0.507,
     "ki95": [
-     0.402,
-     0.566
+     0.427,
+     0.618
     ],
-    "p_einseitig": 0.74825,
+    "p_einseitig": 0.44225,
     "verfahren": "Cluster-Bootstrap über Kacheln",
     "anteil_top10": 0.0
    }
@@ -260,19 +260,19 @@
     32.65
    ],
    "kacheln_gesamt": 24,
-   "kacheln_ok": 23,
-   "kandidaten": 276,
+   "kacheln_ok": 24,
+   "kandidaten": 288,
    "validierung": {
-    "n": 42,
-    "n_kacheln": 17,
-    "auc": 0.657,
+    "n": 43,
+    "n_kacheln": 18,
+    "auc": 0.643,
     "ki95": [
-     0.578,
-     0.736
+     0.558,
+     0.72
     ],
-    "p_einseitig": 0.00025,
+    "p_einseitig": 0.00075,
     "verfahren": "Cluster-Bootstrap über Kacheln",
-    "anteil_top10": 0.167
+    "anteil_top10": 0.163
    }
   },
   "galilaea": {
@@ -285,19 +285,19 @@
     32.9
    ],
    "kacheln_gesamt": 24,
-   "kacheln_ok": 22,
-   "kandidaten": 264,
+   "kacheln_ok": 23,
+   "kandidaten": 276,
    "validierung": {
-    "n": 41,
-    "n_kacheln": 16,
-    "auc": 0.578,
+    "n": 43,
+    "n_kacheln": 17,
+    "auc": 0.564,
     "ki95": [
-     0.44,
-     0.693
+     0.432,
+     0.679
     ],
-    "p_einseitig": 0.13625,
+    "p_einseitig": 0.172,
     "verfahren": "Cluster-Bootstrap über Kacheln",
-    "anteil_top10": 0.22
+    "anteil_top10": 0.209
    }
   },
   "hula": {
@@ -335,7 +335,7 @@
     32.15
    ],
    "kacheln_gesamt": 35,
-   "kacheln_ok": 23,
+   "kacheln_ok": 25,
    "kandidaten": 103,
    "validierung": {
     "n": 15,
@@ -360,19 +360,19 @@
     32.65
    ],
    "kacheln_gesamt": 50,
-   "kacheln_ok": 23,
-   "kandidaten": 129,
+   "kacheln_ok": 25,
+   "kandidaten": 142,
    "validierung": {
-    "n": 11,
-    "n_kacheln": 5,
-    "auc": 0.589,
+    "n": 13,
+    "n_kacheln": 6,
+    "auc": 0.643,
     "ki95": [
-     0.464,
-     0.903
+     0.484,
+     0.922
     ],
-    "p_einseitig": 0.094,
+    "p_einseitig": 0.037,
     "verfahren": "Cluster-Bootstrap über Kacheln",
-    "anteil_top10": 0.182
+    "anteil_top10": 0.308
    }
   },
   "karmel": {
@@ -449,19 +449,19 @@
     32.5
    ],
    "kacheln_gesamt": 56,
-   "kacheln_ok": 23,
-   "kandidaten": 270,
+   "kacheln_ok": 25,
+   "kandidaten": 294,
    "validierung": {
-    "n": 14,
-    "n_kacheln": 10,
-    "auc": 0.529,
+    "n": 17,
+    "n_kacheln": 12,
+    "auc": 0.576,
     "ki95": [
-     0.408,
-     0.682
+     0.458,
+     0.718
     ],
-    "p_einseitig": 0.35075,
+    "p_einseitig": 0.11825,
     "verfahren": "Cluster-Bootstrap über Kacheln",
-    "anteil_top10": 0.071
+    "anteil_top10": 0.118
    }
   },
   "totes_meer": {
@@ -474,7 +474,7 @@
     31.75
    ],
    "kacheln_gesamt": 42,
-   "kacheln_ok": 23,
+   "kacheln_ok": 24,
    "kandidaten": 191,
    "validierung": null
   },
@@ -488,8 +488,8 @@
     32.6
    ],
    "kacheln_gesamt": 56,
-   "kacheln_ok": 23,
-   "kandidaten": 267,
+   "kacheln_ok": 24,
+   "kandidaten": 279,
    "validierung": {
     "n": 15,
     "n_kacheln": 11,
@@ -513,17 +513,17 @@
     32.1
    ],
    "kacheln_gesamt": 42,
-   "kacheln_ok": 23,
-   "kandidaten": 233,
+   "kacheln_ok": 24,
+   "kandidaten": 238,
    "validierung": {
-    "n": 11,
-    "n_kacheln": 8,
-    "auc": 0.321,
+    "n": 12,
+    "n_kacheln": 9,
+    "auc": 0.307,
     "ki95": [
-     0.176,
-     0.497
+     0.17,
+     0.464
     ],
-    "p_einseitig": 0.9785,
+    "p_einseitig": 0.99225,
     "verfahren": "Cluster-Bootstrap über Kacheln",
     "anteil_top10": 0.0
    }
@@ -538,8 +538,8 @@
     31.75
    ],
    "kacheln_gesamt": 78,
-   "kacheln_ok": 19,
-   "kandidaten": 228,
+   "kacheln_ok": 20,
+   "kandidaten": 240,
    "validierung": {
     "n": 10,
     "n_kacheln": 9,
@@ -563,8 +563,8 @@
     30.95
    ],
    "kacheln_gesamt": 78,
-   "kacheln_ok": 23,
-   "kandidaten": 276,
+   "kacheln_ok": 24,
+   "kandidaten": 288,
    "validierung": {
     "n": 16,
     "n_kacheln": 8,
@@ -1514,6 +1514,42 @@
    "entfallen": 0,
    "dauer_s": 216,
    "commit": "ca8b6b6",
+   "methode": "1.0.0",
+   "osm_stand": "2026-12-07",
+   "umgebung": "Python 3.12.16, NumPy 2.5.5"
+  },
+  {
+   "id": "2026-12-09T1505Z",
+   "datum": "2026-12-09",
+   "kacheln": [
+    "T3480_3100",
+    "T3510_3230",
+    "T3505_3250",
+    "T3460_3205",
+    "T3490_3250",
+    "T3560_3225",
+    "T3545_3155",
+    "T3575_3250",
+    "T3595_3195",
+    "T3585_3145",
+    "T3565_3065",
+    "T3505_3140",
+    "T3515_3130",
+    "T3540_3135",
+    "T3470_3075",
+    "T3510_3210",
+    "T3520_3270",
+    "T3460_3185",
+    "T3480_3225",
+    "T3550_3230"
+   ],
+   "ok": 20,
+   "fehler": 0,
+   "neu": 158,
+   "wiedererkannt": 0,
+   "entfallen": 0,
+   "dauer_s": 269,
+   "commit": "a77d6ab",
    "methode": "1.0.0",
    "osm_stand": "2026-12-07",
    "umgebung": "Python 3.12.16, NumPy 2.5.5"
