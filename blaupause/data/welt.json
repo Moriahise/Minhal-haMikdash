@@ -1,6 +1,6 @@
 {
- "jahr": 46,
- "stand": "2026-12-11T18:27:19+00:00",
+ "jahr": 47,
+ "stand": "2026-12-12T17:04:55+00:00",
  "version": "1.0.0",
  "plan_version": "1.1.0",
  "folge": [
@@ -606,12 +606,19 @@
      7946,
      354,
      81
+    ],
+    [
+     47,
+     25936,
+     7946,
+     354,
+     81
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.88,
+    "regenfaktor": 0.93,
     "wasserbedarf_m3": 2334240,
-    "regenernte_m3": 157975,
+    "regenernte_m3": 167666,
     "brauchwasser_m3": 1517256,
     "wasser_eigenanteil": 0.72,
     "pv_gwh": 33.3,
@@ -925,12 +932,19 @@
      8952,
      180,
      78
+    ],
+    [
+     47,
+     29219,
+     8952,
+     180,
+     78
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.88,
+    "regenfaktor": 0.93,
     "wasserbedarf_m3": 2629710,
-    "regenernte_m3": 83824,
+    "regenernte_m3": 88966,
     "brauchwasser_m3": 1709312,
     "wasser_eigenanteil": 0.68,
     "pv_gwh": 38.5,
@@ -1188,12 +1202,19 @@
      5245,
      132,
      79
+    ],
+    [
+     47,
+     17119,
+     5245,
+     132,
+     79
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.88,
+    "regenfaktor": 0.93,
     "wasserbedarf_m3": 1540710,
-    "regenernte_m3": 117674,
+    "regenernte_m3": 124893,
     "brauchwasser_m3": 1001462,
     "wasser_eigenanteil": 0.73,
     "pv_gwh": 25.8,
@@ -1216,10 +1237,10 @@
   "gat": {
    "status": "gegruendet",
    "gruendung": 26,
-   "ew": 15145,
-   "we": 4801,
-   "bloecke_gebaut": 88,
-   "schulen": 3,
+   "ew": 16445,
+   "we": 5209,
+   "bloecke_gebaut": 96,
+   "schulen": 4,
    "meilensteine": [
     "zufahrt",
     "synagoge",
@@ -1230,7 +1251,8 @@
     "klaer",
     "bus",
     "markt",
-    "spirale"
+    "spirale",
+    "gewerbe"
    ],
    "verlauf": [
     [
@@ -1379,37 +1401,44 @@
      4801,
      88,
      71
+    ],
+    [
+     47,
+     16445,
+     5209,
+     96,
+     72
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.88,
-    "wasserbedarf_m3": 1363050,
-    "regenernte_m3": 90247,
-    "brauchwasser_m3": 885982,
+    "regenfaktor": 0.93,
+    "wasserbedarf_m3": 1480050,
+    "regenernte_m3": 103923,
+    "brauchwasser_m3": 962032,
     "wasser_eigenanteil": 0.72,
-    "pv_gwh": 25.2,
-    "strombedarf_gwh": 68.2,
-    "arbeitsplaetze": 754,
-    "jobs_je_erwerbsperson": 0.12,
-    "freiraum_m2_je_ew": 3.4,
-    "schulen": 3,
-    "synagogen": 17,
-    "synagogen_soll": 10,
+    "pv_gwh": 27.3,
+    "strombedarf_gwh": 74.0,
+    "arbeitsplaetze": 1153,
+    "jobs_je_erwerbsperson": 0.17,
+    "freiraum_m2_je_ew": 3.2,
+    "schulen": 4,
+    "synagogen": 18,
+    "synagogen_soll": 11,
     "batei_midrasch": 7,
-    "schulen_soll": 3,
+    "schulen_soll": 4,
     "quartierszentren_plan": 6,
-    "ausbau": 0.773,
-    "lebensqualitaet": 71
+    "ausbau": 0.838,
+    "lebensqualitaet": 72
    },
-   "synagogen": 17,
+   "synagogen": 18,
    "batei_midrasch": 7
   },
   "neu_lachisch": {
    "status": "gegruendet",
    "gruendung": 32,
-   "ew": 8749,
-   "we": 2794,
-   "bloecke_gebaut": 33,
+   "ew": 9666,
+   "we": 3082,
+   "bloecke_gebaut": 35,
    "schulen": 0,
    "meilensteine": [
     "zufahrt",
@@ -1527,18 +1556,25 @@
      2794,
      33,
      46
+    ],
+    [
+     47,
+     9666,
+     3082,
+     35,
+     45
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.88,
-    "wasserbedarf_m3": 787410,
-    "regenernte_m3": 42416,
-    "brauchwasser_m3": 511816,
-    "wasser_eigenanteil": 0.7,
-    "pv_gwh": 13.6,
-    "strombedarf_gwh": 39.4,
+    "regenfaktor": 0.93,
+    "wasserbedarf_m3": 869940,
+    "regenernte_m3": 49658,
+    "brauchwasser_m3": 565461,
+    "wasser_eigenanteil": 0.71,
+    "pv_gwh": 15.0,
+    "strombedarf_gwh": 43.5,
     "arbeitsplaetze": 661,
-    "jobs_je_erwerbsperson": 0.18,
+    "jobs_je_erwerbsperson": 0.16,
     "freiraum_m2_je_ew": 0.0,
     "schulen": 0,
     "synagogen": 7,
@@ -1546,8 +1582,8 @@
     "batei_midrasch": 1,
     "schulen_soll": 2,
     "quartierszentren_plan": 6,
-    "ausbau": 0.284,
-    "lebensqualitaet": 46
+    "ausbau": 0.314,
+    "lebensqualitaet": 45
    },
    "synagogen": 7,
    "batei_midrasch": 1
@@ -1555,9 +1591,9 @@
   "ziklag": {
    "status": "gegruendet",
    "gruendung": 45,
-   "ew": 647,
-   "we": 247,
-   "bloecke_gebaut": 8,
+   "ew": 1067,
+   "we": 382,
+   "bloecke_gebaut": 11,
    "schulen": 0,
    "meilensteine": [
     "zufahrt",
@@ -1580,29 +1616,36 @@
      247,
      8,
      60
+    ],
+    [
+     47,
+     1067,
+     382,
+     11,
+     53
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.88,
-    "wasserbedarf_m3": 58230,
-    "regenernte_m3": 4851,
+    "regenfaktor": 0.93,
+    "wasserbedarf_m3": 96030,
+    "regenernte_m3": 7962,
     "brauchwasser_m3": 0,
     "wasser_eigenanteil": 0.08,
-    "pv_gwh": 1.3,
-    "strombedarf_gwh": 2.9,
+    "pv_gwh": 2.1,
+    "strombedarf_gwh": 4.8,
     "arbeitsplaetze": 142,
-    "jobs_je_erwerbsperson": 0.52,
-    "freiraum_m2_je_ew": 24.7,
+    "jobs_je_erwerbsperson": 0.32,
+    "freiraum_m2_je_ew": 20.2,
     "schulen": 0,
-    "synagogen": 1,
+    "synagogen": 2,
     "synagogen_soll": 1,
     "batei_midrasch": 1,
     "schulen_soll": 1,
     "quartierszentren_plan": 6,
-    "ausbau": 0.044,
-    "lebensqualitaet": 60
+    "ausbau": 0.069,
+    "lebensqualitaet": 53
    },
-   "synagogen": 1,
+   "synagogen": 2,
    "batei_midrasch": 1
   },
   "beerscheba": {
@@ -1641,7 +1684,7 @@
   "keila": {
    "status": "gegruendet",
    "gruendung": 21,
-   "ew": 14811,
+   "ew": 14812,
    "we": 4538,
    "bloecke_gebaut": 102,
    "schulen": 3,
@@ -1841,16 +1884,23 @@
      4538,
      102,
      74
+    ],
+    [
+     47,
+     14812,
+     4538,
+     102,
+     74
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.88,
-    "wasserbedarf_m3": 1332990,
-    "regenernte_m3": 86137,
-    "brauchwasser_m3": 866444,
-    "wasser_eigenanteil": 0.71,
+    "regenfaktor": 0.93,
+    "wasserbedarf_m3": 1333080,
+    "regenernte_m3": 91421,
+    "brauchwasser_m3": 866502,
+    "wasser_eigenanteil": 0.72,
     "pv_gwh": 22.6,
-    "strombedarf_gwh": 66.6,
+    "strombedarf_gwh": 66.7,
     "arbeitsplaetze": 1443,
     "jobs_je_erwerbsperson": 0.23,
     "freiraum_m2_je_ew": 3.0,
@@ -1869,9 +1919,9 @@
   "sif": {
    "status": "gegruendet",
    "gruendung": 40,
-   "ew": 3058,
-   "we": 1008,
-   "bloecke_gebaut": 13,
+   "ew": 3632,
+   "we": 1188,
+   "bloecke_gebaut": 16,
    "schulen": 0,
    "meilensteine": [
     "zufahrt",
@@ -1931,18 +1981,25 @@
      1008,
      13,
      54
+    ],
+    [
+     47,
+     3632,
+     1188,
+     16,
+     52
     ]
    ],
    "bilanz": {
-    "regenfaktor": 0.88,
-    "wasserbedarf_m3": 275220,
-    "regenernte_m3": 14600,
-    "brauchwasser_m3": 178893,
-    "wasser_eigenanteil": 0.7,
-    "pv_gwh": 4.8,
-    "strombedarf_gwh": 13.8,
+    "regenfaktor": 0.93,
+    "wasserbedarf_m3": 326880,
+    "regenernte_m3": 18263,
+    "brauchwasser_m3": 212472,
+    "wasser_eigenanteil": 0.71,
+    "pv_gwh": 5.6,
+    "strombedarf_gwh": 16.3,
     "arbeitsplaetze": 529,
-    "jobs_je_erwerbsperson": 0.41,
+    "jobs_je_erwerbsperson": 0.35,
     "freiraum_m2_je_ew": 0.0,
     "schulen": 0,
     "synagogen": 3,
@@ -1950,8 +2007,8 @@
     "batei_midrasch": 1,
     "schulen_soll": 1,
     "quartierszentren_plan": 6,
-    "ausbau": 0.205,
-    "lebensqualitaet": 54
+    "ausbau": 0.241,
+    "lebensqualitaet": 52
    },
    "synagogen": 3,
    "batei_midrasch": 1
@@ -3058,13 +3115,37 @@
    "stadt": "sif",
    "art": "ereignis",
    "text": "Weitere Synagoge eröffnet – 3 von 16 in Betrieb."
+  },
+  {
+   "jahr": 47,
+   "stadt": "gat",
+   "art": "ereignis",
+   "text": "Quartierszentrum 4 mit Grundschule, Synagoge und Mikwe eröffnet."
+  },
+  {
+   "jahr": 47,
+   "stadt": "gat",
+   "art": "ereignis",
+   "text": "Weitere Synagoge eröffnet – 18 von 19 in Betrieb."
+  },
+  {
+   "jahr": 47,
+   "stadt": "gat",
+   "art": "ereignis",
+   "text": "Das Gewerbe- und Technologiequartier nimmt die ersten Betriebe auf."
+  },
+  {
+   "jahr": 47,
+   "stadt": "ziklag",
+   "art": "ereignis",
+   "text": "Weitere Synagoge eröffnet – 2 von 17 in Betrieb."
   }
  ],
  "summe": {
   "staedte": 8,
-  "einwohner": 114684,
-  "wohneinheiten": 35531,
-  "lebensqualitaet": 68
+  "einwohner": 117896,
+  "wohneinheiten": 36542,
+  "lebensqualitaet": 67
  },
- "letzte_tagesrunde": "2026-12-11"
+ "letzte_tagesrunde": "2026-12-12"
 }
