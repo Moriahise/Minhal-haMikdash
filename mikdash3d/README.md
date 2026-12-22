@@ -43,9 +43,30 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 |---|---|
 | `npm run test:masse` | Maße gegen Middot und Rambam |
 | `npm run test:dienste` | jede Dienstszene, z. B. 24 Wachen, niemand zwischen Ulam und Altar beim Ketoret |
+| `npm run test:automatik` | Grafikautomatik an gedachten schnellen, langsamen und gedrosselten Geräten |
+| `npm run test:musik` | jeder Dienst hat Lieder, der Player folgt der Auswahl |
+| `npm run test:lieder` | alle Tondateien und Liedseiten online erreichbar (Internet nötig) |
 | `npm run test:gleichheit` | Kalender 2024–2036, alle Ansichten und Texte gegen Version 13.1 |
 
 Die letzten beiden brauchen den laufenden Entwicklungsserver auf Port 5199 und Playwright.
+
+## Musik
+
+Zu jeder Handlung läuft das passende Lied aus vier Sammlungen derselben Domain (Ge-ulla-Mikdasch,
+Nigunei-HaMo-adim-veSeder-Ha-Avodot, korbanot-bamikdash, Niggun). Die Tondateien werden nicht kopiert, sondern von
+dort abgespielt – erst nach dem Einschalten und immer nur das laufende Lied.
+
+- Zuordnung ändern: `src/data/musik.js` (Dienste, Festtage, Ansichten, Räume; Kennung = Sammlung:Signatur).
+- Danach `node werkzeuge/lieder.mjs`: holt Titel und Dateinamen neu nach `src/data/lieder.js`.
+- `npm run test:lieder` zeigt fehlende Dateien. Zurzeit fehlt in Ge-ulla-Mikdasch das Lied zum Tor Binjamin (KLCH-05).
+
+## Grafikleistung
+
+- `blick.js` entscheidet je Figur und Baum: im Bild? wie groß? Schatten nötig? Drei Fassungen je Figur, zwei je Baum.
+- Schatten werfen nur die leichten Fassungen; die Schattenkarte wird rund 20-mal je Sekunde erneuert.
+- `automatik.js` senkt bei weniger als 40 Bildern je Sekunde zuerst die Auflösung, dann die Detailstufe, und merkt sich
+  die passende Sprosse. Die Auswahl „Grafik“ schaltet die Automatik ab.
+- Außerhalb des Fensters wird nicht gezeichnet, Bildschirme über 100 Hz bekommen jedes zweite Bild.
 
 ## Eigene 3D-Figuren einsetzen
 

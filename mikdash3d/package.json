@@ -10,6 +10,9 @@
     "preview": "vite preview",
     "test:masse": "node tests/masse.mjs",
     "test:dienste": "node tests/dienste.mjs",
+    "test:musik": "node tests/musik.mjs",
+    "test:lieder": "node tests/lieder.mjs",
+    "test:automatik": "node tests/automatik.mjs",
     "test:gleichheit": "node tests/gleichheit.mjs"
   },
   "dependencies": {

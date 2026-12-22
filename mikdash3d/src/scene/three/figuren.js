@@ -69,6 +69,36 @@ function belebe(material, tex, breite) {
   return material;
 }
 
+/**
+ * Fassung für Figuren von wenigen Pixeln: Ecken einer Rasterzelle fallen zusammen, entartete Dreiecke
+ * entfallen. Nur die Indexliste ist neu, alle Eckdaten werden mit der mittleren Fassung geteilt.
+ */
+function vergroebert(g, zelle) {
+  const p = g.attributes.position,
+    alt = g.index,
+    zellen = new Map(),
+    neu = [],
+    schon = new Set(),
+    vertreter = new Uint32Array(p.count);
+  for (let i = 0; i < p.count; i++) {
+    const k = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v / zelle)).join();
+    if (!zellen.has(k)) zellen.set(k, i);
+    vertreter[i] = zellen.get(k);
+  }
+  for (let i = 0; i < alt.count; i += 3) {
+    const [a, b, c] = [0, 1, 2].map((j) => vertreter[alt.getX(i + j)]);
+    if (a === b || b === c || a === c) continue;
+    const k = [a, b, c].sort((x, y) => x - y).join();
+    if (schon.has(k)) continue;
+    schon.add(k);
+    neu.push(a, b, c);
+  }
+  const fertig = new THREE.BufferGeometry();
+  Object.assign(fertig.attributes, g.attributes);
+  fertig.setIndex(neu);
+  return fertig;
+}
+
 class Modell {
   constructor(name, gltf, gruppe) {
     this.name = name;
@@ -147,6 +177,11 @@ class Modell {
     this.tex.needsUpdate = true;
     this.hatFern = netze.some((n) => /_LOD1$/.test(n.name));
     this.teile = netze.map((n) => this.teil(n));
+    if (this.hatFern)
+      for (const t of this.teile.filter((t) => t.stufe === 1)) {
+        const g = vergroebert(t.g, MODEL_CONFIG[name].hoehe / this.masstab / 20);
+        if (g.index.count) this.teile.push({ ...t, g, stufe: 2 });
+      }
   }
   teil(n) {
     const quelle = n.geometry,
@@ -180,7 +215,7 @@ class Modell {
     return {
       g,
       m,
-      fern,
+      stufe: fern ? 1 : 0, // 0 nah, 1 mittel, 2 fern
       name,
       prop: name.startsWith('prop_') ? name.slice(5).split('__')[0] : null,
       ton: { gewand: 'gewand', mantel: 'mantel', haut: 'haut', haar: 'haar' }[stoff] || null,
@@ -220,14 +255,28 @@ class Modell {
     t.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     if (t.ton) t.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(t.platz * 3).fill(1), 3);
     t.mesh.frustumCulled = false;
-    t.mesh.castShadow = t.mesh.receiveShadow = true;
+    t.mesh.receiveShadow = true;
+    // Schatten wirft nur die leichte Fassung: Ihre Instanzen sind so geordnet, dass vorn die im Bild
+    // gezeichneten stehen und dahinter jene, die nur einen Schatten werfen.
+    t.mesh.castShadow = t.stufe > 0 || !this.hatFern;
+    t.mesh.onBeforeShadow = () => (t.mesh.count = t.schatten);
+    t.mesh.onAfterShadow = () => (t.mesh.count = t.bild);
     t.mesh.customDepthMaterial = belebe(new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }), this.tex, this.breite);
     this.gruppe.add(t.mesh);
     return t.mesh;
   }
   zeichne(liste) {
     for (const t of this.teile) {
-      const l = liste.filter((a) => (!this.hatFern || a.fern === t.fern) && (!t.prop || a.props.includes(t.prop)));
+      const hat = (a) => !t.prop || a.props.includes(t.prop),
+        l = liste.filter((a) => a.imBild && (!this.hatFern || a.stufe === t.stufe) && hat(a));
+      t.bild = l.length;
+      if (t.stufe || !this.hatFern)
+        for (const a of liste) {
+          const passt = !this.hatFern || Math.max(1, a.stufe) === t.stufe,
+            schonDrin = a.imBild && (!this.hatFern || a.stufe === t.stufe);
+          if (a.wirft && passt && !schonDrin && hat(a)) l.push(a);
+        }
+      t.schatten = l.length;
       if (!l.length) {
         if (t.mesh) t.mesh.visible = false;
         continue;
@@ -236,7 +285,7 @@ class Modell {
         c = m.geometry.attributes.aClip,
         p = m.geometry.attributes.aPhase;
       m.visible = true;
-      m.count = l.length;
+      m.count = t.bild;
       l.forEach((a, i) => {
         m.setMatrixAt(i, a.matrix);
         const k = this.clip(a.clip);
@@ -334,7 +383,8 @@ export class Figuren {
     s.zeit = zeit;
     return s;
   }
-  setze(liste, zeit, auge, fernab = 55) {
+  /** @param blick {sichtbar(x,y,z,r), groesse(x,y,z,h), wirft(x,z)} – siehe Blick in blick.js; ab: Bildhöhe der leichten Fassung */
+  setze(liste, zeit, blick, ab = 50) {
     const nach = {},
       M = THREE.Matrix4,
       p = new THREE.Vector3(),
@@ -365,8 +415,11 @@ export class Figuren {
       // Schrittfrequenz folgt dem Weg, bleibt aber im menschlichen Rahmen
       const takt = a.takt ?? (laeuft ? Math.max(0.75, Math.min(1.7, 0.62 + sp.tempo / (6 * a.k))) : 1);
       a.gerundet = Math.round(takt * 5) / 5;
-      a.nah = Math.hypot(a.x - auge[0], a.y - auge[1], a.z - auge[2]) / a.k;
-      a.fern = a.nah > fernab;
+      const hoehe = 3.1 * a.k;
+      a.imBild = blick.sichtbar(a.x, a.z + hoehe * 0.5, a.y, hoehe * 1.1);
+      const px = blick.groesse(a.x, a.z + hoehe * 0.5, a.y, hoehe);
+      a.stufe = px >= ab ? 0 : px >= ab * 0.36 ? 1 : 2;
+      a.wirft = blick.wirft(a.x, a.y);
       a.farben = a.farben || this.farben(a);
       (nach[a.modell] ||= []).push(
         Object.assign(a, {

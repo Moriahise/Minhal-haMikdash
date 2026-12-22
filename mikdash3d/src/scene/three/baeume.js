@@ -9,9 +9,12 @@ function zufall(s) {
     return s / 2147483647;
   };
 }
+// leicht: Fassung für die Ferne und für alle Schatten
+let leicht = false;
 function ast(punkte, radien, seiten = 7) {
+  if (leicht) seiten = 4;
   const kurve = new THREE.CatmullRomCurve3(punkte.map((p) => new THREE.Vector3(...p))),
-    seg = punkte.length * 3,
+    seg = leicht ? punkte.length - 1 : punkte.length * 3,
     g = new THREE.TubeGeometry(kurve, seg, 1, seiten, false),
     p = g.attributes.position;
   for (let i = 0; i <= seg; i++) {
@@ -30,6 +33,8 @@ function ast(punkte, radien, seiten = 7) {
 }
 function karten(orte, rnd) {
   const teile = [];
+  // In der Ferne ein Drittel der Laubkarten, dafür größer: gleiche Deckung bei einem Drittel der Fläche
+  if (leicht) orte = orte.filter((_, i) => i % 3 === 0).map((o) => o.with(3, o[3] * 1.6));
   for (const [x, y, z, s, mx, my, mz, flach] of orte) {
     const g = new THREE.PlaneGeometry(s, s);
     g.rotateX(flach ? -Math.PI / 2 + (rnd() - 0.5) * 0.7 : (rnd() - 0.5) * 2.2);
@@ -193,17 +198,18 @@ const ARTEN = {
         R = 3.5 * (1 - e / 8.4);
       for (let j = 0; j < 6; j++) {
         const a = j * 1.047 + e * 0.55 + r() * 0.3;
-        stamm.push(
-          ast(
-            [
-              [0, y - 0.3, 0],
-              [Math.cos(a) * R * 0.5, y, Math.sin(a) * R * 0.5],
-              [Math.cos(a) * R, y + 0.05, Math.sin(a) * R],
-            ],
-            [0.12, 0.08, 0.02],
-            5,
-          ),
-        );
+        if (!leicht)
+          stamm.push(
+            ast(
+              [
+                [0, y - 0.3, 0],
+                [Math.cos(a) * R * 0.5, y, Math.sin(a) * R * 0.5],
+                [Math.cos(a) * R, y + 0.05, Math.sin(a) * R],
+              ],
+              [0.12, 0.08, 0.02],
+              5,
+            ),
+          );
         for (let k = 0; k < 4; k++) {
           const f = 0.35 + k * 0.23;
           orte.push([
@@ -223,63 +229,95 @@ const ARTEN = {
     return { stamm, orte, rnd: r, laub: 'laub_nadel', rinde: '#6f5a43' };
   },
 };
+/** Grobe Höhe und Radius je Art bei Größe 1, für Sichtprüfung und Detailstufe. */
+const HOEHE = { olive: 5.4, rund: 5.4, zeder: 10 };
+const achse = new THREE.Vector3(0, 1, 0),
+  M = new THREE.Matrix4(),
+  q = new THREE.Quaternion(),
+  ort = new THREE.Vector3(),
+  mass = new THREE.Vector3(),
+  farbe = new THREE.Color();
 export class Baeume {
   constructor(gruppe) {
     this.gruppe = gruppe;
     this.arten = {};
+    this.stand = '';
   }
   art(name) {
     if (this.arten[name]) return this.arten[name];
-    const a = ARTEN[name](),
-      rinde = new THREE.MeshStandardMaterial({
-        color: a.rinde,
-        roughness: 0.95,
-      });
-    return (this.arten[name] = {
-      teile: [
-        [mergeGeometries(a.stamm), rinde],
-        [karten(a.orte, a.rnd), laub(a.laub)],
-      ],
-      meshes: [],
-      platz: 0,
+    const rinde = new THREE.MeshStandardMaterial({ roughness: 0.95 });
+    let krone;
+    const fassung = (l) => {
+      leicht = l;
+      const a = ARTEN[name]();
+      rinde.color.set(a.rinde);
+      krone ||= laub(a.laub);
+      const f = {
+        fern: l,
+        teile: [
+          [mergeGeometries(a.stamm), rinde],
+          [karten(a.orte, a.rnd), krone],
+        ],
+        meshes: [],
+        platz: 0,
+      };
+      leicht = false;
+      return f;
+    };
+    return (this.arten[name] = [fassung(false), fassung(true)]);
+  }
+  mesh(f, n) {
+    if (f.platz >= n) return;
+    f.meshes.forEach((m) => (this.gruppe.remove(m), m.dispose()));
+    f.platz = Math.ceil(n * 1.3) + 4;
+    f.meshes = f.teile.map(([g, m]) => {
+      const i = new THREE.InstancedMesh(g, m, f.platz);
+      i.castShadow = f.fern;
+      i.receiveShadow = true;
+      i.frustumCulled = false;
+      i.onBeforeShadow = () => (i.count = f.schatten);
+      i.onAfterShadow = () => (i.count = f.bild);
+      this.gruppe.add(i);
+      return i;
     });
   }
-  setze(liste) {
+  /** @param blick wie bei den Figuren; ab: Bildhöhe in Pixeln, unter der die leichte Fassung genügt */
+  setze(liste, blick, ab = 110) {
+    // Bäume stehen still: nur bei anderer Kamera oder anderer Szene neu verteilen
+    const stand =
+      blick.schluessel + '|' + ab + '|' + liste.length + '|' + (liste[0]?.x || 0) + '|' + (liste.at(-1)?.y || 0);
+    if (stand === this.stand) return;
+    this.stand = stand;
     const nach = {};
-    for (const b of liste) (nach[b.art] ||= []).push(b);
-    for (const [name, a] of Object.entries(this.arten)) if (!nach[name]) a.meshes.forEach((m) => (m.count = 0));
-    const M = new THREE.Matrix4(),
-      q = new THREE.Quaternion(),
-      achse = new THREE.Vector3(0, 1, 0),
-      farbe = new THREE.Color();
-    for (const [name, l] of Object.entries(nach)) {
-      const a = this.art(name);
-      if (a.platz < l.length) {
-        a.meshes.forEach((m) => (this.gruppe.remove(m), m.dispose()));
-        a.platz = Math.ceil(l.length * 1.3);
-        a.meshes = a.teile.map(([g, m]) => {
-          const i = new THREE.InstancedMesh(g, m, a.platz);
-          i.castShadow = i.receiveShadow = true;
-          i.frustumCulled = false;
-          this.gruppe.add(i);
-          return i;
+    for (const b of liste) {
+      const h = (HOEHE[b.art] || 6) * b.k;
+      b.imBild = blick.sichtbar(b.x, b.z + h / 2, b.y, h * 0.75);
+      b.nah = blick.groesse(b.x, b.z + h / 2, b.y, h) > ab;
+      b.wirft = blick.wirft(b.x, b.y);
+      if (b.imBild || b.wirft) (nach[b.art] ||= []).push(b);
+    }
+    for (const [name, a] of Object.entries(this.arten))
+      if (!nach[name]) a.forEach((f) => f.meshes.forEach((m) => (m.visible = false)));
+    for (const [name, l] of Object.entries(nach))
+      for (const f of this.art(name)) {
+        const bild = l.filter((b) => b.imBild && b.nah !== f.fern),
+          dazu = f.fern ? l.filter((b) => b.wirft && !(b.imBild && !b.nah)) : [],
+          alle = [...bild, ...dazu];
+        f.bild = bild.length;
+        f.schatten = alle.length;
+        this.mesh(f, alle.length);
+        alle.forEach((b, i) => {
+          const v = 0.92 + ((b.seed * 7919) % 17) / 100;
+          M.compose(ort.set(b.x, b.z, b.y), q.setFromAxisAngle(achse, b.seed * 2.399), mass.set(b.k, b.k * v, b.k));
+          f.meshes.forEach((m) => m.setMatrixAt(i, M));
+          f.meshes[1].setColorAt(i, farbe.setScalar(0.85 + ((b.seed * 31) % 13) / 45));
+        });
+        f.meshes.forEach((m) => {
+          m.visible = alle.length > 0;
+          m.count = f.bild;
+          m.instanceMatrix.needsUpdate = true;
+          if (m.instanceColor) m.instanceColor.needsUpdate = true;
         });
       }
-      l.forEach((b, i) => {
-        const v = 0.92 + ((b.seed * 7919) % 17) / 100;
-        M.compose(
-          new THREE.Vector3(b.x, b.z, b.y),
-          q.setFromAxisAngle(achse, b.seed * 2.399),
-          new THREE.Vector3(b.k, b.k * v, b.k),
-        );
-        a.meshes.forEach((m) => m.setMatrixAt(i, M));
-        a.meshes[1].setColorAt(i, farbe.setScalar(0.85 + ((b.seed * 31) % 13) / 45));
-      });
-      a.meshes.forEach((m) => {
-        m.count = l.length;
-        m.instanceMatrix.needsUpdate = true;
-        if (m.instanceColor) m.instanceColor.needsUpdate = true;
-      });
-    }
   }
 }

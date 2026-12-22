@@ -65,7 +65,7 @@ export class Feuer {
     this.hell = { value: 1 };
     this.rauch = new Karten(gruppe, RAUCH, { uUhr: uhr, uHell: this.hell }, false, 12);
     // Feste Anzahl: ein Wechsel der Lichterzahl würde alle Shader neu übersetzen.
-    this.lichter = Array.from({ length: 6 }, () => {
+    this.lichter = Array.from({ length: 4 }, () => {
       const l = new THREE.PointLight('#ff9d4a', 0, 60, 1.6);
       gruppe.add(l);
       return l;

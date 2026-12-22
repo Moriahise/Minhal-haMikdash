@@ -114,7 +114,8 @@ export class Himmel {
       );
     this.kuppel = kuppel(u);
     this.kuppel.frustumCulled = false;
-    this.kuppel.renderOrder = -10;
+    // Zuletzt gezeichnet (Tiefe = fernste Ebene): Wolken werden nur dort gerechnet, wo nichts davorsteht.
+    this.kuppel.renderOrder = 10;
     szene.add(this.kuppel);
     this.umgebungsszene = new THREE.Scene();
     this.umgebungsszene.add(kuppel({ ...u, uScheibe: { value: 0 } }));

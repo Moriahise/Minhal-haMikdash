@@ -40,6 +40,7 @@ export class Netz {
     t.mesh = new THREE.Mesh(g, material(k));
     t.mesh.castShadow = k !== MAT.LEUCHT && k !== MAT.WASSER && k !== MAT.GELAENDE;
     t.mesh.receiveShadow = k !== MAT.LEUCHT;
+    t.mesh.renderOrder = k === MAT.GELAENDE ? 1 : 0; // verdeckten Boden nicht erst berechnen
     t.mesh.matrixAutoUpdate = false;
     if (this.dynamisch) t.mesh.frustumCulled = false;
     this.gruppe.add(t.mesh);

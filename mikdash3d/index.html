@@ -440,6 +440,25 @@
           <div id="hint" class="maphint">Ziehen: drehen · Umschalt: verschieben · Mausrad: zoomen</div>
           <div id="toast" role="status"></div>
         </div>
+        <section id="musik" class="musik" aria-label="Musik zu den Diensten">
+          <button id="musikan" aria-pressed="false" title="Lieder passend zum gezeigten Dienst">♫ Musik an</button>
+          <div class="musiktext">
+            <b id="musiktitel">Musik zum Dienst</b> <span id="musikhe" lang="he" dir="rtl"></span
+            ><small id="musikbezug">Zu jeder Handlung das passende Lied · rund 6 MB je Lied</small>
+            <progress id="musiklauf" max="1" value="0" aria-label="Fortschritt des Lieds" hidden></progress>
+          </div>
+          <button id="musikweiter" title="Nächstes Lied" aria-label="Nächstes Lied" disabled>⏭</button>
+          <label class="musiklaut">Lautstärke <input id="musiklaut" type="range" min="0" max="100" value="60" /></label>
+          <label
+            >Wechsel
+            <select id="musikart">
+              <option value="dienst">mit dem Dienst</option>
+              <option value="lied">Dienst wartet auf das Lied</option>
+              <option value="aus">Lied immer ausspielen</option>
+            </select></label
+          >
+          <a id="musikseite" target="_blank" rel="noopener" hidden>Text &amp; Lied ↗</a>
+        </section>
         <div id="mikdashinfo" class="mikdashinfo" aria-live="polite" hidden></div>
         <section id="ritualstory" class="ritualstory" hidden>
           <div class="spread">

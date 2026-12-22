@@ -2626,3 +2626,58 @@ html[data-scope='para'] .mapwrap {
     min-height: 40px;
   }
 }
+
+/* Musik zu den Diensten */
+.musik {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 9px 16px;
+  background: #1a302c;
+  border-top: 1px solid #b3a47c33;
+  color: #e9e0c8;
+  font-size: 13px;
+}
+.musik #musikan {
+  font-weight: 700;
+}
+.musik #musikan[aria-pressed='true'] {
+  background: #c9a24a;
+  border-color: #c9a24a;
+  color: #1b2a25;
+}
+.musiktext {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.musiktext small {
+  display: block;
+  color: #b9c4b4;
+}
+.musiktext span {
+  margin-inline-start: 6px;
+  color: #e3c777;
+}
+.musiktext progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 5px;
+  accent-color: #c9a24a;
+}
+.musiktext progress[hidden],
+.musik [hidden] {
+  display: none;
+}
+.musik label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.musik a {
+  color: #e3c777;
+}
+.musiklaut input {
+  width: 90px;
+}

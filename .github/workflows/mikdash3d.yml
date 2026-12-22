@@ -31,6 +31,8 @@ jobs:
       - run: npm ci
       - name: Maße gegen Middot und Rambam prüfen
         run: npm run test:masse
+      - name: Grafikautomatik prüfen
+        run: npm run test:automatik
       - name: Browser für die Prüfungen
         run: |
           npm install --no-save playwright
@@ -41,6 +43,7 @@ jobs:
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:5199/ >/dev/null && break; sleep 1; done
           npm run test:gleichheit
           npm run test:dienste
+          npm run test:musik
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:

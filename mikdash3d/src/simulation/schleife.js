@@ -1,8 +1,10 @@
 // Start und Bildtakt
 import '../ui/para.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
 import {
+  activeIndex,
   advance,
   elapsed,
+  events,
   lastSave,
   lastUI,
   refresh,
@@ -16,15 +18,27 @@ import {
 import { roomTick } from '../ui/raumpanel.js';
 import { tickRoomAnimation, updateMotionPanel } from './raumarbeit.js';
 import { draw } from '../ui/karte.js';
+import { TAKT } from '../ui/musiktakt.js';
 
 setDay(sim.iso, sim.h);
 save();
 let lastRefresh = 0;
 function frame(ms) {
+  // Bildschirme mit 120 Hz und mehr: jedes zweite Bild genügt und halbiert die Last.
+  if (ms - lastUI < 9.5 && ms >= lastUI) {
+    requestAnimationFrame(frame);
+    return;
+  }
   const dt = Math.max(0, Math.min(0.25, (ms - lastUI) / 1000 || 0));
   setLastUI(ms);
   setElapsed(elapsed + dt);
-  if (sim.running) advance((dt * 24) / sim.speed);
+  if (sim.running) {
+    let stunden = (dt * 24) / sim.speed;
+    // »Dienst wartet auf das Lied«: Die Uhr hält kurz vor dem nächsten Dienst an, bis das Lied zu Ende ist.
+    if (sim.speed >= 60 && TAKT.wartet())
+      stunden = Math.min(stunden, (events[activeIndex() + 1]?.h ?? 24) - sim.h - 0.002);
+    if (stunden > 0) advance(stunden);
+  }
   roomTick();
   tickRoomAnimation(dt);
   if (ms - lastSave > 5000) {

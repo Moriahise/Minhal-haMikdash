@@ -11,44 +11,57 @@ Modell gibt nur Middot. Das Tormodell nach Jechezkel 40 bleibt in »Jerusalem & 
 
 ## Nach den Quellen gebaut
 
-| Bauteil | Maß in Ellen | Quelle |
-|---|---|---|
-| Tempelberg | 500 × 500, größter Freiraum im Süden | Middot 2:1 |
-| Fünf Tore des Berges | Tor 10 breit, 20 hoch; Tadi mit zwei schrägen Steinen | Middot 1:3; 2:3 |
-| Soreg, Chel | Chel 10, zwölf Stufen zu ½ | Middot 2:3 |
-| Ezrat Naschim | 135 × 135, vier Kammern 40 × 40, Empore | Middot 2:5; Sukka 51b |
-| Fünfzehn Stufen | halbrund | Middot 2:5 |
-| Asara | 187 × 135 | Middot 5:1 |
-| West–Ost | 11 + 100 + 22 + 32 + 11 + 11 | Middot 5:1 |
-| Nord–Süd | 8 + 12½ + 8 + 24 + 8 + 32 + 30 + 12½ | Middot 5:2; Rambam 5:13–15 |
-| Haus | 100 × 100 × 100, hinten 70 breit | Middot 4:6–7 |
-| Ulam | Tor 40 hoch, 20 breit, fünf Eichenbalken | Middot 3:7 |
-| Altar | 32 × 32, 58 Tefachim hoch, roter Faden in der Mitte | Middot 3:1; Rambam 2 |
-| Rampe | 32 × 16, im Süden | Middot 3:3 |
-| Bodenhöhen | 0 / 6 / 13½ / 16 / 22 | Rambam 6:1–5 |
-| Traksin | zwei Vorhänge, eine Elle Abstand | Joma 5:1 |
+| Bauteil              | Maß in Ellen                                          | Quelle                     |
+| -------------------- | ----------------------------------------------------- | -------------------------- |
+| Tempelberg           | 500 × 500, größter Freiraum im Süden                  | Middot 2:1                 |
+| Fünf Tore des Berges | Tor 10 breit, 20 hoch; Tadi mit zwei schrägen Steinen | Middot 1:3; 2:3            |
+| Soreg, Chel          | Chel 10, zwölf Stufen zu ½                            | Middot 2:3                 |
+| Ezrat Naschim        | 135 × 135, vier Kammern 40 × 40, Empore               | Middot 2:5; Sukka 51b      |
+| Fünfzehn Stufen      | halbrund                                              | Middot 2:5                 |
+| Asara                | 187 × 135                                             | Middot 5:1                 |
+| West–Ost             | 11 + 100 + 22 + 32 + 11 + 11                          | Middot 5:1                 |
+| Nord–Süd             | 8 + 12½ + 8 + 24 + 8 + 32 + 30 + 12½                  | Middot 5:2; Rambam 5:13–15 |
+| Haus                 | 100 × 100 × 100, hinten 70 breit                      | Middot 4:6–7               |
+| Ulam                 | Tor 40 hoch, 20 breit, fünf Eichenbalken              | Middot 3:7                 |
+| Altar                | 32 × 32, 58 Tefachim hoch, roter Faden in der Mitte   | Middot 3:1; Rambam 2       |
+| Rampe                | 32 × 16, im Süden                                     | Middot 3:3                 |
+| Bodenhöhen           | 0 / 6 / 13½ / 16 / 22                                 | Rambam 6:1–5               |
+| Traksin              | zwei Vorhänge, eine Elle Abstand                      | Joma 5:1                   |
 
 `npm run test:masse` prüft diese Zahlen bei jeder Änderung.
 
 ## Dienste
 
-| Szene | Quelle |
-|---|---|
-| 24 Wachen, drei davon Kohanim; Rundgang des Isch Har HaBajit mit Fackeln | Middot 1:1–2; Tamid 1:1 |
-| Payis im Kreis mit Fingerzählung, zwei Gruppen mit Fackeln | Joma 2:1; Tamid 1:2–3 |
-| Terumat HaDeshen: einer allein, ohne Licht außer dem des Altars | Tamid 1:4 |
-| Ausschau nach dem ersten Licht | Joma 3:1; Tamid 3:2 |
-| Ketoret: niemand zwischen Ulam und Altar | Tamid 6:3; Kelim 1:9 |
-| Birkat Kohanim auf den Stufen des Ulam, Hände über dem Haupt | Tamid 7:2 |
-| Schir: Segan mit Tuch, zwei silberne Trompeten, Becken, Niederwerfen | Tamid 7:3 |
-| Levi’im: zwölf Sänger, neun Kinorot, zwei Nevalim, ein Zelazal; Chalil nur an zwölf Tagen | Arachin 2:3–6 |
-| Aufgang rechts, Abgang links; Nissuch auf demselben Weg zurück | Sewachim 6:3 |
-| Pilger gehen rechts herum, Trauernde links | Middot 2:2 |
-| Keine Schuhe, kein Stab auf dem Tempelberg | Berachot 9:5 |
-| Kohanim barfuß | Sewachim 24a; Rambam, Biat HaMikdasch 5:17 |
-| Lechem HaPanim: Hereinbringende im Norden, Hinaustragende im Süden | Menachot 11:7 |
-| Simchat Beit HaScho’eva: goldene Leuchter, vier Leitern, Levi’im auf den Stufen | Sukka 5:2–4 |
-| Jom Kippur: Gewänder je Dienst, Stier, Lose, Kriat HaTora | Joma 3–7 |
+| Szene                                                                                     | Quelle                                     |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------ |
+| 24 Wachen, drei davon Kohanim; Rundgang des Isch Har HaBajit mit Fackeln                  | Middot 1:1–2; Tamid 1:1                    |
+| Payis im Kreis mit Fingerzählung, zwei Gruppen mit Fackeln                                | Joma 2:1; Tamid 1:2–3                      |
+| Terumat HaDeshen: einer allein, ohne Licht außer dem des Altars                           | Tamid 1:4                                  |
+| Ausschau nach dem ersten Licht                                                            | Joma 3:1; Tamid 3:2                        |
+| Ketoret: niemand zwischen Ulam und Altar                                                  | Tamid 6:3; Kelim 1:9                       |
+| Birkat Kohanim auf den Stufen des Ulam, Hände über dem Haupt                              | Tamid 7:2                                  |
+| Schir: Segan mit Tuch, zwei silberne Trompeten, Becken, Niederwerfen                      | Tamid 7:3                                  |
+| Levi’im: zwölf Sänger, neun Kinorot, zwei Nevalim, ein Zelazal; Chalil nur an zwölf Tagen | Arachin 2:3–6                              |
+| Aufgang rechts, Abgang links; Nissuch auf demselben Weg zurück                            | Sewachim 6:3                               |
+| Pilger gehen rechts herum, Trauernde links                                                | Middot 2:2                                 |
+| Keine Schuhe, kein Stab auf dem Tempelberg                                                | Berachot 9:5                               |
+| Kohanim barfuß                                                                            | Sewachim 24a; Rambam, Biat HaMikdasch 5:17 |
+| Lechem HaPanim: Hereinbringende im Norden, Hinaustragende im Süden                        | Menachot 11:7                              |
+| Simchat Beit HaScho’eva: goldene Leuchter, vier Leitern, Levi’im auf den Stufen           | Sukka 5:2–4                                |
+| Jom Kippur: Gewänder je Dienst, Stier, Lose, Kriat HaTora                                 | Joma 3–7                                   |
+
+## Musik zu den Diensten
+
+- Die Lieder sind neue Kompositionen aus den Sammlungen des Projekts. Die Melodien der Levi’im sind nicht überliefert;
+  die Musik ist Lernbegleitung und keine Darstellung dessen, was im Mikdash erklang.
+- Im Tempel sangen die Levi’im beim Weinguss des öffentlichen Opfers (Tamid 7:3; Arachin 11a–12a). Lieder zu anderen
+  Handlungen behaupten nicht, dass dort gesungen wurde. Den Gesang selbst zeigt die Szene „Shir shel Yom“.
+- Hallel steht nur an den achtzehn Tagen: acht Tage des Chag, acht Tage Chanukka, erster Tag Pesach, Schawuot
+  (Arachin 10a) – dazu bei der Schlachtung des Pessachopfers (Pesachim 5:7).
+- Musaf hat je Tag das eigene Lied (Schabbat, Rosch Chodesch, Pesach, Schawuot, Rosch HaSchana, Sukkot 1 und 2–7,
+  Schemini Azeret). Treffen mehrere zusammen, gilt »das Häufigere geht vor«: Schabbat, dann Rosch Chodesch, dann das
+  Fest (Sewachim 10:1).
+- „Thematisch zu“ statt „Zu“ steht dort, wo kein eigenes Lied vorliegt (Ir Miklat, Egla Arufa, Landansicht).
 
 ## Unterschiedliche Meinungen
 

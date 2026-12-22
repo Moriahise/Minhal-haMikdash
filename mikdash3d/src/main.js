@@ -2,6 +2,7 @@
 import './styles/main.css';
 import './simulation/schleife.js';
 import './mikdash/ansicht.js';
+import './ui/musik.js';
 import { DREI } from './scene/mesh3d.js';
 
 // Three.js wird nachgeladen: Bedienung und Kalender sind sofort da, die 3D-Ansicht folgt.

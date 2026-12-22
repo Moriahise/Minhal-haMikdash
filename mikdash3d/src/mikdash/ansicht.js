@@ -8,6 +8,7 @@ import { setCountryScope } from '../ui/land.js';
 import { baueMikdash } from './bau.js';
 import { aufWeg, baueDienst, laenge } from './dienst.js';
 import { BLICKE, ORT, ORTE } from './orte.js';
+import { TAKT } from '../ui/musiktakt.js';
 import { standhoehe } from './masse.js';
 import { grosseFlaechen, verdeckt } from './verdeckung.js';
 
@@ -238,16 +239,21 @@ export function rendereMikdash(dt) {
   if (sim.running && mikdash.dienst !== null) mikdash.dienst = null;
   const c = orbit3(),
     offen = $('modal').open;
-  if (mikdash.tour && !offen && elapsed - mikdash.tourSeit > 16) {
+  if (mikdash.tour && !offen && elapsed - mikdash.tourSeit > 16 && !TAKT.wartet()) {
     mikdash.tourSeit = elapsed;
     const i = ((mikdash.dienst ?? activeIndex()) + 1) % events.length;
     dienstWaehlen(i);
   }
   // Im Zeitraffer wechseln Dienste schneller, als man sie sehen kann: jede Szene bleibt mindestens acht Sekunden.
+  // Bei angehaltener Zeit kommt ein Wechsel nur von Hand und gilt sofort.
   const soll = mikdash.dienst ?? activeIndex();
   if (
     soll !== mikdash.szene &&
-    (mikdash.szene < 0 || mikdash.dienst !== null || elapsed - mikdash.szeneSeit > 8 || mikdash.szene >= events.length)
+    (mikdash.szene < 0 ||
+      !sim.running ||
+      mikdash.dienst !== null ||
+      elapsed - mikdash.szeneSeit > 8 ||
+      mikdash.szene >= events.length)
   ) {
     mikdash.szene = soll;
     mikdash.szeneSeit = elapsed;

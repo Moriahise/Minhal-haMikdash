@@ -14,13 +14,17 @@ import { Netz } from './umsetzung.js';
 import { Baeume } from './baeume.js';
 import { Figuren } from './figuren.js';
 import { Feuer } from './feuer.js';
+import { Blick } from './blick.js';
+import { Automatik, LEITER } from './automatik.js';
 
+// figur, baum: Bildhöhe in Pixeln, unter der die leichte Fassung genügt; takt: ms zwischen zwei Schattenkarten
 const STUFEN = {
-  hoch: { pixel: 2, schatten: 4096, fern: 70 },
-  mittel: { pixel: 1.5, schatten: 2048, fern: 38 },
-  schnell: { pixel: 1, schatten: 1024, fern: 16 },
+  hoch: { pixel: 2, schatten: 4096, figur: 50, baum: 120, takt: 45 },
+  mittel: { pixel: 1.5, schatten: 2048, figur: 80, baum: 180, takt: 60 },
+  schnell: { pixel: 1, schatten: 1024, figur: 170, baum: 320, takt: 110 },
 };
-const SPEICHER = 'minhal_3d_grafik';
+const SPEICHER = 'minhal_3d_grafik',
+  SPROSSE = 'minhal_3d_sprosse';
 
 class Renderer {
   constructor(flaeche) {
@@ -33,6 +37,7 @@ class Renderer {
     r.toneMappingExposure = 0.92;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
+    r.shadowMap.autoUpdate = false; // eigener Takt, siehe schattentakt()
     this.szene = new THREE.Scene();
     this.szene.fog = new THREE.Fog('#fff', 100, 1000);
     this.kamera = new THREE.PerspectiveCamera();
@@ -58,36 +63,46 @@ class Renderer {
     this.baeume = new Baeume(g);
     this.feuer = new Feuer(g);
     this.figuren = new Figuren(g);
+    this.umland.renderOrder = 2;
+    this.blick = new Blick();
     this.wahl = localStorage.getItem(SPEICHER) || 'auto';
-    this.stufe = this.wahl === 'auto' ? (matchMedia('(pointer: coarse)').matches ? 'mittel' : 'hoch') : this.wahl;
-    this.messung = { n: 0, t: 0, letzte: 0 };
+    // Automatik beginnt in der Mitte (Telefon: darunter) oder dort, wo sie zuletzt gut lief.
+    const gemerkt = parseInt(localStorage.getItem(SPROSSE), 10);
+    this.automatik = new Automatik(
+      Number.isInteger(gemerkt) ? gemerkt : matchMedia('(pointer: coarse)').matches ? 3 : 2,
+      (n) => localStorage.setItem(SPROSSE, n),
+    );
+    this.uebernimm();
+    // Ist das Bild aus dem Fenster gerollt, wird nicht gezeichnet.
+    this.sichtbar = true;
+    new IntersectionObserver((e) => {
+      this.sichtbar = e.at(-1).isIntersecting;
+      this.automatik.neu();
+    }).observe(flaeche.parentElement);
   }
   gruppe() {
     const g = new THREE.Group();
     this.szene.add(g);
     return g;
   }
+  uebernimm() {
+    [this.stufe, this.skala] = this.wahl === 'auto' ? LEITER[this.automatik.sprosse] : [this.wahl, 1];
+    this.groesse = null;
+  }
   setzeWahl(w) {
     this.wahl = w;
     localStorage.setItem(SPEICHER, w);
-    if (w !== 'auto') this.stufe = w;
-    this.groesse = null;
+    this.automatik.neu();
+    this.uebernimm();
   }
-  /** Automatik: nur herunterschalten, wenn das Gerät dauerhaft unter etwa 24 Bildern bleibt. */
-  miss(ms) {
-    const m = this.messung,
-      d = ms - m.letzte;
-    m.letzte = ms;
-    if (this.wahl !== 'auto' || d > 1000 || document.hidden) return;
-    m.n++;
-    m.t += d;
-    if (m.n < 90) return;
-    const mittel = m.t / m.n;
-    m.n = m.t = 0;
-    if (mittel > 42 && this.stufe !== 'schnell') {
-      this.stufe = this.stufe === 'hoch' ? 'mittel' : 'schnell';
-      this.groesse = null;
-    }
+  /** Schatten wandern langsam: Die Karte wird rund 20-mal je Sekunde erneuert statt in jedem Bild. */
+  schattentakt(ms, st) {
+    const neu = this.fest !== this.schattenfest || this.schattenradius !== this.himmel.licht.shadow.camera.right;
+    if (!neu && ms - (this.schattenzeit || 0) < st.takt) return;
+    this.schattenfest = this.fest;
+    this.schattenradius = this.himmel.licht.shadow.camera.right;
+    this.schattenzeit = ms;
+    this.r.shadowMap.needsUpdate = true;
   }
   statisch(mesh, einheit) {
     if (this.fest?.mesh === mesh) return;
@@ -141,18 +156,20 @@ class Renderer {
     };
   }
   zeichne() {
+    if (!this.sichtbar) return;
     const r = this.r,
       ms = performance.now(),
-      st = STUFEN[this.stufe],
-      px = Math.min(DPR, st.pixel),
-      c = orbit3(),
+      c = orbit3();
+    if (this.wahl === 'auto' && this.automatik.miss(ms)) this.uebernimm();
+    const st = STUFEN[this.stufe],
+      px = Math.min(DPR, st.pixel) * this.skala,
       g = `${W}|${H}|${px}`;
-    this.miss(ms);
     if (g !== this.groesse) {
       r.setPixelRatio(px);
       r.setSize(W, H, false);
       this.himmel.schattenqualitaet(st.schatten);
       this.groesse = g;
+      this.schattenfest = null;
     }
     uhr.value = elapsed;
     const land = !roomView && !ANSICHT[country.scope] && largeLandScene3(),
@@ -187,8 +204,9 @@ class Renderer {
     const fest = scene3d.mesh,
       dyn = scene3d.dynamic,
       alle = (n) => [...(fest[n] || []), ...(dyn[n] || [])];
-    this.baeume.setze(alle('baeume'));
-    this.figuren.setze(alle('agenten'), elapsed, [auge[0], auge[2], auge[1]], STUFEN[this.stufe].fern);
+    this.blick.setze(k, c.target, radius, H);
+    this.baeume.setze(alle('baeume'), this.blick, st.baum);
+    this.figuren.setze(alle('agenten'), elapsed, this.blick, st.figur);
     this.feuer.setze(
       alle('flammen'),
       alle('rauch'),
@@ -197,6 +215,7 @@ class Renderer {
       elapsed,
       fest.lichteinheit || 1,
     );
+    this.schattentakt(ms, st);
     r.render(this.szene, k);
   }
 }

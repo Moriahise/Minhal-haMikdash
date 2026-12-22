@@ -59,7 +59,7 @@ async function lauf(url, neu) {
   // Neue Bedienelemente der Version 14 zählen nicht zum Vergleich.
   if (neu)
     await page.addStyleTag({
-      content: '[data-scope="mikdash"], #grafikfeld, #archivlink { display: none !important; }',
+      content: '[data-scope="mikdash"], #grafikfeld, #archivlink, #musik { display: none !important; }',
     });
   const r = await page.evaluate(() => {
     const out = {};
