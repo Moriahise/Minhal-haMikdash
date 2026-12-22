@@ -61,7 +61,17 @@ Modell gibt nur Middot. Das Tormodell nach Jechezkel 40 bleibt in »Jerusalem & 
 - Musaf hat je Tag das eigene Lied (Schabbat, Rosch Chodesch, Pesach, Schawuot, Rosch HaSchana, Sukkot 1 und 2–7,
   Schemini Azeret). Treffen mehrere zusammen, gilt »das Häufigere geht vor«: Schabbat, dann Rosch Chodesch, dann das
   Fest (Sewachim 10:1).
-- „Thematisch zu“ statt „Zu“ steht dort, wo kein eigenes Lied vorliegt (Ir Miklat, Egla Arufa, Landansicht).
+- Am Schabbat singt der Tempelchor zum Musaf einen Teil von Haasinu und zum Tamid des Nachmittags im Wochenwechsel das
+  Schilfmeerlied, „Mi chamocha“ und das Brunnenlied (Rosch HaSchana 31a; Rambam, Temidin 6:9). Bei Haasinu läuft genau
+  der Abschnitt der Woche (HaSIW LaCh) nach der Zählung des Kalenders; die Aufteilung der Verse ist im Talmud nur mit
+  den Anfangsbuchstaben angegeben und wird verschieden überliefert. Nachmittags laufen Schilfmeerlied und Brunnenlied
+  nacheinander, der Wochenwechsel ist hier nicht nachgebildet.
+- Zur Lesung des Kohen Gadol an Jom Kippur laufen Wajikra 16, „Ach beAsor“ (Wajikra 23:27–32) und „uveAsor“
+  (Bamidbar 29:7–11, das er auswendig sagt), danach die acht Berachot (Joma 7:1).
+- Ir Miklat: Jehoschua 20–21 und Bamidbar 35; Egla Arufa: Devarim 21:1–9; Landansicht: die Erbteile der Stämme
+  (Jehoschua 13–19), die Grenzen des Landes (Bamidbar 34) und Paraschat Behar.
+- Die Paraschalieder dauern rund 15 bis 75 Minuten. Wo nur einige Verse zur Handlung gehören, beginnt und endet das Lied an
+  diesen Versen; die Leiste nennt sie.
 
 ## Unterschiedliche Meinungen
 

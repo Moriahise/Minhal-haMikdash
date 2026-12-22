@@ -1,7 +1,8 @@
-// Spielt zu jeder gezeigten Handlung das passende Lied aus den vier Sammlungen.
+// Spielt zu jeder gezeigten Handlung das passende Lied aus den Sammlungen.
 // Geladen wird erst nach dem Einschalten und immer nur das Lied, das gerade läuft.
 import { DOMAIN, LIEDER, SAMMLUNGEN } from '../data/lieder.js';
 import { ANSICHTEN, RAEUME, liederZumDienst } from '../data/musik.js';
+import { STELLEN } from '../data/stellen.js';
 import { country } from '../data/orte.js';
 import { ROOM_BY_ID } from '../data/raeume.js';
 import { ritual } from '../data/riten.js';
@@ -35,8 +36,15 @@ export function lage() {
     nah: true,
   };
 }
-export const adresse = (id, feld = 3) =>
-  DOMAIN + SAMMLUNGEN[id[0]][0] + '/' + (LIEDER[id][feld] ? encodeURIComponent(LIEDER[id][feld]) : '');
+/** Lied oder Ausschnitt: Katalogeintrag, Sammlung, Beginn und Ende in Sekunden, Versangabe */
+export function lied(id) {
+  const [nr, von = 0, bis = Infinity, vers = ''] = STELLEN[id] || [id];
+  return { l: LIEDER[nr], sammlung: SAMMLUNGEN[nr[0]], von, bis, vers };
+}
+export const adresse = (id, feld = 3) => {
+  const { l, sammlung } = lied(id);
+  return DOMAIN + sammlung[0] + '/' + (l[feld] ? encodeURIComponent(l[feld]) : '');
+};
 
 let wahl = { an: false, laut: 60, art: 'dienst' };
 try {
@@ -52,8 +60,10 @@ const merke = () => {
   }
 };
 /** Laufender Zustand; für Prüfungen lesbar */
-export const MUSIK = { an: false, id: null, lage: null, durch: null, fehler: 0, ton, wahl };
-let blende = 0;
+export const MUSIK = { an: false, id: null, lage: null, durch: null, fertig: false, aus: null, fehler: 0, ton, wahl };
+let blende = 0,
+  jetzt = null; // Lied oder Ausschnitt, der gerade läuft
+const zuEnde = () => MUSIK.fertig || ton.ended;
 
 function lautstaerke(ziel, dauer, dann) {
   clearInterval(blende);
@@ -68,7 +78,7 @@ function lautstaerke(ziel, dauer, dann) {
   }, 40);
 }
 function beschrifte(hinweis) {
-  const l = LIEDER[MUSIK.id];
+  const { l, sammlung, vers } = MUSIK.id ? lied(MUSIK.id) : {};
   $('musikan').textContent = MUSIK.an ? 'Ⅱ Musik aus' : '♫ Musik an';
   $('musikan').setAttribute('aria-pressed', MUSIK.an);
   $('musikweiter').disabled = !MUSIK.an;
@@ -77,15 +87,20 @@ function beschrifte(hinweis) {
     $('musiktitel').textContent = l[0];
     $('musikhe').textContent = l[1];
     $('musikbezug').textContent =
-      `${MUSIK.lage.nah ? 'Zu' : 'Thematisch zu'}: ${MUSIK.lage.titel} · Sammlung ${SAMMLUNGEN[MUSIK.id[0]][1]}`;
+      `${MUSIK.lage.nah ? 'Zu' : 'Thematisch zu'}: ${MUSIK.lage.titel}${vers && ` · ${vers}`} · Sammlung ${sammlung[1]}`;
     $('musikseite').href = adresse(MUSIK.id, 4);
   }
   if (hinweis) $('musikbezug').textContent = hinweis;
 }
 function spiele(id, sofort) {
   const los = () => {
+    clearInterval(blende);
     MUSIK.id = id;
-    ton.src = adresse(id);
+    MUSIK.fertig = false;
+    MUSIK.aus = null;
+    jetzt = lied(id);
+    // »#t=« lässt den Browser gleich ab dieser Stelle laden, nicht das ganze Lied
+    ton.src = adresse(id) + (jetzt.von ? '#t=' + jetzt.von : '');
     ton.volume = sofort ? wahl.laut / 100 : 0;
     beschrifte();
     ton
@@ -95,9 +110,9 @@ function spiele(id, sofort) {
         if (!sofort) lautstaerke(wahl.laut / 100, 900);
         if (navigator.mediaSession && window.MediaMetadata)
           navigator.mediaSession.metadata = new MediaMetadata({
-            title: LIEDER[id][0],
-            artist: LIEDER[id][1],
-            album: SAMMLUNGEN[id[0]][1],
+            title: jetzt.l[0],
+            artist: jetzt.l[1],
+            album: jetzt.sammlung[1],
           });
       })
       .catch((e) => {
@@ -119,11 +134,12 @@ function folge(erzwungen) {
     alt = MUSIK.lage;
   if (!erzwungen && alt && neu.schluessel === alt.schluessel) return void (alt.bewusst = neu.bewusst);
   const vonHand = erzwungen || !alt || neu.bewusst !== alt.bewusst,
-    laeuft = MUSIK.id && !ton.ended && !ton.error;
+    laeuft = MUSIK.id && !zuEnde() && !ton.error;
   if (!vonHand && laeuft) {
     // Sonst erst nach dem Ende des Lieds – außer dieser Dienst hatte sein Lied schon ganz.
     if (wahl.art !== 'dienst' && MUSIK.durch !== alt.schluessel) return;
-    if (wahl.art === 'dienst' && ton.currentTime < (sim.speed <= 10 && sim.running ? 60 : MINDESTENS)) return;
+    if (wahl.art === 'dienst' && ton.currentTime - jetzt.von < (sim.speed <= 10 && sim.running ? 60 : MINDESTENS))
+      return;
   }
   if (neu.schluessel !== alt?.schluessel) MUSIK.durch = null;
   MUSIK.lage = neu;
@@ -143,30 +159,42 @@ function schalte(an, hinweis) {
     beschrifte(hinweis);
   }
 }
-ton.addEventListener('ended', () => {
-  if (!MUSIK.an) return;
+function geendet() {
+  if (!MUSIK.an || MUSIK.fertig) return;
+  MUSIK.fertig = true;
+  ton.pause();
   const alt = MUSIK.lage.schluessel;
   MUSIK.durch = alt;
   // Die angehaltene Uhr läuft jetzt weiter; kommt dabei der nächste Dienst, übernimmt folge(). Sonst nächstes Lied.
   setTimeout(
     () => {
-      if (!MUSIK.an || !ton.ended || MUSIK.lage.schluessel !== alt) return;
+      if (!MUSIK.an || !MUSIK.fertig || MUSIK.lage.schluessel !== alt) return;
       if (lage().schluessel === alt) weiter();
       else folge(true);
     },
     wahl.art === 'lied' ? 1500 : 0,
   );
-});
+}
+ton.addEventListener('ended', geendet);
 ton.addEventListener('error', () => {
   if (!MUSIK.an || !ton.getAttribute('src')) return;
   // Einzelne Datei fehlt: weiter zum nächsten Lied. Fehlen mehrere, ist wohl das Internet weg.
   if (++MUSIK.fehler < Math.min(3, MUSIK.lage.lieder.length)) setTimeout(weiter, 400);
   else beschrifte('Lied nicht erreichbar. Besteht eine Internetverbindung?');
 });
-ton.addEventListener('timeupdate', () => ($('musiklauf').value = ton.duration ? ton.currentTime / ton.duration : 0));
+ton.addEventListener('timeupdate', () => {
+  if (!jetzt || !ton.duration) return;
+  const ende = Math.min(jetzt.bis, ton.duration);
+  $('musiklauf').value = Math.max(0, (ton.currentTime - jetzt.von) / (ende - jetzt.von));
+  if (ton.currentTime >= jetzt.bis) geendet();
+  else if (ton.currentTime > jetzt.bis - 0.9 && MUSIK.aus !== MUSIK.id) {
+    MUSIK.aus = MUSIK.id;
+    lautstaerke(0, 800);
+  }
+});
 
 TAKT.wartet = () =>
-  MUSIK.an && wahl.art === 'lied' && MUSIK.durch !== MUSIK.lage?.schluessel && !ton.paused && !ton.ended && !ton.error;
+  MUSIK.an && wahl.art === 'lied' && MUSIK.durch !== MUSIK.lage?.schluessel && !ton.paused && !zuEnde() && !ton.error;
 
 $('musiklaut').value = wahl.laut;
 $('musikart').value = wahl.art;

@@ -52,11 +52,13 @@ Die letzten beiden brauchen den laufenden Entwicklungsserver auf Port 5199 und P
 
 ## Musik
 
-Zu jeder Handlung läuft das passende Lied aus vier Sammlungen derselben Domain (Ge-ulla-Mikdasch,
-Nigunei-HaMo-adim-veSeder-Ha-Avodot, korbanot-bamikdash, Niggun). Die Tondateien werden nicht kopiert, sondern von
+Zu jeder Handlung läuft das passende Lied aus acht Sammlungen derselben Domain (Ge-ulla-Mikdasch,
+Nigunei-HaMo-adim-veSeder-Ha-Avodot, korbanot-bamikdash, Niggun, Shirei-Torah-u-Nevi-im-Part-A bis -D). Die Tondateien werden nicht kopiert, sondern von
 dort abgespielt – erst nach dem Einschalten und immer nur das laufende Lied.
 
 - Zuordnung ändern: `src/data/musik.js` (Dienste, Festtage, Ansichten, Räume; Kennung = Sammlung:Signatur).
+- Ausschnitte aus langen Liedern: `src/data/stellen.js` (Lied, Beginn und Ende in Sekunden, Verse). In `musik.js` steht
+  dann der Name des Ausschnitts statt der Kennung. Der Browser lädt erst ab dieser Stelle.
 - Danach `node werkzeuge/lieder.mjs`: holt Titel und Dateinamen neu nach `src/data/lieder.js`.
 - `npm run test:lieder` zeigt fehlende Dateien.
 
