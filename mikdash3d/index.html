@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Minhal HaMikdash · Das lebendige Jahr · 3D</title>
+    <meta name="description" content="Lebendige 3D-Lernansicht des Beit HaMikdash – mit Quellen aus Mischna, Talmud und Rambam." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="seal">מ</span>
+        <div>
+          <div class="eyebrow">MINHAL HAMIKDASH · AUTONOME SIMULATION</div>
+          <h1>Das lebendige Jahr <span lang="he" dir="rtl">מחזור עבודת המקדש</span></h1>
+        </div>
+      </div>
+      <div class="headActions">
+        <span id="status" class="badge">● Läuft automatisch</span><button id="help">Anleitung & Quellen</button
+        ><button id="full" title="Vollbild">⛶</button>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="left">
+        <div class="eyebrow">DIENSTTAG IN JERUSALEM</div>
+        <h2 id="hebdate"></h2>
+        <div id="civil" class="muted"></div>
+        <div id="fest" class="festival"></div>
+        <section class="clockpanel">
+          <div class="clock"><strong id="clock">—</strong><span id="sunlabel"></span></div>
+          <div id="civilIsrael" class="small muted"></div>
+          <div id="nowHeb" class="muted"></div>
+          <input id="time" type="range" min="0" max="1439" value="255" aria-label="Uhrzeit des Diensttags" />
+          <div class="small spread"><span>00:00</span><span>12:00</span><span>24:00</span></div>
+          <div class="controls">
+            <button id="play">Ⅱ Pause</button
+            ><button id="israelnow" title="Aktuelles Datum und aktuelle Uhrzeit in Israel aus der Geräteuhr">Jetzt in Israel</button
+            ><button id="next">Nächster Tag →</button>
+          </div>
+          <label for="speed">Zeitraffer</label
+          ><select id="speed">
+            <option value="180">Beobachten · 3 Min. / Tag</option>
+            <option value="60" selected>Tageslauf · 1 Min. / Tag</option>
+            <option value="10">Jahreslauf · 10 Sek. / Tag</option>
+            <option value="0.8">Jahresüberblick · 0,8 Sek. / Tag</option>
+          </select>
+        </section>
+        <section>
+          <div class="sectionhead">
+            <h3>Aktiver Dienst</h3>
+            <span id="stepcount" class="small"></span>
+          </div>
+          <h2 id="eventname" class="eventname"></h2>
+          <p id="eventdesc"></p>
+          <div id="eventsource" class="source"></div>
+          <div class="unit">
+            <span class="dot priest"></span>
+            <div id="mishmar"></div>
+          </div>
+          <div class="unit">
+            <span class="dot levi"></span>
+            <div id="shir"></div>
+          </div>
+        </section>
+        <section class="logsection">
+          <h3>Betriebschronik</h3>
+          <div id="log" aria-live="off"></div>
+        </section>
+      </aside>
+      <main>
+        <div class="maphead">
+          <div>
+            <span class="eyebrow" id="vieweyebrow">BEIT HAMIKDASH · VERSION 13</span>
+            <h2 id="viewtitle">Ein Jahr. Tausende Handgriffe.</h2>
+          </div>
+          <div class="mapbuttons">
+            <button id="backmap" hidden>← Umgebung</button><button id="allrooms">Alle Räume</button
+            ><button id="labels" class="active">Ortsnamen</button><button id="interior" class="active">Einblick</button
+            ><button id="home" title="Kamera zurücksetzen">⌖</button><button id="zoomout" aria-label="Verkleinern">−</button
+            ><button id="zoomin" aria-label="Vergrößern">+</button>
+          </div>
+        </div>
+        <div class="scopebar">
+          <div class="scopetabs" role="group" aria-label="Ansicht wählen">
+            <button data-scope="jerusalem" class="active">Jerusalem & Tempel</button><button data-scope="land">Ganzes Land</button
+            ><button data-scope="bikkurim">Bikkurim-Reise</button><button data-scope="moon">☽ Neumondsbestimmung</button
+            ><button data-scope="tithes">▥ Zehntabgaben</button><button data-scope="firstborn">Bechor & Peter Chamor</button
+            ><button data-scope="pidyon">Pidjon HaBen</button><button data-scope="refuge">Ir Miklat · Zuflucht</button
+            ><button data-scope="eglah">Eglah Arufah · Nachal</button><button data-scope="para">Para Aduma · Mashiach</button>
+          </div>
+          <button id="countrysources" class="textbtn">Land & Bikkurim · Quellen ↗</button>
+        </div>
+        <div id="countrypanel" hidden>
+          <div class="countrytools">
+            <input
+              id="citysearch"
+              type="search"
+              placeholder="Stadt, Stamm oder hebräischer Name …"
+              aria-label="Levitenstädte suchen"
+            /><select id="cityfilter" aria-label="Stadtgruppe">
+              <option value="all">Alle 48 Levitenstädte</option>
+              <option value="priest">13 Priesterstädte</option>
+              <option value="levi">35 weitere Levitenstädte</option>
+              <option value="refuge">6 besondere Zufluchtsstädte</option></select
+            ><button id="landoverview">⌖ Landesübersicht</button><button id="landanimation">Ⅱ Stadtleben</button>
+          </div>
+          <div class="placebar">
+            <label for="placechoice">Ort oder Region</label
+            ><select id="placechoice" aria-label="Ort oder Region auswählen"></select
+            ><button id="placefocus">Kartenausschnitt</button><button id="placecity">Stadtansicht</button
+            ><select id="cityview" aria-label="Stadtbereich betrachten" hidden>
+              <option value="all">Stadt & Umland</option>
+              <option value="gate">Stadttor</option>
+              <option value="study">Lehrhof</option>
+              <option value="water">Wasser & Quellen</option>
+              <option value="fields">Getreidefelder</option>
+              <option value="orchard">Obstgärten & Baumkulturen</option>
+              <option value="pasture">Herden & Weiden</option>
+              <option value="geology">Gestein & Gelände</option>
+            </select>
+          </div>
+          <div class="layerbar">
+            <label><input id="layercover" type="checkbox" checked /> Wald & Gehölze</label
+            ><label><input id="layergeology" type="checkbox" checked /> Gestein & Felsgruppen</label
+            ><label><input id="layeragriculture" type="checkbox" checked /> Landwirtschaft & Tiere</label>
+          </div>
+          <div id="geolegend" class="geolegend"></div>
+          <div class="citycard">
+            <div>
+              <h3 id="citytitle"></h3>
+              <p id="citydescription"></p>
+              <div id="citybiome"></div>
+              <div id="croplegend" class="croplegend" hidden></div>
+              <span id="citysource" class="source"></span>
+            </div>
+            <div class="cityactions">
+              <button id="citybackbuilding" hidden>← Stadt & Umland</button><button id="citydetails" hidden>Ort & Quellen</button
+              ><button id="citystartrefuge" hidden>Ir-Miklat-Ablauf →</button
+              ><button id="citystartfirstborn" hidden>Erstgeburt von hier →</button
+              ><button id="citystarttithe" hidden>Zehntabgaben →</button><button id="citystartbik" hidden>Bikkurim von hier →</button>
+            </div>
+          </div>
+        </div>
+        <div id="bikpanel" hidden>
+          <div id="bikspecies" class="bikspecies" role="group" aria-label="Eine der sieben Arten auswählen"></div>
+          <div class="countrytools">
+            <button id="bikplay">Ⅱ Reise pausieren</button><button id="bikprev" aria-label="Vorheriger Bikkurim-Schritt">←</button
+            ><select id="bikstage" aria-label="Bikkurim-Schritt"></select
+            ><button id="biknext" aria-label="Nächster Bikkurim-Schritt">→</button
+            ><select id="bikspeed" aria-label="Geschwindigkeit der Bikkurim-Reise">
+              <option value="0.5">Langsam · ½×</option>
+              <option value="1" selected>Normal · 1×</option>
+              <option value="2">Schnell · 2×</option></select
+            ><label class="bikfollow"><input id="bikfollow" type="checkbox" checked />Kamera folgt Schritten</label>
+          </div>
+          <div class="biksettings">
+            <label>Herkunftsgebiet<select id="bikorigin"></select></label
+            ><label
+              >Jahresphase<select id="bikseason">
+                <option value="shavuot">Beispiel ab Shavuot</option>
+                <option value="late">Beispiel nach Sukkot</option>
+                <option value="current">Laufendes Jahresdatum</option>
+              </select></label
+            ><label
+              >Bringer · Voraussetzungen angenommen<select id="bikpresenter">
+                <option value="owner">Landbesitzer</option>
+                <option value="kohen">Kohen mit eigenem Land</option>
+                <option value="levi">Levi mit eigenem Land</option>
+                <option value="ger">Ger mit eigenem Land</option>
+                <option value="woman">Frau</option>
+                <option value="agent">Beauftragter</option>
+              </select></label
+            ><label
+              >Korbansicht im Schritt 4<select id="bikbasket">
+                <option value="separate">Je Art ein Korb</option>
+                <option value="layers">Ein Korb · Schichtenschnitt</option>
+              </select></label
+            >
+          </div>
+          <div class="bikstory">
+            <div class="spread"><b id="bikstep">1 / 10</b><span class="small muted">Automatische Lernreise</span></div>
+            <p id="bikdescription"></p>
+            <div id="bikmark" class="bikmark"></div>
+            <div id="bikseasonstatus" class="bikseasonstatus"></div>
+            <div id="biksource" class="source"></div>
+            <div class="bikprogress"><i id="bikprogress"></i></div>
+          </div>
+        </div>
+        <div id="ritualpanel" class="ritualtoolbar" hidden>
+          <div class="ritualcontrols">
+            <button id="ritualplay">Ⅱ Ablauf pausieren</button><button id="ritualprev" aria-label="Voriger Schritt">←</button
+            ><select id="ritualstage" aria-label="Schritt auswählen"></select
+            ><button id="ritualnext" aria-label="Nächster Schritt">→</button
+            ><select id="ritualspeed" aria-label="Ablaufgeschwindigkeit">
+              <option value="0.5">Langsam · ½×</option>
+              <option value="1" selected>Normal · 1×</option>
+              <option value="2">Schnell · 2×</option></select
+            ><label class="ritualfollow"><input id="ritualfollow" type="checkbox" checked />Kamera folgt Schritten</label
+            ><button id="expansionsources" class="textbtn">Quellen & Modelle ↗</button>
+          </div>
+          <div id="moonsettings" class="ritualsettings">
+            <label
+              >Beobachtungsfall<select id="mooncase">
+                <option value="valid">Gültige Sichelbeobachtung</option>
+                <option value="clouds">Wolken · keine gültige Sichtung</option>
+                <option value="late">Entscheidung erst nach Tagesende</option>
+              </select></label
+            ><label
+              >Übermittlung · getrennte Epochen<select id="moonsignal">
+                <option value="messengers">Boten · spätere Übermittlung</option>
+                <option value="fires">Fackelkette · frühere Übermittlung</option>
+              </select></label
+            >
+          </div>
+          <div id="tithesettings" class="ritualsettings" hidden>
+            <label
+              >Abgabenweg<select id="tithekind">
+                <option value="produce">Ernte · Terumot & Ma’asrot</option>
+                <option value="animals">Viehzehnt · Ma’aser Behema</option>
+              </select></label
+            ><label
+              >Erntejahr im Schemitta-Zyklus<select id="titheyear">
+                <option value="1">1 · Ma’aser Scheni</option>
+                <option value="2">2 · Ma’aser Scheni</option>
+                <option value="3">3 · Ma’aser Ani</option>
+                <option value="4">4 · Ma’aser Scheni</option>
+                <option value="5">5 · Ma’aser Scheni</option>
+                <option value="6">6 · Ma’aser Ani</option>
+                <option value="7">7 · Schemitta / Hefker</option>
+              </select></label
+            ><label>Ernte-Einheiten<input id="titheamount" type="number" min="10" max="100000" value="1000" step="10" /></label
+            ><label>Herkunft<select id="titheorigin"></select></label
+            ><label id="titheanimallabel"
+              >Jungtiergruppe<select id="titheanimal" hidden>
+                <option value="sheep">Schafe</option>
+                <option value="goat">Ziegen</option>
+                <option value="cattle">Rinder</option>
+              </select></label
+            ><label class="check"><input id="titheredeem" type="checkbox" /> Eigene Auslösung des Ma’aser Scheni auf Geld</label>
+          </div>
+          <div id="firstbornsettings" class="ritualsettings" hidden>
+            <label
+              >Erstgeburtsweg<select id="firstbornkind">
+                <option value="kosher">Bechor · Rind, Schaf, Ziege</option>
+                <option value="donkey">Peter Chamor · Eselerstling</option>
+              </select></label
+            ><label id="firstbornanimallabel"
+              >Tierart<select id="firstbornanimal">
+                <option value="sheep">Schaf / Lamm</option>
+                <option value="goat">Ziege / Zicklein</option>
+                <option value="cattle">Rind / Kalb</option>
+              </select></label
+            ><label
+              >Lehrfall<select id="firstbornstatus">
+                <option value="whole">Männlicher Erstling · ohne Makel</option>
+                <option value="blemish">Bechor · anerkannter bleibender Makel</option>
+                <option value="exempt">Keine erste männliche Geburt</option>
+              </select></label
+            ><label id="donkeywaylabel" hidden
+              >Peter-Chamor-Zweig<select id="donkeyway">
+                <option value="redeem">Auslösen mit Seh · vorrangig</option>
+                <option value="arifah">Nicht ausgelöst · Arifa / Genickbruch</option>
+              </select></label
+            ><label id="donkeysehlabel" hidden
+              >Auslösungstier · Seh<select id="donkeyseh">
+                <option value="sheep">Lebendes Schaf</option>
+                <option value="goat">Lebende Ziege</option>
+              </select></label
+            ><label>Herkunft<select id="firstbornorigin"></select></label>
+          </div>
+          <div id="pidyonsettings" class="ritualsettings" hidden>
+            <label
+              >Familienfall<select id="pidyoncase">
+                <option value="eligible">Erster Sohn · Israelitenfamilie</option>
+                <option value="father">Vater ist Kohen oder Levi</option>
+                <option value="mother">Mutter ist Bat Kohen oder Bat Levi</option>
+                <option value="section">Geburt durch Kaiserschnitt</option>
+                <option value="earlier">Mutter hatte bereits eine Geburt</option>
+              </select></label
+            ><label
+              >31. Lebenstag<select id="pidyoncalendar">
+                <option value="weekday">Werktag · Feier kann stattfinden</option>
+                <option value="shabbat">Schabbat · auf Werktag verschieben</option>
+              </select></label
+            >
+          </div>
+          <div id="refugesettings" class="ritualsettings" hidden>
+            <label>Zufluchtsstadt<select id="refugecity"></select></label><label>Herkunft<select id="refugeorigin"></select></label
+            ><label
+              >Gerichtlich festgestellter Lehrfall<select id="refugecase">
+                <option value="shogeg">Schogeg · Galut-pflichtig</option>
+                <option value="ones">Nahe Ones · außergewöhnlicher Unfall</option>
+                <option value="negligence">Nahe Vorsatz · schwere Fahrlässigkeit</option>
+                <option value="intentional">Vorsätzliche Tötung</option>
+              </select></label
+            ><label
+              >Ende des Beispiels<select id="refugehp">
+                <option value="death">Später: maßgeblicher Kohen Gadol stirbt</option>
+                <option value="alive">Kohen Gadol lebt · Galut dauert an</option>
+                <option value="none">Beim Urteil kein Kohen Gadol</option>
+              </select></label
+            >
+          </div>
+          <div id="eglahsettings" class="ritualsettings" hidden>
+            <label
+              >Ermittlung<select id="eglahcase">
+                <option value="unknown">Täter bleibt unbekannt</option>
+                <option value="before">Täter vor Arifa identifiziert</option>
+                <option value="after">Täter erst nach Arifa identifiziert</option>
+              </select></label
+            ><label
+              >Städte im Messmodell<select id="eglahpopulation">
+                <option value="equal">Gleiche Bevölkerung · Nähe zählt</option>
+                <option value="majority">Stadt B hat größere Bevölkerung</option>
+              </select></label
+            >
+          </div>
+        </div>
+        <div id="parasettings" class="ritualsettings" hidden>
+          <button id="parareplay">↻ Von Anfang</button><button id="parabridge">Bögen im Detail</button
+          ><label><input id="paraking" type="checkbox" checked /> Mashiach als Symbolfigur</label
+          ><label><input id="paraloop" type="checkbox" /> Ablauf wiederholen</label>
+        </div>
+        <div class="landscapebar">
+          <div class="landscapetabs">
+            <button data-landscape="overview" class="active">Umgebung</button><button data-landscape="temple">Tempelberg</button
+            ><button data-landscape="shiloach">Shiloach & Aufstieg</button><button data-landscape="olives">Ölberg</button
+            ><button data-landscape="eastlink">Ost-Verbindung</button><button data-landscape="paraBridge">Para-Aduma-Übergang</button
+            ><button data-landscape="water">Wasserwege</button><button data-landscape="walls">Stadtmauer</button
+            ><button data-landscape="tribalroad">Stammesstraße</button><button data-landscape="david">Davidstadt</button
+            ><button data-landscape="palace">Palast</button><button data-landscape="cedars">Zederngarten</button>
+          </div>
+          <button id="landscapesources" class="textbtn">Ausrichtung & Quellen ↗</button>
+        </div>
+        <div class="landscapecaption" id="landscapecaption">JERUSALEM · Zwei Täler, ein Berg und die Wege der Pilger</div>
+        <div class="royalnav">
+          <button id="royalcitysources" class="textbtn">Stadtmauer & Palast · Quellen ↗</button
+          ><button data-room="city_wall">Zwölf Stadttore</button><button data-room="royalAudience">Palast betreten</button
+          ><button data-room="cedarGarden">Garten betreten</button>
+        </div>
+        <div class="servicebar">
+          <div class="servicebuttons">
+            <button id="focusmusic">♫ Levi’im & Musiker</button><button id="focuswatch">◈ Wachen</button
+            ><button id="gatedirectory">▥ Tore</button><button id="tribalroute">Tore → Shiloach</button
+            ><select id="gatemodel" aria-label="Torbild wählen">
+              <option value="ezekiel" selected>Tore · Jecheskel</option>
+              <option value="middot">Tore · Middot</option>
+            </select>
+          </div>
+          <span id="peoplecaption">♫ Gesang & Instrumente · L: Levi-Wache · K: Kohen-Wache</span>
+        </div>
+        <div class="camerabar">
+          <div class="camerabuttons">
+            <button id="viewperspective" class="active">◈ Perspektive</button><button id="viewbird">⌄ Vogelperspektive</button
+            ><button id="turnleft" aria-label="45 Grad nach links drehen">↶</button
+            ><button id="turnright" aria-label="45 Grad nach rechts drehen">↷</button
+            ><button
+              id="focuspoint"
+              class="pointbtn"
+              title="Aktivieren und einen sichtbaren Punkt anklicken. Doppelklick zieht ebenfalls heran."
+            >
+              ⌖ Punkt heranziehen</button
+            ><button id="vieworbit">↻ Rundfahrt</button>
+          </div>
+          <label class="tiltcontrol"
+            >Blickhöhe <input id="pitch3" type="range" min="10" max="90" value="37" aria-label="3D-Kamera neigen" /></label
+          ><label class="visioncontrol"><input id="visionwater" type="checkbox" /> Jecheskel 47 · Wasser nach Osten</label
+          ><span id="camerareadout">Freie 3D-Sicht</span>
+        </div>
+        <div class="mapwrap">
+          <canvas id="world3d" hidden aria-hidden="true"></canvas
+          ><canvas
+            id="world"
+            aria-label="Dreidimensionale Tempelsimulation. Orte anklicken. Ziehen dreht, Umschalt und Ziehen verschiebt, Mausrad zoomt."
+            tabindex="0"
+          ></canvas>
+          <div class="mapnote"><span id="season"></span><span>SCHEMATISCHE LERNANSICHT</span></div>
+          <div class="legend">
+            <span><i class="dot priest"></i> Kohanim</span><span><i class="dot levi"></i> Levi’im / Gesang</span
+            ><span><i class="dot visitor"></i> Besucher</span><span><i class="dot musician"></i> Musiker</span
+            ><span><i class="dot leviguard"></i> Wache</span><span><i class="dot worker"></i> Versorgung</span>
+          </div>
+          <div id="countrybadge" class="countrybadge" hidden></div>
+          <div id="hint" class="maphint">Ziehen: drehen · Umschalt: verschieben · Mausrad: zoomen</div>
+          <div id="toast" role="status"></div>
+        </div>
+        <section id="ritualstory" class="ritualstory" hidden>
+          <div class="spread">
+            <h3 id="ritualtitle"></h3>
+            <span class="small muted">Automatischer Ablauf</span>
+          </div>
+          <p id="ritualdescription"></p>
+          <div id="ritualcounter" class="ritualcounter"></div>
+          <div id="ritualsource" class="source"></div>
+          <div class="ritualprogress"><i id="ritualprogress"></i></div>
+          <div id="titheledger" class="titheledger" hidden></div>
+          <div id="justiceledger" class="firstbornledger justiceledger" hidden></div>
+          <div id="firstbornledger" class="firstbornledger" hidden></div>
+          <div id="paraledger" hidden></div>
+          <div id="parasteps" hidden aria-label="Para-Aduma-Schritte"></div>
+          <div id="ritualnote" class="ritualnote"></div>
+        </section>
+        <details id="citydirectory" hidden open>
+          <summary>Städteverzeichnis · <span id="citycount" class="landcount"></span></summary>
+          <div id="citylist"></div>
+        </details>
+        <div id="roompanel" hidden>
+          <div id="roombreadcrumb"></div>
+          <div class="roommotionbar">
+            <button id="roomanimplay">Ⅱ Raumanimation</button
+            ><select id="roomanimspeed" aria-label="Geschwindigkeit der Raumanimation">
+              <option value="0.5">Langsam</option>
+              <option value="1" selected>Normal</option>
+              <option value="2">Schnell</option></select
+            ><span id="roomanimmode" class="small muted"></span>
+          </div>
+          <div class="workaction">
+            <span id="roomaction"></span>
+            <div class="workprogress"><i id="roomactionprogress"></i></div>
+          </div>
+          <div class="roomlayout">
+            <div>
+              <div class="spread">
+                <h2 id="roomname"></h2>
+                <span id="roomaccess" class="badge"></span>
+              </div>
+              <p id="roomdescription"></p>
+              <div id="roomlive" class="roomlive"></div>
+              <div id="roomconnections"></div>
+              <div id="roomsource" class="source"></div>
+            </div>
+            <div class="fixturepanel">
+              <div class="eyebrow">EINRICHTUNG ANKLICKEN</div>
+              <div id="fixturebuttons"></div>
+              <div id="fixturedetail"></div>
+            </div>
+          </div>
+        </div>
+        <div class="daystrip">
+          <div class="spread">
+            <h3>Der automatische Tagesablauf</h3>
+            <span class="small">Schritte anklicken zum Beobachten</span>
+          </div>
+          <div id="timeline"></div>
+        </div>
+        <div class="yearpanel">
+          <div class="spread">
+            <div>
+              <span class="eyebrow">DER GANZE JAHRESKREIS</span>
+              <h3 id="yeartitle"></h3>
+            </div>
+            <div><button id="calendar">Kalender öffnen</button><button id="report">Jahresbilanz</button></div>
+          </div>
+          <div id="yearbar"></div>
+          <div class="spread small"><span id="yearprogress"></span><span id="yearend"></span></div>
+        </div>
+      </main>
+      <aside class="right">
+        <section>
+          <div class="eyebrow">GEBÄUDE & KAMMERN</div>
+          <div class="spread">
+            <h3 id="roomcount">Raumverzeichnis</h3>
+            <button id="follow" class="textbtn">Dienst folgen: aus</button>
+          </div>
+          <input id="roomsearch" type="search" placeholder="Raum suchen …" aria-label="Räume filtern" />
+          <div id="roomlist"></div>
+        </section>
+        <section>
+          <div class="eyebrow">TEMPELBETRIEB</div>
+          <h3>Alles greift ineinander</h3>
+          <div id="departments"></div>
+        </section>
+        <section>
+          <div class="spread">
+            <h3>Bedarf heute</h3>
+            <button id="demand" class="textbtn">Details ↗</button>
+          </div>
+          <div id="resources"></div>
+          <p class="small muted">
+            Bestände und Lieferungen sind Modellwerte. Der öffentliche Tagesbedarf kommt aus deinem Korbanot-Planer.
+          </p>
+        </section>
+        <section>
+          <h3>Automatik</h3>
+          <div class="autoline"><span>✓</span> Dienste nach Tages- und Festplan</div>
+          <div class="autoline"><span>✓</span> Rotation der 24 Mishmarot</div>
+          <div class="autoline"><span>✓</span> Bedarf und Nachlieferungen</div>
+          <div class="autoline"><span>✓</span> Fortschritt alle 5 Sekunden sichern</div>
+          <label class="check"><input id="loop" type="checkbox" checked /> Nach dem Jahr automatisch weiter</label>
+          <div class="controls"><button id="export">Sicherung</button><button id="importbtn">Laden</button></div>
+          <input id="importfile" type="file" accept="application/json" hidden />
+          <div id="storage" class="small muted"></div>
+        </section>
+      </aside>
+    </div>
+    <footer>
+      Hachana / Lernsimulation · Kalender für Israel · Rekonstruktion nach den Daten des beigefügten Projekts ·
+      <button id="reset" class="textbtn">Neuer Jahreslauf</button>
+    </footer>
+    <dialog id="modal">
+      <div class="dialoghead">
+        <h2 id="modaltitle"></h2>
+        <button id="close" aria-label="Schließen">×</button>
+      </div>
+      <div id="modalbody"></div>
+    </dialog>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

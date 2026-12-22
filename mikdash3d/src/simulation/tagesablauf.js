@@ -1,0 +1,469 @@
+// Orte im Tempelbezirk und Ablauf eines Diensttags
+import './kalender.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
+import { DATA } from '../data/stammdaten.js';
+import {
+  DAY,
+  STATE,
+  addDays,
+  dateOf,
+  defaultState,
+  emptyTotals,
+  festInfo,
+  heb,
+  setSTATE,
+  tagesplan,
+} from './kalender.js';
+
+// Separate simulation state. Never reads or writes the management application's store.
+setSTATE(defaultState());
+STATE.settings.refShabbat = '2026-09-12';
+STATE.settings.refMishmar = 0;
+const SIM_KEY = 'minhal_living_year_v1',
+  $ = (id) => document.getElementById(id);
+const resourceNames = {
+  keves: 'Lämmer',
+  ayil: 'Widder',
+  par: 'Stiere',
+  seir: 'Ziegenböcke',
+  solet: 'Solet · Isaron',
+  shemen: 'Öl · Log',
+  yayin: 'Wein · Log',
+  ketoret: 'Ketoret · Maneh',
+  levona: 'Levona · Portionen',
+  wasser: 'Wasser · Log',
+  shemen_katit: 'Menora-Öl · Log',
+  etzim: 'Holz · Modelllasten',
+};
+const sourceLinks = {
+  tamid: 'https://www.sefaria.org/Mishnah_Tamid',
+  pesach: 'https://www.sefaria.org/Mishnah_Pesachim.5.1',
+  yk: 'https://www.sefaria.org/Mishnah_Yoma',
+  sukkot: 'https://www.sefaria.org/Mishnah_Sukkah.4',
+  musaf: 'https://www.sefaria.org/Numbers.28',
+  shir: 'https://www.sefaria.org/Mishnah_Tamid.7.4',
+};
+const places = [
+  {
+    id: 'heichal',
+    name: 'Heichal & Ulam',
+    he: 'היכל ואולם',
+    x: 23,
+    y: 28,
+    w: 14,
+    d: 16,
+    h: 26,
+    color: '#d8c9a4',
+    dept: 'Heichal',
+    desc: 'Ketoret, Menora und Shulchan. Der westliche Bereich zeigt schematisch das Kodesh HaKodashim. Zugang zur innersten Kammer wird nur beim entsprechenden Yom-Kippur-Dienst dargestellt.',
+    source: 'Middot 4; Tamid 6; Yoma 5',
+  },
+  {
+    id: 'altar',
+    name: 'Mizbe’ach',
+    he: 'מזבח העולה',
+    x: 50,
+    y: 26,
+    w: 9,
+    d: 10,
+    h: 7,
+    color: '#c0b299',
+    dept: 'Avoda',
+    desc: 'Öffentlicher Opferdienst, Ma’aracha, Nesachim und Terumat HaDeshen. Der Aufgang liegt schematisch südlich. Darstellung ohne Blut oder Schlachtszenen.',
+    source: 'Middot 3:1–4; Tamid 1–7',
+  },
+  {
+    id: 'levi',
+    name: 'Duchan · Levi’im',
+    he: 'דוכן הלויים',
+    x: 65,
+    y: 27,
+    w: 4,
+    d: 20,
+    h: 2,
+    color: '#b2afa0',
+    dept: 'Levi’im',
+    desc: 'Die Levi’im begleiten den öffentlichen Dienst mit Gesang. Angezeigt wird der reguläre Shir shel Yom; besondere Festgesänge sind hier nicht vollständig rekonstruiert.',
+    source: 'Tamid 7:4; Arachin 2:3–6',
+  },
+  {
+    id: 'women',
+    name: 'Ezrat Nashim',
+    he: 'עזרת נשים',
+    x: 73,
+    y: 23,
+    w: 18,
+    d: 24,
+    h: 0.7,
+    color: '#c3b592',
+    dept: 'Besucher',
+    desc: 'Schematischer Besucherbereich. An Sukkot wird die nächtliche Simchat Beit HaSho’eva an zulässigen Modellnächten sichtbar.',
+    source: 'Middot 2:5; Sukka 5:1–4',
+  },
+  {
+    id: 'moked',
+    name: 'Beit HaMoked',
+    he: 'בית המוקד',
+    x: 37,
+    y: 8,
+    w: 14,
+    d: 10,
+    h: 8,
+    color: '#b6a588',
+    dept: 'Kohanim',
+    desc: 'Nachtlager, Feuerraum und Vorbereitung der Kohanim. Die vier Payisot sind im Tagesablauf sichtbar; ihre Animation und Personenzahl sind schematisch.',
+    source: 'Middot 1:6–9; Tamid 1:1–2; Yoma 2',
+  },
+  {
+    id: 'gazit',
+    name: 'Lishkat HaGazit',
+    he: 'לשכת הגזית',
+    x: 38,
+    y: 57,
+    w: 13,
+    d: 10,
+    h: 9,
+    color: '#c1b48e',
+    dept: 'Beit Din',
+    desc: 'Lern- und Gerichtsbereich. Die Simulation stellt tagsüber die Arbeit des Beit Din schematisch dar. Die tatsächliche Mishmar-Rotation benötigt eine festgelegte Referenz.',
+    source: 'Middot 5:4; Sanhedrin 11:2',
+  },
+  {
+    id: 'stock',
+    name: 'Lishkot · Lager',
+    he: 'לשכות',
+    x: 58,
+    y: 9,
+    w: 12,
+    d: 9,
+    h: 6,
+    color: '#a79576',
+    dept: 'Versorgung',
+    desc: 'Vorräte für Solet, Öl, Wein und Kelim. Nachlieferungen erfolgen im Modell automatisch, außerhalb von Schabbat und Yom Tov. Mengenbedarf nach dem beiliegenden Tagesplan.',
+    source: 'Tamid 3:4; Menachot 8; Shekalim 5',
+  },
+  {
+    id: 'wood',
+    name: 'Holz & Werkstätten',
+    he: 'לשכת העצים',
+    x: 78,
+    y: 57,
+    w: 12,
+    d: 9,
+    h: 5,
+    color: '#a18e6d',
+    dept: 'Handwerk',
+    desc: 'Holzprüfung, Textilien, Metall, Reinigung und Vorbereitung. Werkstattaktivität und Verbrauchslogistik sind illustrative Modellabläufe.',
+    source: 'Middot 2:5; Tamid 2:3',
+  },
+  {
+    id: 'water',
+    name: 'Kiyor · Wasser',
+    he: 'כיור',
+    x: 43,
+    y: 39,
+    w: 3,
+    d: 3,
+    h: 3,
+    color: '#abac94',
+    dept: 'Tahara',
+    desc: 'Kiddush Yadayim veRaglayim vor dem Dienst. Wasserwege und die südlich dargestellte Wasserstelle sind schematisch.',
+    source: 'Tamid 1:4; Yoma 3:10',
+  },
+  {
+    id: 'animals',
+    name: 'Geprüfte Tiere',
+    he: 'לשכת הטלאים',
+    x: 19,
+    y: 9,
+    w: 12,
+    d: 9,
+    h: 5,
+    color: '#b49e7d',
+    dept: 'Versorgung',
+    desc: 'Vorbereitung und Prüfung der Tiere. Angezeigte Tiere sind Symbole; private Opfer und Pesach-Gruppengrößen sind nicht als reale Bestandszahlen angesetzt.',
+    source: 'Middot 1:6; Tamid 3:3–4',
+  },
+];
+const at = {
+  watch: [55, 53],
+  moked: [44, 21],
+  altar: [53, 39],
+  heichal: [34, 36],
+  inner: [25, 36],
+  levi: [66, 39],
+  gazit: [45, 54],
+  stock: [65, 21],
+  wood: [84, 53],
+  women: [82, 36],
+  water: [45, 44],
+  animals: [26, 21],
+  gate: [97, 36],
+  pool: [12, 57],
+};
+function yearStart(year) {
+  let d = `${year - 3761}-08-01`;
+  for (let i = 0; i < 100; i++, d = addDays(d, 1)) {
+    const h = heb(d);
+    if (h.year === year && h.month === 'Tishri' && h.day === 1) return d;
+  }
+  throw Error('Hebräisches Jahr außerhalb des unterstützten Bereichs');
+}
+function makeYear(year) {
+  const start = yearStart(year),
+    end = yearStart(year + 1),
+    days = [],
+    months = [];
+  let totals = emptyTotals();
+  for (let iso = start; iso < end; iso = addDays(iso, 1)) {
+    const p = tagesplan(iso);
+    days.push(p);
+    for (const k in totals) totals[k] += p.totals[k];
+    let m = months[months.length - 1];
+    if (!m || m.month !== p.heb.month) {
+      m = { month: p.heb.month, start: days.length - 1, days: [] };
+      months.push(m);
+    }
+    m.days.push(p);
+  }
+  return { year, start, end, days, months, totals };
+}
+// Civil time in Jerusalem, including the date-dependent summer/winter offset.
+const ISRAEL_CLOCK = new Intl.DateTimeFormat('en-CA-u-ca-gregory-nu-latn', {
+  timeZone: 'Asia/Jerusalem',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+});
+function israelNow(at = new Date()) {
+  const p = Object.fromEntries(
+    ISRAEL_CLOCK.formatToParts(at)
+      .filter((v) => v.type !== 'literal')
+      .map((v) => [v.type, v.value]),
+  );
+  return {
+    iso: p.year + '-' + p.month + '-' + p.day,
+    h: Number(p.hour) + Number(p.minute) / 60 + Number(p.second) / 3600,
+  };
+}
+function sunlight(iso) {
+  const d = dateOf(iso),
+    n = Math.round((d - Date.UTC(d.getUTCFullYear(), 0, 0)) / DAY),
+    length = 12 + 2.15 * Math.sin((2 * Math.PI * (n - 80)) / 365.25),
+    utcNoon = new Date(iso + 'T12:00:00Z'),
+    offset = israelNow(utcNoon).h - 12,
+    noon = 12 + offset - 35.235 / 15;
+  return { rise: noon - length / 2, set: noon + length / 2, length };
+}
+function schedule(p) {
+  const f = p.fest,
+    c = f.code,
+    sun = sunlight(p.iso),
+    sr = sun.rise,
+    ss = sun.set,
+    sh = sun.length / 12,
+    e = [];
+  const put = (h, title, site, desc, source = 'Tamid 1–7; Yoma 33a', type = 'priest') =>
+    e.push({ h, title, site, desc, source, type });
+  put(
+    0,
+    'Nachtwache',
+    'watch',
+    'Kohanim und Levi’im halten Wache. Das Altarfeuer bleibt sichtbar.',
+    'Middot 1:1–2',
+    'guard',
+  );
+  if (c.includes('yk')) {
+    DATA.checklisten.yomKippur.schritte.slice(2, 16).forEach((text, i) => {
+      const h = 3 + (i * (ss - 3)) / 14,
+        inner = [5, 6, 7, 12].includes(i),
+        site = inner
+          ? 'inner'
+          : /Parochet/.test(text)
+            ? 'heichal'
+            : /Torah/.test(text)
+              ? 'women'
+              : /Nacht/.test(text)
+                ? 'moked'
+                : /Tevila/.test(text)
+                  ? 'roofbath'
+                  : 'altar';
+      put(h, text.split(' – ')[0], site, text, DATA.checklisten.yomKippur.mekor, 'gadol');
+    });
+  } else {
+    const steps = DATA.checklisten.tamid.schritte;
+    const hours = [
+      sr - 1.7,
+      sr - 1.45,
+      sr - 1.2,
+      sr - 0.9,
+      sr - 0.55,
+      sr,
+      sr + 0.15,
+      sr + 0.4,
+      sr + 0.65,
+      sr + 0.9,
+      sr + 1.1,
+      sr + 1.25,
+      sr + 1.45,
+      sr + 1.7,
+      sr + 2,
+      sr + 2.3,
+      sr + 3,
+    ];
+    const sites = [
+      'moked',
+      'water',
+      'altar',
+      'gazit',
+      'animals',
+      'watch',
+      'heichal',
+      'altar',
+      'heichal',
+      'gazit',
+      'moked',
+      'heichal',
+      'heichal',
+      'altar',
+      'levi',
+      'altar',
+      'altar',
+    ];
+    steps.slice(0, 17).forEach((text, i) => {
+      if (i === 15 && !p.items.some((it) => it.titel.startsWith('Musaf'))) return;
+      put(
+        hours[i],
+        text.split(' – ')[0],
+        sites[i],
+        text,
+        i === 14 ? 'Tamid 7:3–4' : 'Tamid 1–7; Yoma 33a',
+        i === 14 ? 'levi' : 'priest',
+      );
+    });
+    if (!f.shabbat && !f.yomTov && !c.includes('rh2'))
+      put(
+        12,
+        'Lishkot & Werkstätten',
+        'wood',
+        'Lagerpflege, textile und handwerkliche Vorbereitung laufen im Hintergrund. Modellaktivität; keine festgelegte historische Uhrzeit.',
+        'Middot 2:5; Shekalim 5',
+        'worker',
+      );
+    let hour = c.includes('erevpesach') ? (dateOf(p.iso).getUTCDay() === 5 ? 6.5 : 7.5) : 8.5;
+    put(
+      sr + hour * sh,
+      'Tamid · Nachmittag',
+      'altar',
+      `Shechita nach ${hour} saisonalen Stunden; Darbringung eine saisonale Stunde später. Anschließend${c.includes('erevpesach') ? ' Korban Pesach.' : ' Abschluss der Nachmittagsdienste.'}`,
+      'Pesachim 5:1',
+    );
+    put(
+      sr + (hour + 1) * sh,
+      'Darbringung · Nachmittag',
+      'altar',
+      'Schematische Abschlussphase des Nachmittags-Tamid mit Mincha und Nesachim.',
+      'Pesachim 5:1',
+    );
+    if (c.includes('erevpesach') || c.includes('pesachsheni'))
+      for (let i = 0; i < 3; i++)
+        put(
+          sr + (hour + 1.25) * sh + i * 0.33,
+          `Korban Pesach · Gruppe ${i + 1}`,
+          'altar',
+          'Drei Kitot mit Hallel; Besucherzahlen und Dauer sind illustrative Modellwerte.',
+          'Pesachim 5:5–7',
+          'levi',
+        );
+    put(
+      Math.min(ss - 0.4, sr + (hour + 1.1) * sh),
+      'Ketoret & Menora · Abend',
+      'heichal',
+      'Abendliche Heichal-Dienste. Zeit und dargestellte Abfolge sind ein Modell; Einzelheiten folgen unterschiedlichen Shitot.',
+      'Tamid 6; Rambam Temidin uMusafin 3',
+    );
+  }
+  if (c.includes('sukkot')) {
+    put(
+      sr + 1.85,
+      'Nisuch HaMayim',
+      'altar',
+      'Wasser aus dem Shiloach: 3 Log im beigefügten Datenmodell.',
+      'Sukka 4:9',
+      'priest',
+    );
+    put(
+      12.4,
+      'Arava um den Mizbe’ach',
+      'altar',
+      p.heb.day === 21 ? 'Sieben Umgänge am siebten Tag.' : 'Ein Umgang mit Aravot.',
+      'Sukka 4:5',
+    );
+  }
+  if (c.includes('shavuot'))
+    put(
+      sr + 2.7,
+      'Shtei HaLechem · öffentlicher Dienst',
+      'altar',
+      'Zwei Weizenbrote am Shavuot. Private Bikkurim-Gaben laufen als eigene Lernreise ab.',
+      'Vayikra 23:17–19; Menachot 11',
+    );
+  if (c.includes('omer'))
+    put(sr + 2.6, 'Minchat HaOmer', 'altar', DATA.checklisten.omer.schritte[2], 'Vayikra 23:10–14; Menachot 10');
+  if (f.shabbat) {
+    put(
+      12.2,
+      'Lechem HaPanim · Wechsel',
+      'heichal',
+      '12 Challot werden ausgewechselt, die Bezichin dargebracht.',
+      'Menachot 11:7',
+    );
+    put(
+      13,
+      'Mishmar-Wechsel',
+      'moked',
+      'Morgendienst durch die abgehende, Nachmittagsdienst durch die ankommende Mishmar. Referenz: 12.09.2026 = Yehoyariv (Modellanker).',
+      'Sukka 56b',
+    );
+  }
+  for (const [code, title, site] of [
+    ['tahara', 'Kelim · Tevila nach dem Regel', 'water'],
+    ['bau', 'Mizbe’ach · Kalkpflege', 'wood'],
+    ['etzim', 'Kurban Etzim · Holzversorgung', 'wood'],
+    ['shekalim', 'Shekalim · Sammlung', 'stock'],
+    ['trumah', 'Terumat HaLishka', 'stock'],
+  ])
+    if (c.includes(code))
+      put(
+        13.3,
+        title,
+        site,
+        f.labels.join(' · '),
+        code === 'tahara' ? 'Chagiga 3:8' : code === 'bau' ? 'Middot 3:4' : 'Shekalim; Ta’anit 4:5',
+        'worker',
+      );
+  put(
+    ss + 0.55,
+    'Tore & Nachtwachen',
+    'watch',
+    'Übergang zur Nacht: Tore und Wachdienst. Der hebräische Kalendertag wechselt beim modellierten Sonnenuntergang.',
+    'Tamid 1:1; Middot 1:1–2',
+    'guard',
+  );
+  const tomorrow = festInfo(addDays(p.iso, 1));
+  if (tomorrow.code.includes('sukkot') && !tomorrow.shabbat && !tomorrow.yomTov)
+    put(
+      ss + 1.2,
+      'Simchat Beit HaSho’eva',
+      'women',
+      'Festliche Nacht in Ezrat Nashim vor dem nächsten Sukkot-Diensttag; Modellnächte ohne Schabbat oder Yom Tov.',
+      'Sukka 5:1–4',
+      'levi',
+    );
+  return e.sort((a, b) => a.h - b.h);
+}
+
+export { $, SIM_KEY, at, israelNow, makeYear, places, resourceNames, schedule, sourceLinks, sunlight };
