@@ -77,11 +77,21 @@ export class Feuer {
     this.hell.value = 0.18 + 0.82 * (1 - nacht);
     const l = flammen
       .filter((f) => f.licht !== 0)
-      .map((f) => ({ f, d: Math.hypot(f.x - auge[0], f.z - auge[1], f.y - auge[2]) / (f.licht || 1) }))
+      .map((f) => ({
+        f,
+        d: Math.hypot(f.x - auge[0], f.z - auge[1], f.y - auge[2]) / (f.licht || 1),
+      }))
       .sort((a, b) => a.d - b.d);
     this.lichter.forEach((p, i) => {
       const f = l[i]?.f;
-      p.intensity = f ? (f.licht || 1) * einheit * einheit * 26 * (0.18 + 0.82 * nacht) * (0.9 + 0.1 * Math.sin(zeit * 9 + i * 2) * Math.sin(zeit * 5.3 + i)) : 0;
+      p.intensity = f
+        ? (f.licht || 1) *
+          einheit *
+          einheit *
+          26 *
+          (0.18 + 0.82 * nacht) *
+          (0.9 + 0.1 * Math.sin(zeit * 9 + i * 2) * Math.sin(zeit * 5.3 + i))
+        : 0;
       if (f) {
         p.position.set(f.x, f.z + f.hoehe * 0.7, f.y);
         p.distance = 45 * einheit * Math.sqrt(f.licht || 1);

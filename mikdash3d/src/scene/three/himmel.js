@@ -30,7 +30,11 @@ export function mondrichtung(tagImJahr, stundenSeitMittag, hebTag) {
   const elong = ((hebTag - 0.6) / 29.53) * 2 * Math.PI,
     g = (2 * Math.PI * (tagImJahr - 81)) / 365.25,
     dekl = 23.4 * RAD * Math.sin(g + elong);
-  return { dir: richtung(dekl, stundenSeitMittag * 15 * RAD - elong), phase: (1 - Math.cos(elong)) / 2, elong };
+  return {
+    dir: richtung(dekl, stundenSeitMittag * 15 * RAD - elong),
+    phase: (1 - Math.cos(elong)) / 2,
+    elong,
+  };
 }
 
 // Farbstützen nach Sonnenhöhe in Grad: Zenit, Horizont, Horizont zur Sonne hin, Sonnenlicht
@@ -73,6 +77,9 @@ void main(){vec3 d=normalize(vDir);float h=max(d.y,0.),sd=max(dot(d,uSonne),0.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
+
+const NACHTBLAU = new THREE.Color('#86a3dc'),
+  NACHTGRUND = new THREE.Color('#4a4438');
 
 export class Himmel {
   constructor(renderer, szene) {
@@ -177,7 +184,14 @@ export class Himmel {
     l.target.position.copy(z);
     l.position.copy(z).addScaledVector(this.richtung, r * 2.4);
     if (cam.right !== r) {
-      Object.assign(cam, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 5 });
+      Object.assign(cam, {
+        left: -r,
+        right: r,
+        top: r,
+        bottom: -r,
+        near: 1,
+        far: r * 5,
+      });
       cam.updateProjectionMatrix();
       l.shadow.normalBias = raster * 1.4;
     }
@@ -191,8 +205,11 @@ export class Himmel {
       this.letzteZeit = a.ms;
     }
     // Nachts wird das Restlicht angehoben, damit die Lernansicht lesbar bleibt.
-    this.szene.environmentIntensity = a.innen ? 0.9 : THREE.MathUtils.lerp(0.62, 2.6, this.nacht);
-    this.grund.intensity = a.innen ? 0.35 : this.nacht * 0.85;
+    this.szene.environmentIntensity = a.innen ? 0.9 : THREE.MathUtils.lerp(0.42, 2.6, this.nacht);
+    // Tags warmes Streulicht von Stein und Boden, nachts kühles Himmelslicht
+    this.grund.color.set('#e6e9ee').lerp(NACHTBLAU, this.nacht);
+    this.grund.groundColor.set('#d9c39a').lerp(NACHTGRUND, this.nacht);
+    this.grund.intensity = a.innen ? 0.5 : 0.95;
     return { hoehe, horizont };
   }
 }

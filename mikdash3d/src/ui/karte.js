@@ -54,7 +54,10 @@ window.addEventListener('resize', resize);
 resize();
 function point(x, y, z = 0) {
   const s = scale * camera.zoom;
-  return { x: W / 2 + (x - y - 13) * s + camera.x, y: H * 0.25 + (x + y) * s * 0.48 - z * s + camera.y };
+  return {
+    x: W / 2 + (x - y - 13) * s + camera.x,
+    y: H * 0.25 + (x + y) * s * 0.48 - z * s + camera.y,
+  };
 }
 function poly(points, fill, stroke) {
   ctx.beginPath();
@@ -455,7 +458,10 @@ function draw(dt) {
       ctx.fill();
     } else
       drawActor(
-        { id: 99, role: /Lavan|Vidui|Goral|Haza|Ketoret lifnai/.test(ev.title) ? 'priest' : 'gadol' },
+        {
+          id: 99,
+          role: /Lavan|Vidui|Goral|Haza|Ketoret lifnai/.test(ev.title) ? 'priest' : 'gadol',
+        },
         ...dest,
         night,
       );

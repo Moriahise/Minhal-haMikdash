@@ -154,7 +154,9 @@ Object.assign(LANDSCAPE_PRESETS, {
     caption: 'MISCHNA PARA 3:6 · BÖGEN ÜBER BÖGEN · Übergang anklicken für den vollständigen Ablauf · Zukunftsmodell',
   },
 });
-Object.assign(CAMERA_PRESETS3, { paraBridge: { target: [147, 16, 36], distance: 180 } });
+Object.assign(CAMERA_PRESETS3, {
+  paraBridge: { target: [147, 16, 36], distance: 180 },
+});
 $('parareplay').onclick = () => {
   ritual.para.follow = true;
   ritual.para.running = true;

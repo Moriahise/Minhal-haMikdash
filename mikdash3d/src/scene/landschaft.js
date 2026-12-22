@@ -360,7 +360,19 @@ for (const [id, name, he, x, y, w, d, h, color, desc, source, connections, fs] o
   };
   ROOMS.push(r);
   ROOM_BY_ID.set(id, r);
-  places.push({ id, name, he, x, y, w, d, h, color, external: true, small: false });
+  places.push({
+    id,
+    name,
+    he,
+    x,
+    y,
+    w,
+    d,
+    h,
+    color,
+    external: true,
+    small: false,
+  });
   if (
     [
       'market',
@@ -1180,7 +1192,10 @@ function drawLandscapePeople() {
     });
   for (const id of ['westPortal', 'eastPortal']) {
     const p = places.find((p) => p.id === id);
-    drawHuman({ id: 390, role: 'guard' }, p.x + 2, p.y + p.d + 1, { factor: 0.9, moving: false });
+    drawHuman({ id: 390, role: 'guard' }, p.x + 2, p.y + p.d + 1, {
+      factor: 0.9,
+      moving: false,
+    });
   }
 }
 let landscapeLastTime = 0;
@@ -1196,7 +1211,11 @@ function landscapeLabel(id, name, x, y, z = 0, priority = true) {
     for (const xx of [0, -30, 30, -60, 60, -90, 90, -120, 120, -180, 180]) {
       const cx = Math.max(w / 2 + 12, Math.min(W - w / 2 - 12, q.x + xx)),
         cy = Math.max(76, Math.min(H - 65, q.y + yy));
-      candidates.push({ cx, cy, score: Math.abs(cx - q.x) + Math.abs(cy - q.y) * 1.4 });
+      candidates.push({
+        cx,
+        cy,
+        score: Math.abs(cx - q.x) + Math.abs(cy - q.y) * 1.4,
+      });
     }
   candidates.sort((a, b) => a.score - b.score);
   const at =

@@ -16,7 +16,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font:
-    14px/1.5 "Segoe UI",
+    14px/1.5 'Segoe UI',
     Arial,
     sans-serif;
 }
@@ -165,7 +165,7 @@ main {
   font-size: 11px;
   color: var(--gold);
 }
-input[type="range"] {
+input[type='range'] {
   width: 100%;
   accent-color: var(--gold);
   margin: 12px 0 0;
@@ -892,7 +892,7 @@ th {
   box-shadow: 0 10px 25px #07130b;
 }
 .lockedcurtain:after {
-  content: "🔒";
+  content: '🔒';
   display: block;
   padding-top: 47px;
   font-size: 35px;
@@ -1653,7 +1653,7 @@ main,
   align-items: center;
   flex-wrap: wrap;
 }
-.countrytools input[type="search"] {
+.countrytools input[type='search'] {
   flex: 1;
   min-width: 140px;
   background: #12221c;
@@ -1989,11 +1989,11 @@ main {
 .scopetabs .active {
   box-shadow: 0 3px 12px #071e1955;
 }
-.scopetabs button[data-scope="moon"].active {
+.scopetabs button[data-scope='moon'].active {
   background: #c6cfeb;
   border-color: #dbe3f4;
 }
-.scopetabs button[data-scope="tithes"].active {
+.scopetabs button[data-scope='tithes'].active {
   background: #dec17d;
   border-color: #f0d59d;
 }
@@ -2115,7 +2115,7 @@ main {
   flex: 1;
 }
 .ritualsettings select,
-.ritualsettings input[type="number"] {
+.ritualsettings input[type='number'] {
   font-size: 11px;
   padding: 6px 7px;
   margin-top: 3px;
@@ -2316,11 +2316,11 @@ input:disabled {
   border: 1px solid #d6deab55;
 }
 
-.scopetabs button[data-scope="firstborn"].active {
+.scopetabs button[data-scope='firstborn'].active {
   background: #bdd0a0;
   border-color: #dae4bc;
 }
-.scopetabs button[data-scope="pidyon"].active {
+.scopetabs button[data-scope='pidyon'].active {
   background: #c2d9d2;
   border-color: #deeee3;
 }
@@ -2393,11 +2393,11 @@ input:disabled {
   }
 }
 
-.scopetabs button[data-scope="refuge"].active {
+.scopetabs button[data-scope='refuge'].active {
   background: #c7d8b6;
   border-color: #e0e7bd;
 }
-.scopetabs button[data-scope="eglah"].active {
+.scopetabs button[data-scope='eglah'].active {
   background: #b6d5d7;
   border-color: #d6eeea;
 }
@@ -2535,7 +2535,7 @@ html {
   color: inherit;
   text-decoration: underline;
 }
-html[data-scope="para"] .mapwrap {
+html[data-scope='para'] .mapwrap {
   min-height: 480px;
 }
 @media (max-width: 700px) {
@@ -2543,7 +2543,46 @@ html[data-scope="para"] .mapwrap {
   #parasteps {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  html[data-scope="para"] .mapwrap {
+  html[data-scope='para'] .mapwrap {
     min-height: 390px;
   }
+}
+
+/* Ansicht »Mikdash · maßstäblich« */
+.mikdashpanel {
+  padding: 10px 0 12px;
+}
+.mikdashpanel[hidden] {
+  display: none;
+}
+.mikdashblicke,
+.mikdashwahl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.mikdashwahl select {
+  flex: 1 1 190px;
+  min-width: 0;
+  max-width: 100%;
+}
+.mikdashinfo {
+  min-height: 92px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #1a2523;
+}
+.mikdashinfo h3 {
+  margin: 0 0 4px;
+  color: #ffe1a5;
+}
+.mikdashinfo h3 span {
+  margin-left: 8px;
+  color: var(--gold);
+  font-weight: 400;
+}
+.mikdashinfo p {
+  margin: 0 0 4px;
 }

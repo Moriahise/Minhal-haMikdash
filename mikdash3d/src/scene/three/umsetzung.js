@@ -32,7 +32,10 @@ export class Netz {
         return a;
       };
     t = { platz, pos: neu(3), nor: neu(3), col: neu(3), uv: neu(2) };
-    g.setAttribute('position', t.pos).setAttribute('normal', t.nor).setAttribute('color', t.col).setAttribute('uv', t.uv);
+    g.setAttribute('position', t.pos)
+      .setAttribute('normal', t.nor)
+      .setAttribute('color', t.col)
+      .setAttribute('uv', t.uv);
     if (k === MAT.WASSER) g.setAttribute('uv0', t.uv);
     t.mesh = new THREE.Mesh(g, material(k));
     t.mesh.castShadow = k !== MAT.LEUCHT && k !== MAT.WASSER && k !== MAT.GELAENDE;
@@ -64,13 +67,28 @@ export class Netz {
         Q = z.nor.array,
         C = z.col.array,
         U = z.uv.array,
-        s = 1 / (KLASSEN[k].kachel * (k === MAT.QUADER || k === MAT.PFLASTER || k === MAT.MARMORLAGEN || einheit > 3 ? einheit : 1)),
+        s =
+          1 /
+          (KLASSEN[k].kachel *
+            (k === MAT.QUADER || k === MAT.PFLASTER || k === MAT.MARMORLAGEN || einheit > 3 ? einheit : 1)),
         ax = Math.abs(v[o + 3] + v[o + 13] + v[o + 23]),
         ay = Math.abs(v[o + 4] + v[o + 14] + v[o + 24]),
         az = Math.abs(v[o + 5] + v[o + 15] + v[o + 25]),
         achse = ay > ax * 1.02 && ay > az * 1.02 ? 1 : ax > az ? 0 : 2;
+      // Umlaufrichtung an die Normale angleichen, sonst dreht Three.js beidseitige Flächen vom Licht weg
+      const ux = v[o + 10] - v[o],
+        uy = v[o + 11] - v[o + 1],
+        uz = v[o + 12] - v[o + 2],
+        wx = v[o + 20] - v[o],
+        wy = v[o + 21] - v[o + 1],
+        wz = v[o + 22] - v[o + 2],
+        kehrt =
+          (uy * wz - uz * wy) * (v[o + 3] + v[o + 13] + v[o + 23]) +
+            (uz * wx - ux * wz) * (v[o + 4] + v[o + 14] + v[o + 24]) +
+            (ux * wy - uy * wx) * (v[o + 5] + v[o + 15] + v[o + 25]) <
+          0;
       for (let j = 0; j < 3; j++) {
-        const e = o + j * 10,
+        const e = o + (kehrt ? (3 - j) % 3 : j) * 10,
           n = fuell[k]++,
           n3 = n * 3,
           x = v[e],

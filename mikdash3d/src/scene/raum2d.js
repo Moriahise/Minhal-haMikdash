@@ -287,7 +287,11 @@ function roomObject(f, active) {
         seats = [];
       for (let i = 0; i < 71; i++) {
         const theta = Math.PI * 0.04 + (i / 70) * Math.PI * 0.92;
-        seats.push({ i, x: x + Math.cos(theta) * 17, y: y - Math.sin(theta) * 10 });
+        seats.push({
+          i,
+          x: x + Math.cos(theta) * 17,
+          y: y - Math.sin(theta) * 10,
+        });
       }
       seats.sort((a, b) => a.x + a.y - b.x - b.y);
       for (const c of seats) {

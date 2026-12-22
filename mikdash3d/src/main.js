@@ -1,6 +1,7 @@
 // Einstiegspunkt. Der Import der letzten Schicht lädt alle Module in fester Reihenfolge.
 import './styles/main.css';
 import './simulation/schleife.js';
+import './mikdash/ansicht.js';
 import { DREI } from './scene/mesh3d.js';
 
 // Three.js wird nachgeladen: Bedienung und Kalender sind sofort da, die 3D-Ansicht folgt.

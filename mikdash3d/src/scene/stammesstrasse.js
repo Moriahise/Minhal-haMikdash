@@ -150,7 +150,11 @@ function tribalPoint3(route, distance) {
     dx = b[0] - a[0],
     dy = b[1] - a[1],
     len = Math.hypot(dx, dy) || 1;
-  return { p: [a[0] + dx * u, a[1] + dy * u, b[2] + 0.025], direction: [dx / len, dy / len], index: lo };
+  return {
+    p: [a[0] + dx * u, a[1] + dy * u, b[2] + 0.025],
+    direction: [dx / len, dy / len],
+    index: lo,
+  };
 }
 function tribalRoadData3() {
   if (tribalRoadCache3) return tribalRoadCache3;

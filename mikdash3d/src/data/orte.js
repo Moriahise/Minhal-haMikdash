@@ -441,10 +441,22 @@ function bikkurimSeason(h = heb(sim.iso)) {
   const m = h.month,
     d = h.day;
   if ((m === 'Sivan' && d >= 6) || ['Tamuz', 'Av', 'Elul'].includes(m) || (m === 'Tishri' && d <= 21))
-    return { bring: true, read: true, text: 'Shavuot bis Ende Sukkot · Bringen und Lesung' };
+    return {
+      bring: true,
+      read: true,
+      text: 'Shavuot bis Ende Sukkot · Bringen und Lesung',
+    };
   if ((m === 'Tishri' && d > 21) || m === 'Heshvan' || (m === 'Kislev' && d < 25))
-    return { bring: true, read: false, text: 'Nach Sukkot bis vor Chanukka · Bringen ohne Lesung' };
-  return { bring: false, read: false, text: 'Außerhalb der regulären Bringzeit · Lernvorschau' };
+    return {
+      bring: true,
+      read: false,
+      text: 'Nach Sukkot bis vor Chanukka · Bringen ohne Lesung',
+    };
+  return {
+    bring: false,
+    read: false,
+    text: 'Außerhalb der regulären Bringzeit · Lernvorschau',
+  };
 }
 function bikkurimEligibility() {
   const b = country.bik,
@@ -453,7 +465,11 @@ function bikkurimEligibility() {
         ? bikkurimSeason()
         : b.season === 'shavuot'
           ? { bring: true, read: true, text: 'Beispiel: Erntezeit ab Shavuot' }
-          : { bring: true, read: false, text: 'Beispiel: nach Sukkot, vor Chanukka' };
+          : {
+              bring: true,
+              read: false,
+              text: 'Beispiel: nach Sukkot, vor Chanukka',
+            };
   return {
     ...s,
     read: s.read && !['woman', 'agent'].includes(b.presenter),

@@ -407,7 +407,11 @@ function buildTitheMotion3(stage, u) {
         p[0] + i * 0.8,
         p[1] + i * 0.5,
         p[2],
-        { moving: r.running, carry: r.kind !== 'animals' && !r.redeem, step: { prop: 'basket' } },
+        {
+          moving: r.running,
+          carry: r.kind !== 'animals' && !r.redeem,
+          step: { prop: 'basket' },
+        },
         1.05,
         t,
       );
@@ -480,7 +484,10 @@ function buildTitheMotion3(stage, u) {
         t,
       );
     if (stage === 1)
-      titheHeap3(m, 20, 28, 0.4, a.gross, '#d9ba73', { id: 'gross', name: a.gross + ' Ernte-Einheiten · Tevel' });
+      titheHeap3(m, 20, 28, 0.4, a.gross, '#d9ba73', {
+        id: 'gross',
+        name: a.gross + ' Ernte-Einheiten · Tevel',
+      });
     return m.finish();
   }
   const remaining =
@@ -520,7 +527,12 @@ function buildTitheMotion3(stage, u) {
   human3(m, { id: 2021, role: 'levi' }, 33, 16, 0.35, { moving: false }, 1, t);
   human3(m, { id: 2022, role: 'worker' }, 58, 21, 0.35, { moving: false, working: true }, 1, t);
   if (stage >= 2 && stage <= 5) {
-    const targets = { 2: [12, 27, 0.4], 3: [34, 27, 0.4], 4: [17, 28, 0.4], 5: [68, 45, 0.4] };
+    const targets = {
+      2: [12, 27, 0.4],
+      3: [34, 27, 0.4],
+      4: [17, 28, 0.4],
+      5: [68, 45, 0.4],
+    };
     movingRitualPerson3(
       m,
       2025,
@@ -624,7 +636,13 @@ function ritualCameraHome() {
       distance = 88;
     }
   }
-  Object.assign(r.camera, { target, distance, pitch: 0.65, lastPitch: 0.65, bird: false });
+  Object.assign(r.camera, {
+    target,
+    distance,
+    pitch: 0.65,
+    lastPitch: 0.65,
+    bird: false,
+  });
   scene3d.key = '';
   if (globalThis.scene3dReady) updateCamera3UI();
 }

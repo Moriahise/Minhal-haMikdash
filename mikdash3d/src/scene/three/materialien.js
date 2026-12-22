@@ -29,15 +29,42 @@ export const KLASSEN = [
   { name: 'pflaster', textur: 'pflaster', kachel: 10, rauheit: 1, relief: 0.6 },
   { name: 'wasser', kachel: 9, rauheit: 0.07 },
   { name: 'leucht', kachel: 1, rauheit: 1 },
-  { name: 'gold', textur: 'gold', kachel: 4, rauheit: 1, metall: 1, relief: 0.55 },
+  {
+    name: 'gold',
+    textur: 'gold',
+    kachel: 4,
+    rauheit: 1.45,
+    metall: 1,
+    relief: 0.55,
+  },
   { name: 'gelaende', textur: 'boden', kachel: 15, rauheit: 1, relief: 0.8 },
   { name: 'marmor', textur: 'marmor', kachel: 8, rauheit: 0.6, relief: 0.3 },
-  { name: 'marmorlagen', textur: 'marmorlagen', kachel: 8, rauheit: 1, relief: 0.8 },
+  {
+    name: 'marmorlagen',
+    textur: 'marmorlagen',
+    kachel: 8,
+    rauheit: 1,
+    relief: 0.8,
+  },
   { name: 'holz', textur: 'holz', kachel: 3, rauheit: 1, relief: 0.8 },
   { name: 'stoff', textur: 'stoff', kachel: 2.5, rauheit: 1, relief: 0.5 },
-  { name: 'bronze', textur: 'gold', kachel: 4, rauheit: 1.25, metall: 1, relief: 0.7 },
-  { name: 'silber', textur: 'gold', kachel: 4, rauheit: 0.95, metall: 1, relief: 0.35 },
-  { name: 'kalkweiss', textur: 'fels', kachel: 9, rauheit: 0.95, relief: 0.16 },
+  {
+    name: 'bronze',
+    textur: 'gold',
+    kachel: 4,
+    rauheit: 1.6,
+    metall: 1,
+    relief: 0.7,
+  },
+  {
+    name: 'silber',
+    textur: 'gold',
+    kachel: 4,
+    rauheit: 1.3,
+    metall: 1,
+    relief: 0.35,
+  },
+  { name: 'kalkweiss', textur: 'fels', kachel: 7, rauheit: 0.95, relief: 0.2, nurRelief: true },
   { name: 'fels', textur: 'fels', kachel: 22, rauheit: 1, relief: 1 },
   { name: 'laub', kachel: 3, rauheit: 0.9 },
 ];
@@ -68,7 +95,13 @@ export function textur(name, srgb, aniso = 8) {
   const c = document.createElement('canvas');
   c.width = c.height = 1;
   const x = c.getContext('2d');
-  x.fillStyle = name.endsWith('_normal') ? '#8080ff' : name.endsWith('_rau') ? '#ffd000' : name.startsWith('laub') ? '#7c8a68' : '#cccccc';
+  x.fillStyle = name.endsWith('_normal')
+    ? '#8080ff'
+    : name.endsWith('_rau')
+      ? '#ffd000'
+      : name.startsWith('laub')
+        ? '#7c8a68'
+        : '#cccccc';
   x.fillRect(0, 0, 1, 1);
   t.image = c;
   t.needsUpdate = true;
@@ -80,13 +113,21 @@ export function textur(name, srgb, aniso = 8) {
 const satz = new Map();
 function texturen(name) {
   if (!satz.has(name))
-    satz.set(name, { map: textur(name + '_farbe', true), normalMap: textur(name + '_normal'), rau: textur(name + '_rau') });
+    satz.set(name, {
+      map: textur(name + '_farbe', true),
+      normalMap: textur(name + '_normal'),
+      rau: textur(name + '_rau'),
+    });
   return satz.get(name);
 }
 export function material(nr) {
   const k = KLASSEN[nr] || KLASSEN[0];
   if (k.material) return k.material;
-  if (nr === MAT.LEUCHT) return (k.material = new THREE.MeshBasicMaterial({ vertexColors: true, name: k.name }));
+  if (nr === MAT.LEUCHT)
+    return (k.material = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      name: k.name,
+    }));
   const m = new THREE.MeshStandardMaterial({
     name: k.name,
     vertexColors: true,
@@ -97,9 +138,10 @@ export function material(nr) {
   });
   if (k.textur) {
     const t = texturen(k.textur);
-    m.map = t.map;
+    if (!k.nurRelief) m.map = t.map;
     // Farbkarten sind auf den Mittelwert 0,8 (sRGB) normiert; Ausgleich, damit die Modellfarbe erhalten bleibt.
-    m.color.setScalar(1.62);
+    if (!k.nurRelief) m.color.setScalar(1.62);
+    if (k.metall) m.envMapIntensity = 1.7;
     m.normalMap = t.normalMap;
     m.normalScale.setScalar(k.relief);
     m.roughnessMap = t.rau;
@@ -115,7 +157,10 @@ export function material(nr) {
         .replace('#include <common>', '#include <common>\nattribute vec2 uv0;varying vec2 vW;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=uv0;');
       s.fragmentShader = s.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform sampler2D uWasser;uniform float uUhr;varying vec2 vW;')
+        .replace(
+          '#include <common>',
+          '#include <common>\nuniform sampler2D uWasser;uniform float uUhr;varying vec2 vW;',
+        )
         .replace(
           '#include <normal_fragment_maps>',
           `vec3 w1=texture2D(uWasser,vW+vec2(uUhr*.021,uUhr*.013)).xyz*2.-1.,w2=texture2D(uWasser,vW*1.7-vec2(uUhr*.016,-uUhr*.019)).xyz*2.-1.;

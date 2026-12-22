@@ -228,7 +228,17 @@ function ritualJump(n) {
 function titheAmounts(amount = ritual.tithes.amount, year = ritual.tithes.year) {
   const gross = Number(amount);
   if (Number(year) === 7)
-    return { gross, teruma: 0, first: 0, terumat: 0, levi: 0, second: 0, owner: gross, kind: 'hefker', redemption: 0 };
+    return {
+      gross,
+      teruma: 0,
+      first: 0,
+      terumat: 0,
+      levi: 0,
+      second: 0,
+      owner: gross,
+      kind: 'hefker',
+      redemption: 0,
+    };
   const teruma = gross / 50,
     first = (gross - teruma) / 10,
     terumat = first / 10,

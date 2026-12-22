@@ -307,7 +307,13 @@ function buildBikBasket3() {
   return m.finish();
 }
 function ox3(m, x, y, z, t, k = 1) {
-  if (tier3(m, 'rind_bikkurim', x, y, z, k * 0.95, { gewand: '#8d6a48', dreh: Math.PI })) return;
+  if (
+    tier3(m, 'rind_bikkurim', x, y, z, k * 0.95, {
+      gewand: '#8d6a48',
+      dreh: Math.PI,
+    })
+  )
+    return;
   m.ellipsoid(x, y, z + 1.1 * k, 1.1 * k, 1.8 * k, 0.85 * k, '#8d7560', 12, 6);
   m.ellipsoid(x, y - 1.6 * k, z + 1.45 * k, 0.6 * k, 0.8 * k, 0.5 * k, '#a1886b', 10, 5);
   for (const dx of [-0.65, 0.65])
@@ -487,7 +493,13 @@ function bikCameraHome(stage = country.bik.stage) {
     target = [32, 3, 25];
     distance = 79;
   }
-  Object.assign(c, { target, distance, yaw, pitch: bird ? Math.PI / 2 - 0.008 : pitch, lastPitch: pitch });
+  Object.assign(c, {
+    target,
+    distance,
+    yaw,
+    pitch: bird ? Math.PI / 2 - 0.008 : pitch,
+    lastPitch: pitch,
+  });
 }
 function buildBik3(stage) {
   if (stage <= 2) return buildBikFarm3();

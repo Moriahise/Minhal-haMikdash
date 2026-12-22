@@ -74,7 +74,12 @@ function activity(r) {
       label: holyAccess() ? 'Kohen Gadol · ' + ev.title : 'Innenansicht verschlossen',
       role: 'priest',
     };
-  if (r.id === 'stones') return { active: false, label: 'Verwahrte Altarsteine · keine Bearbeitung', role: 'guard' };
+  if (r.id === 'stones')
+    return {
+      active: false,
+      label: 'Verwahrte Altarsteine · keine Bearbeitung',
+      role: 'guard',
+    };
   if (r.id === 'roofbath')
     return {
       active: yk && day,

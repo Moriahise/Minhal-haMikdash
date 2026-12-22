@@ -15,8 +15,10 @@ try {
 const hier = path.dirname(fileURLToPath(import.meta.url));
 const ALT = 'file://' + path.resolve(hier, '../../app/Minhal_HaMikdash_Lebendiges_13.1.html');
 const NEU = process.env.URL_NEU || 'http://127.0.0.1:5199/?rueckfall=1';
-const module = ['data', 'simulation', 'scene', 'ui'].flatMap(d =>
-  readdirSync(path.join(hier, '../src', d)).filter(f => f.endsWith('.js')).map(f => `/src/${d}/${f}`),
+const module = ['data', 'simulation', 'scene', 'ui'].flatMap((d) =>
+  readdirSync(path.join(hier, '../src', d))
+    .filter((f) => f.endsWith('.js'))
+    .map((f) => `/src/${d}/${f}`),
 );
 const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const vorab = () => {
@@ -27,69 +29,123 @@ const vorab = () => {
 async function lauf(url, neu) {
   const page = await browser.newPage({ viewport: { width: 1500, height: 950 } });
   const fehler = [];
-  page.on('pageerror', e => fehler.push(e.message));
+  page.on('pageerror', (e) => fehler.push(e.message));
   await page.clock.setFixedTime(new Date('2026-12-22T08:30:00Z'));
   await page.addInitScript(vorab); // nach der Uhr, weil Playwright sonst requestAnimationFrame wieder aktiviert
   await page.goto(url, { waitUntil: 'load' });
   if (neu) await page.waitForFunction(() => globalThis.ritualReady);
-  await page.evaluate(async ({ neu, module }) => {
-    if (neu) {
-      const alle = await Promise.all(module.map(m => import(m)));
-      window.N = n => {
-        for (const m of alle) if (n in m) return m[n];
-        throw Error('nicht exportiert: ' + n);
+  await page.evaluate(
+    async ({ neu, module }) => {
+      if (neu) {
+        const alle = await Promise.all(module.map((m) => import(m)));
+        window.N = (n) => {
+          for (const m of alle) if (n in m) return m[n];
+          throw Error('nicht exportiert: ' + n);
+        };
+      } else window.N = (n) => (0, eval)(n);
+      window.hash = (v) => {
+        let h = 2166136261;
+        const s = typeof v === 'string' ? v : null;
+        if (s) for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+        else {
+          const b = new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+          for (let i = 0; i < b.length; i++) h = Math.imul(h ^ b[i], 16777619);
+        }
+        return (h >>> 0).toString(16) + ':' + v.length;
       };
-    } else window.N = n => (0, eval)(n);
-    window.hash = v => {
-      let h = 2166136261;
-      const s = typeof v === 'string' ? v : null;
-      if (s) for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
-      else {
-        const b = new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
-        for (let i = 0; i < b.length; i++) h = Math.imul(h ^ b[i], 16777619);
-      }
-      return (h >>> 0).toString(16) + ':' + v.length;
-    };
-  }, { neu, module });
+    },
+    { neu, module },
+  );
   const r = await page.evaluate(() => {
     const out = {};
-    const tagesplan = N('tagesplan'), schedule = N('schedule'), addDays = N('addDays');
+    const tagesplan = N('tagesplan'),
+      schedule = N('schedule'),
+      addDays = N('addDays');
     for (let j = 0; j < 12; j++) {
-      let d = `${2024 + j}-09-01`, t = '';
+      let d = `${2024 + j}-09-01`,
+        t = '';
       for (let i = 0; i < 366; i++, d = addDays(d, 1)) {
         const p = tagesplan(d);
         t += JSON.stringify(p) + JSON.stringify(schedule(p));
       }
       out['kalender' + (2024 + j)] = hash(t);
     }
-    const s3 = N('scene3d'), sim = N('sim'), frame = N('frame');
+    const s3 = N('scene3d'),
+      sim = N('sim'),
+      frame = N('frame');
     let ms = 1e7; // weit nach dem Laden, damit der erste Zeitschritt in beiden Fassungen gleich ist
-    const bild = name => {
+    const bild = (name) => {
       s3.time = 12.25;
       for (let k = 0; k < 2; k++) frame((ms += 100));
       document.getElementById('toast').textContent = '';
       const text = document.body.innerText.replace(/\s+/g, ' ');
-      out[name] = [hash(s3.mesh.vertices), hash(s3.dynamic.vertices), hash(JSON.stringify(s3.mesh.labels)), hash(JSON.stringify(s3.mesh.targets.map(t => [t.id, t.min, t.max]))), hash(text)].join(' ');
+      out[name] = [
+        hash(s3.mesh.vertices),
+        hash(s3.dynamic.vertices),
+        hash(JSON.stringify(s3.mesh.labels)),
+        hash(JSON.stringify(s3.mesh.targets.map((t) => [t.id, t.min, t.max]))),
+        hash(text),
+      ].join(' ');
     };
     sim.running = true;
-    for (const h of [2, 7, 12.5, 16, 22]) { sim.h = h; bild('zeit' + h); }
+    for (const h of [2, 7, 12.5, 16, 22]) {
+      sim.h = h;
+      bild('zeit' + h);
+    }
     sim.h = 9;
-    for (const b of document.querySelectorAll('[data-landscape]')) { b.click(); bild('ort_' + b.dataset.landscape); }
-    for (const m of ['middot', 'ezekiel']) { const g = document.getElementById('gatemodel'); g.value = m; g.onchange({ target: g }); s3.key = ''; bild('tore_' + m); }
-    for (const room of N('ROOMS')) { N('openRoom')(room.id); bild('raum_' + room.id); }
+    for (const b of document.querySelectorAll('[data-landscape]')) {
+      b.click();
+      bild('ort_' + b.dataset.landscape);
+    }
+    for (const m of ['middot', 'ezekiel']) {
+      const g = document.getElementById('gatemodel');
+      g.value = m;
+      g.onchange({ target: g });
+      s3.key = '';
+      bild('tore_' + m);
+    }
+    for (const room of N('ROOMS')) {
+      N('openRoom')(room.id);
+      bild('raum_' + room.id);
+    }
     N('closeRoom')();
     const stages = { bikkurim: 10, moon: 12, tithes: 12, firstborn: 12, pidyon: 12, refuge: 12, eglah: 12, para: 18 };
-    N('setCountryScope')('land'); bild('land');
-    for (const c of N('LAND_CITIES')) { N('selectLandCity')(c.id); bild('stadt_' + c.id); }
+    N('setCountryScope')('land');
+    bild('land');
+    for (const c of N('LAND_CITIES')) {
+      N('selectLandCity')(c.id);
+      bild('stadt_' + c.id);
+    }
     for (const [scope, n] of Object.entries(stages)) {
       N('setCountryScope')(scope);
       for (let i = 0; i < n; i++) {
-        try { scope === 'bikkurim' ? N('bikJump')(i) : scope === 'para' ? N('paraJump')(i) : N('ritualJump')(i); } catch (e) { out[scope + i] = 'E ' + e.message; continue; }
+        try {
+          scope === 'bikkurim' ? N('bikJump')(i) : scope === 'para' ? N('paraJump')(i) : N('ritualJump')(i);
+        } catch (e) {
+          out[scope + i] = 'E ' + e.message;
+          continue;
+        }
         bild(scope + i);
       }
     }
-    for (const f of ['help', 'report', 'calendar', 'showDemand', 'landscapeSources', 'countrySources', 'expansionSources', 'firstbornSources', 'geographySources3', 'justiceSources', 'royalCitySources', 'paraSources', 'gateDirectory']) {
-      N(f)(); out['dialog_' + f] = hash(document.getElementById('modalbody').innerHTML.replace(/\s+/g, ' ')); N('closeModal')();
+    for (const f of [
+      'help',
+      'report',
+      'calendar',
+      'showDemand',
+      'landscapeSources',
+      'countrySources',
+      'expansionSources',
+      'firstbornSources',
+      'geographySources3',
+      'justiceSources',
+      'royalCitySources',
+      'paraSources',
+      'gateDirectory',
+    ]) {
+      N(f)();
+      out['dialog_' + f] = hash(document.getElementById('modalbody').innerHTML.replace(/\s+/g, ' '));
+      N('closeModal')();
     }
     return out;
   });
@@ -98,6 +154,13 @@ async function lauf(url, neu) {
 const [a, b] = [await lauf(ALT, false), await lauf(NEU, true)];
 await browser.close();
 let ab = 0;
-for (const k of Object.keys(a.r)) if (a.r[k] !== b.r[k]) { ab++; console.log('ABWEICHUNG', k, '\n  13.1:', a.r[k], '\n  neu :', b.r[k]); }
-console.log(`${Object.keys(a.r).length} Vergleiche, ${ab} Abweichungen; Skriptfehler alt ${a.fehler.length}, neu ${b.fehler.length}`, b.fehler.slice(0, 3));
+for (const k of Object.keys(a.r))
+  if (a.r[k] !== b.r[k]) {
+    ab++;
+    console.log('ABWEICHUNG', k, '\n  13.1:', a.r[k], '\n  neu :', b.r[k]);
+  }
+console.log(
+  `${Object.keys(a.r).length} Vergleiche, ${ab} Abweichungen; Skriptfehler alt ${a.fehler.length}, neu ${b.fehler.length}`,
+  b.fehler.slice(0, 3),
+);
 process.exit(ab || b.fehler.length ? 1 : 0);

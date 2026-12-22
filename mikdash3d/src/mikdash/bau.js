@@ -1,0 +1,1080 @@
+// Baut das maßstäbliche Mikdash als Mesh3D. Wo die Quellen schweigen, ist es im Kommentar
+// als »Modell« bezeichnet; diese Annahmen stehen gesammelt in QUELLEN.md.
+import { Mesh3D } from '../scene/mesh3d.js';
+import {
+  ALTAR,
+  ASARA,
+  BERG,
+  HEICHAL,
+  HOEHE,
+  NASHIM,
+  TOR,
+  TORE_NORD,
+  TORE_SUED,
+  ULAMSTUFEN,
+  WAND,
+  bergboden,
+} from './masse.js';
+import { ORTE } from './orte.js';
+
+const [QUADER, PFLASTER, WASSER, LEUCHT, GOLDM, BODEN, MARMOR, LAGEN, HOLZ, STOFF, BRONZE, SILBER, KALK, FELS] = [
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
+];
+const F = {
+  stein: '#e6d9bd',
+  stein2: '#dccdac',
+  sims: '#eee4cc',
+  boden: '#e4d9c1',
+  marmor: '#f3f0e8',
+  gold: '#e8b84a',
+  bronze: '#d79a52',
+  silber: '#d8dade',
+  zeder: '#a8693f',
+  eiche: '#8d6238',
+  kalk: '#f4f1e8',
+  rot: '#b3262b',
+  techelet: '#2a4f9e',
+  argaman: '#7c2a5e',
+  schesch: '#efe9da',
+};
+const M = ASARA.mitte;
+
+/** Mauer entlang x (oder y, wenn quer) mit Öffnungen [mitte, breite, unterkante, oberkante]. */
+function mauer(m, quer, a, b, fest, dicke, z0, z1, tore = [], farbe = F.stein, mat = QUADER, sims = true) {
+  const box = (u0, u1, h0, h1, c = farbe, k = mat, rand = 0) => {
+    if (u1 - u0 < 0.01 || h1 - h0 < 0.01) return;
+    if (quer) m.box(fest - rand, u0, h0, dicke + 2 * rand, u1 - u0, h1 - h0, c, k);
+    else m.box(u0, fest - rand, h0, u1 - u0, dicke + 2 * rand, h1 - h0, c, k);
+  };
+  let u = a;
+  for (const [t, w, h0, h1] of [...tore].sort((p, q) => p[0] - q[0])) {
+    box(u, t - w / 2, z0, z1);
+    box(t - w / 2, t + w / 2, z0, h0);
+    box(t - w / 2, t + w / 2, h1, z1);
+    u = t + w / 2;
+  }
+  box(u, b, z0, z1);
+  if (sims) box(a - 0.4, b + 0.4, z1, z1 + 1, F.sims, MARMOR, 0.5);
+}
+/** Tor mit Rahmen und geöffneten, vergoldeten Flügeln (20 × 10). innen: Richtung, in die sich die Flügel öffnen. */
+function tor(
+  m,
+  quer,
+  mitte,
+  fest,
+  dicke,
+  z,
+  innen,
+  { mat = GOLDM, farbe = F.gold, b = TOR.b, h = TOR.h, offen = true } = {},
+) {
+  const kasten = (u, v, zz, du, dv, dz, c, k) =>
+    quer ? m.box(v, u, zz, dv, du, dz, c, k) : m.box(u, v, zz, du, dv, dz, c, k);
+  for (const s of [-1, 1]) {
+    // Flügel 5 breit, an der Laibung stehend (Middot 4:1: die Flügel decken die Mauerdicke)
+    if (offen)
+      kasten(
+        s < 0 ? mitte - b / 2 : mitte + b / 2 - 0.35,
+        innen > 0 ? fest : fest + dicke - b / 2,
+        z,
+        0.35,
+        b / 2,
+        h,
+        farbe,
+        mat,
+      );
+    else kasten(s < 0 ? mitte - b / 2 : mitte, fest + dicke / 2, z, b / 2, 0.35, h, farbe, mat);
+    for (const v of [fest - 0.35, fest + dicke])
+      kasten(mitte + (s < 0 ? -b / 2 - 1.2 : b / 2), v, z, 1.2, 0.35, h + 1.2, farbe, mat);
+  }
+  kasten(mitte - b / 2, fest - 1, z - 1.5, b, dicke + 2, 1.5, F.sims, PFLASTER); // Schwelle
+  for (const v of [fest - 0.35, fest + dicke]) kasten(mitte - b / 2 - 1.2, v, z + h, b + 2.4, 0.35, 1.4, farbe, mat);
+}
+function saeule(m, x, y, z, r, h, mat = MARMOR, farbe = F.marmor, n = 12) {
+  m.box(x - r * 1.35, y - r * 1.35, z, r * 2.7, r * 2.7, r * 0.6, farbe, mat);
+  m.cylinder(x, y, z + r * 0.6, r, h - r * 1.9, farbe, n, r * 0.86, mat);
+  m.cylinder(x, y, z + h - r * 1.3, r * 0.86, r * 0.8, farbe, n, r * 1.3, mat);
+  m.box(x - r * 1.45, y - r * 1.45, z + h - r * 0.5, r * 2.9, r * 2.9, r * 0.5, farbe, mat);
+}
+function treppe(m, x0, x1, y0, y1, zu, zo, richtung, n = 12, farbe = F.sims, mat = PFLASTER) {
+  // richtung: 'w','o','n','s' = Seite, nach der es hinaufgeht
+  for (let i = 0; i < n; i++) {
+    const h = ((zo - zu) * (i + 1)) / n,
+      f = i / n;
+    if (richtung === 'w') m.box(x0, y0, zu, (x1 - x0) * (1 - f), y1 - y0, h, farbe, mat);
+    if (richtung === 'o') m.box(x0 + (x1 - x0) * f, y0, zu, (x1 - x0) * (1 - f), y1 - y0, h, farbe, mat);
+    if (richtung === 'n') m.box(x0, y0, zu, x1 - x0, (y1 - y0) * (1 - f), h, farbe, mat);
+    if (richtung === 's') m.box(x0, y0 + (y1 - y0) * f, zu, x1 - x0, (y1 - y0) * (1 - f), h, farbe, mat);
+  }
+}
+function prisma(m, punkte, tiefe, farbe, mat) {
+  // Viereck in der Senkrechten (y,z) über x-Bereich – für Rampen
+  const [x0, x1] = tiefe,
+    P = (x, [y, z]) => [x, z, y];
+  const n = punkte.length;
+  for (let i = 0; i < n; i++) {
+    const a = punkte[i],
+      b = punkte[(i + 1) % n];
+    m.quad(P(x0, a), P(x0, b), P(x1, b), P(x1, a), farbe, mat);
+  }
+  for (let i = 1; i < n - 1; i++) {
+    m.tri(P(x0, punkte[0]), P(x0, punkte[i + 1]), P(x0, punkte[i]), farbe, mat);
+    m.tri(P(x1, punkte[0]), P(x1, punkte[i]), P(x1, punkte[i + 1]), farbe, mat);
+  }
+}
+/** Vorhang aus den vier Stoffen, in Falten */
+function vorhang(m, x, y0, y1, z0, z1, quer = true) {
+  const n = Math.max(12, Math.round((y1 - y0) * 2.4)),
+    farben = [0, 1, 0, 2, 0, 1, 0, 3, 0, 1].map((c) => [F.techelet, F.argaman, F.rot, F.schesch][c]);
+  for (let i = 0; i < n; i++) {
+    const a = y0 + ((y1 - y0) * i) / n,
+      b = y0 + ((y1 - y0) * (i + 1)) / n,
+      p = 0.22 * Math.sin(i * 1.3),
+      q = 0.22 * Math.sin((i + 1) * 1.3);
+    for (let k = 0; k < 20; k++) {
+      const u = z0 + ((z1 - z0) * k) / 20,
+        v = z0 + ((z1 - z0) * (k + 1)) / 20,
+        c = farben[k % 10];
+      quer
+        ? m.quad([x + p, u, a], [x + p, v, a], [x + q, v, b], [x + q, u, b], c, STOFF)
+        : m.quad([a, u, x + p], [a, v, x + p], [b, v, x + q], [b, u, x + q], c, STOFF);
+    }
+  }
+  quer
+    ? m.beam([x, z1 + 0.2, y0 - 0.5], [x, z1 + 0.2, y1 + 0.5], 0.22, F.gold, 8, GOLDM)
+    : m.beam([y0 - 0.5, z1 + 0.2, x], [y1 + 0.5, z1 + 0.2, x], 0.22, F.gold, 8, GOLDM);
+}
+
+function gelaende(m) {
+  // Kidrontal im Osten, Ölberg gegenüber, Gehinnom im Süden – nur die Lage, keine Vermessung
+  const hoehe = (x, y) => {
+    const dx = Math.max(BERG.x0 - x, 0, x - BERG.x1),
+      dy = Math.max(BERG.y0 - y, 0, y - BERG.y1),
+      d = Math.hypot(dx, dy),
+      g = (t) => t * t * (3 - 2 * t),
+      s = (a, b, v) => g(Math.max(0, Math.min(1, (v - a) / (b - a))));
+    const ost = s(0, 160, x - BERG.x1),
+      sued = s(0, 220, y - BERG.y1),
+      west = s(0, 200, BERG.x0 - x),
+      nord = s(0, 200, BERG.y0 - y);
+    let z = -8 - 52 * ost - 30 * sued - 14 * west * (1 - s(150, 420, BERG.x0 - x)) - 4 * nord;
+    z += 128 * s(210, 520, x - BERG.x1) * (0.82 + 0.18 * Math.cos((y - 120) / 260));
+    z += d > 20 ? 3 * Math.sin(x * 0.021) * Math.cos(y * 0.017) + 1.6 * Math.sin(x * 0.051 + y * 0.043) : 0;
+    return z;
+  };
+  const X = [],
+    Y = [];
+  for (let v = -640; v <= 1150; v += 30) X.push(v);
+  for (let v = -640; v <= 1000; v += 30) Y.push(v);
+  const farbe = (x, y, z) => (z < -45 ? '#b9b281' : '#c4b78a'),
+    N = (x, y) => {
+      const a = hoehe(x + 4, y) - hoehe(x - 4, y),
+        b = hoehe(x, y + 4) - hoehe(x, y - 4),
+        l = Math.hypot(a, 8, b);
+      return [-a / l, 8 / l, -b / l];
+    };
+  for (let i = 0; i < X.length - 1; i++)
+    for (let j = 0; j < Y.length - 1; j++) {
+      const [x, u, y, v] = [X[i], X[i + 1], Y[j], Y[j + 1]];
+      if (x > BERG.x0 + 5 && u < BERG.x1 - 5 && y > BERG.y0 + 5 && v < BERG.y1 - 5) continue;
+      const E = [
+          [x, y],
+          [x, v],
+          [u, v],
+          [u, y],
+        ],
+        p = E.map(([a, b]) => [a, hoehe(a, b), b]),
+        n = E.map(([a, b]) => N(a, b)),
+        c = farbe(x, y, p[0][1]);
+      for (const [q, r, s] of [
+        [0, 1, 2],
+        [0, 2, 3],
+      ]) {
+        const start = m.data.length;
+        m.tri(p[q], p[r], p[s], c, BODEN);
+        [q, r, s].forEach((e, k) => m.data.splice(start + k * 10 + 3, 3, ...n[e]));
+      }
+    }
+  let s = 5;
+  const z = () => ((s = (s * 16807) % 2147483647), s / 2147483647);
+  for (let i = 0; i < 300; i++) {
+    const x = 560 + z() * 480,
+      y = -420 + z() * 1050;
+    if (x < 1100)
+      m.fuege('baeume', {
+        art: z() < 0.86 ? 'olive' : 'zeder',
+        x,
+        y,
+        z: hoehe(x, y) - 0.3,
+        seed: i,
+        k: 1.9 + z() * 1.1,
+      });
+  }
+  for (let i = 0; i < 90; i++) {
+    const x = -560 + z() * 900,
+      y = z() < 0.5 ? 470 + z() * 330 : -240 - z() * 300;
+    m.fuege('baeume', {
+      art: z() < 0.7 ? 'olive' : 'rund',
+      x,
+      y,
+      z: hoehe(x, y) - 0.3,
+      seed: 400 + i,
+      k: 1.8 + z() * 0.9,
+    });
+  }
+}
+
+function tempelberg(m) {
+  const B = BERG,
+    S = 20; // Tiefe der doppelten Halle: Modell
+  // Bergboden: Westteil 10 Ellen höher; Fläche in Streifen, die Höfe ausgespart
+  const streifen = [-100, 40, 90, 140, 188, 226, 263, 300, 338, 400];
+  for (let i = 0; i < streifen.length - 1; i++) {
+    const a = streifen[i],
+      b = streifen[i + 1];
+    for (const [c, d] of a >= 338 || b <= -20
+      ? [[B.y0, B.y1]]
+      : [
+          [B.y0, 0],
+          [135, B.y1],
+        ])
+      m.quad(
+        [a, bergboden(a), c],
+        [a, bergboden(a), d],
+        [b, bergboden(b), d],
+        [b, bergboden(b), c],
+        F.boden,
+        PFLASTER,
+        [0, 1, 0],
+      );
+  }
+  m.quad([-100, 10, 0], [-100, 10, 135], [0, 10, 135], [0, 10, 0], F.boden, PFLASTER, [0, 1, 0]);
+  // Umfassungsmauern; die Ostmauer ist niedrig (Middot 2:4)
+  mauer(m, false, B.x0 - 6, B.x1 + 6, B.y1, 6, -60, 44, [
+    [110, 10, 6, 26],
+    [190, 10, 6, 26],
+  ]);
+  mauer(m, false, B.x0 - 6, B.x1 + 6, B.y0 - 6, 6, -60, 44, [[150, 10, 9, 29]]);
+  mauer(m, true, B.y0, B.y1, B.x0 - 6, 6, -60, 44, [[M, 10, 10, 30]]);
+  mauer(m, true, B.y0, B.y1, B.x1, 6, -70, 21.5, [[M, 10, 0, 20]]);
+  for (const x of [110, 190]) {
+    tor(m, false, x, B.y1, 6, bergboden(x), -1);
+    treppe(m, x - 30, x + 30, B.y1 + 6, B.y1 + 30, -16, bergboden(x), 'n', 24);
+  }
+  tor(m, true, M, B.x0 - 6, 6, 10, 1);
+  tor(m, true, M, B.x1, 6, 0, -1);
+  // Tadi: zwei aneinander lehnende Steine statt eines Sturzes (Middot 2:3)
+  for (const s of [-1, 1]) m.beam([150 + s * 6, 27.5, B.y0 - 3], [150, 34, B.y0 - 3], 1.6, F.sims, 4, MARMOR);
+  tor(m, false, 150, B.y0 - 6, 6, 9, 1, { offen: false });
+  // Bild der Burg Schuschan über dem Osttor (Middot 1:3)
+  for (let i = -3; i <= 3; i++) m.box(B.x1 + 6, M + i * 1.6 - 0.6, 20.8, 0.25, 1.2, i % 2 ? 1.2 : 2, F.gold, GOLDM);
+  // »Stoa innerhalb der Stoa«: zwei Schiffe rings um den Berg (Pessachim 13b; Rambam 5:1)
+  const halle = (quer, a, b, fest, r) => {
+    const h = 20;
+    for (let u = a + 6; u <= b - 6; u += 12)
+      for (const d of [S / 2, S]) {
+        const x = quer ? fest + r * d : u,
+          y = quer ? u : fest + r * d;
+        saeule(m, x, y, bergboden(x), 1, h - 1, MARMOR, F.marmor, 9);
+      }
+    const n = quer ? 1 : 10;
+    for (let i = 0; i < n; i++) {
+      const p = a + ((b - a) * i) / n,
+        q = a + ((b - a) * (i + 1)) / n,
+        z = bergboden(quer ? fest : (p + q) / 2) + h - 0.6;
+      const w = r > 0 ? fest : fest - S - 1.5;
+      if (quer) {
+        m.box(w, p, z, S + 1.5, q - p, 1.4, F.zeder, HOLZ);
+        m.box(w, p, z + 1.4, S + 1.5, q - p, 0.8, F.sims, PFLASTER);
+      } else {
+        m.box(p, w, z, q - p, S + 1.5, 1.4, F.zeder, HOLZ);
+        m.box(p, w, z + 1.4, q - p, S + 1.5, 0.8, F.sims, PFLASTER);
+      }
+    }
+  };
+  halle(false, B.x0, B.x1, B.y1, -1);
+  halle(false, B.x0, B.x1, B.y0, 1);
+  halle(true, B.y0 + S, B.y1 - S, B.x0, 1);
+  for (const [a, b] of [
+    [B.y0 + S, M - 12],
+    [M + 12, B.y1 - S],
+  ])
+    halle(true, a, b, B.x1, -1);
+  // Soreg: Gitter von zehn Tefachim (Middot 2:3)
+  const R = [-16, -40, 352, 165],
+    gitter = (x0, y0, x1, y1) => {
+      const l = Math.hypot(x1 - x0, y1 - y0),
+        n = Math.round(l / 4),
+        h = 10 / 6;
+      for (let i = 0; i < n; i++) {
+        const p = [x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n],
+          q = [x0 + ((x1 - x0) * (i + 1)) / n, y0 + ((y1 - y0) * (i + 1)) / n],
+          zp = bergboden(p[0]),
+          zq = bergboden(q[0]);
+        m.box(p[0] - 0.13, p[1] - 0.13, zp, 0.26, 0.26, h + 0.1, F.sims, MARMOR);
+        m.beam([p[0], zp + h, p[1]], [q[0], zq + h, q[1]], 0.1, F.zeder, 4, HOLZ);
+        m.beam([p[0], zp + 0.15, p[1]], [q[0], zq + h, q[1]], 0.05, F.zeder, 3, HOLZ);
+        m.beam([p[0], zp + h, p[1]], [q[0], zq + 0.15, q[1]], 0.05, F.zeder, 3, HOLZ);
+      }
+    };
+  const [a, b, c, d] = R;
+  gitter(a, b, c, b);
+  gitter(a, d, c, d);
+  gitter(a, b, a, d);
+  gitter(c, b, c, M - 6);
+  gitter(c, M + 6, c, d);
+}
+
+function hoefe(m, o) {
+  const W = WAND,
+    zK = HOEHE.kohanim,
+    oben = zK + 25; // Mauer innen 25 Ellen (Josephus, Bell. 5,5,2; Middot nennt keine Höhe)
+  // Unterbau und Pflaster
+  m.box(0, 0, 2, 175, 135, zK - 2, F.boden, PFLASTER);
+  // Eine Stufe von einer Elle und der Duchan mit drei Stufen zu je einer halben Elle (Middot 2:6)
+  m.box(175, 0, 2, 1, 135, 12.5, F.sims, PFLASTER);
+  m.box(173.6, 0, 2, 1.4, 135, 13, F.sims, PFLASTER);
+  m.box(176, 0, 2, 11, 135, HOEHE.jisrael - 2, '#ddd0b5', PFLASTER);
+  m.box(172.2, 0, 15.98, 1.4, 135, 0.03, F.sims, PFLASTER);
+  m.box(NASHIM.x0 - W, 0, 0, 135 + 2 * W, 135, HOEHE.nashim, F.boden, PFLASTER);
+  const auf = (l) => l.map(([, , x]) => [x, TOR.b, zK, zK + TOR.h]);
+  mauer(m, false, -W, 187 + W, -W, W, 4, oben, auf(TORE_NORD));
+  mauer(m, false, -W, 187 + W, 135, W, 4, oben, auf(TORE_SUED));
+  mauer(m, true, 0, 135, -W, W, 4, oben);
+  // Ostmauer der Asara mit Nikanor und zwei Pförtchen (Middot 2:6)
+  mauer(m, true, 0, 135, 187, W, 4, oben, [
+    [M, 10, HOEHE.jisrael, HOEHE.jisrael + 20],
+    [M - 13, 3, HOEHE.jisrael, HOEHE.jisrael + 7],
+    [M + 13, 3, HOEHE.jisrael, HOEHE.jisrael + 7],
+  ]);
+  tor(m, true, M, 187, W, HOEHE.jisrael, -1, { mat: BRONZE, farbe: F.bronze });
+  for (const s of [-13, 13]) tor(m, true, M + s, 187, W, HOEHE.jisrael, -1, { b: 3, h: 7 });
+  // Torbauten mit Obergemach über Wassertor (Awtinas) und Nizoz
+  for (const [liste, y, innen] of [
+    [TORE_NORD, -W, 1],
+    [TORE_SUED, 135, -1],
+  ])
+    for (const [id, , x] of liste) {
+      tor(m, false, x, y, W, zK, innen);
+      if (id === 'moked') continue;
+      const aus = innen > 0 ? y - 6 : y + W;
+      m.box(x - 10, y - 0.6, oben, 20, W + 1.2, 3, F.stein, QUADER);
+      treppe(m, x - 9, x + 9, aus, aus + 6, bergboden(x), zK, innen > 0 ? 's' : 'n');
+      if (id === 'majim' || id === 'nizoz') {
+        const h0 = oben + 3,
+          yy = innen > 0 ? -W - 9 : 135;
+        // Exedra: Pfeiler tragen das Obergemach
+        for (const px of [x - 11, x + 9.6])
+          m.box(px, innen > 0 ? -W - 9 : 135 + W + 7.4, 6, 1.6, 1.6, h0 - 6, F.stein, QUADER);
+        m.box(x - 12, yy, h0, 24, W + 9, 1.2, F.sims, MARMOR);
+        for (const [bx, by, bw, bd] of [
+          [x - 12, yy, 24, 1.4],
+          [x - 12, yy + W + 7.6, 24, 1.4],
+          [x - 12, yy, 1.4, W + 9],
+          [x + 10.6, yy, 1.4, W + 9],
+        ])
+          m.box(bx, by, h0 + 1.2, bw, bd, 11, F.stein2, QUADER);
+        m.box(x - 12.6, yy - 0.6, h0 + 12.2, 25.2, W + 10.2, 1.2, F.sims, MARMOR);
+        for (const fx of [x - 6, x, x + 6])
+          m.box(fx - 0.9, innen > 0 ? 0.02 : 134.98 - 0.1, h0 + 4, 1.8, 0.12, 4, '#4b4236', 0);
+      } else m.box(x - 11, y - 1.2, oben + 3, 22, W + 2.4, 1, F.sims, MARMOR);
+    }
+  // Kammern der Asara (Middot 5:3–4). Sie öffnen sich nach innen; Lage zwischen den Toren: Modell.
+  const kammer = (x, nord, w, h, name) => {
+    const y = nord ? -W - 11 : 135,
+      yy = nord ? y : y;
+    m.box(x - w / 2, yy, bergboden(x) - 1, w, W + 11, zK + h - bergboden(x) + 1, F.stein2, QUADER);
+    m.box(x - w / 2 - 0.5, yy - 0.5, zK + h, w + 1, W + 12, 1, F.sims, MARMOR);
+    for (const [a, b, c, d] of [
+      [x - w / 2, yy, w, 0.8],
+      [x - w / 2, yy + W + 10.2, w, 0.8],
+      [x - w / 2, yy, 0.8, W + 11],
+      [x + w / 2 - 0.8, yy, 0.8, W + 11],
+    ])
+      m.box(a, b, zK + h + 1, c, d, 2, F.stein, QUADER);
+    // Tür zum Heiligen
+    m.box(x - 2.5, nord ? 0 : 134.7, zK, 5, 0.3, 10, F.zeder, HOLZ);
+    m.box(x - 3.2, nord ? 0 : 134.8, zK, 6.4, 0.2, 10.8, F.sims, MARMOR);
+    if (name === 'parwa') {
+      // Mikwe auf dem Dach (Middot 5:3)
+      m.box(x - 4.5, -W - 8, zK + h + 1, 9, 6.4, 0.9, F.marmor, MARMOR);
+      m.box(x - 3.8, -W - 7.4, zK + h + 1.92, 7.6, 5.2, 0.05, '#5d99a8', WASSER);
+    }
+  };
+  const nord = o.kammern === 'rambam' ? ['ez', 'gola', 'gasit'] : ['melach', 'parwa', 'madichin'],
+    sued = o.kammern === 'rambam' ? ['melach', 'parwa', 'madichin'] : ['ez', 'gola', 'gasit'];
+  const BR = { gasit: [26, 24], default: [16, 15] };
+  nord.forEach((n, i) => {
+    const p = [58, 100, 150][i],
+      [w, h] = BR[n] || BR.default;
+    kammer(p, true, w, h, n);
+  });
+  sued.forEach((n, i) => {
+    const p = [60, 100, 150][i],
+      [w, h] = BR[n] || BR.default;
+    kammer(p, false, w, h, n);
+  });
+  // Beit HaMoked: großer Kuppelraum, halb im Chel (Middot 1:6)
+  m.box(17, -27, 8, 36, 22, zK + 16 - 8, F.stein2, QUADER);
+  m.box(16.4, -27.6, zK + 16, 37.2, 23.2, 1, F.sims, MARMOR);
+  kuppel(m, 35, -16, zK + 17, 10, F.stein, QUADER);
+  tor(m, false, 35, -28, 1, 10, 1, { h: 12, b: 7, offen: false });
+  // Ezrat Naschim
+  const N = NASHIM,
+    zn = HOEHE.nashim,
+    no = zn + 25;
+  mauer(m, false, N.x0, N.x1 + W, -W, W, 0, no);
+  mauer(m, false, N.x0, N.x1 + W, 135, W, 0, no);
+  mauer(m, true, 0, 135, N.x1, W, 0, no, [[M, 10, zn, zn + 20]]);
+  tor(m, true, M, N.x1, W, zn, -1);
+  treppe(m, 332, 338, 0, 135, 0, zn, 'w'); // zwölf Stufen im Chel (Middot 2:3)
+  // Fünfzehn halbrunde Stufen (Middot 2:5)
+  for (let i = 0; i < 15; i++) halbrund(m, 192, M, 17 - i * 0.5, zn + i * 0.5, 0.5);
+  // vier ungedeckte Kammern 40 × 40
+  for (const [x, y] of [
+    [192, 0],
+    [287, 0],
+    [192, 95],
+    [287, 95],
+  ]) {
+    const h = 11,
+      innenY = y ? y : y + 38.6;
+    m.box(x, innenY, zn, 40, 1.4, h, F.stein2, QUADER);
+    const innenX = x === 192 ? x + 38.6 : x;
+    mauer(m, true, y, y + 40, innenX, 1.4, zn, zn + h, [[y ? 104 : 31, 4, zn, zn + 8]], F.stein2, QUADER, false);
+    m.box(x, innenY - 0.3, zn + h, 40, 2, 0.6, F.sims, MARMOR);
+    m.box(innenX - 0.3, y, zn + h, 2, 40, 0.6, F.sims, MARMOR);
+  }
+  holzstoss(m, 300, 8, zn, 12, 6, 5);
+  holzstoss(m, 300, 19, zn, 12, 6, 4);
+  m.box(203, 10, zn, 12, 10, 0.9, F.marmor, MARMOR);
+  m.box(204, 11, zn + 0.92, 10, 8, 0.05, '#5d99a8', WASSER);
+  for (let i = 0; i < 12; i++)
+    m.ellipsoid(200 + (i % 4) * 5, 118 + Math.floor(i / 4) * 5, zn + 1.6, 1.2, 1.2, 1.7, '#b8794c', 10, 7);
+  for (let i = 0; i < 3; i++) {
+    m.cylinder(298 + i * 9, 122, zn, 1.8, 1.8, '#6c5b4a', 12, 2.2, BRONZE);
+    m.fuege('flammen', {
+      x: 298 + i * 9,
+      y: 122,
+      z: zn - 0.2,
+      breite: 2,
+      hoehe: 1.6,
+      licht: 0.7,
+    });
+  }
+  // Empore (Gesustra) für die Frauen (Middot 2:5; Sukka 51b): Höhe Modell
+  const ez = zn + 12.5;
+  for (const [x, y, w, d] of [
+    [232, 0, 55, 9],
+    [232, 126, 55, 9],
+    [318, 40, 9, 22],
+    [318, 73, 9, 22],
+  ]) {
+    m.box(x, y, ez, w, d, 0.8, F.zeder, HOLZ);
+    const lang = w > d,
+      n = Math.round((lang ? w : d) / 7.8);
+    for (let i = 0; i <= n; i++) {
+      const px = lang ? x + 1 + ((w - 2) * i) / n : x + 0.6,
+        py = lang ? (y ? y + 0.6 : y + d - 0.6) : y + 1 + ((d - 2) * i) / n;
+      saeule(m, px, py, zn, 0.55, 12.5, HOLZ, F.zeder, 8);
+      m.box(px - 0.12, py - 0.12, ez + 0.8, 0.24, 0.24, 2.2, F.zeder, HOLZ);
+    }
+    if (lang) {
+      m.box(x, y ? y + 0.45 : y + d - 0.7, ez + 2.8, w, 0.25, 0.25, F.zeder, HOLZ);
+      for (let i = 0; i < w; i += 1) m.box(x + i, y ? y + 0.52 : y + d - 0.64, ez + 0.8, 0.1, 0.1, 2, F.zeder, HOLZ);
+    } else {
+      m.box(x + 0.45, y, ez + 2.8, 0.25, d, 0.25, F.zeder, HOLZ);
+      for (let i = 0; i < d; i += 1) m.box(x + 0.52, y + i, ez + 0.8, 0.1, 0.1, 2, F.zeder, HOLZ);
+    }
+  }
+  // Dreizehn Schofarot (Schekalim 6:5)
+  for (let i = 0; i < 13; i++) {
+    const y = i < 7 ? 43 + i * 2.1 : 78 + (i - 7) * 2.1;
+    m.box(193.2, y - 0.6, zn, 1.3, 1.2, 1.2, F.zeder, HOLZ);
+    m.cylinder(193.85, y, zn + 1.2, 0.5, 1.1, F.bronze, 10, 0.16, BRONZE);
+  }
+  // Kammern unter Ezrat Jisrael für die Instrumente (Middot 2:6), Türen zur Ezrat Naschim
+  for (const y of [47, 88]) m.box(191.95, y - 2, zn, 0.2, 4, 6, F.zeder, HOLZ);
+  // Pinchas HaMalbisch und Osei Chawitin neben Nikanor (Middot 1:4)
+  for (const y of [M - 28, M + 20]) {
+    m.box(182, y, HOEHE.jisrael, 5, 8, 9, F.stein2, QUADER);
+    m.box(181.6, y - 0.4, HOEHE.jisrael + 9, 5.4, 8.8, 0.7, F.sims, MARMOR);
+    m.box(181.85, y + 2.6, HOEHE.jisrael, 0.2, 2.8, 6, F.zeder, HOLZ);
+  }
+}
+function halbrund(m, x, y, r, z, h) {
+  const n = 28,
+    c = '#e9dfc8';
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (i / n) * Math.PI,
+      b = -Math.PI / 2 + ((i + 1) / n) * Math.PI,
+      P = (w, zz) => [x + Math.cos(w) * r, zz, y + Math.sin(w) * r];
+    m.quad(P(a, z), P(a, z + h), P(b, z + h), P(b, z), c, MARMOR, [Math.cos((a + b) / 2), 0, Math.sin((a + b) / 2)]);
+    m.tri([x, z + h, y], P(b, z + h), P(a, z + h), c, MARMOR, [0, 1, 0]);
+  }
+}
+function kuppel(m, x, y, z, r, farbe, mat) {
+  const n = 28,
+    k = 9,
+    P = (i, j) => {
+      const a = (i / n) * 2 * Math.PI,
+        b = (j / k) * Math.PI * 0.5;
+      return [x + Math.cos(a) * Math.cos(b) * r, z + Math.sin(b) * r * 0.8, y + Math.sin(a) * Math.cos(b) * r];
+    };
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < k; j++) m.quad(P(i, j), P(i, j + 1), P(i + 1, j + 1), P(i + 1, j), farbe, mat);
+}
+function holzstoss(m, x, y, z, l, b, lagen, farbe = '#9a7550') {
+  for (let k = 0; k < lagen; k++)
+    for (let i = 0; i < b; i++) {
+      const h = z + 0.4 + k * 0.72;
+      if (k % 2) m.beam([x + (i + 0.5) * (l / b), h, y], [x + (i + 0.5) * (l / b), h, y + b], 0.38, farbe, 6, HOLZ);
+      else m.beam([x, h, y + i + 0.5], [x + l, h, y + i + 0.5], 0.38, i % 2 ? farbe : '#8b6846', 6, HOLZ);
+    }
+}
+
+function altar(m) {
+  const A = ALTAR,
+    z = A.z,
+    e = A.einzug,
+    k = F.kalk;
+  // Jesod: ganz im Norden und Westen, im Süden und Osten nur eine Elle (Middot 3:1)
+  m.box(A.x0, A.y0, z, 32, e, A.jesod, k, KALK);
+  m.box(A.x0, A.y0, z, e, 32, A.jesod, k, KALK);
+  m.box(A.x0, A.y1 - e, z, 1, e, A.jesod, k, KALK);
+  m.box(A.x1 - e, A.y0, z, e, 1, A.jesod, k, KALK);
+  // Zwei Löcher »wie feine Nasenlöcher« im Südwesten (Middot 3:2)
+  for (const d of [0.25, 0.62]) m.box(A.x0 + 0.3, A.y1 - 0.7 + (d - 0.25), z + A.jesod, 0.16, 0.16, 0.02, '#3a2f28', 0);
+  const q = (rand, z0, z1, c = k) =>
+    m.box(A.x0 + rand, A.y0 + rand, z + z0, 32 - 2 * rand, 32 - 2 * rand, z1 - z0, c, KALK);
+  q(e, 0, A.sowew);
+  q(e - 0.03, A.faden - 0.07, A.faden + 0.07, F.rot); // Chut HaSikra
+  q(2 * e, A.sowew, A.maaracha);
+  // vier Hörner, hohl gegossen, 1 × 1 (Middot 3:1)
+  for (const x of [A.x0 + 2 * e, A.x1 - 2 * e - 1])
+    for (const y of [A.y0 + 2 * e, A.y1 - 2 * e - 1])
+      m.box(x, y, z + A.maaracha, 1, 1, A.hoerner - A.maaracha, k, KALK);
+  // Rampe und die beiden kleinen Rampen (Middot 3:3; Rambam 2:13–14)
+  const R = A.rampe,
+    yo = A.y1 - 2 * e;
+  prisma(
+    m,
+    [
+      [yo, z],
+      [yo, z + A.maaracha],
+      [R.y1, z + 0.02],
+      [R.y1, z],
+    ],
+    [R.x0, R.x1],
+    k,
+    KALK,
+  );
+  prisma(
+    m,
+    [
+      [A.y1 - e, z],
+      [A.y1 - e, z + A.sowew],
+      [A.y1 + 20, z],
+    ],
+    [R.x1 + 0.1, R.x1 + 3.1],
+    k,
+    KALK,
+  );
+  prisma(
+    m,
+    [
+      [A.y1, z],
+      [A.y1, z + A.jesod],
+      [A.y1 + 5, z],
+    ],
+    [R.x0 - 3.1, R.x0 - 0.1],
+    k,
+    KALK,
+  );
+  // Rewuwa: Vertiefung 1 × 1 westlich in der Rampe (Middot 3:3)
+  m.box(R.x0 - 0.02, 104, z + 1.2, 0.05, 1, 1, '#4a4038', 0);
+  // Maarachot: Tapuach in der Mitte, große Maaracha im Osten, zweite im Südwesten (Tamid 2:2–5)
+  const top = z + A.maaracha;
+  m.ellipsoid(147, 76.5, top, 4, 4, 1.8, '#a59d92', 16, 7);
+  holzstoss(m, 153, 70, top, 9, 9, 4, '#7d5a3a');
+  holzstoss(m, 139.5, 84, top, 4, 4, 3, '#7d5a3a');
+  holzstoss(m, 141, 64.5, top, 3, 3, 2, '#7d5a3a');
+  // Marmortisch für die Glieder, Silbertisch für die Geräte, westlich der Rampe (Schekalim 6:4)
+  tisch(m, 135.5, 108, z, 4, 2, 2, F.marmor, MARMOR);
+  tisch(m, 135.5, 113, z, 4, 2, 2, F.silber, SILBER);
+  for (const [i, c] of [
+    [0, 'g'],
+    [1, 's'],
+    [2, 'g'],
+  ])
+    m.cylinder(
+      136.4 + i * 1.1,
+      114,
+      z + 2,
+      0.22,
+      0.4,
+      c === 'g' ? F.gold : F.silber,
+      12,
+      0.42,
+      c === 'g' ? GOLDM : SILBER,
+    );
+  // Ort der Asche, zehn Ellen vom Fuß der Rampe entfernt (Tamid 1:4)
+  m.ellipsoid(160.5, 122, z, 1.4, 1.4, 0.35, '#8d867d', 12, 5);
+}
+function tisch(m, x, y, z, w, d, h, farbe, mat) {
+  m.box(x, y, z + h - 0.3, w, d, 0.3, farbe, mat);
+  for (const [a, b] of [
+    [0.15, 0.15],
+    [w - 0.45, 0.15],
+    [0.15, d - 0.45],
+    [w - 0.45, d - 0.45],
+  ])
+    m.box(x + a, y + b, z, 0.3, 0.3, h - 0.3, farbe, mat);
+}
+function nordseite(m) {
+  const z = HOEHE.kohanim;
+  // 24 Ringe, sechs Reihen zu vier (Middot 3:5), y 28,5–52,5
+  for (let i = 0; i < 6; i++)
+    for (let j = 0; j < 4; j++) {
+      const x = 137.5 + i * 4.6,
+        y = 31.5 + j * 6;
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI,
+          b = ((k + 1) / 8) * Math.PI;
+        m.beam(
+          [x + Math.cos(a) * 0.55, z + Math.sin(a) * 0.75, y],
+          [x + Math.cos(b) * 0.55, z + Math.sin(b) * 0.75, y],
+          0.07,
+          F.bronze,
+          5,
+          BRONZE,
+        );
+      }
+      m.box(x - 0.9, y - 0.3, z, 1.8, 0.6, 0.06, F.sims, MARMOR);
+    }
+  // Acht Marmortische und acht Zwergsäulen mit Zedernblock und je drei Reihen Haken
+  for (let i = 0; i < 8; i++) {
+    const x = 129 + i * 5.2;
+    tisch(m, x, 23, z, 3, 1.6, 1.8, F.marmor, MARMOR);
+    m.cylinder(x + 1.5, 10, z, 0.7, 2.6, F.marmor, 12, 0.6, MARMOR);
+    m.box(x + 0.5, 9, z + 2.6, 2, 2, 1.6, F.zeder, HOLZ);
+    for (let r = 0; r < 3; r++)
+      for (const s of [-1, 1])
+        m.beam(
+          [x + 1.5 + s, z + 2.9 + r * 0.45, 10],
+          [x + 1.5 + s * 1.4, z + 3 + r * 0.45, 10],
+          0.05,
+          '#4a4a4c',
+          4,
+          SILBER,
+        );
+  }
+  // Kijor mit zwölf Hähnen (Joma 3:10)
+  const kx = 121,
+    ky = 104;
+  m.cylinder(kx, ky, z, 1.5, 1.2, F.bronze, 20, 0.9, BRONZE);
+  m.cylinder(kx, ky, z + 1.2, 0.9, 1.4, F.bronze, 20, 2.1, BRONZE);
+  m.cylinder(kx, ky, z + 2.6, 2.1, 1.1, F.bronze, 24, 2.1, BRONZE);
+  m.cylinder(kx, ky, z + 3.72, 1.9, 0.03, '#5d99a8', 24, 1.9, WASSER);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * 2 * Math.PI;
+    m.beam(
+      [kx + Math.cos(a) * 2, z + 2.75, ky + Math.sin(a) * 2],
+      [kx + Math.cos(a) * 2.5, z + 2.6, ky + Math.sin(a) * 2.5],
+      0.09,
+      F.gold,
+      6,
+      GOLDM,
+    );
+  }
+  // Muchni: hölzernes Schöpfwerk über einer Zisterne
+  m.box(kx - 1, ky + 3.4, z, 0.4, 0.4, 4.6, F.zeder, HOLZ);
+  m.box(kx + 0.6, ky + 3.4, z, 0.4, 0.4, 4.6, F.zeder, HOLZ);
+  m.beam([kx - 1, z + 4.4, ky + 3.6], [kx + 1, z + 4.4, ky + 3.6], 0.35, F.zeder, 10, HOLZ);
+}
+
+function heichal(m, o) {
+  const H = HEICHAL,
+    z = HOEHE.kohanim,
+    b = H.boden,
+    dach = H.dach,
+    [y0, y1] = H.innen,
+    seite = z + 60; // Höhe der seitlichen Kammerreihen: Josephus, Bell. 5,5,5 (Middot nennt drei Geschosse ohne Höhe)
+  const L = F.marmor;
+  // Unterbau: sechs Ellen Otem
+  m.box(H.x0, H.hinten[0], z, H.ulam[0] - H.x0, 70, 6, L, QUADER);
+  m.box(H.ulam[0], H.vorn[0], z, H.x1 - H.ulam[0], 100, 6, L, QUADER);
+  // Kern: Mauern 6 dick
+  const kern = b + 40, // Mauer innen 40
+    schnitt = o.schnitt;
+  m.box(22, y0 - 6, b, 6, 32, dach - 4 - b, L, LAGEN); // Westmauer
+  m.box(22, y0 - 6, b, 73, 6, dach - 4 - b, L, LAGEN); // Nordmauer
+  if (!schnitt)
+    m.box(22, y1, b, 73, 6, dach - 4 - b, L, LAGEN); // Südmauer
+  else {
+    m.box(22, y1, b, 27, 6, dach - 4 - b, L, LAGEN);
+    m.box(49, y1, b, 46, 6, 0.35, F.gold, GOLDM);
+  }
+  // Ostmauer mit dem Tor 20 × 10
+  mauer(m, true, y0 - 6, y1 + 6, H.torwand[0], 6, b, dach - 4, [[M, 10, b, b + 20]], L, LAGEN, false);
+  // Decke und Obergemach
+  if (!schnitt) m.box(28, y0, kern, 61, 20, 5, F.zeder, HOLZ);
+  else m.box(28, y0, kern, 21, 20, 5, F.zeder, HOLZ);
+  m.box(22, y0 - 6, dach - 5, schnitt ? 27 : 73, 32, 1, F.sims, MARMOR);
+  // Maake 3 und Kale Orew 1 (Middot 4:6)
+  const kranz = (x, y, w, d, zz) => {
+    for (const [a, c, e, f] of [
+      [x, y, w, 1],
+      [x, y + d - 1, w, 1],
+      [x, y, 1, d],
+      [x + w - 1, y, 1, d],
+    ]) {
+      m.box(a, c, zz, e, f, 3, L, LAGEN);
+      const lang = e > f,
+        n = Math.floor((lang ? e : f) / 2);
+      for (let i = 0; i < n; i++) {
+        const px = lang ? a + 1 + i * 2 : a + 0.5,
+          py = lang ? c + 0.5 : c + 1 + i * 2;
+        m.cylinder(px, py, zz + 3, 0.1, 1, F.gold, 4, 0.01, GOLDM);
+      }
+    }
+  };
+  if (!schnitt) kranz(21.5, y0 - 6.5, 74, 33, dach - 4);
+  // Ta'im, Mesiba und Wasserablauf: hinten 70 breit
+  const seitlich = (ya, yb, h) => {
+    m.box(H.x0, ya, b, H.ulam[0] - H.x0, yb - ya, h - b, L, LAGEN);
+    m.box(H.x0 - 0.5, ya - 0.5, h, H.ulam[0] - H.x0 + 0.5, yb - ya + 1, 1.2, F.sims, MARMOR);
+  };
+  seitlich(H.hinten[0], y0 - 6, seite);
+  if (!schnitt) seitlich(y1 + 6, H.hinten[1], seite);
+  else {
+    m.box(H.x0, y1 + 6, b, 49 - H.x0, H.hinten[1] - y1 - 6, seite - b, L, LAGEN);
+    m.box(49, y1 + 6, b, 46, H.hinten[1] - y1 - 6, 0.3, F.sims, MARMOR);
+  }
+  m.box(H.x0, y0 - 6, b, 11, 32, seite - b, L, LAGEN);
+  m.box(H.x0 - 0.5, y0 - 6, seite, 11, 32, 1.2, F.sims, MARMOR);
+  // Fenster »weit und eng« (Melachim I 6:4; Menachot 86b) in der Obermauer, drei Reihen Ta'im-Öffnungen
+  for (let i = 0; i < 6; i++)
+    for (const y of [y0 - 6.05, ...(schnitt ? [] : [y1 + 6])]) {
+      m.box(31 + i * 10, y, seite + 8, 2.4, 0.08, 9, '#3f3a36', 0);
+      m.box(30.4 + i * 10, y - 0.03, seite + 7.2, 3.6, 0.1, 0.8, F.sims, MARMOR);
+    }
+  for (let g = 0; g < 3; g++)
+    for (let i = 0; i < 5; i++)
+      for (const y of [H.hinten[0] - 0.05, ...(schnitt ? [] : [H.hinten[1]])])
+        m.box(20 + i * 15, y, b + 8 + g * 17, 1.6, 0.08, 4, '#3f3a36', 0);
+
+  // Ulam: 100 breit, 100 hoch, innen 11 tief
+  const [ua, ub] = H.vorn,
+    uo = b + 40;
+  // Maltraot: fünf Eichenbalken 22, 24, 26, 28, 30 lang mit Steinlagen dazwischen (Middot 3:7)
+  mauer(m, true, ua, ub, H.ulamwand[0], 5, b, dach - 4, [[M, 20, b, uo]], L, LAGEN, false);
+  for (let i = 0; i < 5; i++) {
+    const w = 22 + i * 2;
+    m.box(H.ulamwand[0] - 0.2, M - w / 2, uo + i * 2, 5.7, w, 1, F.eiche, HOLZ);
+    if (i < 4) m.box(H.ulamwand[0], M - w / 2 - 1, uo + 1 + i * 2, 5.35, w + 2, 1, F.sims, MARMOR);
+  }
+  m.box(H.ulam[0], ua, b, 11, 5, dach - 4 - b, L, LAGEN);
+  m.box(H.ulam[0], ub - 5, b, 11, 5, dach - 4 - b, L, LAGEN);
+  m.box(H.ulam[0] - 5, ua, b, 5, H.hinten[0] - ua, dach - 4 - b, L, LAGEN);
+  m.box(H.ulam[0] - 5, H.hinten[1], b, 5, ub - H.hinten[1], dach - 4 - b, L, LAGEN);
+  // Westwand des Ulam oberhalb der seitlichen Kammern
+  m.box(H.ulam[0] - 2, H.hinten[0], seite, 2, y0 - 6 - H.hinten[0], dach - 4 - seite, L, LAGEN);
+  m.box(H.ulam[0] - 2, y1 + 6, seite, 2, H.hinten[1] - y1 - 6, dach - 4 - seite, L, LAGEN);
+  m.box(H.ulam[0] - 5, ua, dach - 5, 21, 100, 1, F.sims, MARMOR);
+  kranz(H.ulam[0] - 5.4, ua - 0.4, 21.8, 100.8, dach - 4);
+  for (const zz of [b + 56, b + 74]) m.box(H.x1, ua - 0.4, zz, 0.6, 100.8, 1.2, F.gold, GOLDM);
+  m.box(H.x1, ua - 0.5, b - 0.2, 0.7, 40.5, 1.4, F.sims, MARMOR);
+  m.box(H.x1, M + 10, b - 0.2, 0.7, 40.5, 1.4, F.sims, MARMOR);
+  // Rahmen der Öffnung, Parochet des Ulam (Joma 54a) zur Seite gezogen
+  for (const y of [M - 11, M + 10]) m.box(H.x1, y, b, 0.5, 1, 40, F.gold, GOLDM);
+  vorhang(m, H.ulamwand[0] + 1, M - 10, M - 6, b, b + 38.6);
+  vorhang(m, H.ulamwand[0] + 1, M + 6, M + 10, b, b + 38.6);
+  // Zedernbalken (Klonsot) zwischen Heichal- und Ulammauer (Middot 3:8)
+  for (let i = 0; i < 4; i++)
+    for (const y of [M - 18, M + 18]) m.box(H.ulam[0], y - 0.5, b + 18 + i * 9, 11, 1, 1, F.zeder, HOLZ);
+  // Goldene Ketten für die jungen Kohanim (Middot 3:8)
+  for (const y of [M - 13, M + 13])
+    for (let i = 0; i < 22; i++) m.ellipsoid(100, y, b + 10 + i * 1.3, 0.16, 0.1, 0.5, F.gold, 6, 4, GOLDM);
+  // Boden des Ulam: Marmortisch und Goldtisch (Schekalim 6:4); Platte mit Ring (Middot 4:... / Sota 2:2)
+  tisch(m, 98, M - 9.5, b, 3, 1.6, 2, F.marmor, MARMOR);
+  tisch(m, 98, M + 8, b, 3, 1.6, 2, F.gold, GOLDM);
+  m.box(93.5, M + 11, b, 1, 1, 0.05, F.marmor, MARMOR);
+  // Vergoldete Ostwand des Heichal um das Tor, vier Türflügel (Middot 4:1)
+  m.box(H.torwand[1], M - 16, b, 0.15, 11, 40, F.gold, GOLDM);
+  m.box(H.torwand[1], M + 5, b, 0.15, 11, 40, F.gold, GOLDM);
+  m.box(H.torwand[1], M - 5, b + 20, 0.15, 10, 20, F.gold, GOLDM);
+  const auf = o.torOffen;
+  for (const [x, r] of [
+    [H.torwand[1] - 0.4, -1],
+    [H.torwand[0], 1],
+  ])
+    for (const s of [-1, 1]) {
+      if (auf) m.box(r < 0 ? x - 4.6 : x - 5, s < 0 ? M - 5 : M + 4.65, b, 5, 0.35, 20, F.gold, GOLDM);
+      else m.box(x, s < 0 ? M - 5 : M, b, 0.35, 5, 20, F.gold, GOLDM);
+    }
+  // Zwei Pförtchen: durch das südliche ging nie ein Mensch (Middot 4:2)
+  for (const s of [-1, 1]) m.box(H.torwand[1] + 0.12, M + s * 11.5 - 1.5, b, 0.12, 3, 7, '#c99632', GOLDM);
+  weinstock(m, H.torwand[1] + 0.7, b);
+  // Leuchte der Königin Helene (Joma 3:10)
+  m.ellipsoid(H.torwand[1] + 1, M, b + 31.5, 0.6, 1.8, 1.8, F.gold, 18, 10, GOLDM);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * 2 * Math.PI;
+    m.beam(
+      [H.torwand[1] + 1, b + 31.5 + Math.sin(a) * 1.8, M + Math.cos(a) * 1.8],
+      [H.torwand[1] + 1, b + 31.5 + Math.sin(a) * 3, M + Math.cos(a) * 3],
+      0.14,
+      F.gold,
+      5,
+      GOLDM,
+    );
+  }
+  // Innenraum
+  innenraum(m, o);
+  // Stufen des Ulam (Middot 3:6)
+  let p = 130;
+  ULAMSTUFEN.forEach((t, i) => {
+    m.box(H.x1, M - 30, z + i * 0.5, p - H.x1, 60, 0.5, i % 2 ? '#ece4d2' : '#f1ebdc', MARMOR);
+    p -= t;
+  });
+}
+function weinstock(m, x, b) {
+  const gold = '#e2ae3c',
+    ast = (y0, z0, y1, z1, r) => {
+      const n = 7;
+      for (let i = 0; i < n; i++) {
+        const p = (t) => [
+          x + 0.25 * Math.sin(t * 9 + y0),
+          z0 + (z1 - z0) * t + 0.35 * Math.sin(t * 7),
+          y0 + (y1 - y0) * t + 0.35 * Math.sin(t * 11),
+        ];
+        m.beam(p(i / n), p((i + 1) / n), r * (1 - (i / n) * 0.4), gold, 6, GOLDM);
+      }
+    };
+  for (const s of [-1, 1]) {
+    ast(M + s * 6.4, b, M + s * 6.6, b + 21.6, 0.34);
+    ast(M + s * 6.6, b + 21.6, M - s * 5, b + 23.6, 0.26);
+    ast(M + s * 6.6, b + 21.6, M + s * 11, b + 26.5, 0.22);
+  }
+  for (let i = 0; i < 46; i++) {
+    const s = i % 2 ? 1 : -1,
+      oben = i > 22,
+      y = oben ? M - 11 + ((i * 7.3) % 22) : M + s * (6.5 + 0.9 * Math.sin(i * 2)),
+      z = oben ? b + 21.4 + ((i * 3.1) % 5.4) : b + 2 + ((i * 1.7) % 19);
+    if (i % 3) m.ellipsoid(x + 0.3, y, z, 0.1, 0.62, 0.52, '#f0c561', 7, 4, GOLDM);
+    else
+      for (let k = 0; k < 7; k++)
+        m.ellipsoid(
+          x + 0.35,
+          y + [0, -0.22, 0.22, 0, -0.11, 0.11, 0][k],
+          z - [0, 0, 0, 0.26, 0.48, 0.48, 0.72][k],
+          0.17,
+          0.17,
+          0.17,
+          '#e8b53e',
+          6,
+          4,
+          GOLDM,
+        );
+  }
+}
+function innenraum(m, o) {
+  const H = HEICHAL,
+    b = H.boden,
+    [y0, y1] = H.innen,
+    [k0, k1] = H.kodesch;
+  m.box(k0, y0, b, 40, 20, 0.08, '#ead9b5', MARMOR);
+  // Wände mit Gold überzogen (Middot 4:1), Fries aus Palmen und Blüten nach Melachim I 6:29
+  const tafel = (y, r) => {
+    m.box(k0, r > 0 ? y : y - 0.2, b, 40, 0.2, 40, F.gold, GOLDM);
+    for (let i = 0; i < 9; i++) {
+      const x = k0 + 2.4 + i * 4.4,
+        yy = y + r * 0.25;
+      m.beam([x, b + 8, yy], [x, b + 15, yy], 0.16, '#f2ca66', 6, GOLDM);
+      for (let k = -3; k <= 3; k++)
+        m.beam([x, b + 15, yy], [x + k * 0.55, b + 16.8 - Math.abs(k) * 0.42, yy], 0.1, '#f2ca66', 5, GOLDM);
+    }
+    for (const zz of [7, 18, 38.6]) m.box(k0, r > 0 ? y + 0.2 : y - 0.5, b + zz, 40, 0.3, 0.5, '#f0c55c', GOLDM);
+  };
+  tafel(y0, 1);
+  if (!o.schnitt) tafel(y1, -1);
+  // Zwei Parochot mit einer Elle Zwischenraum (Joma 5:1); 40 × 20 (Schekalim 8:5)
+  vorhang(m, H.traksin[1] - 0.15, y0, y1, b, b + 39.4);
+  vorhang(m, H.traksin[0] + 0.15, y0, y1, b, b + 39.4);
+  if (o.schnitt) m.box(28, y1, b, 21, 0.3, 40, F.gold, GOLDM);
+  menora(m, 76, y1 - 2.5, b);
+  schulchan(m, 76, y0 + 2.5, b);
+  // Goldener Altar, 1 × 1 × 2 mit Hörnern und Kranz
+  const x = 78;
+  m.box(x - 0.5, M - 0.5, b, 1, 1, 1.75, F.gold, GOLDM);
+  m.box(x - 0.6, M - 0.6, b + 1.6, 1.2, 1.2, 0.14, '#f3cc68', GOLDM);
+  for (const a of [-0.5, 0.32])
+    for (const c of [-0.5, 0.32]) m.box(x + a, M + c, b + 1.75, 0.18, 0.18, 0.25, F.gold, GOLDM);
+  m.ellipsoid(x, M, b + 1.76, 0.3, 0.3, 0.1, '#c9441a', 9, 5, LEUCHT);
+}
+function menora(m, x, y, b) {
+  const T = 1 / 6,
+    g = F.gold,
+    B = (a, c, r) => m.beam(a, c, r, g, 8, GOLDM),
+    kelch = (px, zz, k = 1) => m.cylinder(px, y, zz, 0.06 * k, 0.14 * k, g, 8, 0.12 * k, GOLDM),
+    knauf = (px, zz) => m.ellipsoid(px, y, zz, 0.12, 0.12, 0.1, g, 8, 5, GOLDM),
+    blume = (px, zz) => m.cylinder(px, y, zz, 0.05, 0.07, g, 8, 0.15, GOLDM);
+  const z = b;
+  // Lampen Nord–Süd oder Ost–West: Menachot 98b; hier Nord–Süd nach Rambam 3:12
+  const P = (d, zz) => [x, zz, y + d];
+  for (let i = 0; i < 3; i++) {
+    const a = (i / 3) * 2 * Math.PI + 0.5;
+    m.beam(P(0, z + 3 * T), [x + Math.cos(a) * 0.5, z, y + Math.sin(a) * 0.5], 0.07, g, 6, GOLDM);
+  }
+  B(P(0, z + 2 * T), P(0, z + 18 * T - 0.12), 0.075);
+  const ring = (d, zz, art) => {
+    const q = [x, y + d];
+    if (art === 'k') m.cylinder(...q, zz, 0.05, 0.13, g, 8, 0.11, GOLDM);
+    if (art === 'n') m.ellipsoid(...q, zz, 0.11, 0.11, 0.09, g, 8, 5, GOLDM);
+    if (art === 'b') m.cylinder(...q, zz, 0.05, 0.06, g, 8, 0.14, GOLDM);
+  };
+  // Schaft von unten (Menachot 28b): 3 Tef. Füße und Blüte, 2 glatt, 1 mit Kelch, Knauf, Blüte, 2 glatt, drei Knäufe mit Armen
+  ring(0, z + 2.6 * T, 'b');
+  ring(0, z + 5.1 * T, 'k');
+  ring(0, z + 5.7 * T, 'n');
+  ring(0, z + 5.95 * T, 'b');
+  const oben = z + 18 * T - 0.12;
+  [8.5, 10.5, 12.5].forEach((t, i) => {
+    const d = (3 - i) * 0.42,
+      zk = z + t * T;
+    ring(0, zk, 'n');
+    for (const s of [-1, 1]) {
+      // gerade, schräg aufsteigende Arme nach der Zeichnung Rambams
+      B(P(0, zk), P(s * d, oben), 0.06);
+      const an = (u) => [s * d * u, zk + (oben - zk) * u];
+      for (const u of [0.5, 0.62, 0.74]) ring(...an(u), 'k');
+      ring(...an(0.86), 'n');
+      ring(...an(0.93), 'b');
+    }
+  });
+  for (const [t, a] of [
+    [15, 'k'],
+    [15.7, 'k'],
+    [16.3, 'k'],
+    [16.9, 'n'],
+    [17.2, 'b'],
+  ])
+    ring(0, z + t * T - 0.05, a);
+  for (let i = -3; i <= 3; i++) {
+    const d = i * 0.42;
+    m.ellipsoid(x, y + d, oben + 0.07, 0.15, 0.12, 0.08, g, 9, 5, GOLDM);
+    m.fuege('flammen', {
+      x,
+      y: y + d,
+      z: oben + 0.08,
+      breite: 0.16,
+      hoehe: 0.34,
+      licht: i ? 0 : 0.35,
+    });
+  }
+  // Stein mit drei Stufen (Tamid 3:9)
+  for (let i = 0; i < 3; i++) m.box(x + 0.7, y - 0.6, b + i * 0.3, 1.2 - i * 0.4, 1.2, 0.3, F.marmor, MARMOR);
+}
+function schulchan(m, x, y, b) {
+  const T = 1 / 6,
+    g = F.gold,
+    l = 2, // 12 Tefachim, Ost–West
+    w = 1,
+    h = 1.5;
+  m.box(x - l / 2, y - w / 2, b + h - 0.08, l, w, 0.08, g, GOLDM);
+  m.box(x - l / 2 + 0.08, y - w / 2 + 0.08, b + h - 0.26, l - 0.16, w - 0.16, 0.18, g, GOLDM);
+  for (const a of [-1, 1])
+    for (const c of [-1, 1])
+      m.box(x + a * (l / 2 - 0.09) - 0.06, y + c * (w / 2 - 0.09) - 0.06, b, 0.12, 0.12, h, g, GOLDM);
+  for (const s of [-1, 1]) {
+    const cx = x + s * (l / 4 + 0.02);
+    for (const c of [-1, 1]) m.box(cx - 0.05, y + c * (w / 2 + 0.03) - 0.03, b, 0.1, 0.06, h + 6 * 2.6 * T, g, GOLDM); // Senifim
+    for (let i = 0; i < 6; i++) {
+      const zz = b + h + 0.03 + i * 2.5 * T;
+      // Brot 10 × 5 Tefachim, die Enden hochgebogen (Menachot 11:4)
+      m.box(cx - 2.5 * T, y - w / 2, zz, 5 * T, w, 0.12, '#c98f4f', 0);
+      for (const c of [-1, 1])
+        m.box(cx - 2.5 * T, y + c * (w / 2) - (c > 0 ? 0.07 : 0), zz, 5 * T, 0.07, 2 * T, '#b87d40', 0);
+      if (i < 5)
+        for (const q of [-0.22, 0, 0.22])
+          m.beam(
+            [cx + q, zz + 2.15 * T, y - w / 2 - 0.02],
+            [cx + q, zz + 2.15 * T, y + w / 2 + 0.02],
+            0.028,
+            '#f1c75f',
+            5,
+            GOLDM,
+          );
+    }
+    m.cylinder(cx, y, b + h + 6 * 2.5 * T, 0.08, 0.14, g, 10, 0.16, GOLDM); // Bezichin mit Lewona
+  }
+}
+
+/** @param o {schnitt, torOffen, kammern, simcha} */
+export function baueMikdash(o) {
+  const m = new Mesh3D();
+  gelaende(m);
+  tempelberg(m);
+  hoefe(m, o);
+  nordseite(m);
+  altar(m);
+  heichal(m, o);
+  if (o.simcha) {
+    // Goldene Leuchter mit vier Schalen und vier Leitern (Sukka 5:2)
+    for (const [x, y] of [
+      [250, 45],
+      [250, 90],
+    ]) {
+      const z = HOEHE.nashim;
+      m.cylinder(x, y, z, 1.4, 1, F.gold, 14, 0.7, GOLDM);
+      m.cylinder(x, y, z, 0.45, 50, F.gold, 12, 0.32, GOLDM);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * 2 * Math.PI + Math.PI / 4,
+          c = Math.cos(a),
+          s = Math.sin(a);
+        m.beam([x, z + 47, y], [x + c * 3.2, z + 49.5, y + s * 3.2], 0.2, F.gold, 7, GOLDM);
+        m.cylinder(x + c * 3.2, y + s * 3.2, z + 49.4, 0.5, 1, F.gold, 14, 1.2, GOLDM);
+        m.fuege('flammen', {
+          x: x + c * 3.2,
+          y: y + s * 3.2,
+          z: z + 50.1,
+          breite: 2.6,
+          hoehe: 4.6,
+          licht: i ? 0 : 42,
+        });
+        for (const q of [-0.5, 0.5])
+          m.beam(
+            [x + c * 7 - s * q, z, y + s * 7 + c * q],
+            [x + c * 3.9 - s * q, z + 49.4, y + s * 3.9 + c * q],
+            0.09,
+            F.zeder,
+            5,
+            HOLZ,
+          );
+        for (let k = 0; k < 32; k++) {
+          const u = (k + 0.5) / 32,
+            r = 7 - 3.1 * u;
+          m.beam(
+            [x + c * r - s * 0.5, z + 49.4 * u, y + s * r + c * 0.5],
+            [x + c * r + s * 0.5, z + 49.4 * u, y + s * r - c * 0.5],
+            0.06,
+            F.zeder,
+            4,
+            HOLZ,
+          );
+        }
+      }
+    }
+  }
+  for (const ort of ORTE) {
+    if (o.schnitt ? false : ['menora', 'schulchan', 'ketoret', 'parochet'].includes(ort.id)) continue;
+    let [x, y, z] = ort.pos;
+    if (o.kammern === 'rambam' && ort.id === 'gasit') [x, y] = [150, -9];
+    if (o.kammern === 'rambam' && ort.id === 'parwa') [x, y] = [100, 144];
+    m.label('mikdash_' + ort.id, ort.name, x, y, z, 'mikdash', ort.id);
+  }
+  m.einheit = 1.9; // Steinlagen von gut zwei Ellen
+  m.schattenradius = 330;
+  m.sicht = 1500;
+  m.lichteinheit = 1.3;
+  return m.finish();
+}

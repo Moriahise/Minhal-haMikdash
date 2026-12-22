@@ -261,7 +261,10 @@ function buildLandMotion3() {
     const p = t * 0.06 + c.lat;
     human3(
       m,
-      { id: 1500 + CITY_ROWS.findIndex((r) => r[0] === c.id), role: c.priest ? 'priest' : 'levi' },
+      {
+        id: 1500 + CITY_ROWS.findIndex((r) => r[0] === c.id),
+        role: c.priest ? 'priest' : 'levi',
+      },
       x + Math.sin(p) * 3,
       y + Math.cos(p) * 3,
       z + 0.8,

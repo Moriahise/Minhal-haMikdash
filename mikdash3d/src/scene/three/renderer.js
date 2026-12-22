@@ -1,7 +1,7 @@
 // Three.js-Darstellung. Übernimmt dieselben Mesh3D-Szenen wie der eigene Renderer aus 13.1,
 // ergänzt um PBR-Materialien, Himmel, Schatten, instanzierte Figuren, Bäume und Feuer.
 import * as THREE from 'three';
-import { DREI, V3, largeLandScene3, orbit3, scene3d, initWebGL3 } from '../mesh3d.js';
+import { ANSICHT, DREI, largeLandScene3, orbit3, scene3d, initWebGL3 } from '../mesh3d.js';
 import { DPR, H, W } from '../../ui/karte.js';
 import { elapsed, plan, sim } from '../../simulation/engine.js';
 import { dateOf } from '../../simulation/kalender.js';
@@ -24,7 +24,11 @@ const SPEICHER = 'minhal_3d_grafik';
 
 class Renderer {
   constructor(flaeche) {
-    const r = (this.r = new THREE.WebGLRenderer({ canvas: flaeche, antialias: true, powerPreference: 'high-performance' }));
+    const r = (this.r = new THREE.WebGLRenderer({
+      canvas: flaeche,
+      antialias: true,
+      powerPreference: 'high-performance',
+    }));
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 0.92;
     r.shadowMap.enabled = true;
@@ -122,7 +126,11 @@ class Renderer {
     if (astronomisch) {
       // Im Jahreslauf würde der Sonnenlauf flackern: ruhiges Vormittagslicht, Jahreszeit bleibt sichtbar.
       if (sim.running && sim.speed <= 10) h = s.rise + s.length * 0.3;
-      return { sonne: sonnenrichtung(n, h - mittag), mond: mondrichtung(n, h - mittag, plan.heb.day), wolken };
+      return {
+        sonne: sonnenrichtung(n, h - mittag),
+        mond: mondrichtung(n, h - mittag, plan.heb.day),
+        wolken,
+      };
     }
     const nacht = scene3d.day < 0.6;
     return {
@@ -147,7 +155,7 @@ class Renderer {
       this.groesse = g;
     }
     uhr.value = elapsed;
-    const land = !roomView && largeLandScene3(),
+    const land = !roomView && !ANSICHT[country.scope] && largeLandScene3(),
       einheit = scene3d.mesh.einheit || (land ? 6 : 1);
     this.statisch(scene3d.mesh, einheit);
     this.bewegt.setze(scene3d.dynamic.vertices, einheit);
@@ -162,7 +170,13 @@ class Renderer {
     const lage = this.lichtlage(),
       grundradius = roomView ? 45 : land ? 450 : scene3d.mesh.schattenradius || 230,
       radius = Math.min(grundradius, Math.max(grundradius * 0.12, Math.round((c.distance * 0.95) / 8) * 8)),
-      { horizont } = this.himmel.aktualisiere({ ...lage, zeit: elapsed, ms, ziel: c.target, radius });
+      { horizont } = this.himmel.aktualisiere({
+        ...lage,
+        zeit: elapsed,
+        ms,
+        ziel: c.target,
+        radius,
+      });
     this.umland.visible = !roomView && !land && this.fest.boden !== undefined;
     if (this.umland.visible) this.umland.position.set(this.fest.mitte.x, this.fest.boden, this.fest.mitte.z);
     const f = this.szene.fog;
@@ -175,7 +189,14 @@ class Renderer {
       alle = (n) => [...(fest[n] || []), ...(dyn[n] || [])];
     this.baeume.setze(alle('baeume'));
     this.figuren.setze(alle('agenten'), elapsed, [auge[0], auge[2], auge[1]], STUFEN[this.stufe].fern);
-    this.feuer.setze(alle('flammen'), alle('rauch'), roomView ? 0.6 : this.himmel.nacht, [auge[0], auge[2], auge[1]], elapsed, fest.lichteinheit || 1);
+    this.feuer.setze(
+      alle('flammen'),
+      alle('rauch'),
+      roomView ? 0.6 : this.himmel.nacht,
+      [auge[0], auge[2], auge[1]],
+      elapsed,
+      fest.lichteinheit || 1,
+    );
     r.render(this.szene, k);
   }
 }

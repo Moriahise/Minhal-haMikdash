@@ -47,12 +47,22 @@ function belebe(material, tex, breite) {
     s.uniforms.uKnochen = { value: tex };
     s.uniforms.uBreite = { value: breite };
     s.uniforms.uUhrF = uhr;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 skinIndex;attribute vec4 skinWeight;' + KOPF);
-    if (s.vertexShader.includes('#include <beginnormal_vertex>') && s.vertexShader.includes('#include <defaultnormal_vertex>'))
+    s.vertexShader = s.vertexShader.replace(
+      '#include <common>',
+      '#include <common>\nattribute vec4 skinIndex;attribute vec4 skinWeight;' + KOPF,
+    );
+    if (
+      s.vertexShader.includes('#include <beginnormal_vertex>') &&
+      s.vertexShader.includes('#include <defaultnormal_vertex>')
+    )
       s.vertexShader = s.vertexShader
         .replace('#include <beginnormal_vertex>', 'mat4 lebend=bewegung();vec3 objectNormal=mat3(lebend)*normal;')
         .replace('#include <begin_vertex>', 'vec3 transformed=(lebend*vec4(position,1.)).xyz;');
-    else s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed=(bewegung()*vec4(position,1.)).xyz;');
+    else
+      s.vertexShader = s.vertexShader.replace(
+        '#include <begin_vertex>',
+        'vec3 transformed=(bewegung()*vec4(position,1.)).xyz;',
+      );
   };
   material.onBeforeCompile = eintrag;
   material.customProgramCacheKey = () => 'figur' + material.type;
@@ -78,7 +88,9 @@ class Modell {
     const gesehen = new Map(),
       kurz = [];
     for (const n of netze) {
-      const s = n.isSkinnedMesh ? n.skeleton.bones[0].uuid + n.skeleton.bones.length + n.bindMatrix.elements.join() : n.uuid;
+      const s = n.isSkinnedMesh
+        ? n.skeleton.bones[0].uuid + n.skeleton.bones.length + n.bindMatrix.elements.join()
+        : n.uuid;
       if (!gesehen.has(s)) {
         gesehen.set(s, kurz.length);
         kurz.push(...paare.slice(n.basis, n.basis + (n.isSkinnedMesh ? n.skeleton.bones.length : 1)));
@@ -109,7 +121,11 @@ class Modell {
     for (const clip of gltf.animations) {
       const n = Math.max(2, Math.round(clip.duration * Math.min(BILDER, 120 / clip.duration)) + 1),
         a = mixer.clipAction(clip);
-      this.clips[clip.name] = { start: bilder, anzahl: n, dauer: clip.duration };
+      this.clips[clip.name] = {
+        start: bilder,
+        anzahl: n,
+        dauer: clip.duration,
+      };
       a.play();
       for (let i = 0; i < n; i++) {
         mixer.setTime(Math.min(clip.duration * 0.99999, (i / (n - 1)) * clip.duration));
@@ -135,7 +151,8 @@ class Modell {
   teil(n) {
     const quelle = n.geometry,
       g = new THREE.BufferGeometry();
-    for (const k of ['position', 'normal', 'uv', 'color']) if (quelle.attributes[k]) g.setAttribute(k, quelle.attributes[k]);
+    for (const k of ['position', 'normal', 'uv', 'color'])
+      if (quelle.attributes[k]) g.setAttribute(k, quelle.attributes[k]);
     if (!g.attributes.normal) {
       quelle.computeVertexNormals();
       g.setAttribute('normal', quelle.attributes.normal);
@@ -160,7 +177,16 @@ class Modell {
       m.normalScale.setScalar(0.35);
     }
     belebe(m, this.tex, this.breite);
-    return { g, m, fern, name, prop: name.startsWith('prop_') ? name.slice(5).split('__')[0] : null, ton: { gewand: 'gewand', mantel: 'mantel', haut: 'haut', haar: 'haar' }[stoff] || null, mesh: null, platz: 0 };
+    return {
+      g,
+      m,
+      fern,
+      name,
+      prop: name.startsWith('prop_') ? name.slice(5).split('__')[0] : null,
+      ton: { gewand: 'gewand', mantel: 'mantel', haut: 'haut', haar: 'haar' }[stoff] || null,
+      mesh: null,
+      platz: 0,
+    };
   }
   clip(name) {
     if (this.clips[name]) return this.clips[name];
@@ -182,8 +208,14 @@ class Modell {
     const g = (t.eigen = new THREE.BufferGeometry());
     g.index = t.g.index;
     Object.assign(g.attributes, t.g.attributes);
-    g.setAttribute('aClip', new THREE.InstancedBufferAttribute(new Float32Array(t.platz * 4), 4).setUsage(THREE.DynamicDrawUsage));
-    g.setAttribute('aPhase', new THREE.InstancedBufferAttribute(new Float32Array(t.platz), 1).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute(
+      'aClip',
+      new THREE.InstancedBufferAttribute(new Float32Array(t.platz * 4), 4).setUsage(THREE.DynamicDrawUsage),
+    );
+    g.setAttribute(
+      'aPhase',
+      new THREE.InstancedBufferAttribute(new Float32Array(t.platz), 1).setUsage(THREE.DynamicDrawUsage),
+    );
     t.mesh = new THREE.InstancedMesh(g, t.m, t.platz);
     t.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     if (t.ton) t.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(t.platz * 3).fill(1), 3);
@@ -222,7 +254,18 @@ const HAUT = ['#d8ac84', '#c5926a', '#e2bb96', '#cda07a', '#b98660'].map((c) => 
   HAAR = ['#3b2a1f', '#5a4030', '#2a211c', '#76604c', '#b9b1a6', '#4a3527', '#8d8378'].map((c) => new THREE.Color(c)),
   WEISS = new THREE.Color('#ffffff'),
   MANTEL = ['#ffffff', '#f2e6d2', '#e9dcc4', '#d9cbb4', '#efe4e0', '#dfe0d2'].map((c) => new THREE.Color(c)),
-  KLEID = ['#cdb79a', '#b9a07c', '#d8ccb2', '#a98d70', '#c6b8a4', '#93a0a0', '#b08a78', '#a8a582', '#8f9cb0', '#c9a9a0'].map((c) => new THREE.Color(c));
+  KLEID = [
+    '#cdb79a',
+    '#b9a07c',
+    '#d8ccb2',
+    '#a98d70',
+    '#c6b8a4',
+    '#93a0a0',
+    '#b08a78',
+    '#a8a582',
+    '#8f9cb0',
+    '#c9a9a0',
+  ].map((c) => new THREE.Color(c));
 
 export class Figuren {
   constructor(gruppe) {
@@ -236,7 +279,11 @@ export class Figuren {
     await Promise.all(
       Object.entries(MODEL_CONFIG).map(async ([name, k]) => {
         try {
-          this.modelle[name] = new Modell(name, await lader.loadAsync(`${import.meta.env.BASE_URL}models/${k.datei}`), this.gruppe);
+          this.modelle[name] = new Modell(
+            name,
+            await lader.loadAsync(`${import.meta.env.BASE_URL}models/${k.datei}`),
+            this.gruppe,
+          );
         } catch (e) {
           console.info('Modell nicht geladen, schematische Figur bleibt aktiv:', k.datei, e.message);
         }
@@ -252,7 +299,14 @@ export class Figuren {
     const k = a.schluessel,
       s = this.spuren.get(k);
     if (!s) {
-      const n = { x: a.x, y: a.y, zeit, dreh: a.dreh ?? 0, tempo: 0, gesehen: zeit };
+      const n = {
+        x: a.x,
+        y: a.y,
+        zeit,
+        dreh: a.dreh ?? 0,
+        tempo: 0,
+        gesehen: zeit,
+      };
       this.spuren.set(k, n);
       return n;
     }
@@ -314,18 +368,29 @@ export class Figuren {
       a.nah = Math.hypot(a.x - auge[0], a.y - auge[1], a.z - auge[2]) / a.k;
       a.fern = a.nah > fernab;
       a.farben = a.farben || this.farben(a);
-      (nach[a.modell] ||= []).push(Object.assign(a, { clip, takt: a.gerundet, phase: a.phase ?? ((a.id * 0.618) % 1) }));
+      (nach[a.modell] ||= []).push(
+        Object.assign(a, {
+          clip,
+          takt: a.gerundet,
+          phase: a.phase ?? (a.id * 0.618) % 1,
+        }),
+      );
     }
-    for (const [name, m] of Object.entries(this.modelle)) if (nach[name] || m.aktiv) {
-      m.zeichne(nach[name] || []);
-      m.aktiv = !!nach[name];
-    }
+    for (const [name, m] of Object.entries(this.modelle))
+      if (nach[name] || m.aktiv) {
+        m.zeichne(nach[name] || []);
+        m.aktiv = !!nach[name];
+      }
     if (this.spuren.size > 3000) for (const [k, s2] of this.spuren) if (zeit - s2.gesehen > 5) this.spuren.delete(k);
   }
   farben(a) {
     const i = Math.abs(Math.round(a.id)) || 0;
     return {
-      gewand: a.gewand ? this.farbe(a.gewand) : a.modell === 'kohen' || a.modell === 'levi' ? WEISS : KLEID[(i * 7) % KLEID.length],
+      gewand: a.gewand
+        ? this.farbe(a.gewand)
+        : a.modell === 'kohen' || a.modell === 'levi'
+          ? WEISS
+          : KLEID[(i * 7) % KLEID.length],
       mantel: MANTEL[(i * 5) % MANTEL.length],
       haut: HAUT[(i * 3) % HAUT.length],
       haar: HAAR[(i * 11) % HAAR.length],

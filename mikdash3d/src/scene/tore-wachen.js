@@ -234,7 +234,10 @@ function activeGates() {
 }
 function gateStatus(g, p = plan, h = sim.h) {
   if (!g.id.startsWith('ez_'))
-    return { open: h >= sunlight(p.iso).rise && h < sunlight(p.iso).set, label: 'Historischer Tagesdienst' };
+    return {
+      open: h >= sunlight(p.iso).rise && h < sunlight(p.iso).set,
+      label: 'Historischer Tagesdienst',
+    };
   if (g.id === 'ez_outer_east') return { open: false, label: 'Geschlossen · Jecheskel 44' };
   if (g.id === 'ez_inner_east') {
     const daytime = h >= sunlight(p.iso).rise && h < sunlight(p.iso).set,
@@ -249,7 +252,10 @@ function gateStatus(g, p = plan, h = sim.h) {
     };
   }
   const day = h >= sunlight(p.iso).rise && h < sunlight(p.iso).set;
-  return { open: day, label: day ? 'Geöffnet · Modell-Tagesbetrieb' : 'Nachtwache · Modellschließung' };
+  return {
+    open: day,
+    label: day ? 'Geöffnet · Modell-Tagesbetrieb' : 'Nachtwache · Modellschließung',
+  };
 }
 const WATCH_POSTS = [
   ...[
@@ -258,13 +264,21 @@ const WATCH_POSTS = [
     [56, 7],
     [70, 68],
     [13, 36],
-  ].map((at, i) => ({ id: 'mountGate' + i, at, group: 'Tore des Har HaBayit' })),
+  ].map((at, i) => ({
+    id: 'mountGate' + i,
+    at,
+    group: 'Tore des Har HaBayit',
+  })),
   ...[
     [14, 8],
     [93, 8],
     [93, 66],
     [14, 66],
-  ].map((at, i) => ({ id: 'mountCorner' + i, at, group: 'Innere Ecken des Har HaBayit' })),
+  ].map((at, i) => ({
+    id: 'mountCorner' + i,
+    at,
+    group: 'Innere Ecken des Har HaBayit',
+  })),
   ...[
     [70, 31],
     [70, 44],
@@ -277,7 +291,11 @@ const WATCH_POSTS = [
     [63, 23],
     [63, 49],
     [43, 49],
-  ].map((at, i) => ({ id: 'courtCorner' + i, at, group: 'Äußere Ecken der Azara' })),
+  ].map((at, i) => ({
+    id: 'courtCorner' + i,
+    at,
+    group: 'Äußere Ecken der Azara',
+  })),
   { id: 'korban', at: [35, 20], group: 'Lishkat HaKorban' },
   { id: 'parochet', at: [22, 43], group: 'Lishkat HaParochet' },
   { id: 'west', at: [22, 29], group: 'Hinter Beit HaKapporet' },
@@ -286,7 +304,11 @@ const PRIEST_WATCHES = [
   { id: 'moked', at: [46, 19], z: 0 },
   { id: 'avtinas', at: [18, 40], z: 8 },
   { id: 'nitzotz', at: [79, 14], z: 9 },
-].map((p, i) => ({ ...p, group: ROOM_BY_ID.get(p.id).name, person: { id: 170 + i, role: 'priestguard' } }));
+].map((p, i) => ({
+  ...p,
+  group: ROOM_BY_ID.get(p.id).name,
+  person: { id: 170 + i, role: 'priestguard' },
+}));
 const SINGERS = Array.from({ length: 12 }, (_, i) => ({
   id: 200 + i,
   role: 'singer',
@@ -437,7 +459,12 @@ function drawServicePeople() {
     focus = templeDisplay.focus;
   for (const post of [...WATCH_POSTS, ...PRIEST_WATCHES]) {
     const pos = watchPosition(post);
-    drawHuman(post.person, ...pos, { factor: 1.12, z: post.z, moving: false, selected: focus === 'watch' });
+    drawHuman(post.person, ...pos, {
+      factor: 1.12,
+      z: post.z,
+      moving: false,
+      selected: focus === 'watch',
+    });
     const p = point(...pos, post.z);
     drawCarriedProp(day ? 'key' : 'lantern', p, scale * camera.zoom * 0.95);
     groupRoleTag(
@@ -461,17 +488,42 @@ function drawServicePeople() {
         selected: focus === 'music',
       });
       const p = point(...pos, stageZ);
-      templeHits.push({ kind: 'music', person: a, x: p.x, y: p.y - 10, w: 14, h: 25 });
+      templeHits.push({
+        kind: 'music',
+        person: a,
+        x: p.x,
+        y: p.y - 10,
+        w: 14,
+        h: 25,
+      });
       if (a.id % 4 === 0) groupRoleTag(...pos, stageZ, '♪', '#a1dce3', focus === 'music');
     }
     for (const a of MUSICIANS) {
       const pos = ev.site === 'women' ? [a.at[0] + 13, a.at[1] + 2] : a.at,
         s = scale * camera.zoom;
-      const state = { moving: false, working: true, step: { work: 'music' }, job: { work: 'music' } };
-      drawHuman(a, ...pos, { factor: 1.15, z: stageZ, moving: false, state, selected: focus === 'music' });
+      const state = {
+        moving: false,
+        working: true,
+        step: { work: 'music' },
+        job: { work: 'music' },
+      };
+      drawHuman(a, ...pos, {
+        factor: 1.15,
+        z: stageZ,
+        moving: false,
+        state,
+        selected: focus === 'music',
+      });
       drawMusicalInstrument(a.instrument, point(...pos, stageZ), s * 0.95, elapsed);
       const p = point(...pos, stageZ);
-      templeHits.push({ kind: 'music', person: a, x: p.x, y: p.y - 10, w: 18, h: 28 });
+      templeHits.push({
+        kind: 'music',
+        person: a,
+        x: p.x,
+        y: p.y - 10,
+        w: 18,
+        h: 28,
+      });
       if (a.id % 2 === 0) groupRoleTag(...pos, stageZ, '♫', '#b8d9ff', focus === 'music');
     }
     musicNotes(ev.site === 'women' ? 81 : 68, ev.site === 'women' ? 38 : 36, 5, elapsed, performing ? 5 : 2);
@@ -515,7 +567,14 @@ function gateMarkers() {
     ctx.moveTo(p.x, p.y - 28);
     ctx.lineTo(p.x, p.y - 24);
     ctx.stroke();
-    templeHits.push({ kind: 'gate', gate: g, x: p.x, y: p.y - 28, w: Math.max(44, tw + 18), h: 48 });
+    templeHits.push({
+      kind: 'gate',
+      gate: g,
+      x: p.x,
+      y: p.y - 28,
+      w: Math.max(44, tw + 18),
+      h: 48,
+    });
   }
 }
 function drawServiceOverlay() {
@@ -675,14 +734,24 @@ function drawRoomService(r) {
       const a = singers[i],
         x = choir ? 18 + (i % 6) * 3.2 : 16 + (i % 4) * 4,
         y = choir ? 12 + Math.floor(i / 6) * 4 : 10;
-      drawHuman(a, x, y, { factor: 0.9, moving: false, speaking: i % 3 === Math.floor(t) % 3, selected: false });
+      drawHuman(a, x, y, {
+        factor: 0.9,
+        moving: false,
+        speaking: i % 3 === Math.floor(t) % 3,
+        selected: false,
+      });
       if (i % 5 === 0) groupRoleTag(x, y, 0, '♪', '#a1dce3');
     }
     for (let i = 0; i < 6; i++) {
       const a = MUSICIANS[i],
         x = 18 + i * 4,
         y = 24.5,
-        state = { moving: false, working: true, step: { work: 'music' }, job: { work: 'music' } };
+        state = {
+          moving: false,
+          working: true,
+          step: { work: 'music' },
+          job: { work: 'music' },
+        };
       drawHuman(a, x, y, { factor: 1.08, state, moving: false });
       drawMusicalInstrument(a.instrument, point(x, y), scale * camera.zoom * 0.9, t);
       if (i % 2 === 0) musicNotes(x, y, 4, t, 1);
@@ -690,13 +759,23 @@ function drawRoomService(r) {
     return;
   }
   if (r.id === 'nitzotz') {
-    drawHuman({ id: 178, role: 'priestguard' }, 27, 19, { z: 5.9, factor: 1, moving: false });
+    drawHuman({ id: 178, role: 'priestguard' }, 27, 19, {
+      z: 5.9,
+      factor: 1,
+      moving: false,
+    });
     groupRoleTag(27, 19, 5.9, 'K', '#ece0b5');
-    drawHuman({ id: 145, role: 'leviguard' }, 23, 26, { factor: 1.12, moving: false });
+    drawHuman({ id: 145, role: 'leviguard' }, 23, 26, {
+      factor: 1.12,
+      moving: false,
+    });
     drawCarriedProp('key', point(23, 26), scale * camera.zoom);
     groupRoleTag(23, 26, 0, 'L', '#f3c884');
   } else if (r.gate || r.id === 'nicanor') {
-    drawHuman({ id: 144, role: 'leviguard' }, 17, 30, { factor: 1.12, moving: false });
+    drawHuman({ id: 144, role: 'leviguard' }, 17, 30, {
+      factor: 1.12,
+      moving: false,
+    });
     drawCarriedProp('key', point(17, 30), scale * camera.zoom);
     groupRoleTag(17, 30, 0, 'L', '#f3c884');
   }

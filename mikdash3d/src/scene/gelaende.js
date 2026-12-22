@@ -176,7 +176,15 @@ const GEO_FEATURES = [
     'Schmaler Meeresarm am südlichen Ende der Landesansicht.',
     'sandstone',
   ],
-].map(([id, name, lat, lon, distance, note, rock]) => ({ id, name, lat, lon, distance, note, rock }));
+].map(([id, name, lat, lon, distance, note, rock]) => ({
+  id,
+  name,
+  lat,
+  lon,
+  distance,
+  note,
+  rock,
+}));
 const GEO_BY_ID = new Map(GEO_FEATURES.map((f) => [f.id, f]));
 const GEO_COAST = [
   [33.8, 35.22],

@@ -7,7 +7,7 @@ import { closeRoom, holyAccess, roomView, setFollowService } from './raumpanel.j
 import { DPR, H, W, ctx } from './karte.js';
 import { templeDisplay } from '../scene/tore-wachen.js';
 import { landscape, routePoint3, setLandscape } from '../scene/landschaft.js';
-import { V3, camera3Matrices, drawSoftware3, drawWebGL3, orbit3, scene3d } from '../scene/mesh3d.js';
+import { ANSICHT, V3, camera3Matrices, drawSoftware3, drawWebGL3, orbit3, scene3d } from '../scene/mesh3d.js';
 import {
   BIK_SPECIES,
   BIK_STAGES,
@@ -52,7 +52,9 @@ function updateScopeVisibility() {
   $('countrypanel').hidden = country.scope !== 'land';
   $('bikpanel').hidden = country.scope !== 'bikkurim';
   $('citydirectory').hidden = country.scope !== 'land';
-  $('countrybadge').hidden = !foreign;
+  $('countrybadge').hidden = !foreign || !!ANSICHT[country.scope];
+  $('mikdashpanel').hidden = country.scope !== 'mikdash';
+  $('countrysources').textContent = country.scope === 'mikdash' ? 'Maße & Quellen ↗' : 'Land & Bikkurim · Quellen ↗';
   document
     .querySelectorAll?.('button[data-scope]')
     .forEach((b) => b.classList.toggle('active', b.dataset.scope === country.scope));
@@ -65,6 +67,7 @@ function countryToJerusalem() {
 }
 function setCountryScope(scope) {
   if (
+    !ANSICHT[scope] &&
     !['jerusalem', 'land', 'bikkurim', 'moon', 'tithes', 'firstborn', 'pidyon', 'refuge', 'eglah', 'para'].includes(
       scope,
     )
@@ -79,6 +82,11 @@ function setCountryScope(scope) {
   scene3d.key = '';
   country.lastPanel = -1;
   updateScopeVisibility();
+  if (ANSICHT[scope]) {
+    ANSICHT[scope].start();
+    updateCamera3UI();
+    return;
+  }
   if (scope === 'jerusalem') {
     setLandscape(landscape.mode);
     return;
@@ -138,7 +146,13 @@ function countryOverview() {
   country.city = null;
   country.cityBuilding = null;
   country.focusPlace = null;
-  Object.assign(country.camera, { target: [155, 7, 277], distance: 900, pitch: 1.2, lastPitch: 1.2, yaw: Math.PI / 2 });
+  Object.assign(country.camera, {
+    target: [155, 7, 277],
+    distance: 900,
+    pitch: 1.2,
+    lastPitch: 1.2,
+    yaw: Math.PI / 2,
+  });
   scene3d.key = '';
   updateCountryUI();
 }
@@ -315,6 +329,23 @@ function startBikkurim(origin = country.city || country.bik.origin) {
   setCountryScope('bikkurim');
 }
 function renderCountry3(dt) {
+  const eigene = ANSICHT[country.scope];
+  if (eigene) {
+    eigene.zeichne(dt);
+    drawLabels3();
+    drawCompass3();
+    ctx.font = '10px Segoe UI,Arial';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = scene3d.day > 0.5 ? '#23392e' : '#e3dcc5';
+    const [kopf, fuss] = eigene.unterschrift();
+    ctx.fillText(kopf, 18, 52);
+    ctx.fillText(fuss, 18, H - 14);
+    if (elapsed - country.lastPanel > 0.3 || country.lastPanel === -1) {
+      updateCamera3UI();
+      country.lastPanel = elapsed;
+    }
+    return;
+  }
   if (RITUAL_SCOPES.includes(country.scope)) {
     renderRitual3(dt);
     return;
@@ -444,7 +475,11 @@ $('landoverview').onclick = () => {
 };
 $('citydetails').onclick = cityDetails;
 $('citystartbik').onclick = () => startBikkurim();
-$('countrysources').onclick = countrySources;
+$('countrysources').onclick = () => {
+  const eigene = ANSICHT[country.scope];
+  if (eigene) modal('Maße, Quellen, Annahmen', eigene.quellen());
+  else countrySources();
+};
 $('landanimation').onclick = () => {
   country.running = !country.running;
   updateCountryUI();

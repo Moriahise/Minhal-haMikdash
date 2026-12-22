@@ -410,7 +410,13 @@ function firstbornCameraHome(stage) {
     target = stage === 9 ? [-17, ground3(-18, 75) + 3, 75] : [55, 17, 44];
     distance = stage === 9 ? 75 : 82;
   }
-  Object.assign(r.camera, { target, distance, pitch: 0.69, lastPitch: 0.69, bird: false });
+  Object.assign(r.camera, {
+    target,
+    distance,
+    pitch: 0.69,
+    lastPitch: 0.69,
+    bird: false,
+  });
   scene3d.key = '';
   if (globalThis.scene3dReady) updateCamera3UI();
 }

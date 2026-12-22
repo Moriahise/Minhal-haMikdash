@@ -2,7 +2,15 @@
 import '../simulation/engine.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
 import { places } from '../simulation/tagesablauf.js';
 
-const fixture = (type, title, x, y, desc, source, target = null) => ({ type, title, x, y, desc, source, target });
+const fixture = (type, title, x, y, desc, source, target = null) => ({
+  type,
+  title,
+  x,
+  y,
+  desc,
+  source,
+  target,
+});
 const fixtureSets = {
   heichal: [
     fixture(

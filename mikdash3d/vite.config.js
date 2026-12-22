@@ -6,5 +6,10 @@ import { defineConfig } from 'vite';
 // auch app/, seker/ und blaupause/ liegen, die unberührt bleiben müssen.
 export default defineConfig({
   base: './',
-  build: { outDir: '../3d', emptyOutDir: true, chunkSizeWarningLimit: 2000, target: 'es2022' },
+  build: {
+    outDir: '../3d',
+    emptyOutDir: true,
+    chunkSizeWarningLimit: 2000,
+    target: 'es2022',
+  },
 });

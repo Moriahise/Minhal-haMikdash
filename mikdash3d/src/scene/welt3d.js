@@ -206,7 +206,11 @@ function worldGates3() {
   if (templeDisplay.gateModel === 'ezekiel') return gates;
   return [
     ...gates,
-    ...EZEKIEL_GATES.filter((g) => g.court === 'outer').map((g) => ({ ...g, id: 'model_' + g.id, modelOnly: true })),
+    ...EZEKIEL_GATES.filter((g) => g.court === 'outer').map((g) => ({
+      ...g,
+      id: 'model_' + g.id,
+      modelOnly: true,
+    })),
   ];
 }
 function worldWallRuns3() {
@@ -214,7 +218,10 @@ function worldWallRuns3() {
     runs = [],
     add = (axis, fixed, min, max, matching, height, thickness = 1.5) => {
       const holes = matching
-        .map((g) => ({ lo: (axis === 'x' ? g.x : g.y) - 4, hi: (axis === 'x' ? g.x : g.y) + 4 }))
+        .map((g) => ({
+          lo: (axis === 'x' ? g.x : g.y) - 4,
+          hi: (axis === 'x' ? g.x : g.y) + 4,
+        }))
         .sort((a, b) => a.lo - b.lo);
       let pos = min;
       for (const h of holes) {
@@ -463,7 +470,11 @@ function buildWorld3() {
       for (let i = 0; i < 4; i++)
         modelFixture3(
           m,
-          { type: 'marketstall', x: p.x + 5 + (i % 2) * 11, y: p.y + 3 + Math.floor(i / 2) * 6 },
+          {
+            type: 'marketstall',
+            x: p.x + 5 + (i % 2) * 11,
+            y: p.y + 3 + Math.floor(i / 2) * 6,
+          },
           z,
           0.5,
         );

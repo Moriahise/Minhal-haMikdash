@@ -11,7 +11,14 @@ import { environmentJobs } from '../scene/landschaft.js';
 import { smokeAt } from '../scene/raum2d.js';
 
 // Independent, visible room work cycles. Preview motion never books a ritual or inventory event.
-const roomAnimation = { clock: 0, running: true, speed: 1, key: '', jobs: [], mode: 'preview' };
+const roomAnimation = {
+  clock: 0,
+  running: true,
+  speed: 1,
+  key: '',
+  jobs: [],
+  mode: 'preview',
+};
 function councilSpeaker(time = roomAnimation.clock) {
   return Math.floor(time / 2.5) % 71;
 }
@@ -150,8 +157,20 @@ function makeWorkJob(r, f, index, override = {}) {
     role = override.role || (r.id === 'inner' ? 'priest' : activity(r).role),
     work = override.work || type;
   const steps = override.steps || [
-    { at: supply, duration: 2.5, kind: 'walk', label: 'Zum Vorbereitungsplatz gehen', prop: 'none' },
-    { at: supply, duration: 1.8, kind: 'pick', label: 'Material aufnehmen', prop },
+    {
+      at: supply,
+      duration: 2.5,
+      kind: 'walk',
+      label: 'Zum Vorbereitungsplatz gehen',
+      prop: 'none',
+    },
+    {
+      at: supply,
+      duration: 1.8,
+      kind: 'pick',
+      label: 'Material aufnehmen',
+      prop,
+    },
     {
       at: target,
       duration: 3.5,
@@ -160,8 +179,20 @@ function makeWorkJob(r, f, index, override = {}) {
       prop,
     },
     { at: target, duration: 5, kind: 'work', label, prop, work },
-    { at: target, duration: 1.2, kind: 'place', label: 'Arbeitsschritt abschließen', prop },
-    { at: home, duration: 3, kind: 'walk', label: 'Zum nächsten Arbeitsschritt zurückkehren', prop: 'none' },
+    {
+      at: target,
+      duration: 1.2,
+      kind: 'place',
+      label: 'Arbeitsschritt abschließen',
+      prop,
+    },
+    {
+      at: home,
+      duration: 3,
+      kind: 'walk',
+      label: 'Zum nächsten Arbeitsschritt zurückkehren',
+      prop: 'none',
+    },
   ];
   return {
     id: index,
@@ -193,7 +224,13 @@ function makeRoomJobs(r) {
         prop: 'key',
         label: state.open ? 'Torwache · Zugang beobachten' : 'Geschlossenes Tor kontrollieren',
         steps: [
-          { at: [35, 31], duration: 5, kind: 'walk', label: 'Torhalle kontrollieren', prop: 'key' },
+          {
+            at: [35, 31],
+            duration: 5,
+            kind: 'walk',
+            label: 'Torhalle kontrollieren',
+            prop: 'key',
+          },
           {
             at: [35, 31],
             duration: 4,
@@ -202,8 +239,21 @@ function makeRoomJobs(r) {
             work: 'watch',
             prop: 'key',
           },
-          { at: [17, 31], duration: 5, kind: 'walk', label: 'Wachgang fortsetzen', prop: 'key' },
-          { at: [17, 31], duration: 3, kind: 'work', label: 'Wachposten halten', work: 'watch', prop: 'key' },
+          {
+            at: [17, 31],
+            duration: 5,
+            kind: 'walk',
+            label: 'Wachgang fortsetzen',
+            prop: 'key',
+          },
+          {
+            at: [17, 31],
+            duration: 3,
+            kind: 'work',
+            label: 'Wachposten halten',
+            work: 'watch',
+            prop: 'key',
+          },
         ],
       }),
     ];
@@ -223,8 +273,20 @@ function makeRoomJobs(r) {
         work: /Herausnahme/.test(ev.desc) ? 'retrieve' : /Haza|Dam/.test(ev.desc) ? 'sprinkle' : 'incense',
         prop: /Haza|Dam/.test(ev.desc) ? 'bowl' : 'pan',
         steps: [
-          { at: [44, 25], duration: 2, kind: 'walk', label: 'Der Kohen Gadol tritt ein', prop: 'pan' },
-          { at: [30, 22], duration: 4, kind: 'walk', label: 'Zum Even HaShetiya gehen', prop: 'pan' },
+          {
+            at: [44, 25],
+            duration: 2,
+            kind: 'walk',
+            label: 'Der Kohen Gadol tritt ein',
+            prop: 'pan',
+          },
+          {
+            at: [30, 22],
+            duration: 4,
+            kind: 'walk',
+            label: 'Zum Even HaShetiya gehen',
+            prop: 'pan',
+          },
           {
             at: [30, 22],
             duration: 7,
@@ -250,7 +312,12 @@ function makeRoomJobs(r) {
         r,
         r.fixtures.find((f) => f.type === 'instruments'),
         0,
-        { role: 'musician', work: 'music', prop: 'instrument', label: 'Levi’im · Instrument stimmen & spielen' },
+        {
+          role: 'musician',
+          work: 'music',
+          prop: 'instrument',
+          label: 'Levi’im · Instrument stimmen & spielen',
+        },
       ),
     ];
   if (r.id === 'nitzotz')
@@ -259,7 +326,12 @@ function makeRoomJobs(r) {
         r,
         r.fixtures.find((f) => f.type === 'watch'),
         0,
-        { role: 'leviguard', work: 'watch', prop: 'key', label: 'Levi’im · Kontrollgang an der Wache' },
+        {
+          role: 'leviguard',
+          work: 'watch',
+          prop: 'key',
+          label: 'Levi’im · Kontrollgang an der Wache',
+        },
       ),
     ];
   if (r.id === 'stones')
@@ -270,7 +342,13 @@ function makeRoomJobs(r) {
         role: 'guard',
         prop: 'lantern',
         steps: [
-          { at: [17, 31], duration: 5, kind: 'walk', label: 'Genizah bewachen', prop: 'lantern' },
+          {
+            at: [17, 31],
+            duration: 5,
+            kind: 'walk',
+            label: 'Genizah bewachen',
+            prop: 'lantern',
+          },
           {
             at: [17, 31],
             duration: 3,
@@ -279,8 +357,21 @@ function makeRoomJobs(r) {
             work: 'watch',
             prop: 'lantern',
           },
-          { at: [41, 30], duration: 5, kind: 'walk', label: 'Wachrunde fortsetzen', prop: 'lantern' },
-          { at: [41, 30], duration: 3, kind: 'work', label: 'Genizah verwahrt', work: 'watch', prop: 'lantern' },
+          {
+            at: [41, 30],
+            duration: 5,
+            kind: 'walk',
+            label: 'Wachrunde fortsetzen',
+            prop: 'lantern',
+          },
+          {
+            at: [41, 30],
+            duration: 3,
+            kind: 'work',
+            label: 'Genizah verwahrt',
+            work: 'watch',
+            prop: 'lantern',
+          },
         ],
       }),
     ];
@@ -292,7 +383,10 @@ function makeRoomJobs(r) {
   if (r.id === 'roofbath') fs = fs.filter((f) => f.type === 'bath' || f.type === 'clothes');
   if (r.id === 'moked')
     return fs.map((f, i) =>
-      makeWorkJob(r, f, i, { role: 'priest', work: f.type === 'beds' ? 'rest' : f.type === 'keys' ? 'keys' : f.type }),
+      makeWorkJob(r, f, i, {
+        role: 'priest',
+        work: f.type === 'beds' ? 'rest' : f.type === 'keys' ? 'keys' : f.type,
+      }),
     );
   if (r.id === 'gazit' && a.active && /Payis/.test(ev.title))
     return [
@@ -300,7 +394,12 @@ function makeRoomJobs(r) {
         r,
         r.fixtures.find((f) => f.type === 'lottery'),
         0,
-        { role: 'priest', work: 'lottery', prop: 'none', label: 'Payis · Finger anzeigen & Dienste zuweisen' },
+        {
+          role: 'priest',
+          work: 'lottery',
+          prop: 'none',
+          label: 'Payis · Finger anzeigen & Dienste zuweisen',
+        },
       ),
     ];
   if (r.id === 'gazit') {
@@ -315,7 +414,13 @@ function makeRoomJobs(r) {
         prop: 'scroll',
         label: 'Sanhedrin · Vortrag & Beratung',
         steps: [
-          { at: [27, 28], duration: 3, kind: 'walk', label: 'Zum Beratungsplatz gehen', prop: 'scroll' },
+          {
+            at: [27, 28],
+            duration: 3,
+            kind: 'walk',
+            label: 'Zum Beratungsplatz gehen',
+            prop: 'scroll',
+          },
           {
             at: [27, 28],
             duration: 7,
@@ -324,8 +429,20 @@ function makeRoomJobs(r) {
             work: 'speak',
             prop: 'scroll',
           },
-          { at: [42, 30], duration: 4, kind: 'walk', label: 'Schriftrolle an die Sofrim übergeben', prop: 'scroll' },
-          { at: [42, 30], duration: 3, kind: 'place', label: 'Protokoll zur Beratung bereitstellen', prop: 'scroll' },
+          {
+            at: [42, 30],
+            duration: 4,
+            kind: 'walk',
+            label: 'Schriftrolle an die Sofrim übergeben',
+            prop: 'scroll',
+          },
+          {
+            at: [42, 30],
+            duration: 3,
+            kind: 'place',
+            label: 'Protokoll zur Beratung bereitstellen',
+            prop: 'scroll',
+          },
         ],
       }),
       makeWorkJob(r, scrolls, 1, {
@@ -340,9 +457,27 @@ function makeRoomJobs(r) {
         prop: 'scroll',
         label: 'Schüler · Quellen vergleichen',
         steps: [
-          { at: [43, 30], duration: 3, kind: 'walk', label: 'Schriftrolle holen', prop: 'none' },
-          { at: [43, 30], duration: 2, kind: 'pick', label: 'Quelle auswählen', prop: 'scroll' },
-          { at: [29, 31], duration: 4, kind: 'walk', label: 'Zur Schülerreihe gehen', prop: 'scroll' },
+          {
+            at: [43, 30],
+            duration: 3,
+            kind: 'walk',
+            label: 'Schriftrolle holen',
+            prop: 'none',
+          },
+          {
+            at: [43, 30],
+            duration: 2,
+            kind: 'pick',
+            label: 'Quelle auswählen',
+            prop: 'scroll',
+          },
+          {
+            at: [29, 31],
+            duration: 4,
+            kind: 'walk',
+            label: 'Zur Schülerreihe gehen',
+            prop: 'scroll',
+          },
           {
             at: [29, 31],
             duration: 6,

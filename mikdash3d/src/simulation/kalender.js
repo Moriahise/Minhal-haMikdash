@@ -22,8 +22,15 @@ const esc = (s) =>
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
   );
-const fmtNum = (n, d = 2) => (Math.round(n * 10 ** d) / 10 ** d).toLocaleString('de-AT', { maximumFractionDigits: d });
-const fmtEUR = (n) => (Number(n) || 0).toLocaleString('de-AT', { style: 'currency', currency: 'EUR' });
+const fmtNum = (n, d = 2) =>
+  (Math.round(n * 10 ** d) / 10 ** d).toLocaleString('de-AT', {
+    maximumFractionDigits: d,
+  });
+const fmtEUR = (n) =>
+  (Number(n) || 0).toLocaleString('de-AT', {
+    style: 'currency',
+    currency: 'EUR',
+  });
 const WOCHENTAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Schabbat'];
 const WT_HE = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת'];
 const WT_KURZ = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
@@ -78,7 +85,11 @@ function heb(iso) {
   const parts = HEB_FMT.formatToParts(dateOf(iso));
   const o = {};
   for (const p of parts) o[p.type] = p.value;
-  const r = { day: Number(o.day), month: o.month, year: Number(o.year || o.relatedYear) };
+  const r = {
+    day: Number(o.day),
+    month: o.month,
+    year: Number(o.year || o.relatedYear),
+  };
   r.isAdar = r.month === 'Adar' || r.month === 'Adar II';
   _hebCache.set(iso, r);
   return r;
@@ -106,7 +117,14 @@ function hebDateDe(iso) {
 function festInfo(iso) {
   const h = heb(iso);
   const wd = dateOf(iso).getUTCDay();
-  const f = { shabbat: wd === 6, roshChodesh: false, yomTov: false, regel: false, labels: [], code: [] };
+  const f = {
+    shabbat: wd === 6,
+    roshChodesh: false,
+    yomTov: false,
+    regel: false,
+    labels: [],
+    code: [],
+  };
   const L = (t, c) => {
     f.labels.push(t);
     if (c) f.code.push(c);
@@ -277,9 +295,22 @@ function tagesplan(iso) {
   const M = DATA.musaf;
 
   addGroup(items, 'Tamid shel Shachar (עולה)', { keves: 1 }, DATA.daily.tamid.mekor);
-  items.push({ titel: 'Minchat Chavitin des Kohen Gadol', solet: 1, shemen: 3, mekor: DATA.daily.chavitin.mekor });
-  items.push({ titel: 'Ketoret (morgens ½ + abends ½)', ketoret: 1, mekor: DATA.daily.ketoret.mekor });
-  items.push({ titel: 'Hadlakat HaMenorah (7 × ½ Log)', shemen_katit: 3.5, mekor: DATA.daily.menorah.mekor });
+  items.push({
+    titel: 'Minchat Chavitin des Kohen Gadol',
+    solet: 1,
+    shemen: 3,
+    mekor: DATA.daily.chavitin.mekor,
+  });
+  items.push({
+    titel: 'Ketoret (morgens ½ + abends ½)',
+    ketoret: 1,
+    mekor: DATA.daily.ketoret.mekor,
+  });
+  items.push({
+    titel: 'Hadlakat HaMenorah (7 × ½ Log)',
+    shemen_katit: 3.5,
+    mekor: DATA.daily.menorah.mekor,
+  });
 
   if (f.shabbat) addGroup(items, 'Musaf Schabbat', M.shabbat, M.shabbat.mekor);
   if (f.roshChodesh) addGroup(items, 'Musaf Rosh Chodesh', M.roshChodesh, M.roshChodesh.mekor);
@@ -295,7 +326,11 @@ function tagesplan(iso) {
       { parChatat: 1 },
     );
     addGroup(items, "Avodat HaYom: Se'ir laShem + Ayil HaAm", { ayil: 1, seir: 1 }, DATA.yomKippurAvoda.mekor);
-    items.push({ titel: "Se'ir laAzazel (nicht auf dem Altar)", seirAzazel: 1, mekor: 'Vayikra 16:8–22; Yoma 6' });
+    items.push({
+      titel: "Se'ir laAzazel (nicht auf dem Altar)",
+      seirAzazel: 1,
+      mekor: 'Vayikra 16:8–22; Yoma 6',
+    });
     items.push({
       titel: 'Ketoret lifnai veLifnim (Melo Chofnav)',
       ketoret: 1,
@@ -310,7 +345,11 @@ function tagesplan(iso) {
       { par: M.sukkot.par[day], ayil: 2, keves: 14, seir: 1 },
       M.sukkot.mekor,
     );
-    items.push({ titel: 'Nisuch HaMayim (3 Log Wasser aus dem Shiloach)', wasser: 3, mekor: 'Sukka 4:9; Sukka 48b' });
+    items.push({
+      titel: 'Nisuch HaMayim (3 Log Wasser aus dem Shiloach)',
+      wasser: 3,
+      mekor: 'Sukka 4:9; Sukka 48b',
+    });
   }
   if (c.includes('sa')) addGroup(items, 'Musaf Shemini Atzeret', M.sheminiAtzeret, M.sheminiAtzeret.mekor);
   if (c.includes('pesach')) addGroup(items, 'Musaf Pesach', M.pesach, M.pesach.mekor);
@@ -332,7 +371,11 @@ function tagesplan(iso) {
   if (c.includes('shavuot')) {
     addGroup(items, 'Musaf Shavuot', M.shavuot, M.shavuot.mekor);
     addGroup(items, 'Korbanot der Shtei HaLechem', M.shteiHalechem, M.shteiHalechem.mekor);
-    items.push({ titel: 'Shtei HaLechem (2 × 1 Isaron Chametz)', solet: 2, mekor: 'Vayikra 23:17; Menachot 11:1' });
+    items.push({
+      titel: 'Shtei HaLechem (2 × 1 Isaron Chametz)',
+      solet: 2,
+      mekor: 'Vayikra 23:17; Menachot 11:1',
+    });
   }
   // Lechem HaPanim
   if (f.shabbat)

@@ -19,7 +19,10 @@ import { gateStatus, showGate, showWatch, templeDisplay } from '../scene/tore-wa
 import { landscape } from '../scene/landschaft.js';
 import { CITY_GATES } from '../scene/koenigsstadt.js';
 import { showTribalRoute } from '../scene/stammesstrasse.js';
-import { DREI, V3,
+import {
+  ANSICHT,
+  DREI,
+  V3,
   camera3Matrices,
   camera3Ray,
   drawSoftware3,
@@ -29,7 +32,8 @@ import { DREI, V3,
   project3,
   rayBox3,
   rayTriangle3,
-  scene3d, } from '../scene/mesh3d.js';
+  scene3d,
+} from '../scene/mesh3d.js';
 import { buildWorld3 } from '../scene/welt3d.js';
 import { buildWorldMotion3 } from '../scene/figuren3d.js';
 import { buildRoom3, buildRoomMotion3 } from '../scene/raum3d.js';
@@ -53,7 +57,10 @@ const CAMERA_PRESETS3 = {
 function landscapeCamera3(mode) {
   const p = CAMERA_PRESETS3[mode];
   if (!p) return;
-  Object.assign(scene3d.camera, { target: [...p.target], distance: p.distance });
+  Object.assign(scene3d.camera, {
+    target: [...p.target],
+    distance: p.distance,
+  });
   scene3d.key = '';
   updateCamera3UI();
 }
@@ -65,6 +72,11 @@ function roomCamera3Opened() {
   updateCamera3UI();
 }
 function camera3Home() {
+  if (!roomView && ANSICHT[country.scope]) {
+    ANSICHT[country.scope].heim();
+    updateCamera3UI();
+    return;
+  }
   if (globalThis.ritualReady && RITUAL_SCOPES.includes(country.scope)) {
     ritualCameraHome();
     return;
@@ -106,6 +118,7 @@ function setView3(kind) {
 }
 // Manual camera input takes priority while the simulation itself keeps running.
 function releaseCameraFollow3() {
+  ANSICHT[country.scope]?.loslassen();
   if (followService) {
     setFollowService(false);
     $('follow').textContent = 'Dienst folgen: aus';
@@ -144,23 +157,25 @@ function updateCamera3UI() {
     'aria-label',
     (roomView
       ? '3D-Innenansicht ' + ROOM_BY_ID.get(roomView).name
-      : globalThis.countryReady && country.scope === 'land'
-        ? '3D-Landeskarte mit Levitenstädten'
-        : globalThis.countryReady && country.scope === 'bikkurim'
-          ? '3D-Bikkurim-Reise'
-          : globalThis.ritualReady && country.scope === 'moon'
-            ? '3D-Neumondsbestimmung'
-            : globalThis.ritualReady && country.scope === 'refuge'
-              ? '3D-Zufluchtsstadt und Gerichtsverfahren'
-              : globalThis.ritualReady && country.scope === 'eglah'
-                ? '3D-Eglah Arufah und Gemeindeverantwortung'
-                : globalThis.ritualReady && country.scope === 'firstborn'
-                  ? '3D-Bechor und Peter Chamor'
-                  : globalThis.ritualReady && country.scope === 'pidyon'
-                    ? '3D-Pidjon HaBen'
-                    : globalThis.ritualReady && country.scope === 'tithes'
-                      ? '3D-Zehntabgaben'
-                      : '3D-Tempel und Jerusalem') +
+      : ANSICHT[country.scope]
+        ? '3D-Modell des Beit HaMikdasch in Ellen'
+        : globalThis.countryReady && country.scope === 'land'
+          ? '3D-Landeskarte mit Levitenstädten'
+          : globalThis.countryReady && country.scope === 'bikkurim'
+            ? '3D-Bikkurim-Reise'
+            : globalThis.ritualReady && country.scope === 'moon'
+              ? '3D-Neumondsbestimmung'
+              : globalThis.ritualReady && country.scope === 'refuge'
+                ? '3D-Zufluchtsstadt und Gerichtsverfahren'
+                : globalThis.ritualReady && country.scope === 'eglah'
+                  ? '3D-Eglah Arufah und Gemeindeverantwortung'
+                  : globalThis.ritualReady && country.scope === 'firstborn'
+                    ? '3D-Bechor und Peter Chamor'
+                    : globalThis.ritualReady && country.scope === 'pidyon'
+                      ? '3D-Pidjon HaBen'
+                      : globalThis.ritualReady && country.scope === 'tithes'
+                        ? '3D-Zehntabgaben'
+                        : '3D-Tempel und Jerusalem') +
       '. Ziehen zum Drehen. Umschalt und Ziehen zum Verschieben. Mausrad zum Zoomen. Q/E drehen, R/F neigen, V Vogelperspektive, P Perspektive.',
   );
 }
@@ -181,7 +196,10 @@ function pointer3Down(e) {
   if (scene3d.pointers.size === 2) {
     const ps = [...scene3d.pointers.values()];
     scene3d.drag.pinch = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
-    scene3d.drag.mid = { x: (ps[0].x + ps[1].x) / 2, y: (ps[0].y + ps[1].y) / 2 };
+    scene3d.drag.mid = {
+      x: (ps[0].x + ps[1].x) / 2,
+      y: (ps[0].y + ps[1].y) / 2,
+    };
     scene3d.drag.moved = true;
   }
   canvas.style.cursor = scene3d.drag.pan ? 'grabbing' : 'move';
@@ -285,7 +303,12 @@ function keyCamera3(e) {
   if (e.key === '+') zoom3(0.88);
   if (e.key === '-') zoom3(1.13);
   if (e.key === 'Escape') closeRoom();
-  const delta = { ArrowLeft: [-25, 0], ArrowRight: [25, 0], ArrowUp: [0, -25], ArrowDown: [0, 25] }[e.key];
+  const delta = {
+    ArrowLeft: [-25, 0],
+    ArrowRight: [25, 0],
+    ArrowUp: [0, -25],
+    ArrowDown: [0, 25],
+  }[e.key];
   if (delta) panCamera3(c, c.target, ...delta);
   updateCamera3UI();
 }
@@ -320,6 +343,10 @@ function pick3(x, y) {
   return false;
 }
 function activateTarget3(t) {
+  if (t.kind === 'mikdash') {
+    ANSICHT.mikdash?.ort(t.extra);
+    return;
+  }
   if (t.kind === 'para') {
     startPara(Number(t.extra) || 0);
     return;
@@ -353,7 +380,9 @@ function drawLabels3() {
     overview = !roomView && (!globalThis.countryReady || country.scope === 'jerusalem') && c.distance > 240,
     landMap = globalThis.countryReady && country.scope === 'land' && !country.city,
     wideLand = landMap && c.distance > 600,
+    sichtbar = (!roomView && ANSICHT[country.scope]?.sichtbar) || (() => true),
     labels = [...(scene3d.dynamic?.labels || []), ...scene3d.mesh.labels]
+      .filter(sichtbar)
       .filter(
         (l) =>
           !wideLand ||

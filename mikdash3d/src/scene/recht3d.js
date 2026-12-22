@@ -205,7 +205,14 @@ function justiceDryRoute3(a, b) {
       }
       return top;
     };
-  const start = { i: 0, j: 0, p: a, k: '0,0', g: 0, f: Math.hypot(a[0] - b[0], a[1] - b[1]) };
+  const start = {
+    i: 0,
+    j: 0,
+    p: a,
+    k: '0,0',
+    g: 0,
+    f: Math.hypot(a[0] - b[0], a[1] - b[1]),
+  };
   push(start);
   nodes.set(start.k, start);
   cost.set(start.k, 0);
@@ -684,7 +691,10 @@ function buildEglahMotion3(stage, u) {
       x,
       y,
       0.22,
-      { moving: stage === 4 && u < 0.5 && r.running, working: stage === 6 || stage === 7 },
+      {
+        moving: stage === 4 && u < 0.5 && r.running,
+        working: stage === 6 || stage === 7,
+      },
       1.05,
       t,
     );
@@ -780,7 +790,13 @@ function justiceCameraHome(stage) {
       distance = 38;
     }
   }
-  Object.assign(r.camera, { target, distance, pitch, lastPitch: pitch, bird: false });
+  Object.assign(r.camera, {
+    target,
+    distance,
+    pitch,
+    lastPitch: pitch,
+    bird: false,
+  });
   scene3d.key = '';
   if (globalThis.scene3dReady) updateCamera3UI();
 }

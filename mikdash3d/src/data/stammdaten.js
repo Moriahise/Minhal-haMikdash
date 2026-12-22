@@ -20,16 +20,29 @@ DATA.units = {
   beitza_per_isaron: 43.2, // Eruvin 83b (43 1/5 Betzim)
   // Umrechnung je Shita (ml pro Beitza)
   shitot: {
-    naeh: { name: "R. Chaim Na'eh (Shiurei Torah)", ml_beitza: 57.6, g_kesef_machatzit: 9.6 },
+    naeh: {
+      name: "R. Chaim Na'eh (Shiurei Torah)",
+      ml_beitza: 57.6,
+      g_kesef_machatzit: 9.6,
+    },
     chazon: { name: 'Chazon Ish', ml_beitza: 99.5, g_kesef_machatzit: 9.6 },
-    rambam: { name: 'Rambam-Rechnung (Dirham-basiert, Näherung)', ml_beitza: 55.0, g_kesef_machatzit: 9.6 },
+    rambam: {
+      name: 'Rambam-Rechnung (Dirham-basiert, Näherung)',
+      ml_beitza: 55.0,
+      g_kesef_machatzit: 9.6,
+    },
   },
   mekor: "Eruvin 83a–b; Menachot 89a; Shiurim: R. Ch. Na'eh / Chazon Ish – Umrechnung ist Richtwert, kein Psak",
 };
 
 /* ---------- Nesachim pro Tier (Bamidbar 15:1–16; Menachot 9:3; Rambam Ma'ase HaKorbanot 2:5) ---------- */
 DATA.nesachim = {
-  keves: { solet_isaron: 1, shemen_log: 3, yayin_log: 3, label: 'Keves / Kid (כבש / גדי)' },
+  keves: {
+    solet_isaron: 1,
+    shemen_log: 3,
+    yayin_log: 3,
+    label: 'Keves / Kid (כבש / גדי)',
+  },
   ayil: { solet_isaron: 2, shemen_log: 4, yayin_log: 4, label: 'Ayil (איל)' },
   par: { solet_isaron: 3, shemen_log: 6, yayin_log: 6, label: 'Par (פר)' },
   mekor:
@@ -78,7 +91,14 @@ DATA.korbanTypes = [
     nesachim: true,
     mekor: 'Vayikra 7:12; Menachot 7:1',
   },
-  { id: 'bechor', he: 'בכור', de: 'Erstgeborenes', kodshei: 'Kodashim Kalim', nesachim: false, mekor: 'Zevachim 5:8' },
+  {
+    id: 'bechor',
+    he: 'בכור',
+    de: 'Erstgeborenes',
+    kodshei: 'Kodashim Kalim',
+    nesachim: false,
+    mekor: 'Zevachim 5:8',
+  },
   {
     id: 'maaser',
     he: 'מעשר בהמה',
@@ -151,7 +171,11 @@ DATA.daily = {
     note: 'Minchat Chavitin des Kohen Gadol – ½ morgens, ½ abends',
     mekor: "Vayikra 6:13; Menachot 4:5; Rambam Ma'ase HaKorbanot 13:2–4",
   },
-  ketoret: { maneh: 1, note: '½ Maneh morgens, ½ Maneh abends', mekor: 'Keritot 6a; Rambam Klei HaMikdash 2:4' },
+  ketoret: {
+    maneh: 1,
+    note: '½ Maneh morgens, ½ Maneh abends',
+    mekor: 'Keritot 6a; Rambam Klei HaMikdash 2:4',
+  },
   menorah: {
     shemen_log: 3.5,
     note: '½ Log pro Ner × 7 (Shemen Zayit Zach Katit)',
@@ -162,10 +186,38 @@ DATA.daily = {
 /* ---------- Musafim (Bamidbar 28–29) ---------- */
 // par, ayil, keves = Olot; seir = Chatat
 DATA.musaf = {
-  shabbat: { par: 0, ayil: 0, keves: 2, seir: 0, he: 'מוסף שבת', mekor: 'Bamidbar 28:9–10' },
-  roshChodesh: { par: 2, ayil: 1, keves: 7, seir: 1, he: 'מוסף ראש חודש', mekor: 'Bamidbar 28:11–15' },
-  pesach: { par: 2, ayil: 1, keves: 7, seir: 1, he: 'מוסף פסח (ט״ו–כ״א ניסן)', mekor: 'Bamidbar 28:19–24' },
-  shavuot: { par: 2, ayil: 1, keves: 7, seir: 1, he: 'מוסף שבועות', mekor: 'Bamidbar 28:26–31' },
+  shabbat: {
+    par: 0,
+    ayil: 0,
+    keves: 2,
+    seir: 0,
+    he: 'מוסף שבת',
+    mekor: 'Bamidbar 28:9–10',
+  },
+  roshChodesh: {
+    par: 2,
+    ayil: 1,
+    keves: 7,
+    seir: 1,
+    he: 'מוסף ראש חודש',
+    mekor: 'Bamidbar 28:11–15',
+  },
+  pesach: {
+    par: 2,
+    ayil: 1,
+    keves: 7,
+    seir: 1,
+    he: 'מוסף פסח (ט״ו–כ״א ניסן)',
+    mekor: 'Bamidbar 28:19–24',
+  },
+  shavuot: {
+    par: 2,
+    ayil: 1,
+    keves: 7,
+    seir: 1,
+    he: 'מוסף שבועות',
+    mekor: 'Bamidbar 28:26–31',
+  },
   shteiHalechem: {
     par: 1,
     ayil: 2,
@@ -183,17 +235,50 @@ DATA.musaf = {
     he: 'מוסף ראש השנה',
     mekor: 'Bamidbar 29:1–6 (dazu Musaf Rosh Chodesh)',
   },
-  yomKippur: { par: 1, ayil: 1, keves: 7, seir: 1, he: 'מוסף יום הכיפורים', mekor: 'Bamidbar 29:7–11' },
-  sukkot: { par: [13, 12, 11, 10, 9, 8, 7], ayil: 2, keves: 14, seir: 1, he: 'מוסף סוכות', mekor: 'Bamidbar 29:12–34' },
-  sheminiAtzeret: { par: 1, ayil: 1, keves: 7, seir: 1, he: 'מוסף שמיני עצרת', mekor: 'Bamidbar 29:35–38' },
+  yomKippur: {
+    par: 1,
+    ayil: 1,
+    keves: 7,
+    seir: 1,
+    he: 'מוסף יום הכיפורים',
+    mekor: 'Bamidbar 29:7–11',
+  },
+  sukkot: {
+    par: [13, 12, 11, 10, 9, 8, 7],
+    ayil: 2,
+    keves: 14,
+    seir: 1,
+    he: 'מוסף סוכות',
+    mekor: 'Bamidbar 29:12–34',
+  },
+  sheminiAtzeret: {
+    par: 1,
+    ayil: 1,
+    keves: 7,
+    seir: 1,
+    he: 'מוסף שמיני עצרת',
+    mekor: 'Bamidbar 29:35–38',
+  },
 };
 
 DATA.yomKippurAvoda = {
   items: [
-    { tier: 'par', typ: 'chatat', n: 1, who: 'Kohen Gadol (eigenes Vermögen)', he: 'פר כהן גדול' },
+    {
+      tier: 'par',
+      typ: 'chatat',
+      n: 1,
+      who: 'Kohen Gadol (eigenes Vermögen)',
+      he: 'פר כהן גדול',
+    },
     { tier: 'ayil', typ: 'olah', n: 1, who: 'Kohen Gadol', he: 'איל כהן גדול' },
     { tier: 'seir', typ: 'chatat', n: 1, who: 'Tzibur – לה׳', he: 'שעיר לה׳' },
-    { tier: 'seir', typ: '—', n: 1, who: 'Tzibur – לעזאזל (nicht auf dem Altar)', he: 'שעיר המשתלח' },
+    {
+      tier: 'seir',
+      typ: '—',
+      n: 1,
+      who: 'Tzibur – לעזאזל (nicht auf dem Altar)',
+      he: 'שעיר המשתלח',
+    },
     { tier: 'ayil', typ: 'olah', n: 1, who: 'Tzibur', he: 'איל העם' },
   ],
   ketoret: 'Melo Chofnav – aus den 3 Zusatz-Maneh (Keritot 6a)',
@@ -221,9 +306,17 @@ DATA.ketoret = {
   ],
   zusaetze: [
     { he: 'בֹּרִית כַּרְשִׁינָה', de: 'Borit Karshina', menge: '9 Kav' },
-    { he: 'יֵין קַפְרִיסִין', de: 'Yein Kafrisin (alt. Chamar Chivaryan atik)', menge: "3 Se'a + 3 Kav" },
+    {
+      he: 'יֵין קַפְרִיסִין',
+      de: 'Yein Kafrisin (alt. Chamar Chivaryan atik)',
+      menge: "3 Se'a + 3 Kav",
+    },
     { he: 'מֶלַח סְדוֹמִית', de: 'Melach Sedomit', menge: '¼ Kav' },
-    { he: 'מַעֲלֶה עָשָׁן', de: "Ma'ale Ashan", menge: 'כָּל שֶׁהוּא (minimale Menge – Rezeptur geheim, Beit Avtinas)' },
+    {
+      he: 'מַעֲלֶה עָשָׁן',
+      de: "Ma'ale Ashan",
+      menge: 'כָּל שֶׁהוּא (minimale Menge – Rezeptur geheim, Beit Avtinas)',
+    },
   ],
   hinweise: [
     'Fehlt eines der Samanim → Chiyuv Mita (Keritot 6b).',
@@ -325,21 +418,76 @@ DATA.chalilTage = {
 
 /* ---------- 15 Memunim (Shekalim 5:1) ---------- */
 DATA.memunim = [
-  { name: 'יוֹחָנָן בֶּן פִּנְחָס', amt: 'עַל הַחוֹתָמוֹת', de: 'Ausgabe der Chotamot (Nesachim-Marken)', modul: 'chotamot' },
-  { name: 'אֲחִיָּה', amt: 'עַל הַנְּסָכִים', de: 'Ausgabe der Nesachim gegen Chotam', modul: 'chotamot' },
-  { name: 'מַתִּתְיָה בֶּן שְׁמוּאֵל', amt: 'עַל הַפְּיָסוֹת', de: 'Leitung der Payisot', modul: 'payis' },
+  {
+    name: 'יוֹחָנָן בֶּן פִּנְחָס',
+    amt: 'עַל הַחוֹתָמוֹת',
+    de: 'Ausgabe der Chotamot (Nesachim-Marken)',
+    modul: 'chotamot',
+  },
+  {
+    name: 'אֲחִיָּה',
+    amt: 'עַל הַנְּסָכִים',
+    de: 'Ausgabe der Nesachim gegen Chotam',
+    modul: 'chotamot',
+  },
+  {
+    name: 'מַתִּתְיָה בֶּן שְׁמוּאֵל',
+    amt: 'עַל הַפְּיָסוֹת',
+    de: 'Leitung der Payisot',
+    modul: 'payis',
+  },
   { name: 'פְּתַחְיָה', amt: 'עַל הַקִּנִּין', de: 'Kinim (Vogelopfer)', modul: 'privat' },
-  { name: 'בֶּן אֲחִיָּה', amt: 'עַל חוֹלֵי מֵעַיִם', de: 'Gesundheit der Kohanim (Darmleiden)', modul: 'personal' },
-  { name: 'נְחוּנְיָא', amt: 'חוֹפֵר שִׁיחִין', de: 'Wasserversorgung, Zisternen', modul: 'lager' },
+  {
+    name: 'בֶּן אֲחִיָּה',
+    amt: 'עַל חוֹלֵי מֵעַיִם',
+    de: 'Gesundheit der Kohanim (Darmleiden)',
+    modul: 'personal',
+  },
+  {
+    name: 'נְחוּנְיָא',
+    amt: 'חוֹפֵר שִׁיחִין',
+    de: 'Wasserversorgung, Zisternen',
+    modul: 'lager',
+  },
   { name: 'גְּבִינִי', amt: 'כָּרוֹז', de: 'Ausrufer (Weckruf)', modul: 'dashboard' },
-  { name: 'בֶּן גֶּבֶר', amt: 'עַל נְעִילַת שְׁעָרִים', de: 'Öffnen/Schließen der Tore', modul: 'dashboard' },
+  {
+    name: 'בֶּן גֶּבֶר',
+    amt: 'עַל נְעִילַת שְׁעָרִים',
+    de: 'Öffnen/Schließen der Tore',
+    modul: 'dashboard',
+  },
   { name: 'בֶּן בֵּבַי', amt: 'עַל הַפְּקִיעַ', de: 'Dochte (Pekia)', modul: 'lager' },
-  { name: 'בֶּן אַרְזָה', amt: 'עַל הַצִּלְצָל', de: "Zimbel – Signal für Levi'im", modul: 'personal' },
-  { name: 'הֻגְרַס בֶּן לֵוִי', amt: 'עַל הַשִּׁיר', de: 'Leitung des Gesangs', modul: 'personal' },
-  { name: 'בֵּית גַּרְמוּ', amt: 'עַל מַעֲשֵׂה לֶחֶם הַפָּנִים', de: 'Lechem HaPanim-Bäckerei', modul: 'lager' },
-  { name: 'בֵּית אַבְטִינָס', amt: 'עַל מַעֲשֵׂה הַקְּטֹרֶת', de: 'Ketoret-Herstellung', modul: 'ketoret' },
+  {
+    name: 'בֶּן אַרְזָה',
+    amt: 'עַל הַצִּלְצָל',
+    de: "Zimbel – Signal für Levi'im",
+    modul: 'personal',
+  },
+  {
+    name: 'הֻגְרַס בֶּן לֵוִי',
+    amt: 'עַל הַשִּׁיר',
+    de: 'Leitung des Gesangs',
+    modul: 'personal',
+  },
+  {
+    name: 'בֵּית גַּרְמוּ',
+    amt: 'עַל מַעֲשֵׂה לֶחֶם הַפָּנִים',
+    de: 'Lechem HaPanim-Bäckerei',
+    modul: 'lager',
+  },
+  {
+    name: 'בֵּית אַבְטִינָס',
+    amt: 'עַל מַעֲשֵׂה הַקְּטֹרֶת',
+    de: 'Ketoret-Herstellung',
+    modul: 'ketoret',
+  },
   { name: 'אֶלְעָזָר', amt: 'עַל הַפָּרֹכֶת', de: 'Parochot (Vorhänge)', modul: 'lager' },
-  { name: 'פִּנְחָס', amt: 'עַל הַמַּלְבּוּשׁ', de: 'Bigdei Kehuna – Ausgabe/Pflege', modul: 'lager' },
+  {
+    name: 'פִּנְחָס',
+    amt: 'עַל הַמַּלְבּוּשׁ',
+    de: 'Bigdei Kehuna – Ausgabe/Pflege',
+    modul: 'lager',
+  },
 ];
 DATA.memunimMekor =
   'Shekalim 5:1–2 (Namen stehen für das Amt, nicht für Personen – Yerushalmi Shekalim 5:1); mind. 7 Amarkalim, 3 Gizbarim';
@@ -368,7 +516,13 @@ DATA.fonds = [
     zweck: 'Instandhaltung des Mikdash',
     mekor: 'Shekalim 4:6; Rambam Arachin 5',
   },
-  { id: 'kelim', he: 'לִשְׁכַּת הַכֵּלִים', de: 'Lishkat HaKelim', zweck: 'Gespendete Gefäße', mekor: 'Shekalim 5:6' },
+  {
+    id: 'kelim',
+    he: 'לִשְׁכַּת הַכֵּלִים',
+    de: 'Lishkat HaKelim',
+    zweck: 'Gespendete Gefäße',
+    mekor: 'Shekalim 5:6',
+  },
   {
     id: 'chashaim',
     he: 'לִשְׁכַּת חֲשָׁאִים',
@@ -390,11 +544,41 @@ DATA.fonds = [
     zweck: 'Verspätete Shekalim',
     mekor: 'Shekalim 6:5',
   },
-  { id: 'sh3', he: 'קִנִּין', de: 'Shofar 3 – Kinin', zweck: 'Turteltauben (Olot)', mekor: 'Shekalim 6:5' },
-  { id: 'sh4', he: 'גּוֹזְלֵי עוֹלָה', de: 'Shofar 4 – Gozlei Ola', zweck: 'Junge Tauben (Olot)', mekor: 'Shekalim 6:5' },
-  { id: 'sh5', he: 'עֵצִים', de: 'Shofar 5 – Etzim', zweck: "Holz für die Ma'aracha", mekor: 'Shekalim 6:5' },
-  { id: 'sh6', he: 'לְבוֹנָה', de: 'Shofar 6 – Levona', zweck: 'Weihrauch', mekor: 'Shekalim 6:5' },
-  { id: 'sh7', he: 'זָהָב לַכַּפֹּרֶת', de: 'Shofar 7 – Zahav laKaporet', zweck: 'Gold für Kelim', mekor: 'Shekalim 6:5' },
+  {
+    id: 'sh3',
+    he: 'קִנִּין',
+    de: 'Shofar 3 – Kinin',
+    zweck: 'Turteltauben (Olot)',
+    mekor: 'Shekalim 6:5',
+  },
+  {
+    id: 'sh4',
+    he: 'גּוֹזְלֵי עוֹלָה',
+    de: 'Shofar 4 – Gozlei Ola',
+    zweck: 'Junge Tauben (Olot)',
+    mekor: 'Shekalim 6:5',
+  },
+  {
+    id: 'sh5',
+    he: 'עֵצִים',
+    de: 'Shofar 5 – Etzim',
+    zweck: "Holz für die Ma'aracha",
+    mekor: 'Shekalim 6:5',
+  },
+  {
+    id: 'sh6',
+    he: 'לְבוֹנָה',
+    de: 'Shofar 6 – Levona',
+    zweck: 'Weihrauch',
+    mekor: 'Shekalim 6:5',
+  },
+  {
+    id: 'sh7',
+    he: 'זָהָב לַכַּפֹּרֶת',
+    de: 'Shofar 7 – Zahav laKaporet',
+    zweck: 'Gold für Kelim',
+    mekor: 'Shekalim 6:5',
+  },
   {
     id: 'nesachim',
     he: 'קֻפַּת הַנְּסָכִים',
@@ -424,7 +608,12 @@ DATA.chotamot = [
   { id: 'egel', he: 'עֵגֶל', de: 'Egel – Nesachim für Bakar (Par)', tier: 'par' },
   { id: 'zachar', he: 'זָכָר', de: 'Zachar – Nesachim für Ayil', tier: 'ayil' },
   { id: 'gedi', he: 'גְּדִי', de: 'Gedi – Nesachim für Keves/Kid', tier: 'keves' },
-  { id: 'choteh', he: 'חוֹטֵא', de: 'Choteh – Nesachim des Metzora', tier: 'metzora' },
+  {
+    id: 'choteh',
+    he: 'חוֹטֵא',
+    de: 'Choteh – Nesachim des Metzora',
+    tier: 'metzora',
+  },
 ];
 DATA.chotamNesachim = {
   egel: { solet: 3, shemen: 6, yayin: 6 },
@@ -446,7 +635,13 @@ DATA.chotamotRegeln = [
 
 /* ---------- Payisot (Yoma 2; Tamid 1–3) ---------- */
 DATA.payisot = [
-  { nr: 1, he: 'תְּרוּמַת הַדֶּשֶׁן', de: 'Terumat HaDeshen', plaetze: 1, mekor: 'Yoma 2:1–2; Tamid 1:2' },
+  {
+    nr: 1,
+    he: 'תְּרוּמַת הַדֶּשֶׁן',
+    de: 'Terumat HaDeshen',
+    plaetze: 1,
+    mekor: 'Yoma 2:1–2; Tamid 1:2',
+  },
   {
     nr: 2,
     he: 'פַּיִס שֵׁנִי – שְׁלֹשָׁה עָשָׂר כֹּהֲנִים',
@@ -477,7 +672,13 @@ DATA.payisot = [
     nurNeue: true,
     mekor: "Yoma 2:4; Yoma 26a ('מעשרת')",
   },
-  { nr: 4, he: 'הַעֲלָאַת אֵבָרִים', de: "Hinauftragen der Glieder vom Kevesh zum Mizbe'ach", plaetze: 1, mekor: 'Yoma 2:4' },
+  {
+    nr: 4,
+    he: 'הַעֲלָאַת אֵבָרִים',
+    de: "Hinauftragen der Glieder vom Kevesh zum Mizbe'ach",
+    plaetze: 1,
+    mekor: 'Yoma 2:4',
+  },
 ];
 DATA.payisVerfahren =
   'Kohanim stehen im Kreis (Lishkat HaGazit), jeder streckt einen Finger aus; der Memune nennt eine hohe Zahl und zählt ab, nimmt die Mitze ab des ersten (Yoma 22a–b). Man zählt Finger, nicht Personen (Yoma 22b).';
@@ -505,9 +706,30 @@ DATA.lagerVorlage = [
     kat: 'Tiere',
     mekor: "Mind. 6 geprüfte Lämmer in Lishkat HaTla'im, 4 Tage vorher geprüft – Arachin 13a; Menachot 49b",
   },
-  { id: 'ayil', name: 'Eilim (אילים)', einheit: 'Stk', min: 2, kat: 'Tiere', mekor: '' },
-  { id: 'par', name: 'Parim (פרים)', einheit: 'Stk', min: 2, kat: 'Tiere', mekor: '' },
-  { id: 'seir', name: "Se'irei Izim (שעירים)", einheit: 'Stk', min: 1, kat: 'Tiere', mekor: '' },
+  {
+    id: 'ayil',
+    name: 'Eilim (אילים)',
+    einheit: 'Stk',
+    min: 2,
+    kat: 'Tiere',
+    mekor: '',
+  },
+  {
+    id: 'par',
+    name: 'Parim (פרים)',
+    einheit: 'Stk',
+    min: 2,
+    kat: 'Tiere',
+    mekor: '',
+  },
+  {
+    id: 'seir',
+    name: "Se'irei Izim (שעירים)",
+    einheit: 'Stk',
+    min: 1,
+    kat: 'Tiere',
+    mekor: '',
+  },
   {
     id: 'kinim',
     name: 'Kinim (Tor/Bnei Yona)',
@@ -524,7 +746,14 @@ DATA.lagerVorlage = [
     kat: 'Menachot',
     mekor: 'Beste Herkunft: Michmas, Zanoach – Menachot 8:1',
   },
-  { id: 'shemen', name: 'Shemen Zayit (שמן)', einheit: 'Log', min: 40, kat: 'Menachot', mekor: 'Tekoa – Menachot 8:3' },
+  {
+    id: 'shemen',
+    name: 'Shemen Zayit (שמן)',
+    einheit: 'Log',
+    min: 40,
+    kat: 'Menachot',
+    mekor: 'Tekoa – Menachot 8:3',
+  },
   {
     id: 'shemen_katit',
     name: 'Shemen Zayit Zach Katit (Menorah)',
@@ -565,7 +794,14 @@ DATA.lagerVorlage = [
     kat: 'Menachot',
     mekor: '2 Bezichin zum Lechem HaPanim – Menachot 11:5',
   },
-  { id: 'ketoret', name: 'Ketoret fertig', einheit: 'Maneh', min: 30, kat: 'Ketoret', mekor: 'Beit Avtinas' },
+  {
+    id: 'ketoret',
+    name: 'Ketoret fertig',
+    einheit: 'Maneh',
+    min: 30,
+    kat: 'Ketoret',
+    mekor: 'Beit Avtinas',
+  },
   {
     id: 'pekia',
     name: 'Pekia (Dochte, aus Bigdei Kehuna)',
@@ -590,9 +826,30 @@ DATA.lagerVorlage = [
     kat: 'Bigdei Kehuna',
     mekor: 'Pinchas al haMalbush',
   },
-  { id: 'begged_michnasayim', name: 'Michnasayim', einheit: 'Stk', min: 40, kat: 'Bigdei Kehuna', mekor: '' },
-  { id: 'begged_migbaat', name: "Migba'at", einheit: 'Stk', min: 40, kat: 'Bigdei Kehuna', mekor: '' },
-  { id: 'begged_avnet', name: 'Avnet', einheit: 'Stk', min: 40, kat: 'Bigdei Kehuna', mekor: '' },
+  {
+    id: 'begged_michnasayim',
+    name: 'Michnasayim',
+    einheit: 'Stk',
+    min: 40,
+    kat: 'Bigdei Kehuna',
+    mekor: '',
+  },
+  {
+    id: 'begged_migbaat',
+    name: "Migba'at",
+    einheit: 'Stk',
+    min: 40,
+    kat: 'Bigdei Kehuna',
+    mekor: '',
+  },
+  {
+    id: 'begged_avnet',
+    name: 'Avnet',
+    einheit: 'Stk',
+    min: 40,
+    kat: 'Bigdei Kehuna',
+    mekor: '',
+  },
   {
     id: 'mayim',
     name: 'Wasser (Kiyor/Mikvaot)',
@@ -607,8 +864,16 @@ DATA.lagerVorlage = [
 DATA.tumaTypen = [
   { id: 'tahor', de: 'Tahor', tage: 0 },
   { id: 'keri', de: "Tum'at Keri – Tevila, Ha'arev Shemesh", tage: 1 },
-  { id: 'sheretz', de: "Tum'at Sheretz/Nevela – Tevila, Ha'arev Shemesh", tage: 1 },
-  { id: 'met', de: "Tum'at Met – Hazaya Tag 3 & 7 (Efer Para Aduma), Tevila", tage: 7 },
+  {
+    id: 'sheretz',
+    de: "Tum'at Sheretz/Nevela – Tevila, Ha'arev Shemesh",
+    tage: 1,
+  },
+  {
+    id: 'met',
+    de: "Tum'at Met – Hazaya Tag 3 & 7 (Efer Para Aduma), Tevila",
+    tage: 7,
+  },
   { id: 'zav', de: "Zav – 7 Neki'im + Korban", tage: 8 },
   { id: 'metzora', de: 'Metzora – Tahara-Prozess + Korbanot', tage: 8 },
   { id: 'onen', de: 'Onen (nur Kohen Hedyot gesperrt am Tag)', tage: 1 },
@@ -623,13 +888,25 @@ DATA.psulimRegeln = [
 
 /* ---------- Levi'im ---------- */
 DATA.leviimRollen = [
-  { id: 'meshorer', de: 'Meshorer (Sänger)', mekor: "Arachin 11a; mind. 12 Levi'im auf dem Duchan – Arachin 2:6" },
+  {
+    id: 'meshorer',
+    de: 'Meshorer (Sänger)',
+    mekor: "Arachin 11a; mind. 12 Levi'im auf dem Duchan – Arachin 2:6",
+  },
   { id: 'kinor', de: 'Kinor (mind. 9)', mekor: 'Arachin 2:5' },
   { id: 'nevel', de: 'Nevel (2–6)', mekor: 'Arachin 2:5' },
   { id: 'chalil', de: 'Chalil (2–12)', mekor: 'Arachin 2:3' },
   { id: 'tziltzal', de: 'Tziltzal (genau 1)', mekor: 'Arachin 2:5' },
-  { id: 'shoer', de: "Sho'er (Torwache)", mekor: "Middot 1:1 – 21 Wachposten (3 Kohanim, 21 Levi'im)" },
-  { id: 'kohen_chatzotzrot', de: 'Kohen – Chatzotzrot (mind. 2, max. 120)', mekor: 'Arachin 2:5' },
+  {
+    id: 'shoer',
+    de: "Sho'er (Torwache)",
+    mekor: "Middot 1:1 – 21 Wachposten (3 Kohanim, 21 Levi'im)",
+  },
+  {
+    id: 'kohen_chatzotzrot',
+    de: 'Kohen – Chatzotzrot (mind. 2, max. 120)',
+    mekor: 'Arachin 2:5',
+  },
 ];
 DATA.mishmarotShmira =
   "Nachtwache: Kohanim an 3 Stellen (Beit Avtinas, Beit HaNitzotz, Beit HaMoked), Levi'im an 21 Stellen; Ish Har HaBayit kontrolliert (Middot 1:1–2).";
@@ -773,7 +1050,14 @@ DATA.lagerVorlage.push(
     kat: 'Agrar',
     mekor: "3 Se'a für das Omer – Menachot 10:3",
   },
-  { id: 'zeitim', name: 'Zeitim (Oliven)', einheit: "Se'a", min: 0, kat: 'Agrar', mekor: 'Tekoa Alfa – Menachot 8:3' },
+  {
+    id: 'zeitim',
+    name: 'Zeitim (Oliven)',
+    einheit: "Se'a",
+    min: 0,
+    kat: 'Agrar',
+    mekor: 'Tekoa Alfa – Menachot 8:3',
+  },
   {
     id: 'tzemer',
     name: 'Tzemer (Rohwolle)',
@@ -790,7 +1074,14 @@ DATA.lagerVorlage.push(
     kat: 'Textil',
     mekor: 'Menachot 42b; Rambam Tzitzit 2:1–2',
   },
-  { id: 'argaman', name: 'Tzemer Argaman', einheit: 'kg', min: 5, kat: 'Textil', mekor: 'Rambam Klei HaMikdash 8:13' },
+  {
+    id: 'argaman',
+    name: 'Tzemer Argaman',
+    einheit: 'kg',
+    min: 5,
+    kat: 'Textil',
+    mekor: 'Rambam Klei HaMikdash 8:13',
+  },
   {
     id: 'shani',
     name: "Tzemer Tola'at Shani",
@@ -815,7 +1106,14 @@ DATA.lagerVorlage.push(
     kat: 'Textil',
     mekor: 'Shemot 39:3; Yoma 72a',
   },
-  { id: 'chilazon', name: 'Chilazon-Farbstoff', einheit: 'g', min: 0, kat: 'Textil', mekor: 'Menachot 44a' },
+  {
+    id: 'chilazon',
+    name: 'Chilazon-Farbstoff',
+    einheit: 'g',
+    min: 0,
+    kat: 'Textil',
+    mekor: 'Menachot 44a',
+  },
   {
     id: 'bigdei_kg',
     name: 'Bigdei Zahav (Satz KG)',
@@ -832,11 +1130,46 @@ DATA.lagerVorlage.push(
     kat: 'Bigdei Kehuna',
     mekor: 'Yoma 3:7 – je 1 Satz morgens/abends, danach Genizah',
   },
-  { id: 'parochet', name: 'Parochet', einheit: 'Stk', min: 1, kat: 'Textil', mekor: '2 pro Jahr – Shekalim 8:5' },
-  { id: 'kinor', name: 'Kinor', einheit: 'Stk', min: 9, kat: 'Kelei Shir', mekor: 'Arachin 2:5' },
-  { id: 'nevel', name: 'Nevel', einheit: 'Stk', min: 2, kat: 'Kelei Shir', mekor: 'Arachin 2:5' },
-  { id: 'chalil', name: 'Chalil (Schilfrohr)', einheit: 'Stk', min: 2, kat: 'Kelei Shir', mekor: 'Arachin 2:3; 10b' },
-  { id: 'tziltzal', name: 'Tziltzal', einheit: 'Stk', min: 1, kat: 'Kelei Shir', mekor: 'Arachin 2:5' },
+  {
+    id: 'parochet',
+    name: 'Parochet',
+    einheit: 'Stk',
+    min: 1,
+    kat: 'Textil',
+    mekor: '2 pro Jahr – Shekalim 8:5',
+  },
+  {
+    id: 'kinor',
+    name: 'Kinor',
+    einheit: 'Stk',
+    min: 9,
+    kat: 'Kelei Shir',
+    mekor: 'Arachin 2:5',
+  },
+  {
+    id: 'nevel',
+    name: 'Nevel',
+    einheit: 'Stk',
+    min: 2,
+    kat: 'Kelei Shir',
+    mekor: 'Arachin 2:5',
+  },
+  {
+    id: 'chalil',
+    name: 'Chalil (Schilfrohr)',
+    einheit: 'Stk',
+    min: 2,
+    kat: 'Kelei Shir',
+    mekor: 'Arachin 2:3; 10b',
+  },
+  {
+    id: 'tziltzal',
+    name: 'Tziltzal',
+    einheit: 'Stk',
+    min: 1,
+    kat: 'Kelei Shir',
+    mekor: 'Arachin 2:5',
+  },
   {
     id: 'chatzotzrot',
     name: 'Chatzotzrot (Silber)',
@@ -845,7 +1178,14 @@ DATA.lagerVorlage.push(
     kat: 'Kelei Shir',
     mekor: 'Bamidbar 10:2; Arachin 2:5',
   },
-  { id: 'shofar', name: 'Shofar', einheit: 'Stk', min: 2, kat: 'Kelei Shir', mekor: 'Rosh HaShana 3:3–4' },
+  {
+    id: 'shofar',
+    name: 'Shofar',
+    einheit: 'Stk',
+    min: 2,
+    kat: 'Kelei Shir',
+    mekor: 'Rosh HaShana 3:3–4',
+  },
 );
 
 /* ---------- Entsorgung, Deshen & Sereifa ---------- */
@@ -979,7 +1319,11 @@ DATA.holz = {
     { m: 'Av', d: 5, he: 'בְּנֵי פַרְעֹשׁ בֶּן יְהוּדָה' },
     { m: 'Av', d: 7, he: 'בְּנֵי יוֹנָדָב בֶּן רֵכָב' },
     { m: 'Av', d: 10, he: 'בְּנֵי סְנָאָה בֶּן בִּנְיָמִין' },
-    { m: 'Av', d: 15, he: 'בְּנֵי זַתּוּא בֶּן יְהוּדָה – עִמָּהֶם כֹּהֲנִים, לְוִיִּם, כָּל מִי שֶׁטָּעָה בְשִׁבְטוֹ, בְּנֵי גּוֹנְבֵי עֱלִי, בְּנֵי קוֹצְעֵי קְצִיעוֹת' },
+    {
+      m: 'Av',
+      d: 15,
+      he: 'בְּנֵי זַתּוּא בֶּן יְהוּדָה – עִמָּהֶם כֹּהֲנִים, לְוִיִּם, כָּל מִי שֶׁטָּעָה בְשִׁבְטוֹ, בְּנֵי גּוֹנְבֵי עֱלִי, בְּנֵי קוֹצְעֵי קְצִיעוֹת',
+    },
     { m: 'Av', d: 20, he: 'בְּנֵי פַחַת מוֹאָב בֶּן יְהוּדָה' },
     { m: 'Elul', d: 20, he: 'בְּנֵי עָדִין בֶּן יְהוּדָה' },
     { m: 'Tevet', d: 1, he: 'שָׁבוּ בְנֵי פַרְעֹשׁ שְׁנִיָּה' },
@@ -1047,7 +1391,13 @@ DATA.textil = {
       lager: 'bigdei_kg',
       mekor: 'Shemot 28:15–21; Yoma 73a',
     },
-    { id: 'mitznefet', de: 'Mitznefet (KG)', material: 'Shesh', lager: 'bigdei_kg', mekor: 'Shemot 28:39' },
+    {
+      id: 'mitznefet',
+      de: 'Mitznefet (KG)',
+      material: 'Shesh',
+      lager: 'bigdei_kg',
+      mekor: 'Shemot 28:39',
+    },
     {
       id: 'lavan',
       de: 'Bigdei Lavan (YK)',
@@ -1081,15 +1431,30 @@ DATA.textil = {
       regel: 'Aus dem Chilazon; Färben lishma; Prüfung echt/falsch (Kala Ilan)',
       mekor: 'Menachot 42b–44a; Rambam Tzitzit 2:1–3',
     },
-    { he: 'אַרְגָּמָן', de: 'Argaman', regel: 'Wolle rot-purpur gefärbt', mekor: 'Rambam Klei HaMikdash 8:13' },
+    {
+      he: 'אַרְגָּמָן',
+      de: 'Argaman',
+      regel: 'Wolle rot-purpur gefärbt',
+      mekor: 'Rambam Klei HaMikdash 8:13',
+    },
     {
       he: 'תּוֹלַעַת שָׁנִי',
       de: "Tola'at Shani",
       regel: 'Wolle mit dem Wurm (Shani) gefärbt',
       mekor: 'Rambam Klei HaMikdash 8:13; Para 3:10',
     },
-    { he: 'שֵׁשׁ', de: 'Shesh', regel: 'Leinen (Pishtan), Faden 6-fach gezwirnt', mekor: 'Yoma 71b' },
-    { he: 'זָהָב', de: 'Zahav', regel: 'Gold zu dünnen Platten gehämmert, zu Fäden geschnitten', mekor: 'Shemot 39:3' },
+    {
+      he: 'שֵׁשׁ',
+      de: 'Shesh',
+      regel: 'Leinen (Pishtan), Faden 6-fach gezwirnt',
+      mekor: 'Yoma 71b',
+    },
+    {
+      he: 'זָהָב',
+      de: 'Zahav',
+      regel: 'Gold zu dünnen Platten gehämmert, zu Fäden geschnitten',
+      mekor: 'Shemot 39:3',
+    },
   ],
   regeln: [
     'Bigdei Kehuna werden aus Terumat HaLishka finanziert (Rambam Shekalim 4:1; Yerushalmi Shekalim 4:1).',
@@ -1112,8 +1477,18 @@ DATA.achila = {
       wo: 'Kalil – ganz auf dem Altar; Haut an die Kohanim',
       mekor: 'Zevachim 5:4; 12:2',
     },
-    chatat: { frist: 'tagNacht', wer: 'Zichrei Kehuna', wo: "Azara (lifnim min haKla'im)", mekor: 'Zevachim 5:3' },
-    asham: { frist: 'tagNacht', wer: 'Zichrei Kehuna', wo: 'Azara', mekor: 'Zevachim 5:5' },
+    chatat: {
+      frist: 'tagNacht',
+      wer: 'Zichrei Kehuna',
+      wo: "Azara (lifnim min haKla'im)",
+      mekor: 'Zevachim 5:3',
+    },
+    asham: {
+      frist: 'tagNacht',
+      wer: 'Zichrei Kehuna',
+      wo: 'Azara',
+      mekor: 'Zevachim 5:5',
+    },
     todah: {
       frist: 'tagNacht',
       wer: 'Jeder Tahor (4 der 40 Brote + Chaze veShok an Kohen)',
@@ -1126,10 +1501,30 @@ DATA.achila = {
       wo: 'Ganz Yerushalayim',
       mekor: 'Zevachim 5:7',
     },
-    chagiga: { frist: 'zweiTage', wer: 'wie Shelamim', wo: 'Ganz Yerushalayim', mekor: 'Zevachim 5:7' },
-    simcha: { frist: 'zweiTage', wer: 'wie Shelamim', wo: 'Ganz Yerushalayim', mekor: 'Zevachim 5:7' },
-    bechor: { frist: 'zweiTage', wer: 'Kohanim und ihre Familien', wo: 'Ganz Yerushalayim', mekor: 'Zevachim 5:8' },
-    maaser: { frist: 'zweiTage', wer: 'Jeder Tahor', wo: 'Ganz Yerushalayim', mekor: 'Zevachim 5:8' },
+    chagiga: {
+      frist: 'zweiTage',
+      wer: 'wie Shelamim',
+      wo: 'Ganz Yerushalayim',
+      mekor: 'Zevachim 5:7',
+    },
+    simcha: {
+      frist: 'zweiTage',
+      wer: 'wie Shelamim',
+      wo: 'Ganz Yerushalayim',
+      mekor: 'Zevachim 5:7',
+    },
+    bechor: {
+      frist: 'zweiTage',
+      wer: 'Kohanim und ihre Familien',
+      wo: 'Ganz Yerushalayim',
+      mekor: 'Zevachim 5:8',
+    },
+    maaser: {
+      frist: 'zweiTage',
+      wer: 'Jeder Tahor',
+      wo: 'Ganz Yerushalayim',
+      mekor: 'Zevachim 5:8',
+    },
     pesach: {
       frist: 'nachtPesach',
       wer: 'Nur Menuyim (Registrierte)',
@@ -1290,20 +1685,47 @@ DATA.agrar = {
     },
   },
   checks: {
-    tevel: { de: "Terumot & Ma'asrot abgesondert (kein Tevel)", mekor: "'ממשקה ישראל' – Pesachim 48a; Menachot 6a" },
-    tevel_omer: { de: 'Kein Tevel-Problem geklärt (Omer: Machloket Menachot 66a – prüfen)', mekor: 'Menachot 66a' },
-    chadash: { de: 'Kein Chadash vor Omer / Shtei HaLechem', mekor: 'Menachot 10:6' },
-    chadash_omer: { de: 'Ernte dieses Jahres (Chadash) – Pflicht beim Omer', mekor: 'Menachot 8:1' },
+    tevel: {
+      de: "Terumot & Ma'asrot abgesondert (kein Tevel)",
+      mekor: "'ממשקה ישראל' – Pesachim 48a; Menachot 6a",
+    },
+    tevel_omer: {
+      de: 'Kein Tevel-Problem geklärt (Omer: Machloket Menachot 66a – prüfen)',
+      mekor: 'Menachot 66a',
+    },
+    chadash: {
+      de: 'Kein Chadash vor Omer / Shtei HaLechem',
+      mekor: 'Menachot 10:6',
+    },
+    chadash_omer: {
+      de: 'Ernte dieses Jahres (Chadash) – Pflicht beim Omer',
+      mekor: 'Menachot 8:1',
+    },
     eretz: { de: 'Aus Eretz Yisrael', mekor: 'Menachot 8:1' },
     orla: { de: 'Keine Orla', mekor: "'ממשקה ישראל' – Pesachim 48a" },
     orla_na: { de: 'Keine verbotene Beimischung', mekor: 'Pesachim 48a' },
     kilayim: { de: "Keine Kil'ayim", mekor: 'Pesachim 48a' },
-    kilei_kerem: { de: "Keine Kil'ei HaKerem", mekor: 'Pesachim 48a; Menachot 8:6' },
-    zevalim: { de: 'Nicht von gedüngtem Feld (Beit HaZevalim)', mekor: 'Menachot 8:3, 8:6' },
-    shelachin: { de: 'Nicht von bewässertem Feld (Beit HaShlachin)', mekor: 'Menachot 8:3, 8:6' },
+    kilei_kerem: {
+      de: "Keine Kil'ei HaKerem",
+      mekor: 'Pesachim 48a; Menachot 8:6',
+    },
+    zevalim: {
+      de: 'Nicht von gedüngtem Feld (Beit HaZevalim)',
+      mekor: 'Menachot 8:3, 8:6',
+    },
+    shelachin: {
+      de: 'Nicht von bewässertem Feld (Beit HaShlachin)',
+      mekor: 'Menachot 8:3, 8:6',
+    },
     zaruaa: { de: 'Nicht von Baum mit Saat dazwischen', mekor: 'Menachot 8:3' },
-    katit: { de: 'Erste Pressung, gestoßen (Katit) – für Menorah', mekor: 'Menachot 8:4–5' },
-    metok: { de: 'Nicht süß, nicht geräuchert, nicht gekocht', mekor: 'Menachot 8:7' },
+    katit: {
+      de: 'Erste Pressung, gestoßen (Katit) – für Menorah',
+      mekor: 'Menachot 8:4–5',
+    },
+    metok: {
+      de: 'Nicht süß, nicht geräuchert, nicht gekocht',
+      mekor: 'Menachot 8:7',
+    },
     dalit: {
       de: 'Nicht von Dalit (Rankenrebe), sondern von Bodenrebe aus bearbeitetem Weinberg',
       mekor: 'Menachot 8:7; 86b',
@@ -1340,14 +1762,42 @@ DATA.hekdesh = {
 /* ---------- Wasser & Tahara ---------- */
 DATA.tahara = {
   arten: [
-    { id: 'mei_chatat', de: 'Kiddush Mei Chatat (Wasser + Efer)', mekor: 'Bamidbar 19:17; Para 6' },
-    { id: 'hazaya', de: 'Hazaya mit Ezov (Tag 3 & 7)', mekor: 'Bamidbar 19:18–19; Para 12' },
+    {
+      id: 'mei_chatat',
+      de: 'Kiddush Mei Chatat (Wasser + Efer)',
+      mekor: 'Bamidbar 19:17; Para 6',
+    },
+    {
+      id: 'hazaya',
+      de: 'Hazaya mit Ezov (Tag 3 & 7)',
+      mekor: 'Bamidbar 19:18–19; Para 12',
+    },
     { id: 'para', de: 'Sereifat Para Aduma', mekor: 'Bamidbar 19; Para 3' },
-    { id: 'mikveh', de: "Mikveh-Prüfung (40 Se'a)", mekor: 'Mikvaot 1:7; Eruvin 4b' },
-    { id: 'kiyor', de: 'Kiyor füllen / Mukhni (Nacht: Wasser absenken)', mekor: 'Yoma 3:10; Zevachim 20a' },
-    { id: 'tevilat_kelim', de: 'Tevilat Kelim nach dem Regel', mekor: 'Chagiga 3:8' },
-    { id: 'ama', de: 'Ama / Wasserzufuhr (Ein Eitam)', mekor: 'Middot 3:2; Yoma 31a' },
-    { id: 'tevila_kg', de: 'Tevilot des KG am YK (Beit HaParva)', mekor: 'Yoma 3:3; Middot 5:3' },
+    {
+      id: 'mikveh',
+      de: "Mikveh-Prüfung (40 Se'a)",
+      mekor: 'Mikvaot 1:7; Eruvin 4b',
+    },
+    {
+      id: 'kiyor',
+      de: 'Kiyor füllen / Mukhni (Nacht: Wasser absenken)',
+      mekor: 'Yoma 3:10; Zevachim 20a',
+    },
+    {
+      id: 'tevilat_kelim',
+      de: 'Tevilat Kelim nach dem Regel',
+      mekor: 'Chagiga 3:8',
+    },
+    {
+      id: 'ama',
+      de: 'Ama / Wasserzufuhr (Ein Eitam)',
+      mekor: 'Middot 3:2; Yoma 31a',
+    },
+    {
+      id: 'tevila_kg',
+      de: 'Tevilot des KG am YK (Beit HaParva)',
+      mekor: 'Yoma 3:3; Middot 5:3',
+    },
   ],
   regeln: [
     'Efer der Para Aduma wird in 3 Teile geteilt: am Chel, am Har HaMishcha, unter den Mishmerot – Para 3:11.',
@@ -1362,16 +1812,36 @@ DATA.tahara = {
 /* ---------- Bauwerk, Lishkot, Instandhaltung ---------- */
 DATA.bau = {
   lishkot: [
-    { n: 'Lishkat HaMelach', ort: 'Azara Nord', f: 'Salz für alle Korbanot', mekor: 'Middot 5:3' },
+    {
+      n: 'Lishkat HaMelach',
+      ort: 'Azara Nord',
+      f: 'Salz für alle Korbanot',
+      mekor: 'Middot 5:3',
+    },
     {
       n: 'Lishkat HaParva',
       ort: 'Azara Nord',
       f: 'Salzen der Häute; auf dem Dach Tevila des KG am YK',
       mekor: 'Middot 5:3',
     },
-    { n: 'Lishkat HaMedichin', ort: 'Azara Nord', f: 'Waschen der Kravayim', mekor: 'Middot 5:3' },
-    { n: 'Lishkat HaGazit', ort: 'Azara Süd', f: 'Sanhedrin Gedola; Payisot', mekor: 'Middot 5:4; Yoma 25a' },
-    { n: 'Lishkat HaGola', ort: 'Azara Süd', f: 'Brunnen mit Galgal – Wasser für die Azara', mekor: 'Middot 5:4' },
+    {
+      n: 'Lishkat HaMedichin',
+      ort: 'Azara Nord',
+      f: 'Waschen der Kravayim',
+      mekor: 'Middot 5:3',
+    },
+    {
+      n: 'Lishkat HaGazit',
+      ort: 'Azara Süd',
+      f: 'Sanhedrin Gedola; Payisot',
+      mekor: 'Middot 5:4; Yoma 25a',
+    },
+    {
+      n: 'Lishkat HaGola',
+      ort: 'Azara Süd',
+      f: 'Brunnen mit Galgal – Wasser für die Azara',
+      mekor: 'Middot 5:4',
+    },
     {
       n: 'Lishkat HaEtzim (Azara)',
       ort: 'Azara Süd',
@@ -1384,29 +1854,84 @@ DATA.bau = {
       f: 'Kochen der Shelamim der Nezirim; Haar unter den Topf',
       mekor: 'Middot 2:5',
     },
-    { n: 'Lishkat HaEtzim', ort: 'Ezrat Nashim NO', f: "Holzprüfung durch Ba'alei Mumim", mekor: 'Middot 2:5' },
-    { n: "Lishkat HaMetzora'im", ort: 'Ezrat Nashim NW', f: "Tevila der Metzora'im", mekor: 'Middot 2:5' },
-    { n: 'Lishkat Beit Shemanya', ort: 'Ezrat Nashim SW', f: 'Wein und Öl (Abba Shaul)', mekor: 'Middot 2:5' },
+    {
+      n: 'Lishkat HaEtzim',
+      ort: 'Ezrat Nashim NO',
+      f: "Holzprüfung durch Ba'alei Mumim",
+      mekor: 'Middot 2:5',
+    },
+    {
+      n: "Lishkat HaMetzora'im",
+      ort: 'Ezrat Nashim NW',
+      f: "Tevila der Metzora'im",
+      mekor: 'Middot 2:5',
+    },
+    {
+      n: 'Lishkat Beit Shemanya',
+      ort: 'Ezrat Nashim SW',
+      f: 'Wein und Öl (Abba Shaul)',
+      mekor: 'Middot 2:5',
+    },
     {
       n: 'Beit HaMoked',
       ort: 'Nordseite',
       f: 'Feuerraum, Nachtlager der Kohanim; 4 Lishkot',
       mekor: 'Middot 1:6–8; Tamid 1:1',
     },
-    { n: "Lishkat HaTla'im", ort: 'Beit HaMoked', f: 'Geprüfte Lämmer für den Tamid', mekor: 'Middot 1:6' },
-    { n: 'Lishkat Osei Lechem HaPanim', ort: 'Beit HaMoked', f: 'Beit Garmo', mekor: 'Middot 1:6' },
+    {
+      n: "Lishkat HaTla'im",
+      ort: 'Beit HaMoked',
+      f: 'Geprüfte Lämmer für den Tamid',
+      mekor: 'Middot 1:6',
+    },
+    {
+      n: 'Lishkat Osei Lechem HaPanim',
+      ort: 'Beit HaMoked',
+      f: 'Beit Garmo',
+      mekor: 'Middot 1:6',
+    },
     {
       n: "Lishka der Avnei Mizbe'ach",
       ort: 'Beit HaMoked',
       f: "Genizah der Steine (Chashmona'im)",
       mekor: 'Middot 1:6',
     },
-    { n: 'Lishkat Pinchas HaMalbish', ort: "Sha'ar Nikanor", f: 'Bigdei Kehuna', mekor: 'Middot 1:4' },
-    { n: 'Lishkat Osei Chavitin', ort: "Sha'ar Nikanor", f: 'Minchat Chavitin', mekor: 'Middot 1:4' },
-    { n: 'Lishkat Parhedrin', ort: '—', f: '7 Tage Perishut des KG', mekor: 'Yoma 1:1' },
-    { n: 'Beit Avtinas', ort: 'Oberstock', f: 'Ketoret-Herstellung; Wachposten', mekor: 'Yoma 1:5; Middot 1:1' },
-    { n: 'Lishkat HaShekalim', ort: '—', f: 'Kuppot der Terumat HaLishka', mekor: 'Shekalim 3:2' },
-    { n: "Lishkat Chasha'im / HaKelim", ort: '—', f: 'Verdeckte Tzedaka; gespendete Kelim', mekor: 'Shekalim 5:6' },
+    {
+      n: 'Lishkat Pinchas HaMalbish',
+      ort: "Sha'ar Nikanor",
+      f: 'Bigdei Kehuna',
+      mekor: 'Middot 1:4',
+    },
+    {
+      n: 'Lishkat Osei Chavitin',
+      ort: "Sha'ar Nikanor",
+      f: 'Minchat Chavitin',
+      mekor: 'Middot 1:4',
+    },
+    {
+      n: 'Lishkat Parhedrin',
+      ort: '—',
+      f: '7 Tage Perishut des KG',
+      mekor: 'Yoma 1:1',
+    },
+    {
+      n: 'Beit Avtinas',
+      ort: 'Oberstock',
+      f: 'Ketoret-Herstellung; Wachposten',
+      mekor: 'Yoma 1:5; Middot 1:1',
+    },
+    {
+      n: 'Lishkat HaShekalim',
+      ort: '—',
+      f: 'Kuppot der Terumat HaLishka',
+      mekor: 'Shekalim 3:2',
+    },
+    {
+      n: "Lishkat Chasha'im / HaKelim",
+      ort: '—',
+      f: 'Verdeckte Tzedaka; gespendete Kelim',
+      mekor: 'Shekalim 5:6',
+    },
     {
       n: 'Beit HaMitbechayim',
       ort: 'Nördlich des Altars',
@@ -1421,7 +1946,12 @@ DATA.bau = {
       intervall: '2× jährlich',
       mekor: 'Middot 3:4',
     },
-    { objekt: 'Heichal', arbeit: 'Sid – vor Pesach', intervall: '1× jährlich', mekor: 'Middot 3:4' },
+    {
+      objekt: 'Heichal',
+      arbeit: 'Sid – vor Pesach',
+      intervall: '1× jährlich',
+      mekor: 'Middot 3:4',
+    },
     {
       objekt: "Mizbe'ach",
       arbeit: 'Mapa (nach Rebbi jeden Erev Shabbat) wegen Blut',
@@ -1434,14 +1964,24 @@ DATA.bau = {
       intervall: 'laufend',
       mekor: 'Middot 3:4; Shemot 20:22',
     },
-    { objekt: 'Parochet', arbeit: 'Neuanfertigung', intervall: '2× jährlich', mekor: 'Shekalim 8:5' },
+    {
+      objekt: 'Parochet',
+      arbeit: 'Neuanfertigung',
+      intervall: '2× jährlich',
+      mekor: 'Shekalim 8:5',
+    },
     {
       objekt: 'Kelim',
       arbeit: 'Tevila nach jedem Regel; Menorah & Shulchan',
       intervall: '3× jährlich',
       mekor: 'Chagiga 3:8',
     },
-    { objekt: 'Kiyor / Mukhni', arbeit: 'Mechanik, 12 Hähne', intervall: 'laufend', mekor: 'Yoma 3:10' },
+    {
+      objekt: 'Kiyor / Mukhni',
+      arbeit: 'Mechanik, 12 Hähne',
+      intervall: 'laufend',
+      mekor: 'Yoma 3:10',
+    },
     {
       objekt: 'Kodesh HaKodashim',
       arbeit: 'Reparatur nur aus Teivot (Kästen) von oben',

@@ -86,7 +86,12 @@ function rgb3(c) {
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 }
 // Schalter der Darstellung: ?rueckfall=1 erzwingt den eigenen Renderer aus 13.1.
-const DREI = { renderer: null, aktiv: !new URLSearchParams(location.search).has('rueckfall') };
+// Zusätzliche Ansichten melden sich hier an (siehe src/mikdash/ansicht.js).
+const ANSICHT = {};
+const DREI = {
+  renderer: null,
+  aktiv: !new URLSearchParams(location.search).has('rueckfall'),
+};
 class Mesh3D {
   constructor() {
     this.data = [];
@@ -186,7 +191,13 @@ class Mesh3D {
     }
   }
   target(id, min, max, kind = 'room', extra = null) {
-    this.targets.push({ id, min: [min[0], min[2], min[1]], max: [max[0], max[2], max[1]], kind, extra });
+    this.targets.push({
+      id,
+      min: [min[0], min[2], min[1]],
+      max: [max[0], max[2], max[1]],
+      kind,
+      extra,
+    });
   }
   label(id, name, x, y, z, kind = 'room', extra = null) {
     this.labels.push({ id, name, position: [x, z, y], kind, extra });
@@ -253,13 +264,15 @@ const scene3d = {
 const orbit3 = () =>
   roomView
     ? scene3d.roomCamera
-    : globalThis.ritualReady && RITUAL_SCOPES.includes(country.scope)
-      ? ritualState().camera
-      : globalThis.countryReady && country.scope === 'land'
-        ? country.camera
-        : globalThis.countryReady && country.scope === 'bikkurim'
-          ? country.bik.camera
-          : scene3d.camera;
+    : ANSICHT[country.scope]
+      ? ANSICHT[country.scope].kamera
+      : globalThis.ritualReady && RITUAL_SCOPES.includes(country.scope)
+        ? ritualState().camera
+        : globalThis.countryReady && country.scope === 'land'
+          ? country.camera
+          : globalThis.countryReady && country.scope === 'bikkurim'
+            ? country.bik.camera
+            : scene3d.camera;
 function camera3Matrices() {
   const c = orbit3(),
     pitch = Math.max(0.14, Math.min(Math.PI / 2 - 0.008, c.pitch)),
@@ -284,7 +297,12 @@ function camera3Matrices() {
 function project3(position) {
   const p = M4.transform(scene3d.matrix, position);
   if (p[3] <= 0) return null;
-  return { x: ((p[0] / p[3]) * 0.5 + 0.5) * W, y: (0.5 - (p[1] / p[3]) * 0.5) * H, depth: p[2] / p[3], w: p[3] };
+  return {
+    x: ((p[0] / p[3]) * 0.5 + 0.5) * W,
+    y: (0.5 - (p[1] / p[3]) * 0.5) * H,
+    depth: p[2] / p[3],
+    w: p[3],
+  };
 }
 function camera3Ray(x, y) {
   const c = orbit3(),
@@ -352,7 +370,11 @@ function initWebGL3() {
   const surface = $('world3d');
   let gl;
   try {
-    gl = surface.getContext('webgl', { alpha: true, antialias: true, depth: true });
+    gl = surface.getContext('webgl', {
+      alpha: true,
+      antialias: true,
+      depth: true,
+    });
     if (!gl || typeof gl.createShader !== 'function') return;
     const compile = (type, source) => {
         const sh = gl.createShader(type);
@@ -793,4 +815,31 @@ function house3(m, p, z = 13) {
   if (h > 5 && w > 9) columns3(m, x + 1, y + d + 1, w - 2, 0, z, Math.min(5, h - 1));
 }
 
-export { DREI, initWebGL3, largeLandScene3, GOLD3, Mesh3D, STONE3, V3, WATER3, WOOD3, arch3, camera3Matrices, camera3Ray, columns3, drawSoftware3, drawWebGL3, ground3, house3, olive3, orbit3, pool3, project3, rayBox3, rayTriangle3, rgb3, scene3d };
+export {
+  ANSICHT,
+  DREI,
+  initWebGL3,
+  largeLandScene3,
+  GOLD3,
+  Mesh3D,
+  STONE3,
+  V3,
+  WATER3,
+  WOOD3,
+  arch3,
+  camera3Matrices,
+  camera3Ray,
+  columns3,
+  drawSoftware3,
+  drawWebGL3,
+  ground3,
+  house3,
+  olive3,
+  orbit3,
+  pool3,
+  project3,
+  rayBox3,
+  rayTriangle3,
+  rgb3,
+  scene3d,
+};

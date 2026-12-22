@@ -1,0 +1,186 @@
+// Maße des Mikdash in Ellen (1 Einheit = 1 Elle, 6 Tefachim). x = Osten, y = Süden, z = Höhe.
+// Nullpunkt: Nordwestecke der Asara innen; z = 0 ist die Schwelle des Osttors des Tempelbergs.
+// Grundlage: Mischna Middot; Höhen und Nord-Süd-Kette nach Rambam, Hilchot Beit HaBechira 5–6.
+const T = 1 / 6; // Tefach
+
+export const ASARA = { x0: 0, x1: 187, y0: 0, y1: 135, mitte: 67.5 }; // Middot 5:1
+export const HOEHE = {
+  osttor: 0,
+  nashim: 6,
+  jisrael: 13.5,
+  kohanim: 16,
+  heichal: 22,
+}; // Rambam 6:1–5
+export const WAND = 5; // Mauerdicke der Höfe: Modellannahme
+export const NASHIM = { x0: 192, x1: 327, y0: 0, y1: 135 }; // 135 × 135, Middot 2:5
+export const BERG = { x0: -100, x1: 400, y0: -115, y1: 385 }; // 500 × 500, Middot 2:1
+
+// West–Ost-Kette der Asara (Middot 5:1; Rambam 5:12)
+export const KETTE_WO = [
+  ['hinter dem Kapporet', 11],
+  ['Heichal samt Ulam', 100],
+  ['zwischen Ulam und Altar', 22],
+  ['Altar', 32],
+  ['Hof der Kohanim', 11],
+  ['Hof Jisraels', 11],
+];
+// Nord–Süd-Kette (Middot 5:2; Rambam 5:13–15), von Norden
+export const KETTE_NS = [
+  ['Mauer bis Zwergsäulen', 8],
+  ['Schlachthaus', 12.5],
+  ['Tische', 8],
+  ['Ringe', 24],
+  ['Ringe bis Altar', 8],
+  ['Altar', 32],
+  ['Rampe am Boden', 30],
+  ['Rampe bis Südmauer', 12.5],
+];
+// Heichal, West–Ost (Middot 4:7)
+export const HEICHAL_WO = [
+  ['Mauer des Ta', 5],
+  ['Ta', 6],
+  ['Mauer des Heichal', 6],
+  ['Kodesch HaKodaschim', 20],
+  ['Traksin (zwei Parochot)', 1],
+  ['Heichal innen', 40],
+  ['Mauer des Heichal', 6],
+  ['Ulam', 11],
+  ['Mauer des Ulam', 5],
+];
+// Heichal, Nord–Süd (Middot 4:7)
+export const HEICHAL_NS = [
+  ['Mauer der Mesiba', 5],
+  ['Mesiba', 3],
+  ['Mauer des Ta', 5],
+  ['Ta', 6],
+  ['Mauer des Heichal', 6],
+  ['Heichal innen', 20],
+  ['Mauer des Heichal', 6],
+  ['Ta', 6],
+  ['Mauer des Ta', 5],
+  ['Raum für den Wasserablauf', 3],
+  ['Mauer', 5],
+];
+// Höhe des Heichal (Middot 4:6)
+export const HEICHAL_H = [
+  ['Otem (Unterbau)', 6],
+  ['Mauer', 40],
+  ['Kijur', 1],
+  ['Beit Dilfa', 2],
+  ['Decke', 1],
+  ['Maasiwa', 1],
+  ['Alija (Obergemach)', 40],
+  ['Kijur', 1],
+  ['Beit Dilfa', 2],
+  ['Decke', 1],
+  ['Maasiwa', 1],
+  ['Maake (Brüstung)', 3],
+  ['Kale Orew', 1],
+];
+export const summe = (k) => k.reduce((a, b) => a + b[1], 0);
+function stelle(kette, anfang, name, nr = 0) {
+  let p = anfang,
+    n = 0;
+  for (const [k, w] of kette) {
+    if (k === name && n++ === nr) return [p, p + w];
+    p += w;
+  }
+  throw Error('Maß fehlt: ' + name);
+}
+const HX = 11;
+export const HEICHAL = {
+  x0: HX,
+  x1: HX + summe(HEICHAL_WO),
+  hinten: [ASARA.mitte - 35, ASARA.mitte + 35], // hinten 70 breit
+  vorn: [ASARA.mitte - 50, ASARA.mitte + 50], // Ulam 100 breit
+  innen: [ASARA.mitte - 10, ASARA.mitte + 10],
+  kodaschim: stelle(HEICHAL_WO, HX, 'Kodesch HaKodaschim'),
+  traksin: stelle(HEICHAL_WO, HX, 'Traksin (zwei Parochot)'),
+  kodesch: stelle(HEICHAL_WO, HX, 'Heichal innen'),
+  torwand: stelle(HEICHAL_WO, HX, 'Mauer des Heichal', 1),
+  ulam: stelle(HEICHAL_WO, HX, 'Ulam'),
+  ulamwand: stelle(HEICHAL_WO, HX, 'Mauer des Ulam'),
+  boden: HOEHE.heichal,
+  dach: HOEHE.kohanim + 100,
+};
+// Mizbeach (Middot 3:1; Rambam 2:5–13): 58 Tefachim hoch
+export const ALTAR = {
+  x0: 133,
+  x1: 165,
+  y0: 60.5,
+  y1: 92.5,
+  z: HOEHE.kohanim,
+  jesod: 5 * T,
+  sowew: 35 * T,
+  maaracha: 53 * T,
+  hoerner: 58 * T,
+  faden: 29 * T, // Chut haSikra in der Mitte der Höhe
+  einzug: 5 * T,
+  rampe: { x0: 141, x1: 157, y1: 122.5 }, // 32 lang, 16 breit (Middot 3:3)
+};
+// Tore: 20 hoch, 10 breit (Middot 2:3)
+export const TOR = { b: 10, h: 20 };
+export const TORE_SUED = [
+  ['delek', 'Schaar HaDelek · Brennholztor', 40],
+  ['bechorot', 'Schaar HaBechorot · Erstlingstor', 80],
+  ['majim', 'Schaar HaMajim · Wassertor', 122],
+];
+export const TORE_NORD = [
+  ['moked', 'Schaar Beit HaMoked', 35],
+  ['korban', 'Schaar HaKorban', 80],
+  ['nizoz', 'Schaar HaNizoz', 122],
+];
+// Stufen des Ulam (Middot 3:6 nach Bartenura): 12 Stufen je ½ Elle hoch, Auftritte von unten nach oben
+export const ULAMSTUFEN = [1, 1, 1, 3, 1, 1, 3, 1, 1, 1, 1, 4];
+/** Bodenhöhe außerhalb der Höfe: Der Berg steigt von Osten nach Westen (Modell: 10 Ellen). */
+export function bergboden(x) {
+  return Math.max(0, Math.min(10, ((338 - x) / 150) * 10));
+}
+/** Standhöhe an jedem Ort des Modells, für Figuren und Wege. */
+export function standhoehe(x, y) {
+  const inY = y >= ASARA.y0 && y <= ASARA.y1;
+  if (inY && x >= 0 && x <= 187) {
+    const A = ALTAR,
+      R = A.rampe;
+    if (x >= HEICHAL.torwand[0] && x < HEICHAL.x1 && y > HEICHAL.vorn[0] && y < HEICHAL.vorn[1]) return HOEHE.heichal;
+    if (x >= HEICHAL.kodesch[0] && x < HEICHAL.x1 && y > HEICHAL.innen[0] && y < HEICHAL.innen[1]) return HOEHE.heichal;
+    if (x >= R.x0 && x <= R.x1 && y > 90.83 && y <= R.y1) return A.z + ((R.y1 - y) / (R.y1 - 90.83)) * A.maaracha;
+    if (x >= A.x0 && x <= A.x1 && y >= A.y0 && y <= A.y1) {
+      const rand = Math.min(x - A.x0, A.x1 - x, y - A.y0, A.y1 - y);
+      return A.z + (rand > 1.6 ? A.maaracha : rand > 0.8 ? A.sowew : A.jesod);
+    }
+    if (x > HEICHAL.x1 && x < 130 && Math.abs(y - ASARA.mitte) < 30) {
+      let p = 130,
+        z = HOEHE.kohanim;
+      for (const t of ULAMSTUFEN) {
+        z += 0.5;
+        if (x >= p - t) return z;
+        p -= t;
+      }
+    }
+    if (x > 176) return HOEHE.jisrael;
+    if (x > 175) return 14.5;
+    if (x > 173.6) return 15;
+    if (x > 172.2) return 15.5;
+    return HOEHE.kohanim;
+  }
+  if (inY && x > 187 && x < NASHIM.x1 + WAND) {
+    const r = Math.hypot(x - 192, y - ASARA.mitte);
+    if (x <= 192) return HOEHE.jisrael;
+    if (r < 17.5) return Math.max(HOEHE.nashim, HOEHE.jisrael - Math.max(0, Math.ceil((r - 10) / 0.5)) * 0.5);
+    return HOEHE.nashim;
+  }
+  if (inY && x >= 332 && x < 338) return HOEHE.nashim - Math.ceil((x - 332) / 0.5) * 0.5;
+  // Stufen vor den Nord- und Südtoren
+  for (const [liste, richtung, kante] of [
+    [TORE_NORD, -1, -5],
+    [TORE_SUED, 1, 140],
+  ])
+    for (const [, , tx] of liste)
+      if (Math.abs(x - tx) < 9) {
+        const d = (y - kante) * richtung;
+        if (d <= 0 && d > -6) return HOEHE.kohanim;
+        if (d > 0 && d < 6) return Math.max(bergboden(x), HOEHE.kohanim - Math.ceil(d / 0.5) * 0.5);
+      }
+  return bergboden(x);
+}

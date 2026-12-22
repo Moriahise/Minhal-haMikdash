@@ -23,7 +23,11 @@ function regionalProfile(c) {
   return BIOMES.hills;
 }
 function biomeAt3(x, y) {
-  return regionalProfile({ lat: 33.8 - y / 125, lon: 34 + x / 119, id: y < 90 && x > 190 && x < 206 ? 'dan' : '' });
+  return regionalProfile({
+    lat: 33.8 - y / 125,
+    lon: 34 + x / 119,
+    id: y < 90 && x > 190 && x < 206 ? 'dan' : '',
+  });
 }
 function waterOnLand3(x, y) {
   return !!geoWater3(x, y);
@@ -231,9 +235,15 @@ function farmPlot3(m, x, y, w, d, type, c, detail = true) {
 }
 function animal3(m, kind, x, y, z = 0, time = 0, k = 1, marked = false) {
   const modell = kind === 'cattle' ? 'rind' : kind === 'goat' ? 'ziege' : 'schaf';
-  if (tier3(m, modell, x, y, z, k * 0.92, { gewand: { rind: '#9a7650', ziege: '#7d6a52', schaf: '#efe6d2' }[modell], id: Math.round(x + y) })) {
+  if (
+    tier3(m, modell, x, y, z, k * 0.92, {
+      gewand: { rind: '#9a7650', ziege: '#7d6a52', schaf: '#efe6d2' }[modell],
+      id: Math.round(x + y),
+    })
+  ) {
     // Zeichen mit roter Farbe (Sikra) am zehnten Tier, Bechorot 9:7
-    if (marked) m.ellipsoid(x, y, z + (kind === 'cattle' ? 1.98 : 1.32) * k, 0.3 * k, 0.24 * k, 0.12 * k, '#c0392b', 9, 5);
+    if (marked)
+      m.ellipsoid(x, y, z + (kind === 'cattle' ? 1.98 : 1.32) * k, 0.3 * k, 0.24 * k, 0.12 * k, '#c0392b', 9, 5);
     return;
   }
   const cow = kind === 'cattle',
@@ -691,7 +701,10 @@ function expandedCityMotion3() {
         y = b.y + b.d - 2.7;
       human3(
         m,
-        { id: 1600 + i, role: b.kind === 'scribe' ? 'scribe' : b.kind === 'home' ? 'visitor' : 'worker' },
+        {
+          id: 1600 + i,
+          role: b.kind === 'scribe' ? 'scribe' : b.kind === 'home' ? 'visitor' : 'worker',
+        },
         x,
         y,
         z + 0.45,

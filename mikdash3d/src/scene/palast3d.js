@@ -52,7 +52,14 @@ function cityWallRuns3() {
       max = axis === 'x' ? b.east : b.south;
     let lo = min;
     for (const g of CITY_GATES.filter((g) => g.side === side).sort((a, c) => a.pos - c.pos)) {
-      if (g.pos - b.gateWidth / 2 > lo) runs.push({ side, axis, fixed: b[side], lo, hi: g.pos - b.gateWidth / 2 });
+      if (g.pos - b.gateWidth / 2 > lo)
+        runs.push({
+          side,
+          axis,
+          fixed: b[side],
+          lo,
+          hi: g.pos - b.gateWidth / 2,
+        });
       lo = g.pos + b.gateWidth / 2;
     }
     if (lo < max) runs.push({ side, axis, fixed: b[side], lo, hi: max });

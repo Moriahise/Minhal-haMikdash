@@ -71,7 +71,13 @@ const ROOM_STYLES = {
     accent: '#c49758',
     title: 'Samanim · Vorratsgefäße · Mörser',
   },
-  bread: { floor: '#c9b492', wall: '#ceba99', edge: '#987e5d', accent: '#d3ad6c', title: 'Solet · Brote · Ofenwärme' },
+  bread: {
+    floor: '#c9b492',
+    wall: '#ceba99',
+    edge: '#987e5d',
+    accent: '#d3ad6c',
+    title: 'Solet · Brote · Ofenwärme',
+  },
   workshop: {
     floor: '#bcae96',
     wall: '#bdb397',

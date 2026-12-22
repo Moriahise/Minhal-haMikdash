@@ -1,6 +1,6 @@
 // Schematische 3D-Figuren und Bewegung in Jerusalem
 import './welt3d.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
-import { figur3 } from './agenten.js';
+import { figur3, gewandJomKippur } from './agenten.js';
 import { at, sunlight } from '../simulation/tagesablauf.js';
 import { activeIndex, events, plan, sim } from '../simulation/engine.js';
 import { sceneTime } from '../simulation/raumarbeit.js';
@@ -125,7 +125,15 @@ function human3(m, a, x, y, z = 0, state = null, size = 1, time = sceneTime(), s
   m.append(cached, x, z, y);
 }
 function fire3(m, x, y, z, time, size = 1) {
-  if (DREI.renderer) return m.fuege('flammen', { x, y, z: z - 0.1 * size, breite: size * 1.5, hoehe: size * 1.9, licht: size });
+  if (DREI.renderer)
+    return m.fuege('flammen', {
+      x,
+      y,
+      z: z - 0.1 * size,
+      breite: size * 1.5,
+      hoehe: size * 1.9,
+      licht: size,
+    });
   for (let i = 0; i < 3; i++) {
     const a = time * 3 + i * 2;
     m.cylinder(
@@ -243,7 +251,11 @@ function buildWorldMotion3(dt) {
     const d = at[ev.site] || at.altar;
     human3(
       m,
-      { id: 99, role: /Lavan|Vidui|Goral|Haza|Ketoret lifnai/.test(ev.title) ? 'priest' : 'gadol', weiss: /Lavan|Vidui|Goral|Haza|Ketoret lifnai/.test(ev.title) },
+      {
+        id: 99,
+        role: /Lavan|Vidui|Goral|Haza|Ketoret lifnai/.test(ev.title) ? 'priest' : 'gadol',
+        weiss: gewandJomKippur(events, ev),
+      },
       d[0],
       d[1],
       13.4,

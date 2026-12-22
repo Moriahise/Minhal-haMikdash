@@ -32,7 +32,12 @@ const INSTRUMENT = {
   chatzotzrot: ['Trumpet', 'chazozra'],
   chazozra: ['Trumpet', 'chazozra'],
 };
-const TRAGEN = { basket: 'korb', scroll: 'rolle', pan: 'machta', lantern: 'fackel' };
+const TRAGEN = {
+  basket: 'korb',
+  scroll: 'rolle',
+  pan: 'machta',
+  lantern: 'fackel',
+};
 /** Ist für diese Rolle ein GLB-Modell geladen? Sonst bleibt die schematische Figur. */
 function modellBereit(name) {
   return DREI.renderer?.figuren?.modelle[name];
@@ -41,7 +46,11 @@ function modellBereit(name) {
 function figur3(m, a, x, y, z, state, size, seated) {
   let modell = MODELL[a.role] || 'pilger';
   // Pilgerfamilien: Ein Teil der Besucher sind Frauen. Tragende und handelnde Rollen bleiben unverändert.
-  if (a.role === 'visitor' && a.frau !== false && (a.frau || (!state?.working && !state?.carry && a.id % 5 === 2 && a.id < 1000)))
+  if (
+    a.role === 'visitor' &&
+    a.frau !== false &&
+    (a.frau || (!state?.working && !state?.carry && a.id % 5 === 2 && a.id < 1000))
+  )
     modell = 'pilgerin';
   if (a.weiss) modell = 'kohen_gadol_weiss';
   if (!modellBereit(modell)) return false;
@@ -97,9 +106,41 @@ function spieler3(m, art, x, y) {
   return true;
 }
 /** Tier als GLB; dreh 0 = Blick nach Süden, π/2 = nach Osten (Grundrichtung in 13.1). */
-function tier3(m, modell, x, y, z, k, { dreh = Math.PI / 2, gewand = '#ffffff', clip = 'Walk', liegt = false, id = 0 } = {}) {
+function tier3(
+  m,
+  modell,
+  x,
+  y,
+  z,
+  k,
+  { dreh = Math.PI / 2, gewand = '#ffffff', clip = 'Walk', liegt = false, id = 0 } = {},
+) {
   if (!modellBereit(modell)) return false;
-  m.fuege('agenten', { modell, id: 9000 + id, x, y, z: z + (liegt ? 0.35 * k : 0), k, clip: liegt ? 'Idle' : clip, takt: liegt ? 0 : undefined, dreh, roll: liegt ? Math.PI / 2 : 0, props: [], gewand, gleich: true });
+  m.fuege('agenten', {
+    modell,
+    id: 9000 + id,
+    x,
+    y,
+    z: z + (liegt ? 0.35 * k : 0),
+    k,
+    clip: liegt ? 'Idle' : clip,
+    takt: liegt ? 0 : undefined,
+    dreh,
+    roll: liegt ? Math.PI / 2 : 0,
+    props: [],
+    gewand,
+    gleich: true,
+  });
   return true;
 }
-export { figur3, spieler3, tier3, modellBereit, INSTRUMENT };
+/** Goldene oder weiße Gewänder: letzter Kleiderwechsel im Ablauf bis zum aktuellen Dienst. */
+function gewandJomKippur(liste, ev) {
+  let weiss = false;
+  for (const e of liste) {
+    if (/Bigdei Lavan/.test(e.desc)) weiss = true;
+    if (/Bigdei Zahav/.test(e.desc)) weiss = false;
+    if (e === ev) break;
+  }
+  return weiss;
+}
+export { gewandJomKippur, figur3, spieler3, tier3, modellBereit, INSTRUMENT };

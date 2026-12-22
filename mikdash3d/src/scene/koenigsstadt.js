@@ -26,7 +26,15 @@ const ROYAL_SOURCES = {
   gates: 'Jecheskel 48:30–35 · https://www.chabad.org/library/bible_cdo/aid/16146',
   cedar: 'II Schmu’el 5:9–11 · https://www.chabad.org/library/bible_cdo/aid/15865/jewish/Chapter-5.htm',
 };
-const CITY_BOUNDARY = { west: -52, east: 118, north: -23, south: 149, width: 1.8, height: 6.8, gateWidth: 8 };
+const CITY_BOUNDARY = {
+  west: -52,
+  east: 118,
+  north: -23,
+  south: 149,
+  width: 1.8,
+  height: 6.8,
+  gateWidth: 8,
+};
 const CITY_GATE_GROUPS = [
   [
     'north',
@@ -109,7 +117,17 @@ function addRoyalRoom(id, name, he, desc, source, connections, fs, p = null, out
     accent: '#739178',
     title: outdoor ? 'Davidstadt · Garten und Stadtwege' : 'Zedernholz · Kalkstein · Entwurf',
   };
-  if (p) places.push({ ...p, id, name, he, external: true, royal: true, color: '#d9c9a7', small: false });
+  if (p)
+    places.push({
+      ...p,
+      id,
+      name,
+      he,
+      external: true,
+      royal: true,
+      color: '#d9c9a7',
+      small: false,
+    });
   return r;
 }
 addRoyalRoom(
@@ -279,9 +297,28 @@ function royalJobs(r) {
         prop: 'key',
         label: 'Stadttor und Wehrgang beaufsichtigen',
         steps: [
-          { at: [17, 31], duration: 4, kind: 'walk', label: 'Wachgang', prop: 'key' },
-          { at: [40, 31], duration: 5, kind: 'walk', label: 'Zum Empfangsposten gehen', prop: 'key' },
-          { at: [40, 31], duration: 6, kind: 'work', label: 'Ankommende Gäste empfangen', work: 'watch', prop: 'key' },
+          {
+            at: [17, 31],
+            duration: 4,
+            kind: 'walk',
+            label: 'Wachgang',
+            prop: 'key',
+          },
+          {
+            at: [40, 31],
+            duration: 5,
+            kind: 'walk',
+            label: 'Zum Empfangsposten gehen',
+            prop: 'key',
+          },
+          {
+            at: [40, 31],
+            duration: 6,
+            kind: 'work',
+            label: 'Ankommende Gäste empfangen',
+            work: 'watch',
+            prop: 'key',
+          },
         ],
       }),
     ];

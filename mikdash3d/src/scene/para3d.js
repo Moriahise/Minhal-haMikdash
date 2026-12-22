@@ -618,7 +618,15 @@ function paraCameraHome() {
     yaw = 0.9;
     pitch = 0.65;
   }
-  Object.assign(c, { target, distance, yaw, pitch, lastPitch: pitch, bird: false, orbit: false });
+  Object.assign(c, {
+    target,
+    distance,
+    yaw,
+    pitch,
+    lastPitch: pitch,
+    bird: false,
+    orbit: false,
+  });
   updateCamera3UI();
 }
 function renderPara3(dt) {
