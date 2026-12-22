@@ -141,6 +141,13 @@ export const LIEDER = {
     'שַׁעַר שִׁמְעוֹן — שַׁעַר הַדָּרוֹם — שַׁעַר הַתְּ-Shaar_Shimeon_Chanukkat_HaBayit.MP3',
     'שַׁעַר שִׁמְעוֹן — שַׁעַר הַדָּרוֹם — שַׁעַר הַתְּ-Shaar_Shimeon_Chanukkat_HaBayit.html',
   ],
+  'G:KLCH-05': [
+    'Das Tor Benjamins · Das Osttor · Das Tor des Geliebten Adonais',
+    'שַׁעַר בִּנְיָמִין — שַׁעַר הַמִּזְרָח — שַׁעַר יְדִיד אֲדֹנָי',
+    168,
+    'שַׁעַר בִּנְיָמִין — שַׁעַר הַמִּזְרָח — שַׁעַר יְ-Shaar_Binyamin_Chanukkat_HaBayit.MP3',
+    'שַׁעַר בִּנְיָמִין — שַׁעַר הַמִּזְרָח — שַׁעַר יְ-Shaar_Binyamin_Chanukkat_HaBayit.html',
+  ],
   'G:KLCH-06': [
     'Das Tor Sebulons · Das Südtor · Das Tor der Fülle des Meeres',
     'שַׁעַר זְבוּלוּן — שַׁעַר הַדָּרוֹם — שַׁעַר שֶׁפַע הַיָּמִּים',

@@ -58,7 +58,7 @@ dort abgespielt – erst nach dem Einschalten und immer nur das laufende Lied.
 
 - Zuordnung ändern: `src/data/musik.js` (Dienste, Festtage, Ansichten, Räume; Kennung = Sammlung:Signatur).
 - Danach `node werkzeuge/lieder.mjs`: holt Titel und Dateinamen neu nach `src/data/lieder.js`.
-- `npm run test:lieder` zeigt fehlende Dateien. Zurzeit fehlt in Ge-ulla-Mikdasch das Lied zum Tor Binjamin (KLCH-05).
+- `npm run test:lieder` zeigt fehlende Dateien.
 
 ## Grafikleistung
 

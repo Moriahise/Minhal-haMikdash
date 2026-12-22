@@ -156,7 +156,7 @@ export const RAEUME = {
   city_yehuda: li('G:KLCH-12'),
   city_levi: li('G:KLCH-11'),
   city_yosef: li('G:KLCH-08'),
-  city_binyamin: li('G:KIB-08'), // G:KLCH-05 wäre das eigene Lied, die Tondatei fehlt aber in der Sammlung (404)
+  city_binyamin: li('G:KLCH-05'),
   city_dan: li('G:KLCH-02'),
   city_shimon: li('G:KLCH-04'),
   city_yissachar: li('G:KLCH-07'),
