@@ -2,7 +2,7 @@
 import '../data/orte.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
 import { $, sunlight } from '../simulation/tagesablauf.js';
 import { plan, sim } from '../simulation/engine.js';
-import { Mesh3D, arch3, pool3, scene3d } from './mesh3d.js';
+import { DREI, Mesh3D, arch3, pool3, scene3d } from './mesh3d.js';
 import { human3 } from './figuren3d.js';
 import { instrument3, modelFixture3 } from './raum3d.js';
 import { BIOMES, LAND_CITY_BY_ID, LAND_SITE_BY_ID, country, landXY } from '../data/orte.js';
@@ -99,6 +99,7 @@ function farmSurface3(m, x, y, w, d, color, c) {
     }
 }
 function leafTree3(m, x, y, z, seed = 0, k = 1, color = '#55774f') {
+  if (DREI.renderer) return m.fuege('baeume', { art: 'rund', x, y, z, seed, k });
   m.cylinder(x, y, z, 0.19 * k, 3.2 * k, '#7e684a', 7, 0.11 * k);
   for (let i = 0; i < 3; i++) {
     const a = i * 2.1 + seed * 0.2;

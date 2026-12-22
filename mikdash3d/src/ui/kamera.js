@@ -19,8 +19,7 @@ import { gateStatus, showGate, showWatch, templeDisplay } from '../scene/tore-wa
 import { landscape } from '../scene/landschaft.js';
 import { CITY_GATES } from '../scene/koenigsstadt.js';
 import { showTribalRoute } from '../scene/stammesstrasse.js';
-import {
-  V3,
+import { DREI, V3,
   camera3Matrices,
   camera3Ray,
   drawSoftware3,
@@ -30,8 +29,7 @@ import {
   project3,
   rayBox3,
   rayTriangle3,
-  scene3d,
-} from '../scene/mesh3d.js';
+  scene3d, } from '../scene/mesh3d.js';
 import { buildWorld3 } from '../scene/welt3d.js';
 import { buildWorldMotion3 } from '../scene/figuren3d.js';
 import { buildRoom3, buildRoomMotion3 } from '../scene/raum3d.js';
@@ -608,7 +606,9 @@ $('world3d').addEventListener('webglcontextrestored', () => {
   scene3d.key = '';
   initWebGL3();
 });
-initWebGL3();
+// Mit Three.js bleibt die Zeichenfläche frei, bis das Modul geladen ist (siehe main.js).
+if (DREI.aktiv) scene3d.backend = 'webgl';
+else initWebGL3();
 globalThis.scene3dReady = true;
 landscapeCamera3(landscape.mode);
 updateCamera3UI();

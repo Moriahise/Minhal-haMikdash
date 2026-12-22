@@ -85,11 +85,17 @@ function rgb3(c) {
   const h = c.replace('#', '').slice(0, 6);
   return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 }
+// Schalter der Darstellung: ?rueckfall=1 erzwingt den eigenen Renderer aus 13.1.
+const DREI = { renderer: null, aktiv: !new URLSearchParams(location.search).has('rueckfall') };
 class Mesh3D {
   constructor() {
     this.data = [];
     this.targets = [];
     this.labels = [];
+  }
+  // Zusatzlisten für die Three.js-Darstellung (Figuren, Bäume, Flammen, Rauch)
+  fuege(liste, eintrag) {
+    (this[liste] ||= []).push(eintrag);
   }
   tri(a, b, c, color, material = 0, n = null) {
     n = n || V3.norm(V3.cross(V3.sub(b, a), V3.sub(c, a)));
@@ -186,6 +192,8 @@ class Mesh3D {
     this.labels.push({ id, name, position: [x, z, y], kind, extra });
   }
   append(other, dx = 0, dy = 0, dz = 0) {
+    for (const liste of ['agenten', 'baeume', 'flammen', 'rauch'])
+      for (const e of other[liste] || []) this.fuege(liste, { ...e, x: e.x + dx, z: e.z + dy, y: e.y + dz });
     const v = other.vertices;
     for (let i = 0; i < v.length; i += 10)
       this.data.push(
@@ -269,6 +277,7 @@ function camera3Matrices() {
       : M4.perspective(0.72, aspect, Math.max(0.8, d * 0.035), 1800);
   scene3d.eye = eye;
   scene3d.viewMatrix = viewM;
+  scene3d.projection = projection;
   scene3d.matrix = M4.mul(projection, viewM);
   return scene3d.matrix;
 }
@@ -405,6 +414,10 @@ function largeLandScene3() {
         (r.kind === 'animals' || (r.year !== 7 && titheAmounts().kind === 'sheni'));
 }
 function drawWebGL3() {
+  if (DREI.aktiv) {
+    DREI.renderer?.zeichne();
+    return;
+  }
   const gl = scene3d.gl,
     surface = $('world3d');
   if (surface.width !== W * DPR || surface.height !== H * DPR) {
@@ -625,6 +638,7 @@ function ground3(x, y) {
   return h;
 }
 function olive3(m, x, y, z, seed = 0, size = 1) {
+  if (DREI.renderer) return m.fuege('baeume', { art: 'olive', x, y, z, seed, k: size });
   const r = 1.4 * size,
     h = (4.5 + (seed % 4) * 0.35) * size;
   m.cylinder(x, y, z, 0.24 * size, h * 0.65, '#73644c', 7, 0.17 * size);
@@ -779,28 +793,4 @@ function house3(m, p, z = 13) {
   if (h > 5 && w > 9) columns3(m, x + 1, y + d + 1, w - 2, 0, z, Math.min(5, h - 1));
 }
 
-export {
-  GOLD3,
-  Mesh3D,
-  STONE3,
-  V3,
-  WATER3,
-  WOOD3,
-  arch3,
-  camera3Matrices,
-  camera3Ray,
-  columns3,
-  drawSoftware3,
-  drawWebGL3,
-  ground3,
-  house3,
-  initWebGL3,
-  olive3,
-  orbit3,
-  pool3,
-  project3,
-  rayBox3,
-  rayTriangle3,
-  rgb3,
-  scene3d,
-};
+export { DREI, initWebGL3, largeLandScene3, GOLD3, Mesh3D, STONE3, V3, WATER3, WOOD3, arch3, camera3Matrices, camera3Ray, columns3, drawSoftware3, drawWebGL3, ground3, house3, olive3, orbit3, pool3, project3, rayBox3, rayTriangle3, rgb3, scene3d };

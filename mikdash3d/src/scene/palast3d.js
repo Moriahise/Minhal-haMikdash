@@ -8,7 +8,7 @@ import { OUTDOOR_ROOMS } from './figuren2d.js';
 import { routePoint3 } from './landschaft.js';
 import { CEDAR_FOOTPRINT, CITY_BOUNDARY, CITY_GATES, ROYAL_FOOTPRINT } from './koenigsstadt.js';
 import { tribalGateFloor3, tribalGateFoundations3 } from './stammesstrasse.js';
-import { GOLD3, STONE3, arch3, columns3, ground3, house3, pool3 } from './mesh3d.js';
+import { DREI, GOLD3, STONE3, arch3, columns3, ground3, house3, pool3 } from './mesh3d.js';
 import { prismStrip3 } from './welt3d.js';
 import { human3 } from './figuren3d.js';
 
@@ -26,6 +26,7 @@ function royalBase3(p) {
   );
 }
 function cedar3(m, x, y, z, seed = 0, size = 1) {
+  if (DREI.renderer) return m.fuege('baeume', { art: 'zeder', x, y, z, seed, k: size });
   const wood = '#79634a',
     greens = ['#496657', '#557360', '#607c67'];
   m.cylinder(x, y, z, 0.32 * size, 9.1 * size, wood, 9, 0.12 * size);

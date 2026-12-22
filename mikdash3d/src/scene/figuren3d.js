@@ -17,7 +17,7 @@ import {
 import { AQUEDUCT_PATH, GIHON_PATH, landscape, routePoint3 } from './landschaft.js';
 import { eastConnectionsMotion3 } from './koenigsstadt.js';
 import { tribalRoadMotion3 } from './stammesstrasse.js';
-import { Mesh3D, WOOD3, ground3, scene3d } from './mesh3d.js';
+import { DREI, Mesh3D, WOOD3, ground3, scene3d } from './mesh3d.js';
 import { AQUEDUCT_BASE3, oliveWaterRoute3, pilgrimRoute3, visionRoute3, worldGates3 } from './welt3d.js';
 import { instrument3 } from './raum3d.js';
 import { royalCityMotion3 } from './palast3d.js';
@@ -123,6 +123,7 @@ function human3(m, a, x, y, z = 0, state = null, size = 1, time = sceneTime(), s
   m.append(cached, x, z, y);
 }
 function fire3(m, x, y, z, time, size = 1) {
+  if (DREI.renderer) return m.fuege('flammen', { x, y, z: z - 0.1 * size, breite: size * 1.5, hoehe: size * 1.9, licht: size });
   for (let i = 0; i < 3; i++) {
     const a = time * 3 + i * 2;
     m.cylinder(
