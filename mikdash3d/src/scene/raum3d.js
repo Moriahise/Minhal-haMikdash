@@ -1,5 +1,6 @@
 // 3D-Einrichtung der Räume
 import './figuren3d.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
+import { spieler3 } from './agenten.js';
 import { activeIndex, events } from '../simulation/engine.js';
 import { ROOM_BY_ID } from '../data/raeume.js';
 import { holyAccess, roomView } from '../ui/raumpanel.js';
@@ -9,7 +10,7 @@ import { OUTDOOR_ROOMS, roomStyle } from './figuren2d.js';
 import { MUSICIANS, SINGERS, gateStatus } from './tore-wachen.js';
 import { eastBridgeFixture3, eastBridgeRoomMotion3 } from './koenigsstadt.js';
 import { tribalGateRoomMotion3, tribalGateRoomWorld3 } from './stammesstrasse.js';
-import { GOLD3, Mesh3D, STONE3, WATER3, WOOD3, arch3, olive3, pool3, scene3d } from './mesh3d.js';
+import { DREI, GOLD3, Mesh3D, STONE3, WATER3, WOOD3, arch3, olive3, pool3, scene3d } from './mesh3d.js';
 import { fire3, human3 } from './figuren3d.js';
 import { royalFixture3, royalRoomDecor3, royalRoomMotion3 } from './palast3d.js';
 
@@ -27,6 +28,7 @@ function lyre3(m, x, y, z, s = 1) {
     );
 }
 function instrument3(m, type, x, y, z, s = 1) {
+  if (DREI.renderer && spieler3(m, type, x, y)) return;
   if (type === 'cymbals') {
     for (const side of [-1, 1])
       m.ellipsoid(x + side * 0.35 * s, y, z + 0.5 * s, 0.35 * s, 0.1 * s, 0.46 * s, GOLD3, 9, 5, 5);

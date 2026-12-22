@@ -12,12 +12,13 @@ import { Himmel, mondrichtung, sonnenrichtung } from './himmel.js';
 import { MAT, geladen, material, uhr } from './materialien.js';
 import { Netz } from './umsetzung.js';
 import { Baeume } from './baeume.js';
+import { Figuren } from './figuren.js';
 import { Feuer } from './feuer.js';
 
 const STUFEN = {
-  hoch: { pixel: 2, schatten: 4096 },
-  mittel: { pixel: 1.5, schatten: 2048 },
-  schnell: { pixel: 1, schatten: 1024 },
+  hoch: { pixel: 2, schatten: 4096, fern: 70 },
+  mittel: { pixel: 1.5, schatten: 2048, fern: 38 },
+  schnell: { pixel: 1, schatten: 1024, fern: 16 },
 };
 const SPEICHER = 'minhal_3d_grafik';
 
@@ -52,6 +53,7 @@ class Renderer {
     const g = this.gruppe();
     this.baeume = new Baeume(g);
     this.feuer = new Feuer(g);
+    this.figuren = new Figuren(g);
     this.wahl = localStorage.getItem(SPEICHER) || 'auto';
     this.stufe = this.wahl === 'auto' ? (matchMedia('(pointer: coarse)').matches ? 'mittel' : 'hoch') : this.wahl;
     this.messung = { n: 0, t: 0, letzte: 0 };
@@ -172,7 +174,7 @@ class Renderer {
       dyn = scene3d.dynamic,
       alle = (n) => [...(fest[n] || []), ...(dyn[n] || [])];
     this.baeume.setze(alle('baeume'));
-    this.figuren?.setze(alle('agenten'), elapsed);
+    this.figuren.setze(alle('agenten'), elapsed, [auge[0], auge[2], auge[1]], STUFEN[this.stufe].fern);
     this.feuer.setze(alle('flammen'), alle('rauch'), roomView ? 0.6 : this.himmel.nacht, [auge[0], auge[2], auge[1]], elapsed, fest.lichteinheit || 1);
     r.render(this.szene, k);
   }
@@ -190,7 +192,8 @@ export async function starte() {
     scene3d.key = '';
     return;
   }
-  DREI.renderer.bereit = geladen();
+  const figuren = DREI.renderer.figuren.lade();
+  DREI.renderer.bereit = figuren.then(geladen);
   scene3d.key = '';
   scene3d.upload = true;
 }

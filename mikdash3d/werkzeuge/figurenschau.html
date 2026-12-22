@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><title>Figurenschau</title>
+<style>body{margin:0;background:#c9d3da}canvas{display:block}</style>
+<!-- Entwicklungshilfe: npm run dev → /werkzeuge/figurenschau.html?zeige=kohen:Idle,levi:PlayInstrument:kinor:0.3  (Modell:Clip:Gegenstand:Phase) -->
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+const q = new URLSearchParams(location.search), liste = (q.get('zeige') || 'kohen:Idle,kohen_gadol:Idle,levi:PlayInstrument:kinor,pilger:Walk,pilgerin:Idle,arbeiter:Work,gelehrter:Idle').split(',');
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true; r.toneMapping = THREE.ACESFilmicToneMapping; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#c9d3da');
+const k = new THREE.PerspectiveCamera(+(q.get('fov') || 26), innerWidth / innerHeight, .1, 100), h = +(q.get('h') || 1), d = +(q.get('d') || 6.5), w = +(q.get('w') || 0);
+k.position.set(Math.sin(w) * d, h + .35, Math.cos(w) * d); k.lookAt(+(q.get('x') || 0), h, 0);
+const l = new THREE.DirectionalLight('#fff3df', 3.4); l.position.set(3, 5, 4); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); Object.assign(l.shadow.camera, { left: -5, right: 5, top: 4, bottom: -2 }); l.shadow.normalBias = .01; s.add(l, new THREE.HemisphereLight('#dfeaff', '#9d8d73', 1.5));
+const b = new THREE.Mesh(new THREE.PlaneGeometry(30, 30).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#cdbf9f' })); b.receiveShadow = true; s.add(b);
+const lader = new GLTFLoader(), dreh = +(q.get('dreh') || 0), ab = +(q.get('ab') || .95);
+await Promise.all(liste.map(async (e, i) => {
+  const [m, clip, prop, phase] = e.split(':'), g = await lader.loadAsync(`../models/${m}.glb`), o = g.scene, x = new THREE.AnimationMixer(o), a = g.animations.find((c) => c.name === clip);
+  o.traverse((n) => { if (n.isMesh) { n.frustumCulled = false; n.castShadow = n.receiveShadow = true; n.visible = !!((n.name.endsWith('_LOD1') === q.has('lod')) && (!n.name.startsWith('prop_') || (prop && n.name.replace('_LOD1', '').split('__')[0] === 'prop_' + prop))); } });
+  const FARBE = { haut: '#c79e78', haar: '#5a4636' }; o.traverse((n) => { const f = FARBE[n.material?.name]; if (f) n.material.color.set(f); if (q.get('fell') && n.material?.name === 'gewand') n.material.color.set('#' + q.get('fell')); });
+  if (a) { x.clipAction(a).play(); x.setTime(a.duration * +(phase || 0)); }
+  o.position.x = (i - (liste.length - 1) / 2) * ab; o.rotation.y = dreh; s.add(o);
+}));
+r.render(s, k); document.title = 'fertig';
+</script>

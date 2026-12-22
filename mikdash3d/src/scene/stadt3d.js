@@ -1,5 +1,6 @@
 // Städte, Felder, Tiere
 import '../data/orte.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
+import { tier3 } from './agenten.js';
 import { $, sunlight } from '../simulation/tagesablauf.js';
 import { plan, sim } from '../simulation/engine.js';
 import { DREI, Mesh3D, arch3, pool3, scene3d } from './mesh3d.js';
@@ -229,6 +230,12 @@ function farmPlot3(m, x, y, w, d, type, c, detail = true) {
   }
 }
 function animal3(m, kind, x, y, z = 0, time = 0, k = 1, marked = false) {
+  const modell = kind === 'cattle' ? 'rind' : kind === 'goat' ? 'ziege' : 'schaf';
+  if (tier3(m, modell, x, y, z, k * 0.92, { gewand: { rind: '#9a7650', ziege: '#7d6a52', schaf: '#efe6d2' }[modell], id: Math.round(x + y) })) {
+    // Zeichen mit roter Farbe (Sikra) am zehnten Tier, Bechorot 9:7
+    if (marked) m.ellipsoid(x, y, z + (kind === 'cattle' ? 1.98 : 1.32) * k, 0.3 * k, 0.24 * k, 0.12 * k, '#c0392b', 9, 5);
+    return;
+  }
   const cow = kind === 'cattle',
     goat = kind === 'goat',
     color = cow ? '#967a59' : goat ? '#b1a185' : '#e8ddbd',

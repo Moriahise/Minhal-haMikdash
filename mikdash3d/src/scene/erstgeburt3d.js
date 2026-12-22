@@ -1,5 +1,6 @@
 // Bechor, Peter Chamor, Pidjon HaBen in 3D
 import './mond-zehnt3d.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
+import { tier3 } from './agenten.js';
 import { routePoint3 } from './landschaft.js';
 import { Mesh3D, STONE3, WATER3, WOOD3, arch3, columns3, ground3, olive3, scene3d } from './mesh3d.js';
 import { buildWorld3 } from './welt3d.js';
@@ -20,6 +21,7 @@ import { ritualLabel3 } from './mond-zehnt3d.js';
 import { updateCamera3UI } from '../ui/kamera.js';
 
 function donkey3(m, x, y, z = 0, t = 0, k = 1, dead = false) {
+  if (tier3(m, 'esel', x, y, z, k, { gewand: '#9b948a', liegt: dead })) return;
   const body = '#a79f91',
     mane = '#625f57',
     zz = dead ? z - 0.7 * k : z;

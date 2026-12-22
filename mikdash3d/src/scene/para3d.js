@@ -1,5 +1,6 @@
 // Para Aduma in 3D
 import '../data/para.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
+import { tier3 } from './agenten.js';
 import { $ } from '../simulation/tagesablauf.js';
 import { elapsed } from '../simulation/engine.js';
 import { DPR, H, W, ctx } from '../ui/karte.js';
@@ -133,6 +134,7 @@ function paraWorld3(m) {
   paraSite3(m);
 }
 function paraHeifer3(m, x, y, z, time = 0, prone = false, size = 1, charred = false) {
+  if (!prone && !charred && tier3(m, 'para', x, y, z, size * 1.25, { gewand: '#a8452a' })) return;
   const q = new Mesh3D(),
     c = charred ? '#51483d' : '#ad5038',
     dark = charred ? '#3e3932' : '#823b2b';

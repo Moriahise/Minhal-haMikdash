@@ -1,5 +1,6 @@
 // Schematische 3D-Figuren und Bewegung in Jerusalem
 import './welt3d.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
+import { figur3 } from './agenten.js';
 import { at, sunlight } from '../simulation/tagesablauf.js';
 import { activeIndex, events, plan, sim } from '../simulation/engine.js';
 import { sceneTime } from '../simulation/raumarbeit.js';
@@ -95,6 +96,7 @@ function buildHuman3Raw(m, a, x, y, z = 0, state = null, size = 1, time = sceneT
 }
 const humanCache3 = new Map();
 function human3(m, a, x, y, z = 0, state = null, size = 1, time = sceneTime(), seated = false) {
+  if (DREI.renderer && figur3(m, a, x, y, z, state, size, seated)) return;
   const style = humanStyle(a.role, a.id),
     moving = state ? state.moving : sim.running,
     walk = moving ? (Math.round(Math.sin(time * 6 + a.id) * 4) / 4) * 0.28 * size : 0,
@@ -241,7 +243,7 @@ function buildWorldMotion3(dt) {
     const d = at[ev.site] || at.altar;
     human3(
       m,
-      { id: 99, role: /Lavan|Vidui|Goral|Haza|Ketoret lifnai/.test(ev.title) ? 'priest' : 'gadol' },
+      { id: 99, role: /Lavan|Vidui|Goral|Haza|Ketoret lifnai/.test(ev.title) ? 'priest' : 'gadol', weiss: /Lavan|Vidui|Goral|Haza|Ketoret lifnai/.test(ev.title) },
       d[0],
       d[1],
       13.4,

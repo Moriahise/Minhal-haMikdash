@@ -1,5 +1,6 @@
 // Ir Miklat und Eglah Arufah in 3D
 import './erstgeburt3d.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
+import { tier3 } from './agenten.js';
 import { routePoint3 } from './landschaft.js';
 import { Mesh3D, STONE3, WATER3, WOOD3, arch3, columns3, olive3, pool3, scene3d } from './mesh3d.js';
 import { prismStrip3 } from './welt3d.js';
@@ -560,6 +561,7 @@ function eglahValley3(stage) {
   return m;
 }
 function heifer3(m, x, y, z, t, dead = false) {
+  if (tier3(m, 'rind', x, y, z, 0.85, { gewand: '#c3a47c', liegt: dead })) return;
   const col = '#c7b291',
     k = 0.88;
   if (dead) {
