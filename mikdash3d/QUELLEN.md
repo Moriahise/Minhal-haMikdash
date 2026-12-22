@@ -1,0 +1,81 @@
+# Quellen, Meinungen, Annahmen
+
+Diese Ansicht ist ein Lernmodell. Sie ersetzt weder das Studium der Quellen noch einen Psak.
+Eine Elle hat 6 Tefachim. Das Modell rechnet in Ellen und legt sich auf keine Zentimeter fest.
+
+## Warum Middot und nicht Jechezkel?
+
+Rambam (Beit HaBechira 1:4) schreibt, der künftige Bau sei bei Jechezkel zwar aufgeschrieben, aber nicht ausgeführt und
+erklärt; die Erbauer des Zweiten Hauses bauten nach Schlomo und teilweise nach Jechezkel. Maße für ein vollständiges
+Modell gibt nur Middot. Das Tormodell nach Jechezkel 40 bleibt in »Jerusalem & Tempel« wählbar.
+
+## Nach den Quellen gebaut
+
+| Bauteil | Maß in Ellen | Quelle |
+|---|---|---|
+| Tempelberg | 500 × 500, größter Freiraum im Süden | Middot 2:1 |
+| Fünf Tore des Berges | Tor 10 breit, 20 hoch; Tadi mit zwei schrägen Steinen | Middot 1:3; 2:3 |
+| Soreg, Chel | Chel 10, zwölf Stufen zu ½ | Middot 2:3 |
+| Ezrat Naschim | 135 × 135, vier Kammern 40 × 40, Empore | Middot 2:5; Sukka 51b |
+| Fünfzehn Stufen | halbrund | Middot 2:5 |
+| Asara | 187 × 135 | Middot 5:1 |
+| West–Ost | 11 + 100 + 22 + 32 + 11 + 11 | Middot 5:1 |
+| Nord–Süd | 8 + 12½ + 8 + 24 + 8 + 32 + 30 + 12½ | Middot 5:2; Rambam 5:13–15 |
+| Haus | 100 × 100 × 100, hinten 70 breit | Middot 4:6–7 |
+| Ulam | Tor 40 hoch, 20 breit, fünf Eichenbalken | Middot 3:7 |
+| Altar | 32 × 32, 58 Tefachim hoch, roter Faden in der Mitte | Middot 3:1; Rambam 2 |
+| Rampe | 32 × 16, im Süden | Middot 3:3 |
+| Bodenhöhen | 0 / 6 / 13½ / 16 / 22 | Rambam 6:1–5 |
+| Traksin | zwei Vorhänge, eine Elle Abstand | Joma 5:1 |
+
+`npm run test:masse` prüft diese Zahlen bei jeder Änderung.
+
+## Dienste
+
+| Szene | Quelle |
+|---|---|
+| 24 Wachen, drei davon Kohanim; Rundgang des Isch Har HaBajit mit Fackeln | Middot 1:1–2; Tamid 1:1 |
+| Payis im Kreis mit Fingerzählung, zwei Gruppen mit Fackeln | Joma 2:1; Tamid 1:2–3 |
+| Terumat HaDeshen: einer allein, ohne Licht außer dem des Altars | Tamid 1:4 |
+| Ausschau nach dem ersten Licht | Joma 3:1; Tamid 3:2 |
+| Ketoret: niemand zwischen Ulam und Altar | Tamid 6:3; Kelim 1:9 |
+| Birkat Kohanim auf den Stufen des Ulam, Hände über dem Haupt | Tamid 7:2 |
+| Schir: Segan mit Tuch, zwei silberne Trompeten, Becken, Niederwerfen | Tamid 7:3 |
+| Levi’im: zwölf Sänger, neun Kinorot, zwei Nevalim, ein Zelazal; Chalil nur an zwölf Tagen | Arachin 2:3–6 |
+| Aufgang rechts, Abgang links; Nissuch auf demselben Weg zurück | Sewachim 6:3 |
+| Pilger gehen rechts herum, Trauernde links | Middot 2:2 |
+| Keine Schuhe, kein Stab auf dem Tempelberg | Berachot 9:5 |
+| Kohanim barfuß | Sewachim 24a; Rambam, Biat HaMikdasch 5:17 |
+| Lechem HaPanim: Hereinbringende im Norden, Hinaustragende im Süden | Menachot 11:7 |
+| Simchat Beit HaScho’eva: goldene Leuchter, vier Leitern, Levi’im auf den Stufen | Sukka 5:2–4 |
+| Jom Kippur: Gewänder je Dienst, Stier, Lose, Kriat HaTora | Joma 3–7 |
+
+## Unterschiedliche Meinungen
+
+- **Kammern der Asara.** Der gedruckte Text (Middot 5:3–4) nennt Melach, Parwa, Madichin im Norden und Ez, Gola, Gasit im Süden. Rambam (5:17) hat es umgekehrt. Umschaltbar.
+- **Tore der Asara.** Sieben (Middot 1:4) oder dreizehn (Abba Jossei ben Chanan, Middot 2:6). Gezeigt sind sieben.
+- **Menora, Form.** Gerade Arme nach der Zeichnung Rambams. Runde Arme sind bildlich verbreitet, auch auf dem Titusbogen.
+- **Menora, Stellung.** Nord–Süd nach Rambam 3:12; nach anderer Ansicht Ost–West (Menachot 98b).
+- **Ringe.** Sechs Reihen zu vier oder vier Reihen zu sechs (Middot 3:5).
+- **Auftritte der Ulam-Stufen.** Nach Bartenura zu Middot 3:6; Rambam (6:4) versteht sie anders.
+
+## Annahmen, weil die Quellen schweigen
+
+- Dicke der Hofmauern (5) und ihre innere Höhe (25, nach Josephus, Jüdischer Krieg 5,5,2)
+- Höhe der seitlichen Kammern des Hauses (60, nach Josephus 5,5,5)
+- Lage der Höfe auf dem Berg: Middot gibt nur die Rangfolge der Freiräume; die Zahlen folgen Tosafot Jom Tow
+- Lage der Tore und Kammern entlang der Mauern, Tiefe der Hallen, Höhe der Empore
+- Anstieg des Berges um 10 Ellen nach Westen, Gelände und Bewuchs
+- Uhrzeiten der Dienste, Zahl der Pilger, Gesichter und Farbtöne
+- Kleidung der Levi’im: schlichtes Weiß
+
+## Bewusst nicht gezeigt
+
+- Schechita und Blutdienst sind nur angedeutet.
+- Das Innere des Kodesch HaKodaschim bleibt im maßstäblichen Modell verhüllt.
+
+## Änderungen gegenüber Version 13.1
+
+- Arme der Menora gerade und Nord–Süd statt gebogen und Ost–West.
+- Jom Kippur: Die Gewänder des Kohen Gadol folgen jetzt jedem Kleiderwechsel. In 13.1 trug er bei der zweiten und vierten Tewila und bei der Kriat HaTora die goldenen statt der weißen (Joma 3:6; 7:1; 7:4).
+- »Alle Räume« öffnet wieder; in 13.1 brach die Liste mit einem Fehler ab.

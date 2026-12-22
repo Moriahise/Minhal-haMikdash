@@ -261,10 +261,10 @@ function closeRoom() {
   $('roompanel').hidden = true;
   $('backmap').hidden = true;
   $('viewtitle').textContent = 'Ein Jahr. Tausende Handgriffe.';
-  $('vieweyebrow').textContent = 'BEIT HAMIKDASH · VERSION 13';
+  $('vieweyebrow').textContent = 'BEIT HAMIKDASH · VERSION 14';
   $('hint').textContent = 'Gebäude anklicken · Ziehen dreht · Mausrad zoomt';
   $('viewtitle').textContent = LANDSCAPE_PRESETS[landscape.mode].title;
-  $('vieweyebrow').textContent = 'JERUSALEM · VERSION 13';
+  $('vieweyebrow').textContent = 'JERUSALEM · VERSION 14';
   renderRoomList($('roomsearch').value || '');
 }
 function lockedHoly() {

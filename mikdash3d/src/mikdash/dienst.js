@@ -4,7 +4,7 @@ import { Mesh3D } from '../scene/mesh3d.js';
 import { human3 } from '../scene/figuren3d.js';
 import { animal3 } from '../scene/stadt3d.js';
 import { sunlight } from '../simulation/tagesablauf.js';
-import { gewandJomKippur } from '../scene/agenten.js';
+import { gewandJomKippur, tier3 } from '../scene/agenten.js';
 import { plan, sim } from '../simulation/engine.js';
 import { ALTAR, ASARA, HEICHAL, HOEHE, standhoehe } from './masse.js';
 
@@ -15,7 +15,7 @@ const OST = Math.PI / 2,
   NORD = Math.PI,
   SUED = 0;
 
-let m, t;
+let m, t, kammern;
 function laenge(p) {
   let s = 0;
   for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
@@ -360,11 +360,17 @@ function kreis(id, n, x, y, r, o) {
     });
   });
 }
+function tier(art, id, x, y, dreh, geht = false) {
+  const z = standhoehe(x, y),
+    [modell, gewand] = { cattle: ['rind', '#9a7650'], goat: ['ziege', '#7d6a52'], sheep: ['schaf', '#efe6d2'] }[art];
+  if (!tier3(m, modell, x, y, z, 1, { gewand, id: 200 + id, dreh, clip: geht ? 'Walk' : 'Idle' }))
+    animal3(m, art, x, y, z, t, 1.05);
+}
 function lamm(id, weg, versatz, o = {}) {
   const l = laenge(weg),
     s = o.einmal ? Math.min(l, t * 2.2 + versatz) : (((t * 2.2 + versatz) % l) + l) % l,
-    [x, y] = aufWeg(weg, s);
-  animal3(m, o.art || 'sheep', x, y, standhoehe(x, y), t, 1.05);
+    [x, y, d] = aufWeg(weg, s);
+  tier(o.art || 'sheep', id, x, y, d, s < l);
   return [x, y];
 }
 
@@ -804,7 +810,7 @@ function gesang(ev) {
         clip: i % 3 ? 'Idle' : 'Pray',
         dreh: OST,
       });
-      if (i % 4 === 0) animal3(m, 'sheep', x + 2, y + 1.4, HOEHE.kohanim, t, 1);
+      if (i % 4 === 0) tier('sheep', 100 + i, x + 2, y + 1.4, OST);
     });
   }
 }
@@ -901,24 +907,33 @@ function jomKippur(ev, liste) {
       clip: i % 4 === 1 ? 'CarryIdle' : 'Idle',
     }));
   } else if (/^Tevila/.test(ev.title) && !/Kaf/.test(d)) {
-    // Dach der Parwa: ein Leinentuch zwischen ihm und dem Volk (Joma 3:4)
-    const z = HOEHE.kohanim + 16;
-    for (let i = 0; i < 9; i++) m.box(94.6 + i * 1.2, -1.2, z, 1.2, 0.12 + (i % 2) * 0.08, 5, '#fbf9f3', 10);
-    for (const x of [94.4, 105.4]) m.box(x, -1.3, z, 0.3, 0.3, 5.4, '#a8693f', 9);
-    for (const i of [0, 1]) steh(3902 + i, 93 + i * 14, -3.5, { z });
-    m.label('tewila', 'Tewila & Kiddusch Jadajim weRaglajim', 100, -8, z + 8, 'mikdash', 'parwa');
+    // Dach der Parwa: ein Leinentuch zwischen ihm und dem Volk (Joma 3:4, 3:6)
+    const z = HOEHE.kohanim + 16,
+      sued = kammern === 'rambam',
+      y = (v) => (sued ? 135 - v : v);
+    for (let i = 0; i < 9; i++) {
+      const falte = 0.12 + (i % 2) * 0.08;
+      m.box(94.6 + i * 1.2, y(-5.7), z, 1.2, falte, 5, '#fbf9f3', 10);
+      if (i < 6)
+        for (const x of [94.4, 105.4])
+          m.box(x, Math.min(y(-5.7 - i * 1.4), y(-7.1 - i * 1.4)), z, falte, 1.4, 5, '#fbf9f3', 10);
+    }
+    for (const x of [94.4, 105.4])
+      for (const v of [-5.7, -14.1]) m.cylinder(x, y(v), z, 0.14, 5.5, '#a8693f', 8, 0.14, 9);
+    for (const i of [0, 1]) steh(3902 + i, 93.4 + i * 13.2, y(-9), { z, dreh: i ? WEST : OST });
+    m.label('tewila', 'Tewila & Kiddusch Jadajim weRaglajim', 100, y(-9), z + 8, 'mikdash', 'parwa');
   } else if (/Goral/.test(d)) {
     // Im Osten des Hofs, nördlich des Altars: Segan rechts, Haupt des Beit Aw links (Joma 3:9)
     kg(166, 48, { clip: 'Work', dreh: WEST });
     m.box(164.2, 47.4, HOEHE.kohanim, 1, 1.2, 1.9, '#d9a531', 5);
     for (const s of [-1, 1]) {
-      animal3(m, 'goat', 161, 48 + s * 2.4, HOEHE.kohanim, 0, 1.05);
+      tier('goat', 3 + s, 161, 48 + s * 2.4, OST);
       steh(3903 + s, 166.4, 48 + s * 2.6, { dreh: WEST });
     }
   } else if (/Vidui [12]/.test(d) || (/Tevila 2/.test(d) && w)) {
-    // Der Stier steht zwischen Ulam und Altar, der Kohen Gadol im Osten mit Blick nach Westen (Joma 3:8)
-    animal3(m, 'cattle', 131.2, 56.2, HOEHE.kohanim, 0, 1);
-    kg(131.2, 53.8, { clip: 'Work', dreh: SUED });
+    // Der Stier steht zwischen Ulam und Altar, Haupt nach Süden; der Kohen Gadol im Osten, Blick nach Westen (Joma 3:8)
+    tier('cattle', 1, 129.4, 56.6, SUED);
+    kg(131.4, 58.2, { clip: 'Work', dreh: WEST });
     niederwerfen = (t % 16) / 16 || 0.001;
   } else if (ev.site === 'inner') {
     // Niemand sonst ist im Heichal oder zwischen Ulam und Altar (Wajikra 16:17; Kelim 1:9); das Innerste bleibt verhüllt.
@@ -930,7 +945,7 @@ function jomKippur(ev, liste) {
     );
   } else if (/Haza.ot auf die Parochet/.test(d)) kg(54, M, { clip: 'CarryIdle', prop: 'gefaess', dreh: WEST });
   else if (/Vidui 3/.test(d)) {
-    animal3(m, 'goat', 168, 52, HOEHE.kohanim, 0, 1.05);
+    tier('goat', 1, 168, 52, WEST);
     m.ellipsoid(169, 52, HOEHE.kohanim + 2.35, 0.3, 0.3, 0.1, '#c0262b', 8, 4); // Zunge aus karmesinroter Wolle
     kg(166, 52, { clip: 'Work', dreh: OST });
     steh(3907, 170.6, 53.6, { role: 'visitor', frau: false, dreh: WEST });
@@ -966,7 +981,8 @@ function jomKippur(ev, liste) {
 }
 
 /** Baut die bewegte Schicht. zeit: Sekunden der Darstellung; ev: aktueller Dienst; liste: Dienste des Tages. */
-export function baueDienst(zeit, ev, liste) {
+export function baueDienst(zeit, ev, liste, lage = 'mischna') {
+  kammern = lage;
   m = new Mesh3D();
   t = zeit;
   niederwerfen = 0;

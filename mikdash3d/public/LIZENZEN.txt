@@ -1,0 +1,3 @@
+Bildtexturen (Stein, Marmor, Metall, Holz, Boden, Stoff): ambientCG.com, Lizenz CC0 1.0; verkleinert und farblich angepasst.
+Wasser- und Laubtexturen, Figuren und Tiere (models/*.glb): eigens für dieses Projekt erzeugt (mikdash3d/werkzeuge).
+three.js: MIT License, Copyright 2010-2026 three.js authors, https://threejs.org

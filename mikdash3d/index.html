@@ -78,7 +78,7 @@
       <main>
         <div class="maphead">
           <div>
-            <span class="eyebrow" id="vieweyebrow">BEIT HAMIKDASH · VERSION 13</span>
+            <span class="eyebrow" id="vieweyebrow">BEIT HAMIKDASH · VERSION 14</span>
             <h2 id="viewtitle">Ein Jahr. Tausende Handgriffe.</h2>
           </div>
           <div class="mapbuttons">
@@ -114,7 +114,6 @@
               <option value="rambam">Kammern nach Rambam (5:17)</option>
             </select>
           </div>
-          <div id="mikdashinfo" class="mikdashinfo" aria-live="polite"></div>
         </div>
         <div id="countrypanel" hidden>
           <div class="countrytools">
@@ -414,6 +413,14 @@
             <input id="pitch3" type="range" min="10" max="90" value="37" aria-label="3D-Kamera neigen" /></label
           ><label class="visioncontrol"
             ><input id="visionwater" type="checkbox" /> Jecheskel 47 · Wasser nach Osten</label
+          ><label class="grafikwahl" id="grafikfeld"
+            >Grafik
+            <select id="grafikwahl" aria-label="Grafikqualität">
+              <option value="auto">automatisch</option>
+              <option value="hoch">hoch</option>
+              <option value="mittel">mittel</option>
+              <option value="schnell">schnell</option>
+            </select></label
           ><span id="camerareadout">Freie 3D-Sicht</span>
         </div>
         <div class="mapwrap">
@@ -433,6 +440,7 @@
           <div id="hint" class="maphint">Ziehen: drehen · Umschalt: verschieben · Mausrad: zoomen</div>
           <div id="toast" role="status"></div>
         </div>
+        <div id="mikdashinfo" class="mikdashinfo" aria-live="polite" hidden></div>
         <section id="ritualstory" class="ritualstory" hidden>
           <div class="spread">
             <h3 id="ritualtitle"></h3>
@@ -545,6 +553,7 @@
     <footer>
       Hachana / Lernsimulation · Kalender für Israel · Rekonstruktion nach den Daten des beigefügten Projekts ·
       <button id="reset" class="textbtn">Neuer Jahreslauf</button>
+      <span id="archivlink">· <a href="../app/Minhal_HaMikdash_Lebendiges_13.1.html">Archiv: Version 13.1</a></span>
     </footer>
     <dialog id="modal">
       <div class="dialoghead">

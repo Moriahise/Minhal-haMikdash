@@ -2550,9 +2550,13 @@ html[data-scope='para'] .mapwrap {
 
 /* Ansicht »Mikdash · maßstäblich« */
 .mikdashpanel {
-  padding: 10px 0 12px;
+  display: grid;
+  gap: 7px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
 }
-.mikdashpanel[hidden] {
+.mikdashpanel[hidden],
+.mikdashinfo[hidden] {
   display: none;
 }
 .mikdashblicke,
@@ -2560,22 +2564,27 @@ html[data-scope='para'] .mapwrap {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 8px;
+}
+.mikdashpanel button,
+.mikdashpanel select,
+.grafikwahl select {
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: 12.5px;
 }
 .mikdashwahl select {
-  flex: 1 1 190px;
+  flex: 1 1 170px;
   min-width: 0;
   max-width: 100%;
 }
 .mikdashinfo {
-  min-height: 92px;
-  padding: 10px 14px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  min-height: 96px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line);
   background: #1a2523;
 }
 .mikdashinfo h3 {
-  margin: 0 0 4px;
+  margin: 0 0 5px;
   color: #ffe1a5;
 }
 .mikdashinfo h3 span {
@@ -2584,5 +2593,36 @@ html[data-scope='para'] .mapwrap {
   font-weight: 400;
 }
 .mikdashinfo p {
-  margin: 0 0 4px;
+  max-width: 78ch;
+  margin: 0 0 5px;
+}
+.mikdashinfo .raumlink {
+  margin-top: 6px;
+  font-size: 12.5px;
+}
+.grafikwahl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+.grafikwahl[hidden] {
+  display: none;
+}
+@media (max-width: 760px) {
+  .mikdashpanel {
+    padding: 8px 10px;
+  }
+  .mikdashblicke {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .mikdashblicke button {
+    flex: none;
+  }
+  .mikdashpanel button,
+  .mikdashpanel select {
+    min-height: 40px;
+  }
 }

@@ -1,6 +1,7 @@
 // 2D-Karte, Zeichenhilfen, Zeigereingaben
 import '../simulation/raumarbeit.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
 import { $, at, places, sunlight } from '../simulation/tagesablauf.js';
+import { gewandJomKippur } from '../scene/agenten.js';
 import { activeIndex, elapsed, events, plan, sim } from '../simulation/engine.js';
 import { closeRoom, holyAccess, openRoom, roomView } from './raumpanel.js';
 import { drawCarriedProp, sceneTime } from '../simulation/raumarbeit.js';
@@ -460,7 +461,7 @@ function draw(dt) {
       drawActor(
         {
           id: 99,
-          role: /Lavan|Vidui|Goral|Haza|Ketoret lifnai/.test(ev.title) ? 'priest' : 'gadol',
+          role: gewandJomKippur(events, ev) ? 'priest' : 'gadol',
         },
         ...dest,
         night,

@@ -56,6 +56,11 @@ async function lauf(url, neu) {
     },
     { neu, module },
   );
+  // Neue Bedienelemente der Version 14 zählen nicht zum Vergleich.
+  if (neu)
+    await page.addStyleTag({
+      content: '[data-scope="mikdash"], #grafikfeld, #archivlink { display: none !important; }',
+    });
   const r = await page.evaluate(() => {
     const out = {};
     const tagesplan = N('tagesplan'),
@@ -78,7 +83,7 @@ async function lauf(url, neu) {
       s3.time = 12.25;
       for (let k = 0; k < 2; k++) frame((ms += 100));
       document.getElementById('toast').textContent = '';
-      const text = document.body.innerText.replace(/\s+/g, ' ');
+      const text = document.body.innerText.replace(/\s+/g, ' ').replaceAll('VERSION 14', 'VERSION 13');
       out[name] = [
         hash(s3.mesh.vertices),
         hash(s3.dynamic.vertices),
@@ -153,14 +158,27 @@ async function lauf(url, neu) {
 }
 const [a, b] = [await lauf(ALT, false), await lauf(NEU, true)];
 await browser.close();
+// Bewusste Korrektur: gerade Menora-Arme nach Rambam. Die Menora steht auch im Tempelmodell anderer Ansichten;
+// sie hat dadurch genau 23 760 Zahlen weniger im Netz. Nur diese eine Abweichung ist zugelassen.
+const MENORA = 23760;
+const gewollt = (x, y) => {
+  const [n1, ...r1] = x.split(' '),
+    [n2, ...r2] = (y || '').split(' ');
+  return r1.join() === r2.join() && n1.split(':')[1] - n2.split(':')[1] === MENORA;
+};
+let menora = 0;
 let ab = 0;
 for (const k of Object.keys(a.r))
   if (a.r[k] !== b.r[k]) {
+    if (gewollt(a.r[k], b.r[k])) {
+      menora++;
+      continue;
+    }
     ab++;
     console.log('ABWEICHUNG', k, '\n  13.1:', a.r[k], '\n  neu :', b.r[k]);
   }
 console.log(
-  `${Object.keys(a.r).length} Vergleiche, ${ab} Abweichungen; Skriptfehler alt ${a.fehler.length}, neu ${b.fehler.length}`,
+  `${Object.keys(a.r).length} Vergleiche, ${ab} unerwartete Abweichungen (dazu ${menora} Netze mit der korrigierten Menora); Skriptfehler alt ${a.fehler.length}, neu ${b.fehler.length}`,
   b.fehler.slice(0, 3),
 );
 process.exit(ab || b.fehler.length ? 1 : 0);

@@ -396,8 +396,9 @@ function hoefe(m, o) {
     m.box(x - 3.2, nord ? 0 : 134.8, zK, 6.4, 0.2, 10.8, F.sims, MARMOR);
     if (name === 'parwa') {
       // Mikwe auf dem Dach (Middot 5:3)
-      m.box(x - 4.5, -W - 8, zK + h + 1, 9, 6.4, 0.9, F.marmor, MARMOR);
-      m.box(x - 3.8, -W - 7.4, zK + h + 1.92, 7.6, 5.2, 0.05, '#5d99a8', WASSER);
+      const ym = nord ? -W - 8 : 135 + W + 1.6;
+      m.box(x - 4.5, ym, zK + h + 1, 9, 6.4, 0.9, F.marmor, MARMOR);
+      m.box(x - 3.8, ym + 0.6, zK + h + 1.92, 7.6, 5.2, 0.05, '#5d99a8', WASSER);
     }
   };
   const nord = o.kammern === 'rambam' ? ['ez', 'gola', 'gasit'] : ['melach', 'parwa', 'madichin'],

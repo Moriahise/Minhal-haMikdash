@@ -73,7 +73,7 @@ function setLandscape(mode) {
   camera.x = -(p.center[0] - p.center[1] - 13) * scale * camera.zoom;
   camera.y = H * 0.43 - H * 0.25 - (p.center[0] + p.center[1]) * scale * camera.zoom * 0.48;
   $('viewtitle').textContent = p.title;
-  $('vieweyebrow').textContent = 'JERUSALEM · VERSION 13';
+  $('vieweyebrow').textContent = 'JERUSALEM · VERSION 14';
   $('landscapecaption').textContent = p.caption;
   $('focusmusic').classList.toggle('active', false);
   $('focuswatch').classList.toggle('active', false);

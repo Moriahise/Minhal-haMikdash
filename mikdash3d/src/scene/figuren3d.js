@@ -253,7 +253,7 @@ function buildWorldMotion3(dt) {
       m,
       {
         id: 99,
-        role: /Lavan|Vidui|Goral|Haza|Ketoret lifnai/.test(ev.title) ? 'priest' : 'gadol',
+        role: gewandJomKippur(events, ev) ? 'priest' : 'gadol',
         weiss: gewandJomKippur(events, ev),
       },
       d[0],

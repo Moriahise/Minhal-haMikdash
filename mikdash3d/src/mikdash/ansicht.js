@@ -12,6 +12,27 @@ import { standhoehe } from './masse.js';
 import { grosseFlaechen, verdeckt } from './verdeckung.js';
 
 const SPEICHER = 'minhal_3d_mikdash';
+// Zugehörige Innenräume der Lernansicht
+const RAUM = {
+  heichal: 'heichal',
+  ulam: 'ulam',
+  altar: 'altar',
+  kijor: 'water',
+  ringe: 'slaughter',
+  duchan: 'levi',
+  nikanor: 'nicanor',
+  nashim: 'women',
+  nesirim: 'nazir',
+  ezim: 'woodroom',
+  mezoraim: 'metzora',
+  schemanja: 'oils',
+  schofarot: 'shekalim',
+  moked: 'moked',
+  avtinas: 'avtinas',
+  nizoz: 'nitzotz',
+  gasit: 'gazit',
+  parwa: 'parvah',
+};
 export const mikdash = {
   camera: {
     yaw: 0.72,
@@ -191,8 +212,9 @@ function zeichneTafel() {
     e = events[mikdash.szene];
   let html = '';
   if (o)
-    html = `<h3>${esc(o.name)} <span lang="he" dir="rtl">${esc(o.he)}</span></h3><p>${esc(o.text)}</p><div class="source">${esc(o.quelle)}</div>`;
-  else if (e) html = `<h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p><div class="source">${esc(e.source)}</div>`;
+    html = `<h3>${esc(o.name)} <span lang="he" dir="rtl">${esc(o.he)}</span></h3><p>${esc(o.text)}</p><div class="source">${esc(o.quelle)}</div>${RAUM[o.id] ? `<button class="raumlink" data-room="${RAUM[o.id]}">Raum von innen ansehen ↗</button>` : ''}`;
+  else if (e)
+    html = `<h3>${esc(e.title)}</h3>${e.desc !== e.title ? `<p>${esc(e.desc)}</p>` : ''}<div class="source">${esc(e.source)}</div>`;
   if (html !== mikdash.tafel) $('mikdashinfo').innerHTML = mikdash.tafel = html;
   for (const b of document.querySelectorAll('[data-mikdashblick]'))
     b.classList.toggle('active', b.dataset.mikdashblick === mikdash.blick);
@@ -255,7 +277,7 @@ export function rendereMikdash(dt) {
     scene3d.key = key;
     scene3d.upload = true;
   }
-  scene3d.dynamic = baueDienst(elapsed, ev, events);
+  scene3d.dynamic = baueDienst(elapsed, ev, events, mikdash.kammern);
   if (mikdash.gang?.ort && DREI.renderer) {
     const [x, y, z, d] = mikdash.gang.ort;
     scene3d.dynamic.fuege('agenten', {

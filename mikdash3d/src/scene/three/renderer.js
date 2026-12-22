@@ -209,10 +209,13 @@ export async function starte() {
     // Kein WebGL 2: vollständige Rückfallebene ist der Renderer aus 13.1.
     console.info('Three.js nicht verfügbar, einfache Darstellung aktiv.', e);
     DREI.aktiv = false;
+    $('grafikfeld').hidden = true;
     initWebGL3();
     scene3d.key = '';
     return;
   }
+  $('grafikwahl').value = DREI.renderer.wahl;
+  $('grafikwahl').onchange = (e) => DREI.renderer.setzeWahl(e.target.value);
   const figuren = DREI.renderer.figuren.lade();
   DREI.renderer.bereit = figuren.then(geladen);
   scene3d.key = '';

@@ -75,23 +75,16 @@ function modelFixture3(m, f, z = 0, s = 1) {
     case 'menorah':
       C(0, 0, 0, 0.75, 0.25, GOLD3, 12, 0.75, 5);
       C(0, 0, 0.2, 0.13, 6, GOLD3, 10, 0.13, 5);
+      // Gerade, schräg aufsteigende Arme nach der Zeichnung Rambams (Kommentar zu Menachot 3:7);
+      // die Lampen stehen in der Breite des Hauses, Nord–Süd (Beit HaBechira 3:12; anders Menachot 98b, Rabbi).
       for (const sign of [-1, 1])
         for (let i = 1; i <= 3; i++) {
-          let prev = [x, z + (0.7 + i * 0.48) * s, y];
-          for (let j = 1; j <= 12; j++) {
-            const a = ((j / 12) * Math.PI) / 2,
-              point = [
-                x + sign * i * 1.12 * Math.sin(a) * s,
-                z + (0.7 + i * 0.48 + (5.1 - i * 0.48) * (1 - Math.cos(a))) * s,
-                y,
-              ];
-            m.beam(prev, point, 0.09 * s, GOLD3, 6, 5);
-            prev = point;
-          }
+          const unten = z + (4.4 - i * 0.85) * s;
+          m.beam([x, unten, y], [x, z + 5.8 * s, y + sign * i * 1.12 * s], 0.09 * s, GOLD3, 6, 5);
         }
       for (let i = -3; i <= 3; i++) {
-        C(i * 1.12, 0, 5.75, 0.25, 0.25, GOLD3, 8, 0.25, 5);
-        C(i * 1.12, 0, 6, 0.09, 0.3, '#e9c881', 6, 0, 4);
+        C(0, i * 1.12, 5.75, 0.25, 0.25, GOLD3, 8, 0.25, 5);
+        C(0, i * 1.12, 6, 0.09, 0.3, '#e9c881', 6, 0, 4);
       }
       break;
     case 'breadtable':

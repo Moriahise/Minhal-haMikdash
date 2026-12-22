@@ -53,7 +53,7 @@ function updateScopeVisibility() {
   $('bikpanel').hidden = country.scope !== 'bikkurim';
   $('citydirectory').hidden = country.scope !== 'land';
   $('countrybadge').hidden = !foreign || !!ANSICHT[country.scope];
-  $('mikdashpanel').hidden = country.scope !== 'mikdash';
+  $('mikdashpanel').hidden = $('mikdashinfo').hidden = country.scope !== 'mikdash';
   $('countrysources').textContent = country.scope === 'mikdash' ? 'Maße & Quellen ↗' : 'Land & Bikkurim · Quellen ↗';
   document
     .querySelectorAll?.('button[data-scope]')
@@ -177,7 +177,7 @@ function updateCountryUI() {
     return;
   }
   $('backmap').hidden = true;
-  $('vieweyebrow').textContent = scope === 'land' ? 'ERETZ JISRAEL · VERSION 13' : 'BIKKURIM · VOM FELD ZUM TEMPEL';
+  $('vieweyebrow').textContent = scope === 'land' ? 'ERETZ JISRAEL · VERSION 14' : 'BIKKURIM · VOM FELD ZUM TEMPEL';
   $('countrybadge').textContent =
     scope === 'land' ? '◆ Kohanim   • Levi’im   ◈ Sechs Zufluchtsstädte' : 'Automatische Lernreise · eigener Takt';
   if (scope === 'land') {

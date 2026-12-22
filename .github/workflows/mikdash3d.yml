@@ -1,0 +1,87 @@
+name: Mikdash 3D – Bauen und veröffentlichen
+
+# Baut mikdash3d/ und legt das Ergebnis nach 3d/. GitHub Pages liefert weiterhin den
+# Branch main aus; app/, seker/ und blaupause/ bleiben dadurch unberührt.
+on:
+  push:
+    paths: ["mikdash3d/**", ".github/workflows/mikdash3d.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mikdash3d-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: mikdash3d
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mikdash3d/package-lock.json
+      - run: npm ci
+      - name: Maße gegen Middot und Rambam prüfen
+        run: npm run test:masse
+      - name: Browser für die Prüfungen
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Dienste prüfen und mit Version 13.1 vergleichen
+        run: |
+          npx vite --host 127.0.0.1 --port 5199 --strictPort &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:5199/ >/dev/null && break; sleep 1; done
+          npm run test:gleichheit
+          npm run test:dienste
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mikdash-3d
+          path: 3d
+          retention-days: 3
+
+  veroeffentlichen:
+    needs: bauen
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - run: rm -rf 3d
+      - uses: actions/download-artifact@v4
+        with:
+          name: mikdash-3d
+          path: 3d
+      - name: Ergebnis ablegen
+        run: |
+          git config user.name "mikdash3d-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A 3d
+          if git diff --cached --quiet; then
+            echo "3d/ ist bereits aktuell."
+            exit 0
+          fi
+          git commit -m "Mikdash 3D: gebaute Fassung aktualisiert"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 10))
+          done
+          exit 1
+      - name: Veröffentlichung bestätigen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/verify-pages.sh 3d/index.html

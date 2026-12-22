@@ -18,8 +18,8 @@ const fixtureSets = {
       'Menora · 7 Nerot',
       33,
       30,
-      'Goldene Menora im südlichen Bereich. Reinigung, Ölbereitung und Nerot-Dienst werden nach dem Tagesablauf hervorgehoben. Sieben Lichtquellen; die genaue Form der Arme ist hier schematisch.',
-      'Shemot 26:35; Tamid 3:9, 6:1; Rambam Beit HaBechira 1:7',
+      'Goldene Menora im südlichen Bereich. Reinigung, Ölbereitung und Nerot-Dienst werden nach dem Tagesablauf hervorgehoben. Sieben Lichtquellen; die Arme sind gerade gezeichnet, wie Rambam sie skizziert; runde Arme sind bildlich verbreitet.',
+      'Shemot 26:35; Tamid 3:9, 6:1; Menachot 28b, 98b; Rambam Beit HaBechira 1:7, 3:1–12',
     ),
     fixture(
       'breadtable',

@@ -49,6 +49,18 @@ Wo Shitot auseinandergehen (Shiurim, Bal Te'acher, Ketoret-Teilmengen, Mishmar-R
 
 ---
 
+## Avodat HaMikdash 3D · Das lebendige Jahr
+
+### ▶ [3D-Ansicht im Browser öffnen](https://moriahise.github.io/Minhal-haMikdash/3d/)
+
+Der Beit HaMikdash **Elle für Elle nach Mischna Middot und Rambam**, mit dem Dienst des Tages: Terumat HaDeshen, Payis, Tamid, Ketoret, Birkat Kohanim, Schir der Levi’im, Nachtwachen, Jom Kippur, Simchat Beit HaScho’eva. Dazu alle Ansichten der Version 13.1 (Jerusalem, Land, Bikkurim, Neumond, Zehnt, Erstgeburt, Pidjon HaBen, Ir Miklat, Eglah Arufah, Para Aduma).
+
+- **Quellen, Meinungsverschiedenheiten und Modellannahmen:** [`mikdash3d/QUELLEN.md`](mikdash3d/QUELLEN.md)
+- **Quelltext und eigene 3D-Modelle einsetzen:** [`mikdash3d/README.md`](mikdash3d/README.md)
+- **Archiv:** [Version 13.1](https://moriahise.github.io/Minhal-haMikdash/app/Minhal_HaMikdash_Lebendiges_13.1.html) bleibt unverändert erreichbar.
+
+---
+
 ## Seker · Archäologische Fernerkundung
 
 ### ▶ [Seker im Browser öffnen](https://moriahise.github.io/Minhal-haMikdash/seker/)
