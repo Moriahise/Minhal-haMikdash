@@ -1,12 +1,12 @@
 // Ansicht »Mikdash · maßstäblich«: Kamera, Dienstfolge, Pilgerweg und Erklärtafel.
-import { esc } from '../simulation/kalender.js';
+import { dayNum, esc } from '../simulation/kalender.js';
 import { $, sunlight } from '../simulation/tagesablauf.js';
 import { activeIndex, elapsed, events, plan, sim } from '../simulation/engine.js';
 import { ANSICHT, DREI, V3, camera3Matrices, drawSoftware3, drawWebGL3, orbit3, scene3d } from '../scene/mesh3d.js';
 import { DPR, H, W, ctx } from '../ui/karte.js';
 import { setCountryScope } from '../ui/land.js';
 import { baueMikdash } from './bau.js';
-import { aufWeg, baueDienst, laenge } from './dienst.js';
+import { WIRKLICH, aufWeg, baueDienst, laenge } from './dienst.js';
 import { BLICKE, ORT, ORTE } from './orte.js';
 import { TAKT } from '../ui/musiktakt.js';
 import { standhoehe } from './masse.js';
@@ -54,6 +54,7 @@ export const mikdash = {
   ort: null,
   szene: -1,
   szeneSeit: -99,
+  stunde: NaN, // zuletzt gezeigte Uhrzeit in Stunden, um einen Griff an die Uhr zu erkennen
   tafel: '',
   flug: null,
 };
@@ -188,7 +189,8 @@ function dienstWaehlen(i) {
   const e = events[i];
   if (!e) return;
   sim.running = false;
-  sim.h = Math.min(23.95, e.h + 0.02);
+  // In Echtzeit und Ruhig beginnt der gewählte Dienst von vorn, sonst zeigt ihn die geraffte Szene.
+  sim.h = Math.min(23.95, sim.speed >= WIRKLICH ? e.h : e.h + 0.02);
   $('play').textContent = '▶ Fortsetzen';
   // Ort des Dienstes ins Bild nehmen, wenn der Dienst Schritt für Schritt läuft
   const im = /heichal|inner/.test(e.site),
@@ -234,9 +236,32 @@ function dienstliste() {
     '<option value="">Dienst nach Tageszeit</option>' +
     events.map((e, i) => `<option value="${i}">${uhr(e.h)} · ${esc(e.title)}</option>`).join('');
 }
+/** Hat jemand seit dem letzten Bild an der Uhr gestellt (Regler, Tagesleiste, »nächster Dienst«)? */
+function uhrGestellt(dt) {
+  const stunde = dayNum(sim.iso) * 24 + sim.h,
+    weiter = stunde - mikdash.stunde;
+  mikdash.stunde = stunde;
+  return !(weiter >= -1e-6 && weiter <= ((dt * 24) / sim.speed) * 1.02 + 0.003);
+}
+/**
+ * Uhr, nach der die Figuren handeln. Ein fest gewählter Dienst läuft bei stehender Uhr in wirklicher Länge ab, bis der
+ * nächste beginnen würde; die Dienstfolge (»Dienst für Dienst«) zeigt ihn weiter gerafft.
+ */
+function dienstUhr() {
+  if (mikdash.dienst === null || sim.speed < WIRKLICH) return sim;
+  if (mikdash.tour) return { h: sim.h, speed: 180 };
+  const bis = events[mikdash.dienst + 1]?.h ?? 24,
+    h = sim.h + (Math.max(0, elapsed - mikdash.szeneSeit) * 24) / sim.speed;
+  return { h: Math.min(h, bis - 1e-5), speed: sim.speed };
+}
 export function rendereMikdash(dt) {
   dienstliste();
-  if (sim.running && mikdash.dienst !== null) mikdash.dienst = null;
+  if (sim.running && mikdash.dienst !== null) {
+    // Weiter geht es dort, wo der gewählte Dienst gerade steht.
+    if (!mikdash.tour && mikdash.szene === mikdash.dienst) sim.h = dienstUhr().h;
+    mikdash.dienst = null;
+  }
+  const gestellt = uhrGestellt(dt);
   const c = orbit3(),
     offen = $('modal').open;
   if (mikdash.tour && !offen && elapsed - mikdash.tourSeit > 16 && !TAKT.wartet()) {
@@ -245,12 +270,14 @@ export function rendereMikdash(dt) {
     dienstWaehlen(i);
   }
   // Im Zeitraffer wechseln Dienste schneller, als man sie sehen kann: jede Szene bleibt mindestens acht Sekunden.
-  // Bei angehaltener Zeit kommt ein Wechsel nur von Hand und gilt sofort.
+  // In Echtzeit und Ruhig, bei angehaltener Zeit und wenn jemand an der Uhr stellt, gilt ein Wechsel sofort.
   const soll = mikdash.dienst ?? activeIndex();
   if (
     soll !== mikdash.szene &&
     (mikdash.szene < 0 ||
       !sim.running ||
+      sim.speed >= WIRKLICH ||
+      gestellt ||
       mikdash.dienst !== null ||
       elapsed - mikdash.szeneSeit > 8 ||
       mikdash.szene >= events.length)
@@ -283,7 +310,7 @@ export function rendereMikdash(dt) {
     scene3d.key = key;
     scene3d.upload = true;
   }
-  scene3d.dynamic = baueDienst(elapsed, ev, events, mikdash.kammern);
+  scene3d.dynamic = baueDienst(elapsed, ev, events, mikdash.kammern, dienstUhr());
   if (mikdash.gang?.ort && DREI.renderer) {
     const [x, y, z, d] = mikdash.gang.ort;
     scene3d.dynamic.fuege('agenten', {
