@@ -576,7 +576,7 @@ export function schteiHaLechem({ a, D }) {
 }
 
 // ---------- Korban Pessach (Pessachim 5:5–7) ----------
-/** Drei Gruppen nacheinander; Reihen von Kohanim reichen die Schalen weiter, die Levi’im sagen das Hallel. */
+/** Drei Gruppen nacheinander; Reihen von Kohanim reichen die Schalen weiter, die Levi’im sagen das Hallel (Tosefta Pessachim 4). */
 export function korbanPessach(gruppen, bis) {
   const g = gruppen.map(({ a }, i) => [a, gruppen[i + 1]?.a ?? min(bis, a + (a - gruppen[i - 1].a))]);
   const anfang = g[0][0],
