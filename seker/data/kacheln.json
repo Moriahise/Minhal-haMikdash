@@ -368,7 +368,7 @@
    31.3
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -425,10 +425,10 @@
   "n_fundorte": 3,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3535_3150": {
@@ -442,7 +442,7 @@
    31.55
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -499,10 +499,10 @@
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3475_3085": {
@@ -516,7 +516,7 @@
    30.9
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -590,10 +590,10 @@
     "p": 0.293
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3465_3170": {
@@ -607,7 +607,7 @@
    31.75
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -673,10 +673,10 @@
     "p": 0.61
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3520_3220": {
@@ -690,7 +690,7 @@
    32.25
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -738,9 +738,9 @@
     }
    ]
   },
-  "schwelle_rx": 13.6,
-  "anteil_auswertbar": 0.403,
-  "n_objekte_roh": 47,
+  "schwelle_rx": 13.42,
+  "anteil_auswertbar": 0.393,
+  "n_objekte_roh": 48,
   "n_kandidaten": 12,
   "osm_maske": true,
   "wikidata": true,
@@ -749,17 +749,17 @@
   "perzentile": [
    {
     "name": "חורבת צורתין",
-    "p": 0.373
+    "p": 0.333
    },
    {
     "name": "מקאם שיח' ג'וניד",
-    "p": 0.78
+    "p": 0.83
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
-  "entfallen": 0,
-  "laeufe": 2,
+  "neu": 3,
+  "wiedererkannt": 9,
+  "entfallen": 3,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3520_3255": {
@@ -773,7 +773,7 @@
    32.6
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -830,10 +830,10 @@
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3535_3275": {
@@ -847,7 +847,7 @@
    32.8
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -904,10 +904,10 @@
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3560_3310": {
@@ -921,7 +921,7 @@
    33.15
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -978,10 +978,10 @@
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3485_3165": {
@@ -995,7 +995,7 @@
    31.7
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -1065,10 +1065,10 @@
     "p": 0.557
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3515_3175": {
@@ -2995,7 +2995,7 @@
    32.0
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -3043,7 +3043,7 @@
     }
    ]
   },
-  "schwelle_rx": 16.06,
+  "schwelle_rx": 16.05,
   "anteil_auswertbar": 0.073,
   "n_objekte_roh": 6,
   "n_kandidaten": 5,
@@ -3052,10 +3052,10 @@
   "n_fundorte": 1,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 5,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 5,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3485_3235": {
@@ -3069,7 +3069,7 @@
    32.4
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -3126,10 +3126,10 @@
   "n_fundorte": 1,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3495_3270": {
@@ -3143,7 +3143,7 @@
    32.75
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -3213,10 +3213,10 @@
     "p": 0.79
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3510_3295": {
@@ -3230,7 +3230,7 @@
    33.0
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -3289,13 +3289,13 @@
   "perzentile": [
    {
     "name": "Evron-Steinbruch",
-    "p": 0.647
+    "p": 0.663
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3560_3280": {
@@ -3309,7 +3309,7 @@
    32.85
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -3366,10 +3366,10 @@
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 5,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 5,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3550_3210": {
@@ -3383,7 +3383,7 @@
    32.15
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -3445,10 +3445,10 @@
     "p": 0.407
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3550_3135": {
@@ -3462,7 +3462,7 @@
    31.4
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -3519,10 +3519,10 @@
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 11,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 11,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3580_3240": {
@@ -3536,7 +3536,7 @@
    32.45
   ],
   "status": "ok",
-  "datum": "2026-11-14",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -3597,10 +3597,10 @@
     "p": 0.357
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3585_3190": {
@@ -3614,7 +3614,7 @@
    31.95
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-24",
   "epsg": 32637,
   "szenen": {
    "feucht": [
@@ -3662,19 +3662,19 @@
     }
    ]
   },
-  "schwelle_rx": 11.0,
-  "anteil_auswertbar": 0.153,
-  "n_objekte_roh": 18,
+  "schwelle_rx": 11.52,
+  "anteil_auswertbar": 0.147,
+  "n_objekte_roh": 15,
   "n_kandidaten": 12,
   "osm_maske": true,
   "wikidata": true,
   "n_fundorte": 2,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
-  "entfallen": 0,
-  "laeufe": 1,
+  "neu": 4,
+  "wiedererkannt": 8,
+  "entfallen": 4,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3570_3140": {
@@ -3688,7 +3688,7 @@
    31.45
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -3750,10 +3750,10 @@
     "p": 0.933
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3550_3060": {
@@ -3767,7 +3767,7 @@
    30.65
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-24",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -3833,10 +3833,10 @@
     "p": 0.98
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3475_3195": {
