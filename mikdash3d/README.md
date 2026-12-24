@@ -40,14 +40,14 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 
 ## Prüfungen
 
-| Befehl | prüft |
-|---|---|
-| `npm run test:masse` | Maße gegen Middot und Rambam |
-| `npm run test:dienste` | jede Dienstszene, z. B. 24 Wachen, niemand zwischen Ulam und Altar beim Ketoret |
-| `npm run test:automatik` | Grafikautomatik an gedachten schnellen, langsamen und gedrosselten Geräten |
-| `npm run test:musik` | jeder Dienst hat Lieder, der Player folgt der Auswahl |
-| `npm run test:lieder` | alle Tondateien und Liedseiten online erreichbar (Internet nötig) |
-| `npm run test:gleichheit` | Kalender 2024–2036, alle Ansichten und Texte gegen Version 13.1 |
+| Befehl                    | prüft                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `npm run test:masse`      | Maße gegen Middot und Rambam                                                    |
+| `npm run test:dienste`    | jede Dienstszene, z. B. 24 Wachen, niemand zwischen Ulam und Altar beim Ketoret |
+| `npm run test:automatik`  | Grafikautomatik an gedachten schnellen, langsamen und gedrosselten Geräten      |
+| `npm run test:musik`      | jeder Dienst hat Lieder, der Player folgt der Auswahl                           |
+| `npm run test:lieder`     | alle Tondateien und Liedseiten online erreichbar (Internet nötig)               |
+| `npm run test:gleichheit` | Kalender 2024–2036, alle Ansichten und Texte gegen Version 13.1                 |
 
 Die letzten beiden brauchen den laufenden Entwicklungsserver auf Port 5199 und Playwright.
 
@@ -81,11 +81,11 @@ Datei in `public/models/` unter demselben Namen ersetzen, zum Beispiel `kohen.gl
 - **Geräte:** Netze mit dem Namen `prop_…` erscheinen nur, wenn der Dienst sie braucht (`prop_gefaess`, `prop_kinor`).
 - **Farbe je Person:** Materialien namens `gewand`, `mantel`, `haut`, `haar`.
 - **Ferne:** Netze mit der Endung `_LOD1` werden ab größerer Entfernung gezeigt.
-- **Umfang:** unter 5 MB je Datei. Keine Draco- oder Meshopt-Kompression, dafür ist kein Entpacker eingebaut.
+- **Umfang:** unter 5 MB je Datei. Meshopt-Kompression geht, Draco nicht.
 - **Fehlt eine Datei**, zeichnet die Ansicht die schematische Figur aus Version 13.1.
 
 Andere Dateinamen und Größen stehen in `MODEL_CONFIG` in derselben Datei. Die mitgelieferten Figuren erzeugt
-`node werkzeuge/figuren.mjs`.
+`node werkzeuge/figuren.mjs`; danach verkleinert sie `node werkzeuge/verdichten.mjs`.
 
 ## Adresszusätze
 
