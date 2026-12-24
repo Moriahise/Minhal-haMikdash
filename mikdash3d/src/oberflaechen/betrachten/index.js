@@ -17,7 +17,7 @@ import { neu, schreibe, setze, zeichen } from './hilfen.js';
 import { baueKarte } from './karte.js';
 import { ansichtmenue, hauptmenue, musikmenue } from './mehr.js';
 import { kartenmenue, ortmenue } from './ort.js';
-import { dienstname, folgeDienst, gezeigt, ortsname, passung, setzeFolge } from './szene.js';
+import { dienstname, folgeDienst, folgeFahrt, gezeigt, loeseFahrt, ortsname, passung, setzeFolge } from './szene.js';
 import { sekunden, stufe, tageFliegen, zeitmenue } from './zeit.js';
 
 const TAKT = 250; // ms; geschrieben wird nur, was sich geändert hat
@@ -128,6 +128,7 @@ function zeige() {
   const { leiste: l, menues, karte } = teile;
   folgeThema();
   folgeDienst();
+  folgeFahrt();
   stelleZweites();
   const o = ortsname(),
     ablauf = hatAblauf(),
@@ -241,6 +242,7 @@ function stopp() {
   waechter?.disconnect();
   HOCHKANT.removeEventListener('change', ordne);
   setzeFolge(false);
+  loeseFahrt();
   schliesseTafel({ fokus: false });
   musik.hole();
   for (const m of menues) m.entferne();

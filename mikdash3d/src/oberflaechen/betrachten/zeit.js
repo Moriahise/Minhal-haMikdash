@@ -1,19 +1,11 @@
 // Menü »Zeit«: Uhr, Regler, Stufen, Pause, nächster Dienst und »Jetzt in Jerusalem«.
 import { ECHTZEIT, activeIndex, events, hh, sim } from '../../simulation/engine.js';
 import { sunlight } from '../../simulation/tagesablauf.js';
-import {
-  ZEITSTUFEN,
-  jetztInJerusalem,
-  laeuft,
-  mitlaufend,
-  naechsterDienst,
-  setzeLauf,
-  setzeStufe,
-} from '../../simulation/zeit.js';
+import { ZEITSTUFEN, jetztInJerusalem, laeuft, mitlaufend, setzeLauf, setzeStufe } from '../../simulation/zeit.js';
 import { erzeugeMenue, schliesseAlle } from '../menue.js';
 import { tag } from './dienst.js';
 import { menuefeld, neu, schreibe, setze, zeichen } from './hilfen.js';
-import { dienstname, stelleUhr, zeigeSofort } from './szene.js';
+import { dienstname, stelleUhr, zeigeNaechsten, zeigeSofort } from './szene.js';
 
 /** Laufende Sekunden der Stufe Echtzeit */
 export const sekunden = () => `:${String(Math.floor((sim.h * 3600 + 1e-4) % 60)).padStart(2, '0')}`;
@@ -34,12 +26,7 @@ function baue(el) {
     pause = neu('button', 'bt-rundknopf', zeichen('pause'), zeichen('weiter')),
     regler = neu('input', 'bt-regler bt-tagregler'),
     stufen = neu('div', 'bt-stufen'),
-    weiter = eintrag(
-      'Zum nächsten Dienst',
-      '',
-      () => (schliesseAlle(), naechsterDienst(), zeigeSofort()),
-      'ob-handlung',
-    ),
+    weiter = eintrag('Zum nächsten Dienst', '', () => (schliesseAlle(), zeigeNaechsten()), 'ob-handlung'),
     jetzt = eintrag('Jetzt in Jerusalem', '', () => (jetztInJerusalem(), zeigeSofort(), zeige()), 'ob-handlung');
   Object.assign(regler, { type: 'range', min: 0, max: 1439 });
   regler.setAttribute('aria-label', 'Uhrzeit');

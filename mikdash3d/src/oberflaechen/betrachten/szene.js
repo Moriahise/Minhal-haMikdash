@@ -4,12 +4,18 @@ import { ROOM_BY_ID } from '../../data/raeume.js';
 import { country } from '../../data/orte.js';
 import { mikdash, waehleBlick } from '../../mikdash/ansicht.js';
 import { BLICKE, ORT } from '../../mikdash/orte.js';
-import { NACH_UHR, activeIndex, events, refresh, save, setDay, sim, toast } from '../../simulation/engine.js';
+import { ECHTZEIT, NACH_UHR, activeIndex, events, refresh, save, setDay, sim, toast } from '../../simulation/engine.js';
 import { sunlight } from '../../simulation/tagesablauf.js';
 import { setCountryScope } from '../../ui/land.js';
 import { openRoom, roomView } from '../../ui/raumpanel.js';
+import { naechsterDienst } from '../../simulation/zeit.js';
+import { H, W } from '../../ui/karte.js';
+import { begleitung } from '../erklaerung.js';
 import { themenname } from '../themen/themen.js';
+import { fuerSchirm, stationen } from './dienstblicke.js';
 
+const HOCHKANT = matchMedia('(max-width: 700px) and (orientation: portrait)');
+const FLACH = matchMedia('(orientation: landscape) and (max-height: 500px)');
 const $ = (id) => document.getElementById(id);
 
 // ---- Kurze Namen ----
@@ -97,6 +103,61 @@ export function zeigeEintritt() {
 
 // ---- Dienst und Tag ----
 
+// Fahrt zu einem Dienst: seine Stationen und die Haltung der Kamera nach der letzten Station
+let fahrt = null;
+export function loeseFahrt() {
+  fahrt = begleitung.dienst = null;
+}
+const haltung = () => {
+  const { target, distance, yaw, pitch, bird, orbit } = mikdash.camera;
+  return JSON.stringify([target, distance, yaw, pitch, bird, orbit]);
+};
+const angekommen = () => {
+  const { nach } = fahrt.flug,
+    { distance, yaw, pitch } = mikdash.camera;
+  return (
+    Math.abs(distance - nach.abstand) + Math.abs(Math.sin((yaw - nach.yaw) / 2)) + Math.abs(pitch - nach.pitch) < 0.01
+  );
+};
+function fliegeZu(blick) {
+  const { wie, ...lage } = fuerSchirm(blick, HOCHKANT.matches ? 'hoch' : FLACH.matches ? 'flach' : '', (d) =>
+    passung(Math.max(1, (1.18 * H) / W), d),
+  );
+  zeigeBlick(wie);
+  const f = mikdash.flug;
+  f.nach = { ...f.nach, ...lage };
+  // Ins Heichal nicht durch die Mauer fliegen, sondern schon drinnen ankommen.
+  if (wie === 'innen')
+    f.von = { target: [...lage.ziel], distance: lage.abstand * 1.15, yaw: lage.yaw - 0.12, pitch: lage.pitch };
+  fahrt.flug = f;
+  begleitung.dienst = fahrt.e;
+  fahrt.haltung = null;
+}
+/** Die Kamera fährt zum Ort eines Dienstes; wo dienstblicke.js nichts Näheres nennt, gilt der vorhandene Blick. */
+function fahreZu(e) {
+  const vorhanden = blickZum(e),
+    liste = stationen(e, vorhanden),
+    seit = (sim.h - e.h) * 3600;
+  if (!liste.length) {
+    loeseFahrt();
+    return zeigeBlick(vorhanden);
+  }
+  const nr = liste.findLastIndex((s) => s.ab <= seit + 1);
+  fahrt = { e, liste, nr: Math.max(0, nr) };
+  fliegeZu(liste[fahrt.nr].blick);
+}
+/** Wechselt der Dienst den Ort, geht die Kamera mit, solange niemand sie selbst bewegt hat. */
+export function folgeFahrt() {
+  if (!fahrt || mikdash.flug === fahrt.flug) return;
+  if (roomView || country.scope !== 'mikdash' || mikdash.flug || gezeigt() !== fahrt.e) return loeseFahrt();
+  fahrt.haltung ??= angekommen() && haltung(); // sonst hat jemand den Flug abgebrochen
+  if (fahrt.haltung !== haltung()) return loeseFahrt();
+  const naechste = fahrt.liste[fahrt.nr + 1];
+  if (!naechste || (sim.h - fahrt.e.h) * 3600 < naechste.ab) return;
+  fahrt.nr++;
+  fliegeZu(naechste.blick);
+}
+
 /** Der Blick, der zu einem Dienst gehört (dieselbe Zuordnung wie bei »Dienst für Dienst«). */
 export function blickZum(e) {
   if (/Simchat/.test(e.title)) return 'nashim';
@@ -114,22 +175,34 @@ function loeseWahl() {
   Object.assign(mikdash, { tour: false, dienst: null, ort: null });
   zeigeSofort();
 }
-/** Springt an den Beginn des Dienstes. In Echtzeit und Ruhig läuft er weiter; im Zeitraffer bleibt die Uhr stehen. */
+/**
+ * Wer einen Dienst oder Tag wählt, will ihn geschehen sehen: Die Zeit läuft, und zwar so langsam, dass man folgen kann.
+ * Die Kamera fährt einmal hin und bleibt dann frei.
+ */
+function zeigeGeschehen() {
+  if (!sim.running || sim.speed < NACH_UHR) sim.speed = ECHTZEIT;
+  sim.running = true;
+  zeigeSofort();
+  refresh(true);
+  save();
+  fahreZu(events[activeIndex()]);
+}
+/** Springt an den Beginn des Dienstes. */
 export function zeigeDienst(i) {
   const e = events[i];
   if (!e) return;
   loeseWahl();
-  sim.running &&= sim.speed >= NACH_UHR;
-  if (!sim.running) mikdash.dienst = i;
   sim.h = e.h;
-  refresh(true);
-  save();
-  if (country.scope !== 'jerusalem' || roomView) zeigeBlick(blickZum(e)); // in Jerusalem sieht man ihn von dort
+  zeigeGeschehen();
+}
+export function zeigeNaechsten() {
+  naechsterDienst();
+  zeigeGeschehen();
 }
 export function zeigeTag(iso, name) {
   loeseWahl();
   setDay(iso, sunlight(iso).rise + 0.4); // bei Tageslicht, nicht mitten in der Nacht
-  save();
+  zeigeGeschehen();
   toast(name);
 }
 export function stelleUhr(minuten, fertig) {
@@ -146,8 +219,7 @@ export function folgeDienst() {
   if (!folge.an || roomView || country.scope !== 'mikdash' || mikdash.szene < 0 || folge.szene === mikdash.szene)
     return;
   folge.szene = mikdash.szene;
-  const ziel = blickZum(gezeigt());
-  if (ziel !== mikdash.blick) zeigeBlick(ziel);
+  fahreZu(gezeigt());
 }
 export function setzeFolge(an) {
   folge.an = an;
