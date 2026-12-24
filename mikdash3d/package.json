@@ -13,7 +13,8 @@
     "test:musik": "node tests/musik.mjs",
     "test:lieder": "node tests/lieder.mjs",
     "test:automatik": "node tests/automatik.mjs",
-    "test:gleichheit": "node tests/gleichheit.mjs"
+    "test:gleichheit": "node tests/gleichheit.mjs",
+    "test:menue": "node tests/menue.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"
