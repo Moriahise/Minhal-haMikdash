@@ -194,9 +194,9 @@ const dienst = {
     ],
   },
   'Mizbe’ach · Kalkpflege': {
-    text: 'Zweimal im Jahr wird der Altar frisch gekalkt: vor Pessach und vor Sukkot. Eine eiserne Kelle ist verboten: Eisen verkürzt das Leben, der Altar verlängert es.',
+    text: 'Zweimal im Jahr wird der Altar frisch geweißt: zu Pessach und zu Sukkot. Eine eiserne Kelle ist verboten: Eisen verkürzt das Leben, der Altar verlängert es.',
     stellen: [['Middot 3:4', 'Kalken zu Pessach und zum Fest, das Heichal einmal zu Pessach; kein Eisen']],
-    meinung: ['Rabbi: Jeden Freitag wischt man den Altar wegen des Blutes mit einem Tuch und Kalk (Middot 3:4).'],
+    meinung: ['Rabbi: Jeden Freitag weißt man ihn mit einem Tuch, wegen des Blutes (Middot 3:4).'],
   },
   'Korban Pesach': {
     text: 'Das Pessach wird in drei Gruppen dargebracht. Ist die Asara voll, schließt man die Tore und bläst Tekia, Terua, Tekia. Kohanim stehen in Reihen und reichen silberne und goldene Schalen weiter; dazu wird das Hallel gesprochen.',
@@ -550,7 +550,7 @@ const VERSE = {
 };
 const stadt = {
   jerusalem: {
-    text: 'David wohnt in der Burg und nennt sie Stadt Davids. Hierher führen die Wege aus dem ganzen Land.',
+    text: 'David wohnt in der Burg und nennt sie Stadt Davids. Er baut sie ringsum aus.',
     stellen: [['II Schmuel 5:9', 'David wohnt in der Burg und nennt sie Stadt Davids']],
   },
   bethlehem: {

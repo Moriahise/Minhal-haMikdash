@@ -639,7 +639,7 @@ export function mehr(el) {
   const g = gezeigt(),
     { text, annahme, meinung } = gliedere(g),
     blatt = neu('article', 'ob-erklaerung'),
-    kopf = neu('header', 'ob-erklaerung-kopf'),
+    kopf = neu('div', 'ob-erklaerung-kopf'),
     titel = neu('h3', '', g.titel);
   if (g.he) titel.append(' ', hebraeisch(g.he));
   if (g.dach) kopf.append(neu('div', 'ob-erklaerung-dach', g.dach));
