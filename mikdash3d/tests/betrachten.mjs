@@ -645,6 +645,11 @@ await teil(
   { bild: true },
 );
 
+/** Wartet, bis ein Flug begonnen hätte und keiner mehr unterwegs ist, auch wenn das Zeichnen lange dauert. */
+const angekommen = async (s) => {
+  await s.evaluate(() => (P.still = performance.now()));
+  await s.waitForFunction(() => !P.a.mikdash.flug && performance.now() - P.still > 1500, null, { timeout: 60000 });
+};
 // Die Handelnden stehen groß genug im freien Teil des Bildes, nicht unter Leiste oder Karte und nicht hinter Mauern.
 for (const g of ['PC', 'Telefon', 'Telefon quer'])
   await teil(
@@ -659,6 +664,28 @@ for (const g of ['PC', 'Telefon', 'Telefon quer'])
         P.z.setzeStufe(86400);
         P.z.setzeLauf(true);
         P.s = await import('/src/oberflaechen/betrachten/szene.js');
+        const { grosseFlaechen, verdeckt } = await import('/src/mikdash/verdeckung.js');
+        let mesh, flaechen;
+        P.frei = (nach) => {
+          if (mesh !== P.m.scene3d.mesh) flaechen = grosseFlaechen((mesh = P.m.scene3d.mesh).vertices);
+          return !verdeckt(flaechen, P.m.scene3d.eye, nach);
+        };
+        // Im Flug darf keine Mauer dicht vor der Kamera stehen, sonst fliegt sie hindurch.
+        P.wand = 0;
+        P.fluege = new Set();
+        const imFlug = () => {
+          const f = P.a.mikdash.flug,
+            { eye } = P.m.scene3d,
+            { target } = P.m.orbit3();
+          if (f) P.still = performance.now();
+          if (f?.u > 0) {
+            P.fluege.add(f);
+            const l = Math.hypot(...target.map((v, i) => v - eye[i]));
+            if (!P.frei(eye.map((v, i) => v + ((target[i] - v) * 14) / l))) P.wand++;
+          }
+          requestAnimationFrame(imFlug);
+        };
+        imFlug();
       });
       for (const [name, titel, von, bis, mindestens] of [
         ['Terumat HaDeschen', 'Terumat HaDeshen', 3500, 3500, 1],
@@ -676,9 +703,7 @@ for (const g of ['PC', 'Telefon', 'Telefon quer'])
             },
             [titel, sek],
           );
-          await s.waitForTimeout(400);
-          await s.waitForFunction(() => !P.a.mikdash.flug);
-          await s.waitForTimeout(300);
+          await angekommen(s);
           const r = await s.evaluate(
             ([von, bis]) => {
               const { scene3d, project3 } = P.m,
@@ -689,7 +714,8 @@ for (const g of ['PC', 'Telefon', 'Telefon quer'])
                   kopf = project3([a.x, a.z + 3.4, a.y]);
                 if (!(fuss?.w > 0) || !kopf || fuss.y - kopf.y < hoch * 2) return false;
                 if (kopf.x < 8 || kopf.x > innerWidth - 8 || kopf.y < 4 || fuss.y > innerHeight - 4) return false;
-                return document.elementFromPoint(kopf.x, (kopf.y + fuss.y) / 2)?.id === 'world';
+                if (document.elementFromPoint(kopf.x, (kopf.y + fuss.y) / 2)?.id !== 'world') return false;
+                return P.frei([a.x, a.z + 2.6, a.y]);
               });
               return [leute.length, frei.length];
             },
@@ -697,6 +723,27 @@ for (const g of ['PC', 'Telefon', 'Telefon quer'])
           );
           pruefe(`${g} · ${name} nach ${sek} s: ${r[1]} von ${r[0]} deutlich im freien Bild`, r[1] >= mindestens, r);
         }
+      // Alle Dienste mit Ortswechsel: erst zum Beginn, dann von Station zu Station.
+      const wege = await s.evaluate(async () => {
+        const { stationen } = await import('/src/oberflaechen/betrachten/dienstblicke.js');
+        return P.e.events.flatMap((e, i) => {
+          const ab = stationen(e, P.s.blickZum(e)).map((x) => x.ab);
+          return ab.length > 1 ? [[i, e.title, ab]] : [];
+        });
+      });
+      for (const [i, titel, ab] of wege) {
+        await s.evaluate((i) => (P.s.zeigeDienst(i), P.z.setzeLauf(false)), i);
+        for (const sek of ab) {
+          await s.evaluate(([i, sek]) => (P.e.sim.h = P.e.events[i].h + (sek + 0.5) / 3600), [i, sek]);
+          await angekommen(s);
+          if (!sek) await s.evaluate(() => ((P.wand = 0), P.fluege.clear())); // der erste Flug kommt von irgendwo her
+        }
+        gleich(
+          `${g} · ${titel.slice(0, 40)}: kein Flug durch eine Mauer`,
+          await s.evaluate(() => [P.fluege.size, P.wand]),
+          [ab.length - 1, 0],
+        );
+      }
     },
     { bild: true },
   );

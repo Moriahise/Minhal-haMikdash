@@ -20,7 +20,9 @@ const KIJOR = {
     pitch: 0.5,
     hoch: { ziel: [142, 17, 32], abstand: 48, yaw: 0.2 },
   }, // Ringe, Pfeiler und Tische
-  TOR = { ziel: [123, 20, 74], abstand: 44, yaw: 1.35, pitch: 0.52, hoch: { ziel: [113, 22, 69], abstand: 44 } }, // zwischen Misbeach und Ulam
+  // Zwischen Misbeach und Ulam. Die Kamera dreht immer den kürzeren Weg: Mit yaw unter 1.19 führt er vom Kijor über
+  // Osten hierher, sonst durch die Mauer des Ulam.
+  TOR = { ziel: [118, 21, 70], abstand: 46, yaw: 1.12, pitch: 0.52, hoch: { ziel: [118, 22, 69], abstand: 48 } },
   NORDWEST = { ziel: [140, 17, 50], abstand: 46, yaw: -0.65, pitch: 0.5 }, // Kohen Gadol an Jom Kippur
   STUFEN = { ziel: [114, 24, 70], abstand: 56, yaw: 0.8, pitch: 0.5, hoch: { abstand: 60, yaw: 1.15 } },
   DUCHAN = { ziel: [172, 18, 72], abstand: 34, yaw: 1.85, pitch: 0.4 },
@@ -36,7 +38,7 @@ const BLICKE = [
   [/^Bringen des Tamid/, KIJOR],
   [/^Dishun/, TOR, [38, INNEN]],
   [/^(Shechitat HaTamid|Hatavat 2|Tamid · Nachmittag)/, NORDEN],
-  [/^Haktarat Ketoret/, KIJOR, [45, TOR], [64, INNEN]],
+  [/^Haktarat Ketoret/, KIJOR, [52, TOR], [69, INNEN]],
   [/^Ketoret (?!lifnai)/, FEUER, [36, KIJOR], [66, TOR], [86, INNEN]],
   [/^Birkat Kohanim/, STUFEN],
   [/^(Ha'ala'at|Darbringung)/, RAMPE],

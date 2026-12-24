@@ -25,7 +25,7 @@ export function anleitung() {
   for (const [name, text] of SCHRITTE) {
     const li = document.createElement('li'),
       b = document.createElement('b');
-    b.textContent = name;
+    b.textContent = `${name}:`;
     li.append(b, ' ', text);
     liste.append(li);
   }
