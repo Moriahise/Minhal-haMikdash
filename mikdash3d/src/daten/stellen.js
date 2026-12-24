@@ -179,7 +179,7 @@ const dienst = {
     stellen: [['Taanit 4:5', 'die neun Zeiten des Holzes mit den Namen der Familien']],
   },
   'Minchat HaOmer': {
-    text: 'Am 16. Nissan wird das Maß der neuen Gerste geschwungen und eine Handvoll auf dem Altar geräuchert. Sie ist am Ausgang des ersten Festtags geschnitten, geröstet und durch dreizehn Siebe gegeben worden. Den Rest essen die Kohanim.',
+    text: 'Am 16. Nissan wird das Maß der neuen Gerste geschwungen. Eine Handvoll davon räuchert man auf dem Altar. Die Gerste ist am Ausgang des ersten Festtags geschnitten, geröstet und durch dreizehn Siebe gegeben worden. Den Rest essen die Kohanim.',
     stellen: [
       ['Menachot 10:1–4', 'Schneiden am Ausgang des Festtags, Rösten, Mahlen, dreizehn Siebe'],
       ['Wajikra 23:10–14', 'die erste Garbe, das Schwingen und das Lamm'],
@@ -204,7 +204,7 @@ const dienst = {
     meinung: ['Rabbi Jehuda: Die dritte Gruppe kam nie bis »Ahawti«, weil sie klein war (Pessachim 5:7).'],
   },
   'Tamid · Nachmittag': {
-    text: 'Das zweite Lamm wird nach achteinhalb Stunden des Tages geschlachtet, eine Stunde später dargebracht. Vor Pessach geschieht es eine Stunde früher; fällt dieser Tag auf einen Freitag, noch eine Stunde früher.',
+    text: 'Nach achteinhalb Stunden des Tages wird das zweite Lamm geschlachtet. Eine Stunde später wird es dargebracht. Vor Pessach geschieht es eine Stunde früher; fällt dieser Tag auf einen Freitag, noch eine Stunde früher.',
     stellen: [
       ['Pessachim 5:1', 'Zeiten an gewöhnlichen Tagen und vor Pessach'],
       ['Tamid 4:1', 'das Nachmittagslamm am nordöstlichen Eck'],
@@ -228,13 +228,29 @@ const dienst = {
     ],
   },
   'Magrefa-Signal': {
-    text: 'Der Klang der Magrefa ruft die Levi’im zum Gesang; zum Weinguss singen sie den Psalm des Tages. Zwei Kohanim blasen Tekia, Terua, Tekia auf silbernen Trompeten, und Ben Arsa schlägt die Zimbel. An jedem Abschnitt wirft sich das Volk nieder.',
+    text: 'Der Klang der Magrefa ruft die Levi’im zum Gesang. Zum Weinguss singen sie den Psalm des Tages. Zwei Kohanim blasen Tekia, Terua, Tekia auf silbernen Trompeten, und Ben Arsa schlägt die Zimbel. An jedem Abschnitt wirft sich das Volk nieder.',
     stellen: [
       ['Tamid 5:6', 'die Magrefa ruft Kohanim und Levi’im'],
       ['Tamid 7:3–4', 'Trompeten, Zimbel und die Psalmen der Woche'],
     ],
   },
+  'Darbringung · Nachmittag': {
+    text: 'Die Teile des zweiten Lamms kommen auf den Altar, dann folgen Ketoret, Mehl und Wein.',
+    stellen: [
+      ['Pessachim 5:1', 'Darbringung eine Stunde nach der Schechita'],
+      ['Joma 3:5', 'das Ketoret des Nachmittags zwischen Opferteilen und Weinguss'],
+    ],
+  },
+  'Nisuch HaMayim': {
+    text: 'Ein Kohen gießt Wasser aus dem Schiloach auf den Altar, neben dem Wein. Eine goldene Kanne fasst drei Log; am Wassertor bläst man Tekia, Terua, Tekia. Oben stehen zwei silberne Schalen bereit, westlich die für Wasser, östlich die für Wein. Seit einmal jemand das Wasser über seine Füße goss, ruft man dem Kohen zu: »Hebe deine Hand!«',
+    stellen: [
+      ['Sukka 4:9', 'Kanne, Wassertor, Schalen und Guss'],
+      ['Sukka 4:10', 'am Schabbat: Wasser vom Vortag in einem goldenen Gefäß'],
+    ],
+    meinung: ['Rabbi Jehuda: Er gießt mit einem Log, und zwar an allen acht Tagen (Sukka 4:9).'],
+  },
   'Simchat Beit HaSho’eva': {
+    text: 'In der Ezrat Naschim brennen goldene Leuchter, und Fromme tanzen mit Fackeln vor dem Volk. Auf den fünfzehn Stufen spielen die Levi’im ohne Zahl. Kein Hof in Jeruschalajim blieb ohne dieses Licht. Um den Hahnenschrei blasen zwei Kohanim und ziehen zum Osttor.',
     stellen: [
       ['Sukka 5:1', 'nicht am Schabbat und nicht am Jom Tow'],
       ['Sukka 5:2–4', 'Leuchter, Tanz mit Fackeln, Levi’im auf den fünfzehn Stufen'],
@@ -313,7 +329,7 @@ const dienst = {
     meinung: ['Rabbi Elieser: Er bleibt an einem Platz stehen und erreicht von dort alle vier Ecken (Joma 5:5).'],
   },
   'Vidui 3': {
-    text: 'Über dem Bock für Asasel bekennt er für ganz Jisrael; dann wird dieser in die Wüste geführt. Hören Kohanim und Volk den Namen aus seinem Mund, knien sie, werfen sich nieder und fallen auf ihr Angesicht.',
+    text: 'Über dem Bock für Asasel bekennt er für ganz Jisrael. Dann wird dieser in die Wüste geführt. Hören Kohanim und Volk den Namen aus seinem Mund, knien sie, werfen sich nieder und fallen auf ihr Angesicht.',
     stellen: [
       ['Joma 6:2', 'das dritte Bekenntnis und die Antwort des Volkes'],
       ['Joma 6:3–6', 'der Weg in die Wüste mit zehn Hütten'],
@@ -345,7 +361,7 @@ const dienst = {
     ],
   },
   'Tevila 5': {
-    text: 'Nach der fünften Tewila räuchert er das Ketoret des Nachmittags und versorgt die Lampen. Danach bekommt er seine eigenen Kleider, und man begleitet ihn nach Hause. Weil er in Frieden herauskam, feiert er mit seinen Freunden.',
+    text: 'Nach der fünften Tewila bringt er das Ketoret des Nachmittags dar und versorgt die Lampen. Danach bekommt er seine eigenen Kleider, und man begleitet ihn nach Hause. Weil er in Frieden herauskam, feiert er mit seinen Freunden.',
     stellen: [['Joma 7:4', 'fünfte Tewila, Ketoret und Lampen, Geleit nach Hause']],
     meinung: [
       'Tamid des Nachmittags: Nach Rambam (Awodat Jom HaKippurim 2:2) wird er schon vor der vierten Tewila dargebracht; das Modell zeigt ihn bei der fünften.',
@@ -533,13 +549,31 @@ const VERSE = {
   39: 'heshbon jazer',
 };
 const stadt = {
-  jerusalem: { stellen: [['II Schmuel 5:9', 'David wohnt in der Burg und nennt sie Stadt Davids']] },
-  bethlehem: { stellen: [['Bereschit 35:19', 'Rachel wird am Weg nach Efrat begraben, »das ist Beit Lechem«']] },
-  shiloh: { stellen: [['Jehoschua 18:1', 'ganz Jisrael versammelt sich in Schilo; dort steht das Zelt']] },
-  jericho: { stellen: [['Jehoschua 6:1–2', 'Jericho verschlossen vor Jisrael']] },
-  beersheba: { stellen: [['Bereschit 21:31', 'Name des Ortes: dort schworen beide']] },
+  jerusalem: {
+    text: 'David wohnt in der Burg und nennt sie Stadt Davids. Hierher führen die Wege aus dem ganzen Land.',
+    stellen: [['II Schmuel 5:9', 'David wohnt in der Burg und nennt sie Stadt Davids']],
+  },
+  bethlehem: {
+    text: 'Am Weg nach Efrat, »das ist Beit Lechem«, wurde Rachel begraben.',
+    stellen: [['Bereschit 35:19', 'Rachel wird am Weg nach Efrat begraben, »das ist Beit Lechem«']],
+  },
+  shiloh: {
+    text: 'In Schilo versammelte sich ganz Jisrael und stellte dort das Zelt der Begegnung auf.',
+    stellen: [['Jehoschua 18:1', 'ganz Jisrael versammelt sich in Schilo; dort steht das Zelt']],
+  },
+  jericho: {
+    text: 'Die Stadt war vor Jisrael fest verschlossen, bis der Ewige sie in Jehoschuas Hand gab.',
+    stellen: [['Jehoschua 6:1–2', 'Jericho verschlossen vor Jisrael']],
+  },
+  beersheba: {
+    text: 'Der Name erinnert an den Schwur, den Awraham und Awimelech hier leisteten.',
+    stellen: [['Bereschit 21:31', 'Name des Ortes: dort schworen beide']],
+  },
   dan: { stellen: [['Schoftim 18:29', 'die Stadt hieß früher Lajisch']] },
-  elath: { stellen: [['I Melachim 9:26', 'Ezjon-Gewer bei Elot am Schilfmeer']] },
+  elath: {
+    text: 'Hafen am Schilfmeer: In Ezjon-Gewer bei Elot baute König Schlomo Schiffe.',
+    stellen: [['I Melachim 9:26', 'Ezjon-Gewer bei Elot am Schilfmeer']],
+  },
 };
 for (const [vers, namen] of Object.entries(VERSE))
   for (const id of namen.split(' '))

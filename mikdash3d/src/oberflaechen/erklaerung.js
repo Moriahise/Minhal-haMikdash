@@ -170,7 +170,9 @@ function quellen(angabe, eintrag, nurErsatz) {
       ? !(nurErsatz ? ersatz.some((n) => n.buch === a.buch) : neu.length)
       : !ersatz.some((n) => n.adresse === a.adresse),
   );
-  return [...ersatz, ...bleibt];
+  // Beruht der Text auf einem Fundbericht (nur fremde Seiten genannt), steht dieser vor der ergänzten Stelle.
+  const bericht = bleibt.some((q) => q.adresse) && !bleibt.some((q) => q.buch) && !alt.some((q) => q.buch);
+  return bericht ? [...bleibt, ...ersatz] : [...ersatz, ...bleibt];
 }
 /** »Middot 2:3; 3:7«: höchstens zwei Stellen für die Karte */
 function quelleKurz(liste) {
@@ -209,23 +211,48 @@ export function saetze(text) {
     return a;
   }, []);
 }
-/** So viel passt sicher in zwei Zeilen der Karte (390 px breit, 14 px Schrift) */
-const LAENGE = 88;
+/**
+ * Trennt Sachliches von Sätzen über das Modell. Beginnt ein Satz mit »Sie« oder »Dort«, gehört er zu seinem Vorgänger;
+ * sonst stünde er ohne Bezug da.
+ */
+function teile(text) {
+  const sachlich = [],
+    modell = [];
+  let zuletzt = sachlich;
+  for (const s of saetze(text)) {
+    const haengtAn = /^(?:Er|Sie|Es|Ihre?|Seine?|Dies\w*|Dort|Dabei|Dafür|Deren|Dessen)\b/.test(s);
+    zuletzt = IST_ANNAHME.test(s) || (haengtAn && zuletzt === modell) ? modell : sachlich;
+    zuletzt.push(s);
+  }
+  return { sachlich, modell };
+}
+/** So viel passt in zwei Zeilen der Karte (390 px breit, 14 px Schrift) */
+const LAENGE = 90;
+const geschlossen = (s) =>
+  [
+    ['»', '«'],
+    ['„', '“'],
+    ['(', ')'],
+  ].every(([auf, zu]) => s.split(auf).length <= s.split(zu).length);
 /** Kürzt am Satzende; ist schon der erste Satz zu lang, an einer Satzpause, sonst zwischen zwei Wörtern. */
 export function kuerze(text, laenge = LAENGE) {
-  const alle = saetze(text),
-    liste = [...alle.filter((s) => !IST_ANNAHME.test(s)), ...alle.filter((s) => IST_ANNAHME.test(s))];
-  if (!liste.length) return '';
-  let kurzfassung = '';
-  for (const s of liste) {
-    if (kurzfassung.length + s.length + 1 > laenge) break;
-    kurzfassung += (kurzfassung && ' ') + s;
+  const { sachlich, modell } = teile(text),
+    [erster, ...weitere] = sachlich.length ? sachlich : modell;
+  if (!erster) return '';
+  if (erster.length <= laenge) {
+    let erg = erster;
+    for (const s of weitere) {
+      if (erg.length + s.length + 1 > laenge) break;
+      erg += ' ' + s;
+    }
+    return erg;
   }
-  if (kurzfassung) return kurzfassung;
-  const s = liste[0].slice(0, laenge - 1);
-  const pause = Math.max(...[', ', '; ', ': ', ' – ', ' · '].map((z) => s.lastIndexOf(z)));
-  const ende = pause > laenge * 0.5 ? pause : s.lastIndexOf(' ');
-  return s.slice(0, ende > 0 ? ende : s.length).replace(/[\s,;:–·(»]+$/, '') + ' …';
+  const s = erster.slice(0, laenge - 1);
+  let ende = 0;
+  for (const m of s.matchAll(/[,;:] | [–·] /g))
+    if (m.index > laenge * 0.45 && geschlossen(s.slice(0, m.index))) ende = m.index;
+  ende ||= s.lastIndexOf(' ');
+  return s.slice(0, ende > 0 ? ende : s.length).replace(/[\s,;:–·(»„]+$/, '') + ' …';
 }
 
 // ---------- Was ist im Bild? ----------
@@ -424,13 +451,13 @@ function zuLand() {
       dach: 'Eretz Jisrael',
       ...teileName(c.name),
       ...(c.he && { he: c.he }),
-      text: (c.tribe === 'Orientierungsort' ? '' : `${stand} in ${c.tribe}. `) + c.note,
+      text: eintrag?.text || (c.tribe === 'Orientierungsort' ? '' : `${stand} in ${c.tribe}. `) + c.note,
       fakten: [
         c.priest || !c.family || c.tribe === 'Orientierungsort' ? '' : `Familie der Levi’im: ${c.family}`,
         umland && `Umland: ${umland}`,
       ],
       quellen: quellen(c.source, eintrag),
-      annahme: [`${c.location}.`],
+      annahme: [eintrag?.text && c.note, `${c.location}.`],
     };
   }
   const f = String(country.focusPlace || ''),
@@ -593,9 +620,7 @@ function quellenliste(liste) {
 }
 /** Text, Meinungen und Annahmen eines Gegenstands; Sätze über das Modell stehen bei den Annahmen */
 function gliedere(g) {
-  const alle = saetze(g.text),
-    sachlich = alle.filter((t) => !IST_ANNAHME.test(t)),
-    modell = alle.filter((t) => IST_ANNAHME.test(t));
+  const { sachlich, modell } = teile(g.text);
   return {
     text: (sachlich.length ? sachlich : modell).join(' '),
     annahme: [...new Set([...(sachlich.length ? modell : []), ...(g.annahme || [])])].filter(Boolean),
