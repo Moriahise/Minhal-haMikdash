@@ -267,8 +267,9 @@ export function arawa({ a, D }, runden) {
 /** Freude des Wasserschöpfens: die Nacht hindurch in der Esrat Naschim bis zum Hahnenruf (Sukka 5:2–4; 51b). */
 export function simchaNacht({ a }, morgen) {
   const ruf = morgen - min(300, f * 0.1), // Hahnenruf vor dem ersten Dienst
-    ende = ruf + 78;
-  if (T < a - 220 || T > ende + 800) return;
+    ende = ruf + 78,
+    vorher = a - min(400, f * 0.55); // so früh kommen die Ersten, damit der Hof zu Beginn voll ist
+  if (T < vorher - 20 || T > ende + 800) return;
   const z = HOEHE.nashim;
   // Vier junge Kohanim mit Ölkrügen an die Leitern der goldenen Leuchter
   reihe(4, (i) =>
@@ -398,7 +399,7 @@ export function simchaNacht({ a }, morgen) {
       if (T < von)
         zeige(
           id + i,
-          a - 215 + i * 1.7,
+          vorher - 15 + i * 1.7,
           von,
           CHULDA_O,
           [
@@ -450,7 +451,7 @@ export function simchaNacht({ a }, morgen) {
         v: 2.9,
       },
     ];
-    const q = T < a - 200 + i * 1.4 ? null : stelle(planen(CHULDA_O, schritte, a - 200 + i * 1.4), T);
+    const q = T < vorher + i * 1.4 ? null : stelle(planen(CHULDA_O, schritte, vorher + i * 1.4), T);
     if (q?.s.da && i % 3 === 0 && (T - a + i * 7) % 60 < 34) q.s = { ...q.s, clip: 'Sing' };
     male(4100 + i, q, { role: 'visitor', frau: false });
   });

@@ -1771,8 +1771,10 @@ export function baueTageslauf(zeug, uhr, liste) {
     nachtwache(abend.nacht, frueh.licht);
   }
   if (T > heute.nacht) torschluss(heute.such(/Tore & Nacht/));
+  // Am Jom Kippur dient von der ersten Tewila an nur noch der Kohen Gadol (Rambam, Awodat Jom HaKippurim 1:2)
+  const glutBis = (t) => (t.jk ? t.z[2].a : t.such(/Terumat HaDeshen$/).a - 10);
   // Nachts brennt es weiter: Glieder und Fette vom Abend (Berachot 1:1; Tamid 2:1), bis zum Entaschen
-  feuerdienst(gestern.nacht, heute.jk ? heute.licht : heute.such(/Terumat HaDeshen$/).a - 10, 3104);
+  feuerdienst(gestern.nacht, glutBis(heute), 3104);
   feuerdienst(feuerAb, heute.nacht + 20);
-  feuerdienst(heute.nacht, morgen.jk ? morgen.licht : morgen.such(/Terumat HaDeshen$/).a - 10, 3104);
+  feuerdienst(heute.nacht, glutBis(morgen), 3104);
 }

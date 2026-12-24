@@ -4,6 +4,7 @@
 //   3. Niemand steht in Mauern oder Geräten, in der Luft oder im Boden (Hindernisraster aus dem gebauten Netz).
 //   4. Einmaliges geschieht genau einmal, in der Reihenfolge der Mischna.
 //   5. Schnelle Stufen: dieselben Szenen wie im Stand 20b68aa (Prüfsummen in ablauf-stand.json).
+//   6. Ansicht: Wer an der Uhr stellt, sieht sofort den richtigen Dienst; im Zeitraffer bleibt jede Szene acht Sekunden.
 // Aufruf: npm run dev in einem Fenster, dann: node tests/ablauf.mjs
 // Adresse: URL_NEU, sonst http://127.0.0.1:5199/. NUR=Datum,… prüft einzelne Tage in beiden Stufen; AUSFUEHRLICH=1 nennt jede Stelle.
 // node tests/ablauf.mjs --festhalten schreibt ablauf-stand.json neu (nur aus einem geprüften alten Stand!).
@@ -97,6 +98,48 @@ async function schnell(page) {
         }
       }
     return stand;
+  });
+}
+
+// ---------- Ansicht ----------
+async function ansicht(page) {
+  return page.evaluate(async () => {
+    const e = await import('/src/simulation/engine.js'),
+      { frame } = await import('/src/simulation/schleife.js'),
+      { DREI } = await import('/src/scene/mesh3d.js'),
+      { mikdash, waehleBlick } = await import('/src/mikdash/ansicht.js'),
+      fehler = [];
+    DREI.renderer.zeichne = () => {};
+    waehleBlick('asara', true);
+    let t = 5e6;
+    const bilder = (n, ms = 100) => {
+        for (let i = 0; i < n; i++) frame((t += ms));
+      },
+      soll = () => e.events.reduce((g, v, k) => (v.h <= e.sim.h + 1e-9 ? k : g), 0),
+      gleich = (text) => mikdash.szene === soll() || fehler.push(`${text}: Szene ${mikdash.szene} statt ${soll()}`);
+    e.setDay('2026-06-10', 10);
+    e.sim.running = true;
+    for (const speed of [86400, 8640, 180, 60]) {
+      e.sim.speed = speed;
+      e.sim.h = 10;
+      bilder(2);
+      for (const h of [7.05, 20.5, 3.95, 16.9]) {
+        e.sim.h = h;
+        bilder(1);
+        gleich(`Regler auf ${h} bei Stufe ${speed}`);
+        bilder(1);
+      }
+    }
+    e.sim.speed = 60; // ein Tag in einer Minute: 0,2 Stunden je halbe Sekunde
+    e.sim.h = 5.9;
+    bilder(1);
+    const zuerst = mikdash.szene,
+      wechsel = t;
+    while (mikdash.szene === zuerst && t - wechsel < 20000) bilder(1);
+    if (t - wechsel < 7800 || t - wechsel > 8600)
+      fehler.push(`Zeitraffer: Szene bleibt ${(t - wechsel) / 1000} s statt 8`);
+    e.setDay('2026-06-10', 10);
+    return fehler;
   });
 }
 
@@ -437,6 +480,12 @@ if (!process.env.NUR)
       `Schnelle Stufen: ${Object.keys(alt).length} Dienste wie im Stand 20b68aa, ${anders.length} abweichend`,
     );
     for (const k of anders.slice(0, 8)) console.log('  MANGEL', k);
+    const q = await seite(),
+      f = await ansicht(q);
+    await q.close();
+    schlecht += f.length;
+    console.log(`Ansicht: Wechsel der Szenen, ${f.length} Mängel`);
+    for (const x of f) console.log('  MANGEL', x);
   });
 await Promise.all(
   Array.from({ length: 4 }, async () => {
