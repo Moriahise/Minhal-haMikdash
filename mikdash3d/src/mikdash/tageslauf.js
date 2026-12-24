@@ -603,7 +603,7 @@ function ersterPayis({ a, D }) {
     }),
   );
   const ab = a + min(treffen - a + 12, D * 0.42);
-  payis(ab, ab + min(22, D * 0.17), ab + min(95, D * 0.4), a + D, 'Payis · Los der Dienste');
+  payis(ab, ab + min(70, D * 0.17), ab + min(230, D * 0.4), a + D, 'Payis · Los der Dienste');
 }
 /** Terumat HaDeschen (Tamid 1:4; Joma 1:8). Liefert den Augenblick, in dem die Asche liegt. */
 function terumatHaDeschen({ a, D }) {
