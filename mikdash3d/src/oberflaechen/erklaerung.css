@@ -1,0 +1,181 @@
+/* Erklärungskarte und ausführlicher Text. Aufbau: erklaerung.js. Farben und Maße kommen aus menue.css. */
+
+/* ---- Karte im Bild ---- */
+
+.ob-karte {
+  box-sizing: border-box;
+  width: 390px;
+  max-width: 100%;
+  padding: 13px 16px 6px;
+  border: 1px solid var(--ob-linie);
+  border-radius: var(--ob-ecke);
+  background: var(--ob-flaeche);
+  box-shadow: var(--ob-schatten);
+  color: var(--ob-text);
+  font: 400 14px/1.45 var(--ob-schrift);
+  text-align: left;
+}
+.ob-karte-titel {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.ob-karte .ob-karte-text {
+  margin: 5px 0 0;
+  color: var(--ob-text-leise);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ob-karte-text:empty {
+  display: none;
+}
+.ob-karte-fuss {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ob-karte-quelle {
+  min-width: 0;
+  color: var(--ob-gold-hell);
+  font-size: 13px;
+  line-height: 1.3;
+}
+.ob-karte-quelle.ist-annahme {
+  color: var(--ob-text-leise);
+  font-style: italic;
+}
+.ob-karte button.ob-karte-mehr,
+.ob-karte button.ob-karte-mehr:hover {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  min-width: var(--ob-tipp);
+  min-height: var(--ob-tipp);
+  margin: 0 -10px 0 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--ob-ecke-klein);
+  background: none;
+  color: var(--ob-gold-hell);
+  font: 600 14px/1.2 var(--ob-schrift);
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+.ob-karte button.ob-karte-mehr:hover {
+  background: var(--ob-gewaehlt);
+}
+.ob-karte button.ob-karte-mehr:focus-visible {
+  outline: 2px solid var(--ob-gold-hell);
+  outline-offset: -2px;
+}
+.ob-karte-mehr::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentcolor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+
+/* ---- Ausführlicher Text ---- */
+
+.ob-erklaerung {
+  color: var(--ob-text);
+  font: 400 16px/1.6 var(--ob-schrift);
+  text-align: left;
+  overflow-wrap: break-word;
+}
+.ob-erklaerung-dach,
+.ob-erklaerung-tag {
+  color: var(--ob-text-leise);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ob-erklaerung h3 {
+  margin: 2px 0 4px;
+  color: var(--ob-text);
+  font: 600 20px/1.3 var(--ob-schrift);
+  letter-spacing: normal;
+}
+.ob-erklaerung h3 .ob-erklaerung-he {
+  color: var(--ob-gold-hell);
+  font-weight: 400;
+}
+.ob-erklaerung p {
+  margin: 12px 0 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+.ob-erklaerung .ob-erklaerung-leise {
+  color: var(--ob-text-leise);
+  font-size: 14px;
+}
+.ob-erklaerung-teil {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ob-linie);
+}
+.ob-erklaerung h4 {
+  margin: 0 0 6px;
+  color: var(--ob-gold-hell);
+  font: 600 15px/1.35 var(--ob-schrift);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.ob-erklaerung-teil ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ob-erklaerung-teil li {
+  margin: 0;
+  color: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.ob-erklaerung-teil li + li {
+  margin-top: 8px;
+}
+.ob-erklaerung-zusatz p {
+  margin-top: 4px;
+  font-size: 15px;
+}
+.ob-erklaerung-quellen a {
+  display: inline-block;
+  padding: 3px 0;
+  color: var(--ob-gold-hell);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.ob-erklaerung-quellen a:hover {
+  text-decoration-thickness: 2px;
+}
+.ob-erklaerung-quellen a:focus-visible {
+  outline: 2px solid var(--ob-gold-hell);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+.ob-erklaerung-vermerk {
+  display: block;
+  color: var(--ob-text-leise);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ob-erklaerung-annahmen li,
+.ob-erklaerung-keine {
+  color: var(--ob-text-leise);
+  font-size: 14px;
+}
+.ob-erklaerung .ob-erklaerung-dialog {
+  width: 100%;
+  margin-top: 20px;
+  font-size: 15px;
+  white-space: normal;
+}
