@@ -66,6 +66,11 @@ setzeStufe(speed); laeuft(); setzeLauf(an);
 naechsterDienst(); // springt an den Beginn des nächsten Dienstes, auch über Mitternacht
 jetztInJerusalem(); // Echtzeit, folgt der Uhr in Israel; mitlaufend() ist wahr, bis jemand die Zeit von Hand ändert
 mitlaufend();
+
+// src/oberflaechen/erklaerung.js (Paket 1.5)
+kurz(); // { titel, text, quelle } zu dem, was gerade im Bild ist (Ort, Raum, Dienst oder Thema); text höchstens 2 Zeilen
+mehr(el); // ausführlicher Text mit Quellen, Meinungen und Annahmen; passt als freier Inhalt in erzeugeMenue
+wechsel(rueckruf); // ruft bei jeder Änderung von kurz(); liefert eine Funktion zum Abmelden
 ```
 
 ## Etappe 2 · Kern, Hindernisse, Testpilger
