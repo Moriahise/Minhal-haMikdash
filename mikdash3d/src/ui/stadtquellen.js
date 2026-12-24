@@ -23,15 +23,14 @@ Object.assign(CAMERA_PRESETS3, {
   palace: { target: [102, 16, 85], distance: 77 },
   cedars: { target: [107.5, 9, 113], distance: 52 },
 });
-function jumpToIsraelNow() {
+function jumpToIsraelNow(lauf = 'Zeitraffer läuft') {
   applyIsraelTime(israelNow());
   setDay(sim.iso, sim.h);
   roomAnimation.key = '';
   scene3d.key = '';
   save();
-  toast('Aktuelles Datum & Uhrzeit in Israel · Zeitraffer läuft');
+  toast('Aktuelles Datum & Uhrzeit in Israel · ' + lauf);
 }
-$('israelnow').onclick = jumpToIsraelNow;
 function royalCitySources() {
   modal(
     'Jerusalem · Stadtmauer, Palast und Zedern',
@@ -49,4 +48,4 @@ function royalCitySources() {
   );
 }
 $('royalcitysources').onclick = royalCitySources;
-export { royalCitySources };
+export { jumpToIsraelNow, royalCitySources };

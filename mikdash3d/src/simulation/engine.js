@@ -31,6 +31,10 @@ import {
 } from './tagesablauf.js';
 import { lastRoomEvent, setLastRoomEvent } from '../ui/raumpanel.js';
 
+// Sekunden je Tag. Ab NACH_UHR folgt die Uhr der Geräteuhr (zeit.js), darunter zählt die Schleife Bild für Bild.
+const ECHTZEIT = 86400,
+  NACH_UHR = 8640,
+  STUFEN = [ECHTZEIT, NACH_UHR, 180, 60, 10, 0.8];
 let Y = makeYear(heb(todayISO()).year),
   sim = {
     iso: Y.start,
@@ -61,7 +65,7 @@ function validateSave(o) {
     !Number.isFinite(s.h) ||
     s.h < 0 ||
     s.h >= 24 ||
-    ![180, 60, 10, 0.8].includes(s.speed) ||
+    !STUFEN.includes(s.speed) ||
     typeof s.running !== 'boolean' ||
     typeof s.loop !== 'boolean' ||
     !Array.isArray(s.completed) ||
@@ -119,6 +123,12 @@ function log(text) {
 function hh(h) {
   let m = Math.floor(h * 60);
   return pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60);
+}
+/** Echtzeit mit Sekunden, sonst scheint die Uhr zu stehen */
+function uhrzeit() {
+  if (sim.speed !== ECHTZEIT) return hh(sim.h);
+  const s = Math.floor(sim.h * 3600 + 1e-4); // Rundungsrest: 14:03:00 soll nicht als 14:02:59 erscheinen
+  return [s / 3600, (s / 60) % 60, s % 60].map((v) => pad(Math.floor(v))).join(':');
 }
 function save() {
   try {
@@ -226,7 +236,7 @@ function refresh(force = false) {
       trackTimelineButton(i);
     }
   }
-  $('clock').textContent = hh(sim.h);
+  $('clock').textContent = uhrzeit();
   $('civilIsrael').textContent = sim.iso.split('-').reverse().join('.') + ' · Israel / Simulation';
   $('time').value = Math.floor(sim.h * 60);
   const sun = sunlight(sim.iso);
@@ -509,6 +519,8 @@ export function setModalWasRunning(wert) {
 }
 
 export {
+  ECHTZEIT,
+  NACH_UHR,
   Y,
   activeIndex,
   advance,

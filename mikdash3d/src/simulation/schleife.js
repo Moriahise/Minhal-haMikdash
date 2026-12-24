@@ -19,6 +19,7 @@ import { roomTick } from '../ui/raumpanel.js';
 import { tickRoomAnimation, updateMotionPanel } from './raumarbeit.js';
 import { draw } from '../ui/karte.js';
 import { TAKT } from '../ui/musiktakt.js';
+import { stelleNachUhr } from './zeit.js';
 
 setDay(sim.iso, sim.h);
 save();
@@ -32,7 +33,8 @@ function frame(ms) {
   const dt = Math.max(0, Math.min(0.25, (ms - lastUI) / 1000 || 0));
   setLastUI(ms);
   setElapsed(elapsed + dt);
-  if (sim.running) {
+  // Echtzeit und Ruhig folgen der Geräteuhr und warten deshalb auch nicht auf das Lied.
+  if (!stelleNachUhr() && sim.running) {
     let stunden = (dt * 24) / sim.speed;
     // »Dienst wartet auf das Lied«: Die Uhr hält kurz vor dem nächsten Dienst an, bis das Lied zu Ende ist.
     if (sim.speed >= 60 && TAKT.wartet())
