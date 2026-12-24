@@ -297,6 +297,9 @@ body:has(> .ob-blatt:not([hidden])) .bt :is(.bt-karte, .bt-hinweis) {
 .ob-menue.ob-frei .bt-zeitfeld .ob-menue-inhalt {
   padding: 2px 8px 10px;
 }
+.ob-menue.ob-blatt .bt-zeitfeld .ob-menue-inhalt {
+  padding-inline: 12px;
+}
 .bt-zeitfeld {
   width: 360px;
 }
@@ -677,6 +680,22 @@ html.bt-an #modal .days button {
   .bt-karte {
     bottom: max(10px, env(safe-area-inset-bottom));
     width: 340px;
+  }
+  .bt-karte .ob-karte-titel {
+    -webkit-line-clamp: 1;
+  }
+  .bt-karte .ob-karte-text {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .bt-zu .ob-karte-text {
+    display: none;
+  }
+  /* Das Blatt endet unter der Leiste, statt sie halb zu verdecken. */
+  html.bt-an .ob-blatt .ob-menue-feld {
+    max-height: calc(100% - max(8px, env(safe-area-inset-top)) - 52px);
   }
   .bt-zeitfeld .ob-menue-inhalt {
     display: grid;

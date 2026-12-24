@@ -222,10 +222,11 @@ function stopp() {
   el.remove();
   leiste.unten.remove();
   wurzel.classList.remove(AN);
+  if (!wurzel.classList.length) wurzel.removeAttribute('class');
   if (schirm) schirm.content = vorher.schirm;
   view.randtexte = true;
   view.kompass = vorher.kompass;
-  passeKameraAn(1);
+  passeKameraAn(2); // wieder die Abstände der breiten Seite
   if (vorher.thema && country.scope === 'mikdash' && !roomView) setCountryScope(vorher.thema);
   window.dispatchEvent(new Event('resize'));
   for (const [e, oben, links] of vorher.rollen) {

@@ -5,7 +5,7 @@ import { BLICKE, ORTE } from '../../mikdash/orte.js';
 import { orbit3 } from '../../scene/mesh3d.js';
 import { roomView } from '../../ui/raumpanel.js';
 import { seitenmenue, unterseite } from './hilfen.js';
-import { betreteRaum, blickname, inDenMikdash, ortsname, richteAus, zeigeBlick, zeigeOrt } from './szene.js';
+import { betreteRaum, blickname, inDenMikdash, richteAus, zeigeBlick, zeigeOrt } from './szene.js';
 
 const klicke = (id) => document.getElementById(id).click();
 const UEBERBLICK = 'Überblick',
@@ -73,7 +73,7 @@ export const ortmenue = (knopf) =>
           })),
       },
       kammern: {
-        titel: () => `Kammern von innen${roomView ? ` · ${ortsname()}` : ''}`,
+        titel: () => 'Kammern von innen',
         inhalt: () =>
           kammern.map((r) => ({
             text: r.name,

@@ -58,22 +58,26 @@ export const gezeigt = () => (country.scope === 'mikdash' && events[mikdash.szen
 
 // ---- Kamera ----
 
-let faktor = 1;
-// Die Blicke sind für breite Bilder gewählt. Auf hohen Schirmen rückt die Kamera zurück, sonst fehlen die Seiten.
-const weite = () => Math.min(1.5, Math.max(1, (1.25 / (W / H)) ** 0.5));
+let form = 2; // Breite durch Höhe, für die der Abstand zuletzt gestellt wurde; ab 1,25 passen die Blicke wie sie sind
 const blick = () => BLICKE.find((b) => b.id === mikdash.blick);
+/** Die Blicke sind für breite Bilder gewählt. Auf hohen Schirmen rückt die Kamera zurück, sonst fehlen die Seiten. */
+function abstand(weit, w = form) {
+  if (weit < 40) return weit; // In Räumen stünde sie sonst hinter der Wand.
+  return weit * Math.min(1.5, Math.max(1, (1.25 / w) ** 0.5));
+}
 function passeFlugAn() {
-  const f = mikdash.flug;
-  faktor = weite();
-  if (f) f.nach = { ...f.nach, abstand: f.nach.abstand * faktor };
-  else mikdash.camera.distance *= faktor;
+  const f = mikdash.flug,
+    c = mikdash.camera;
+  form = W / H;
+  if (f) f.nach = { ...f.nach, abstand: abstand(f.nach.abstand) };
+  else c.distance = abstand(c.distance);
 }
 /** Neue Bildform: den Abstand nachführen, solange niemand selbst gezoomt hat. */
-export function passeKameraAn(neu = weite()) {
+export function passeKameraAn(neu = W / H) {
   const c = mikdash.camera,
     b = blick();
-  if (b && !mikdash.flug && Math.abs(c.distance - b.abstand * faktor) < 0.01) c.distance = b.abstand * neu;
-  faktor = neu;
+  if (b && !mikdash.flug && Math.abs(c.distance - abstand(b.abstand)) < 0.01) c.distance = abstand(b.abstand, neu);
+  form = neu;
 }
 export function zeigeBlick(id) {
   inDenMikdash();
@@ -82,6 +86,7 @@ export function zeigeBlick(id) {
 }
 export function zeigeOrt(id) {
   inDenMikdash();
+  mikdash.camera.bird = mikdash.camera.orbit = false; // wie bei den Blicken: ein Ziel, eine Richtung
   const wahl = $('mikdashort');
   wahl.value = id;
   wahl.dispatchEvent(new Event('change'));
@@ -111,9 +116,13 @@ export function blickZum(e) {
   if (e.site === 'women') return 'nashim';
   return e.type === 'guard' ? 'gesamt' : 'asara';
 }
+/** Nach einem Sprung erscheint der neue Dienst sofort, auch wenn der alte noch keine acht Sekunden zu sehen war. */
+export function zeigeSofort() {
+  mikdash.szene = -1;
+}
 function loeseWahl() {
-  // szene -1: Der neue Dienst erscheint sofort, auch wenn der alte noch keine acht Sekunden zu sehen war.
-  Object.assign(mikdash, { tour: false, dienst: null, szene: -1, ort: null });
+  Object.assign(mikdash, { tour: false, dienst: null, ort: null });
+  zeigeSofort();
 }
 /** Springt an den Beginn des Dienstes. In Echtzeit und Ruhig läuft er weiter; im Zeitraffer bleibt die Uhr stehen. */
 export function zeigeDienst(i) {

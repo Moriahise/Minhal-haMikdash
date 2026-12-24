@@ -32,7 +32,7 @@ export function musikmenue(knopf) {
     platz = document.createComment('Musik');
   const menue = erzeugeMenue({
     knopf,
-    titel: 'Musik zum Dienst',
+    titel: 'Musik',
     inhalt: (el) => {
       musik.before(platz);
       el.append(musik);
