@@ -449,7 +449,7 @@ let schlecht = 0;
 const beginn = Date.now();
 if (festhalten) {
   const p = await seite();
-  fs.writeFileSync(STAND, JSON.stringify(await schnell(p), null, 1) + '\n');
+  fs.writeFileSync(STAND, JSON.stringify(await schnell(p), null, 2) + '\n');
   await browser.close();
   console.log('festgehalten');
   process.exit(0);
