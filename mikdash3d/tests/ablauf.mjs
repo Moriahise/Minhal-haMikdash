@@ -5,7 +5,7 @@
 //   4. Einmaliges geschieht genau einmal, in der Reihenfolge der Mischna.
 //   5. Schnelle Stufen: dieselben Szenen wie im Stand 20b68aa (Prüfsummen in ablauf-stand.json).
 // Aufruf: npm run dev in einem Fenster, dann: node tests/ablauf.mjs
-// Adresse: URL_NEU, sonst http://127.0.0.1:5199/. NUR=Datum,… prüft einzelne Tage; AUSFUEHRLICH=1 nennt jede Stelle.
+// Adresse: URL_NEU, sonst http://127.0.0.1:5199/. NUR=Datum,… prüft einzelne Tage in beiden Stufen; AUSFUEHRLICH=1 nennt jede Stelle.
 // node tests/ablauf.mjs --festhalten schreibt ablauf-stand.json neu (nur aus einem geprüften alten Stand!).
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -20,23 +20,26 @@ try {
 const ADRESSE = process.env.URL_NEU || 'http://127.0.0.1:5199/',
   STAND = new URL('./ablauf-stand.json', import.meta.url),
   festhalten = process.argv.includes('--festhalten');
-// Je Tagesart ein Tag, dazu die Stufe. Echtzeit prüft die Wege, Ruhig, ob die Zeit reicht.
-const TAGE = [
-  ['2026-06-10', 86400, 'gewöhnlicher Tag'],
-  ['2026-06-10', 8640, 'gewöhnlicher Tag'],
-  ['2026-06-13', 86400, 'Schabbat'],
-  ['2026-06-13', 8640, 'Schabbat'],
-  ['2026-06-16', 86400, 'Rosch Chodesch'],
-  ['2026-09-27', 86400, 'Sukkot'],
-  ['2026-09-28', 8640, 'Sukkot'],
-  ['2026-10-02', 86400, 'Hoschana Rabba'],
-  ['2026-04-01', 86400, 'Erev Pessach'],
-  ['2026-04-01', 8640, 'Erev Pessach'],
-  ['2026-04-03', 86400, 'Omer'],
-  ['2026-05-22', 86400, 'Schawuot'],
-  ['2026-09-21', 86400, 'Jom Kippur'],
-  ['2026-09-21', 8640, 'Jom Kippur'],
-].filter(([d]) => !process.env.NUR || process.env.NUR.split(',').includes(d));
+// Je Tagesart ein Tag, dazu die Stufe. Ruhig prüft alle Handlungen und ob die Zeit reicht, Echtzeit die langen Pausen.
+// Die Wege sind in beiden Stufen gleich; ALLES=1 prüft jede Tagesart auch in Echtzeit (rund drei Minuten).
+const ARTEN = [
+    ['2026-06-10', 'gewöhnlicher Tag', true],
+    ['2026-06-13', 'Schabbat'],
+    ['2026-06-16', 'Rosch Chodesch'],
+    ['2026-09-28', 'Sukkot'],
+    ['2026-10-02', 'Hoschana Rabba'],
+    ['2026-04-01', 'Erev Pessach'],
+    ['2026-04-03', 'Omer'],
+    ['2026-05-22', 'Schawuot'],
+    ['2026-09-21', 'Jom Kippur', true],
+    ['2026-03-04', 'Schekalim'],
+    ['2026-03-19', 'Holz und Terumat HaLischka'],
+    ['2026-10-04', 'nach dem Regel'],
+  ],
+  TAGE = ARTEN.flatMap(([d, n, beide]) => [
+    [d, 8640, n],
+    ...(beide || process.env.ALLES || process.env.NUR ? [[d, 86400, n]] : []),
+  ]).filter(([d]) => !process.env.NUR || process.env.NUR.split(',').includes(d));
 
 const browser = await pw.chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
@@ -47,6 +50,7 @@ async function seite() {
   page.on('pageerror', (e) => skript.push(e.message));
   await page.addInitScript(() => (window.requestAnimationFrame = () => 0));
   await page.goto(ADRESSE);
+  if (skript.length) throw Error('Seite lädt nicht: ' + skript[0]);
   await page.evaluate(async () => {
     const { DREI } = await import('/src/scene/mesh3d.js');
     while (!DREI.renderer?.bereit) await new Promise((r) => setTimeout(r, 100));
@@ -159,6 +163,7 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
         [181.8, 187, 90, 93],
         [191.5, 193, 44, 50], // Kammern unter Esrat Jisrael
         [191.5, 193, 85, 91],
+        [49.4, 52.4, 73, 77.4], // Öffnung der äußeren Parochet (Joma 5:1); dahinter ist nichts zu sehen
         [326, 338, 62, 73], // Osttor der Esrat Naschim
         [185, 195, 384, 394], // Chulda-Tore
         [105, 115, 384, 394],
@@ -191,9 +196,11 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
         vorS = -1,
         proben = 0,
         figuren = 0,
-        max = 0;
+        max = 0,
+        raucht = false,
+        beginnRauch = 0;
       const beginn = performance.now(),
-        ruheTakt = speed > 9000 ? 90 : 25;
+        ruheTakt = speed > 9000 ? 150 : 30;
       const probe = (S) => {
         const h = S / f,
           i = e.events.reduce((g, v, k) => (v.h <= h + 1e-9 ? k : g), 0),
@@ -216,7 +223,7 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
             continue;
           }
           const boden = hoehe(a.x, a.y),
-            oben = a.z > 40 || (a.x > 230 && a.x < 330 && a.z > 18), // Obergemächer, Dächer, Empore
+            oben = a.z > 40 || (a.z > 26 && a.y < -4) || (a.x > 230 && a.x < 330 && a.z > 18), // Obergemächer, Dächer, Empore
             tisch = a.x > 134.5 && a.x < 140.5 && a.y > 107 && a.y < 111, // Marmortisch
             stein = a.x > 75.5 && a.x < 80.5 && a.y > 73 && a.y < 77; // Stein vor der Menora
           if (!oben) {
@@ -241,6 +248,7 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
               // Ereignisse zählen: Übergänge
               const auf = (q) => q.x > 133 && q.x < 165 && q.y > 60.5 && q.y < 91;
               if (auf(a) && !auf(v)) for (const p of a.props || []) merke('auf den Altar: ' + p, k, h);
+              if (v.x < 150 && a.x >= 150 && a.y < 60 && a.y > 55) merke('Nordseite nach Osten', k, h);
               if (a.clip !== v.clip) merke(a.clip + ' ' + a.modell, k, h);
               if (a.props?.join() !== v.props?.join()) merke('gibt ab: ' + v.props?.join(), k, h);
             }
@@ -248,7 +256,11 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
         }
         if (paar)
           for (const [k, v] of vor)
-            if (!jetzt.has(k) && !(v.z > 40 || (v.x > 230 && v.z > 18)) && !in_(ZUGANG, v.x, v.y, 3)) {
+            if (
+              !jetzt.has(k) &&
+              !(v.z > 40 || (v.z > 26 && v.y < -4) || (v.x > 230 && v.z > 18)) &&
+              !in_(ZUGANG, v.x, v.y, 3)
+            ) {
               // Ein Tier darf im Kreis der Umstehenden verschwinden (Schechita wird nicht gezeigt).
               const tier = /schaf|ziege|rind/.test(v.modell),
                 um = ag.filter(
@@ -256,18 +268,26 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
                 ).length;
               if (!(tier && um >= 3)) melde('verschwindet im Freien', ev, v, h);
             }
+        if (paar) for (const [k, v] of vor) if (!jetzt.has(k)) merke('weg ' + v.modell, k, h);
+        // Während des Ketoret ist niemand zwischen Ulam und Altar (Tamid 6:3; Kelim 1:9)
+        const rauch = m.rauch.some((r) => Math.abs((r.x ?? r[0]) - 78) < 1);
+        if (rauch && !raucht) beginnRauch = S;
+        raucht = rauch;
+        if (rauch && S > beginnRauch + 6 && S < beginnRauch + 16)
+          for (const a of ag)
+            if (a.x > 111 && a.x < 133 && a.y > 45 && a.y < 98) melde('zwischen Ulam und Altar beim Ketoret', ev, a, h);
         vor = jetzt;
         vorS = S;
-        return m;
       };
       // Abtastung: rund um jeden Dienstbeginn und in den ersten Minuten dicht, danach in Stichproben von je zwei Bildern
       const ende = 24 * f,
-        dicht = 0.5;
+        dicht = 0.5,
+        dichtBis = speed > 9000 ? 300 : 420;
       for (let i = 0; i < e.events.length; i++) {
         const a = e.events[i].h * f,
           b = (e.events[i + 1]?.h ?? 24) * f;
         vorS = -1;
-        const lang = Math.min(b - a, window.DICHT ?? 420);
+        const lang = Math.min(b - a, /^Arava/.test(e.events[i].title) ? 1000 : dichtBis);
         for (let S = a; S < a + lang; S += dicht) probe(S);
         for (let S = a + lang; S < b - 30; S += ruheTakt * (0.7 + ((S * 0.618) % 0.6))) {
           vorS = -1;
@@ -297,7 +317,88 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
 // ---------- Einmaliges ----------
 /** Zählt Ereignisse eines Tages und vergleicht sie mit dem, was die Quelle nennt. */
 function einmaliges(name, r) {
-  const fehler = [];
+  const fehler = [],
+    liste = (was, ids, ab = -Infinity, bis = Infinity) =>
+      (r.ereignisse[was] || []).filter(([s, id]) => (!ids || ids.includes(id)) && s >= ab && s < bis),
+    von = (n, bis) => Array.from({ length: bis - n + 1 }, (_, i) => n + i),
+    beginnt = (re) => r.plan.find(([titel]) => re.test(titel))?.[1],
+    zahl = (text, ist, soll) => ist === soll || fehler.push(`${text}: ${ist} statt ${soll}`),
+    je = (text, l, ids) => {
+      // jeder der Genannten genau einmal
+      for (const id of ids) {
+        const n = l.filter((x) => x[1] === id).length;
+        if (n !== 1) return fehler.push(`${text}: Nr. ${id} ${n}-mal statt einmal`);
+      }
+    },
+    wellen = (l) => l.map((x) => x[0]).filter((s, i, a) => !i || s - a[i - 1] > 6).length;
+  if (r.speed === 86400) return fehler; // dort nur in Stichproben abgetastet
+  // In der Stufe Ruhig wird fast der ganze Tag dicht abgetastet; hier zählt jedes Ereignis.
+  if (name === 'Jom Kippur') {
+    zahl('Bekenntnisse mit je drei Verneigungen', wellen(liste('Prostrate kohen', [3964])), 9);
+    zahl('Kohlen vom Altar', liste('auf den Altar: machta', [3900]).length, 1);
+    zahl('Kaf und Pfanne herausgebracht', liste('gibt ab: machta,kaf', [3900]).length, 1);
+    zahl('Lose gezogen und gehoben', liste('Wave kohen_gadol_weiss', [3900]).length, 1);
+    // fünf Tewilot, viermal ins Innerste (Ketoret, Blut des Stiers, Blut des Bocks, Herausnahme), eigene Kleider, nach Hause
+    zahl(
+      'Tewilot und Gänge hinein',
+      ['kohen_gadol', 'kohen_gadol_weiss', 'gelehrter'].reduce((n, k) => n + liste('weg ' + k, [3900]).length, 0),
+      11,
+    );
+    return fehler;
+  }
+  const lied = beginnt(/Shir shel Yom/),
+    nach = beginnt(/Tamid · Nachmittag/),
+    danach = r.plan.find(([, s]) => s > lied)[1];
+  zahl('Terumat HaDeschen', liste('auf den Altar: machta', [3500]).length, 1);
+  je('Holz auf den Altar', liste('auf den Altar: holz'), von(3520, 3527));
+  zahl('Kohlen für das Ketoret am Morgen', liste('auf den Altar: machta', [3481], 0, nach).length, 1);
+  zahl('Kohlen für das Ketoret am Abend', liste('auf den Altar: machta', [3481], nach).length, 1);
+  zahl('Magrefa am Morgen', liste('gibt ab: magrefa', [3485], 0, nach).length, 1);
+  je('Birkat Kohanim', liste('Bless kohen'), von(3490, 3513));
+  je('Glieder auf den Altar am Morgen', liste('auf den Altar: gefaess', null, 0, lied), von(3580, 3588));
+  zahl('Tekiot beim Gesang', liste('Trumpet kohen', [3600], 0, danach + 5).length, 4);
+  zahl('Tuch des Segan am Morgen', liste('Wave kohen', [3604], 0, danach + 5).length, 1);
+  zahl('Weinguss am Morgen', liste('auf den Altar: gefaess', [3605], 0, danach + 5).length, 1);
+  zahl('Verneigungen des Volkes', wellen(liste('Prostrate pilger', null, 0, danach + 5)), 3);
+  // Reihenfolge der Mischna
+  const folge = [
+    ['Terumat HaDeschen', liste('auf den Altar: machta', [3500])],
+    ['Holz', liste('auf den Altar: holz', [3520])],
+    ['Becher beim Tamid', liste('gibt ab: gefaess', [3541])],
+    ['Kohlen', liste('auf den Altar: machta', [3481])],
+    ['Magrefa', liste('gibt ab: magrefa', [3485])],
+    ['Räuchernder verneigt sich', liste('Prostrate kohen', [3480])],
+    ['Brüder verneigen sich', liste('Prostrate kohen', [3495])],
+    ['Segen', liste('Bless kohen')],
+    ['Glieder', liste('auf den Altar: gefaess', [3580])],
+    ['Tekia', liste('Trumpet kohen', [3600])],
+    ['Tuch', liste('Wave kohen', [3604])],
+    ['Volk verneigt sich', liste('Prostrate pilger')],
+  ].map(([n, l]) => [n, l[0]?.[0]]);
+  folge.forEach(([n, s], i) => {
+    if (s === undefined) fehler.push('fehlt: ' + n);
+    else if (i && s < folge[i - 1][1]) fehler.push(`Reihenfolge: ${n} vor ${folge[i - 1][0]}`);
+  });
+  if (name === 'Schabbat') {
+    je('Brote gezogen und aufgelegt', liste('gibt ab: brot'), [3800, 3801, 3804, 3805]);
+    je('Schalen auf den Altar', liste('auf den Altar: kaf'), [3802, 3803]);
+  }
+  if (beginnt(/Nisuch HaMayim/) !== undefined)
+    je('Wasser und Wein', liste('auf den Altar: gefaess', [3860, 3861]), [3860, 3861]);
+  if (beginnt(/^Arava/) !== undefined) {
+    const runden = name === 'Hoschana Rabba' ? 7 : 1,
+      a = beginnt(/^Arava/),
+      ist = von(3870, 3897).map((id) => liste('Nordseite nach Osten', [id], a).length);
+    je('Zweige an den Altar', liste('gibt ab: arawa'), von(3870, 3897));
+    // Beim Einreihen gehen die Vorderen schon einmal an der Nordseite entlang, beim Weggehen die Hinteren.
+    if (ist.some((n) => n !== runden + 1 && n !== runden)) fehler.push(`Umgänge: ${ist.join(' ')} statt ${runden}`);
+  }
+  if (name === 'Omer') {
+    zahl('Tenufa des Omer', liste('Wave kohen', [3950]).length, 1);
+    zahl('Kemiza auf den Altar', liste('auf den Altar: kaf', [3950]).length, 1);
+  }
+  if (name === 'Schawuot') je('Tenufa der zwei Brote', liste('Wave kohen'), [3870, 3871]);
+  if (name === 'Erev Pessach') zahl('Tekiot der drei Gruppen', liste('Trumpet kohen', [3866]).length, 3);
   return fehler;
 }
 
@@ -314,7 +415,7 @@ const aufgaben = TAGE.map(([iso, speed, name]) => async () => {
   const p = await seite(),
     r = await wirklich(p, iso, speed, !!process.env.AUSFUEHRLICH);
   await p.close();
-  const f = einmaliges(name, r);
+  const f = einmaliges(name, Object.assign(r, { speed }));
   schlecht += r.maengel.length + f.length;
   console.log(
     `${name} (${iso}, ${speed === 86400 ? 'Echtzeit' : 'Ruhig'}): ${r.proben} Bilder, im Mittel ${r.mittel} Figuren, schnellste ${r.max} Ellen/s, ${r.maengel.length + f.length} Mängel, ${(r.ms / 1000).toFixed(1)} s`,

@@ -342,9 +342,10 @@ function kreis(id, n, x, y, r, o) {
     });
   });
 }
-function tier(art, id, x, y, dreh, geht = false) {
-  const z = standhoehe(x, y),
-    [modell, gewand] = { cattle: ['rind', '#9a7650'], goat: ['ziege', '#7d6a52'], sheep: ['schaf', '#efe6d2'] }[art];
+function tier(art, id, x, y, dreh, geht = false, z = standhoehe(x, y)) {
+  const [modell, gewand] = { cattle: ['rind', '#9a7650'], goat: ['ziege', '#7d6a52'], sheep: ['schaf', '#efe6d2'] }[
+    art
+  ];
   if (!tier3(m, modell, x, y, z, 1, { gewand, id: 200 + id, dreh, clip: geht ? 'Walk' : 'Idle' }))
     animal3(m, art, x, y, z, t, 1.05);
 }

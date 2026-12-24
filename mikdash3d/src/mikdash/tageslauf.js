@@ -6,89 +6,69 @@
 // Blutdienst bleiben angedeutet: Das Tier verschwindet im Kreis der Umstehenden, danach wird das Gefäß getragen.
 import { addDays, tagesplan } from '../simulation/kalender.js';
 import { schedule, sunlight } from '../simulation/tagesablauf.js';
-import { ASARA } from './masse.js';
+import {
+  arawa,
+  holzspende,
+  jomKippur,
+  kalkpflege,
+  kelimTewila,
+  korbanPessach,
+  lechemHaPanim,
+  mischmarWechsel,
+  nisuchHaMajim,
+  omer,
+  schekalim,
+  schteiHaLechem,
+  simchaNacht,
+  terumatHaLischka,
+} from './festlauf.js';
+import {
+  AUS_DEM_HAUS,
+  CHULDA_O,
+  CHULDA_W,
+  GERAETE,
+  HEIM,
+  HEREIN,
+  HERUM,
+  HINAB,
+  HINAUF,
+  HOLZ,
+  INS_HAUS,
+  INS_OSTTOR,
+  KAMMER,
+  KIPONOS,
+  KORBANTOR,
+  M,
+  MOKED,
+  NIZOZ,
+  NORD,
+  OST,
+  SCHUSCHAN,
+  SUED,
+  T,
+  VOR_GERAETE,
+  VOR_HOLZ,
+  VOR_KAMMER,
+  VOR_MOKED,
+  WEST,
+  ZUR_KAMMER,
+  beginne,
+  f,
+  floor,
+  m,
+  male,
+  max,
+  min,
+  reihe,
+  round,
+  spur,
+  strom,
+  verneige,
+  w,
+  zeige,
+  zeigeTier,
+} from './szene.js';
 import { aufWeg, hoehe, laenge, planen, schau, stelle, versetzt, zufall } from './handlung.js';
-
-const M = ASARA.mitte,
-  OST = Math.PI / 2,
-  WEST = -Math.PI / 2,
-  NORD = Math.PI,
-  SUED = 0,
-  { min, max, floor, round } = Math;
-
-// Zugänge: Hier kommen Figuren herein und hier gehen sie hinaus. Der erste Punkt liegt in Tor oder Kammertür.
-const KAMMER = [150, 136.5], // südliche Kammer am Hof: Lischkat HaGasit nach dem gedruckten Text (Middot 5:4)
-  VOR_KAMMER = [150, 130.5],
-  GERAETE = [100, 136.5], // Lischkat HaKelim: Lage nicht überliefert (Tamid 3:4), hier die mittlere südliche Kammer
-  VOR_GERAETE = [100, 129],
-  HOLZ = [60, 136.5],
-  VOR_HOLZ = [60, 129],
-  MOKED = [35, -4],
-  VOR_MOKED = [35, 6],
-  KORBANTOR = [80, -4],
-  NIZOZ = [122, -4],
-  MAJIM = [122, 139.5],
-  CHULDA_O = [190, 392],
-  CHULDA_W = [110, 392],
-  KIPONOS = [-104, M],
-  SCHUSCHAN = [404, M];
-const HINAUF = [
-    [153, 126],
-    [153, 92],
-  ], // rechts, also im Osten hinauf …
-  HINAB = [
-    [145, 92],
-    [145, 126],
-  ], // … und links hinab (Sewachim 6:3; Joma 4:5)
-  HEIM = [[148, 129], VOR_KAMMER, KAMMER];
-
-let w, T, f, m; // Werkzeuge der Szene, Zeit in Bildsekunden, Bildsekunden je Stunde
-let verneigung = 0; // Stand des Niederwerfens im Hof Jisraels, 0 = keines
-
-// ---------- Zeichnen ----------
-function male(id, p, o = {}) {
-  if (!p) return null;
-  const { s } = p,
-    prop = p.prop ?? undefined,
-    still = !s.clip && !p.geht,
-    d = p.d + (still && s.d !== null && !s.starr && p.dauer > 6 ? schau(id, T) : 0);
-  w.steh(id, p.x, p.y, {
-    ...o,
-    clip: p.geht ? (prop ? 'Carry' : 'Walk') : s.clip || (prop ? 'CarryIdle' : 'Idle'),
-    ...(s.instrument ? { instrument: s.instrument, clip: undefined } : {}),
-    ...(s.phase !== undefined ? { phase: s.phase, takt: 0 } : {}),
-    prop,
-    bewegt: p.geht,
-    dreh: d,
-    z: (o.boden ?? hoehe(p.x, p.y)) + p.hub,
-  });
-  if ([prop].flat().includes('fackel') && o.licht !== 0) flamme(p.x, p.y, o.licht ?? 0);
-  return p;
-}
-function flamme(x, y, licht = 0) {
-  m.fuege('flammen', { x, y, z: hoehe(x, y) + 2.7, breite: 0.6, hoehe: 1, licht });
-}
-/** Figur mit eigener Schrittfolge. Gibt die Stelle zurück, solange sie zu sehen ist. */
-function zeige(id, ab, bis, start, schritte, o) {
-  if (T < ab) return null;
-  return male(id, stelle(planen(start, schritte, ab, bis), T), o);
-}
-function zeigeTier(art, id, ab, bis, start, schritte) {
-  const p = T < ab ? null : stelle(planen(start, schritte, ab, bis), T);
-  if (p) w.tier(art, id, p.x, p.y, p.d, p.geht);
-  return p;
-}
-const reihe = (n, fn) => {
-  for (let i = 0; i < n; i++) fn(i);
-};
-/** Wiederkehrendes: alle takt Sekunden beginnt einer; jeder ist vor bis wieder verschwunden. */
-function strom(ab, bis, takt, dauer, fn) {
-  const letzter = floor((min(T, bis - dauer) - ab) / takt);
-  for (let j = max(0, floor((T - dauer - ab) / takt)); j <= letzter; j++) {
-    const t0 = ab + j * takt;
-    if (T >= t0 && T < t0 + dauer) fn(j, t0);
-  }
-}
 
 // ---------- Tag und Nacht ----------
 const tage = new Map();
@@ -541,7 +521,7 @@ function feuerdienst(ab, bis, nummer = 3100) {
         if (r) schritte.push({ w: q ? [[152, 81.5], platz[1]] : [[152, 81.5], platz[0]], v: 1.8 });
         schritte.push({ h: 14 + zufall(nr + i, r) * 6, clip: 'Stoke', ...arbeit(q) }, { r: 1, h: 8, ...arbeit(q) });
       }
-      schritte.push({ b: e - 26 }, { w: [...(i ? [] : [[152, 81.5]]), [147, 90.6], ...HINAB, ...HEIM] });
+      schritte.push({ b: e - 26 }, { w: [[152, 81.5], [147, 90.6], ...HINAB, ...HEIM] });
       zeige(nummer + (nr % 2) * 2 + i, a + i * 1.2, Infinity, KAMMER, schritte);
     }
   }
@@ -924,19 +904,6 @@ function barkai({ a, D }) {
     ]),
   );
 }
-const INS_HAUS = [
-    [131.6, 100],
-    [131.6, M],
-    [111, M],
-    [83, M],
-  ],
-  AUS_DEM_HAUS = [
-    [83, M],
-    [111, M],
-    [131.6, M],
-    [131.6, 100],
-  ],
-  ZUR_KAMMER = [[133, 121], ...HEIM];
 /** Zwei gehen in den Heichal: der eine entascht den goldenen Altar, der andere richtet fünf Lampen (Tamid 3:6–9). */
 function dischun(a, D) {
   const dauer = min(D, 420);
@@ -983,7 +950,7 @@ const GOLDALTAR = [80.2, 67.3];
 function ketoretZeiten(a, D, vorlauf) {
   const zug = a + min(60, D * 0.06),
     drin = zug + min(34, D * 0.42),
-    brennt = drin + min(34, D * 0.26),
+    brennt = drin + min(44, max(35, D * 0.26)),
     aus = brennt + max(9, min(150, D * 0.22));
   return { kohlen: zug - vorlauf, zug, drin, brennt, aus, fertig: aus + 8 };
 }
@@ -1000,7 +967,14 @@ function ketoret(z, { weiter, segenAb, segenBis }) {
     ende = (i) =>
       segenBis
         ? [
-            { w: [[93, M], [109, M], [113.6, M + 7], stufe(i)] },
+            ...(i === 3
+              ? [{ w: [[93, M], [109, M], [113.6, M + 7], stufe(i)] }]
+              : [
+                  // Solange geräuchert wird, warten sie südlich des Platzes zwischen Ulam und Altar.
+                  { w: [...AUS_DEM_HAUS, [127 + i * 1.5, 106]], v: 3.2 },
+                  { b: z.fertig + 1 + i * 0.6, d: NORD },
+                  { w: [[131.6, 100], [131.6, stufe(i)[1]], stufe(i)] },
+                ]),
             { b: segenBis + 2, d: OST },
             { w: [[131.6, stufe(i)[1] + 1], [131.6, 100], ...ZUR_KAMMER] },
           ]
@@ -1023,7 +997,7 @@ function ketoret(z, { weiter, segenAb, segenBis }) {
     [
       { h: 2.4, d: NORD, prop: 'machta' },
       rein(...GOLDALTAR),
-      { b: z.drin + (z.brennt - z.drin) * 0.35, d: WEST, clip: 'Work' }, // häuft die Kohlen, breitet sie mit dem Rand aus
+      { b: z.brennt - 34, d: WEST, clip: 'Work' }, // häuft die Kohlen, breitet sie mit dem Rand aus
       ...knie,
       ...ende(2),
     ],
@@ -1057,7 +1031,7 @@ function ketoret(z, { weiter, segenAb, segenBis }) {
     zeige(3484, z.zug, Infinity, s2, [
       { h: 4.5, d: NORD, prop: p2 },
       rein(83.4, 69.4),
-      { b: z.brennt - 9, d: WEST },
+      { b: z.brennt - 33, d: WEST },
       ...knie,
       ...ende(4),
     ]);
@@ -1196,7 +1170,7 @@ function gesang(g) {
     { h: 8, min: 3, d: WEST },
     { w: [[139, 90.4], [143, 96], [143, 126], ...HEIM] },
   ]);
-  for (const [, e] of g.teile) if (T > e + 1 && T < e + 11) verneigung = max(0.001, min(0.999, (T - e - 1) / 10));
+  for (const [, e] of g.teile) if (T > e + 1 && T < e + 11) verneige(max(0.001, min(0.999, (T - e - 1) / 10)));
 }
 const LEVITUER = [192.4, 89.6], // Kammern unter Esrat Jisrael, zur Esrat Naschim offen: dort liegen die Instrumente (Middot 2:6)
   LEVITUER_N = [192.4, 46.25];
@@ -1260,18 +1234,6 @@ function glieder(a, bis, n = 9, id = 3580, takt = 1.6) {
 
 // ---------- Der Tag über ----------
 /** Pilger kommen rechts herein, gehen herum und verlassen den Berg links; Trauernde andersherum (Middot 2:2). */
-const HEREIN = [
-    [188.4, 376],
-    [188.4, 362],
-    [190, 350],
-    [366, 340],
-  ],
-  HERUM = [[366, -78], [150, -78], [-62, -78], [-62, 150], [-62, 340], [104, 350], [104, 362], [104, 376], CHULDA_W];
-const spur = (weg, i) =>
-  weg.map(([x, y]) => {
-    const eng = y > 355 ? 0.35 : 1;
-    return y > 385 ? [x, y] : [x + (((i * 5) % 9) - 4) * 1.3 * eng, y + (((i * 7) % 11) - 5) * 1.1 * eng];
-  });
 function pilger(ab, bis, n) {
   if (T < ab || T > bis) return;
   const l = laenge([CHULDA_O, ...HEREIN, ...HERUM]),
@@ -1299,13 +1261,6 @@ function pilger(ab, bis, n) {
     ),
   );
 }
-const INS_OSTTOR = [
-  [366, M],
-  [344, M],
-  [329, M],
-  [240, M],
-  [206, M],
-];
 /** Anschei Maamad und Beter: Sie kommen durch das Osttor, bleiben eine Weile und gehen wieder (Taanit 4:2; Middot 2:5–6). */
 function volk(ab, bis, feier) {
   if (T < ab || T > bis) return;
@@ -1368,7 +1323,7 @@ function volk(ab, bis, feier) {
         [180, y],
       ],
       (p, k) => {
-        if (verneigung) p.s = { ...p.s, clip: 'Prostrate', phase: verneigung };
+        if (verneige()) p.s = { ...p.s, clip: 'Prostrate', phase: verneige() };
         else if (zufall(k, floor(T / (25 + (i % 5) * 6))) < 0.55) p.s = { ...p.s, clip: 'Pray' };
       },
       { frau: false },
@@ -1745,6 +1700,7 @@ function regulaererTag(t, feier) {
   if (!shabbat) korbanJachid(max(S.jachid.a, frei + 40), S.nachm.a); // Private Korbanot verdrängen den Schabbat nicht (Temura 2:1)
   if (S.lischkot) holzarbeit(S.lischkot.a, mittag);
 
+  const pessach = t.alle(/^Korban Pesach/); // schließt an das Ketoret des Nachmittags an
   // Nachmittag: wie am Morgen, ohne Lose, Entaschen und Holzordnung (Rambam, Temidin 6:11)
   const holen = S.nachm.a - min(260, 60 + S.nachm.D * 0.06),
     teil2 = S.nachm.a + max(S.nachm.D * 0.5, S.nachm.D - 420);
@@ -1753,15 +1709,37 @@ function regulaererTag(t, feier) {
   glieder(zug2, zug2 + max(56, S.darbringung.D * 0.9));
   // Ketoret zwischen Gliedern und Weinguss (Joma 3:5), dazu die Lampen (Schemot 30:8)
   const DA = min(S.abend.D, 900),
-    K2 = ketoretZeiten(S.abend.a + (DA > 300 ? 20 : 34), DA > 300 ? 720 : 90, 60);
+    K2 = ketoretZeiten(S.abend.a + (DA > 300 ? 20 : 34), DA > 300 ? min(720, DA - 40) : 90, 60);
   ketoret(K2, { weiter: K2.fertig });
   lampen(K2.fertig + 18, 150, 3486);
   const platz = S.abend.D - (K2.fertig - S.abend.a),
     lied2 = platz > 150 ? gesangZeiten(K2.fertig + (platz > 700 ? 130 : 40), min(420, platz - 40)) : null;
   if (lied2) {
     gesang(lied2);
-    leviim(K2.zug - 2, lied2.ende + 3, [lied2], chalil);
+    if (!pessach.length) leviim(K2.zug - 2, lied2.ende + 3, [lied2], chalil);
   }
+  if (pessach.length) {
+    const hallel = korbanPessach(pessach, t.nacht - 30);
+    leviim(lied2 ? K2.zug - 2 : pessach[0].a - 45, hallel.bis, lied2 ? [lied2, hallel] : [hallel], chalil);
+  }
+
+  // Schabbat, Feste, besondere Tage
+  const { heb, fest } = tagesplan(t.iso),
+    tu = (r, fn) => {
+      const d = t.such(r);
+      if (d) fn(d);
+    };
+  tu(/Lechem HaPanim ·/, lechemHaPanim);
+  tu(/Mishmar-Wechsel/, mischmarWechsel);
+  tu(/Nisuch HaMayim/, nisuchHaMajim);
+  tu(/^Arava/, (d) => arawa(d, heb.day === 21 ? 7 : 1));
+  tu(/Minchat HaOmer/, omer);
+  tu(/^Shtei HaLechem/, schteiHaLechem);
+  tu(/Kelim · Tevila/, (d) => kelimTewila(d.a, mittag));
+  tu(/Kalkpflege/, (d) => kalkpflege(d.a, S.nachm.a - 25));
+  tu(/Kurban Etzim/, (d) => holzspende(d.a, S.nachm.a));
+  tu(/Shekalim · Sammlung/, (d) => schekalim(d.a, S.nachm.a));
+  tu(/Terumat HaLishka/, (d) => terumatHaLischka(d.a, S.nachm.a - 25));
 
   // Feuer: die ganze Zeit außer beim Entaschen und während des Ketoret
   feuerdienst(S.payis2.a + 5, K.brennt - 45);
@@ -1773,20 +1751,22 @@ function regulaererTag(t, feier) {
 
 /** Zeichnet alles, was zu dieser Uhrzeit geschieht. zeug: Zeichenwerkzeuge aus dienst.js; uhr: { iso, h, speed }. */
 export function baueTageslauf(zeug, uhr, liste) {
-  w = zeug;
-  m = zeug.m;
-  f = uhr.speed / 24;
-  T = uhr.h * f;
-  verneigung = 0;
+  beginne(zeug, uhr);
   const heute = tagVon(uhr.iso, liste, 0),
     gestern = tagVon(addDays(uhr.iso, -1), dienste(addDays(uhr.iso, -1)), -24 * f),
     morgen = tagVon(addDays(uhr.iso, 1), dienste(addDays(uhr.iso, 1)), 24 * f);
   let feuerAb = heute.nacht;
-  if (!heute.jk) ({ feuerAb } = regulaererTag(heute, zeug.feier));
+  if (heute.jk) {
+    jomKippur(heute, zeug.kammern !== 'rambam');
+    pilger(heute.licht, heute.nacht, 120);
+    volk(heute.licht, heute.nacht, true);
+  } else ({ feuerAb } = regulaererTag(heute, zeug.feier));
   for (const [abend, frueh] of [
     [gestern, heute],
     [heute, morgen],
   ]) {
+    const simcha = abend.such(/Simchat Beit/);
+    if (simcha) simchaNacht(simcha, frueh.erster);
     if (T < abend.nacht || T > frueh.licht + 400) continue;
     nachtwache(abend.nacht, frueh.licht);
   }
