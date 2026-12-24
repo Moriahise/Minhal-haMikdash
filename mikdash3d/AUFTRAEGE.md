@@ -12,7 +12,7 @@ werden erst zerlegt, wenn sie an der Reihe sind – bis dahin wissen wir mehr.
    Widersprechen sich Quellen, nenne beide.
 5. Schwäche keine Prüfung ab und überspringe keine. Schlägt eine fehl, ist das Paket nicht fertig.
 6. Fremde Modelle, Bilder, Töne: nur CC0 oder gleichwertig frei, Eintrag in `public/LIZENZEN.txt`.
-7. `3d/` nicht selbst einchecken; gebaut wird beim Zusammenführen.
+7. `3d/` nicht selbst bauen und einchecken; gebaut wird beim Zusammenführen.
 8. Melde am Ende: was geändert ist, welche Prüfungen mit welchem Ergebnis liefen, was offen blieb. Bei Sichtbarem ein
    Bild vom PC und eines vom Telefon.
 
@@ -34,6 +34,39 @@ werden erst zerlegt, wenn sie an der Reihe sind – bis dahin wissen wir mehr.
 | 1.8 | Prüfung und Leistungsrunde                                                                                   | –                                                               | alle    | „Betrachten“ ist Startansicht, „klassisch“ bleibt wählbar                                               |
 
 Gleichzeitig: 1.1, 1.2, 1.3, 1.7. Danach 1.4 und 1.5, dann 1.6 und 1.8.
+
+### Schnittstellen der Etappe 1
+
+Verbindlich für alle Pakete dieser Etappe. Wer davon abweichen muss, meldet es, statt es zu ändern.
+
+- **Alles Alte bleibt im Dokument.** Der bestehende Programmteil schreibt ständig in Elemente wie `#clock` oder `#timeline`.
+  Eine Oberfläche blendet sie aus oder verschiebt sie als Ganzes in ein Menü; sie löscht und kopiert keine Kennung (`id`).
+- **Zeichenfläche:** `.mapwrap` mit `#world3d` und `#world` ist die einzige 3D-Fläche und wird von allen Oberflächen
+  benutzt. Nach einer Größenänderung `window.dispatchEvent(new Event('resize'))` auslösen.
+- **Stil:** Jede Oberfläche hat eine eigene CSS-Datei, alle Regeln beginnen mit `[data-oberflaeche='…']` oder einer eigenen
+  Klasse. `src/styles/main.css` bleibt unverändert.
+
+```js
+// src/oberflaechen/rahmen.js (Paket 1.1)
+melde({ id, name, start(), stopp() }); // eine Oberfläche anmelden; start/stopp dürfen beliebig oft gerufen werden
+wechsle(id); // stopp der alten, start der neuen, merken; unbekannte id → 'klassisch'
+aktuelle(); // id der laufenden Oberfläche
+liste(); // [{ id, name }] in der Reihenfolge der Anmeldung
+// <body data-oberflaeche="…">; Ereignis 'oberflaeche' auf window mit detail.id; ?ansicht=id hat Vorrang vor Gemerktem
+
+// src/oberflaechen/menue.js (Paket 1.2)
+const m = erzeugeMenue({ knopf, titel, inhalt }); // inhalt: () => Eintrag[] oder (el) => void für freien Inhalt
+m.oeffne(); m.schliesse(); m.aktualisiere(); m.offen; m.entferne();
+schliesseAlle();
+// Eintrag: { text, zusatz?, unterzeile?, aktiv?, gruppe?, bleibtOffen?, gesperrt?, wahl() }
+
+// src/simulation/zeit.js (Paket 1.3)
+ZEITSTUFEN; // [{ speed, name, zusatz }], speed = Sekunden je Tag: 86400 Echtzeit, 8640 Ruhig, dann 180, 60, 10, 0.8
+setzeStufe(speed); laeuft(); setzeLauf(an);
+naechsterDienst(); // springt an den Beginn des nächsten Dienstes, auch über Mitternacht
+jetztInJerusalem(); // Echtzeit, folgt der Uhr in Israel; mitlaufend() ist wahr, bis jemand die Zeit von Hand ändert
+mitlaufend();
+```
 
 ## Etappe 2 · Kern, Hindernisse, Testpilger
 
