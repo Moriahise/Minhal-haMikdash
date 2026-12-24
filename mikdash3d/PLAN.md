@@ -164,6 +164,13 @@ Agenten verbrauchen dein Nutzungskontingent. Nach Etappe 1 wissen wir aus Erfahr
 entscheiden dann, ob mehr zugleich sinnvoll sind. Agenten ersetzen keinen Gelehrten: Ich empfehle, die Dienstblätter vor
 Etappe 5 einem Rav oder Kenner von Kodaschim vorzulegen.
 
+## Der Grundgedanke: vom Punkt zum Kreis
+
+Die Welt liegt um das Land, das Land um Jerusalem, Jerusalem um das Beit HaMikdasch, dieses um den Heichal, den Aron und
+den Even HaSchetija (Tanchuma, Kedoschim 10; Joma 54b). Daraus folgt eine Regel für den ganzen Aufbau: **Der Ort
+bestimmt, wer hier stehen und was hier geschehen darf** (Kelim 1:6–9). Rollen, Wachen, Zugang und Folgen hängen deshalb an
+einer einzigen Ortstabelle (`src/mikdash/kedusha.js`). Herleitung und Rechenproben: [`ORT_DER_WELT.md`](ORT_DER_WELT.md).
+
 ## Entscheidungen, die bei dir liegen
 
 Für den Start von Etappe 1 brauche ich davon noch keine. Ohne andere Antwort gilt der Vorschlag.
