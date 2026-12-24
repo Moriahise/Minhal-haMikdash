@@ -391,7 +391,11 @@ async function themen(g) {
     ['jerusalem', 'royalAudience'],
   ]) {
     await stelle(s, t);
-    await ruhe(s); // die Oberfläche merkt sich das Thema in ihrem eigenen Takt
+    // Die Oberfläche merkt sich das Thema in ihrem eigenen Takt, unter Last auch später; am Ort-Knopf ist es abzulesen.
+    await s.waitForFunction(
+      (soll) => document.querySelector('.bt-ort').title === soll,
+      await s.evaluate(async () => (await import('/src/oberflaechen/betrachten/szene.js')).ortsname()),
+    );
     await s.evaluate((r) => P.o.openRoom(r), wahl);
     await ruhe(s);
     await s.click('.bt-zurueck');
