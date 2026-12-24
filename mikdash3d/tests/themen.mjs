@@ -164,7 +164,14 @@ async function seite(optionen, ansicht) {
   });
   return s;
 }
-const ruhe = (s) => s.waitForTimeout(320); // länger als der Takt der Oberfläche und jede Menübewegung
+/** Länger als der Takt der Oberfläche; auf langsamen Rechnern auch, bis jede Menübewegung zu Ende ist */
+const ruhe = async (s) => {
+  await s.waitForTimeout(320);
+  await s.evaluate(async () => {
+    const endlich = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+    await Promise.all(endlich.map((a) => a.finished.catch(() => {})));
+  });
+};
 
 /** Alles zu, dann an den Ausgangsort */
 async function stelle(s, wo = 'mikdash') {

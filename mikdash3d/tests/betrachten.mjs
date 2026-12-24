@@ -86,7 +86,14 @@ const stand = (s) =>
     thema: P.l.country.scope,
     raum: P.o.roomView,
   }));
-const ruhe = (s) => s.waitForTimeout(350); // länger als der Takt der Oberfläche und jede Menübewegung
+/** Länger als der Takt der Oberfläche; auf langsamen Rechnern auch, bis jede Menübewegung zu Ende ist */
+const ruhe = async (s) => {
+  await s.waitForTimeout(350);
+  await s.evaluate(async () => {
+    const endlich = document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+    await Promise.all(endlich.map((a) => a.finished.catch(() => {})));
+  });
+};
 /** Bedienelemente der Ansicht, die gerade zu sehen sind; die Erklärkarte zählt nicht. */
 const elemente = (s) =>
   s.evaluate(() =>

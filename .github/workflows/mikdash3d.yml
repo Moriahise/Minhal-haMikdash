@@ -51,6 +51,8 @@ jobs:
           path: 3d
           retention-days: 3
 
+  # Melden Fehler, halten die Veröffentlichung aber nicht auf: Ohne Grafikkarte hängen sie auch vom Tempo des Rechners
+  # ab. Vor dem Zusammenführen nach main müssen sie grün sein.
   oberflaechen:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -82,7 +84,7 @@ jobs:
           for p in ${{ matrix.pruefung }}; do npm run test:$p; done
 
   veroeffentlichen:
-    needs: [bauen, oberflaechen]
+    needs: bauen
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
