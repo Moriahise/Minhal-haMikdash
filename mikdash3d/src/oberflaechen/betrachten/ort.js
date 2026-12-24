@@ -1,14 +1,25 @@
-// Menü »Ort«: Blicke, alle Orte, Kammern von innen und die wenigen Kamerabefehle, die man wirklich braucht.
+// Menü »Ort«: wohin man schauen kann, je nach Thema, und die wenigen Kamerabefehle, die man wirklich braucht.
+import { country } from '../../data/orte.js';
 import { ROOMS } from '../../data/raeume.js';
 import { mikdash } from '../../mikdash/ansicht.js';
 import { BLICKE, ORTE } from '../../mikdash/orte.js';
 import { orbit3 } from '../../scene/mesh3d.js';
 import { roomView } from '../../ui/raumpanel.js';
 import { wechsle } from '../rahmen.js';
-import { seitenmenue, unterseite } from './hilfen.js';
-import { betreteRaum, blickname, inDenMikdash, richteAus, zeigeBlick, zeigeOrt } from './szene.js';
+import {
+  gelaende,
+  jerusalemseite,
+  kartenseite,
+  landseite,
+  raeume,
+  raumseite,
+  raumtempo,
+  regionen,
+} from '../themen/orte.js';
+import { hatAblauf, themenliste, themenname } from '../themen/themen.js';
+import { klicke, schalter, seitenmenue, unterseite } from './hilfen.js';
+import { blickname, ortsname, richteAus, zeigeBlick, zeigeOrt } from './szene.js';
 
-const klicke = (id) => document.getElementById(id).click();
 const UEBERBLICK = 'Überblick',
   HEILIGTUM = 'Im Heiligtum',
   KAMERA = 'Kamera';
@@ -26,9 +37,6 @@ const ZU = {
 };
 const REIHE = Object.keys(ZU);
 const rang = (b) => (REIHE.includes(b.id) ? REIHE.indexOf(b.id) : REIHE.length);
-// Kammern des Mikdash; Jerusalem, Palast und die Tore nach Jecheskel gehören zu den übrigen Themen.
-const kammern = ROOMS.filter((r) => !/Jerusalem|Davidstadt|Dritter Tempel/.test(r.group));
-
 // Even HaSchetija liegt hinter dem Vorhang: Das Modell bleibt dort zu, der Punkt hat seine eigene Ansicht.
 const schetija = (gruppe) => ({
   text: 'Even HaSchetija',
@@ -37,40 +45,60 @@ const schetija = (gruppe) => ({
   wahl: () => wechsle('ort'),
 });
 
-const schalter = (text, an, id) => ({
-  text,
-  gruppe: KAMERA,
-  aktiv: !!an,
-  bleibtOffen: true,
-  wahl: () => klicke(id),
-});
+const kamera = () => {
+  const c = orbit3();
+  return [
+    schalter('Vogelperspektive', c.bird, c.bird ? 'viewperspective' : 'viewbird', KAMERA),
+    schalter('Rundfahrt', c.orbit, 'vieworbit', KAMERA),
+    { text: 'Punkt heranziehen', gruppe: KAMERA, wahl: () => klicke('focuspoint') },
+    { text: 'Bild ausrichten', gruppe: KAMERA, wahl: richteAus },
+  ];
+};
+const blicke = () =>
+  [...BLICKE]
+    .sort((a, b) => rang(a) - rang(b))
+    .map((b) => ({
+      text: blickname(b),
+      unterzeile: ZU[b.id]?.[1],
+      gruppe: ZU[b.id]?.[0] ?? 'Weitere Blicke',
+      aktiv: mikdash.blick === b.id,
+      wahl: () => zeigeBlick(b.id),
+    }));
 
-export const ortmenue = (knopf) =>
-  seitenmenue({
+export function ortmenue(knopf) {
+  const themen = (gehe) => unterseite('Andere Themen', '', gehe, 'themen', ''),
+    kammern = { text: 'Kammern von innen', zusatz: `${ROOMS.length} ›`, gruppe: '', wahl: () => raeume(knopf) };
+  /** Je nachdem, wo man ist: Raum, Mikdash, Jerusalem, Land oder ein Ablauf */
+  const haupt = (gehe) => {
+    if (roomView) return [...raumseite(gehe), kammern, themen(gehe)];
+    if (country.scope === 'mikdash')
+      return [
+        ...blicke(),
+        schetija(HEILIGTUM),
+        {
+          ...themen(gehe),
+          unterzeile: 'Jerusalem, Land, Bikkurim, Neumond, Zufluchtsstädte, Para Aduma …',
+        },
+        unterseite('Alle Orte', String(ORTE.length), gehe, 'orte', ''),
+        kammern,
+      ];
+    if (country.scope === 'jerusalem') return [...jerusalemseite(), kammern, themen(gehe)];
+    if (country.scope === 'land') return [...landseite(gehe, knopf), themen(gehe)];
+    return themenliste();
+  };
+  return seitenmenue({
     knopf,
     klasse: 'bt-ortsfeld',
     seiten: {
       haupt: {
-        titel: () => 'Ort',
-        inhalt: (gehe) => [
-          ...(roomView ? [{ text: '‹ Zurück zum Mikdash', gruppe: null, handlung: true, wahl: inDenMikdash }] : []),
-          ...[...BLICKE]
-            .sort((a, b) => rang(a) - rang(b))
-            .map((b) => ({
-              text: blickname(b),
-              unterzeile: ZU[b.id]?.[1],
-              gruppe: ZU[b.id]?.[0] ?? 'Weitere Blicke',
-              aktiv: !roomView && mikdash.blick === b.id,
-              wahl: () => zeigeBlick(b.id),
-            })),
-          schetija(HEILIGTUM),
-          unterseite('Alle Orte', String(ORTE.length), gehe, 'orte', ''),
-          unterseite('Kammern von innen', String(kammern.length), gehe, 'kammern', ''),
-          schalter('Vogelperspektive', orbit3().bird, orbit3().bird ? 'viewperspective' : 'viewbird'),
-          schalter('Rundfahrt', orbit3().orbit, 'vieworbit'),
-          { text: 'Bild ausrichten', gruppe: KAMERA, wahl: richteAus },
-        ],
+        titel: () =>
+          roomView ? ortsname() : hatAblauf() ? 'Themen' : country.scope === 'mikdash' ? 'Ort' : themenname(),
+        inhalt: (gehe) => [...haupt(gehe), ...kamera()],
       },
+      themen: { titel: () => 'Themen', inhalt: themenliste },
+      raumtempo,
+      regionen,
+      gelaende,
       orte: {
         titel: () => 'Alle Orte',
         inhalt: () =>
@@ -85,15 +113,13 @@ export const ortmenue = (knopf) =>
             ...(o.id === 'parochet' ? [{ ...schetija(null), text: 'Kodesch HaKodaschim · Even HaSchetija' }] : []),
           ]),
       },
-      kammern: {
-        titel: () => 'Kammern von innen',
-        inhalt: () =>
-          kammern.map((r) => ({
-            text: r.name,
-            gruppe: r.group,
-            aktiv: roomView === r.id,
-            wahl: () => betreteRaum(r.id),
-          })),
-      },
     },
+  });
+}
+/** Zweites Menü im Land */
+export const kartenmenue = (knopf) =>
+  seitenmenue({
+    knopf,
+    klasse: 'bt-ortsfeld',
+    seiten: { haupt: { titel: () => (country.city ? themenname() : 'Karte'), inhalt: () => kartenseite(knopf) } },
   });

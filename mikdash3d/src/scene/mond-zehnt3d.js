@@ -1,7 +1,7 @@
 // Neumondsbestimmung und Zehntabgaben in 3D
 import './bikkurim3d.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
 import { $ } from '../simulation/tagesablauf.js';
-import { DPR, H, W, ctx } from '../ui/karte.js';
+import { DPR, H, W, ctx, view } from '../ui/karte.js';
 import { routePoint3 } from './landschaft.js';
 import { Mesh3D, STONE3, V3, arch3, camera3Matrices, drawSoftware3, drawWebGL3, ground3, scene3d } from './mesh3d.js';
 import { buildWorld3 } from './welt3d.js';
@@ -707,25 +707,27 @@ function renderRitual3(dt) {
   ctx.textAlign = 'left';
   ctx.font = '11px Segoe UI,Arial';
   ctx.fillStyle = night ? '#eee0b7' : '#273f37';
-  ctx.fillText(
-    country.scope === 'moon'
-      ? 'KIDDUSCH HACHODESCH · ' + (p.stage + 1) + '/10'
-      : (country.scope === 'refuge'
-          ? 'IR MIKLAT'
-          : country.scope === 'eglah'
-            ? 'EGLAH ARUFAH'
-            : country.scope === 'firstborn'
-              ? 'BECHOR & PETER CHAMOR'
-              : country.scope === 'pidyon'
-                ? 'PIDJON HABEN'
-                : 'TERUMOT & MA’ASROT') +
-          ' · ' +
-          (p.stage + 1) +
-          '/10',
-    18,
-    52,
-  );
-  ctx.fillText('Historischer Lehrfall · eigener Ablauf · Geometrie und Reisezeiten schematisch', 18, H - 44);
+  if (view.randtexte) {
+    ctx.fillText(
+      country.scope === 'moon'
+        ? 'KIDDUSCH HACHODESCH · ' + (p.stage + 1) + '/10'
+        : (country.scope === 'refuge'
+            ? 'IR MIKLAT'
+            : country.scope === 'eglah'
+              ? 'EGLAH ARUFAH'
+              : country.scope === 'firstborn'
+                ? 'BECHOR & PETER CHAMOR'
+                : country.scope === 'pidyon'
+                  ? 'PIDJON HABEN'
+                  : 'TERUMOT & MA’ASROT') +
+            ' · ' +
+            (p.stage + 1) +
+            '/10',
+      18,
+      52,
+    );
+    ctx.fillText('Historischer Lehrfall · eigener Ablauf · Geometrie und Reisezeiten schematisch', 18, H - 44);
+  }
   updateRitualUI();
 }
 

@@ -195,6 +195,12 @@ await teil('Drehen', GERAETE.Telefon, async (s) => {
 });
 
 await teil('Dienst', GERAETE.PC, async (s) => {
+  const kamera = () =>
+    s.evaluate(() => {
+      const { distance, yaw, pitch } = P.a.mikdash.camera;
+      return { distance, yaw, pitch };
+    });
+  const angekommen = () => s.waitForFunction(() => !P.a.mikdash.flug);
   await s.evaluate(() => {
     P.e.setDay('2026-06-10', 7);
     P.a.mikdash.szene = -1;
@@ -217,18 +223,55 @@ await teil('Dienst', GERAETE.PC, async (s) => {
   let l = await stand(s);
   const h = await s.evaluate(() => P.e.events.find((e) => /^Haktarat/.test(e.title)).h);
   pruefe('Sprung zur richtigen Zeit', l.h >= h && l.h < h + 0.01, [l.h, h]);
-  gleich('Sprung zum passenden Blick, die Echtzeit läuft weiter', [l.blick, l.laeuft], ['innen', true]);
+  gleich('die Kamera fährt in den Hof, die Echtzeit läuft weiter', [l.blick, l.laeuft], ['asara', true]);
+  await angekommen();
+  pruefe('und zwar nah heran', (await kamera()).distance < 60, await kamera());
   await s.waitForFunction(() => P.e.events[P.a.mikdash.szene]?.title.startsWith('Haktarat'));
   pruefe('Szene, Knopf und Karte folgen', true);
   await s.waitForFunction(() => /Ketoret/.test(document.querySelector('.bt-dienst').textContent));
   await s.waitForFunction(() => /Ketoret/.test(document.querySelector('.ob-karte-titel').textContent));
 
-  await s.evaluate(() => P.z.setzeStufe(60));
+  // Der Dienst zieht ins Heichal: Die Kamera geht mit, solange niemand sie selbst bewegt hat.
+  const spaeter = (sek) =>
+    s.evaluate((sek) => (P.e.sim.h = P.e.events.find((e) => /^Haktarat/.test(e.title)).h + sek / 3600), sek);
+  await angekommen();
+  await spaeter(70);
+  await s.waitForFunction(() => P.a.mikdash.blick === 'innen');
+  pruefe('die Kamera geht mit ins Heichal', true);
   await s.click('.bt-dienst');
-  await eintrag(s, 'Birkat Kohanim').click();
+  await eintrag(s, 'Haktarat Ketoret').click();
+  await angekommen();
   await ruhe(s);
-  l = await stand(s);
-  gleich('im Zeitraffer bleibt die Uhr beim Dienst stehen', [l.laeuft, l.blick], [false, 'heichal']);
+  await s.mouse.move(700, 500);
+  await s.mouse.down();
+  await s.mouse.move(790, 500, { steps: 4 });
+  await s.mouse.up();
+  const selbst = await kamera();
+  await spaeter(70);
+  await ruhe(s);
+  await ruhe(s);
+  gleich('wer selbst dreht, wird nicht zurückgeholt', [(await stand(s)).blick, await kamera()], ['asara', selbst]);
+  await spaeter(3600 * 0.5);
+  await ruhe(s);
+  gleich('auch nicht beim nächsten Dienst', await kamera(), selbst);
+
+  for (const [name, stufe, an, soll] of [
+    ['aus dem Tageslauf', 60, true, 86400],
+    ['aus »Beobachten«', 180, true, 86400],
+    ['angehalten', 86400, false, 86400],
+    ['angehalten in »Ruhig«', 8640, false, 86400],
+    ['aus »Ruhig«', 8640, true, 8640],
+  ]) {
+    await s.evaluate(([stufe, an]) => (P.z.setzeStufe(stufe), P.z.setzeLauf(an)), [stufe, an]);
+    await s.click('.bt-dienst');
+    await eintrag(s, 'Alle Dienste des Tages').click();
+    await eintrag(s, 'Birkat Kohanim').click();
+    await ruhe(s);
+    l = await stand(s);
+    const b = await s.evaluate(() => P.e.events.find((e) => /^Birkat/.test(e.title)).h);
+    pruefe(`Dienst gewählt ${name}: die Zeit läuft`, l.laeuft && l.tempo === soll && l.h >= b && l.h < b + 0.01, l);
+  }
+  pruefe('die Karte erklärt den Dienst', /Birkat/.test(await s.locator('.ob-karte-titel').textContent()));
 
   await s.evaluate(() => P.z.setzeStufe(86400));
   await s.click('.bt-dienst');
@@ -236,13 +279,15 @@ await teil('Dienst', GERAETE.PC, async (s) => {
   gleich('Schalter »Dienst folgen« an', await eintrag(s, 'Dienst folgen').getAttribute('aria-checked'), 'true');
   await s.keyboard.press('Escape');
   await s.evaluate(() => (P.z.setzeLauf(true), P.z.naechsterDienst(), (P.a.mikdash.szene = -1)));
-  await s.waitForFunction(() => P.a.mikdash.blick === 'asara');
+  await s.waitForFunction((v) => P.a.mikdash.camera.yaw !== v, (await kamera()).yaw);
   pruefe('die Kamera geht mit', true);
   await s.click('.bt-dienst');
   await eintrag(s, 'Festtage').click();
   await eintrag(s, 'Jom Kippur').click();
   await ruhe(s);
   gleich('Festtag', await s.evaluate(() => P.e.plan.fest.code.includes('yk')), true);
+  l = await stand(s);
+  gleich('am Festtag läuft die Zeit in Echtzeit', [l.laeuft, l.tempo], [true, 86400]);
   pruefe(
     'Meldung ist zu sehen',
     await s.evaluate(() => {
@@ -314,7 +359,8 @@ await teil('Ort', GERAETE.Telefon, async (s) => {
   ]);
   await s.click('.bt-ort');
   await eintrag(s, 'Kammern von innen').click();
-  await eintrag(s, 'Beit HaMoked · Feuerraum').click();
+  await s.locator('.bt-tafel [data-room=moked]').click();
+  gleich('die Tafel schließt mit der Wahl', await s.locator('.bt-tafel').count(), 0);
   await ruhe(s);
   gleich('Kammer', (await stand(s)).raum, 'moked');
   await s.waitForFunction(() => /HaMoked/.test(document.querySelector('.ob-karte').textContent));
@@ -355,6 +401,11 @@ await teil('Zeit', GERAETE.PC, async (s) => {
   await eintrag(s, 'Zum nächsten Dienst').click();
   const n = await s.evaluate(() => P.e.events.some((e) => P.e.sim.h - e.h >= 0 && P.e.sim.h - e.h < 0.002));
   pruefe('Zum nächsten Dienst', n);
+  await s.evaluate(() => P.z.setzeStufe(60));
+  await s.click('.bt-zeit');
+  await eintrag(s, 'Zum nächsten Dienst').click();
+  const nd = await stand(s);
+  gleich('aus dem Zeitraffer geht es dort in Echtzeit weiter', [nd.laeuft, nd.tempo], [true, 86400]);
   await s.click('.bt-zeit');
   await eintrag(s, 'Jetzt in Jerusalem').click();
   gleich('Jetzt in Jerusalem läuft mit', await s.evaluate(() => P.z.mitlaufend()), true);
@@ -403,10 +454,12 @@ await teil('Musik und Mehr', GERAETE.PC, async (s) => {
   await s.keyboard.press('Escape');
   await s.click('.bt-mehr');
   const laden = s.waitForEvent('download');
-  await eintrag(s, 'Sicherung speichern').click();
+  await eintrag(s, 'Sicherung').click();
+  await s.click('.bt-tafel #export');
   pruefe('Sicherung speichern', /\.json$/.test((await laden).suggestedFilename()));
+  await s.keyboard.press('Escape');
   for (const [text, titel] of [
-    ['Anleitung', /beobachten/],
+    ['Anleitung', /Anleitung/],
     ['Maße, Quellen', /Maße/],
     ['Jahresbilanz', /Jahresbilanz/],
   ]) {
@@ -436,8 +489,7 @@ await teil('Musik und Mehr', GERAETE.PC, async (s) => {
     await s.click('#close');
   }
   await s.click('.bt-mehr');
-  await eintrag(s, 'Alle Themen').click();
-  gleich('Alle Themen führt zu »Klassisch«', await s.evaluate(() => P.r.aktuelle()), 'klassisch');
+  gleich('kein Umweg über »Klassisch«', await eintrag(s, 'Alle Themen').count(), 0);
 });
 
 await teil(
@@ -592,6 +644,109 @@ await teil(
   },
   { bild: true },
 );
+
+/** Wartet, bis ein Flug begonnen hätte und keiner mehr unterwegs ist, auch wenn das Zeichnen lange dauert. */
+const angekommen = async (s) => {
+  await s.evaluate(() => (P.still = performance.now()));
+  await s.waitForFunction(() => !P.a.mikdash.flug && performance.now() - P.still > 1500, null, { timeout: 60000 });
+};
+// Die Handelnden stehen groß genug im freien Teil des Bildes, nicht unter Leiste oder Karte und nicht hinter Mauern.
+for (const g of ['PC', 'Telefon', 'Telefon quer'])
+  await teil(
+    `Dienste im Bild · ${g}`,
+    GERAETE[g],
+    async (s) => {
+      await s.evaluate(async () => {
+        const { DREI } = await import('/src/scene/mesh3d.js');
+        while (!DREI.renderer?.bereit) await new Promise((r) => setTimeout(r, 100));
+        await DREI.renderer.bereit;
+        P.e.setDay('2026-06-10', 5);
+        P.z.setzeStufe(86400);
+        P.z.setzeLauf(true);
+        P.s = await import('/src/oberflaechen/betrachten/szene.js');
+        const { grosseFlaechen, verdeckt } = await import('/src/mikdash/verdeckung.js');
+        let mesh, flaechen;
+        P.frei = (nach) => {
+          if (mesh !== P.m.scene3d.mesh) flaechen = grosseFlaechen((mesh = P.m.scene3d.mesh).vertices);
+          return !verdeckt(flaechen, P.m.scene3d.eye, nach);
+        };
+        // Im Flug darf keine Mauer dicht vor der Kamera stehen, sonst fliegt sie hindurch.
+        P.wand = 0;
+        P.fluege = new Set();
+        const imFlug = () => {
+          const f = P.a.mikdash.flug,
+            { eye } = P.m.scene3d,
+            { target } = P.m.orbit3();
+          if (f) P.still = performance.now();
+          if (f?.u > 0) {
+            P.fluege.add(f);
+            const l = Math.hypot(...target.map((v, i) => v - eye[i]));
+            if (!P.frei(eye.map((v, i) => v + ((target[i] - v) * 14) / l))) P.wand++;
+          }
+          requestAnimationFrame(imFlug);
+        };
+        imFlug();
+      });
+      for (const [name, titel, von, bis, mindestens] of [
+        ['Terumat HaDeschen', 'Terumat HaDeshen', 3500, 3500, 1],
+        ['Schechitat HaTamid', '^Shechitat HaTamid', 3540, 3550, 4],
+        ['Haktarat Ketoret', '^Haktarat Ketoret', 3481, 3486, 1],
+        ['Birkat Kohanim', '^Birkat Kohanim', 3460, 3499, 6],
+        ['Schir schel Jom', 'Shir shel Yom', 3000, 3031, 8],
+      ])
+        for (const sek of [20, 60]) {
+          await s.evaluate(
+            ([titel, sek]) => {
+              if (sek === 20) P.s.zeigeDienst(P.e.events.findIndex((e) => new RegExp(titel).test(e.title)));
+              P.e.sim.h = P.e.events.find((e) => new RegExp(titel).test(e.title)).h + sek / 3600;
+              P.z.setzeLauf(false); // genau diesen Augenblick ansehen, auch wenn das Zeichnen lange dauert
+            },
+            [titel, sek],
+          );
+          await angekommen(s);
+          const r = await s.evaluate(
+            ([von, bis]) => {
+              const { scene3d, project3 } = P.m,
+                hoch = 0.02 * innerHeight,
+                leute = scene3d.dynamic.agenten.filter((a) => a.id >= von && a.id <= bis);
+              const frei = leute.filter((a) => {
+                const fuss = project3([a.x, a.z, a.y]),
+                  kopf = project3([a.x, a.z + 3.4, a.y]);
+                if (!(fuss?.w > 0) || !kopf || fuss.y - kopf.y < hoch * 2) return false;
+                if (kopf.x < 8 || kopf.x > innerWidth - 8 || kopf.y < 4 || fuss.y > innerHeight - 4) return false;
+                if (document.elementFromPoint(kopf.x, (kopf.y + fuss.y) / 2)?.id !== 'world') return false;
+                return P.frei([a.x, a.z + 2.6, a.y]);
+              });
+              return [leute.length, frei.length];
+            },
+            [von, bis],
+          );
+          pruefe(`${g} · ${name} nach ${sek} s: ${r[1]} von ${r[0]} deutlich im freien Bild`, r[1] >= mindestens, r);
+        }
+      // Alle Dienste mit Ortswechsel: erst zum Beginn, dann von Station zu Station.
+      const wege = await s.evaluate(async () => {
+        const { stationen } = await import('/src/oberflaechen/betrachten/dienstblicke.js');
+        return P.e.events.flatMap((e, i) => {
+          const ab = stationen(e, P.s.blickZum(e)).map((x) => x.ab);
+          return ab.length > 1 ? [[i, e.title, ab]] : [];
+        });
+      });
+      for (const [i, titel, ab] of wege) {
+        await s.evaluate((i) => (P.s.zeigeDienst(i), P.z.setzeLauf(false)), i);
+        for (const sek of ab) {
+          await s.evaluate(([i, sek]) => (P.e.sim.h = P.e.events[i].h + (sek + 0.5) / 3600), [i, sek]);
+          await angekommen(s);
+          if (!sek) await s.evaluate(() => ((P.wand = 0), P.fluege.clear())); // der erste Flug kommt von irgendwo her
+        }
+        gleich(
+          `${g} · ${titel.slice(0, 40)}: kein Flug durch eine Mauer`,
+          await s.evaluate(() => [P.fluege.size, P.wand]),
+          [ab.length - 1, 0],
+        );
+      }
+    },
+    { bild: true },
+  );
 
 await browser.close();
 console.log(`\n${anzahl} Prüfungen, ${fehler} Fehler`);

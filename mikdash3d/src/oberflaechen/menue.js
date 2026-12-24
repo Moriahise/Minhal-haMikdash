@@ -246,7 +246,8 @@ export function erzeugeMenue({ knopf, titel = '', inhalt }) {
       throw fehler;
     }
     lege();
-    const aktiv = knoten.find((k) => eintraege.get(k)?.aktiv);
+    // Die getroffene Wahl, nicht ein eingeschalteter Schalter: Dorthin rollt die Liste beim Öffnen.
+    const aktiv = knoten.find((k) => eintraege.get(k)?.aktiv && !eintraege.get(k).bleibtOffen);
     if (!frei && aktiv) rolle.scrollTop = aktiv.offsetTop - (rolle.clientHeight - aktiv.offsetHeight) / 2;
     zeigeMehr();
     const ziel = frei ? feld : wohin === 'letzter' ? knoten.at(-1) : (aktiv ?? knoten[0] ?? feld);

@@ -1,0 +1,442 @@
+/* Tafel und die Formulare darin. Die Teile selbst gehören der klassischen Seite; .bt-form gibt ihnen nur hier lesbare
+   Größen und die Farben der neuen Oberflächen. Dieselbe Form benutzt das Menü »Ablauf«. */
+
+.bt-tafel {
+  position: fixed;
+  z-index: 62; /* über Leiste und Menüs, unter Dialogfenstern */
+  top: calc(max(12px, env(safe-area-inset-top)) + 56px);
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  overflow: hidden;
+  border: 1px solid var(--ob-linie);
+  border-radius: 16px;
+  background: var(--ob-grund);
+  box-shadow: var(--ob-schatten);
+  color: var(--ob-text);
+  font: 400 16px/1.45 var(--ob-schrift);
+}
+.bt-tafel-kopf {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 0;
+  margin: 0;
+  padding: 8px 8px 4px 20px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.bt-tafel .bt-tafel-titel {
+  margin: 0;
+  color: var(--ob-text);
+  font: 600 20px/1.3 var(--ob-schrift);
+  outline: none;
+}
+.bt-tafel .bt-tafel-zu,
+.bt-tafel .bt-tafel-zu:hover {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  color: var(--ob-text);
+  cursor: pointer;
+}
+.bt-tafel .bt-tafel-zu:hover {
+  background: var(--ob-flaeche-hell);
+}
+.bt-tafel-inhalt {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 4px 20px 20px;
+  scrollbar-color: #d3b27666 transparent;
+  scrollbar-width: thin;
+}
+p.bt-zeichenliste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 15px;
+}
+.bt-tafeltext {
+  margin: 4px 0 12px;
+}
+.bt-reiter {
+  position: sticky;
+  z-index: 1;
+  top: -4px;
+  display: flex;
+  gap: 2px;
+  margin: 0 -8px 14px;
+  border-bottom: 1px solid var(--ob-linie);
+  background: var(--ob-grund);
+}
+.bt-form .bt-reiter button,
+.bt-form .bt-reiter button:hover {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 4px;
+  border: 0;
+  border-bottom: 2px solid #0000;
+  border-radius: 0;
+  background: none;
+  color: var(--ob-text-leise);
+  font-size: 15px;
+}
+.bt-form .bt-reiter button[aria-selected='true'] {
+  border-color: var(--ob-gold-hell);
+  color: var(--ob-text);
+  font-weight: 600;
+}
+
+/* ---- Form: Knöpfe, Felder, Häkchen ---- */
+
+.bt-form {
+  color: var(--ob-text);
+  font: 400 15px/1.45 var(--ob-schrift);
+}
+.bt-form [hidden] {
+  display: none !important;
+}
+.bt-form button,
+.bt-form button:hover {
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--ob-linie);
+  border-radius: var(--ob-ecke-klein);
+  background: var(--ob-flaeche-hell);
+  box-shadow: none;
+  color: var(--ob-text);
+  font: 400 15px/1.3 var(--ob-schrift);
+  letter-spacing: normal;
+  text-decoration: none;
+  cursor: pointer;
+  transform: none;
+}
+.bt-form button:hover {
+  border-color: #d3b27680;
+}
+.bt-form button:is(.active, .current, .chosen) {
+  border-color: var(--ob-gold);
+  background: var(--ob-gewaehlt);
+  color: var(--ob-text);
+  font-weight: 600;
+}
+.bt-form button:disabled {
+  opacity: 0.5;
+}
+.bt-form select,
+.bt-form input:is([type='search'], [type='number']) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--ob-linie);
+  border-radius: var(--ob-ecke-klein);
+  background: var(--ob-flaeche-hell);
+  color: var(--ob-text);
+  font: 400 16px/1.3 var(--ob-schrift); /* 16: Darunter vergrößert das iPhone die Seite beim Eintippen */
+}
+.bt-form select:disabled,
+.bt-form input:disabled {
+  opacity: 0.45;
+}
+.bt-form label {
+  color: var(--ob-text-leise);
+  font: 400 14px/1.35 var(--ob-schrift);
+}
+.bt-form label:has(> input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  color: var(--ob-text);
+  font-size: 15px;
+  cursor: pointer;
+}
+.bt-form input[type='checkbox'] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ob-gold);
+}
+.bt-form :is(button, select, input, summary):focus-visible {
+  outline: 2px solid var(--ob-gold-hell);
+  outline-offset: 1px;
+}
+.bt-form :is(.small, small, .muted, p) {
+  font-size: 14px;
+}
+.bt-form :is(.muted, small) {
+  color: var(--ob-text-leise);
+}
+
+/* ---- Verwaltung ---- */
+
+.bt-reiterfeld :is(h2, h3) {
+  margin: 0 0 10px;
+  color: var(--ob-text);
+  font: 600 18px/1.3 var(--ob-schrift);
+}
+.bt-reiterfeld .eyebrow {
+  display: none;
+}
+.bt-reiterfeld #hebdate {
+  margin: 0;
+  font-size: 24px;
+}
+.bt-reiterfeld #civil {
+  font-size: 15px;
+}
+.bt-reiterfeld #fest {
+  margin: 6px 0 12px;
+  color: var(--ob-gold-hell);
+  font-size: 15px;
+}
+.bt-reiterfeld .unit {
+  align-items: baseline;
+  margin: 0;
+  padding: 7px 0;
+  font-size: 15px;
+}
+.bt-reiterfeld #departments {
+  margin-top: 12px;
+  border-top: 1px solid var(--ob-linie);
+}
+.bt-reiterfeld .department {
+  padding: 9px 8px;
+  border-radius: var(--ob-ecke-klein);
+}
+.bt-reiterfeld .department b {
+  font-size: 15px;
+}
+.bt-reiterfeld .department small {
+  font-size: 14px;
+}
+.bt-reiterfeld[data-seite='vorraete'] {
+  display: flex;
+  flex-direction: column;
+}
+.bt-reiterfeld #demand {
+  order: 1;
+  align-self: start;
+  margin-top: 14px;
+}
+.bt-reiterfeld .resource {
+  margin: 0;
+  padding: 9px 0;
+  font-size: 15px;
+}
+.bt-reiterfeld section,
+.bt-reiterfeld .yearpanel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.bt-reiterfeld .yearpanel > .spread:first-child {
+  display: block;
+}
+.bt-reiterfeld .yearpanel > .spread:first-child > div:last-child {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.bt-reiterfeld .yearpanel > .spread.small {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.bt-reiterfeld #yearbar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  height: auto;
+  margin: 14px 0;
+}
+.bt-reiterfeld #yearbar button {
+  position: relative;
+  overflow: hidden;
+  height: 44px;
+  padding: 0 4px;
+  font-size: 15px;
+}
+.bt-reiterfeld .logitem {
+  margin: 0;
+  padding: 9px 0;
+  border: 0;
+  border-bottom: 1px solid #f4efe21f;
+  background: none;
+  font-size: 15px;
+}
+.bt-reiterfeld .logitem b {
+  color: var(--ob-gold-hell);
+  font-size: 13px;
+}
+.bt-reiterfeld .autoline {
+  padding: 4px 0;
+  font-size: 15px;
+}
+.bt-reiterfeld .controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0;
+}
+.bt-reiterfeld #reset {
+  width: 100%;
+  margin-top: 16px;
+}
+.bt-reiterfeld #archivlink {
+  display: block;
+  margin-top: 10px;
+  font-size: 0; /* der Trennpunkt davor gehört in die Fußzeile */
+}
+.bt-reiterfeld #archivlink a {
+  display: inline-block;
+  padding: 10px 0;
+  color: var(--ob-gold-hell);
+  font-size: 15px;
+}
+
+/* ---- Verzeichnisse: Räume und Städte ---- */
+
+.bt-verzeichnis :is(#roomsearch, #citysearch) {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  margin-bottom: 8px;
+  background: #1c332d;
+}
+.bt-verzeichnis #roomcount {
+  margin: 0;
+  color: var(--ob-text-leise);
+  font: 400 14px/1.4 var(--ob-schrift);
+}
+.bt-verzeichnis :is(#roomlist, #citylist) {
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+.bt-verzeichnis .roomgroup {
+  margin: 0;
+}
+.bt-verzeichnis .roomgroup h4 {
+  margin: 14px 0 4px;
+  color: var(--ob-gold-hell);
+  font: 600 12px/1.4 var(--ob-schrift);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.bt-verzeichnis .roomnav,
+.bt-verzeichnis .roomnav:hover,
+.bt-verzeichnis .cityrow,
+.bt-verzeichnis .cityrow:hover {
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  text-align: left;
+}
+.bt-verzeichnis :is(.roomnav, .cityrow):hover {
+  background: #f4efe214;
+}
+.bt-verzeichnis .roomnav.chosen {
+  background: var(--ob-gewaehlt);
+}
+.bt-verzeichnis #citydirectory {
+  margin: 10px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.bt-verzeichnis #citydirectory summary {
+  padding: 6px 0;
+  color: var(--ob-text-leise);
+  font: 400 14px/1.4 var(--ob-schrift);
+}
+.bt-verzeichnis #citycount {
+  font-size: 14px;
+}
+.bt-verzeichnis #citylist {
+  display: block;
+}
+.bt-verzeichnis .cityrow {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.bt-verzeichnis .cityrow > b {
+  font-weight: 400;
+}
+.bt-verzeichnis .cityrow small {
+  display: block;
+  font-size: 14px;
+}
+.bt-tafel :is(.geolegend, .croplegend) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ob-text);
+  font-size: 15px;
+}
+.bt-tafel :is(.geolegend, .croplegend) i {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---- Telefon: die Tafel ist der Schirm ---- */
+
+@media (max-width: 700px) {
+  .bt-tafel {
+    inset: 0;
+    width: auto;
+    max-width: none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    border: 0;
+    border-radius: 0;
+  }
+  .bt-tafel-inhalt {
+    padding-inline: 16px;
+  }
+  .bt-tafel-kopf {
+    padding-left: 16px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .bt-tafel {
+    top: max(8px, env(safe-area-inset-top));
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}

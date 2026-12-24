@@ -508,11 +508,13 @@ function zuJerusalem(e) {
     annahme: eintrag.annahme,
   };
 }
+/** Dienst, zu dem die Kamera gerade hingefahren ist: Dann erklärt die Karte ihn, nicht den Ort in der Bildmitte. */
+export const begleitung = { dienst: null };
 function zuMikdasch(e) {
   const m = bildmitte(),
     wahl = gewaehlterOrt(m),
     [sx, sy, ...orte] = STAETTEN[e.site] || [],
-    dienstSichtbar = sx !== undefined && imBild(m, sx, suedlich(e.site, sy));
+    dienstSichtbar = begleitung.dienst === e || (sx !== undefined && imBild(m, sx, suedlich(e.site, sy)));
   if (wahl) {
     // Am gewählten Ort geschieht gerade der Dienst: Dienst vor Ort. Sonst gilt die Wahl.
     if (orte.includes(wahl.id)) return { ...zuDienst(e), zusatz: [['Der Ort', zuOrt(wahl)]] };
