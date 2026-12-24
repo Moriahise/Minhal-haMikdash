@@ -47,7 +47,11 @@ const fokus = (s) =>
   s.evaluate(() => document.activeElement.firstChild?.textContent?.trim() || document.activeElement.id);
 const fokusId = (s) => s.evaluate(() => document.activeElement.id);
 const ruhe = (s) =>
-  s.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))).then(() => {}));
+  s.evaluate(async () => {
+    // Zwei Bilder abwarten: Eine neue Fenstergröße meldet der Browser erst mit dem nächsten Bild.
+    for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r));
+    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
+  });
 const sichtbar = (s) => s.locator('.ob-menue:not([hidden]) .ob-menue-feld').count();
 const kasten = async (s) => {
   await ruhe(s);
