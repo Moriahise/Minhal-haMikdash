@@ -4,6 +4,7 @@ import { mikdash } from '../../mikdash/ansicht.js';
 import { BLICKE, ORTE } from '../../mikdash/orte.js';
 import { orbit3 } from '../../scene/mesh3d.js';
 import { roomView } from '../../ui/raumpanel.js';
+import { wechsle } from '../rahmen.js';
 import { seitenmenue, unterseite } from './hilfen.js';
 import { betreteRaum, blickname, inDenMikdash, richteAus, zeigeBlick, zeigeOrt } from './szene.js';
 
@@ -27,6 +28,14 @@ const REIHE = Object.keys(ZU);
 const rang = (b) => (REIHE.includes(b.id) ? REIHE.indexOf(b.id) : REIHE.length);
 // Kammern des Mikdash; Jerusalem, Palast und die Tore nach Jecheskel gehören zu den übrigen Themen.
 const kammern = ROOMS.filter((r) => !/Jerusalem|Davidstadt|Dritter Tempel/.test(r.group));
+
+// Even HaSchetija liegt hinter dem Vorhang: Das Modell bleibt dort zu, der Punkt hat seine eigene Ansicht.
+const schetija = (gruppe) => ({
+  text: 'Even HaSchetija',
+  unterzeile: 'Punkt und Ort der Welt',
+  gruppe,
+  wahl: () => wechsle('ort'),
+});
 
 const schalter = (text, an, id) => ({
   text,
@@ -54,7 +63,8 @@ export const ortmenue = (knopf) =>
               aktiv: !roomView && mikdash.blick === b.id,
               wahl: () => zeigeBlick(b.id),
             })),
-          { ...unterseite('Alle Orte', '', gehe, 'orte', HEILIGTUM), unterzeile: `${ORTE.length} mit Erklärung` },
+          schetija(HEILIGTUM),
+          unterseite('Alle Orte', String(ORTE.length), gehe, 'orte', ''),
           unterseite('Kammern von innen', String(kammern.length), gehe, 'kammern', ''),
           schalter('Vogelperspektive', orbit3().bird, orbit3().bird ? 'viewperspective' : 'viewbird'),
           schalter('Rundfahrt', orbit3().orbit, 'vieworbit'),
@@ -64,13 +74,16 @@ export const ortmenue = (knopf) =>
       orte: {
         titel: () => 'Alle Orte',
         inhalt: () =>
-          ORTE.map((o) => ({
-            text: o.name,
-            zusatz: o.he,
-            gruppe: null,
-            aktiv: !roomView && mikdash.ort === o.id,
-            wahl: () => zeigeOrt(o.id),
-          })),
+          ORTE.flatMap((o) => [
+            {
+              text: o.name,
+              zusatz: o.he,
+              gruppe: null,
+              aktiv: !roomView && mikdash.ort === o.id,
+              wahl: () => zeigeOrt(o.id),
+            },
+            ...(o.id === 'parochet' ? [{ ...schetija(null), text: 'Kodesch HaKodaschim · Even HaSchetija' }] : []),
+          ]),
       },
       kammern: {
         titel: () => 'Kammern von innen',

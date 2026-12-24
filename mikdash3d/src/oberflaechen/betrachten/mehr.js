@@ -12,6 +12,7 @@ const klicke = (id) => () => $(id).click();
 const WOZU = {
   betrachten: 'Das Bild füllt den Schirm',
   klassisch: 'Alle Themen auf einer Seite',
+  ort: 'Vom Punkt in Kreisen zur Welt',
 };
 export const ansichtmenue = (knopf) =>
   erzeugeMenue({

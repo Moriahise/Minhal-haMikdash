@@ -34,6 +34,7 @@ werden erst zerlegt, wenn sie an der Reihe sind – bis dahin wissen wir mehr.
 | 1.8  | Prüfung und Leistungsrunde                                                                                           | –                                                                                                                                           | alle     | „Betrachten“ ist Startansicht, „klassisch“ bleibt wählbar                                               |
 | 1.9  | Einmaliges geschieht einmal: Handlungen hängen an der Zeit seit Dienstbeginn statt an Endlosschleifen; keine Sprünge | `src/mikdash/dienst.js`, `ansicht.js`                                                                                                       | 1.3      | in Echtzeit wirkt jeder Dienst glaubhaft, vom Anfang bis zur Ruhe danach                                |
 | 1.10 | Quellenfehler im Bestand beheben (Liste unten)                                                                       | `src/simulation/tagesablauf.js`, `src/data/riten.js`, `src/ui/land.js`, `src/mikdash/dienst.js`, `tests/gleichheit.mjs` (belegte Ausnahmen) | 1.5, 1.9 | jede Stelle nachgelesen, Szene und Text stimmen überein                                                 |
+| 1.11 | „Ort der Welt“: vom Punkt zum Kreis; Stufen der Heiligkeit als Ortstabelle (`ORT_DER_WELT.md`)                       | `src/daten/ort-der-welt.js`, `src/mikdash/kedusha.js`, `src/oberflaechen/ort/`, `tests/ort.mjs`                                             | 1.1, 1.2 | Grundlage der Zugangsregeln in Etappe 5                                                                 |
 
 Gleichzeitig: 1.1, 1.2, 1.3, 1.7. Danach 1.4, 1.5 und 1.9, dann 1.6, 1.10 und 1.8.
 
@@ -123,7 +124,7 @@ Stoffe und Priestergewänder (Schemot 28; Joma 7:5) · Gesichter und Hände · j
 Rauch der Maaracha · Hall je Hof · jede Kammer einzeln einrichten (Middot 1:6–9; 2:5; 5:3–4) · Treppen, Türen, Riegel ·
 kleinere Dateien und Nachladen je Bereich.
 
-**5 Rollen, Zugang, Opfer.** Zugangsregeln (Kelim 1:8–9) · Pilgerweg · vier Lose (Joma 2) · Terumat HaDeschen (Tamid 1:4) ·
+**5 Rollen, Zugang, Opfer.** Zugangsregeln aus `src/mikdash/kedusha.js` (Kelim 1:6–9) · Pilgerweg · vier Lose (Joma 2) · Terumat HaDeschen (Tamid 1:4) ·
 Tamid Schritt für Schritt (Tamid 3–7), je Kapitel ein Paket · Ketoret · Birkat Kohanim · Gesang · Tore öffnen und schließen ·
 Marken und Kasse (Schekalim 5) · je Korban ein Dienstblatt: Ola, Chatat, Ascham, Schelamim, Toda, Mincha, Geflügel
 (Sewachim 5–6; Menachot) · Folgen · Rolle für Rolle ein Testlauf über einen ganzen Tag.

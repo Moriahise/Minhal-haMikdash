@@ -264,6 +264,34 @@ await teil('Dienst', GERAETE.PC, async (s) => {
   await s.click('#close');
 });
 
+await teil('Ort der Welt', GERAETE.Telefon, async (s) => {
+  const laeuft = () => s.evaluate(() => [document.body.dataset.oberflaeche, !!document.querySelector('.ort')]);
+  const wege = [
+    ['Ort-Menü', async () => (await s.click('.bt-ort'), await eintrag(s, 'Even HaSchetija').click())],
+    [
+      'Alle Orte',
+      async () => {
+        await s.click('.bt-ort');
+        await eintrag(s, 'Alle Orte').click();
+        await eintrag(s, 'Kodesch HaKodaschim').click();
+      },
+    ],
+    [
+      'Ansicht-Menü',
+      async () => (await s.locator('.bt .ob-knopf').first().click(), await eintrag(s, 'Ort der Welt').click()),
+    ],
+  ];
+  for (const [name, geh] of wege) {
+    await geh();
+    gleich(`${name} öffnet »Ort der Welt«`, await laeuft(), ['ort', true]);
+    gleich(`${name}: von »Betrachten« bleibt nichts`, await s.locator('.bt, .bt-fuss').count(), 0);
+    await s.locator('.ort-leiste button').first().click();
+    await eintrag(s, 'Betrachten').click();
+    gleich(`${name}: und zurück`, await laeuft(), ['betrachten', false]);
+    await s.waitForSelector('.bt-ort');
+  }
+});
+
 await teil('Ort', GERAETE.Telefon, async (s) => {
   await s.click('.bt-ort');
   await eintrag(s, 'Misbeach').click();
