@@ -1,12 +1,11 @@
 // Was »Betrachten« in der 3D-Welt bewirkt: Blick wählen, Dienst zeigen, Raum betreten. Es benutzt nur, was die
-// bestehenden Teile anbieten; der Abstand der Blicke wird für hohe, schmale Schirme angepasst.
+// bestehenden Teile anbieten.
 import { ROOM_BY_ID } from '../../data/raeume.js';
 import { country } from '../../data/orte.js';
 import { mikdash, waehleBlick } from '../../mikdash/ansicht.js';
 import { BLICKE, ORT } from '../../mikdash/orte.js';
 import { NACH_UHR, activeIndex, events, refresh, save, setDay, sim, toast } from '../../simulation/engine.js';
 import { sunlight } from '../../simulation/tagesablauf.js';
-import { H, W } from '../../ui/karte.js';
 import { setCountryScope } from '../../ui/land.js';
 import { openRoom, roomView } from '../../ui/raumpanel.js';
 
@@ -58,31 +57,18 @@ export const gezeigt = () => (country.scope === 'mikdash' && events[mikdash.szen
 
 // ---- Kamera ----
 
-let form = 2; // Breite durch Höhe, für die der Abstand zuletzt gestellt wurde; ab 1,25 passen die Blicke wie sie sind
 const blick = () => BLICKE.find((b) => b.id === mikdash.blick);
-/** Die Blicke sind für breite Bilder gewählt. Auf hohen Schirmen rückt die Kamera zurück, sonst fehlen die Seiten. */
-function abstand(weit, w = form) {
-  if (weit < 40) return weit; // In Räumen stünde sie sonst hinter der Wand.
-  return weit * Math.min(1.5, Math.max(1, (1.25 / w) ** 0.5));
-}
-function passeFlugAn() {
-  const f = mikdash.flug,
-    c = mikdash.camera;
-  form = W / H;
-  if (f) f.nach = { ...f.nach, abstand: abstand(f.nach.abstand) };
-  else c.distance = abstand(c.distance);
-}
-/** Neue Bildform: den Abstand nachführen, solange niemand selbst gezoomt hat. */
-export function passeKameraAn(neu = W / H) {
-  const c = mikdash.camera,
-    b = blick();
-  if (b && !mikdash.flug && Math.abs(c.distance - abstand(b.abstand)) < 0.01) c.distance = abstand(b.abstand, neu);
-  form = neu;
+/**
+ * Auf hohen Schirmen rückt die Kamera sonst zurück, bis die volle Breite im Bild ist: viel Himmel, ein kleines Haus, und
+ * im Heichal stünde sie hinter der Wand. Hier bleibt sie näher; ganz nah (Heichal, Duchan) steht sie wie am PC.
+ */
+export function passung(voll, abstand) {
+  if (roomView) return voll; // Räume passen genau in die Breite
+  return voll ** (0.65 * Math.min(1, Math.max(0, (abstand - 25) / 35)));
 }
 export function zeigeBlick(id) {
   inDenMikdash();
   waehleBlick(id);
-  passeFlugAn();
 }
 export function zeigeOrt(id) {
   inDenMikdash();
@@ -90,13 +76,10 @@ export function zeigeOrt(id) {
   const wahl = $('mikdashort');
   wahl.value = id;
   wahl.dispatchEvent(new Event('change'));
-  passeFlugAn();
 }
 /** Verlässt einen Raum oder ein anderes Thema und kehrt ins Modell zurück. */
 export function inDenMikdash() {
-  if (country.scope === 'mikdash' && !roomView) return;
-  setCountryScope('mikdash');
-  passeFlugAn();
+  if (country.scope !== 'mikdash' || roomView) setCountryScope('mikdash');
 }
 export function richteAus() {
   if (roomView) $('home').click();

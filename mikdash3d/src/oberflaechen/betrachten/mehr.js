@@ -18,12 +18,14 @@ export const ansichtmenue = (knopf) =>
     knopf,
     titel: 'Ansicht',
     inhalt: () =>
-      liste().map(({ id, name }) => ({
-        text: name,
-        unterzeile: WOZU[id],
-        aktiv: id === aktuelle(),
-        wahl: () => id !== aktuelle() && wechsle(id),
-      })),
+      liste()
+        .sort((a, b) => (a.id === 'klassisch') - (b.id === 'klassisch')) // die alte Seite zuletzt
+        .map(({ id, name }) => ({
+          text: name,
+          unterzeile: WOZU[id],
+          aktiv: id === aktuelle(),
+          wahl: () => id !== aktuelle() && wechsle(id),
+        })),
   });
 
 /** Die vorhandene Musiksteuerung zieht als Ganzes ins Menü; hole() bringt sie an ihren Platz zurück. */

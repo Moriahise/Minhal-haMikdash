@@ -36,6 +36,7 @@ const canvas = $('world'),
     labels: true,
     interior: true,
     randtexte: true, // Unterschriften am Bildrand; Oberflächen mit eigener Leiste schalten sie ab
+    passung: (voll) => voll, // Rückzug der Kamera auf hohen Schirmen: (Faktor für die volle Breite, Abstand)
     kompass: { rechts: 70, oben: 105, mass: 1 }, // Mitte des Kompasses, gemessen von rechts oben
   },
   hits = [];

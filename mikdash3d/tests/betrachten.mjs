@@ -62,7 +62,7 @@ async function teil(name, optionen, ablauf, { ansicht = 'betrachten', bild = fal
         ...['data/orte', 'ui/raumpanel', 'mikdash/orte'],
       ].map(lade),
     );
-    window.P = { e, z, a, r, k, l, o, b };
+    window.P = { m: await lade('scene/mesh3d'), e, z, a, r, k, l, o, b };
   });
   console.log(`\n${name}`);
   try {
@@ -175,14 +175,18 @@ for (const [g, optionen] of Object.entries(GERAETE))
   });
 
 await teil('Drehen', GERAETE.Telefon, async (s) => {
-  const weit = () => s.evaluate(() => P.a.mikdash.camera.distance);
+  const weit = () => s.evaluate(() => Math.hypot(...P.m.scene3d.eye.map((v, i) => v - P.a.mikdash.camera.target[i])));
   const hoch = await weit();
   await s.setViewportSize({ width: 844, height: 390 });
   await ruhe(s);
   await vollbild(s, 'gedreht');
   gleich('gedreht: Fußleiste ist weg', await s.locator('.bt-fuss').isVisible(), false);
   const quer = await weit();
-  pruefe('gedreht: Abstand passt sich an', quer < hoch, { quer, hoch });
+  pruefe(
+    'hochkant steht die Kamera weiter weg, aber nicht für die volle Breite',
+    hoch > quer * 1.3 && hoch < quer * 2.2,
+    { quer, hoch },
+  );
   await s.setViewportSize({ width: 390, height: 844 });
   await ruhe(s);
   await vollbild(s, 'zurückgedreht');
@@ -461,6 +465,7 @@ for (const [g, thema] of [
       await s.evaluate(() => (window.requestAnimationFrame = () => 0));
       await ruhe(s);
       const abdruck = async () => {
+        // style="" hinterlässt das Bildschirmfoto selbst an Eingabefeldern.
         // Die Zeichenflächen bleiben leer, weil keine Bilder mehr gerechnet werden; verglichen wird die Seite.
         const seite = await s.evaluate(() => {
           for (const c of document.querySelectorAll('.mapwrap canvas')) c.style.opacity = 0;
@@ -509,7 +514,8 @@ for (const [g, thema] of [
           ]);
         }
       }
-      // Kantenglättung und Verläufe rechnet der Browser beim Neuzeichnen um bis zu zehn von 256 Stufen anders.
+      // Gegenprobe: Auch wenn man die Seite ohne Wechsel nur aus- und wieder einblendet, zeichnet der Browser einzelne
+      // Punkte an runden Ecken neu, um höchstens zehn von 256 Stufen anders. Erst darüber zählt ein Punkt als verändert.
       const anders = await s.evaluate(
         async (bilder) => {
           const [a, b] = await Promise.all(

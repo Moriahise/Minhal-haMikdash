@@ -15,7 +15,7 @@ import { neu, schreibe, setze, zeichen } from './hilfen.js';
 import { baueKarte } from './karte.js';
 import { ansichtmenue, hauptmenue, musikmenue } from './mehr.js';
 import { ortmenue } from './ort.js';
-import { dienstname, folgeDienst, gezeigt, inDenMikdash, ortsname, passeKameraAn, setzeFolge } from './szene.js';
+import { dienstname, folgeDienst, gezeigt, inDenMikdash, ortsname, passung, setzeFolge } from './szene.js';
 import { sekunden, stufe, tageFliegen, zeitmenue } from './zeit.js';
 
 const TAKT = 250; // ms; geschrieben wird nur, was sich geändert hat
@@ -159,7 +159,7 @@ function start() {
     vorher = {
       rollen: rollstaende(),
       schirm: schirm?.content,
-      kompass: view.kompass,
+      view: { ...view },
       // Betrachten zeigt das Modell; was klassisch sonst offen war, steht nach der Rückkehr wieder da.
       thema: country.scope !== 'mikdash' && !roomView ? country.scope : null,
     };
@@ -183,13 +183,14 @@ function start() {
   teile.karte = baueKarte(el);
   teile.hinweis = baueHinweis(el);
   view.randtexte = false;
+  // Die Messseite fährt überall dieselbe Strecke.
+  if (!new URLSearchParams(location.search).has('messen')) view.passung = passung;
 
   // Drehen des Geräts, Tastatur, ein- und ausfahrende Adresszeile: Die Zeichenfläche folgt ihrer wirklichen Größe.
   const flaeche = document.querySelector('.mapwrap');
   teile.passe = () => {
     const r = flaeche.getBoundingClientRect();
     if (Math.abs(r.width - W) > 0.5 || Math.abs(r.height - H) > 0.5) window.dispatchEvent(new Event('resize'));
-    passeKameraAn();
     stelleKompass();
   };
   teile.ordne = () => {
@@ -224,9 +225,7 @@ function stopp() {
   wurzel.classList.remove(AN);
   if (!wurzel.classList.length) wurzel.removeAttribute('class');
   if (schirm) schirm.content = vorher.schirm;
-  view.randtexte = true;
-  view.kompass = vorher.kompass;
-  passeKameraAn(2); // wieder die Abstände der breiten Seite
+  for (const k of ['randtexte', 'kompass', 'passung']) view[k] = vorher.view[k];
   if (vorher.thema && country.scope === 'mikdash' && !roomView) setCountryScope(vorher.thema);
   window.dispatchEvent(new Event('resize'));
   for (const [e, oben, links] of vorher.rollen) {

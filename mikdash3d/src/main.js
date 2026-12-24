@@ -13,8 +13,8 @@ if (!DREI.aktiv) document.getElementById('grafikfeld').hidden = true;
 else import('./scene/three/renderer.js').then((m) => m.starte());
 
 // Oberflächen: erst alle anmelden, dann starten.
-melde(betrachten);
 melde(klassisch);
+melde(betrachten);
 starte();
 
 // Messseite (?messen=1): wird nur dann geladen.
