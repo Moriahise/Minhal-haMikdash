@@ -1606,11 +1606,19 @@ function torschluss({ a, D }) {
 }
 
 // ---------- Der ganze Tag ----------
+/** Los, Terumat HaDeschen und Holz; höchstens so viele Sekunden für das Holz */
+function morgendienst(t, laengstens = Infinity) {
+  ersterPayis(t.such(/Payis 1/));
+  const { a, D } = t.such(/Sidur Ma.aracha/),
+    e = a + min(D, laengstens),
+    { plan, unten } = terumatHaDeschen(t.such(/Terumat HaDeshen$/));
+  if (T >= plan.ab) male(3500, stelle(plan, T));
+  if (T > unten && T < e) m.ellipsoid(158, 113.4, 16, 0.55, 0.55, 0.3, '#6e655c', 9, 5); // die Kohlen auf dem Boden, drei Tefachim von der Rampe
+  brueder(unten, e - 2);
+  holz({ a, D: e - a });
+}
 function regulaererTag(t, feier) {
   const S = {
-      payis: t.such(/Payis 1/),
-      deschen: t.such(/Terumat HaDeshen$/),
-      maaracha: t.such(/Sidur Ma.aracha/),
       payis2: t.such(/Payis 2/),
       bringen: t.such(/Bringen des Tamid/),
       barkai: t.such(/Barkai/),
@@ -1633,12 +1641,7 @@ function regulaererTag(t, feier) {
     { shabbat, yomTov } = tagesplan(t.iso).fest;
 
   // Morgen
-  ersterPayis(S.payis);
-  const { plan, unten } = terumatHaDeschen(S.deschen);
-  if (T >= plan.ab) male(3500, stelle(plan, T));
-  if (T > unten && T < S.maaracha.e) m.ellipsoid(158, 113.4, 16, 0.55, 0.55, 0.3, '#6e655c', 9, 5); // die Kohlen auf dem Boden, drei Tefachim von der Rampe
-  brueder(unten, S.maaracha.e - 2);
-  holz(S.maaracha);
+  morgendienst(t);
   payis(
     S.payis2.a,
     S.payis2.a + min(34, S.payis2.D * 0.2),
@@ -1757,6 +1760,8 @@ export function baueTageslauf(zeug, uhr, liste) {
     morgen = tagVon(addDays(uhr.iso, 1), dienste(addDays(uhr.iso, 1)), 24 * f);
   let feuerAb = heute.nacht;
   if (heute.jk) {
+    // Los, Entaschen und Holz ab Mitternacht wie an jedem Tag (Joma 1:8; Rambam, Awodat Jom HaKippurim 4:1)
+    morgendienst(heute, 0.4 * f);
     jomKippur(heute, zeug.kammern !== 'rambam');
     pilger(heute.licht, heute.nacht, 120);
     volk(heute.licht, heute.nacht, true);
@@ -1772,7 +1777,8 @@ export function baueTageslauf(zeug, uhr, liste) {
   }
   if (T > heute.nacht) torschluss(heute.such(/Tore & Nacht/));
   // Am Jom Kippur dient von der ersten Tewila an nur noch der Kohen Gadol (Rambam, Awodat Jom HaKippurim 1:2)
-  const glutBis = (t) => (t.jk ? t.z[2].a : t.such(/Terumat HaDeshen$/).a - 10);
+  const glutBis = (t) => t.such(/Terumat HaDeshen$/).a - 10;
+  if (heute.jk) feuerdienst(heute.such(/Sidur Ma.aracha/).a + 0.4 * f + 5, heute.such(/^Tevila 1/).a);
   // Nachts brennt es weiter: Glieder und Fette vom Abend (Berachot 1:1; Tamid 2:1), bis zum Entaschen
   feuerdienst(gestern.nacht, glutBis(heute), 3104);
   feuerdienst(feuerAb, heute.nacht + 20);

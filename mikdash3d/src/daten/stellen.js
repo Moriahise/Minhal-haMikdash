@@ -22,7 +22,12 @@ const dienst = {
     stellen: [
       ['Tamid 1:4', 'Ablauf vom Kijor bis zum Ablegen der Kohlen drei Tefachim von der Rampe'],
       ['Schemot 30:18–20', 'Waschen von Händen und Füßen am Becken vor dem Dienst'],
+      [
+        'Joma 1:8',
+        'um den Hahnenschrei; an Jom Kippur ab Mitternacht, an den Wallfahrtsfesten ab der ersten Nachtwache',
+      ],
     ],
+    annahme: ['An den Wallfahrtsfesten zeigt das Modell die gewöhnliche Zeit, nicht die erste Nachtwache.'],
   },
   "Sidur Ma'aracha Gedola": {
     text: 'Die Kohanim schichten das große Altarfeuer und daneben ein zweites für das Ketoret. Vorher schieben sie die Asche zur Mitte, auf den »Apfel«. Alles Holz ist erlaubt außer Ölbaum und Weinstock; üblich sind Feige, Nuss und Ölholz. Das zweite Feuer aus Feigenholz liegt nahe der Südwestecke. Das Altarfeuer darf nie erlöschen.',
@@ -223,8 +228,8 @@ const dienst = {
       ['Sukka 4:3', 'die Arawa am Schabbat nur, wenn der siebte Tag darauf fällt'],
       ['Sukka 4:5', 'Zweige aus Moza, ein Umgang täglich, sieben am siebten Tag'],
     ],
-    annahme: [
-      'Das Modell zeigt den Umgang an jedem Tag des Festes, auch an einem Schabbat, der nicht der siebte Tag ist.',
+    meinung: [
+      'Womit man umgeht: Nach Rambam (Schofar, Sukka weLulaw 7:23) mit dem Lulaw; im Talmud (Sukka 43b) ist strittig, ob mit dem Lulaw oder mit der Arawa.',
     ],
   },
   'Magrefa-Signal': {
@@ -269,9 +274,7 @@ const dienst = {
       ['Rambam Awodat Jom HaKippurim 2:2', 'die fünf Tewilot der Reihe nach'],
       ['Joma 19a', 'die erste Tewila im Chol, über dem Wassertor'],
     ],
-    annahme: [
-      'Das Modell zeigt auch diese erste Tewila auf der Parwa; nach Joma 3:3 und 19a lag sie über dem Wassertor.',
-    ],
+    annahme: ['Der genaue Platz des Tauchbads über dem Wassertor ist nicht überliefert.'],
   },
   'Tevila 2': {
     text: 'Zum zweiten Mal taucht er unter; in weißem Leinen spricht er das erste Bekenntnis. Er stützt beide Hände auf seinen Stier zwischen Ulam und Altar und bekennt für sich und sein Haus. Das Volk antwortet: »Baruch schem kewod malchuto leolam waed.«',

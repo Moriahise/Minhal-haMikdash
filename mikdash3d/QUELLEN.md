@@ -84,7 +84,7 @@ Dabei ist angenommen, nicht überliefert:
 - wo der steht, der am Jom Kippur das Blut rührt: südlich des Platzes zwischen Ulam und Altar, weil dort beim Ketoret niemand sein darf
 - der Ort der Tewila der Geräte (gezeigt: Beit HaMoked) und wer die Umgänge mit der Arawa geht (gezeigt: Kohanim)
 
-Zwei Reihenfolgen sind strittig: Die Mischna nennt das Los vor der Untersuchung des Hofs (Tamid 1:2–3), Rambam die Untersuchung vor dem Los (Temidin 6:1); gezeigt ist Rambam. Der Ruf »Barkai« steht in der Dienstliste nach dem Bringen des Tamid, in der Mischna davor (Tamid 3:2–3).
+Eine Reihenfolge ist strittig: Die Mischna nennt das Los vor der Untersuchung des Hofs (Tamid 1:2–3), Rambam die Untersuchung vor dem Los (Temidin 6:1); gezeigt ist Rambam.
 
 ## Musik zu den Diensten
 
@@ -125,6 +125,7 @@ Zwei Reihenfolgen sind strittig: Die Mischna nennt das Los vor der Untersuchung 
 - Lage der Höfe auf dem Berg: Middot gibt nur die Rangfolge der Freiräume; die Zahlen folgen Tosafot Jom Tow
 - Lage der Tore und Kammern entlang der Mauern, Tiefe der Hallen, Höhe der Empore
 - Anstieg des Berges um 10 Ellen nach Westen, Gelände und Bewuchs
+- An den Wallfahrtsfesten beginnt das Entaschen schon mit der ersten Nachtwache (Joma 1:8); gezeigt ist die gewöhnliche Zeit.
 - Uhrzeiten der Dienste, Zahl der Pilger, Gesichter und Farbtöne
 - Kleidung der Levi’im: schlichtes Weiß
 
@@ -137,4 +138,14 @@ Zwei Reihenfolgen sind strittig: Die Mischna nennt das Los vor der Untersuchung 
 
 - Arme der Menora gerade und Nord–Süd statt gebogen und Ost–West.
 - Jom Kippur: Die Gewänder des Kohen Gadol folgen jetzt jedem Kleiderwechsel. In 13.1 trug er bei der zweiten und vierten Tewila und bei der Kriat HaTora die goldenen statt der weißen (Joma 3:6; 7:1; 7:4).
+- Berichtigte Dienste, jede Stelle im hebräischen Text nachgelesen:
+  - Arawa am Schabbat nur, wenn der siebte Tag darauf fällt (Sukka 4:3).
+  - Am Schabbat keine privaten Korbanot (Temura 2:1).
+  - »Barkai« vor dem Holen des Lamms (Tamid 3:2–3).
+  - Drittes und viertes Los in der Lischkat HaGasit statt im Beit HaMoked (Joma 25a).
+  - Jom Kippur: Los, Terumat HaDeschen und Holz ab Mitternacht (Joma 1:8; Rambam, Awodat Jom HaKippurim 4:1); die erste
+    Tewila über dem Wassertor, nicht auf der Parwa (Joma 3:3; 19a).
+- Berichtigte Quellenangaben: Ketoret am Nachmittag (Joma 3:5; Rambam, Temidin 3:1), Schekalim (1:1–3), Terumat HaLischka
+  (Schekalim 3:1–4), Holzspende (Taanit 4:5), Terumat Ma’aser (Rambam, Terumot 3:12), Schemitta-Ernte (Rambam, Matnot
+  Anijim 6:5; Terumot 2:11), Landschaften (keine Stelle; Jehoschua 21 nennt nur Levitenstädte).
 - »Alle Räume« öffnet wieder; in 13.1 brach die Liste mit einem Fehler ab.

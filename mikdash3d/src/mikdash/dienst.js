@@ -890,21 +890,31 @@ function jomKippur(ev, liste) {
       clip: i % 4 === 1 ? 'CarryIdle' : 'Idle',
     }));
   } else if (/^Tevila/.test(ev.title) && !/Kaf/.test(d)) {
-    // Dach der Parwa: ein Leinentuch zwischen ihm und dem Volk (Joma 3:4, 3:6)
-    const z = HOEHE.kohanim + 16,
-      sued = kammern === 'rambam',
+    // Dach der Parwa, beim ersten Mal über dem Wassertor (Joma 3:3; 19a). Ein Leinentuch zwischen ihm und dem Volk (3:4, 3:6)
+    const erste = /^Tevila 1$/.test(ev.title),
+      z = erste ? 57.4 : HOEHE.kohanim + 16,
+      dx = erste ? 22 : 0,
+      sued = erste || kammern === 'rambam',
       y = (v) => (sued ? 135 - v : v);
     for (let i = 0; i < 9; i++) {
       const falte = 0.12 + (i % 2) * 0.08;
-      m.box(94.6 + i * 1.2, y(-5.7), z, 1.2, falte, 5, '#fbf9f3', 10);
+      m.box(dx + 94.6 + i * 1.2, y(-5.7), z, 1.2, falte, 5, '#fbf9f3', 10);
       if (i < 6)
         for (const x of [94.4, 105.4])
-          m.box(x, Math.min(y(-5.7 - i * 1.4), y(-7.1 - i * 1.4)), z, falte, 1.4, 5, '#fbf9f3', 10);
+          m.box(dx + x, Math.min(y(-5.7 - i * 1.4), y(-7.1 - i * 1.4)), z, falte, 1.4, 5, '#fbf9f3', 10);
     }
     for (const x of [94.4, 105.4])
-      for (const v of [-5.7, -14.1]) m.cylinder(x, y(v), z, 0.14, 5.5, '#a8693f', 8, 0.14, 9);
-    for (const i of [0, 1]) steh(3902 + i, 93.4 + i * 13.2, y(-9), { z, dreh: i ? WEST : OST });
-    m.label('tewila', 'Tewila & Kiddusch Jadajim weRaglajim', 100, y(-9), z + 8, 'mikdash', 'parwa');
+      for (const v of [-5.7, -14.1]) m.cylinder(dx + x, y(v), z, 0.14, 5.5, '#a8693f', 8, 0.14, 9);
+    for (const i of [0, 1]) steh(3902 + i, dx + 93.4 + i * 13.2, y(-9), { z, dreh: i ? WEST : OST });
+    m.label(
+      'tewila',
+      'Tewila & Kiddusch Jadajim weRaglajim',
+      dx + 100,
+      y(-9),
+      z + 8,
+      'mikdash',
+      erste ? 'awtinas' : 'parwa',
+    );
   } else if (/Goral/.test(d)) {
     // Im Osten des Hofs, nördlich des Altars: Segan rechts, Haupt des Beit Aw links (Joma 3:9)
     kg(166, 48, { clip: 'Work', dreh: WEST });

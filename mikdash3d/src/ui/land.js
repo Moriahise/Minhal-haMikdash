@@ -239,7 +239,7 @@ function updateCountryUI() {
         ' · ' +
         (landInspectionActive() ? '15. Adar · Wegekontrolle aktiv · ' : '') +
         'Architektur und Umland schematisch'
-      : 'Namensregister: Jehoschua 21 + Divrei HaYamim I 6:63–64';
+      : 'Levitenstädte: Jehoschua 21; Divrei HaYamim I 6:63–64 · Landschaften: Lernmodell ohne Quellenangabe';
     $('citystartbik').hidden = !c;
     $('citydetails').hidden = !c;
     $('landanimation').textContent = country.running ? 'Ⅱ Stadtleben' : '▶ Stadtleben';

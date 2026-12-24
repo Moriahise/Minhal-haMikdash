@@ -33,21 +33,16 @@ werden erst zerlegt, wenn sie an der Reihe sind – bis dahin wissen wir mehr.
 | 1.7  | Messseite `?messen=1`: feste Kamerafahrt, Bilder je Sekunde, langsamste 5 %, Ladezeit; Ergebnis zum Kopieren         | neu `src/messen.js`                                                                                                                         | –        | läuft am Telefon; sendet nichts, nennt keine persönlichen Daten                                         |
 | 1.8  | Prüfung und Leistungsrunde                                                                                           | –                                                                                                                                           | alle     | „Betrachten“ ist Startansicht, „klassisch“ bleibt wählbar                                               |
 | 1.9  | Einmaliges geschieht einmal: Handlungen hängen an der Zeit seit Dienstbeginn statt an Endlosschleifen; keine Sprünge | `src/mikdash/dienst.js`, `ansicht.js`                                                                                                       | 1.3      | in Echtzeit wirkt jeder Dienst glaubhaft, vom Anfang bis zur Ruhe danach                                |
-| 1.10 | Quellenfehler im Bestand beheben (Liste unten)                                                                       | `src/simulation/tagesablauf.js`, `src/data/riten.js`, `src/ui/land.js`, `src/mikdash/dienst.js`, `tests/gleichheit.mjs` (belegte Ausnahmen) | 1.5, 1.9 | jede Stelle nachgelesen, Szene und Text stimmen überein                                                 |
+| 1.10 | Quellenfehler im Bestand beheben (Liste in `QUELLEN.md`)                                                             | `src/simulation/tagesablauf.js`, `src/data/riten.js`, `src/ui/land.js`, `src/mikdash/dienst.js`, `tests/gleichheit.mjs` (belegte Ausnahmen) | 1.5, 1.9 | jede Stelle nachgelesen, Szene und Text stimmen überein                                                 |
 | 1.11 | „Ort der Welt“: vom Punkt zum Kreis; Stufen der Heiligkeit als Ortstabelle (`ORT_DER_WELT.md`)                       | `src/daten/ort-der-welt.js`, `src/mikdash/kedusha.js`, `src/oberflaechen/ort/`, `tests/ort.mjs`                                             | 1.1, 1.2 | Grundlage der Zugangsregeln in Etappe 5                                                                 |
 
 Gleichzeitig: 1.1, 1.2, 1.3, 1.7. Danach 1.4, 1.5 und 1.9, dann 1.6, 1.10 und 1.8.
 
 ### Quellenfehler im Bestand (Paket 1.10)
 
-1. Arava wird an einem Schabbat gezeigt, der nicht der siebte Tag ist. Sukka 4:3: nur der siebte Tag verdrängt Schabbat.
-2. Tevila 1 an Jom Kippur steht auf dem Parwa-Dach. Joma 3:3: alle dort „außer dieser“; Joma 19a: über dem Wassertor.
-3. Pajis 3 und 4 stehen im Beit HaMoked. Joma 25a: gelost wird in der Lischkat HaGasit.
-4. Abend-Ketoret nennt „Tamid 6“, das den Morgen beschreibt. Besser Joma 3:5; Rambam, Temidin uMusafin 3:1.
-5. „Shekalim; Ta’anit 4:5“ steht pauschal für drei Dienste: Schekalim 1:1 und 1:3; Schekalim 3:1–4; Taanit 4:5.
-6. Terumat Ma’aser nennt Rambam Ma’aser 1:6. Richtig: Terumot 3:12; Bamidbar 18:26–28.
-7. Schemitta-Ernte nennt Terumot 2:6 und Ma’aser 2:1. Richtig: Rambam, Matnot Anijim 6:5; Terumot 2:11.
-8. `land.js` nennt für Regionen und Naturräume „Jehoschua 21“; das gilt nur für Levitenstädte.
+Erledigt; die Liste mit den Stellen steht in `QUELLEN.md` unter „Änderungen gegenüber Version 13.1“. `test:gleichheit`
+wendet genau diese Berichtigungen auf 13.1 an und verlangt danach völlige Gleichheit. Offen aus Paket 1.9: Pflaster am
+Duchan in den schnellen Stufen, Lage des großen Aschenhaufens, Tore beim Korban Pessach (nach 1.8).
 
 ### Schnittstellen der Etappe 1
 

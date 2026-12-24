@@ -62,20 +62,72 @@ async function lauf(url, neu) {
       content:
         '[data-scope="mikdash"], #grafikfeld, #archivlink, #musik, #oberflaechenwahl { display: none !important; }',
     });
-  const r = await page.evaluate(() => {
+  const r = await page.evaluate((neu) => {
     const out = {};
+    // Belegte Berichtigungen gegenüber 13.1 (Paket 1.10, siehe QUELLEN.md). Sie werden auf den alten Stand angewandt;
+    // danach muss alles genau gleich sein. Was hier nicht steht, darf nicht abweichen.
+    const TEXTE = [
+      ['Bamidbar 18:26–28; Rambam Ma’aser 1:6', 'Bamidbar 18:26–28; Rambam Terumot 3:12'],
+      ['Rambam Terumot 2:6; Ma’aser 2:1', 'Rambam Matnot Anijim 6:5; Terumot 2:11'],
+      [
+        'Namensregister: Jehoschua 21 + Divrei HaYamim I 6:63–64',
+        'Levitenstädte: Jehoschua 21; Divrei HaYamim I 6:63–64 · Landschaften: Lernmodell ohne Quellenangabe',
+      ],
+      ['Tamid 6; Rambam Temidin uMusafin 3', 'Yoma 3:5; Rambam Temidin uMusafin 3:1'],
+    ];
+    const berichtigt = (text) => (neu ? text : TEXTE.reduce((s, [a, b]) => s.replaceAll(a, b), text));
+    const urspruenglich = N('schedule');
+    const tageslauf = (p) => {
+      let e = urspruenglich(p);
+      if (neu) return e;
+      const { shabbat } = p.fest,
+        { rise, set } = N('sunlight')(p.iso),
+        finde = (r) => e.find((v) => r.test(v.title));
+      if (p.fest.code.includes('yk')) {
+        const alt = N('DATA').checklisten.tamid.schritte,
+          mitternacht = Math.max(0.1, (rise + set) / 2 - 12);
+        ['moked', 'water', 'altar'].forEach((site, i) =>
+          e.push({
+            h: mitternacht + i * 0.25,
+            title: alt[i].split(' – ')[0],
+            site,
+            desc: alt[i],
+            source: 'Yoma 1:8; Rambam Avodat Yom HaKippurim 4:1',
+            type: 'priest',
+          }),
+        );
+        finde(/^Tevila 1$/).site = 'altar';
+      } else {
+        finde(/^'Barkai'/).h = rise - 0.45;
+        finde(/^Bringen des Tamid/).h = rise - 0.25;
+        finde(/^Payis 3/).site = 'gazit';
+        if (shabbat) e = e.filter((v) => !/^Korbanot Yachid/.test(v.title));
+      }
+      if (shabbat && p.heb.day !== 21) e = e.filter((v) => !/^Arava um/.test(v.title));
+      for (const v of e) {
+        if (v.source === 'Shekalim; Ta’anit 4:5')
+          v.source = /^Kurban Etzim/.test(v.title)
+            ? 'Ta’anit 4:5'
+            : /^Terumat HaLishka/.test(v.title)
+              ? 'Shekalim 3:1–4'
+              : 'Shekalim 1:1–3';
+        v.source = berichtigt(v.source);
+      }
+      return e.sort((a, b) => a.h - b.h);
+    };
     const tagesplan = N('tagesplan'),
-      schedule = N('schedule'),
       addDays = N('addDays');
     for (let j = 0; j < 12; j++) {
       let d = `${2024 + j}-09-01`,
         t = '';
       for (let i = 0; i < 366; i++, d = addDays(d, 1)) {
         const p = tagesplan(d);
-        t += JSON.stringify(p) + JSON.stringify(schedule(p));
+        t += JSON.stringify(p) + JSON.stringify(tageslauf(p));
       }
       out['kalender' + (2024 + j)] = hash(t);
     }
+    if (!neu) window.schedule = tageslauf; // Tagesliste, Szenen und Dialoge der alten Seite mit demselben Ablauf
+    N('setDay')(N('sim').iso, N('sim').h);
     const s3 = N('scene3d'),
       sim = N('sim'),
       frame = N('frame');
@@ -84,7 +136,7 @@ async function lauf(url, neu) {
       s3.time = 12.25;
       for (let k = 0; k < 2; k++) frame((ms += 100));
       document.getElementById('toast').textContent = '';
-      const text = document.body.innerText.replace(/\s+/g, ' ').replaceAll('VERSION 14', 'VERSION 13');
+      const text = berichtigt(document.body.innerText.replace(/\s+/g, ' ').replaceAll('VERSION 14', 'VERSION 13'));
       out[name] = [
         hash(s3.mesh.vertices),
         hash(s3.dynamic.vertices),
@@ -150,11 +202,11 @@ async function lauf(url, neu) {
       'gateDirectory',
     ]) {
       N(f)();
-      out['dialog_' + f] = hash(document.getElementById('modalbody').innerHTML.replace(/\s+/g, ' '));
+      out['dialog_' + f] = hash(berichtigt(document.getElementById('modalbody').innerHTML.replace(/\s+/g, ' ')));
       N('closeModal')();
     }
     return out;
-  });
+  }, neu);
   return { r, fehler };
 }
 const [a, b] = [await lauf(ALT, false), await lauf(NEU, true)];

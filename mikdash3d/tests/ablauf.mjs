@@ -3,10 +3,10 @@
 //   2. Erscheinen und Verschwinden nur an Toren, Kammertüren und wenigen benannten Stellen (Liste ZUGANG).
 //   3. Niemand steht in Mauern oder Geräten, in der Luft oder im Boden (Hindernisraster aus dem gebauten Netz).
 //   4. Einmaliges geschieht genau einmal, in der Reihenfolge der Mischna.
-//   5. Schnelle Stufen: dieselben Szenen wie im Stand 20b68aa (Prüfsummen in ablauf-stand.json).
+//   5. Schnelle Stufen: dieselben Szenen wie festgehalten (20b68aa mit den Berichtigungen aus Paket 1.10; ablauf-stand.json).
 //   6. Ansicht: Wer an der Uhr stellt, sieht sofort den richtigen Dienst; im Zeitraffer bleibt jede Szene acht Sekunden.
 // Aufruf: npm run dev in einem Fenster, dann: node tests/ablauf.mjs
-// Adresse: URL_NEU, sonst http://127.0.0.1:5199/. NUR=Datum,… prüft einzelne Tage in beiden Stufen; AUSFUEHRLICH=1 nennt jede Stelle.
+// Adresse: URL_NEU, sonst http://127.0.0.1:5199/. NUR=Datum,… prüft einzelne Tage in beiden Stufen, NUR=stufen nur Punkt 5 und 6; AUSFUEHRLICH=1 nennt jede Stelle.
 // node tests/ablauf.mjs --festhalten schreibt ablauf-stand.json neu (nur aus einem geprüften alten Stand!).
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -138,6 +138,22 @@ async function ansicht(page) {
     while (mikdash.szene === zuerst && t - wechsel < 20000) bilder(1);
     if (t - wechsel < 7800 || t - wechsel > 8600)
       fehler.push(`Zeitraffer: Szene bleibt ${(t - wechsel) / 1000} s statt 8`);
+    // Tagesliste: Regeln, die für jeden Tag gelten (drei Jahre)
+    const { schedule } = await import('/src/simulation/tagesablauf.js'),
+      { tagesplan, addDays } = await import('/src/simulation/kalender.js');
+    for (let i = 0, d = '2025-09-01'; i < 1100; i++, d = addDays(d, 1)) {
+      const p = tagesplan(d),
+        l = schedule(p),
+        wo = (r) => l.findIndex((v) => r.test(v.title)),
+        { shabbat, code } = p.fest;
+      if (shabbat && wo(/Korbanot Yachid/) >= 0) fehler.push(d + ': private Korbanot am Schabbat (Temura 2:1)');
+      if (/sukkot/.test(code) && wo(/^Arava/) >= 0 !== (!shabbat || p.heb.day === 21))
+        fehler.push(d + ': Arawa (Sukka 4:3)');
+      if (/yk/.test(code)) {
+        if (!(wo(/Terumat HaDeshen$/) > 0 && l[wo(/Payis 1/)].h < 1.2 && wo(/Sidur/) < wo(/^Tevila 1/)))
+          fehler.push(d + ': Entaschen ab Mitternacht (Joma 1:8)');
+      } else if (wo(/Barkai/) > wo(/^Bringen des Tamid/)) fehler.push(d + ': Barkai vor dem Tamid (Tamid 3:2–3)');
+    }
     e.setDay('2026-06-10', 10);
     return fehler;
   });
@@ -377,6 +393,8 @@ function einmaliges(name, r) {
   if (r.speed === 86400) return fehler; // dort nur in Stichproben abgetastet
   // In der Stufe Ruhig wird fast der ganze Tag dicht abgetastet; hier zählt jedes Ereignis.
   if (name === 'Jom Kippur') {
+    zahl('Terumat HaDeschen', liste('auf den Altar: machta', [3500]).length, 1);
+    je('Holz auf den Altar', liste('auf den Altar: holz'), von(3520, 3527));
     zahl('Bekenntnisse mit je drei Verneigungen', wellen(liste('Prostrate kohen', [3964])), 9);
     zahl('Kohlen vom Altar', liste('auf den Altar: machta', [3900]).length, 1);
     zahl('Kaf und Pfanne herausgebracht', liste('gibt ab: machta,kaf', [3900]).length, 1);
@@ -468,7 +486,7 @@ const aufgaben = TAGE.map(([iso, speed, name]) => async () => {
   if (process.env.EREIGNISSE)
     for (const [k, l] of Object.entries(r.ereignisse)) console.log('   ', k, l.length, JSON.stringify(l.slice(0, 12)));
 });
-if (!process.env.NUR)
+if (!process.env.NUR || /stufen/.test(process.env.NUR))
   aufgaben.push(async () => {
     const p = await seite(),
       neu = await schnell(p),
@@ -476,15 +494,13 @@ if (!process.env.NUR)
       anders = Object.keys(alt).filter((k) => alt[k] !== neu[k]);
     await p.close();
     schlecht += anders.length;
-    console.log(
-      `Schnelle Stufen: ${Object.keys(alt).length} Dienste wie im Stand 20b68aa, ${anders.length} abweichend`,
-    );
+    console.log(`Schnelle Stufen: ${Object.keys(alt).length} Dienste wie festgehalten, ${anders.length} abweichend`);
     for (const k of anders.slice(0, 8)) console.log('  MANGEL', k);
     const q = await seite(),
       f = await ansicht(q);
     await q.close();
     schlecht += f.length;
-    console.log(`Ansicht: Wechsel der Szenen, ${f.length} Mängel`);
+    console.log(`Ansicht: Wechsel der Szenen, Regeln der Tagesliste, ${f.length} Mängel`);
     for (const x of f) console.log('  MANGEL', x);
   });
 await Promise.all(
