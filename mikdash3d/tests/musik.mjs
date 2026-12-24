@@ -52,7 +52,7 @@ await page.route('https://moriahise.github.io/**', (r) => {
     },
   });
 });
-await page.goto(process.env.URL_NEU || 'http://127.0.0.1:5199/');
+await page.goto(process.env.URL_NEU || 'http://127.0.0.1:5199/?ansicht=klassisch');
 await page.waitForFunction(() => document.querySelector('#musikan')?.onclick);
 const pruefe = (ok, text) => (ok ? console.log('ok   ', text) : fehler.push(text));
 

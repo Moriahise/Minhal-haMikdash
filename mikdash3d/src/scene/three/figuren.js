@@ -3,6 +3,7 @@
 // Fehlt eine Datei, zeichnet human3() wie in 13.1 die schematische Figur.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { textur, uhr } from './materialien.js';
 
 /** Hier werden Modelle ausgetauscht. hoehe: Körpergröße im Modellmaß von 13.1 (3,1 je Größe 1). */
@@ -22,6 +23,8 @@ export const MODEL_CONFIG = {
   para: { datei: 'para.glb', hoehe: 2.9 }, // vollständig rot, auch Hörner und Hufe (vgl. Para 2:2)
   esel: { datei: 'esel.glb', hoehe: 2.75 },
 };
+/** Wer an jedem Tag im Bild ist, kommt zuerst; die anderen folgen, sobald diese stehen. */
+const ZUERST = ['kohen', 'levi', 'pilger', 'pilgerin', 'schaf'];
 /** Ersatznamen, damit auch Fremdmodelle (z. B. Mixamo) ohne Umbenennen laufen. */
 const CLIP_ERSATZ = {
   Idle: ['idle', 'stand', 'breathing'],
@@ -119,7 +122,8 @@ class Modell {
       kurz = [];
     for (const n of netze) {
       const s = n.isSkinnedMesh
-        ? n.skeleton.bones[0].uuid + n.skeleton.bones.length + n.bindMatrix.elements.join()
+        ? n.skeleton.bones[0].uuid +
+          [n.bindMatrix, ...n.skeleton.boneInverses].map((x) => x.elements.map((v) => v.toFixed(5)).join()).join('|')
         : n.uuid;
       if (!gesehen.has(s)) {
         gesehen.set(s, kurz.length);
@@ -168,6 +172,8 @@ class Modell {
       bild();
       bild();
     }
+    // Verdichtete Netze rechnen in eigenen Einheiten; die Knochenmatrizen führen sie auf Meter zurück
+    this.einheit = Math.hypot(daten[0], daten[4], daten[8]) || 1;
     const texel = daten.length / 4,
       w = Math.min(2048, Math.ceil(texel / this.breite) * this.breite),
       h = Math.ceil(texel / w),
@@ -179,7 +185,7 @@ class Modell {
     this.teile = netze.map((n) => this.teil(n));
     if (this.hatFern)
       for (const t of this.teile.filter((t) => t.stufe === 1)) {
-        const g = vergroebert(t.g, MODEL_CONFIG[name].hoehe / this.masstab / 20);
+        const g = vergroebert(t.g, MODEL_CONFIG[name].hoehe / this.masstab / this.einheit / 20);
         if (g.index.count) this.teile.push({ ...t, g, stufe: 2 });
       }
   }
@@ -324,9 +330,18 @@ export class Figuren {
     this.farbcache = new Map();
   }
   async lade() {
-    const lader = new GLTFLoader();
+    const lader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
+      namen = Object.keys(MODEL_CONFIG);
+    await this.ladeGruppe(lader, ZUERST);
+    await this.ladeGruppe(
+      lader,
+      namen.filter((n) => !ZUERST.includes(n)),
+    );
+  }
+  async ladeGruppe(lader, namen) {
     await Promise.all(
-      Object.entries(MODEL_CONFIG).map(async ([name, k]) => {
+      namen.map(async (name) => {
+        const k = MODEL_CONFIG[name];
         try {
           this.modelle[name] = new Modell(
             name,

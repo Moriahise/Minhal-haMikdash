@@ -9,11 +9,20 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:masse": "node tests/masse.mjs",
+    "test:ablauf": "node tests/ablauf.mjs",
     "test:dienste": "node tests/dienste.mjs",
     "test:musik": "node tests/musik.mjs",
     "test:lieder": "node tests/lieder.mjs",
     "test:automatik": "node tests/automatik.mjs",
-    "test:gleichheit": "node tests/gleichheit.mjs"
+    "test:gleichheit": "node tests/gleichheit.mjs",
+    "test:rahmen": "node tests/rahmen.mjs",
+    "test:menue": "node tests/menue.mjs",
+    "test:betrachten": "node tests/betrachten.mjs",
+    "test:messen": "node tests/messen.mjs",
+    "test:zeit": "node tests/zeit.mjs",
+    "test:erklaerung": "node tests/erklaerung.mjs",
+    "test:ort": "node tests/ort.mjs",
+    "test:themen": "node tests/themen.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"

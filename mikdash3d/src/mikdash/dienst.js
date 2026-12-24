@@ -6,7 +6,9 @@ import { animal3 } from '../scene/stadt3d.js';
 import { sunlight } from '../simulation/tagesablauf.js';
 import { gewandJomKippur, tier3 } from '../scene/agenten.js';
 import { plan, sim } from '../simulation/engine.js';
-import { ALTAR, ASARA, HEICHAL, HOEHE, standhoehe } from './masse.js';
+import { ALTAR, ASARA, HOEHE, standhoehe } from './masse.js';
+import { aufWeg, laenge } from './handlung.js';
+import { baueTageslauf } from './tageslauf.js';
 
 const K = 1.13; // Mensch von 3½ Ellen bei 3,1 Einheiten je Größe 1
 const M = ASARA.mitte;
@@ -16,26 +18,6 @@ const OST = Math.PI / 2,
   SUED = 0;
 
 let m, t, kammern;
-function laenge(p) {
-  let s = 0;
-  for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-  return s;
-}
-function aufWeg(p, s) {
-  for (let i = 1; i < p.length; i++) {
-    const l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-    if (s <= l || i === p.length - 1) {
-      const u = l ? Math.min(1, s / l) : 0;
-      return [
-        p[i - 1][0] + (p[i][0] - p[i - 1][0]) * u,
-        p[i - 1][1] + (p[i][1] - p[i - 1][1]) * u,
-        Math.atan2(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]),
-      ];
-    }
-    s -= l;
-  }
-  return [...p.at(-1), 0];
-}
 /** Figur stehend. o: {role, clip, prop, dreh, z, frau, gewand, instrument, weiss, phase} */
 function steh(id, x, y, o = {}) {
   const { role = 'priest', z = standhoehe(x, y), k = K, bewegt = false, ...rest } = o;
@@ -360,9 +342,10 @@ function kreis(id, n, x, y, r, o) {
     });
   });
 }
-function tier(art, id, x, y, dreh, geht = false) {
-  const z = standhoehe(x, y),
-    [modell, gewand] = { cattle: ['rind', '#9a7650'], goat: ['ziege', '#7d6a52'], sheep: ['schaf', '#efe6d2'] }[art];
+function tier(art, id, x, y, dreh, geht = false, z = standhoehe(x, y)) {
+  const [modell, gewand] = { cattle: ['rind', '#9a7650'], goat: ['ziege', '#7d6a52'], sheep: ['schaf', '#efe6d2'] }[
+    art
+  ];
   if (!tier3(m, modell, x, y, z, 1, { gewand, id: 200 + id, dreh, clip: geht ? 'Walk' : 'Idle' }))
     animal3(m, art, x, y, z, t, 1.05);
 }
@@ -907,21 +890,31 @@ function jomKippur(ev, liste) {
       clip: i % 4 === 1 ? 'CarryIdle' : 'Idle',
     }));
   } else if (/^Tevila/.test(ev.title) && !/Kaf/.test(d)) {
-    // Dach der Parwa: ein Leinentuch zwischen ihm und dem Volk (Joma 3:4, 3:6)
-    const z = HOEHE.kohanim + 16,
-      sued = kammern === 'rambam',
+    // Dach der Parwa, beim ersten Mal über dem Wassertor (Joma 3:3; 19a). Ein Leinentuch zwischen ihm und dem Volk (3:4, 3:6)
+    const erste = /^Tevila 1$/.test(ev.title),
+      z = erste ? 57.4 : HOEHE.kohanim + 16,
+      dx = erste ? 22 : 0,
+      sued = erste || kammern === 'rambam',
       y = (v) => (sued ? 135 - v : v);
     for (let i = 0; i < 9; i++) {
       const falte = 0.12 + (i % 2) * 0.08;
-      m.box(94.6 + i * 1.2, y(-5.7), z, 1.2, falte, 5, '#fbf9f3', 10);
+      m.box(dx + 94.6 + i * 1.2, y(-5.7), z, 1.2, falte, 5, '#fbf9f3', 10);
       if (i < 6)
         for (const x of [94.4, 105.4])
-          m.box(x, Math.min(y(-5.7 - i * 1.4), y(-7.1 - i * 1.4)), z, falte, 1.4, 5, '#fbf9f3', 10);
+          m.box(dx + x, Math.min(y(-5.7 - i * 1.4), y(-7.1 - i * 1.4)), z, falte, 1.4, 5, '#fbf9f3', 10);
     }
     for (const x of [94.4, 105.4])
-      for (const v of [-5.7, -14.1]) m.cylinder(x, y(v), z, 0.14, 5.5, '#a8693f', 8, 0.14, 9);
-    for (const i of [0, 1]) steh(3902 + i, 93.4 + i * 13.2, y(-9), { z, dreh: i ? WEST : OST });
-    m.label('tewila', 'Tewila & Kiddusch Jadajim weRaglajim', 100, y(-9), z + 8, 'mikdash', 'parwa');
+      for (const v of [-5.7, -14.1]) m.cylinder(dx + x, y(v), z, 0.14, 5.5, '#a8693f', 8, 0.14, 9);
+    for (const i of [0, 1]) steh(3902 + i, dx + 93.4 + i * 13.2, y(-9), { z, dreh: i ? WEST : OST });
+    m.label(
+      'tewila',
+      'Tewila & Kiddusch Jadajim weRaglajim',
+      dx + 100,
+      y(-9),
+      z + 8,
+      'mikdash',
+      erste ? 'awtinas' : 'parwa',
+    );
   } else if (/Goral/.test(d)) {
     // Im Osten des Hofs, nördlich des Altars: Segan rechts, Haupt des Beit Aw links (Joma 3:9)
     kg(166, 48, { clip: 'Work', dreh: WEST });
@@ -980,14 +973,21 @@ function jomKippur(ev, liste) {
   );
 }
 
-/** Baut die bewegte Schicht. zeit: Sekunden der Darstellung; ev: aktueller Dienst; liste: Dienste des Tages. */
-export function baueDienst(zeit, ev, liste, lage = 'mischna') {
+/** Ab dieser Stufe (Sekunden je Tag) läuft der Dienst in wirklicher Zeit: Echtzeit und Ruhig. */
+export const WIRKLICH = 8640;
+/**
+ * Baut die bewegte Schicht. zeit: Sekunden der Darstellung; ev: aktueller Dienst; liste: Dienste des Tages.
+ * uhr: { iso, h, speed }. In den schnellen Stufen zeigt sie den Dienst gerafft in Bildzeit (die Szenen oben), in Echtzeit
+ * und Ruhig geschieht alles einmal zu seiner Uhrzeit (tageslauf.js).
+ */
+export function baueDienst(zeit, ev, liste, lage = 'mischna', uhr = sim) {
   kammern = lage;
   m = new Mesh3D();
   t = zeit;
   niederwerfen = 0;
-  const sonne = sunlight(sim.iso),
-    h = ev.h + 0.01,
+  const wirklich = uhr.speed >= WIRKLICH,
+    sonne = sunlight(sim.iso),
+    h = wirklich ? uhr.h : ev.h + 0.01,
     tag = h > sonne.rise - 0.2 && h < sonne.set - 0.1,
     feier =
       plan.fest.shabbat ||
@@ -996,6 +996,14 @@ export function baueDienst(zeit, ev, liste, lage = 'mischna') {
       /sukkot|pesach|yk|rh/.test(String(plan.fest.code)),
     jk = plan.fest.code.includes('yk') && ev.type === 'gadol';
   altarfeuer(tag ? 1 : 0.85);
+  if (wirklich) {
+    baueTageslauf(
+      { m, steh, tier, instrumente: LEVI_INSTRUMENTE, chalil: chalilTag(), kammern, feier },
+      { iso: sim.iso, h, speed: uhr.speed },
+      liste,
+    );
+    return m.finish();
+  }
   if (jk) jomKippur(ev, liste);
   else (SZENEN.find(([r]) => r.test(ev.title)) || SZENEN.find(([r]) => r.test('Korbanot Yachid')))[1](ev);
   if (tag) {

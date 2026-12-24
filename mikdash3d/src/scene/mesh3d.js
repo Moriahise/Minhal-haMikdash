@@ -277,7 +277,7 @@ function camera3Matrices() {
   const c = orbit3(),
     pitch = Math.max(0.14, Math.min(Math.PI / 2 - 0.008, c.pitch)),
     aspect = W / H,
-    fit = Math.max(1, 1.18 / aspect),
+    fit = view.passung(Math.max(1, 1.18 / aspect), c.distance),
     d = c.distance * fit,
     eye = [
       c.target[0] + Math.cos(c.yaw) * Math.cos(pitch) * d,

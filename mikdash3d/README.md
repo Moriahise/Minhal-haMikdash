@@ -2,6 +2,7 @@
 
 Quelltext der 3D-Ansicht. Gebaut wird nach [`../3d`](../3d), das GitHub Pages direkt ausliefert.
 Quellen, Meinungsverschiedenheiten und Annahmen: [`QUELLEN.md`](QUELLEN.md).
+Wie es weitergeht: [`PLAN.md`](PLAN.md), Arbeitspakete: [`AUFTRAEGE.md`](AUFTRAEGE.md).
 
 ## Aufbau
 
@@ -13,6 +14,8 @@ src/scene/            Geometrie der Ansichten (gemeinsames Netzformat Mesh3D)
 src/scene/three/      Three.js: Himmel, Materialien, Bäume, Feuer, Figuren
 src/mikdash/          Maßstäbliches Modell: masse, bau, orte, dienst, ansicht
 src/ui/               Karte, Kamera, Räume, Bedienfelder
+src/oberflaechen/     Umschaltbare Ansichten: Rahmen, Betrachten, Ort der Welt, Klassisch
+src/daten/            Genaue Quellenstellen, Heiligkeitsstufen
 public/models/        Figuren und Tiere (GLB)
 public/textures/      Steine, Metalle, Stoffe (WebP)
 werkzeuge/            Erzeugen Figuren und Texturen, werden nicht ausgeliefert
@@ -39,16 +42,41 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 
 ## Prüfungen
 
-| Befehl | prüft |
-|---|---|
-| `npm run test:masse` | Maße gegen Middot und Rambam |
-| `npm run test:dienste` | jede Dienstszene, z. B. 24 Wachen, niemand zwischen Ulam und Altar beim Ketoret |
-| `npm run test:automatik` | Grafikautomatik an gedachten schnellen, langsamen und gedrosselten Geräten |
-| `npm run test:musik` | jeder Dienst hat Lieder, der Player folgt der Auswahl |
-| `npm run test:lieder` | alle Tondateien und Liedseiten online erreichbar (Internet nötig) |
-| `npm run test:gleichheit` | Kalender 2024–2036, alle Ansichten und Texte gegen Version 13.1 |
+| Befehl                    | prüft                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------- |
+| `npm run test:masse`      | Maße gegen Middot und Rambam                                                          |
+| `npm run test:dienste`    | jede Dienstszene, z. B. 24 Wachen, niemand zwischen Ulam und Altar beim Ketoret       |
+| `npm run test:automatik`  | Grafikautomatik an gedachten schnellen, langsamen und gedrosselten Geräten            |
+| `npm run test:musik`      | jeder Dienst hat Lieder, der Player folgt der Auswahl                                 |
+| `npm run test:lieder`     | alle Tondateien und Liedseiten online erreichbar (Internet nötig)                     |
+| `npm run test:gleichheit` | Kalender 2024–2036, alle Ansichten und Texte gegen Version 13.1                       |
+| `npm run test:ablauf`     | zwölf Tagesarten in Echtzeit und Ruhig: Reihenfolge, keine Sprünge, niemand in Mauern |
+| `npm run test:rahmen`     | Startansicht, Umschalten, Rückfall auf „Klassisch“                                    |
+| `npm run test:menue`      | Aufklappmenüs mit Maus, Finger und Tastatur                                           |
+| `npm run test:betrachten` | Betrachten am PC, am Telefon und quer; Kamera auf den Handelnden                      |
+| `npm run test:themen`     | jedes Bedienelement der klassischen Seite ist auch in Betrachten erreichbar           |
+| `npm run test:erklaerung` | Erklärkarte: Text und Quelle zu jedem Dienst, Ort und Raum                            |
+| `npm run test:zeit`       | Echtzeit, Mitlaufen mit Jerusalem, Zeitstufen                                         |
+| `npm run test:messen`     | Messseite, stellt danach alles zurück                                                 |
+| `npm run test:ort`        | Ort der Welt: Zahlen, Lage, zehn Heiligkeitsstufen                                    |
 
-Die letzten beiden brauchen den laufenden Entwicklungsserver auf Port 5199 und Playwright.
+Außer `masse`, `automatik` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
+Ohne Grafikkarte höchstens zwei Browserprüfungen zugleich laufen lassen, `test:zeit` allein.
+
+## Oberflächen
+
+Es läuft immer genau eine Oberfläche; umgeschaltet wird im Ansicht-Menü, die Wahl bleibt gespeichert.
+
+| Oberfläche                | Adresse               | Inhalt                                                                         |
+| ------------------------- | --------------------- | ------------------------------------------------------------------------------ |
+| Betrachten (Startansicht) | `?ansicht=betrachten` | Vollbild, alles in den Menüs Ort, Dienst, Zeit, Musik und ☰                   |
+| Der Ort der Welt          | `?ansicht=ort`        | vom Himmel bis zum Even HaSchetija, siehe [`ORT_DER_WELT.md`](ORT_DER_WELT.md) |
+| Klassisch                 | `?ansicht=klassisch`  | die frühere Seite mit allen Bedienfeldern                                      |
+
+- Eine neue Oberfläche ist ein Objekt `{ id, name, start(), stopp() }`, das in `src/main.js` mit `melde()` angemeldet
+  wird. Kommt sie nicht hoch, übernimmt „Klassisch“.
+- Beim ersten Öffnen läuft die Uhr wie in Jerusalem; danach gilt das selbst gewählte Tempo.
+- `?messen=1` misst die Bildrate auf dem eigenen Gerät und zeigt ein Ergebnis zum Kopieren.
 
 ## Musik
 
@@ -80,11 +108,11 @@ Datei in `public/models/` unter demselben Namen ersetzen, zum Beispiel `kohen.gl
 - **Geräte:** Netze mit dem Namen `prop_…` erscheinen nur, wenn der Dienst sie braucht (`prop_gefaess`, `prop_kinor`).
 - **Farbe je Person:** Materialien namens `gewand`, `mantel`, `haut`, `haar`.
 - **Ferne:** Netze mit der Endung `_LOD1` werden ab größerer Entfernung gezeigt.
-- **Umfang:** unter 5 MB je Datei. Keine Draco- oder Meshopt-Kompression, dafür ist kein Entpacker eingebaut.
+- **Umfang:** unter 5 MB je Datei. Meshopt-Kompression geht, Draco nicht.
 - **Fehlt eine Datei**, zeichnet die Ansicht die schematische Figur aus Version 13.1.
 
 Andere Dateinamen und Größen stehen in `MODEL_CONFIG` in derselben Datei. Die mitgelieferten Figuren erzeugt
-`node werkzeuge/figuren.mjs`.
+`node werkzeuge/figuren.mjs`; danach verkleinert sie `node werkzeuge/verdichten.mjs`.
 
 ## Adresszusätze
 

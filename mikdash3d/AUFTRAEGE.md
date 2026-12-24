@@ -1,0 +1,134 @@
+# Arbeitspakete für die Agenten
+
+Überblick und Begründung: [`PLAN.md`](PLAN.md). Etappe 1 bis 3 sind ausgearbeitet. Etappe 4 bis 7 stehen als Liste und
+werden erst zerlegt, wenn sie an der Reihe sind – bis dahin wissen wir mehr.
+
+## Regeln für jeden Agenten
+
+1. Lies zuerst `README.md`, `QUELLEN.md` und dein Paket. Mache genau dieses Paket, nichts daneben.
+2. Ändere nur die genannten Dateien. Brauchst du eine andere, melde es der Leitung, statt sie zu ändern.
+3. Schreibe Programmtext und Oberfläche auf Deutsch wie im Bestand. Keine neue Abhängigkeit ohne Zustimmung der Leitung.
+4. Jede Aussage über den Dienst braucht eine Stelle, die du selbst nachgeschlagen hast. Sonst: `annahme: true`.
+   Widersprechen sich Quellen, nenne beide.
+5. Schwäche keine Prüfung ab und überspringe keine. Schlägt eine fehl, ist das Paket nicht fertig.
+6. Fremde Modelle, Bilder, Töne: nur CC0 oder gleichwertig frei, Eintrag in `public/LIZENZEN.txt`.
+7. `3d/` nicht selbst bauen und einchecken; gebaut wird beim Zusammenführen.
+8. Melde am Ende: was geändert ist, welche Prüfungen mit welchem Ergebnis liefen, was offen blieb. Bei Sichtbarem ein
+   Bild vom PC und eines vom Telefon.
+
+**Immer grün:** `test:masse`, `test:automatik`, `test:dienste`, `test:musik`, `test:gleichheit`, `npm run build`.
+
+„Gleichzeitig“ dürfen Pakete laufen, deren Dateien sich nicht überschneiden und deren Voraussetzungen erfüllt sind.
+
+## Etappe 1 · Neue Oberfläche und Echtzeit
+
+| Nr.  | Aufgabe                                                                                                              | Dateien                                                                                                                                     | Braucht  | Fertig, wenn                                                                                            |
+| ---- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------- |
+| 1.1  | Rahmen für Oberflächen: anmelden, starten, beenden, umschalten, Wahl merken; `?ansicht=…`                            | neu `src/oberflaechen/rahmen.js`, `src/main.js`, `index.html`                                                                               | –        | die heutige Seite läuft unverändert als Ansicht „klassisch“                                             |
+| 1.2  | Aufklappmenü als Baustein: am PC unter dem Knopf, am Telefon von unten; Tastatur, Esc, Vorlesen                      | neu `src/oberflaechen/menue.js`, `menue.css`, `tests/menue.mjs`                                                                             | –        | immer nur eines offen; Prüfung mit Maus, Tastatur und Finger                                            |
+| 1.3  | Zeitstufen Echtzeit und 10-fach, „Zum nächsten Dienst“, mitlaufendes „Jetzt in Jerusalem“                            | `src/simulation/engine.js`, `schleife.js`, neu `tests/zeit.mjs`                                                                             | –        | 10 Minuten Echtzeit weichen höchstens 1 s ab, auch nach Wechsel des Browsertabs; alte Spielstände laden |
+| 1.4  | Ansicht „Betrachten“ nach Entwurf: Vollbild, Leiste, Ort, Dienst, Zeit, Musik, ☰                                    | neu `src/oberflaechen/betrachten/`                                                                                                          | 1.1–1.3  | höchstens 8 Bedienelemente sichtbar; 3D füllt PC und Telefon ganz                                       |
+| 1.5  | Kurzerklärung im Bild und „Mehr“ mit Quellen                                                                         | neu `src/oberflaechen/erklaerung.js`                                                                                                        | 1.2      | jeder Ort und Dienst mit Quelle erreichbar                                                              |
+| 1.6  | Themen und Verwaltung einordnen, damit nichts verloren geht                                                          | neu `src/oberflaechen/themen/`, `verwaltung/`                                                                                               | 1.4      | Liste aller heutigen Bedienelemente, jedes in höchstens 3 Schritten erreichbar                          |
+| 1.7  | Messseite `?messen=1`: feste Kamerafahrt, Bilder je Sekunde, langsamste 5 %, Ladezeit; Ergebnis zum Kopieren         | neu `src/messen.js`                                                                                                                         | –        | läuft am Telefon; sendet nichts, nennt keine persönlichen Daten                                         |
+| 1.8  | Prüfung und Leistungsrunde                                                                                           | –                                                                                                                                           | alle     | „Betrachten“ ist Startansicht, „klassisch“ bleibt wählbar                                               |
+| 1.9  | Einmaliges geschieht einmal: Handlungen hängen an der Zeit seit Dienstbeginn statt an Endlosschleifen; keine Sprünge | `src/mikdash/dienst.js`, `ansicht.js`                                                                                                       | 1.3      | in Echtzeit wirkt jeder Dienst glaubhaft, vom Anfang bis zur Ruhe danach                                |
+| 1.10 | Quellenfehler im Bestand beheben (Liste in `QUELLEN.md`)                                                             | `src/simulation/tagesablauf.js`, `src/data/riten.js`, `src/ui/land.js`, `src/mikdash/dienst.js`, `tests/gleichheit.mjs` (belegte Ausnahmen) | 1.5, 1.9 | jede Stelle nachgelesen, Szene und Text stimmen überein                                                 |
+| 1.11 | „Ort der Welt“: vom Punkt zum Kreis; Stufen der Heiligkeit als Ortstabelle (`ORT_DER_WELT.md`)                       | `src/daten/ort-der-welt.js`, `src/mikdash/kedusha.js`, `src/oberflaechen/ort/`, `tests/ort.mjs`                                             | 1.1, 1.2 | Grundlage der Zugangsregeln in Etappe 5                                                                 |
+
+**Stand 24. Dezember 2026: alle elf Pakete erledigt.** Noch offen: Die Bildrate ist nur ohne Grafikkarte geprüft; auf
+einem echten Telefon misst sie `?messen=1`.
+
+### Quellenfehler im Bestand (Paket 1.10)
+
+Erledigt; die Liste mit den Stellen steht in `QUELLEN.md` unter „Änderungen gegenüber Version 13.1“. `test:gleichheit`
+wendet genau diese Berichtigungen auf 13.1 an und verlangt danach völlige Gleichheit. Offen aus Paket 1.9: Pflaster am
+Duchan in den schnellen Stufen, Lage des großen Aschenhaufens, Tore beim Korban Pessach; das kommt
+mit den Dienstblättern in Etappe 5.
+
+### Schnittstellen der Etappe 1
+
+Verbindlich für alle Pakete dieser Etappe. Wer davon abweichen muss, meldet es, statt es zu ändern.
+
+- **Alles Alte bleibt im Dokument.** Der bestehende Programmteil schreibt ständig in Elemente wie `#clock` oder `#timeline`.
+  Eine Oberfläche blendet sie aus oder verschiebt sie als Ganzes in ein Menü; sie löscht und kopiert keine Kennung (`id`).
+- **Zeichenfläche:** `.mapwrap` mit `#world3d` und `#world` ist die einzige 3D-Fläche und wird von allen Oberflächen
+  benutzt. Nach einer Größenänderung `window.dispatchEvent(new Event('resize'))` auslösen.
+- **Stil:** Jede Oberfläche hat eine eigene CSS-Datei, alle Regeln beginnen mit `[data-oberflaeche='…']` oder einer eigenen
+  Klasse. `src/styles/main.css` bleibt unverändert.
+
+```js
+// src/oberflaechen/rahmen.js (Paket 1.1)
+melde({ id, name, start(), stopp() }); // eine Oberfläche anmelden; start/stopp dürfen beliebig oft gerufen werden
+wechsle(id); // stopp der alten, start der neuen, merken; unbekannte id → 'klassisch'
+aktuelle(); // id der laufenden Oberfläche
+liste(); // [{ id, name }] in der Reihenfolge der Anmeldung
+// <body data-oberflaeche="…">; Ereignis 'oberflaeche' auf window mit detail.id; ?ansicht=id hat Vorrang vor Gemerktem
+
+// src/oberflaechen/menue.js (Paket 1.2)
+const m = erzeugeMenue({ knopf, titel, inhalt }); // inhalt: () => Eintrag[] oder (el) => void für freien Inhalt
+m.oeffne(); m.schliesse(); m.aktualisiere(); m.offen; m.entferne();
+schliesseAlle();
+// Eintrag: { text, zusatz?, unterzeile?, aktiv?, gruppe?, bleibtOffen?, gesperrt?, wahl() }
+
+// src/simulation/zeit.js (Paket 1.3)
+ZEITSTUFEN; // [{ speed, name, zusatz }], speed = Sekunden je Tag: 86400 Echtzeit, 8640 Ruhig, dann 180, 60, 10, 0.8
+setzeStufe(speed); laeuft(); setzeLauf(an);
+naechsterDienst(); // springt an den Beginn des nächsten Dienstes, auch über Mitternacht
+jetztInJerusalem(); // Echtzeit, folgt der Uhr in Israel; mitlaufend() ist wahr, bis jemand die Zeit von Hand ändert
+mitlaufend();
+
+// src/oberflaechen/erklaerung.js (Paket 1.5)
+kurz(); // { titel, text, quelle } zu dem, was gerade im Bild ist (Ort, Raum, Dienst oder Thema); text höchstens 2 Zeilen
+mehr(el); // ausführlicher Text mit Quellen, Meinungen und Annahmen; passt als freier Inhalt in erzeugeMenue
+wechsel(rueckruf); // ruft bei jeder Änderung von kurz(); liefert eine Funktion zum Abmelden
+```
+
+## Etappe 2 · Kern, Hindernisse, Testpilger
+
+| Nr. | Aufgabe                                                                                                              | Dateien                                                     | Braucht  | Fertig, wenn                                                                              |
+| --- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------- |
+| 2.1 | Kern: Zustand, feste Rechenschritte, Befehle, Ereignisse, Zufall mit Startwert                                       | neu `src/kern/`                                             | 1.8      | läuft in Node ohne Browser; gleiche Befehle ergeben Schritt für Schritt denselben Zustand |
+| 2.2 | Hindernisse und Böden aus den Maßen: Mauern, Säulen, Altar, Stufen, Tore                                             | neu `src/kern/gelaende.js`, `tests/gelaende.mjs`            | –        | jede Fläche und jedes Tor geprüft; Maße nur aus `masse.js`                                |
+| 2.3 | Wegsuche für Figuren, Ausweichen                                                                                     | neu `src/kern/wege.js`                                      | 2.1, 2.2 | vom Chulda-Tor zu jedem erlaubten Ort                                                     |
+| 2.4 | Dienstblatt: Aufbau und Prüfprogramm (Rolle, Schritt, Ort, Gerät, Dauer, Quelle, Meinung, Annahme, Folge)            | neu `src/dienste/schema.js`, `werkzeuge/dienstpruefung.mjs` | –        | Blatt ohne Quelle wird abgelehnt                                                          |
+| 2.5 | Brücke: Figuren aus dem Kern zeichnen, dazwischen glätten; alte Szenen bleiben                                       | `src/mikdash/ansicht.js`, neu `src/scene/kernfiguren.js`    | 2.1      | alt und neu gemischt in einem Bild                                                        |
+| 2.6 | Gehen in der Ich-Perspektive: Tasten und Maus, am Telefon Daumenfeld, Augenhöhe, weiche Stufen, abschaltbares Wippen | neu `src/oberflaechen/erleben/gehen.js`                     | 2.2, 2.5 | Eingabe wirkt im nächsten Bild                                                            |
+| 2.7 | Testpilger: läuft ohne Browser alle Böden ab, meldet Hänger, Löcher, Durchgehen                                      | neu `tests/testpilger.mjs`                                  | 2.2, 2.3 | findet drei absichtlich eingebaute Fehler; danach null echte                              |
+| 2.8 | Prüfung und Leistungsrunde                                                                                           | –                                                           | alle     | freies Gehen auf dem ganzen Tempelberg                                                    |
+
+Gleichzeitig: 2.1, 2.2, 2.4.
+
+## Etappe 3 · Nachtwache
+
+| Nr. | Aufgabe                                                                                                      | Dateien                                           | Braucht  | Fertig, wenn                                   |
+| --- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- | -------- | ---------------------------------------------- |
+| 3.1 | Dienstblatt Nachtwache: 24 Posten, Rundgang, Gruß, Folge (Middot 1:1–2; Tamid 1:1; Rambam, Beit HaBechira 8) | neu `src/dienste/nachtwache.js`                   | 2.4      | Quellen-Agent bestätigt jeden Schritt          |
+| 3.2 | Wächter und Isch Har HaBajit im Kern: stehen, müde werden, einschlafen, aufstehen, grüßen, antworten         | neu `src/kern/rollen/wache.js`                    | 2.3, 3.1 | alle Verläufe in Node durchgespielt            |
+| 3.3 | Ansicht „Erleben“ nach Entwurf: Rolle wählen, eine Aufgabe, ein Knopf, Quelle                                | neu `src/oberflaechen/erleben/`                   | 1.2, 2.6 | ohne Anleitung spielbar, PC und Telefon        |
+| 3.4 | Bewegungen: aufstehen, grüßen, einschlafen, Fackel tragen                                                    | `werkzeuge/figuren.mjs`, `public/models/levi.glb` | –        | Übergänge ohne Sprung                          |
+| 3.5 | Fackellicht: erhellt Boden, Säulen und Gesichter, höchstens vier Lichter zugleich                            | `src/scene/three/feuer.js`, `materialien.js`      | –        | auf Stufe „schnell“ nicht langsamer als vorher |
+| 3.6 | Nachtgeräusche: Schritte auf Stein, Feuer, Ruf, Stille; räumlich                                             | neu `src/ton/`                                    | –        | Quellen frei, abschaltbar, Musik wird leiser   |
+| 3.7 | Szene „eingeschlafen“: Stab, Gewand, Stimmen der anderen (Middot 1:2)                                        | neu `src/oberflaechen/erleben/folgen.js`          | 3.2, 3.3 | maßvoll, überspringbar, Quelle sichtbar        |
+| 3.8 | Testpilger spielt beide Rollen zu allen Nachtzeiten                                                          | `tests/testpilger.mjs`                            | alle     | 100 Nächte ohne Hänger                         |
+
+Gleichzeitig: 3.1, 3.4, 3.5, 3.6.
+
+## Etappe 4 bis 7 · noch zu zerlegen
+
+**4 Realismus.** Je ein Paket: Tageslicht und Umgebungsschatten · Stein und Marmor aus der Nähe · Gold und Kupfer ·
+Stoffe und Priestergewänder (Schemot 28; Joma 7:5) · Gesichter und Hände · jede Bewegung einzeln · Schaf, Ziege, Rind ·
+Rauch der Maaracha · Hall je Hof · jede Kammer einzeln einrichten (Middot 1:6–9; 2:5; 5:3–4) · Treppen, Türen, Riegel ·
+kleinere Dateien und Nachladen je Bereich.
+
+**5 Rollen, Zugang, Opfer.** Zugangsregeln aus `src/mikdash/kedusha.js` (Kelim 1:6–9) · Pilgerweg · vier Lose (Joma 2) · Terumat HaDeschen (Tamid 1:4) ·
+Tamid Schritt für Schritt (Tamid 3–7), je Kapitel ein Paket · Ketoret · Birkat Kohanim · Gesang · Tore öffnen und schließen ·
+Marken und Kasse (Schekalim 5) · je Korban ein Dienstblatt: Ola, Chatat, Ascham, Schelamim, Toda, Mincha, Geflügel
+(Sewachim 5–6; Menachot) · Folgen · Rolle für Rolle ein Testlauf über einen ganzen Tag.
+
+**6 Online.** Anbieter und Kosten vergleichen · Kern auf dem Server · Räume per Einladung · Vorhersage und Ausgleich bei
+schlechtem Netz · Abbruch: Programm übernimmt die Figur · vorgegebene Sätze · Missbrauch und Last · Datenschutztext ·
+Probe mit zwei, dann acht Personen.
+
+**7 Ausbau.** Schabbat, Rosch Chodesch, Pessach, Schawuot, Sukkot, Jom Kippur als Dienstblätter · Jerusalem und Land zu Fuß ·
+weitere Sprachen, zuerst Hebräisch · Lehrmodus für Gruppen.

@@ -120,7 +120,7 @@ const TITHE_STAGES = [
   [
     'Terumat Ma’aser → Kohen',
     'Der Levi trennt aus seinem ersten Zehnt wiederum ein Zehntel für den Kohen ab. Diese Gabe stammt aus dem Levi-Anteil, nicht nochmals aus der ganzen Ernte.',
-    'Bamidbar 18:26–28; Rambam Ma’aser 1:6',
+    'Bamidbar 18:26–28; Rambam Terumot 3:12',
   ],
   [
     'Der Jahreszweig',
@@ -306,7 +306,7 @@ function ritualStepData() {
     return [
       'Schemitta · frei zugängliche Ernte',
       'Die herrenlose Schemitta-Ernte ist im gezeigten Normalfall von Teruma und Zehnten befreit. Die Ansicht zeigt Zugang und gemeinsames Sammeln, keine private Zehntverteilung. Sonderfälle sind nicht Gegenstand dieser Szene.',
-      'Rambam Terumot 2:6; Ma’aser 2:1',
+      'Rambam Matnot Anijim 6:5; Terumot 2:11',
     ];
   const s = [...TITHE_STAGES[p.stage]],
     a = titheAmounts();

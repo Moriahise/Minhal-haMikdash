@@ -1,0 +1,297 @@
+/* Messseite (?messen=1). Alle Regeln hängen an .messen oder html.messen-an. */
+html.messen-an,
+html.messen-an body {
+  overflow: hidden;
+}
+/* Die übrige Seite bleibt im Dokument, wird aber nicht gemalt und ist nicht bedienbar. */
+html.messen-an body > :not(.messen) {
+  visibility: hidden;
+}
+html.messen-an .mapwrap {
+  visibility: visible;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+html.messen-an .mapwrap > :not(canvas) {
+  display: none;
+}
+html.messen-an .mapwrap.messen-aus {
+  display: none;
+}
+
+.messen {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.messen[data-zustand='ergebnis'],
+.messen[data-zustand='abbruch'] {
+  background: var(--bg);
+}
+.messen[data-zustand='fahrt'] {
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.messen-karte {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 560px;
+  margin: auto;
+  padding: 26px 28px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.messen-breit {
+  max-width: 760px;
+}
+.messen h1 {
+  margin: 0 0 12px;
+  font-size: 26px;
+  line-height: 1.25;
+  color: var(--text);
+  text-wrap: balance;
+}
+.messen h1:focus {
+  outline: none;
+}
+.messen p {
+  margin: 0 0 14px;
+}
+.messen ul {
+  margin: 0 0 20px;
+  padding-left: 20px;
+}
+.messen li {
+  margin: 4px 0;
+}
+.messen .messen-marke {
+  margin-bottom: 6px;
+  font-size: 14px;
+  color: var(--gold);
+}
+.messen .messen-klein {
+  font-size: 14px;
+  color: var(--muted);
+}
+.messen .messen-klein b {
+  color: var(--text);
+}
+.messen button {
+  min-height: 48px;
+  padding: 10px 18px;
+  font-size: 16px;
+}
+.messen .messen-haupt {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #1b2a22;
+  font-weight: 600;
+}
+.messen .messen-haupt:hover {
+  background: #f0cf94;
+  color: #1b2a22;
+}
+.messen-karte > .messen-haupt {
+  display: block;
+  width: 100%;
+  margin: 0 0 16px;
+}
+.messen-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--gold);
+}
+.messen a:focus-visible,
+.messen summary:focus-visible,
+.messen textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+.messen-knoepfe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.messen .messen-meldung {
+  min-height: 1.5em;
+  margin: 8px 0;
+  color: var(--gold);
+}
+
+.messen-ampel {
+  white-space: nowrap;
+  color: var(--text);
+}
+.messen-ampel::before,
+.messen h1[data-ampel]::before {
+  content: '';
+  display: inline-block;
+  width: 0.72em;
+  height: 0.72em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  background: var(--ampel);
+}
+.messen [data-ampel='gruen'] {
+  --ampel: #6fcf7c;
+}
+.messen [data-ampel='gelb'] {
+  --ampel: #f2c14b;
+}
+.messen [data-ampel='rot'] {
+  --ampel: #f0705c;
+}
+
+.messen table {
+  width: 100%;
+  margin: 0 0 12px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.messen th,
+.messen td {
+  padding: 10px 0 10px 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  text-align: right;
+  vertical-align: top;
+}
+.messen th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+/* Zahlenspalten nicht umbrechen */
+.messen thead th {
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.messen tbody th {
+  font-weight: 600;
+}
+.messen th small {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.messen dl {
+  margin: 20px 0;
+}
+.messen dl > div {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 12px;
+  padding: 7px 0;
+}
+.messen dt {
+  color: var(--muted);
+}
+.messen dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.messen details {
+  margin: 0 0 16px;
+}
+.messen summary {
+  padding: 11px 0;
+  cursor: pointer;
+}
+.messen textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    13px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  resize: vertical;
+}
+
+/* Während der Fahrt: nur eine schmale, undurchsichtige Leiste, damit sie das Zeichnen kaum kostet */
+.messen-leiste {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  padding: 8px 8px 8px 16px;
+  border-radius: 12px;
+  background: var(--panel);
+}
+.messen-lage {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.messen-lage i {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--line);
+}
+.messen-lage b {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  animation: messen-lauf linear both;
+}
+@keyframes messen-lauf {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .messen-karte {
+    padding: 20px 18px;
+  }
+  .messen h1 {
+    font-size: 23px;
+  }
+  .messen th,
+  .messen td {
+    padding-left: 8px;
+  }
+  .messen-knoepfe > button {
+    flex: 1;
+  }
+  .messen-knoepfe > .messen-haupt {
+    flex-basis: 100%;
+  }
+  .messen dl > div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

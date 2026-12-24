@@ -50,6 +50,42 @@ Modell gibt nur Middot. Das Tormodell nach Jechezkel 40 bleibt in »Jerusalem & 
 | Simchat Beit HaScho’eva: goldene Leuchter, vier Leitern, Levi’im auf den Stufen           | Sukka 5:2–4                                |
 | Jom Kippur: Gewänder je Dienst, Stier, Lose, Kriat HaTora                                 | Joma 3–7                                   |
 
+## Ablauf in wirklicher Zeit
+
+In den Stufen Echtzeit und Ruhig geschieht jede Handlung zu ihrer Uhrzeit und einmal, in der Reihenfolge der Mischna; in den schnellen Stufen bleibt die geraffte Szene. In Ruhig gehen die Figuren so schnell wie in Echtzeit, nur die Pausen sind kürzer.
+
+| Was geschieht                                                                                               | Quelle                                              |
+| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| 24 Wachen; der Aufseher geht mit Fackeln die ganze Nacht von Posten zu Posten, die Wache wendet sich ihm zu | Middot 1:1–2; Rambam, Beit HaBechira 8              |
+| Untersuchung des Hofs in zwei Gruppen mit zwei Fackeln, Los, Terumat HaDeschen durch einen, dann die Brüder | Tamid 1:2–4; 2:1–2                                  |
+| Hinauf im Osten der Rampe, hinab im Westen; zum Weinguss links hinauf und denselben Weg zurück              | Sewachim 6:3; Joma 4:5                              |
+| Neun gehen mit den Gliedern in einer Reihe, legen sie auf die Rampe, gehen zum Schma                        | Tamid 4:2–3; Joma 2:3                               |
+| Kohlen, Magrefa, Zug ins Haus; einer nach dem anderen verneigt sich und geht, zuletzt der Räuchernde        | Tamid 5:4–6:3                                       |
+| Während des Ketoret ist niemand zwischen Ulam und Altar                                                     | Tamid 6:3; Kelim 1:9                                |
+| Segen auf den Stufen, dann Glieder, Weinguss, Tuch des Segan, drei Abschnitte mit Tekia und Niederwerfung   | Tamid 7:2–3                                         |
+| Nachmittag wie am Morgen ohne Lose und Holzordnung; das Ketoret zwischen Gliedern und Weinguss              | Joma 3:5; Rambam, Temidin 6:11                      |
+| Lechem HaPanim: vier gehen voraus, vier folgen; die einen ziehen, die anderen legen auf                     | Menachot 11:7                                       |
+| Mischmar-Wechsel: die Eintretenden teilen im Norden, die Hinausgehenden im Süden                            | Sukka 5:8                                           |
+| Arawa an den Altar gelehnt, ein Umgang, am siebten Tag sieben                                               | Sukka 4:5; 45a                                      |
+| Simchat Beit HaSchoewa bis zum Hahnenruf; zwei Kohanim blasen am oberen Tor, auf der zehnten Stufe, im Hof  | Sukka 5:2–4                                         |
+| Korban Pessach in drei Gruppen; Reihen reichen die Schalen weiter; Hallel                                   | Pesachim 5:5–7; Tosefta 4                           |
+| Omer: Öl und Weihrauch, Tenufa im Osten, Hagascha im Westen, Kemiza, Feuer                                  | Menachot 10:4; 5:6                                  |
+| Zwei Brote und zwei Lämmer: Tenufa im Osten                                                                 | Menachot 5:6                                        |
+| Jom Kippur: ein durchgehender Weg des Kohen Gadol; erste Tewila über dem Wassertor, vier auf der Parwa      | Joma 1–7; 3:3; 19a                                  |
+| Am Jom Kippur schürt ab der ersten Tewila niemand anderes das Feuer                                         | Rambam, Awodat Jom HaKippurim 1:2                   |
+| Nach dem Regel Tewila der Geräte; Kalken von Altar und Rampe; Holzspende; Schekalim; drei Körbe             | Chagiga 3:8; Middot 3:4; Taanit 4:5; Schekalim 3; 6 |
+
+Dabei ist angenommen, nicht überliefert:
+
+- wie lange jede Handlung dauert, die genauen Wege, das Schritttempo (2,8 Ellen je Sekunde, höchstens 5,8)
+- aus welcher Kammer jemand kommt und wohin er danach geht; Lischkat HaKelim und Lischkat Terumat HaLischka in den südlichen Kammern
+- wie lange Pilger und Beter bleiben; die Ablösung der beiden am Feuer nach etwa 25 Minuten; die Abstände der privaten Korbanot
+- Ein Wachwechsel in der Nacht ist in Middot 1 und bei Rambam nicht beschrieben: Die Wachen ziehen abends auf und morgens ab.
+- wo der steht, der am Jom Kippur das Blut rührt: südlich des Platzes zwischen Ulam und Altar, weil dort beim Ketoret niemand sein darf
+- der Ort der Tewila der Geräte (gezeigt: Beit HaMoked) und wer die Umgänge mit der Arawa geht (gezeigt: Kohanim)
+
+Eine Reihenfolge ist strittig: Die Mischna nennt das Los vor der Untersuchung des Hofs (Tamid 1:2–3), Rambam die Untersuchung vor dem Los (Temidin 6:1); gezeigt ist Rambam.
+
 ## Musik zu den Diensten
 
 - Die Lieder sind neue Kompositionen aus den Sammlungen des Projekts. Die Melodien der Levi’im sind nicht überliefert;
@@ -89,6 +125,7 @@ Modell gibt nur Middot. Das Tormodell nach Jechezkel 40 bleibt in »Jerusalem & 
 - Lage der Höfe auf dem Berg: Middot gibt nur die Rangfolge der Freiräume; die Zahlen folgen Tosafot Jom Tow
 - Lage der Tore und Kammern entlang der Mauern, Tiefe der Hallen, Höhe der Empore
 - Anstieg des Berges um 10 Ellen nach Westen, Gelände und Bewuchs
+- An den Wallfahrtsfesten beginnt das Entaschen schon mit der ersten Nachtwache (Joma 1:8); gezeigt ist die gewöhnliche Zeit.
 - Uhrzeiten der Dienste, Zahl der Pilger, Gesichter und Farbtöne
 - Kleidung der Levi’im: schlichtes Weiß
 
@@ -101,4 +138,14 @@ Modell gibt nur Middot. Das Tormodell nach Jechezkel 40 bleibt in »Jerusalem & 
 
 - Arme der Menora gerade und Nord–Süd statt gebogen und Ost–West.
 - Jom Kippur: Die Gewänder des Kohen Gadol folgen jetzt jedem Kleiderwechsel. In 13.1 trug er bei der zweiten und vierten Tewila und bei der Kriat HaTora die goldenen statt der weißen (Joma 3:6; 7:1; 7:4).
+- Berichtigte Dienste, jede Stelle im hebräischen Text nachgelesen:
+  - Arawa am Schabbat nur, wenn der siebte Tag darauf fällt (Sukka 4:3).
+  - Am Schabbat keine privaten Korbanot (Temura 2:1).
+  - »Barkai« vor dem Holen des Lamms (Tamid 3:2–3).
+  - Drittes und viertes Los in der Lischkat HaGasit statt im Beit HaMoked (Joma 25a).
+  - Jom Kippur: Los, Terumat HaDeschen und Holz ab Mitternacht (Joma 1:8; Rambam, Awodat Jom HaKippurim 4:1); die erste
+    Tewila über dem Wassertor, nicht auf der Parwa (Joma 3:3; 19a).
+- Berichtigte Quellenangaben: Ketoret am Nachmittag (Joma 3:5; Rambam, Temidin 3:1), Schekalim (1:1–3), Terumat HaLischka
+  (Schekalim 3:1–4), Holzspende (Taanit 4:5), Terumat Ma’aser (Rambam, Terumot 3:12), Schemitta-Ernte (Rambam, Matnot
+  Anijim 6:5; Terumot 2:11), Landschaften (keine Stelle; Jehoschua 21 nennt nur Levitenstädte).
 - »Alle Räume« öffnet wieder; in 13.1 brach die Liste mit einem Fehler ab.

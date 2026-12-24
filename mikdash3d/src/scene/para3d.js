@@ -3,7 +3,7 @@ import '../data/para.js'; // legt die Auswertungsreihenfolge fest – muss der e
 import { tier3 } from './agenten.js';
 import { $ } from '../simulation/tagesablauf.js';
 import { elapsed } from '../simulation/engine.js';
-import { DPR, H, W, ctx } from '../ui/karte.js';
+import { DPR, H, W, ctx, view } from '../ui/karte.js';
 import { routePoint3 } from './landschaft.js';
 import { royalRectOverlap } from './koenigsstadt.js';
 import {
@@ -678,14 +678,16 @@ function renderPara3(dt) {
   ctx.textAlign = 'left';
   ctx.font = 'bold 11px Segoe UI,Arial';
   ctx.fillStyle = p.stage === 15 && p.u > 0.7 ? '#f4e7cb' : '#273f37';
-  ctx.fillText('PARA ADUMA · ZUKUNFTSSZENE · ' + (p.stage + 1) + ' / ' + PARA_STAGES.length, 18, 52);
-  ctx.font = '11px Segoe UI,Arial';
-  ctx.fillText('Überlieferter Ablauf · Architektur, Figuren und Zeitablauf schematisch', 18, H - 44);
-  if (p.stage === 7) {
+  if (view.randtexte) {
+    ctx.fillText('PARA ADUMA · ZUKUNFTSSZENE · ' + (p.stage + 1) + ' / ' + PARA_STAGES.length, 18, 52);
+    ctx.font = '11px Segoe UI,Arial';
+    ctx.fillText('Überlieferter Ablauf · Architektur, Figuren und Zeitablauf schematisch', 18, H - 44);
+  }
+  if (view.randtexte && p.stage === 7) {
     ctx.font = 'bold 17px Segoe UI,Arial';
     ctx.fillText('Blutsprengung ' + Math.min(7, Math.floor(p.u * 7) + 1) + ' / 7 · zum Heiligtum im Westen', 18, 78);
   }
-  if (p.stage === 14) {
+  if (view.randtexte && p.stage === 14) {
     ctx.font = 'bold 17px Segoe UI,Arial';
     ctx.fillText((p.u < 0.5 ? 'DRITTER TAG' : 'SIEBTER TAG') + ' · Wasserbesprengung', 18, 78);
   }

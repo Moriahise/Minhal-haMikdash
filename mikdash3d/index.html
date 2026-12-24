@@ -10,7 +10,7 @@
     />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   </head>
-  <body>
+  <body data-oberflaeche="klassisch">
     <header>
       <div class="brand">
         <span class="seal">מ</span>
@@ -23,8 +23,21 @@
         </div>
       </div>
       <div class="headActions">
-        <span id="status" class="badge">● Läuft automatisch</span><button id="help">Anleitung & Quellen</button
-        ><button id="full" title="Vollbild">⛶</button>
+        <span id="status" class="badge">● Läuft automatisch</span
+        ><select
+          id="oberflaechenwahl"
+          aria-label="Oberfläche wählen"
+          title="Oberfläche wählen"
+          style="
+            width: auto;
+            max-width: 20vw;
+            margin: 0;
+            padding: clamp(4px, 0.6vw, 7px);
+            font-size: clamp(10px, 1.3vw, 16px);
+          "
+          hidden
+        ></select
+        ><button id="help">Anleitung & Quellen</button><button id="full" title="Vollbild">⛶</button>
       </div>
     </header>
     <div class="layout">
@@ -47,6 +60,8 @@
           </div>
           <label for="speed">Zeitraffer</label
           ><select id="speed">
+            <option value="86400" label="Echtzeit"></option>
+            <option value="8640" label="Ruhig · 10-fach"></option>
             <option value="180">Beobachten · 3 Min. / Tag</option>
             <option value="60" selected>Tageslauf · 1 Min. / Tag</option>
             <option value="10">Jahreslauf · 10 Sek. / Tag</option>

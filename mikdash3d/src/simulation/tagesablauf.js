@@ -277,6 +277,19 @@ function schedule(p) {
     'guard',
   );
   if (c.includes('yk')) {
+    // An Jom Kippur beginnt man um Mitternacht (Joma 1:8; Rambam, Awodat Jom HaKippurim 4:1)
+    const mitternacht = Math.max(0.1, (sr + ss) / 2 - 12);
+    DATA.checklisten.tamid.schritte
+      .slice(0, 3)
+      .forEach((text, i) =>
+        put(
+          mitternacht + i * 0.25,
+          text.split(' – ')[0],
+          ['moked', 'water', 'altar'][i],
+          text,
+          'Yoma 1:8; Rambam Avodat Yom HaKippurim 4:1',
+        ),
+      );
     DATA.checklisten.yomKippur.schritte.slice(2, 16).forEach((text, i) => {
       const h = 3 + (i * (ss - 3)) / 14,
         inner = [5, 6, 7, 12].includes(i),
@@ -286,11 +299,13 @@ function schedule(p) {
             ? 'heichal'
             : /Torah/.test(text)
               ? 'women'
-              : /Nacht/.test(text)
-                ? 'moked'
-                : /Tevila/.test(text)
-                  ? 'roofbath'
-                  : 'altar';
+              : /Tevila 1 /.test(text)
+                ? 'altar' // nicht auf der Parwa, sondern über dem Wassertor (Joma 3:3; 19a); danach der Dienst des Morgens
+                : /Nacht/.test(text)
+                  ? 'moked'
+                  : /Tevila/.test(text)
+                    ? 'roofbath'
+                    : 'altar';
       put(h, text.split(' – ')[0], site, text, DATA.checklisten.yomKippur.mekor, 'gadol');
     });
   } else {
@@ -300,8 +315,8 @@ function schedule(p) {
       sr - 1.45,
       sr - 1.2,
       sr - 0.9,
-      sr - 0.55,
-      sr,
+      sr - 0.45,
+      sr - 0.25,
       sr + 0.15,
       sr + 0.4,
       sr + 0.65,
@@ -319,13 +334,13 @@ function schedule(p) {
       'water',
       'altar',
       'gazit',
-      'animals',
       'watch',
+      'animals',
       'heichal',
       'altar',
       'heichal',
       'gazit',
-      'moked',
+      'gazit',
       'heichal',
       'heichal',
       'altar',
@@ -334,6 +349,7 @@ function schedule(p) {
       'altar',
     ];
     steps.slice(0, 17).forEach((text, i) => {
+      if (i === 16 && f.shabbat) return; // private Korbanot verdrängen den Schabbat nicht (Temura 2:1)
       if (i === 15 && !p.items.some((it) => it.titel.startsWith('Musaf'))) return;
       put(
         hours[i],
@@ -383,7 +399,7 @@ function schedule(p) {
       'Ketoret & Menora · Abend',
       'heichal',
       'Abendliche Heichal-Dienste. Zeit und dargestellte Abfolge sind ein Modell; Einzelheiten folgen unterschiedlichen Shitot.',
-      'Tamid 6; Rambam Temidin uMusafin 3',
+      'Yoma 3:5; Rambam Temidin uMusafin 3:1',
     );
   }
   if (c.includes('sukkot')) {
@@ -395,13 +411,15 @@ function schedule(p) {
       'Sukka 4:9',
       'priest',
     );
-    put(
-      12.4,
-      'Arava um den Mizbe’ach',
-      'altar',
-      p.heb.day === 21 ? 'Sieben Umgänge am siebten Tag.' : 'Ein Umgang mit Aravot.',
-      'Sukka 4:5',
-    );
+    // Am Schabbat nur, wenn der siebte Tag darauf fällt (Sukka 4:3)
+    if (!f.shabbat || p.heb.day === 21)
+      put(
+        12.4,
+        'Arava um den Mizbe’ach',
+        'altar',
+        p.heb.day === 21 ? 'Sieben Umgänge am siebten Tag.' : 'Ein Umgang mit Aravot.',
+        'Sukka 4:5',
+      );
   }
   if (c.includes('shavuot'))
     put(
@@ -429,22 +447,14 @@ function schedule(p) {
       'Sukka 56b',
     );
   }
-  for (const [code, title, site] of [
-    ['tahara', 'Kelim · Tevila nach dem Regel', 'water'],
-    ['bau', 'Mizbe’ach · Kalkpflege', 'wood'],
-    ['etzim', 'Kurban Etzim · Holzversorgung', 'wood'],
-    ['shekalim', 'Shekalim · Sammlung', 'stock'],
-    ['trumah', 'Terumat HaLishka', 'stock'],
+  for (const [code, title, site, source] of [
+    ['tahara', 'Kelim · Tevila nach dem Regel', 'water', 'Chagiga 3:8'],
+    ['bau', 'Mizbe’ach · Kalkpflege', 'wood', 'Middot 3:4'],
+    ['etzim', 'Kurban Etzim · Holzversorgung', 'wood', 'Ta’anit 4:5'],
+    ['shekalim', 'Shekalim · Sammlung', 'stock', 'Shekalim 1:1–3'],
+    ['trumah', 'Terumat HaLishka', 'stock', 'Shekalim 3:1–4'],
   ])
-    if (c.includes(code))
-      put(
-        13.3,
-        title,
-        site,
-        f.labels.join(' · '),
-        code === 'tahara' ? 'Chagiga 3:8' : code === 'bau' ? 'Middot 3:4' : 'Shekalim; Ta’anit 4:5',
-        'worker',
-      );
+    if (c.includes(code)) put(13.3, title, site, f.labels.join(' · '), source, 'worker');
   put(
     ss + 0.55,
     'Tore & Nachtwachen',
