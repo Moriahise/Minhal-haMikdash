@@ -3,8 +3,9 @@ import { mikdash } from '../../mikdash/ansicht.js';
 import { Y, calendar, events, hh, plan, sim } from '../../simulation/engine.js';
 import { hebDateDe } from '../../simulation/kalender.js';
 import { jetztInJerusalem } from '../../simulation/zeit.js';
-import { seitenmenue, unterseite } from './hilfen.js';
-import { dienstname, folge, gezeigt, setzeFolge, zeigeDienst, zeigeTag } from './szene.js';
+import { followService } from '../../ui/raumpanel.js';
+import { schalter, seitenmenue, unterseite } from './hilfen.js';
+import { dienstname, folge, gezeigt, setzeFolge, zeigeDienst, zeigeEintritt, zeigeTag } from './szene.js';
 
 const FESTE = [
   ['rh', 'Rosch HaSchana'],
@@ -92,6 +93,7 @@ export const dienstmenue = (knopf) =>
               bleibtOffen: true,
               wahl: () => setzeFolge(!folge.an),
             },
+            schalter('Von Raum zu Raum', followService, 'follow', VON_SELBST),
             {
               text: 'Dienst für Dienst',
               unterzeile: 'Zeigt den Tag nacheinander',
@@ -111,6 +113,12 @@ export const dienstmenue = (knopf) =>
         titel: () => `Festtage ${Y.year}`,
         inhalt: () => [
           ...festtage(),
+          {
+            text: 'Jom Kippur · Eintritt ins Allerheiligste',
+            gruppe: VON_HIER,
+            handlung: true,
+            wahl: zeigeEintritt,
+          },
           ...naechsteTage(),
           { text: 'Heute in Jerusalem', gruppe: VON_HIER, handlung: true, wahl: jetztInJerusalem },
           { text: 'Kalender öffnen …', gruppe: VON_HIER, handlung: true, wahl: () => calendar() },

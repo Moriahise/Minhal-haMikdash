@@ -112,7 +112,7 @@ html.bt-an #world:focus-visible {
   flex: 0 1 auto;
 }
 .bt-links .bt-dienst {
-  flex-shrink: 4;
+  flex-shrink: 40; /* der Ort wird zuletzt gekürzt */
   min-width: 90px;
 }
 .bt-wort {
@@ -267,24 +267,39 @@ body:has(> .ob-blatt:not([hidden])) .bt :is(.bt-karte, .bt-hinweis) {
 
 /* ---- Menü »Ort«: zwei Spalten sparen die halbe Höhe ---- */
 
-.bt-ortsfeld[data-seite='haupt'] {
+.bt-ortsfeld,
+.bt-mehrfeld {
   width: 400px;
 }
-.bt-ortsfeld[data-seite='haupt'] .ob-menue-abschnitt[aria-label='Überblick'],
-.bt-ortsfeld[data-seite='haupt'] .ob-menue-abschnitt[aria-label='Im Heiligtum'],
-.bt-ortsfeld[data-seite='haupt'] .ob-menue-abschnitt[aria-label='Weitere Blicke'] {
+:is(.bt-ortsfeld, .bt-mehrfeld)
+  .ob-menue-abschnitt:is(
+    [aria-label='Überblick'],
+    [aria-label='Im Heiligtum'],
+    [aria-label='Weitere Blicke'],
+    [aria-label='Orte'],
+    [aria-label='Weitere Orte'],
+    [aria-label='Vom Feld zum Mikdash'],
+    [aria-label='Beit Din und Reinheit'],
+    [aria-label='Gegend'],
+    [aria-label='Betreten'],
+    [aria-label='Namen der Tore'],
+    [aria-label='Bereich der Stadt'],
+    [aria-label='Von hier aus'],
+    [aria-label='Verwaltung']
+  ) {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2px 4px;
 }
-.bt-ortsfeld[data-seite='haupt'] .ob-menue-gruppe {
+:is(.bt-ortsfeld, .bt-mehrfeld) .ob-menue-gruppe {
   grid-column: 1 / -1;
   padding-bottom: 0;
 }
-.bt-ortsfeld .ob-eintrag + .ob-eintrag {
+:is(.bt-ortsfeld, .bt-mehrfeld) .ob-eintrag + .ob-eintrag {
   margin-top: 0;
 }
 .bt-ortsfeld .ob-eintrag,
+.bt-mehrfeld .ob-eintrag,
 .bt-dienstfeld .ob-eintrag {
   padding-block: 6px;
 }

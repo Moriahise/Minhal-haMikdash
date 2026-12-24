@@ -437,24 +437,26 @@ function renderCountry3(dt) {
   ctx.font = '10px Segoe UI,Arial';
   ctx.textAlign = 'left';
   ctx.fillStyle = night ? '#e3dcc5' : '#23392e';
-  ctx.fillText(
-    country.scope === 'land'
-      ? country.city
-        ? 'STADTMODELL · BEGEHBARE LERNANSICHT'
-        : 'ERETZ JISRAEL · VON DAN BIS ELAT'
-      : 'BIKKURIM · ' + (p.stage + 1) + '/10 · ' + BIK_STAGES[p.stage][0].toUpperCase(),
-    18,
-    52,
-  );
-  ctx.fillText(
-    country.scope === 'bikkurim' && p.stage === 1
-      ? 'Detailansicht · Früchte und Band zur Sichtbarkeit vergrößert'
-      : country.scope === 'bikkurim' && p.stage === 3
-        ? 'Korb-Schnittmodell · Fruchtzahlen sind keine Mengenvorgabe'
-        : 'Landschaft, Bauformen und Wege schematisch · Quellen im Programm',
-    18,
-    H - 44,
-  );
+  if (view.randtexte) {
+    ctx.fillText(
+      country.scope === 'land'
+        ? country.city
+          ? 'STADTMODELL · BEGEHBARE LERNANSICHT'
+          : 'ERETZ JISRAEL · VON DAN BIS ELAT'
+        : 'BIKKURIM · ' + (p.stage + 1) + '/10 · ' + BIK_STAGES[p.stage][0].toUpperCase(),
+      18,
+      52,
+    );
+    ctx.fillText(
+      country.scope === 'bikkurim' && p.stage === 1
+        ? 'Detailansicht · Früchte und Band zur Sichtbarkeit vergrößert'
+        : country.scope === 'bikkurim' && p.stage === 3
+          ? 'Korb-Schnittmodell · Fruchtzahlen sind keine Mengenvorgabe'
+          : 'Landschaft, Bauformen und Wege schematisch · Quellen im Programm',
+      18,
+      H - 44,
+    );
+  }
   if (elapsed - country.lastPanel > 0.3 || country.lastPanel === -1) {
     updateCountryUI();
     updateCamera3UI();

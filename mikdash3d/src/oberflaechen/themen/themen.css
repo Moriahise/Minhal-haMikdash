@@ -1,0 +1,176 @@
+/* Menü »Ablauf«: Steuerung, Lehrfall und Zahlen eines Themas in einer Ordnung für alle Themen. Grundform: .bt-form in
+   ../verwaltung/tafel.css. Was schon in der Erklärkarte steht, wird hier nicht wiederholt. */
+
+.bt-ablauffeld {
+  width: 400px;
+}
+.ob-frei .bt-ablauffeld .ob-menue-inhalt {
+  padding: 4px 16px 16px;
+}
+.bt-ablauf > :is(#bikpanel, #ritualpanel, #parasettings, #ritualstory) {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.bt-ablauf > #bikpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bt-ablauf > #bikpanel > * {
+  margin: 0;
+  padding: 0;
+}
+
+/* Zurück · Pause · Weiter, darunter die Schritte */
+.bt-ablauf :is(.ritualcontrols, #bikpanel .countrytools) {
+  display: grid;
+  grid-template:
+    'zurueck lauf lauf weiter' auto
+    'schritt schritt schritt schritt' auto
+    'tempo tempo folgt folgt' auto
+    / 48px 1fr 1fr 48px;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.bt-ablauf :is(#ritualprev, #bikprev) {
+  grid-area: zurueck;
+  padding: 0;
+}
+.bt-ablauf :is(#ritualnext, #biknext) {
+  grid-area: weiter;
+  padding: 0;
+}
+.bt-ablauf :is(#ritualplay, #bikplay) {
+  grid-area: lauf;
+  background: var(--ob-gold);
+  color: var(--ob-auf-gold);
+  font-weight: 600;
+}
+.bt-ablauf :is(#ritualstage, #bikstage) {
+  grid-area: schritt;
+}
+.bt-ablauf :is(#ritualspeed, #bikspeed) {
+  grid-area: tempo;
+}
+.bt-ablauf :is(.ritualfollow, .bikfollow) {
+  grid-area: folgt;
+  justify-content: flex-end;
+}
+.bt-ablauf #expansionsources {
+  display: none; /* steht unter ☰ und in der Erklärkarte */
+}
+
+/* Lehrfall */
+.bt-ablauf :is(.ritualsettings, .biksettings) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: end;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px solid #f4efe221;
+  background: none;
+}
+.bt-ablauf :is(.ritualsettings, #parasettings) {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f4efe221;
+}
+.bt-ablauf :is(.ritualsettings, .biksettings) label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+}
+.bt-ablauf .ritualsettings label:has(> input[type='checkbox']) {
+  display: flex;
+  grid-column: 1 / -1;
+}
+.bt-ablauf #bikpanel .bikspecies {
+  display: grid;
+  order: 1;
+  grid-template-columns: repeat(auto-fit, minmax(124px, 1fr));
+  gap: 6px;
+}
+.bt-ablauf .biksettings {
+  order: 2;
+}
+.bt-ablauf .bikspecies button {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  align-items: center;
+  column-gap: 8px;
+  padding: 5px 8px;
+  text-align: left;
+}
+.bt-ablauf .bikspecies button > span {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+}
+.bt-ablauf .bikspecies small {
+  display: none;
+}
+
+/* Fortschritt und Zahlen; Titel, Text und Quelle stehen in der Karte */
+.bt-ablauf > #ritualstory {
+  margin-top: 12px;
+}
+.bt-ablauf :is(.ritualstory > .spread, #ritualdescription, #ritualsource, #ritualnote, #parasteps, .bikstory) {
+  display: none;
+}
+.bt-ablauf .ritualcounter {
+  margin: 0 0 8px;
+  color: var(--ob-text);
+  font-size: 15px;
+}
+.bt-ablauf .ritualprogress {
+  margin: 0 0 12px;
+}
+.bt-ablauf :is(.titheledger, .firstbornledger, #paraledger) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+.bt-ablauf :is(.titheledger, .firstbornledger, #paraledger) > div {
+  min-width: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--ob-ecke-klein);
+  background: #f4efe20f;
+}
+.bt-ablauf :is(.titheledger, .firstbornledger, #paraledger) small {
+  display: block;
+  color: var(--ob-text-leise);
+  letter-spacing: normal;
+  text-transform: none;
+  font-size: 13px;
+}
+.bt-ablauf :is(.titheledger, .firstbornledger, #paraledger) b {
+  color: var(--ob-text);
+  font: 600 15px/1.3 var(--ob-schrift);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .bt-ablauf #ritualpanel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 14px;
+  }
+  .bt-ablauf .ritualsettings {
+    margin-top: 0;
+    padding-top: 0;
+    border: 0;
+  }
+}

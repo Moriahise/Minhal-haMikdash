@@ -7,21 +7,24 @@ import { mikdash } from '../../mikdash/ansicht.js';
 import { ECHTZEIT, hh, sim } from '../../simulation/engine.js';
 import { laeuft, mitlaufend } from '../../simulation/zeit.js';
 import { H, W, view } from '../../ui/karte.js';
-import { setCountryScope } from '../../ui/land.js';
 import { MUSIK } from '../../ui/musik.js';
 import { roomView, selectedFixture } from '../../ui/raumpanel.js';
+import { ablaufmenue, schritt } from '../themen/ablauf.js';
+import { folgeThema, hatAblauf, zurueck as geheZurueck, zurueckname } from '../themen/themen.js';
+import { schliesseTafel } from '../verwaltung/tafel.js';
 import { dienstmenue, tag } from './dienst.js';
 import { neu, schreibe, setze, zeichen } from './hilfen.js';
 import { baueKarte } from './karte.js';
 import { ansichtmenue, hauptmenue, musikmenue } from './mehr.js';
-import { ortmenue } from './ort.js';
-import { dienstname, folgeDienst, gezeigt, inDenMikdash, ortsname, passung, setzeFolge } from './szene.js';
+import { kartenmenue, ortmenue } from './ort.js';
+import { dienstname, folgeDienst, gezeigt, ortsname, passung, setzeFolge } from './szene.js';
 import { sekunden, stufe, tageFliegen, zeitmenue } from './zeit.js';
 
 const TAKT = 250; // ms; geschrieben wird nur, was sich geändert hat
 const AN = 'bt-an'; // Klasse an <html>, an der alle Regeln hängen, die das Bestehende betreffen
 const HINWEIS = 'minhal_3d_hinweis';
 const HOCHKANT = matchMedia('(max-width: 700px) and (orientation: portrait)');
+const KNAPP = matchMedia('(orientation: landscape) and (max-width: 860px)'); // kein Platz für den Namen des Schritts
 const GROB = matchMedia('(pointer: coarse)');
 
 let teile = null; // alles, was start() angelegt hat
@@ -39,11 +42,11 @@ function baueLeiste() {
     zeit = knopf('ob-pfeil bt-zeit', 'Zeit'),
     musik = knopf('bt-musik', 'Musik', zeichen('note')),
     mehr = knopf('bt-mehr', 'Mehr', zeichen('menue')),
-    zurueck = knopf('bt-zurueck', 'Zurück zum Mikdash', zeichen('zurueck'), neu('span', '', 'Zurück'));
+    zurueck = knopf('bt-zurueck', '', zeichen('zurueck'), neu('span'));
   siegel.setAttribute('aria-hidden', 'true');
   siegel.lang = 'he';
   zeit.append(zeichen('pause'), neu('span', 'bt-uhr', neu('b'), neu('span', 'bt-sekunden')), neu('span', 'bt-stufe'));
-  zurueck.onclick = inDenMikdash;
+  zurueck.onclick = () => (geheZurueck(), zeige());
   const oben = neu('div', 'bt-leiste'),
     unten = neu('div', 'bt-fuss ob-fussleiste'),
     links = neu('div', 'bt-links'),
@@ -110,22 +113,44 @@ function stelleKompass() {
     : { rechts: rechts + halb, oben: H - unten - halb, mass: 0.62 };
 }
 
+/** Der zweite Knopf gehört zum Thema: Dienst des Tages, Schritte eines Ablaufs oder die Landkarte. */
+const ZWEITES = { dienst: dienstmenue, ablauf: ablaufmenue, land: kartenmenue };
+function stelleZweites() {
+  const art = hatAblauf() ? 'ablauf' : country.scope === 'land' && !roomView ? 'land' : 'dienst';
+  if (art === teile.zweites) return;
+  teile.zweites = art;
+  teile.menues[2].entferne();
+  teile.menues[2] = ZWEITES[art](teile.leiste.dienst);
+}
 let ort = '';
 function zeige() {
   if (!teile || document.hidden) return;
   const { leiste: l, menues, karte } = teile;
-  // Ein geschlossener Raum lässt den Bestand in Jerusalem stehen; hier geht es zurück ins Modell.
-  if (country.scope === 'jerusalem' && !roomView) inDenMikdash();
+  folgeThema();
   folgeDienst();
+  stelleZweites();
   const o = ortsname(),
-    d = dienstname(gezeigt()),
+    ablauf = hatAblauf(),
+    land = !roomView && country.scope === 'land',
+    s2 = ablauf && schritt(),
+    d =
+      ablauf && KNAPP.matches
+        ? `${s2.nr}/${s2.von}`
+        : ablauf
+          ? `${s2.nr}/${s2.von} · ${s2.name}`
+          : land
+            ? country.city
+              ? 'Stadt'
+              : 'Karte'
+            : dienstname(gezeigt()),
+    art = ablauf ? 'Ablauf' : land ? d : 'Dienst',
     uhr = tageFliegen() ? tag(sim.iso) : hh(sim.h),
     an = laeuft(),
     name = an ? stufe()?.name : 'Angehalten';
   schreibe(l.ort.firstChild, HOCHKANT.matches ? 'Ort' : o);
-  schreibe(l.dienst.firstChild, HOCHKANT.matches ? 'Dienst' : d);
+  schreibe(l.dienst.firstChild, HOCHKANT.matches ? (ablauf ? `${s2.nr} von ${s2.von}` : art) : d);
   setze(l.ort, 'aria-label', `Ort: ${o}`);
-  setze(l.dienst, 'aria-label', `Dienst: ${d}`);
+  setze(l.dienst, 'aria-label', art === d ? d : `${art}: ${d}`);
   setze(l.ort, 'title', o);
   setze(l.dienst, 'title', d);
   const [, u, s] = l.zeit.children;
@@ -137,7 +162,10 @@ function zeige() {
   const spielt = MUSIK.an && !MUSIK.ton.paused;
   setze(l.musik, 'data-spielt', spielt ? '' : null);
   setze(l.musik, 'aria-label', `Musik: ${spielt ? 'läuft' : MUSIK.an ? 'an' : 'aus'}`);
-  l.zurueck.hidden = !roomView;
+  const nach = zurueckname();
+  l.zurueck.hidden = !nach;
+  schreibe(l.zurueck.lastChild, nach);
+  setze(l.zurueck, 'aria-label', nach === 'Zurück' ? nach : `Zurück zu: ${nach}`);
   const neuerOrt = `${mikdash.ort ?? ''}|${roomView ?? ''}|${selectedFixture ?? ''}`;
   if (neuerOrt !== ort) {
     ort = neuerOrt;
@@ -160,8 +188,6 @@ function start() {
       rollen: rollstaende(),
       schirm: schirm?.content,
       view: { ...view },
-      // Betrachten zeigt das Modell; was klassisch sonst offen war, steht nach der Rückkehr wieder da.
-      thema: country.scope !== 'mikdash' && !roomView ? country.scope : null,
     };
   wurzel.classList.add(AN);
   if (schirm) schirm.content = `${vorher.schirm}, viewport-fit=cover`; // bis unter Kerbe und Wischbalken
@@ -174,12 +200,12 @@ function start() {
     menues = [
       ansichtmenue(leiste.ansicht),
       ortmenue(leiste.ort),
-      dienstmenue(leiste.dienst),
+      dienstmenue(leiste.dienst), // wechselt mit dem Thema, siehe stelleZweites()
       zeitmenue(leiste.zeit),
       musik.menue,
       hauptmenue(leiste.mehr),
     ];
-  teile = { el, leiste, menues, musik, vorher, wurzel, schirm };
+  teile = { zweites: 'dienst', el, leiste, menues, musik, vorher, wurzel, schirm };
   teile.karte = baueKarte(el);
   teile.hinweis = baueHinweis(el);
   view.randtexte = false;
@@ -199,7 +225,6 @@ function start() {
     teile.passe();
   };
   teile.waechter = new ResizeObserver(teile.passe);
-  if (country.scope !== 'mikdash' && !roomView) setCountryScope('mikdash');
   teile.passe();
   teile.waechter.observe(flaeche);
   HOCHKANT.addEventListener('change', teile.ordne);
@@ -216,6 +241,7 @@ function stopp() {
   waechter?.disconnect();
   HOCHKANT.removeEventListener('change', ordne);
   setzeFolge(false);
+  schliesseTafel({ fokus: false });
   musik.hole();
   for (const m of menues) m.entferne();
   karte?.entferne();
@@ -226,7 +252,6 @@ function stopp() {
   if (!wurzel.classList.length) wurzel.removeAttribute('class');
   if (schirm) schirm.content = vorher.schirm;
   for (const k of ['randtexte', 'kompass', 'passung']) view[k] = vorher.view[k];
-  if (vorher.thema && country.scope === 'mikdash' && !roomView) setCountryScope(vorher.thema);
   window.dispatchEvent(new Event('resize'));
   for (const [e, oben, links] of vorher.rollen) {
     e.scrollTop = oben;

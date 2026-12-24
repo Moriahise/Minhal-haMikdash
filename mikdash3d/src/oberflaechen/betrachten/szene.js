@@ -8,6 +8,7 @@ import { NACH_UHR, activeIndex, events, refresh, save, setDay, sim, toast } from
 import { sunlight } from '../../simulation/tagesablauf.js';
 import { setCountryScope } from '../../ui/land.js';
 import { openRoom, roomView } from '../../ui/raumpanel.js';
+import { themenname } from '../themen/themen.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -49,6 +50,7 @@ export function dienstname(e) {
 export const blickname = (b) => b.name.replace(/^[^\p{L}]+/u, ''); // ohne Bildzeichen davor
 export function ortsname() {
   if (roomView) return ROOM_BY_ID.get(roomView).name.split(' · ')[0];
+  if (country.scope !== 'mikdash') return themenname();
   const b = blick();
   return ORT.get(mikdash.ort)?.name ?? (b ? blickname(b) : 'Ort');
 }
@@ -64,6 +66,7 @@ const blick = () => BLICKE.find((b) => b.id === mikdash.blick);
  */
 export function passung(voll, abstand) {
   if (roomView) return voll; // Räume passen genau in die Breite
+  if (country.scope === 'land' && !country.city) return voll ** 0.3; // das Land ist selbst hoch und schmal
   return voll ** (0.65 * Math.min(1, Math.max(0, (abstand - 25) / 35)));
 }
 export function zeigeBlick(id) {
@@ -82,11 +85,15 @@ export function inDenMikdash() {
   if (country.scope !== 'mikdash' || roomView) setCountryScope('mikdash');
 }
 export function richteAus() {
-  if (roomView) $('home').click();
+  if (roomView || country.scope !== 'mikdash') $('home').click();
   else if (mikdash.ort && !mikdash.blick) zeigeOrt(mikdash.ort);
   else zeigeBlick(mikdash.blick || 'asara');
 }
-export const betreteRaum = (id) => openRoom(id);
+/** Der erste Eintritt des Kohen Gadol an Jom Kippur; sonst bleibt das Allerheiligste verschlossen. */
+export function zeigeEintritt() {
+  openRoom('inner');
+  $('gotoYK')?.click();
+}
 
 // ---- Dienst und Tag ----
 
@@ -117,7 +124,7 @@ export function zeigeDienst(i) {
   sim.h = e.h;
   refresh(true);
   save();
-  zeigeBlick(blickZum(e));
+  if (country.scope !== 'jerusalem' || roomView) zeigeBlick(blickZum(e)); // in Jerusalem sieht man ihn von dort
 }
 export function zeigeTag(iso, name) {
   loeseWahl();

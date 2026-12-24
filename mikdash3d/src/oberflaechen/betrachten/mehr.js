@@ -1,17 +1,19 @@
 // Die Menüs »Ansicht«, »♫« und »☰«.
+import { country } from '../../data/orte.js';
 import { mikdash } from '../../mikdash/ansicht.js';
 import { view } from '../../ui/karte.js';
 import { roomView } from '../../ui/raumpanel.js';
 import { erzeugeMenue } from '../menue.js';
 import { aktuelle, liste, wechsle } from '../rahmen.js';
-import { menuefeld, seitenmenue, unterseite } from './hilfen.js';
+import { verwaltungsliste } from '../verwaltung/index.js';
+import { anleitung } from './anleitung.js';
+import { auswahl, klicke, menuefeld, schalter, seitenmenue, unterseite } from './hilfen.js';
 
 const $ = (id) => document.getElementById(id);
-const klicke = (id) => () => $(id).click();
 
 const WOZU = {
   betrachten: 'Das Bild füllt den Schirm',
-  klassisch: 'Alle Themen auf einer Seite',
+  klassisch: 'Alles auf einer langen Seite',
   ort: 'Vom Punkt in Kreisen zur Welt',
 };
 export const ansichtmenue = (knopf) =>
@@ -46,53 +48,54 @@ export function musikmenue(knopf) {
   return { menue, hole: () => platz.isConnected && platz.replaceWith(musik) };
 }
 
-const auswahl = (id) =>
-  [...$(id).options].map((o) => ({
-    text: o.textContent[0].toUpperCase() + o.textContent.slice(1),
-    gruppe: null,
-    aktiv: o.selected,
-    wahl: () => {
-      $(id).value = o.value;
-      $(id).dispatchEvent(new Event('change'));
-    },
-  }));
 function messen() {
   const u = new URL(location.href);
   u.searchParams.set('messen', '1');
   location.href = u.href;
 }
-const schalter = (text, an, id) => ({ text, gruppe: null, aktiv: !!an, bleibtOffen: true, wahl: klicke(id) });
-const befehl = (text, id) => ({ text, gruppe: '', wahl: klicke(id) });
+/** Ausführliche Quellendialoge zu dem, was gerade im Bild ist */
+function quellen() {
+  const s = country.scope,
+    zeile = (text, id) => ({ text, gruppe: 'Quellen', wahl: () => klicke(id) });
+  if (s === 'jerusalem' || roomView)
+    return [zeile('Landschaft und Wasser', 'landscapesources'), zeile('Stadtmauer und Palast', 'royalcitysources')];
+  if (s === 'land') return [zeile('Land und Bikkurim', 'countrysources'), zeile('Relief und Gestein', 'geosources')];
+  if (s === 'bikkurim') return [zeile('Land und Bikkurim', 'countrysources')];
+  if (s === 'mikdash') return [zeile('Maße, Quellen, Annahmen', 'countrysources')];
+  return [zeile('Quellen zum Thema', 'expansionsources')];
+}
 
 export const hauptmenue = (knopf) =>
   seitenmenue({
     knopf,
+    klasse: 'bt-mehrfeld',
     seiten: {
       haupt: {
         titel: () => 'Mehr',
         inhalt: (gehe) => [
           schalter('Ortsnamen im Bild', view.labels, 'labels'),
-          roomView
-            ? schalter('Wände öffnen', view.interior, 'interior')
-            : schalter('Heichal öffnen', mikdash.schnitt, 'mikdashschnitt'),
+          ...(roomView
+            ? [schalter('Wände öffnen', view.interior, 'interior')]
+            : country.scope === 'mikdash'
+              ? [
+                  schalter('Heichal öffnen', mikdash.schnitt, 'mikdashschnitt'),
+                  unterseite(
+                    'Lage der Kammern',
+                    mikdash.kammern === 'rambam' ? 'Rambam' : 'Mischna',
+                    gehe,
+                    'kammern',
+                    null,
+                  ),
+                ]
+              : []),
           ...(document.fullscreenEnabled ? [schalter('Vollbild', document.fullscreenElement, 'full')] : []),
-          unterseite('Lage der Kammern', mikdash.kammern === 'rambam' ? 'Rambam' : 'Mischna', gehe, 'kammern', null),
           ...($('grafikfeld').hidden
             ? []
             : [unterseite('Grafikqualität', $('grafikwahl').selectedOptions[0]?.textContent, gehe, 'grafik', null)]),
-          befehl('Anleitung', 'help'),
-          befehl('Maße, Quellen, Annahmen', 'countrysources'),
-          befehl('Jahresbilanz', 'report'),
-          befehl('Sicherung speichern', 'export'),
-          befehl('Sicherung laden …', 'importbtn'),
+          ...verwaltungsliste(knopf),
+          ...quellen(),
+          { text: 'Anleitung', gruppe: '', wahl: anleitung },
           { text: 'Leistung messen', gruppe: '', wahl: messen },
-          {
-            text: 'Alle Themen · klassische Ansicht',
-            unterzeile: 'Jerusalem, Land, Bikkurim, Neumond, Verwaltung …',
-            gruppe: null,
-            handlung: true,
-            wahl: () => wechsle('klassisch'),
-          },
         ],
       },
       kammern: { titel: () => 'Lage der Kammern', inhalt: () => auswahl('mikdashkammern') },
