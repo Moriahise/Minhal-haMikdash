@@ -31,6 +31,10 @@ import {
 } from './tagesablauf.js';
 import { lastRoomEvent, setLastRoomEvent } from '../ui/raumpanel.js';
 
+// Sekunden je Tag. Ab NACH_UHR folgt die Uhr der Geräteuhr (zeit.js), darunter zählt die Schleife Bild für Bild.
+const ECHTZEIT = 86400,
+  NACH_UHR = 8640,
+  STUFEN = [ECHTZEIT, NACH_UHR, 180, 60, 10, 0.8];
 let Y = makeYear(heb(todayISO()).year),
   sim = {
     iso: Y.start,
@@ -53,15 +57,22 @@ let Y = makeYear(heb(todayISO()).year),
 function initStock() {
   for (const k in resourceNames) sim.stock[k] = Math.ceil((Y.totals[k] / Y.days.length) * 30) + 10;
 }
+/** Die Archivfassung 13.1 teilt den Speicherplatz und kennt die langsamen Stufen nicht: Sie stehen deshalb daneben. */
+const sicherung = () => ({
+  format: 'minhal-living-year-1',
+  stufe: sim.speed,
+  sim: { ...sim, speed: Math.min(sim.speed, 180) },
+});
 function validateSave(o) {
   if (!o || o.format !== 'minhal-living-year-1' || !o.sim) throw Error('Keine passende Simulationssicherung');
   const s = o.sim;
+  if (s.speed === 180 && o.stufe >= NACH_UHR) s.speed = o.stufe;
   if (
     !/^\d{4}-\d\d-\d\d$/.test(s.iso) ||
     !Number.isFinite(s.h) ||
     s.h < 0 ||
     s.h >= 24 ||
-    ![180, 60, 10, 0.8].includes(s.speed) ||
+    !STUFEN.includes(s.speed) ||
     typeof s.running !== 'boolean' ||
     typeof s.loop !== 'boolean' ||
     !Array.isArray(s.completed) ||
@@ -120,9 +131,15 @@ function hh(h) {
   let m = Math.floor(h * 60);
   return pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60);
 }
+/** Echtzeit mit Sekunden, sonst scheint die Uhr zu stehen */
+function uhrzeit() {
+  if (sim.speed !== ECHTZEIT) return hh(sim.h);
+  const s = Math.floor(sim.h * 3600 + 1e-4); // Rundungsrest: 14:03:00 soll nicht als 14:02:59 erscheinen
+  return [s / 3600, (s / 60) % 60, s % 60].map((v) => pad(Math.floor(v))).join(':');
+}
 function save() {
   try {
-    localStorage.setItem(SIM_KEY, JSON.stringify({ format: 'minhal-living-year-1', sim }));
+    localStorage.setItem(SIM_KEY, JSON.stringify(sicherung()));
     $('storage').textContent = 'Jahresbilanz lokal gesichert. Beim Öffnen: aktuelle Israel-Zeit.';
   } catch (e) {
     $('storage').textContent = 'Automatisches Speichern nicht verfügbar. Bitte Sicherung exportieren.';
@@ -226,7 +243,7 @@ function refresh(force = false) {
       trackTimelineButton(i);
     }
   }
-  $('clock').textContent = hh(sim.h);
+  $('clock').textContent = uhrzeit();
   $('civilIsrael').textContent = sim.iso.split('-').reverse().join('.') + ' · Israel / Simulation';
   $('time').value = Math.floor(sim.h * 60);
   const sun = sunlight(sim.iso);
@@ -459,7 +476,7 @@ $('reset').onclick = () => {
   };
 };
 $('export').onclick = () => {
-  const blob = new Blob([JSON.stringify({ format: 'minhal-living-year-1', sim }, null, 2)], {
+  const blob = new Blob([JSON.stringify(sicherung(), null, 2)], {
       type: 'application/json',
     }),
     url = URL.createObjectURL(blob),
@@ -509,6 +526,8 @@ export function setModalWasRunning(wert) {
 }
 
 export {
+  ECHTZEIT,
+  NACH_UHR,
   Y,
   activeIndex,
   advance,
