@@ -36,13 +36,15 @@ werden erst zerlegt, wenn sie an der Reihe sind – bis dahin wissen wir mehr.
 | 1.10 | Quellenfehler im Bestand beheben (Liste in `QUELLEN.md`)                                                             | `src/simulation/tagesablauf.js`, `src/data/riten.js`, `src/ui/land.js`, `src/mikdash/dienst.js`, `tests/gleichheit.mjs` (belegte Ausnahmen) | 1.5, 1.9 | jede Stelle nachgelesen, Szene und Text stimmen überein                                                 |
 | 1.11 | „Ort der Welt“: vom Punkt zum Kreis; Stufen der Heiligkeit als Ortstabelle (`ORT_DER_WELT.md`)                       | `src/daten/ort-der-welt.js`, `src/mikdash/kedusha.js`, `src/oberflaechen/ort/`, `tests/ort.mjs`                                             | 1.1, 1.2 | Grundlage der Zugangsregeln in Etappe 5                                                                 |
 
-Gleichzeitig: 1.1, 1.2, 1.3, 1.7. Danach 1.4, 1.5 und 1.9, dann 1.6, 1.10 und 1.8.
+**Stand 24. Dezember 2026: alle elf Pakete erledigt.** Noch offen: Die Bildrate ist nur ohne Grafikkarte geprüft; auf
+einem echten Telefon misst sie `?messen=1`.
 
 ### Quellenfehler im Bestand (Paket 1.10)
 
 Erledigt; die Liste mit den Stellen steht in `QUELLEN.md` unter „Änderungen gegenüber Version 13.1“. `test:gleichheit`
 wendet genau diese Berichtigungen auf 13.1 an und verlangt danach völlige Gleichheit. Offen aus Paket 1.9: Pflaster am
-Duchan in den schnellen Stufen, Lage des großen Aschenhaufens, Tore beim Korban Pessach (nach 1.8).
+Duchan in den schnellen Stufen, Lage des großen Aschenhaufens, Tore beim Korban Pessach; das kommt
+mit den Dienstblättern in Etappe 5.
 
 ### Schnittstellen der Etappe 1
 
