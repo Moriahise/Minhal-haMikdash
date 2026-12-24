@@ -18,7 +18,7 @@ try {
 } catch {
   pw = require(path.join(process.env.NODE_PATH || '/opt/node22/lib/node_modules', 'playwright'));
 }
-const ADRESSE = process.env.URL_NEU || 'http://127.0.0.1:5199/',
+const ADRESSE = process.env.URL_NEU || 'http://127.0.0.1:5199/?ansicht=klassisch',
   STAND = new URL('./ablauf-stand.json', import.meta.url),
   festhalten = process.argv.includes('--festhalten');
 // Je Tagesart ein Tag, dazu die Stufe. Ruhig prüft alle Handlungen und ob die Zeit reicht, Echtzeit die langen Pausen.

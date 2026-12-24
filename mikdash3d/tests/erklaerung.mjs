@@ -12,7 +12,7 @@ try {
   pw = require(path.join(process.env.NODE_PATH || '/opt/node22/lib/node_modules', 'playwright'));
 }
 // Der Text braucht kein 3D-Bild: Rückfall ohne Grafik und angehaltener Bildtakt machen die Prüfung schnell und stetig.
-const adresse = new URL(process.env.URL_NEU || 'http://127.0.0.1:5199/');
+const adresse = new URL(process.env.URL_NEU || 'http://127.0.0.1:5199/?ansicht=klassisch');
 adresse.searchParams.set('rueckfall', '1');
 const browser = await pw.chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });

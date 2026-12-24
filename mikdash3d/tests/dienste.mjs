@@ -17,7 +17,7 @@ const page = await browser.newPage();
 const skript = [];
 page.on('pageerror', (e) => skript.push(e.message));
 await page.addInitScript(() => (window.requestAnimationFrame = () => 0));
-await page.goto(process.env.URL_NEU || 'http://127.0.0.1:5199/');
+await page.goto(process.env.URL_NEU || 'http://127.0.0.1:5199/?ansicht=klassisch');
 await page.evaluate(async () => {
   const { DREI } = await import('/src/scene/mesh3d.js');
   while (!DREI.renderer?.bereit) await new Promise((r) => setTimeout(r, 100));

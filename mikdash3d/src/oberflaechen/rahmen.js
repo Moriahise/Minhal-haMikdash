@@ -3,7 +3,7 @@
 import { klassisch } from './klassisch.js';
 
 /** Startansicht, solange nichts gewählt ist */
-const STANDARD = 'klassisch';
+const STANDARD = 'betrachten';
 const SPEICHER = 'minhal_3d_oberflaeche',
   angemeldet = new Map();
 let laufend = null;
@@ -88,7 +88,9 @@ export function wechsle(id) {
 export const aktuelle = () => laufend?.id ?? klassisch.id;
 /** [{ id, name }] in der Reihenfolge der Anmeldung */
 export const liste = () => [...angemeldet.values()].map(({ id, name }) => ({ id, name }));
-/** Erster Start, nach allen Anmeldungen: ?ansicht=…, sonst die gemerkte Wahl, sonst STANDARD. */
+/** Erster Start, nach allen Anmeldungen: ?ansicht=…, sonst die gemerkte Wahl, sonst STANDARD (dann true). */
 export function starte() {
-  schalteAuf(finde(new URLSearchParams(location.search).get('ansicht') || gemerkt() || STANDARD));
+  const gewaehlt = new URLSearchParams(location.search).get('ansicht') || gemerkt();
+  schalteAuf(finde(gewaehlt || STANDARD));
+  return !gewaehlt;
 }

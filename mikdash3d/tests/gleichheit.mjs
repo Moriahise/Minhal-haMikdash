@@ -14,7 +14,7 @@ try {
 }
 const hier = path.dirname(fileURLToPath(import.meta.url));
 const ALT = 'file://' + path.resolve(hier, '../../app/Minhal_HaMikdash_Lebendiges_13.1.html');
-const NEU = process.env.URL_NEU || 'http://127.0.0.1:5199/?rueckfall=1';
+const NEU = process.env.URL_NEU || 'http://127.0.0.1:5199/?ansicht=klassisch&rueckfall=1';
 const module = ['data', 'simulation', 'scene', 'ui'].flatMap((d) =>
   readdirSync(path.join(hier, '../src', d))
     .filter((f) => f.endsWith('.js'))

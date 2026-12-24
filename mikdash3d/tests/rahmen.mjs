@@ -11,7 +11,7 @@ try {
 }
 const RAHMEN = '/src/oberflaechen/rahmen.js',
   SPEICHER = 'minhal_3d_oberflaeche',
-  START = '\nstarte();';
+  START = '\nconst ohneWahl = starte();';
 const adresse = (ansicht) => {
   const u = new URL(process.env.URL_NEU || 'http://127.0.0.1:5199/');
   u.searchParams.set('rueckfall', '1'); // die 3D-Ansicht wird hier nicht gebraucht
@@ -80,9 +80,26 @@ const wechsle = (page, id) => page.evaluate(async ([m, id]) => (await import(m))
 const sichtbar = (page) => page.locator('#clock').isVisible();
 const steht = (id, gemerkt = id) => ({ id, body: id, gemerkt });
 
-// 1. Ausgelieferte Seite: klassisch, ohne Auswahl im Kopf, solange es nur eine Oberfläche gibt
+// 1. Ausgelieferte Seite: beginnt mit »Betrachten« in Echtzeit; danach gilt das selbst gewählte Tempo
 let page = await seite(false);
+const tempo = (neu) =>
+  page.evaluate(async (neu) => {
+    const m = await import('/src/simulation/engine.js');
+    if (neu) {
+      m.sim.speed = neu;
+      m.save();
+    }
+    return m.sim.speed;
+  }, neu);
+await oeffne(page, adresse('klassisch'));
+await tempo(60); // so steht es in jedem älteren Spielstand
 await oeffne(page, adresse());
+pruefe(await lage(page), steht('betrachten', null), 'Startansicht ohne Wahl');
+pruefe(await tempo(), 86400, 'erstes Öffnen der Startansicht läuft in Echtzeit, auch mit altem Spielstand');
+await tempo(180);
+await oeffne(page);
+pruefe(await tempo(), 180, 'beim nächsten Öffnen gilt das selbst gewählte Tempo');
+await oeffne(page, adresse('klassisch'));
 const angemeldet = await page.evaluate(async (m) => (await import(m)).liste(), RAHMEN);
 pruefe(angemeldet[0], { id: 'klassisch', name: 'Klassisch' }, 'klassisch ist zuerst angemeldet');
 pruefe(await page.locator('#oberflaechenwahl').isVisible(), angemeldet.length > 1, 'Auswahl nur bei mehreren');

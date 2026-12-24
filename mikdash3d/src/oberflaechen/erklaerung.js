@@ -291,7 +291,7 @@ function bildmitte() {
   return { x, y, weit: f ? f.abstand : mikdash.camera.distance };
 }
 // Ganz und halb nah blickt man weit über die Mitte hinaus; dicht davor sieht man nur die Umgebung.
-const imBild = (m, x, y, anteil = m.weit > 200 ? 0.55 : 0.4) =>
+const imBild = (m, x, y, anteil = m.weit > 200 ? 0.6 : 0.4) =>
   Math.hypot(x - m.x, y - m.y) < Math.max(18, m.weit * anteil);
 let gewaehlt = null; // zuletzt gewählter Ort und wohin das Bild dabei zeigte
 

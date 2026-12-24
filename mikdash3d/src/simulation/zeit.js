@@ -36,6 +36,7 @@ let gestellt = Date.now(); // Geräteuhr beim letzten Bild
 // Nur beim Mitlaufen gesetzt: was die Uhr zuletzt selbst eingestellt hat. Steht in sim etwas anderes, hat jemand die Zeit
 // von Hand geändert – gleich, ob über Regler, Tagesleiste, Kalender, Tempo, Pause, Dienstwahl oder eine Sicherung.
 let stand = null;
+const ERSTSTART = 'minhal_3d_echtzeit_begonnen';
 const merke = () => (stand = { sim, iso: sim.iso, h: sim.h, speed: sim.speed });
 if (sim.speed === ECHTZEIT) merke(); // Beim Öffnen steht die Uhr bereits auf der Zeit in Israel.
 
@@ -122,6 +123,21 @@ export function naechsterDienst() {
   else advance(24 - sim.h); // bucht den Tag wie „Nächster Tag“
   refresh(true);
   save();
+}
+/**
+ * Beim allerersten Öffnen der neuen Startansicht läuft die Zeit wie in Jerusalem. Vorher war »Tageslauf« voreingestellt,
+ * und dieser Wert steht in jedem älteren Spielstand, auch wenn ihn niemand gewählt hat. Danach gilt die eigene Wahl.
+ */
+export function beginneInEchtzeit() {
+  try {
+    if (localStorage.getItem(ERSTSTART)) return;
+    localStorage.setItem(ERSTSTART, '1');
+  } catch {
+    // ohne Speicher ist jedes Öffnen das erste
+  }
+  sim.speed = ECHTZEIT;
+  merke();
+  refresh(true);
 }
 export function jetztInJerusalem() {
   loeseDienstwahl();

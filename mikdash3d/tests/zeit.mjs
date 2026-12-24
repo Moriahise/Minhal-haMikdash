@@ -11,7 +11,7 @@ try {
 } catch {
   pw = require(path.join(process.env.NODE_PATH || '/opt/node22/lib/node_modules', 'playwright'));
 }
-const NEU = process.env.URL_NEU || 'http://127.0.0.1:5199/',
+const NEU = process.env.URL_NEU || 'http://127.0.0.1:5199/?ansicht=klassisch',
   ALT =
     'file://' +
     path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../app/Minhal_HaMikdash_Lebendiges_13.1.html'),

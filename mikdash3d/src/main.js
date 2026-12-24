@@ -4,6 +4,7 @@ import './simulation/schleife.js';
 import './mikdash/ansicht.js';
 import './ui/musik.js';
 import { DREI } from './scene/mesh3d.js';
+import { beginneInEchtzeit } from './simulation/zeit.js';
 import { melde, starte } from './oberflaechen/rahmen.js';
 import { klassisch } from './oberflaechen/klassisch.js';
 import { betrachten } from './oberflaechen/betrachten/index.js';
@@ -17,7 +18,8 @@ else import('./scene/three/renderer.js').then((m) => m.starte());
 melde(klassisch);
 melde(betrachten);
 melde(ort);
-starte();
+const ohneWahl = starte();
+if (ohneWahl) beginneInEchtzeit();
 
 // Messseite (?messen=1): wird nur dann geladen.
 if (new URLSearchParams(location.search).has('messen')) import('./messen.js');

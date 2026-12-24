@@ -51,8 +51,38 @@ jobs:
           path: 3d
           retention-days: 3
 
+  oberflaechen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        pruefung: ["rahmen menue erklaerung ort", betrachten, themen, ablauf]
+    env:
+      NUR: stufen
+    defaults:
+      run:
+        working-directory: mikdash3d
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mikdash3d/package-lock.json
+      - run: npm ci
+      - name: Browser für die Prüfungen
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Oberflächen prüfen
+        run: |
+          npx vite --host 127.0.0.1 --port 5199 --strictPort &
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:5199/ >/dev/null && break; sleep 1; done
+          for p in ${{ matrix.pruefung }}; do npm run test:$p; done
+
   veroeffentlichen:
-    needs: bauen
+    needs: [bauen, oberflaechen]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
