@@ -6,7 +6,9 @@ import { animal3 } from '../scene/stadt3d.js';
 import { sunlight } from '../simulation/tagesablauf.js';
 import { gewandJomKippur, tier3 } from '../scene/agenten.js';
 import { plan, sim } from '../simulation/engine.js';
-import { ALTAR, ASARA, HEICHAL, HOEHE, standhoehe } from './masse.js';
+import { ALTAR, ASARA, HOEHE, standhoehe } from './masse.js';
+import { aufWeg, laenge } from './handlung.js';
+import { baueTageslauf } from './tageslauf.js';
 
 const K = 1.13; // Mensch von 3½ Ellen bei 3,1 Einheiten je Größe 1
 const M = ASARA.mitte;
@@ -16,26 +18,6 @@ const OST = Math.PI / 2,
   SUED = 0;
 
 let m, t, kammern;
-function laenge(p) {
-  let s = 0;
-  for (let i = 1; i < p.length; i++) s += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-  return s;
-}
-function aufWeg(p, s) {
-  for (let i = 1; i < p.length; i++) {
-    const l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
-    if (s <= l || i === p.length - 1) {
-      const u = l ? Math.min(1, s / l) : 0;
-      return [
-        p[i - 1][0] + (p[i][0] - p[i - 1][0]) * u,
-        p[i - 1][1] + (p[i][1] - p[i - 1][1]) * u,
-        Math.atan2(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]),
-      ];
-    }
-    s -= l;
-  }
-  return [...p.at(-1), 0];
-}
 /** Figur stehend. o: {role, clip, prop, dreh, z, frau, gewand, instrument, weiss, phase} */
 function steh(id, x, y, o = {}) {
   const { role = 'priest', z = standhoehe(x, y), k = K, bewegt = false, ...rest } = o;
@@ -980,14 +962,21 @@ function jomKippur(ev, liste) {
   );
 }
 
-/** Baut die bewegte Schicht. zeit: Sekunden der Darstellung; ev: aktueller Dienst; liste: Dienste des Tages. */
-export function baueDienst(zeit, ev, liste, lage = 'mischna') {
+/** Ab dieser Stufe (Sekunden je Tag) läuft der Dienst in wirklicher Zeit: Echtzeit und Ruhig. */
+export const WIRKLICH = 8640;
+/**
+ * Baut die bewegte Schicht. zeit: Sekunden der Darstellung; ev: aktueller Dienst; liste: Dienste des Tages.
+ * uhr: { iso, h, speed }. In den schnellen Stufen zeigt sie den Dienst gerafft in Bildzeit (die Szenen oben), in Echtzeit
+ * und Ruhig geschieht alles einmal zu seiner Uhrzeit (tageslauf.js).
+ */
+export function baueDienst(zeit, ev, liste, lage = 'mischna', uhr = sim) {
   kammern = lage;
   m = new Mesh3D();
   t = zeit;
   niederwerfen = 0;
-  const sonne = sunlight(sim.iso),
-    h = ev.h + 0.01,
+  const wirklich = uhr.speed >= WIRKLICH,
+    sonne = sunlight(sim.iso),
+    h = wirklich ? uhr.h : ev.h + 0.01,
     tag = h > sonne.rise - 0.2 && h < sonne.set - 0.1,
     feier =
       plan.fest.shabbat ||
@@ -996,6 +985,14 @@ export function baueDienst(zeit, ev, liste, lage = 'mischna') {
       /sukkot|pesach|yk|rh/.test(String(plan.fest.code)),
     jk = plan.fest.code.includes('yk') && ev.type === 'gadol';
   altarfeuer(tag ? 1 : 0.85);
+  if (wirklich) {
+    baueTageslauf(
+      { m, steh, tier, instrumente: LEVI_INSTRUMENTE, chalil: chalilTag(), kammern, feier },
+      { iso: sim.iso, h, speed: uhr.speed },
+      liste,
+    );
+    return m.finish();
+  }
   if (jk) jomKippur(ev, liste);
   else (SZENEN.find(([r]) => r.test(ev.title)) || SZENEN.find(([r]) => r.test('Korbanot Yachid')))[1](ev);
   if (tag) {
