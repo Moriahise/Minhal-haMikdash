@@ -20,7 +20,8 @@
     "test:messen": "node tests/messen.mjs",
     "test:zeit": "node tests/zeit.mjs",
     "test:erklaerung": "node tests/erklaerung.mjs",
-    "test:ort": "node tests/ort.mjs"
+    "test:ort": "node tests/ort.mjs",
+    "test:themen": "node tests/themen.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"
