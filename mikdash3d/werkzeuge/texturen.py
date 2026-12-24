@@ -44,13 +44,16 @@ def weich(a, r):
 
 def speichern(name, farbe, hoehe=None, normal=None, rau=None, staerke=3., ao=None):
     f = farbe / farbe.mean() * .8 if farbe.ndim == 3 else np.repeat((farbe / farbe.mean() * .8)[..., None], 3, 2)
-    Image.fromarray((np.clip(f, 0, 1) * 255).astype(np.uint8)).save(Z / f'{name}_farbe.webp', quality=82)
+    Image.fromarray((np.clip(f, 0, 1) * 255).astype(np.uint8)).save(Z / f'{name}_farbe.webp', quality=76, method=6)
     if normal is None:
         dx = (np.roll(hoehe, -1, 1) - np.roll(hoehe, 1, 1)) * staerke
         dy = (np.roll(hoehe, -1, 0) - np.roll(hoehe, 1, 0)) * staerke
         v = np.dstack([-dx, dy, np.ones_like(dx)])
         normal = v / np.linalg.norm(v, axis=2, keepdims=True) * .5 + .5
-    Image.fromarray((np.clip(normal, 0, 1) * 255).astype(np.uint8)).save(Z / f'{name}_normal.webp', quality=88)
+    bild = Image.fromarray((np.clip(normal, 0, 1) * 255).astype(np.uint8))
+    if name == 'stoff':  # nur an Figuren, dort genügt die halbe Kantenlänge
+        bild = bild.resize((512, 512), Image.LANCZOS)
+    bild.save(Z / f'{name}_normal.webp', quality=75, method=6)
     r = rau if rau is not None else np.full((N, N), .85, np.float32)
     orm = np.dstack([ao if ao is not None else np.ones_like(r), r, np.zeros_like(r)])
     Image.fromarray((np.clip(orm, 0, 1) * 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS).save(Z / f'{name}_rau.webp', quality=80)
