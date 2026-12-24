@@ -1,0 +1,121 @@
+// Menü »Dienst«: was war, was ist, was kommt; dazu alle Dienste des Tages und andere Tage.
+import { mikdash } from '../../mikdash/ansicht.js';
+import { Y, calendar, events, hh, plan, sim } from '../../simulation/engine.js';
+import { hebDateDe } from '../../simulation/kalender.js';
+import { jetztInJerusalem } from '../../simulation/zeit.js';
+import { seitenmenue, unterseite } from './hilfen.js';
+import { dienstname, folge, gezeigt, setzeFolge, zeigeDienst, zeigeTag } from './szene.js';
+
+const FESTE = [
+  ['rh', 'Rosch HaSchana'],
+  ['yk', 'Jom Kippur'],
+  ['sukkot', 'Sukkot'],
+  ['sa', 'Schemini Azeret'],
+  ['chanukka', 'Chanukka'],
+  ['purim', 'Purim'],
+  ['erevpesach', 'Erew Pessach'],
+  ['pesach', 'Pessach'],
+  ['omer', 'Korban HaOmer'],
+  ['shavuot', 'Schawuot'],
+];
+const AUSSCHNITT = 6; // Dienste auf der ersten Seite
+const VON_HIER = 'Von hier aus',
+  VON_SELBST = 'Von selbst';
+const tag = (iso) => hebDateDe(iso).replace(/ \d+$/, ''); // ohne Jahr
+const wort = (i, jetzt) => (i < jetzt ? 'erledigt' : i === jetzt ? 'jetzt' : i === jetzt + 1 ? 'als Nächstes' : '');
+const laufender = () => events.indexOf(gezeigt());
+
+function dienste(von = 0, bis = events.length) {
+  const jetzt = laufender();
+  return events.slice(von, bis).map((e, k) => {
+    const i = von + k,
+      w = wort(i, jetzt);
+    return {
+      text: dienstname(e),
+      zusatz: w ? `${w} · ${hh(e.h)}` : hh(e.h),
+      unterzeile: i === jetzt ? e.source : '',
+      gruppe: null,
+      aktiv: i === jetzt,
+      wahl: () => zeigeDienst(i),
+    };
+  });
+}
+function festtage() {
+  const heute = plan.fest.code,
+    tage = FESTE.map(([code, name]) => ({ code, name, d: Y.days.find((d) => d.fest.code.includes(code)) }));
+  return tage
+    .filter(({ d }) => d)
+    .sort((a, b) => (a.d.iso < b.d.iso ? -1 : 1))
+    .map(({ code, name, d }) => ({
+      text: name,
+      zusatz: tag(d.iso),
+      gruppe: null,
+      aktiv: heute.includes(code),
+      wahl: () => zeigeTag(d.iso, `${name} · ${hebDateDe(d.iso)}`),
+    }));
+}
+function naechsteTage() {
+  const suche = (code) => Y.days.find((d) => d.iso > sim.iso && (!code || d.fest.code.includes(code)));
+  return [
+    ['Nächster Tag', suche()],
+    ['Nächster Schabbat', suche('shabbat')],
+    ['Nächster Rosch Chodesch', suche('rc')],
+  ]
+    .filter(([, d]) => d)
+    .map(([text, d]) => ({
+      text,
+      zusatz: tag(d.iso),
+      gruppe: VON_HIER,
+      wahl: () => zeigeTag(d.iso, hebDateDe(d.iso)),
+    }));
+}
+const titel = () => `Dienste heute · ${hebDateDe(sim.iso)}`;
+
+export const dienstmenue = (knopf) =>
+  seitenmenue({
+    knopf,
+    klasse: 'bt-dienstfeld',
+    seiten: {
+      haupt: {
+        titel,
+        inhalt: (gehe) => {
+          const von = Math.max(0, Math.min(laufender() - 2, events.length - AUSSCHNITT));
+          return [
+            ...dienste(von, von + AUSSCHNITT),
+            unterseite('Alle Dienste des Tages', String(events.length), gehe, 'alle', ''),
+            unterseite('Festtage, anderer Tag', '', gehe, 'tage', ''),
+            {
+              text: 'Dienst folgen',
+              unterzeile: 'Die Kamera geht mit der Uhr mit',
+              gruppe: VON_SELBST,
+              aktiv: folge.an,
+              bleibtOffen: true,
+              wahl: () => setzeFolge(!folge.an),
+            },
+            {
+              text: 'Dienst für Dienst',
+              unterzeile: 'Zeigt den Tag nacheinander',
+              gruppe: VON_SELBST,
+              aktiv: mikdash.tour,
+              bleibtOffen: true,
+              wahl: () => {
+                setzeFolge(false);
+                document.getElementById('mikdashtour').click();
+              },
+            },
+          ];
+        },
+      },
+      alle: { titel, inhalt: () => dienste() },
+      tage: {
+        titel: () => `Festtage ${Y.year}`,
+        inhalt: () => [
+          ...festtage(),
+          ...naechsteTage(),
+          { text: 'Heute in Jerusalem', gruppe: VON_HIER, handlung: true, wahl: jetztInJerusalem },
+          { text: 'Kalender öffnen …', gruppe: VON_HIER, handlung: true, wahl: () => calendar() },
+        ],
+      },
+    },
+  });
+export { tag };
