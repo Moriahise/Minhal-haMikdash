@@ -8,3 +8,6 @@ import { DREI } from './scene/mesh3d.js';
 // Three.js wird nachgeladen: Bedienung und Kalender sind sofort da, die 3D-Ansicht folgt.
 if (!DREI.aktiv) document.getElementById('grafikfeld').hidden = true;
 else import('./scene/three/renderer.js').then((m) => m.starte());
+
+// Messseite (?messen=1): wird nur dann geladen.
+if (new URLSearchParams(location.search).has('messen')) import('./messen.js');
