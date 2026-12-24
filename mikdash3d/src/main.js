@@ -14,3 +14,6 @@ else import('./scene/three/renderer.js').then((m) => m.starte());
 // Oberflächen: erst alle anmelden, dann starten.
 melde(klassisch);
 starte();
+
+// Messseite (?messen=1): wird nur dann geladen.
+if (new URLSearchParams(location.search).has('messen')) import('./messen.js');
