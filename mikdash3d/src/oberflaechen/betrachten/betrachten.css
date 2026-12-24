@@ -111,7 +111,7 @@ html.bt-an #world:focus-visible {
 .bt-dienst {
   flex: 0 1 auto;
 }
-.bt-links .bt-dienst {
+.bt-links .ob-knopf.bt-dienst {
   flex-shrink: 40; /* der Ort wird zuletzt gekürzt */
   min-width: 90px;
 }
@@ -163,7 +163,7 @@ html.bt-an #world:focus-visible {
 .bt-zurueck {
   color: var(--ob-gold-hell);
 }
-.bt .bt-zurueck {
+.bt .ob-knopf.bt-zurueck {
   gap: 4px;
   padding: 0 14px 0 9px;
 }

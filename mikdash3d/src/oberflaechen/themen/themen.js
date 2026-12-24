@@ -29,7 +29,7 @@ export const themenliste = () =>
     unterzeile,
     gruppe,
     aktiv: !roomView && country.scope === id,
-    wahl: () => setCountryScope(id),
+    wahl: () => waehleThema(id),
   }));
 export const themenname = () =>
   (country.scope === 'land' && LAND_SITE_BY_ID.get(country.city)?.name) || NAMEN.get(country.scope);
@@ -52,11 +52,16 @@ export function folgeThema() {
   imRaum = false;
   thema = country.scope;
 }
+function waehleThema(id) {
+  setCountryScope(id);
+  thema = id; // auch Jerusalem aus einem Raum heraus ist eine Wahl, kein geschlossener Raum
+  imRaum = false;
+}
 /** Eine Ebene zurück: vom Raum ins Thema, von der Stadt ins Land, vom Thema ins Mikdash */
 export function zurueck() {
-  if (roomView) setCountryScope(thema);
+  if (roomView) waehleThema(thema);
   else if (country.scope === 'land' && country.city) document.getElementById('landoverview').click();
-  else setCountryScope('mikdash');
+  else waehleThema('mikdash');
   folgeThema();
 }
 export const zurueckname = () =>

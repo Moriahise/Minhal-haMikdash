@@ -168,6 +168,10 @@ const ruhe = (s) => s.waitForTimeout(320); // länger als der Takt der Oberfläc
 
 /** Alles zu, dann an den Ausgangsort */
 async function stelle(s, wo = 'mikdash') {
+  if (await s.evaluate(() => P.o.roomView && P.r.aktuelle() === 'betrachten')) {
+    await s.evaluate(() => (P.t.schliesseTafel(), P.me.schliesseAlle(), P.u.setCountryScope('mikdash')));
+    await ruhe(s);
+  }
   await s.evaluate((wo) => {
     P.t.schliesseTafel({ fokus: false });
     P.me.schliesseAlle();
@@ -242,7 +246,8 @@ const unbekannt = (s, bekannt) =>
       for (const a of e.attributes) if (a.name.startsWith('data-')) alle.push(`[${a.name}]`, `[${a.name}=${a.value}]`);
       return e.localName === 'a' || e.localName === 'summary' || alle.some((k) => bekannt.includes(k));
     };
-    const eigen = '.bt, .bt-fuss, .bt-karte, .bt-tafel-kopf, .bt-reiter, .ob-eintrag, .bt-zeitfeld, .ob-karte';
+    const eigen =
+      '.bt, .bt-fuss, .bt-karte, .bt-tafel-kopf, .bt-reiter, .ob-eintrag, .ob-menue-griff, .bt-zeitfeld, .ob-karte';
     return [...document.querySelectorAll('button, select, input, textarea, a[href], summary')]
       .filter((e) => !e.closest(eigen) && !e.closest('.ob-menue-feld > .ob-menue-titel') && !kennt(e))
       .map((e) => e.outerHTML.slice(0, 120));
@@ -362,6 +367,15 @@ async function themen(g) {
     const karte = await s.locator('.ob-karte').textContent();
     pruefe(`${g} · ${t}: die Karte erklärt etwas`, karte.trim().length > 30, karte);
     for (const k of ['.bt-ort', '.bt-dienst', '.bt-mehr']) {
+      if (g === 'PC') {
+        // Unter dem Mauszeiger darf ein Knopf seine Breite nicht ändern, sonst rutscht er weg und zittert.
+        const breite = () => s.locator(k).evaluate((e) => e.getBoundingClientRect().width);
+        await s.mouse.move(700, 500);
+        const vorher = await breite();
+        await s.hover(k);
+        if ((await breite()) !== vorher)
+          gleich(`${g} · ${t}: ${k} bleibt unter der Maus gleich breit`, await breite(), vorher);
+      }
       await s.click(k);
       await ruhe(s);
       gleich(`${g} · ${t}: Menü ${k}`, [...(await gedraenge(s)), ...(await maengel(s))], []);
@@ -377,12 +391,23 @@ async function themen(g) {
     ['jerusalem', 'royalAudience'],
   ]) {
     await stelle(s, t);
+    await ruhe(s); // die Oberfläche merkt sich das Thema in ihrem eigenen Takt
     await s.evaluate((r) => P.o.openRoom(r), wahl);
     await ruhe(s);
     await s.click('.bt-zurueck');
     await ruhe(s);
     gleich(`${g}: aus dem Raum zurück nach ${t}`, await s.evaluate(() => [P.l.country.scope, P.o.roomView]), [t, null]);
   }
+  await stelle(s, 'raum:moked');
+  await s.click('.bt-ort');
+  await geh(s, 'Andere Themen');
+  await s.waitForTimeout(120);
+  await geh(s, 'Stadt, Täler, Wasser');
+  await ruhe(s);
+  gleich(`${g}: aus dem Raum nach Jerusalem`, await s.evaluate(() => [P.l.country.scope, P.o.roomView]), [
+    'jerusalem',
+    null,
+  ]);
   await stelle(s, 'stadt');
   await s.click('.bt-zurueck');
   await ruhe(s);
@@ -422,7 +447,7 @@ async function themen(g) {
   gleich(
     `${g}: alles Geliehene ist zurück`,
     await s.evaluate(() => [
-      !!document.querySelector('.left #departments'),
+      !!document.querySelector('.right #departments'),
       !!document.querySelector('.right #resources'),
       !!document.querySelector('.right #export'),
     ]),

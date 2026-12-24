@@ -20,7 +20,7 @@ const KIJOR = {
     pitch: 0.5,
     hoch: { ziel: [142, 17, 32], abstand: 48, yaw: 0.2 },
   }, // Ringe, Pfeiler und Tische
-  TOR = { ziel: [123, 20, 74], abstand: 44, yaw: 1.35, pitch: 0.52, hoch: { ziel: [118, 21, 71], abstand: 42 } }, // zwischen Misbeach und Ulam
+  TOR = { ziel: [123, 20, 74], abstand: 44, yaw: 1.35, pitch: 0.52, hoch: { ziel: [113, 22, 69], abstand: 44 } }, // zwischen Misbeach und Ulam
   NORDWEST = { ziel: [140, 17, 50], abstand: 46, yaw: -0.65, pitch: 0.5 }, // Kohen Gadol an Jom Kippur
   STUFEN = { ziel: [114, 24, 70], abstand: 56, yaw: 0.8, pitch: 0.5, hoch: { abstand: 60, yaw: 1.15 } },
   DUCHAN = { ziel: [172, 18, 72], abstand: 34, yaw: 1.85, pitch: 0.4 },

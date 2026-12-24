@@ -672,6 +672,7 @@ for (const g of ['PC', 'Telefon', 'Telefon quer'])
             ([titel, sek]) => {
               if (sek === 20) P.s.zeigeDienst(P.e.events.findIndex((e) => new RegExp(titel).test(e.title)));
               P.e.sim.h = P.e.events.find((e) => new RegExp(titel).test(e.title)).h + sek / 3600;
+              P.z.setzeLauf(false); // genau diesen Augenblick ansehen, auch wenn das Zeichnen lange dauert
             },
             [titel, sek],
           );
@@ -686,7 +687,7 @@ for (const g of ['PC', 'Telefon', 'Telefon quer'])
               const frei = leute.filter((a) => {
                 const fuss = project3([a.x, a.z, a.y]),
                   kopf = project3([a.x, a.z + 3.4, a.y]);
-                if (!(fuss.w > 0) || fuss.y - kopf.y < hoch * 2) return false;
+                if (!(fuss?.w > 0) || !kopf || fuss.y - kopf.y < hoch * 2) return false;
                 if (kopf.x < 8 || kopf.x > innerWidth - 8 || kopf.y < 4 || fuss.y > innerHeight - 4) return false;
                 return document.elementFromPoint(kopf.x, (kopf.y + fuss.y) / 2)?.id === 'world';
               });
