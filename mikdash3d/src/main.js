@@ -6,12 +6,14 @@ import './ui/musik.js';
 import { DREI } from './scene/mesh3d.js';
 import { melde, starte } from './oberflaechen/rahmen.js';
 import { klassisch } from './oberflaechen/klassisch.js';
+import { betrachten } from './oberflaechen/betrachten/index.js';
 
 // Three.js wird nachgeladen: Bedienung und Kalender sind sofort da, die 3D-Ansicht folgt.
 if (!DREI.aktiv) document.getElementById('grafikfeld').hidden = true;
 else import('./scene/three/renderer.js').then((m) => m.starte());
 
 // Oberflächen: erst alle anmelden, dann starten.
+melde(betrachten);
 melde(klassisch);
 starte();
 

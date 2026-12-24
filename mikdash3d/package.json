@@ -16,6 +16,7 @@
     "test:gleichheit": "node tests/gleichheit.mjs",
     "test:rahmen": "node tests/rahmen.mjs",
     "test:menue": "node tests/menue.mjs",
+    "test:betrachten": "node tests/betrachten.mjs",
     "test:messen": "node tests/messen.mjs",
     "test:zeit": "node tests/zeit.mjs"
   },

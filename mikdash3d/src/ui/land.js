@@ -4,7 +4,7 @@ import { esc } from '../simulation/kalender.js';
 import { $, sunlight } from '../simulation/tagesablauf.js';
 import { closeModal, elapsed, modal, plan, sim } from '../simulation/engine.js';
 import { closeRoom, holyAccess, roomView, setFollowService } from './raumpanel.js';
-import { DPR, H, W, ctx } from './karte.js';
+import { DPR, H, W, ctx, view } from './karte.js';
 import { templeDisplay } from '../scene/tore-wachen.js';
 import { landscape, routePoint3, setLandscape } from '../scene/landschaft.js';
 import { ANSICHT, V3, camera3Matrices, drawSoftware3, drawWebGL3, orbit3, scene3d } from '../scene/mesh3d.js';
@@ -338,8 +338,10 @@ function renderCountry3(dt) {
     ctx.textAlign = 'left';
     ctx.fillStyle = scene3d.day > 0.5 ? '#23392e' : '#e3dcc5';
     const [kopf, fuss] = eigene.unterschrift();
-    ctx.fillText(kopf, 18, 52);
-    ctx.fillText(fuss, 18, H - 14);
+    if (view.randtexte) {
+      ctx.fillText(kopf, 18, 52);
+      ctx.fillText(fuss, 18, H - 14);
+    }
     if (elapsed - country.lastPanel > 0.3 || country.lastPanel === -1) {
       updateCamera3UI();
       country.lastPanel = elapsed;

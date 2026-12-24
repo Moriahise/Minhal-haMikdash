@@ -585,15 +585,17 @@ function renderScene3(dt) {
   ctx.font = '10px Segoe UI,Arial';
   ctx.textAlign = 'left';
   ctx.fillStyle = day > 0.48 ? '#293d32' : '#e1d7bf';
-  ctx.fillText(
-    roomView ? '3D-Innenansicht · Schnittwände folgen dem Blickwinkel' : 'JERUSALEM · BEGEHBARES 3D-LERNMODELL',
-    18,
-    52,
-  );
-  ctx.fillText('Geometrie, Höhen und Entfernungen schematisch', 18, H - 44);
-  const yaw = ((((c.yaw * 180) / Math.PI) % 360) + 360) % 360;
-  ctx.textAlign = 'right';
-  ctx.fillText(`${c.bird ? 'Vogelperspektive' : 'Perspektive'} · ${Math.round(yaw)}°`, W - 18, H - 44);
+  if (view.randtexte) {
+    ctx.fillText(
+      roomView ? '3D-Innenansicht · Schnittwände folgen dem Blickwinkel' : 'JERUSALEM · BEGEHBARES 3D-LERNMODELL',
+      18,
+      52,
+    );
+    ctx.fillText('Geometrie, Höhen und Entfernungen schematisch', 18, H - 44);
+    const yaw = ((((c.yaw * 180) / Math.PI) % 360) + 360) % 360;
+    ctx.textAlign = 'right';
+    ctx.fillText(`${c.bird ? 'Vogelperspektive' : 'Perspektive'} · ${Math.round(yaw)}°`, W - 18, H - 44);
+  }
   if (elapsed - scene3d.lastDraw > 0.25) {
     updateCamera3UI();
     scene3d.lastDraw = elapsed;
@@ -658,8 +660,12 @@ function compassDirections3() {
   });
 }
 function drawCompass3() {
-  const x = W - 70,
-    y = 105;
+  const { rechts, oben, mass } = view.kompass,
+    x = 0,
+    y = 0;
+  ctx.save();
+  ctx.translate(W - rechts, oben);
+  ctx.scale(mass, mass);
   ctx.fillStyle = '#1c302be8';
   ctx.beginPath();
   ctx.roundRect(x - 47, y - 46, 94, 92, 10);
@@ -680,6 +686,7 @@ function drawCompass3() {
   ctx.beginPath();
   ctx.arc(x, y, 2, 0, 7);
   ctx.fill();
+  ctx.restore();
 }
 $('visionwater').onchange = (e) => {
   landscape.vision = !!e.target.checked;

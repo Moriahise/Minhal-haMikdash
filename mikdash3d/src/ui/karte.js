@@ -32,7 +32,12 @@ import {
 const canvas = $('world'),
   ctx = canvas.getContext('2d'),
   camera = { zoom: 1, x: 0, y: 0 },
-  view = { labels: true, interior: true },
+  view = {
+    labels: true,
+    interior: true,
+    randtexte: true, // Unterschriften am Bildrand; Oberflächen mit eigener Leiste schalten sie ab
+    kompass: { rechts: 70, oben: 105, mass: 1 }, // Mitte des Kompasses, gemessen von rechts oben
+  },
   hits = [];
 let W = 900,
   H = 535,
