@@ -2,6 +2,7 @@
 
 Quelltext der 3D-Ansicht. Gebaut wird nach [`../3d`](../3d), das GitHub Pages direkt ausliefert.
 Quellen, Meinungsverschiedenheiten und Annahmen: [`QUELLEN.md`](QUELLEN.md).
+Wie es weitergeht: [`PLAN.md`](PLAN.md), Arbeitspakete: [`AUFTRAEGE.md`](AUFTRAEGE.md).
 
 ## Aufbau
 
