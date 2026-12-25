@@ -59,6 +59,7 @@ async function seite(start, { url = NEU, stand } = {}) {
       window.stelle = (ms) => (jetzt = ms); // jemand verstellt die Geräteuhr
       window.uhr = () => jetzt;
       if (stand) localStorage.setItem(SPEICHER, stand);
+      localStorage.setItem('minhal_3d_grafik', 'schnell'); // jedes Bild zählt; die Sparstufe ließe jedes zweite aus
     },
     { start, stand, SPEICHER },
   );
@@ -501,6 +502,44 @@ async function spielstaende() {
   }
 }
 
+// ---------- Sparstufe: halb so viele Bilder, dieselbe Zeit ----------
+async function sparstufe() {
+  const p = await seite(MORGENS);
+  const laeufe = await p.evaluate(async () => {
+    const { DREI } = await import('/src/scene/mesh3d.js'),
+      R = DREI.renderer,
+      l = [];
+    let ms = 1e7;
+    for (const speed of [180, 60, 8640, 86400])
+      for (const wahl of ['schnell', 'sparsam']) {
+        R.wahl = wahl;
+        e.setDay('2026-06-10', 9);
+        z.setzeStufe(speed);
+        e.sim.running = true;
+        bild((ms += 100));
+        const ab = e.sim.h;
+        let gerechnet = 0;
+        for (let i = 0; i < 1200; i++) {
+          vor(1000 / 60);
+          const vorher = e.lastUI;
+          bild((ms += 1000 / 60));
+          if (e.lastUI !== vorher) gerechnet++;
+        }
+        l.push({ speed, wahl, gerechnet, sekunden: ((e.sim.h - ab) * speed) / 24 });
+      }
+    return l;
+  });
+  await p.close();
+  for (let i = 0; i < laeufe.length; i += 2) {
+    const [voll, spar] = laeufe.slice(i, i + 2);
+    pruefe(
+      voll.gerechnet === 1200 && spar.gerechnet === 600 && [voll, spar].every((l) => Math.abs(l.sekunden - 20) < 0.05),
+      `Sparstufe bei ${voll.speed} Sekunden je Tag: ${spar.gerechnet} statt ${voll.gerechnet} Bilder, ` +
+        `${spar.sekunden.toFixed(3)} und ${voll.sekunden.toFixed(3)} von 20 Sekunden vergangen`,
+    );
+  }
+}
+
 // ---------- Schnelle Stufen wie in Version 13.1 ----------
 async function schnell() {
   const bildfolge = (seed) =>
@@ -569,7 +608,17 @@ async function bildtakt() {
 }
 
 // Jeder Abschnitt steht für sich: `node tests/zeit.mjs mitlaufen schnell` prüft nur diese beiden.
-const abschnitte = { genauigkeit, mitlaufen, tageswechsel, zeitumstellung, naechster, spielstaende, schnell, bildtakt };
+const abschnitte = {
+  genauigkeit,
+  mitlaufen,
+  tageswechsel,
+  zeitumstellung,
+  naechster,
+  spielstaende,
+  schnell,
+  sparstufe,
+  bildtakt,
+};
 const gewaehlt = process.argv.slice(2);
 for (const [name, a] of Object.entries(abschnitte)) if (!gewaehlt.length || gewaehlt.includes(name)) await a();
 
