@@ -35,6 +35,8 @@ const CITY_BOUNDARY = {
   height: 6.8,
   gateWidth: 8,
 };
+// Reihenfolge im Vers, Lage nach Malbim zu 48:31: ab der Nordwestecke rundherum, also im Süden von Ost nach West und im
+// Westen von Süd nach Nord.
 const CITY_GATE_GROUPS = [
   [
     'north',
@@ -58,18 +60,18 @@ const CITY_GATE_GROUPS = [
     'south',
     'Süden',
     [
-      ['shimon', 'Schimon', 'שמעון', 0],
+      ['shimon', 'Schimon', 'שמעון', 103],
       ['yissachar', 'Jissachar', 'יששכר', 54],
-      ['zevulun', 'Zevulun', 'זבולן', 103],
+      ['zevulun', 'Zevulun', 'זבולן', 0],
     ],
   ],
   [
     'west',
     'Westen',
     [
-      ['gad', 'Gad', 'גד', 13],
+      ['gad', 'Gad', 'גד', 119],
       ['asher', 'Ascher', 'אשר', 65],
-      ['naftali', 'Naftali', 'נפתלי', 119],
+      ['naftali', 'Naftali', 'נפתלי', 13],
     ],
   ],
 ];
@@ -91,7 +93,7 @@ const CEDAR_FOOTPRINT = { x: 100, y: 109, w: 15, d: 9 };
 const ROYAL_DESIGN_NOTE =
   'Entwurf: Standort in der Davidstadt, Raumplan, Zederngarten, Maße und Alltag sind gestalterische Annahmen. II Schmu’el 5:9–11 bezeugt Davids Wohnsitz und den Bau seines Hauses mit Zedernholz; es beschreibt keinen künftigen Palast des Mashiach.';
 const CITY_DESIGN_NOTE =
-  'Zwölf Stammesnamen und ihre Himmelsrichtungen folgen Jecheskel 48:30–35. Der rechteckige Stadtumriss dieser verdichteten Jerusalem-Karte ist ein Entwurf. Die dort genannten 4.500 je Seite und 18.000 ringsum sind hier nicht maßstäblich umgesetzt. Die Stadttore gehören nicht zu den Tempeltoren; im Entwurf stehen ihre Flügel offen.';
+  'Zwölf Stammesnamen und ihre Himmelsrichtungen folgen Jecheskel 48:30–35. Auf jeder Seite stehen sie nach dem Malbim zu 48:31: rundherum ab der Nordwestecke, im Süden also von Osten nach Westen, im Westen von Süden nach Norden. Der rechteckige Stadtumriss dieser verdichteten Jerusalem-Karte ist ein Entwurf. Die dort genannten 4.500 je Seite und 18.000 ringsum sind nach Raschi zu 48:30 Ruten und hier nicht maßstäblich umgesetzt. Die Stadttore gehören nicht zu den Tempeltoren; im Entwurf stehen ihre Flügel offen.';
 function addRoyalRoom(id, name, he, desc, source, connections, fs, p = null, outdoor = false) {
   const r = {
     id,

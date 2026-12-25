@@ -1,6 +1,6 @@
 # Plan: Vom Lernmodell zum begehbaren Mikdash
 
-Stand: 24. Dezember 2026. Die Arbeitspakete für die Agenten stehen in [`AUFTRAEGE.md`](AUFTRAEGE.md).
+Stand: 25. Dezember 2026. Die Arbeitspakete für die Agenten stehen in [`AUFTRAEGE.md`](AUFTRAEGE.md).
 
 ## Ziel
 
@@ -104,6 +104,7 @@ Jede Etappe endet mit etwas, das du auf der Seite ausprobieren kannst, und mit d
 | 5   | **Weitere Rollen, Zugang, Opfer** | Pilger, Kohen, Sänger, Torhüter; ein ganzer Tag aus einer Rolle                               |
 | 6   | **Gemeinsam online**              | mit eingeladenen Personen dieselbe Nachtwache erleben                                         |
 | 7   | **Ausbau**                        | Feste, Jerusalem und Land zu Fuß, weitere Quellenansichten                                    |
+| 8   | **Welt des künftigen Tempels**    | Haus, Stadt mit zwölf Toren, Wasser und Land nach Jecheskel begehen; neue Städte und Synagoge |
 
 **Warum zuerst die Nachtwache?** Sie enthält alles, was du willst, im Kleinen: Sicherheit, Aufgabe, Fehler und Folge.
 Nachts sind wenige Figuren unterwegs, also läuft es am ehesten flüssig. Und zwei Menschen können sie später zusammen spielen.
@@ -111,6 +112,50 @@ Nachts sind wenige Figuren unterwegs, also läuft es am ehesten flüssig. Und zw
 ![Nachtwache aus der Sicht eines Levi](entwuerfe/erleben-nachtwache.webp)
 
 Der Hintergrund ist die heutige Ansicht, Leiste und Knopf sind Entwurf.
+
+## Zwei Welten: Zweiter Tempel und künftiger Tempel
+
+Entschieden am 25. Dezember 2026: Der Zweite Tempel nach Middot bleibt, wie er ist. Der künftige Tempel kommt als eigene
+Welt dazu, mit Haus, Stadt und Land. Oben in der Leiste wählt man die Welt; nichts wird vermischt.
+
+**Was in der künftigen Welt gilt, der Reihe nach:**
+
+1. Was bei Jecheskel 40–48 ausdrücklich steht.
+2. Wo Jecheskel schweigt: was vom Zweiten Tempel überliefert ist (Middot, Tamid, Joma, Rambam). Auch beim Bau des Zweiten
+   Tempels nahm man beides zusammen: den Bau Schlomos und einiges aus Jecheskel (Beit HaBechira 1:4).
+3. Wo auch das fehlt: der Erste Tempel (I Melachim 6–8; II Diwrei HaJamim 2–7).
+4. Alles Übrige ist Annahme und so beschriftet.
+
+Jedes Bauteil trägt sichtbar seine Stufe: **Jecheskel · Zweiter Tempel · Erster Tempel · Annahme**. Widersprechen sich die
+Erklärer, sind ihre Meinungen genannt und, wo es sich zeigen lässt, umschaltbar. Herangezogen werden Raschi, Radak und
+Malbim zu Jecheskel, »Zurat HaBajit« (Autor des Tosafot Jom Tow) und »Mischkenei Eljon« (Ramchal).
+
+Dienste gibt es dort nur, soweit Quellen sie tragen. Die Opfer in 45:18–25 weichen von der Tora ab, und die Gemara
+überlässt ihre Auslegung Elijahu (Menachot 45a): Sie werden als Text erklärt, nicht vorgeführt. Kodesch HaKodaschim bleibt
+verhüllt.
+
+**Schon nachgelesen:**
+
+| Frage                      | Quelle                                                                                                                                                                  |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reihenfolge der Stadttore  | Malbim 48:31: rundherum ab der Nordwestecke. Norden Reuven, Jehuda, Levi · Osten Josef, Binjamin, Dan · Süden Schimon, Jissachar, Sevulun · Westen Gad, Ascher, Naftali |
+| Maß der Stadt              | Raschi und Malbim 48:30: 4.500 Ruten je Seite, die Rute zu sechs Ellen, also 27.000 Ellen oder 13½ Mil                                                                  |
+| Äußerer Bereich (42:15–20) | Meinungen: Metzudat David rechnet 500 Ruten, Radak 500 Ellen                                                                                                            |
+| Lage der Stadt             | im Streifen von 5.000 neben den Anteilen von Kohanim und Leviim (48:15); das Heiligtum liegt nicht in der Stadt                                                         |
+
+**Was schon da ist und mitkommt:**
+
+- aus Fassung 13.1 (in `/3d/` bereits übernommen): sechs Tempeltore nach Jecheskel, das geschlossene äußere Osttor (44:1–3),
+  das Wasser nach Osten (47), die Stadtmauer mit zwölf Toren, die Straße der Stämme und der Palast als Entwurf. Umriss und
+  Größe sind dort stark verkleinert; die neue Welt baut sie in wahrer Größe
+- aus der [Blaupause](https://moriahise.github.io/Minhal-haMikdash/blaupause/): 14 Städte mit echtem Gelände, elf mit
+  Namen aus der Zeit Davids und drei Neugründungen. Jede wird ein eigener Ort zum Begehen. Sie sind eine Konzeptstudie und
+  stehen nicht bei Jecheskel; das steht dabei
+- [Azara, die Synagoge](https://moriahise.github.io/azara/): wird das Innere der Hauptsynagoge, die jede Stadt der Blaupause
+  schon am Platz hat. Zuerst als Tür mit Verweis, danach der Raum selbst
+
+**Reihenfolge in Etappe 8:** Weltenwahl und Quellenstufen · Haus und Höfe nach Jecheskel · Stadt mit zwölf Toren · Wasser und
+Land mit den Anteilen der Stämme (47–48) · eine Stadt der Blaupause als Probe, dann die übrigen · Synagoge.
 
 ## Rollen, Zugang und Folgen
 
@@ -182,3 +227,5 @@ Für den Start von Etappe 1 brauche ich davon noch keine. Ohne andere Antwort gi
 | Darf jeder jede Rolle wählen?                                         | Ja, als Lernrolle; was die Rolle durfte, richtet sich nach der Halacha                                 | Etappe 5  |
 | Welche Meinung gilt, wenn Quellen sich widersprechen?                 | Mischna mit Rambam; andere umschaltbar und benannt                                                     | Etappe 5  |
 | Server: Anbieter, Budget, wer darf mitspielen?                        | Einladungslink ohne Konto                                                                              | Etappe 6  |
+| Künftiger Tempel: Aron, Jachin und Boas zeigen?                       | Nur nennen und erklären; der Aron bleibt hinter der Parochet                                           | Etappe 8  |
+| Welche Aufnahmen und Porträts aus Azara dürfen mit?                   | Nur mit geklärten Rechten; sonst Verweis auf Azara                                                     | Etappe 8  |

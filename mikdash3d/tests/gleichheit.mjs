@@ -3,7 +3,7 @@
 // Aufruf: npm run dev (Port 5199) in einem Fenster, dann: node tests/gleichheit.mjs
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 const require = createRequire(import.meta.url);
 let pw;
@@ -20,6 +20,31 @@ const module = ['data', 'simulation', 'scene', 'ui'].flatMap((d) =>
     .filter((f) => f.endsWith('.js'))
     .map((f) => `/src/${d}/${f}`),
 );
+// Belegte Berichtigung der Lage: die Stadttore nach Malbim zu Jecheskel 48:31 rundherum ab der Nordwestecke. In 13.1
+// waren Süden und Westen vertauscht. Wird vor dem Vergleich im Quelltext der alten Seite nachgeholt, sonst nichts.
+const STADTTORE = [
+  ["'שמעון',0]", "'שמעון',103]"],
+  ["'זבולן',103]", "'זבולן',0]"],
+  ["'גד',13]", "'גד',119]"],
+  ["'נפתלי',119]", "'נפתלי',13]"],
+  [
+    "'gad','asher','naftali','shimon','yissachar','zevulun','dan']",
+    "'naftali','asher','gad','zevulun','yissachar','shimon','dan']",
+  ],
+  ['Gad → Ascher → Naftali → Schimon → Jissachar → Zevulun', 'Naftali → Ascher → Gad → Zevulun → Jissachar → Schimon'],
+  [
+    'ihre Himmelsrichtungen folgen Jecheskel 48:30–35. ',
+    'ihre Himmelsrichtungen folgen Jecheskel 48:30–35. Auf jeder Seite stehen sie nach dem Malbim zu 48:31: rundherum ab der Nordwestecke, im Süden also von Osten nach Westen, im Westen von Süden nach Norden. ',
+  ],
+  ['18.000 ringsum sind hier nicht', '18.000 ringsum sind nach Raschi zu 48:30 Ruten und hier nicht'],
+];
+const alteSeite = STADTTORE.reduce(
+  (s, [von, nach]) => {
+    if (s.split(von).length !== 2) throw Error('in 13.1 nicht genau einmal gefunden: ' + von);
+    return s.replace(von, () => nach);
+  },
+  readFileSync(fileURLToPath(ALT), 'utf8'),
+);
 const browser = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const vorab = () => {
   window.requestAnimationFrame = () => 0;
@@ -32,6 +57,7 @@ async function lauf(url, neu) {
   page.on('pageerror', (e) => fehler.push(e.message));
   await page.clock.setFixedTime(new Date('2026-12-22T08:30:00Z'));
   await page.addInitScript(vorab); // nach der Uhr, weil Playwright sonst requestAnimationFrame wieder aktiviert
+  if (!neu) await page.route(url, (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: alteSeite }));
   await page.goto(url, { waitUntil: 'load' });
   if (neu) await page.waitForFunction(() => globalThis.ritualReady);
   await page.evaluate(

@@ -1,6 +1,6 @@
 # Arbeitspakete für die Agenten
 
-Überblick und Begründung: [`PLAN.md`](PLAN.md). Etappe 1 ist erledigt, 2 und 3 sind ausgearbeitet. Etappe 4 bis 7 stehen als Liste und
+Überblick und Begründung: [`PLAN.md`](PLAN.md). Etappe 1 ist erledigt, 2 und 3 sind ausgearbeitet. Etappe 4 bis 8 stehen als Liste und
 werden erst zerlegt, wenn sie an der Reihe sind – bis dahin wissen wir mehr.
 
 ## Regeln für jeden Agenten
@@ -203,7 +203,7 @@ const ton = erzeugeTon({ an, laut, musik }); // berechnete Geräusche, keine Auf
 - **Geräusche von Tor und Hahn (4).** Berechnet, aber noch nicht eingebaut; erst anhören, dann verwenden.
 - **iPhone.** Ton und Daumenfeld sind mit Chromium geprüft, nicht mit Safari auf einem Gerät.
 
-## Etappe 4 bis 7 · noch zu zerlegen
+## Etappe 4 bis 8 · noch zu zerlegen
 
 **4 Realismus.** Je ein Paket: Tageslicht und Umgebungsschatten · Stein und Marmor aus der Nähe · Gold und Kupfer ·
 Stoffe und Priestergewänder (Schemot 28; Joma 7:5) · Gesichter und Hände · jede Bewegung einzeln · Schaf, Ziege, Rind ·
@@ -221,3 +221,11 @@ Probe mit zwei, dann acht Personen.
 
 **7 Ausbau.** Schabbat, Rosch Chodesch, Pessach, Schawuot, Sukkot, Jom Kippur als Dienstblätter · Jerusalem und Land zu Fuß ·
 weitere Sprachen, zuerst Hebräisch · Lehrmodus für Gruppen.
+
+**8 Welt des künftigen Tempels.** Regeln und Rangfolge der Quellen: [`PLAN.md`](PLAN.md), »Zwei Welten«. Quellenblatt zu
+Jecheskel 40–48 Vers für Vers mit allen Meinungen, zuerst und von einem eigenen Quellen-Agenten geprüft · Weltenwahl, eigene
+Ortstabelle und Nachladen je Ort · Tore und Torhallen (40) · Haus (41) · Kammern und äußerer Bereich (42) · Altar (43) ·
+Stadt in wahrer Größe (48:15–35) · Wasser (47:1–12) · Land und Anteile (47:13–48:29) · Städte aus
+`blaupause/data/staedte/*.json` (Koordinaten in Metern) · Synagoge aus dem Projekt Azara; dafür muss dessen Repository für die
+Sitzung freigegeben sein. »Zurat HaBajit« und »Mischkenei Eljon« fehlen in der freien Textsammlung, die Raschi, Radak und
+Malbim liefert; eine lesbare Ausgabe ist vor Beginn zu finden.

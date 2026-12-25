@@ -23,12 +23,12 @@ const TRIBAL_ROAD_ORDER = [
   'levi',
   'yehuda',
   'reuven',
-  'gad',
-  'asher',
   'naftali',
-  'shimon',
-  'yissachar',
+  'asher',
+  'gad',
   'zevulun',
+  'yissachar',
+  'shimon',
   'dan',
 ];
 const TRIBAL_ROAD_NODES = [
@@ -61,7 +61,7 @@ const TRIBAL_ROAD_NODES = [
 ];
 const TRIBAL_ROAD_JOIN_NODES = [0, 1, 3, 4, 5, 7, 10, 13, 15, 16, 17, 20];
 const TRIBAL_ROAD_NOTE =
-  'Stammesstraße als Modellweg: innen an der äußeren Stadtmauer, in der Richtung Binjamin → Josef → Levi → Jehuda → Reuven → Gad → Ascher → Naftali → Schimon → Jissachar → Zevulun → Dan → Shiloach. Jedes Stadttor hat einen eigenen Anschluss. Hinter Dan führt der Weg südlich am Zederngarten vorbei zum nördlichen Beckenrand und zum bestehenden Pilgeraufstieg. Die Engstellen neben Palast und Garten bleiben als schmaler Gehweg frei. Straßenverlauf, Wegweiser und Pilgerbewegungen sind gestalterische Ergänzungen.';
+  'Stammesstraße als Modellweg: innen an der äußeren Stadtmauer, in der Richtung Binjamin → Josef → Levi → Jehuda → Reuven → Naftali → Ascher → Gad → Zevulun → Jissachar → Schimon → Dan → Shiloach. Jedes Stadttor hat einen eigenen Anschluss. Hinter Dan führt der Weg südlich am Zederngarten vorbei zum nördlichen Beckenrand und zum bestehenden Pilgeraufstieg. Die Engstellen neben Palast und Garten bleiben als schmaler Gehweg frei. Straßenverlauf, Wegweiser und Pilgerbewegungen sind gestalterische Ergänzungen.';
 const TRIBAL_ROAD_GATES = TRIBAL_ROAD_ORDER.map((tribe) => CITY_GATES.find((g) => g.tribe === tribe));
 let tribalRoadCache3 = null;
 function tribalRoadWidth3(p) {

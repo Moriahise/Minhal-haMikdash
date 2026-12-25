@@ -148,4 +148,7 @@ Eine Reihenfolge ist strittig: Die Mischna nennt das Los vor der Untersuchung de
 - Berichtigte Quellenangaben: Ketoret am Nachmittag (Joma 3:5; Rambam, Temidin 3:1), Schekalim (1:1–3), Terumat HaLischka
   (Schekalim 3:1–4), Holzspende (Taanit 4:5), Terumat Ma’aser (Rambam, Terumot 3:12), Schemitta-Ernte (Rambam, Matnot
   Anijim 6:5; Terumot 2:11), Landschaften (keine Stelle; Jehoschua 21 nennt nur Levitenstädte).
+- Die zwölf Stadttore (Jecheskel 48:30–35) stehen rundherum ab der Nordwestecke, wie der Malbim zu 48:31 sie beschreibt:
+  im Süden von Osten nach Westen Schimon, Jissachar, Sevulun, im Westen von Süden nach Norden Gad, Ascher, Naftali. In 13.1
+  waren beide Seiten vertauscht. Die Straße der Stämme folgt der neuen Ordnung.
 - »Alle Räume« öffnet wieder; in 13.1 brach die Liste mit einem Fehler ab.
