@@ -1,6 +1,6 @@
 # Arbeitspakete für die Agenten
 
-Überblick und Begründung: [`PLAN.md`](PLAN.md). Etappe 1 bis 3 sind ausgearbeitet. Etappe 4 bis 7 stehen als Liste und
+Überblick und Begründung: [`PLAN.md`](PLAN.md). Etappe 1 ist erledigt, 2 und 3 sind ausgearbeitet. Etappe 4 bis 7 stehen als Liste und
 werden erst zerlegt, wenn sie an der Reihe sind – bis dahin wissen wir mehr.
 
 ## Regeln für jeden Agenten
@@ -98,6 +98,47 @@ wechsel(rueckruf); // ruft bei jeder Änderung von kurz(); liefert eine Funktion
 | 2.8 | Prüfung und Leistungsrunde                                                                                           | –                                                           | alle     | freies Gehen auf dem ganzen Tempelberg                                                    |
 
 Gleichzeitig: 2.1, 2.2, 2.4.
+
+### Schnittstellen der Etappe 2
+
+Verbindlich für alle Pakete dieser Etappe. Wer davon abweichen muss, meldet es, statt es zu ändern.
+
+- **Achsen wie in `masse.js`:** x = Osten, y = Süden, z = Höhe, alles in Ellen. Blickrichtung `d` in Bogenmaß wie bei den
+  Figuren: 0 = Süden, π/2 = Osten, π = Norden, −π/2 = Westen.
+- **`src/kern/` und `src/dienste/` sind reine Rechnung:** kein `document`, kein `window`, kein Three.js, kein `Date`, kein
+  `Math.random`. Erlaubt sind nur Einfuhren aus `src/kern/`, `src/dienste/`, `src/mikdash/masse.js` und `kedusha.js`.
+- **Ein Mensch** ist 3,5 Ellen groß und braucht 0,6 Ellen Halbmesser. Er steigt höchstens eine Elle auf einmal: So hoch ist
+  die Stufe zwischen Hof Jisraels und Hof der Kohanim (Middot 2:6).
+- **Kodesch HaKodaschim bleibt verschlossen.** Die Parochot sind für jede Figur ein Hindernis.
+
+```js
+// src/kern/gelaende.js (Paket 2.2)
+const G = erzeugeGelaende({ torOffen = true, kammern = 'mischna' });
+G.hindernisse; // [{ art: 'quader', x0, x1, y0, y1, z0, z1, was } | { art: 'rund', x, y, r, z0, z1, was }]
+G.tore; // [{ id, name, mitte: [x, y], breite, hoehe, z, quer, offen }]; quer = der Durchgang führt entlang x
+G.boden(x, y); // Standhöhe
+G.stoesst(x, y, z, { r = 0.6, h = 3.5 } = {}); // das Hindernis an dieser Stelle oder null
+G.bewege({ x, y, z }, dx, dy, { r = 0.6, h = 3.5, stufe = 1 } = {}); // → { x, y, z, an }: gleitet an Mauern entlang,
+// tunnelt bei keinem noch so großen Schritt, steigt und fällt höchstens eine Stufe; an = berührtes Hindernis oder null
+
+// src/kern/wege.js (Paket 2.3)
+const W = erzeugeWege(G);
+W.weg([x, y], [x, y]); // → [[x, y], …] ohne Zusammenstoß begehbar, geglättet; null, wenn es keinen gibt
+W.erreichbar([x, y], [x, y]);
+
+// src/kern/kern.js (Paket 2.1)
+SCHRITT; // 1/20 Sekunde
+const k = erzeugeKern({ gelaende, wege, startwert = 1, zeit = 0, figuren = [] });
+k.zustand; // reine Daten (JSON): { nr, zeit, zufall, figuren: { [id]: { id, art, x, y, z, d, tut, steuert, … } } }
+k.befehl({ wer, art, … }); // gilt ab dem nächsten Schritt; art: 'gehe' (vx, vy, d), 'geheZu' (ziel), 'halt', 'tue', …
+k.schritt(); // genau ein Rechenschritt; liefert die Ereignisse [{ nr, art, wer, … }]
+k.laufe(sekunden); // viele Schritte; liefert alle Ereignisse
+k.lade(zustand); pruefsumme(zustand); // gleicher Startwert + gleiche Befehle = gleiche Prüfsumme nach jedem Schritt
+// figur.steuert: 'programm' | 'spieler' | später eine Kennung aus dem Netz; sonst unterscheidet der Kern nichts
+
+// src/dienste/schema.js (Paket 2.4)
+pruefeBlatt(blatt); // → [{ wo, fehler }], leer = in Ordnung
+```
 
 ## Etappe 3 · Nachtwache
 
