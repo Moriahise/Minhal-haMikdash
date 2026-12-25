@@ -28,6 +28,7 @@
     "test:erklaerung": "node tests/erklaerung.mjs",
     "test:ort": "node tests/ort.mjs",
     "test:themen": "node tests/themen.mjs",
+    "test:wache": "node tests/wache.mjs",
     "test:dienstblatt": "node werkzeuge/dienstpruefung.mjs --kurz && node tests/dienstblatt.mjs",
     "dienstblaetter": "node werkzeuge/dienstpruefung.mjs"
   },

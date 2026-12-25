@@ -72,7 +72,9 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
       y: p0.y,
       d: p0.d,
     },
-    ...POSTEN.flatMap((p, i) => (levi && i === posten ? [] : [{ id: name(i), rolle: 'leviguard', x: p.x, y: p.y, d: p.d }])),
+    ...POSTEN.flatMap((p, i) =>
+      levi && i === posten ? [] : [{ id: name(i), rolle: 'leviguard', x: p.x, y: p.y, d: p.d }],
+    ),
     ...TRAEGER.map((id, i) => ({ id, rolle: 'leviguard', prop: 'fackel', x: p0.x + i * 2 - 1, y: p0.y - 8 })),
     ...(levi ? [{ id: 'isch', rolle: 'levi', prop: 'stab', x: p0.x, y: p0.y - 12 }] : []),
   ];
@@ -120,10 +122,10 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
     const vorn = vorEnde(weg, 3),
       hinten = vorEnde(weg, 4),
       [qx, qy] = [Math.cos(vorn.d), -Math.sin(vorn.d)];
-    return [
-      ...[1.9, -1.9].map((s) => k.gelaende.frei?.(vorn.x + qx * s, vorn.y + qy * s) ?? vorn),
-      hinten,
-    ].map((p) => [p.x ?? p[0], p.y ?? p[1]]);
+    return [...[1.9, -1.9].map((s) => k.gelaende.frei?.(vorn.x + qx * s, vorn.y + qy * s) ?? vorn), hinten].map((p) => [
+      p.x ?? p[0],
+      p.y ?? p[1],
+    ]);
   }
   /** Der Zug macht sich zur nächsten Wache auf. */
   function brichAuf(k) {
@@ -182,7 +184,8 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
   // ---------- Wächter, die das Programm führt ----------
   function fuehreWaechter(k, f, ich) {
     if (tut(f, 'schlafen') || !auf(f)) {
-      if (tut(f, 'sitzen') && weit(f, ich) < HOERT) k.jetzt({ art: 'tue', wer: f.id, was: 'aufstehen', dauer: AUFSTEHEN });
+      if (tut(f, 'sitzen') && weit(f, ich) < HOERT)
+        k.jetzt({ art: 'tue', wer: f.id, was: 'aufstehen', dauer: AUFSTEHEN });
       return;
     }
     if (weit(f, ich) < HOERT) zeigt(k, f, ich);
@@ -403,5 +406,9 @@ export function lageDerWache(z) {
     }
   } else if (w.besucht && nah > 12) return { lage: 'vorbei', knopf: 'weiter', nah };
   if (weit(f, POSTEN[w.posten]) >= AM_POSTEN) return { lage: 'fort', knopf: null, nah };
-  return { lage: w.muede > 0.7 ? 'muede' : 'wacht', knopf: was === 'sitzen' ? 'aufstehen' : was ? null : 'setzen', nah };
+  return {
+    lage: w.muede > 0.7 ? 'muede' : 'wacht',
+    knopf: was === 'sitzen' ? 'aufstehen' : was ? null : 'setzen',
+    nah,
+  };
 }
