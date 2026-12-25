@@ -99,7 +99,7 @@ async function stelle(s, ort) {
 /** Wartet, bis die Figur ausgelaufen ist; wahr, wenn das binnen einer Sekunde geschieht. */
 const steht = (s) =>
   s.evaluate(async () => {
-    const wo = () => P.a.mikdash.camera.ich.auge.join();
+    const wo = () => P.a.mikdash.camera.ich.auge.map((v) => v.toFixed(2)).join();
     for (const t0 = performance.now(); performance.now() - t0 < 1000;) {
       const vor = wo();
       await new Promise((r) => setTimeout(r, 120));
