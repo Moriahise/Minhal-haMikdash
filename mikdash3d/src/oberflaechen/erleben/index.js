@@ -4,7 +4,7 @@ import './erleben.css';
 import { country } from '../../data/orte.js';
 import { mikdash, waehleBlick, zeigeMikdashOrt } from '../../mikdash/ansicht.js';
 import { STUFEN, stufe } from '../../mikdash/kedusha.js';
-import { events, modal } from '../../simulation/engine.js';
+import { events, modal, toast } from '../../simulation/engine.js';
 import { roomView } from '../../ui/raumpanel.js';
 import { erzeugeAnsicht } from '../betrachten/index.js';
 import { neu, schreibe, seitenmenue } from '../betrachten/hilfen.js';
@@ -42,6 +42,9 @@ function setzeWippen(an) {
   }
 }
 
+/** Nachts ist der Heichal geschlossen; wer dorthin will, steht vor dem Ulam. */
+const offenerPlatz = (ort) =>
+  !mikdash.torOffen && stufe(...ort) === 'heichal' ? ORTE_ZU_FUSS.find((o) => o.id === 'ulam').ort : ort;
 const ortsmenue = (knopf) =>
   seitenmenue({
     knopf,
@@ -55,11 +58,12 @@ const ortsmenue = (knopf) =>
             unterzeile: dienstname(gezeigt()),
             gruppe: 'Jetzt',
             handlung: true,
-            wahl: () => gang?.stelle(platzZum(gezeigt() ?? events[0])),
+            wahl: () => gang?.stelle(offenerPlatz(platzZum(gezeigt() ?? events[0]))),
           },
           ...ORTE_ZU_FUSS.map((o) => ({
             text: o.name,
-            unterzeile: o.zusatz,
+            unterzeile: offenerPlatz(o.ort) === o.ort ? o.zusatz : 'nachts geschlossen',
+            gesperrt: offenerPlatz(o.ort) !== o.ort,
             gruppe: o.gruppe,
             handlung: true,
             wahl: () => gang?.stelle(o.ort),
@@ -106,8 +110,9 @@ function beginne(eltern) {
   eltern.append(feld, tafel);
   huelle = { griff, feld, tafel, name, he, regel, quelle };
   gang = erzeugeGang(griff, {
-    start: zuletzt ?? ORTE_ZU_FUSS[0].ort,
+    start: offenerPlatz(zuletzt ?? ORTE_ZU_FUSS[0].ort),
     wippen: wippt(),
+    hinaus: () => toast('Das Tor des Heichal wird geschlossen. Du stehst jetzt im Ulam.'),
     schild(ort) {
       zeigeMikdashOrt(ort);
       gefragt = gang.ort;

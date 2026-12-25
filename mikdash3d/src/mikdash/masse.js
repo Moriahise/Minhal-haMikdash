@@ -14,6 +14,10 @@ export const HOEHE = {
 export const WAND = 5; // Mauerdicke der Höfe: Modellannahme
 export const NASHIM = { x0: 192, x1: 327, y0: 0, y1: 135 }; // 135 × 135, Middot 2:5
 export const BERG = { x0: -100, x1: 400, y0: -115, y1: 385 }; // 500 × 500, Middot 2:1
+// Dreizehn Spendenbehälter im Heiligtum (Schekalim 6:1, 6:5); die Plätze in der Ezrat Naschim sind Modellannahme
+export const SCHOFAROT = Array.from({ length: 13 }, (_, i) =>
+  i < 7 ? [205 + i * 2.6, 41.1] : [206.3 + (i - 7) * 2.6, 93.9],
+);
 
 // West–Ost-Kette der Asara (Middot 5:1; Rambam 5:12)
 export const KETTE_WO = [

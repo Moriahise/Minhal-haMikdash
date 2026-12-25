@@ -11,6 +11,7 @@ import {
   HEICHAL,
   HOEHE,
   NASHIM,
+  SCHOFAROT,
   TOR,
   TORE_NORD,
   TORE_SUED,
@@ -328,10 +329,7 @@ function baue({ torOffen, kammern, simcha }) {
       }
     }
     // Dreizehn Schofarot (Schekalim 6:5)
-    for (let i = 0; i < 13; i++) {
-      const y = i < 7 ? 43 + i * 2.1 : 78 + (i - 7) * 2.1;
-      kiste('Schofar für Spenden', 193.2, y - 0.6, z, 1.3, 1.2, 2.3, { niedrig: true }); // drei stehen auf den Stufen
-    }
+    for (const [x, y] of SCHOFAROT) kiste('Schofar für Spenden', x - 0.6, y - 0.6, z, 1.2, 1.2, 2.3, { niedrig: true });
     // Kammern der Instrumente unter Ezrat Jisrael (Middot 2:6): Türen geschlossen
     for (const y of [47, 88]) kiste('Tür zur Kammer der Instrumente', 191.95, y - 2, z, 0.2, 4, 6);
   }
@@ -360,7 +358,7 @@ function baue({ torOffen, kammern, simcha }) {
       quader('Zwergsäule mit Haken', x + 0.1, x + 2.9, 9, 11, z, z + 4.2);
     }
     rund('Kijor', 121, 104, 2.4, z, z + 3.75);
-    for (const x of [120, 121.6]) quader('Schöpfwerk am Kijor', x - 0.05, x + 0.45, 107.35, 107.85, z, z + 4.75);
+    quader('Schöpfwerk am Kijor', 119.95, 122.05, 107.35, 107.85, z, z + 4.75); // samt Seil zwischen den Pfosten
   }
   function altar() {
     const A = ALTAR,
@@ -441,6 +439,9 @@ function baue({ torOffen, kammern, simcha }) {
       z: b,
       quer: true,
       offen,
+      // Wer beim Schließen im Haus oder zwischen den Flügeln steht, geht vorher hinaus in den Ulam.
+      innen: { x0: H.kodesch[0], x1: tx1 + 0.6, y0, y1 },
+      hinaus: [tx1 + 3, M],
     });
     if (offen)
       for (const x of [tx1 - 5, tx - 5])
@@ -637,7 +638,10 @@ export function erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha =
     beruehrt = null;
   /** Versucht, von (x, y, z) nach (zx, zy) zu treten; drückt aus Hindernissen heraus. Wahr, wenn der Ort frei ist. */
   function setze(x, y, z, zx, zy, r, h, stufe) {
-    const grenze = 0.9 * r;
+    const grenze = 0.9 * r,
+      vx = zx,
+      vy = zy,
+      ruck = 0.02 + 1.5 * Math.sqrt((zx - x) * (zx - x) + (zy - y) * (zy - y));
     for (let i = 0; i < 8; i++) {
       // Nie weiter als bis kurz vor den eigenen Halbmesser: So kann die Mitte kein Hindernis überspringen.
       if ((zx - x) * (zx - x) + (zy - y) * (zy - y) > grenze * grenze) return false;
@@ -648,6 +652,11 @@ export function erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha =
       }
       const n = tiefster(zx, zy, b, r, h, stufe);
       if (n < 0) {
+        // Seitlich von einer Treppe hinab würde der Leib von den höheren Stufen weggestoßen: Dort geht es nicht hinunter.
+        if ((zx - vx) * (zx - vx) + (zy - vy) * (zy - vy) > ruck * ruck) {
+          beruehrt = KANTE;
+          return false;
+        }
         ortX = zx;
         ortY = zy;
         ortZ = b;

@@ -55,9 +55,10 @@ function welt(art, tore) {
  * @param griff Element über dem Bild, das Maus und Finger entgegennimmt
  * @param o.wippen Kopf bewegt sich beim Gehen
  * @param o.schild (ort) => void: ein Ortsschild im Bild wurde angetippt
+ * @param o.hinaus () => void: Das Tor des Heichal wurde geschlossen, man steht jetzt davor
  * @param o.daumen (stand) => void: zeichnet das Daumenfeld; stand = { x, y, dx, dy } oder null
  */
-export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, schild = () => {} }) {
+export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, schild = () => {}, hinaus = () => {} }) {
   const camera = mikdash.camera;
   let art = bauart();
   const kern = erzeugeKern({
@@ -251,8 +252,9 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
       gesendet = text;
     }
     for (zeit += dt; zeit >= SCHRITT; zeit -= SCHRITT) {
-      kern.schritt();
+      const geschehen = kern.schritt();
       figuren.nach();
+      if (geschehen.some((e) => e.art === 'hinaus' && e.wer === ICH)) hinaus();
     }
     const f = ich(),
       auftrag = f.auftrag?.art === 'geheZu';

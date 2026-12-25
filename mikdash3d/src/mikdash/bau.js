@@ -8,6 +8,7 @@ import {
   HEICHAL,
   HOEHE,
   NASHIM,
+  SCHOFAROT,
   TOR,
   TORE_NORD,
   TORE_SUED,
@@ -487,11 +488,10 @@ function hoefe(m, o) {
       for (let i = 0; i < d; i += 1) m.box(x + 0.52, y + i, ez + 0.8, 0.1, 0.1, 2, F.zeder, HOLZ);
     }
   }
-  // Dreizehn Schofarot (Schekalim 6:5)
-  for (let i = 0; i < 13; i++) {
-    const y = i < 7 ? 43 + i * 2.1 : 78 + (i - 7) * 2.1;
-    m.box(193.2, y - 0.6, zn, 1.3, 1.2, 1.2, F.zeder, HOLZ);
-    m.cylinder(193.85, y, zn + 1.2, 0.5, 1.1, F.bronze, 10, 0.16, BRONZE);
+  // Dreizehn Schofarot (Schekalim 6:5) an den Mauern der beiden westlichen Kammern, fern von Stufen und Türen
+  for (const [x, y] of SCHOFAROT) {
+    m.box(x - 0.6, y - 0.6, zn, 1.2, 1.2, 1.2, F.zeder, HOLZ);
+    m.cylinder(x, y, zn + 1.2, 0.5, 1.1, F.bronze, 10, 0.16, BRONZE);
   }
   // Kammern unter Ezrat Jisrael für die Instrumente (Middot 2:6), Türen zur Ezrat Naschim
   for (const y of [47, 88]) m.box(191.95, y - 2, zn, 0.2, 4, 6, F.zeder, HOLZ);

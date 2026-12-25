@@ -299,6 +299,14 @@ async function haus(s, pruefe) {
     P.e.sim.running = false;
   });
   await s.waitForFunction(() => !P.a.mikdash.torOffen);
+  await s.waitForTimeout(400);
+  // Wer drinnen steht, wenn geschlossen wird, steht danach im Ulam und kommt fort.
+  b = await auge(s);
+  pruefe('beim Schließen hinaus in den Ulam', b.x > 96 && b.x < 106 && Math.abs(b.y - 67.5) < 4, b);
+  pruefe('und es wird gesagt', /Tor des Heichal/.test(await s.locator('#toast').textContent()));
+  await s.click('.bt-ort');
+  pruefe('nachts im Ortsmenü geschlossen', /nachts geschlossen/.test(await eintrag(s, 'Im Heichal').textContent()));
+  await s.keyboard.press('Escape');
   b = await zumHeichal();
   pruefe('nachts ist das Tor des Heichal zu', b.x > 93, b);
 }

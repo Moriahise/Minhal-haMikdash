@@ -151,9 +151,19 @@ export function erzeugeKern({
       z.tore = stand;
       richteEin();
       // Wer gerade im Tor steht, wird sanft hinausgeschoben.
+      let draussen = 0;
+      const zu = (gelaende.tore ?? []).filter((t) => t.innen && !t.offen);
       for (const id of reihenfolge()) {
         const f = z.figuren[id],
-          n = gelaende.bewege(f, 0, 0, { r: f.r ?? HALBMESSER });
+          tor = zu.find(({ innen: i }) => f.x > i.x0 && f.x < i.x1 && f.y > i.y0 && f.y < i.y1);
+        if (tor) {
+          // Mehrere stehen nebeneinander, nicht ineinander.
+          f.x = tor.hinaus[0] + 1.5 * Math.floor(draussen / 5);
+          f.y = tor.hinaus[1] + 1.5 * ((draussen++ % 5) - 2);
+          delete f.auftrag;
+          melde('hinaus', id, { tor: tor.id });
+        }
+        const n = gelaende.bewege(f, 0, 0, { r: f.r ?? HALBMESSER });
         for (const k of ['x', 'y', 'z']) f[k] = rund(n[k]);
       }
       melde('tore', null, { stand });
