@@ -55,6 +55,9 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:rahmen`     | Startansicht, Umschalten, Rückfall auf „Klassisch“                                    |
 | `npm run test:menue`      | Aufklappmenüs mit Maus, Finger und Tastatur                                           |
 | `npm run test:betrachten` | Betrachten am PC, am Telefon und quer; Kamera auf den Handelnden                      |
+| `npm run test:kern`       | Kern: gleicher Anfang und gleiche Befehle ergeben denselben Tag; 300 Figuren          |
+| `npm run test:gelaende`   | Mauern, Tore und Böden der Rechnung gegen das gezeichnete Modell                      |
+| `npm run test:erleben`    | zu Fuß mit Tasten, Maus und Finger; Mauern, Stufen, Grenzen, Verlassen ohne Rest      |
 | `npm run test:themen`     | jedes Bedienelement der klassischen Seite ist auch in Betrachten erreichbar           |
 | `npm run test:erklaerung` | Erklärkarte: Text und Quelle zu jedem Dienst, Ort und Raum                            |
 | `npm run test:zeit`       | Echtzeit, Mitlaufen mit Jerusalem, Zeitstufen                                         |

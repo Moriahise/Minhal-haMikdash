@@ -4,15 +4,16 @@ import { schliesseAlle } from '../menue.js';
 import { menuefeld, neu, setze, zeichen } from './hilfen.js';
 
 const SPEICHER = 'minhal_3d_karte';
-const gemerkt = () => {
+const gemerkt = (sonst) => {
   try {
-    return localStorage.getItem(SPEICHER) === 'zu';
+    return (localStorage.getItem(SPEICHER) ?? (sonst ? 'zu' : 'offen')) === 'zu';
   } catch {
-    return false; // Speicher gesperrt: Karte offen
+    return sonst; // Speicher gesperrt
   }
 };
 
-export function baueKarte(eltern) {
+/** @param anfangsZu zugeklappt, solange niemand selbst gewählt hat */
+export function baueKarte(eltern, anfangsZu = false) {
   const karte = erzeugeKarte(),
     klappe = neu('button', 'bt-klappe', zeichen('zu')),
     huelle = neu('div', 'bt-karte ob-farben', karte.el, klappe);
@@ -20,7 +21,9 @@ export function baueKarte(eltern) {
   // »Mehr« öffnet am PC über der Karte statt auf ihr; das Feld muss dafür ihre Höhe kennen.
   const feld = menuefeld(karte.el.querySelector('.ob-karte-mehr'));
   feld.classList.add('bt-erklaerungsfeld');
-  const waechter = new ResizeObserver(() => setze(feld.parentElement, 'style', `--bt-karte:${huelle.offsetHeight}px`));
+  const waechter = new ResizeObserver(() => {
+    for (const e of [feld.parentElement, eltern]) setze(e, 'style', `--bt-karte:${huelle.offsetHeight}px`);
+  });
   waechter.observe(huelle);
 
   let zu;
@@ -32,7 +35,7 @@ export function baueKarte(eltern) {
     setze(klappe, 'aria-expanded', !zu);
     setze(klappe, 'aria-label', zu ? 'Erklärung aufklappen' : 'Erklärung zuklappen');
   };
-  stelle(gemerkt());
+  stelle(gemerkt(anfangsZu));
   klappe.onclick = () => {
     stelle(!zu);
     try {

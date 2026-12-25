@@ -10,6 +10,7 @@ import { PARA_STAGES } from '../data/para.js';
 import { ROOM_BY_ID } from '../data/raeume.js';
 import { RITUAL_SCOPES, ritual, ritualPhase, ritualStepData } from '../data/riten.js';
 import { mikdash } from '../mikdash/ansicht.js';
+import { stufe } from '../mikdash/kedusha.js';
 import { BLICKE, ORT, ORTE } from '../mikdash/orte.js';
 import { bikPhase } from '../scene/bikkurim3d.js';
 import { GEO_BY_ID } from '../scene/gelaende.js';
@@ -170,7 +171,27 @@ function gewaehlterOrt(m) {
   if (mikdash.gang || imBild(m, o.pos[0], suedlich(o.id, o.pos[1]), 0.35)) return o;
   return Math.hypot(gewaehlt.x - m.x, gewaehlt.y - m.y) < Math.max(12, m.weit * 0.3) ? o : null;
 }
+/** Zu Fuß gilt, was man vor sich hat; ein ganzer Hof nur, wenn man in ihm steht. */
+const HOEFE = { jisrael: 'jisrael', nashim: 'nashim', soreg: 'chel' };
+function ortVorAugen({ auge, d }) {
+  const hier = stufe(auge[0], auge[2]);
+  let bester = null,
+    wert = Infinity;
+  for (const o of ORTE) {
+    const x = o.pos[0] - auge[0],
+      y = suedlich(o.id, o.pos[1]) - auge[2],
+      weit = Math.hypot(x, y);
+    let w = weit * (1 + 2.5 * (1 - (x * Math.sin(d) + y * Math.cos(d)) / (weit || 1)));
+    if (HOEFE[o.id]) {
+      if (HOEFE[o.id] !== hier) continue;
+      w = 28; // was näher vor einem steht, geht vor
+    }
+    if (w < wert) [bester, wert] = [o, w];
+  }
+  return bester;
+}
 function ortImBild(m) {
+  if (mikdash.camera.ich) return ortVorAugen(mikdash.camera.ich);
   const b = BLICKE.find((v) => v.id === mikdash.blick);
   if (b && BLICKORT[b.id] && Math.hypot(b.ziel[0] - m.x, b.ziel[2] - m.y) < 3) return ORT.get(BLICKORT[b.id]);
   let naechster = null,

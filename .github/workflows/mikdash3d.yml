@@ -31,6 +31,10 @@ jobs:
       - run: npm ci
       - name: Maße gegen Middot und Rambam prüfen
         run: npm run test:masse
+      - name: Kern und Gelände prüfen
+        run: |
+          npm run test:kern
+          npm run test:gelaende
       - name: Grafikautomatik prüfen
         run: npm run test:automatik
       - name: Browser für die Prüfungen
@@ -59,7 +63,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pruefung: ["rahmen menue erklaerung ort", betrachten, themen, ablauf]
+        pruefung: ["rahmen menue erklaerung ort", betrachten, erleben, themen, ablauf]
     env:
       NUR: stufen
     defaults:

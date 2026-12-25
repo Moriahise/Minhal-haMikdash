@@ -1,0 +1,142 @@
+/* Ansicht »Erleben«: Grifffläche über dem Bild, Daumenfeld, Tafel beim Übertreten einer Grenze.
+   Leiste, Karte und Menüs: ../betrachten/betrachten.css */
+
+.er-griff {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.er-griff:active {
+  cursor: grabbing;
+}
+.er-griff[hidden] {
+  display: none;
+}
+
+/* Das Daumenfeld wartet links unten und springt unter den Finger. */
+.er-daumen {
+  display: none;
+}
+@media (pointer: coarse) {
+  .er-daumen {
+    position: absolute;
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 72px + var(--bt-karte, 48px));
+    left: calc(max(20px, env(safe-area-inset-left)));
+    display: block;
+    box-sizing: border-box;
+    width: 116px;
+    height: 116px;
+    border: 2px solid #f4efe266;
+    border-radius: 50%;
+    background: #10231f3d;
+    pointer-events: none;
+    opacity: 0.75;
+  }
+  .er-daumen.er-an {
+    bottom: auto;
+    margin: -58px 0 0 -58px;
+    background: #10231f66;
+    opacity: 1;
+  }
+  .er-daumen i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 50px;
+    height: 50px;
+    margin: -25px 0 0 -25px;
+    border-radius: 50%;
+    background: #f4efe2b3;
+    box-shadow: 0 2px 8px #04100c66;
+  }
+  .er-daumen.er-an i {
+    background: var(--ob-gold-hell);
+  }
+}
+
+.er-tafel {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 60px);
+  left: 50%;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 3px 14px;
+  align-items: baseline;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(440px, 100% - 24px);
+  padding: 11px 18px 12px;
+  border: 1px solid var(--ob-linie);
+  border-radius: var(--ob-ecke);
+  background: var(--ob-flaeche);
+  box-shadow: var(--ob-schatten);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -8px);
+  transition:
+    opacity 0.35s,
+    transform 0.35s,
+    visibility 0.35s;
+}
+.er-tafel.er-da {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+.er-name {
+  font-size: 17px;
+  font-weight: 600;
+}
+.er-he {
+  color: var(--ob-gold-hell);
+  font-size: 17px;
+  text-align: end;
+}
+.er-regel {
+  grid-column: 1 / -1;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.er-quelle {
+  grid-column: 1 / -1;
+  color: var(--ob-gold-hell);
+  font-size: 13px;
+}
+/* Der Hinweis zum Gehen kommt darunter, damit sich beide nicht verdecken. */
+[data-oberflaeche='erleben'] .bt .bt-hinweis {
+  top: 34%;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .er-tafel {
+    right: 84px; /* neben dem Kompass */
+    left: max(12px, env(safe-area-inset-left));
+    width: auto;
+    max-width: none;
+    transform: translateY(-8px);
+  }
+  .er-tafel.er-da {
+    transform: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .er-daumen {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: max(20px, env(safe-area-inset-left));
+  }
+  /* Links geht der Daumen, also steht die Karte rechts. */
+  [data-oberflaeche='erleben'] .bt-karte {
+    right: 90px;
+    left: auto;
+    width: 300px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .er-tafel {
+    transition: none;
+  }
+}
