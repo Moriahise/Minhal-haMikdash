@@ -93,7 +93,8 @@ export class Feuer {
     this.plaetze = this.lichter.map(() => ({ wer: null, kraft: 0, f: null }));
     this.zuletzt = 0;
   }
-  setze(flammen, rauch, nacht, auge, zeit, einheit = 1) {
+  /** @param dunkel (Flamme) → 0 … 1: so dunkel ist es an ihrem Ort */
+  setze(flammen, rauch, nacht, auge, zeit, einheit = 1, dunkel = () => nacht) {
     this.flammen.setze(flammen);
     this.nacht.value = nacht;
     this.schein.setze(nacht > 0.05 ? flammen.filter((f) => f.licht !== 0) : [], 6.5);
@@ -129,7 +130,7 @@ export class Feuer {
       if (!f || !kraft) return;
       const t = zeit + i * 7.3,
         flackern = 0.88 + 0.07 * Math.sin(t * 11) * Math.sin(t * 4.7) + 0.05 * Math.sin(t * 23 + Math.sin(t * 3.1) * 2);
-      l.intensity = (f.licht || 1) * einheit * einheit * STAERKE * (0.1 + 0.9 * nacht) * flackern * kraft;
+      l.intensity = (f.licht || 1) * einheit * einheit * STAERKE * (0.1 + 0.9 * dunkel(f)) * flackern * kraft;
       // Das Licht zittert mit der Flamme ein wenig hin und her, dadurch leben auch die beleuchteten Flächen.
       l.position.set(f.x + Math.sin(t * 7) * 0.05, f.z + f.hoehe * 1.3, f.y + Math.sin(t * 6.1 + 2) * 0.05);
       l.distance = 45 * einheit * Math.sqrt(f.licht || 1);

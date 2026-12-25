@@ -556,9 +556,9 @@ function moked(m) {
     mauer(m, true, nord, y1, x, 1, z, dach, oeffnungen, F.stein, QUADER, false);
     for (const y of tueren)
       for (const [ay, by, h0, h1] of [
-        [y - tuer.b / 2 - 0.5, y - tuer.b / 2, 0, tuer.h + 0.5],
-        [y + tuer.b / 2, y + tuer.b / 2 + 0.5, 0, tuer.h + 0.5],
-        [y - tuer.b / 2, y + tuer.b / 2, tuer.h, tuer.h + 0.5],
+        [y - tuer.b / 2 - 0.5, y - tuer.b / 2 + 0.08, 0, tuer.h + 0.5],
+        [y + tuer.b / 2 - 0.08, y + tuer.b / 2 + 0.5, 0, tuer.h + 0.5],
+        [y - tuer.b / 2, y + tuer.b / 2, tuer.h - 0.08, tuer.h + 0.5],
       ])
         m.box(x - 0.1, ay, z + h0, 1.2, by - ay, h1 - h0, F.zeder, HOLZ);
   }
@@ -932,15 +932,17 @@ function heichal(m, o) {
   m.box(H.torwand[1], M - 16, b, 0.15, 11, 40, F.gold, GOLDM);
   m.box(H.torwand[1], M + 5, b, 0.15, 11, 40, F.gold, GOLDM);
   m.box(H.torwand[1], M - 5, b + 20, 0.15, 10, 20, F.gold, GOLDM);
-  const auf = o.torOffen;
-  for (const [x, r] of [
-    [H.torwand[1] - 0.4, -1],
-    [H.torwand[0], 1],
-  ])
-    for (const s of [-1, 1]) {
-      if (auf) m.box(r < 0 ? x - 4.6 : x - 5, s < 0 ? M - 5 : M + 4.65, b, 5, 0.35, 20, F.gold, GOLDM);
-      else m.box(x, s < 0 ? M - 5 : M, b, 0.35, 5, 20, F.gold, GOLDM);
-    }
+  // Die äußeren Flügel decken geöffnet die Dicke der Mauer, die inneren »öffnen sich ins Haus und decken, was hinter den
+  // Türen ist; denn das ganze Haus war mit Gold überzogen, außer hinter den Türen« (Middot 4:1, erste Meinung).
+  const auf = o.torOffen,
+    wand = H.torwand[0];
+  for (const s of [-1, 1]) {
+    if (auf) {
+      m.box(H.torwand[1] - 5, s < 0 ? M - 5 : M + 4.65, b, 5, 0.35, 20, F.gold, GOLDM);
+      m.box(wand - 0.35, s < 0 ? y0 : M + 5, b, 0.35, 5, 20, F.gold, GOLDM);
+    } else for (const x of [H.torwand[1] - 0.4, wand]) m.box(x, s < 0 ? M - 5 : M, b, 0.35, 5, 20, F.gold, GOLDM);
+  }
+  m.box(wand - 0.15, y0, b + 20, 0.15, y1 - y0, 20, F.gold, GOLDM);
   // Zwei Pförtchen: durch das südliche ging nie ein Mensch (Middot 4:2)
   for (const s of [-1, 1]) m.box(H.torwand[1] + 0.12, M + s * 11.5 - 1.5, b, 0.12, 3, 7, '#c99632', GOLDM);
   weinstock(m, H.torwand[1] + 0.7, b);

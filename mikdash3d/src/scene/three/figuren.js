@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { textur, uhr } from './materialien.js';
+import { mitLichtraum } from './lichtraum.js';
 
 /** Hier werden Modelle ausgetauscht. hoehe: Körpergröße im Modellmaß von 13.1 (3,1 je Größe 1). */
 export const MODEL_CONFIG = {
@@ -240,7 +241,7 @@ class Modell {
       m.normalMap = textur('stoff_normal');
       m.normalScale.setScalar(0.35);
     }
-    belebe(m, this.tex, this.breite);
+    mitLichtraum(belebe(m, this.tex, this.breite));
     return {
       g,
       m,

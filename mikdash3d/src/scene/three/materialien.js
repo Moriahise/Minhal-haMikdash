@@ -2,6 +2,7 @@
 // die Texturen liefern Struktur, Fugen und Glanz. Fehlt eine Texturdatei,
 // bleibt das Material mit seinen Grundwerten benutzbar.
 import * as THREE from 'three';
+import { mitLichtraum } from './lichtraum.js';
 
 /** Materialnummern im Mesh3D-Format. 0–6 stammen aus Version 13.1. */
 export const MAT = {
@@ -32,10 +33,10 @@ export const KLASSEN = [
   {
     name: 'gold',
     textur: 'gold',
-    kachel: 4,
-    rauheit: 1.45,
+    kachel: 5,
+    rauheit: 1.05,
     metall: 1,
-    relief: 0.55,
+    relief: 0.3,
   },
   { name: 'gelaende', textur: 'boden', kachel: 15, rauheit: 1, relief: 0.8 },
   { name: 'marmor', textur: 'marmor', kachel: 8, rauheit: 0.6, relief: 0.3 },
@@ -169,7 +170,7 @@ export function material(nr) {
         .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb*=vec3(.30,.55,.60);');
     };
   }
-  return (k.material = m);
+  return (k.material = mitLichtraum(m));
 }
 
 /** Farbe → Materialklasse für Flächen, die Version 13.1 nur über die Farbe unterschied. */

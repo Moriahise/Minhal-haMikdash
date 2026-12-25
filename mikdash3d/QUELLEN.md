@@ -11,22 +11,23 @@ Modell gibt nur Middot. Das Tormodell nach Jechezkel 40 bleibt in »Jerusalem & 
 
 ## Nach den Quellen gebaut
 
-| Bauteil              | Maß in Ellen                                          | Quelle                     |
-| -------------------- | ----------------------------------------------------- | -------------------------- |
-| Tempelberg           | 500 × 500, größter Freiraum im Süden                  | Middot 2:1                 |
-| Fünf Tore des Berges | Tor 10 breit, 20 hoch; Tadi mit zwei schrägen Steinen | Middot 1:3; 2:3            |
-| Soreg, Chel          | Chel 10, zwölf Stufen zu ½                            | Middot 2:3                 |
-| Ezrat Naschim        | 135 × 135, vier Kammern 40 × 40, Empore               | Middot 2:5; Sukka 51b      |
-| Fünfzehn Stufen      | halbrund                                              | Middot 2:5                 |
-| Asara                | 187 × 135                                             | Middot 5:1                 |
-| West–Ost             | 11 + 100 + 22 + 32 + 11 + 11                          | Middot 5:1                 |
-| Nord–Süd             | 8 + 12½ + 8 + 24 + 8 + 32 + 30 + 12½                  | Middot 5:2; Rambam 5:13–15 |
-| Haus                 | 100 × 100 × 100, hinten 70 breit                      | Middot 4:6–7               |
-| Ulam                 | Tor 40 hoch, 20 breit, fünf Eichenbalken              | Middot 3:7                 |
-| Altar                | 32 × 32, 58 Tefachim hoch, roter Faden in der Mitte   | Middot 3:1; Rambam 2       |
-| Rampe                | 32 × 16, im Süden                                     | Middot 3:3                 |
-| Bodenhöhen           | 0 / 6 / 13½ / 16 / 22                                 | Rambam 6:1–5               |
-| Traksin              | zwei Vorhänge, eine Elle Abstand                      | Joma 5:1                   |
+| Bauteil              | Maß in Ellen                                                                                                                                           | Quelle                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| Tempelberg           | 500 × 500, größter Freiraum im Süden                                                                                                                   | Middot 2:1                 |
+| Fünf Tore des Berges | Tor 10 breit, 20 hoch; Tadi mit zwei schrägen Steinen                                                                                                  | Middot 1:3; 2:3            |
+| Soreg, Chel          | Chel 10, zwölf Stufen zu ½                                                                                                                             | Middot 2:3                 |
+| Ezrat Naschim        | 135 × 135, vier Kammern 40 × 40, Empore                                                                                                                | Middot 2:5; Sukka 51b      |
+| Fünfzehn Stufen      | halbrund                                                                                                                                               | Middot 2:5                 |
+| Asara                | 187 × 135                                                                                                                                              | Middot 5:1                 |
+| West–Ost             | 11 + 100 + 22 + 32 + 11 + 11                                                                                                                           | Middot 5:1                 |
+| Nord–Süd             | 8 + 12½ + 8 + 24 + 8 + 32 + 30 + 12½                                                                                                                   | Middot 5:2; Rambam 5:13–15 |
+| Haus                 | 100 × 100 × 100, hinten 70 breit                                                                                                                       | Middot 4:6–7               |
+| Ulam                 | Tor 40 hoch, 20 breit, fünf Eichenbalken                                                                                                               | Middot 3:7                 |
+| Altar                | 32 × 32, 58 Tefachim hoch, roter Faden in der Mitte                                                                                                    | Middot 3:1; Rambam 2       |
+| Rampe                | 32 × 16, im Süden                                                                                                                                      | Middot 3:3                 |
+| Bodenhöhen           | 0 / 6 / 13½ / 16 / 22                                                                                                                                  | Rambam 6:1–5               |
+| Traksin              | zwei Vorhänge, eine Elle Abstand                                                                                                                       | Joma 5:1                   |
+| Tor des Heichal      | vier Flügel; offen decken die äußeren die Mauerdicke, die inneren die Wand dahinter, die als einzige nicht vergoldet ist; R. Jehuda: Faltflügel im Tor | Middot 4:1                 |
 
 `npm run test:masse` prüft diese Zahlen bei jeder Änderung.
 

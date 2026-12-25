@@ -461,6 +461,7 @@ export function erzeugeWege(G) {
 }
 
 // ---------- Ausweichen ----------
+const ARMLAENGE = 1.4; // Ellen; näher kommt man einander im Gehen nicht
 const VORAUS = 3, // Sekunden, die jemand vorausschaut
   RAUM = 0.5, // Ellen, die zwischen zweien frei bleiben sollen
   KRAFT = 0.9; // größte seitliche Geschwindigkeit, bezogen auf die eigene
@@ -480,11 +481,19 @@ export function ausweichen({ x, y, vx, vy, r = MENSCH.r }, nachbarn) {
     rx = -uy, // rechte Hand: wer nach Osten geht, hat Süden rechts
     ry = ux;
   let seite = 0, // −1 … 1, positiv = nach rechts
-    bremse = 0;
+    bremse = 0,
+    quer = 0, // fort von allen, die näher als eine Armlänge sind: zur Seite viel, zurück nur etwas, sonst stehen sie fest
+    zurueck = 0;
   for (const n of nachbarn) {
     const dx = n.x - x,
       dy = n.y - y,
-      vor = dx * ux + dy * uy;
+      vor = dx * ux + dy * uy,
+      weit = Math.sqrt(dx * dx + dy * dy);
+    if (weit > 1e-3 && weit < ARMLAENGE) {
+      const kraft = (ARMLAENGE - weit) / weit;
+      zurueck -= vor * kraft * 1.6;
+      quer -= (dx * rx + dy * ry) * kraft * 4;
+    }
     if (vor <= 0) continue; // wer hinten ist, muss selbst achtgeben
     const wx = vx - (n.vx || 0),
       wy = vy - (n.vy || 0),
@@ -500,11 +509,13 @@ export function ausweichen({ x, y, vx, vy, r = MENSCH.r }, nachbarn) {
       dringend = Math.min(1, eng) * (1 - (0.75 * t) / VORAUS);
     seite += lage > platz * 0.5 ? -dringend : dringend;
     // Steht einer knapp voraus oder geht er langsamer in dieselbe Richtung, wird der Schritt kürzer.
-    const abstand = Math.sqrt(dx * dx + dy * dy) - platz;
+    const abstand = weit - platz;
     if (abstand < RAUM && vor > 0.5 * (abstand + platz)) bremse = Math.max(bremse, 1 - Math.max(0, abstand) / RAUM);
   }
-  if (!seite && !bremse) return { vx, vy };
+  if (!seite && !bremse && !quer && !zurueck) return { vx, vy };
   seite = Math.max(-KRAFT, Math.min(KRAFT, seite));
-  const gerade = Math.sqrt(1 - seite * seite) * (1 - 0.7 * bremse); // zusammen nie schneller als gewünscht
-  return { vx: v * (ux * gerade + rx * seite), vy: v * (uy * gerade + ry * seite) };
+  const l = Math.sqrt(1 - seite * seite) * (1 - 0.7 * bremse) + zurueck,
+    q = seite + quer,
+    k = v / Math.max(1, Math.sqrt(l * l + q * q)); // nie schneller als gewünscht
+  return { vx: k * (ux * l + rx * q), vy: k * (uy * l + ry * q) };
 }

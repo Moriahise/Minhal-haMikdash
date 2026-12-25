@@ -16,6 +16,7 @@ import { Baeume } from './baeume.js';
 import { Figuren } from './figuren.js';
 import { Feuer } from './feuer.js';
 import { Blick } from './blick.js';
+import { Lichtraum } from './lichtraum.js';
 import { Automatik, LEITER, SPARSTART } from './automatik.js';
 import { chipname, eingebaut, Grafikuhr } from './grafikchip.js';
 
@@ -68,6 +69,8 @@ class Renderer {
     this.figuren = new Figuren(g);
     this.umland.renderOrder = 2;
     this.blick = new Blick();
+    this.lichtraum = new Lichtraum();
+    this.gewoehnt = 1; // Belichtung, an die sich das Auge gewöhnt hat
     this.wahl = localStorage.getItem(SPEICHER) || 'auto';
     this.chip = chipname(r.getContext());
     this.chipuhr = new Grafikuhr(r.getContext());
@@ -175,6 +178,16 @@ class Renderer {
       innen: roomView ? [-0.45, 0.82, 0.4] : null,
     };
   }
+  /** Draußen am Tag blinzelt das Auge, damit heller Stein nicht überstrahlt. Wer aus der Sonne in einen dunklen Raum tritt, sieht erst wenig und nach ein paar Sekunden alles. */
+  gewoehne([x, h, y], ms) {
+    const dunkel = 1 - this.lichtraum.bei(x, h, y),
+      tag = this.lichtraum.an ? 1 - this.himmel.nacht : 0,
+      soll = 1 + tag * (1.1 * dunkel * dunkel - 0.24 * (1 - dunkel)),
+      dt = Math.min(1, (ms - (this.gewoehntSeit ?? 0)) / 1000);
+    this.gewoehntSeit = ms;
+    this.gewoehnt += (soll - this.gewoehnt) * (1 - Math.exp(-dt * (soll > this.gewoehnt ? 0.9 : 2.2)));
+    this.r.toneMappingExposure = 0.92 * this.gewoehnt;
+  }
   zeichne() {
     if (!this.sichtbar) return;
     const r = this.r,
@@ -214,8 +227,10 @@ class Renderer {
         ziel: c.target,
         radius,
       });
+    this.lichtraum.setze(!roomView && country.scope === 'mikdash' ? scene3d.key : null, scene3d.mesh.vertices, elapsed);
     this.umland.visible = !roomView && !land && this.fest.boden !== undefined;
     if (this.umland.visible) this.umland.position.set(this.fest.mitte.x, this.fest.boden, this.fest.mitte.z);
+    this.gewoehne(auge, ms);
     const f = this.szene.fog;
     f.color.copy(horizont);
     const weit = scene3d.mesh.sicht || (land ? 1500 : 620);
@@ -235,6 +250,7 @@ class Renderer {
       [auge[0], auge[2], auge[1]],
       elapsed,
       fest.lichteinheit || 1,
+      (f) => Math.max(roomView ? 0.6 : this.himmel.nacht, 1 - this.lichtraum.bei(f.x, f.z + f.hoehe, f.y) * 1.3),
     );
     this.schattentakt(ms, st);
     this.chipuhr.beginne();

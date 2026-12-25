@@ -1,6 +1,6 @@
 // Prüft Böden und Hindernisse (src/kern/gelaende.js) gegen das gezeichnete Netz und gegen die Maße der Mischna.
 // Aufruf: node tests/gelaende.mjs (ohne Browser)
-import { registerHooks } from 'node:module';
+import { baueMikdash } from './modell.mjs';
 import * as K from '../src/mikdash/masse.js';
 import { KANTE, erzeugeGelaende } from '../src/kern/gelaende.js';
 
@@ -16,21 +16,6 @@ const M = K.ASARA.mitte,
   { HOEHE, ALTAR, HEICHAL } = K;
 
 // ---------- Das gezeichnete Netz ----------
-// bau.js braucht nur die Klasse Mesh3D. Deren Datei lädt sonst die ganze Seite mit; hier bekommt sie dafür leere Namen.
-registerHooks({
-  resolve(ziel, ctx, weiter) {
-    if (ctx.parentURL?.endsWith('/src/scene/mesh3d.js')) return { url: 'leer:' + ziel, shortCircuit: true };
-    return weiter(ziel, ctx);
-  },
-  load(url, ctx, weiter) {
-    if (!url.startsWith('leer:')) return weiter(url, ctx);
-    const namen = '$ roomView DPR H W ctx view country RITUAL_SCOPES firstbornJourney ritualPhase ritualState titheAmounts justiceMapStage bikPhase'; // prettier-ignore
-    const source = namen.split(' ').map((s) => `export const ${s} = null;`).join('\n'); // prettier-ignore
-    return { format: 'module', source, shortCircuit: true };
-  },
-});
-globalThis.location ??= new URL('http://localhost/');
-const { baueMikdash } = await import('../src/mikdash/bau.js');
 
 const FELD = 0.25, // Kantenlänge einer Zelle, zugleich die Feinheit in der Höhe
   X0 = -112,

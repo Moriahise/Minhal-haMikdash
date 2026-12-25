@@ -466,7 +466,7 @@ function baue({ torOffen, kammern, simcha }) {
     quader(gold, tx1, tx1 + 0.24, M + 5, M + 16, b, b + 40);
     quader('Goldener Weinstock', tx1, tx1 + 1.2, M - 8, M - 5.1, b, b + 28); // Middot 3:8; Umriss der Reben, bau.js
     quader('Goldener Weinstock', tx1, tx1 + 1.2, M + 5.1, M + 8, b, b + 28);
-    // Vier Türflügel (Middot 4:1), Maße aus bau.js: offen stehen zwei in der Laibung und zwei im Heichal
+    // Vier Türflügel (Middot 4:1), Maße aus bau.js: offen stehen zwei in der Laibung und zwei an der Wand im Heichal
     const offen = istOffen('heichal'),
       tuer = 'Tor des Heichal';
     tore.push({
@@ -482,10 +482,10 @@ function baue({ torOffen, kammern, simcha }) {
       innen: { x0: H.kodesch[0], x1: tx1 + 0.6, y0, y1 },
       hinaus: [tx1 + 3, M],
     });
-    if (offen)
-      for (const x of [tx1 - 5, tx - 5])
-        for (const y of [M - 5, M + 4.65]) kiste(tuer + ' · Flügel', x, y, b, 5, 0.35, TOR.h);
-    else for (const x of [tx1 - 0.4, tx]) kiste(tuer + ' · geschlossen', x, M - 5, b, 0.35, 10, TOR.h);
+    if (offen) {
+      for (const y of [M - 5, M + 4.65]) kiste(tuer + ' · Flügel', tx1 - 5, y, b, 5, 0.35, TOR.h);
+      for (const y of [y0, M + 5]) kiste(tuer + ' · Flügel', tx - 0.35, y, b, 0.35, 5, TOR.h);
+    } else for (const x of [tx1 - 0.4, tx]) kiste(tuer + ' · geschlossen', x, M - 5, b, 0.35, 10, TOR.h);
     // Ulam, innen elf Ellen tief (Middot 4:7)
     const u = 'Mauern des Ulam';
     mauer(u, true, v0, v1, wx, wx1 - wx, b, hoch, [[M, 20, b, b + 40]]);

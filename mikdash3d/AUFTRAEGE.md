@@ -1,6 +1,6 @@
 # Arbeitspakete für die Agenten
 
-Überblick und Begründung: [`PLAN.md`](PLAN.md). Etappe 1 ist erledigt, 2 und 3 sind ausgearbeitet. Etappe 4 bis 8 stehen als Liste und
+Überblick und Begründung: [`PLAN.md`](PLAN.md). Etappe 1 bis 3 sind erledigt, 4 läuft. Etappe 5 bis 8 stehen als Liste und
 werden erst zerlegt, wenn sie an der Reihe sind – bis dahin wissen wir mehr.
 
 ## Regeln für jeden Agenten
@@ -203,12 +203,22 @@ const ton = erzeugeTon({ an, laut, musik }); // berechnete Geräusche, keine Auf
 - **Geräusche von Tor und Hahn (4).** Berechnet, aber noch nicht eingebaut; erst anhören, dann verwenden.
 - **iPhone.** Ton und Daumenfeld sind mit Chromium geprüft, nicht mit Safari auf einem Gerät.
 
-## Etappe 4 bis 8 · noch zu zerlegen
+## Etappe 4 · Realismus
 
-**4 Realismus.** Je ein Paket: Tageslicht und Umgebungsschatten · Stein und Marmor aus der Nähe · Gold und Kupfer ·
-Stoffe und Priestergewänder (Schemot 28; Joma 7:5) · Gesichter und Hände · jede Bewegung einzeln · Schaf, Ziege, Rind ·
-Rauch der Maaracha · Hall je Hof · jede Kammer einzeln einrichten (Middot 1:6–9; 2:5; 5:3–4) · Treppen, Türen, Riegel ·
-kleinere Dateien und Nachladen je Bereich.
+| Nr. | Aufgabe                                                                                                                                                                 | Dateien                                                                                   | Fertig, wenn                                                                    |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| 4.1 | Lichtraum: Himmelslicht und Widerschein aus dem gebauten Netz, Feuerschein in Räumen, Gewöhnung des Auges, spiegelndes Gold                                             | `src/scene/three/lichtrechnung.js`, `lichtraum.js`, `lichtarbeiter.js`, `tests/licht.mjs` | Hallen, Ecken und Räume sind dunkler als der Hof, bei Nacht bleibt alles lesbar |
+| 4.2 | Stein, Pflaster, Marmor und Kupfer aus der Nähe; keine sichtbare Wiederholung                                                                                           | `materialien.js`, `werkzeuge/texturen.py`                                                 | aus Augenhöhe gleicht kein Block sichtbar dem Nachbarn                          |
+| 4.3 | Tore der Höfe nachts geschlossen, Augen im Schlaf geschlossen, Klang von Tor und Hahn, Hall je Hof                                                                      | `bau.js`, `gelaende.js`, `src/ton/`                                                       | Bild, Begehbarkeit und Rundgang der Wache stimmen überein                       |
+| 4.4 | Menschen und Tiere: Gesichter, Hände, Stoffe, Priestergewänder (Schemot 28; Joma 7:5), Kleidung der Pilger, Schaf, Ziege, Rind, einzelne Bewegungen, Rauch der Maaracha | `werkzeuge/figuren.mjs`, `figuren.js`, `feuer.js`                                         | jedes Gewand hat eine Stelle oder steht als Annahme                             |
+| 4.5 | Kammern einzeln einrichten (Middot 1:6–9; 2:5; 5:3–4), Treppen, Türen, Riegel, Schlafende im Beit HaMoked (Middot 1:8; Tamid 1:1)                                       | `bau.js`, `gelaende.js`                                                                   | jede Kammer der Mischna ist betretbar oder nennt den Grund                      |
+| 4.6 | Leistungsrunde: kleinere Dateien, Nachladen je Bereich                                                                                                                  | –                                                                                         | Telefon ab 30 Bilder je Sekunde, sparsame Stufe bleibt kühl                     |
+
+**4.1 ist erledigt.** Der Lichtraum gilt nur im Mikdash; in Jerusalem, im Land und in den Räumen von 13.1 bleibt offener
+Himmel. Er wird bei jedem Umbau (offenes Heichal, Kammern nach Rambam, Tore zu) im Hintergrund neu gerechnet, rund zwei
+Sekunden; so lange gilt der alte Stand.
+
+## Etappe 5 bis 8 · noch zu zerlegen
 
 **5 Rollen, Zugang, Opfer.** Zugangsregeln aus `src/mikdash/kedusha.js` (Kelim 1:6–9) · Pilgerweg · vier Lose (Joma 2) · Terumat HaDeschen (Tamid 1:4) ·
 Tamid Schritt für Schritt (Tamid 3–7), je Kapitel ein Paket · Ketoret · Birkat Kohanim · Gesang · Tore öffnen und schließen ·
