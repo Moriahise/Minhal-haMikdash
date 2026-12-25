@@ -335,6 +335,7 @@ for (const [name, a, b] of [
     pruefe(`${name} hinaus`, geheZu(G, b, a, schritt).angekommen);
   }
 pruefe('Soreg hält auf', !geheZu(G, [360, 100], [345, 100]).angekommen);
+pruefe('Abstand zur Südmauer', nah(G.platz(110, 130, 16, 8), 5, 1e-9) && G.platz(110, 130, 16, 2) === 2);
 // Schließt die Kammerlage nach Rambam andere Stellen?
 const RAMBAM = erzeugeGelaende({ kammern: 'rambam' });
 pruefe('Gasit nach der Mischna im Süden', G.stoesst(150, 146, 16)?.was === 'Lischkat HaGasit');
