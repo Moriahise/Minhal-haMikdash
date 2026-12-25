@@ -83,8 +83,11 @@ function baueHinweis(eltern) {
   }
   const { speicher, maus, finger } = eigen.hinweis,
     h = neu('button', 'bt-hinweis', GROB.matches ? finger : maus),
-    // Über dem Bild kann eine Grifffläche liegen; darum wird überall gehorcht, was nicht zur Bedienung gehört.
-    griff = (e) => !e.target.closest?.('.bt, .bt-fuss, .ob-menue') && weg();
+    // Nur das Bild selbst zählt, bei »Erleben« die Grifffläche darüber; Tasten überall außer in Bedienelementen.
+    griff = (e) => {
+      const auf = (wo) => e.target.closest?.(wo);
+      if (e.type === 'keydown' ? !auf('.bt, .bt-fuss, .ob-menue, .messen, dialog') : auf('#world, .er-griff')) weg();
+    };
   const weg = () => {
     h.remove();
     abmelden();

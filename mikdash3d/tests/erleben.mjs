@@ -96,11 +96,22 @@ async function stelle(s, ort) {
   await eintrag(s, ort).click();
   await s.waitForTimeout(300);
 }
+/** Wartet, bis die Figur ausgelaufen ist; wahr, wenn das binnen einer Sekunde geschieht. */
+const steht = (s) =>
+  s.evaluate(async () => {
+    const wo = () => P.a.mikdash.camera.ich.auge.join();
+    for (const t0 = performance.now(); performance.now() - t0 < 1000;) {
+      const vor = wo();
+      await new Promise((r) => setTimeout(r, 120));
+      if (vor === wo()) return true;
+    }
+    return false;
+  });
 async function halte(s, taste, ms) {
   await s.keyboard.down(taste);
   await s.waitForTimeout(ms);
   await s.keyboard.up(taste);
-  await s.waitForTimeout(120);
+  if (await s.evaluate(() => !!P.a.mikdash.camera.ich)) await steht(s);
 }
 const elemente = (s) =>
   s.evaluate(
@@ -183,10 +194,7 @@ async function pc(s, pruefe) {
   b = await auge(s);
   pruefe('ein Klick auf den Boden geht dorthin', a.x - b.x > 1.5, a.x - b.x);
   await s.keyboard.press('KeyW');
-  await s.waitForTimeout(150);
-  a = await auge(s);
-  await s.waitForTimeout(400);
-  pruefe('eine Taste bricht den Weg ab', weg(a, await auge(s)) < 0.2);
+  pruefe('eine Taste bricht den Weg ab', await steht(s));
 
   // Tasten in Menüs gehören dem Menü.
   a = await auge(s);
