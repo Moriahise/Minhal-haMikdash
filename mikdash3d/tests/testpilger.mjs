@@ -160,18 +160,20 @@ const MUSS = [
   ['im Heichal vor den Parochot', 51, M, 'Joma 5:1', 'haus'],
   ['im Heichal, Nordwesten', 51, 60, 'Middot 4:7', 'haus'],
   ['im Heichal, Südwesten', 51, 75, 'Middot 4:7', 'haus'],
+  ['Beit HaMoked, Saal', 32, -12, 'Middot 1:6'],
+  ['Beit HaMoked, Kammer der Lämmer', 22, -10, 'Middot 1:6'],
+  ['Beit HaMoked, Kammer des Lechem HaPanim', 47.5, -10, 'Middot 1:6'],
+  ['Beit HaMoked, Kammer der Altarsteine', 48, -19, 'Middot 1:6'],
+  ['Beit HaMoked, Abstieg zum Tauchbad', 20, -23.8, 'Middot 1:6'],
 ];
 // Orte aus dem Verzeichnis der Dienstblätter, die das Modell nur als massiven Bau kennt: Dorthin gibt es mit Absicht
 // keinen Weg. Wird einer geöffnet, schlägt die Prüfung an; dann gehört er hier heraus und nach MUSS.
 const GESCHLOSSEN = {
-  moked: 'Beit HaMoked ist im Modell massiv (Middot 1:7 nennt zwei Tore)',
-  tewila: 'liegt unter dem Beit HaMoked (Middot 1:9)',
   gasit: 'Lischkat HaGasit ist im Modell massiv (Middot 5:4)',
   kodaschim: 'Kodesch HaKodaschim bleibt verschlossen',
 };
 // Dasselbe für die übrigen Kammern, nach ihrem Namen in G.hindernisse
 const MASSIV = [
-  'Beit HaMoked', // Middot 1:6–7
   'Kammer des Pinchas HaMalbisch', // neben Nikanor, Middot 1:4
   'Kammer der Osei Chawitin', // neben Nikanor, Middot 1:4
   'Lischkat HaMelach', // Middot 5:3
@@ -187,7 +189,7 @@ const ZIELE = [
   ...MUSS.map(([name, x, y, , wo]) => [name, x, y, wo === 'haus']),
   ...ORTE_ZU_FUSS.map((o) => ['Erleben: ' + o.name, o.ort[0], o.ort[1], imHaus(...o.ort)]),
   ...Object.entries(ORTE)
-    .filter(([id]) => !GESCHLOSSEN[id])
+    .filter(([id]) => !GESCHLOSSEN[id] && id !== 'tewila') // das Tauchbad liegt unter dem Beit HaMoked
     .map(([id, o]) => ['Dienstblatt: ' + id, o.x, o.y, imHaus(o.x, o.y)]),
 ];
 
@@ -630,7 +632,7 @@ function erkunde(G, { torOffen = true, F = 0.5, menge = 1, zuFuss = true, ganz =
 
   // 8. Jedes offene Tor gerade hindurch, in beiden Richtungen, mittig und an beiden Seiten
   for (const t of G.tore) {
-    // blind: Die Pförtchen neben Nikanor enden über den Stufen, das Tor des Beit HaMoked an dessen massivem Bau.
+    // blind: Die Pförtchen neben Nikanor enden über den Stufen.
     if (t.blind || !t.offen || !offen(t.id)) continue;
     const [vx, vy] = t.quer ? [1, 0] : [0, 1];
     for (const r of [1, -1])

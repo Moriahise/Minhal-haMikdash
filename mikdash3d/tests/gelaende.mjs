@@ -294,7 +294,7 @@ function geheZu(G, von, ziel, schritt = 0.14, o) {
 const SCHRITTE = [0.02, 0.14, 0.29, 7];
 
 // Tore: offen von beiden Seiten zu durchschreiten, geschlossen von keiner
-pruefe('16 Tore in beiden Zuständen', G.tore.length === 16 && ZU.tore.length === 16);
+pruefe('17 Tore in beiden Zuständen', G.tore.length === 17 && ZU.tore.length === 17);
 pruefe('alle Tore offen', G.tore.every((q) => q.offen)); // prettier-ignore
 pruefe('alle Tore geschlossen', ZU.tore.every((q) => !q.offen)); // prettier-ignore
 pruefe('Tadi ist gewöhnlich geschlossen', erzeugeGelaende().tore.filter((q) => !q.offen).map((q) => q.id).join() === 'tadi'); // prettier-ignore
@@ -303,17 +303,15 @@ for (const q of G.tore) {
     weit = aussen ? 2.3 : 3.9;
   const an = (l, s = 0) => (q.quer ? [q.mitte[0] + l, q.mitte[1] + s] : [q.mitte[0] + s, q.mitte[1] + l]);
   for (const schritt of SCHRITTE)
-    for (const s of q.breite > 5 ? [0, -4, 4] : [0, 0.5])
+    for (const s of q.breite > 5 ? [0, 1 - q.breite / 2, q.breite / 2 - 1] : [0, 0.5])
       for (const r of [-1, 1]) {
-        // blinde Tore: Moked von Süden, Pförtchen von Westen bis auf die Schwelle
-        const heran = q.id === 'moked' ? 1 : -1;
-        if (q.blind && r !== heran) continue;
+        if (q.blind && r > 0) continue; // blinde Tore: die Pförtchen, von Westen bis auf die Schwelle
         const p = geheZu(G, an(r * weit, s), q.blind ? an(-r * 1.8, s) : an(-r * weit, s), schritt);
         pruefe(`${q.name} offen, von ${r}, ${s} daneben, Schritt ${schritt}`, p.angekommen, JSON.stringify(p));
       }
   for (const schritt of [0.14, 100])
     for (const r of [-1, 1]) {
-      if (q.blind && r !== (q.id === 'moked' ? 1 : -1)) continue;
+      if (q.blind && r > 0) continue;
       const von = an(r * (q.id === 'heichal' ? 4.5 : weit)),
         ziel = an(-r * 60),
         l = Math.hypot(ziel[0] - von[0], ziel[1] - von[1]);
@@ -490,7 +488,6 @@ for (let x = 22; x < 49; x += 0.9)
 for (const [x, y, weit, name] of [
   [149, 137, 3, 'Kammertür'],
   [100, -10, 11, 'mitten in einer Kammer'],
-  [35, -16, 20, 'mitten im Beit HaMoked'],
   [78, M, 1.3, 'im goldenen Altar'],
   [500, 60, 100, 'weit draußen'],
   [-300, -300, 300, 'jenseits der Ecke'],

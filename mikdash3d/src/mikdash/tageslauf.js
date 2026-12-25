@@ -39,6 +39,7 @@ import {
   KIPONOS,
   KORBANTOR,
   M,
+  AUS_MOKED,
   MOKED,
   NIZOZ,
   NORD,
@@ -103,7 +104,7 @@ const CHEL_S = 157;
 const WACHEN = [
   { p: [122, 138], z: 45.6, d: NORD, k: 1, weit: 3, weg: [] }, // Beit Awtinas, Obergemach
   { p: [122, -6], z: 45.6, d: SUED, k: 1, weit: 3, weg: [] }, // Beit HaNizoz, Obergemach
-  { p: [35, 3], d: SUED, k: 1, weit: 2.6, von: MOKED, weg: [] },
+  { p: [35, 3], d: SUED, k: 1, weit: 2.6, von: MOKED, weg: AUS_MOKED },
   { p: [110, 380], d: NORD, weit: 3, von: CHULDA_W, weg: [] },
   { p: [190, 380], d: NORD, weit: 3, von: CHULDA_O, weg: [] },
   { p: [-92, M], d: OST, weit: 3, von: KIPONOS, weg: [[-96, M]] },

@@ -17,7 +17,11 @@ const KAMMER = [150, 136.5], // südliche Kammer am Hof: Lischkat HaGasit nach d
   VOR_GERAETE = [100, 129],
   HOLZ = [60, 136.5],
   VOR_HOLZ = [60, 129],
-  MOKED = [35, -4],
+  MOKED = [22.5, -9], // Kammer der Lämmer, im Südwesten des Beit HaMoked (Middot 1:6)
+  AUS_MOKED = [
+    [28.5, -9],
+    [33.2, -5.5],
+  ],
   VOR_MOKED = [35, 6],
   KORBANTOR = [80, -4],
   NIZOZ = [122, -4],
@@ -79,12 +83,23 @@ function flamme(x, y, licht = 0) {
   m.fuege('flammen', { x, y, z: hoehe(x, y) + 2.7, breite: 0.6, hoehe: 1, licht });
 }
 /** Figur mit eigener Schrittfolge. Gibt die Stelle zurück, solange sie zu sehen ist. */
+/** Wer aus dem Beit HaMoked kommt oder dorthin geht, nimmt Kammertür und Tor. */
+function durchMoked(start, schritte) {
+  return schritte.map((s, i) => {
+    if (!s.w) return s;
+    let weg = s.w;
+    if (!i && start === MOKED) weg = [...AUS_MOKED, ...weg];
+    if (weg.at(-1) === MOKED) weg = [...weg.slice(0, -1), ...AUS_MOKED.toReversed(), MOKED];
+    return weg === s.w ? s : { ...s, w: weg };
+  });
+}
 function zeige(id, ab, bis, start, schritte, o) {
   if (T < ab) return null;
+  schritte = durchMoked(start, schritte);
   return male(id, stelle(planen(start, schritte, ab, bis), T), o);
 }
 function zeigeTier(art, id, ab, bis, start, schritte) {
-  const p = T < ab ? null : stelle(planen(start, schritte, ab, bis), T);
+  const p = T < ab ? null : stelle(planen(start, durchMoked(start, schritte), ab, bis), T);
   if (p) w.tier(art, id, p.x, p.y, p.d, p.geht, hoehe(p.x, p.y));
   return p;
 }
@@ -152,6 +167,7 @@ export {
   KORBANTOR,
   M,
   MAJIM,
+  AUS_MOKED,
   MOKED,
   NIZOZ,
   NORD,

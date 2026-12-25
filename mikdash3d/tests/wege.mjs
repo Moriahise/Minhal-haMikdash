@@ -81,7 +81,7 @@ function gehe(name, a, b, { G: g = G, W: w = W, schritte = [0.03, 0.14, 0.29] } 
 
 // ---------- Vom Chulda-Tor zu allen Orten ----------
 // Diese Orte liegen mitten in Bauten, die im Modell massiv sind
-const MASSIV = { mischna: ['moked', 'gasit', 'parwa'], rambam: ['moked', 'gasit', 'parwa'] };
+const MASSIV = { mischna: ['gasit', 'parwa'], rambam: ['gasit', 'parwa'] };
 const RAMBAM = erzeugeGelaende({ kammern: 'rambam' }),
   WR = erzeugeWege(RAMBAM);
 for (const [lage, g, w] of [

@@ -7,6 +7,7 @@ import {
   BERG,
   HEICHAL,
   HOEHE,
+  MOKED,
   NASHIM,
   SCHOFAROT,
   TOR,
@@ -415,11 +416,7 @@ function hoefe(m, o) {
       [w, h] = BR[n] || BR.default;
     kammer(p, false, w, h, n);
   });
-  // Beit HaMoked: großer Kuppelraum, halb im Chel (Middot 1:6)
-  m.box(17, -27, 8, 36, 22, zK + 16 - 8, F.stein2, QUADER);
-  m.box(16.4, -27.6, zK + 16, 37.2, 23.2, 1, F.sims, MARMOR);
-  kuppel(m, 35, -16, zK + 17, 10, F.stein, QUADER);
-  tor(m, false, 35, -28, 1, 10, 1, { h: 12, b: 7, offen: false });
+  moked(m);
   // Ezrat Naschim
   const N = NASHIM,
     zn = HOEHE.nashim,
@@ -512,6 +509,129 @@ function halbrund(m, x, y, r, z, h) {
     m.quad(P(a, z), P(a, z + h), P(b, z + h), P(b, z), c, MARMOR, [Math.cos((a + b) / 2), 0, Math.sin((a + b) / 2)]);
     m.tri([x, z + h, y], P(b, z + h), P(a, z + h), c, MARMOR, [0, 1, 0]);
   }
+}
+/** Beit HaMoked (Middot 1:6–9), innen wie außen; die Maße stehen in masse.js */
+function moked(m) {
+  const { x0, x1, y0, y1, wand: d, z, h, saal, grenze, tueren, tuer, tor: t, feuer, tafel, stufen, abstieg: a } = MOKED,
+    dach = z + h,
+    innen = [x0 + d, x1 - d],
+    nord = y0 + d;
+  // Unterbau; über dem Abstieg bleibt der Boden offen.
+  const tief = z - a.n * 0.5;
+  m.box(x0, y0, 8, x1 - x0, y1 - y0, tief - 8, F.stein2, QUADER);
+  for (const [ax, bx, ay, by] of [
+    [x0, a.x0, y0, y1],
+    [a.x0, a.x1, y0, a.y0],
+    [a.x0, a.x1, a.y1, y1],
+    [a.x1, x1, y0, y1],
+  ])
+    m.box(ax, ay, tief, bx - ax, by - ay, z - tief, F.boden, PFLASTER);
+  // Außenmauern; im Süden schließt die Mauer der Asara den Raum.
+  mauer(m, false, x0, x1, y0, d, z, dach, [[t.x, t.b, z, z + t.h]], F.stein2, QUADER, false);
+  for (const x of [x0, x1 - d]) mauer(m, true, nord, y1, x, d, z, dach, [], F.stein2, QUADER, false);
+  // Dach mit der Kuppel über dem Saal; vom Kreis bis zum Quadrat reicht ein Kranz
+  const [kx, ky, r] = [35, -16, 9.9];
+  for (const [ax, bx, ay, by] of [
+    [x0 - 0.6, x1 + 0.6, y0 - 0.6, ky - r],
+    [x0 - 0.6, x1 + 0.6, ky + r, y1 + 0.6],
+    [x0 - 0.6, kx - r, ky - r, ky + r],
+    [kx + r, x1 + 0.6, ky - r, ky + r],
+  ])
+    m.box(ax, ay, dach, bx - ax, by - ay, 1, F.sims, MARMOR);
+  const kreis = (i, eckig) => {
+    const w = (i / 28) * 2 * Math.PI,
+      [c, s] = [Math.cos(w), Math.sin(w)],
+      l = eckig ? r / Math.max(Math.abs(c), Math.abs(s)) : r;
+    return [kx + c * l, dach + 0.98, ky + s * l];
+  };
+  for (let i = 0; i < 28; i++)
+    m.quad(kreis(i, true), kreis(i), kreis(i + 1), kreis(i + 1, true), F.stein2, QUADER, [0, 1, 0]);
+  kuppel(m, kx, ky, dach + 0.98, r, F.stein, QUADER);
+  // Tür zum Chel und die Stufen davor
+  tor(m, false, t.x, y0, d, z, 1, { h: t.h, b: t.b, mat: HOLZ, farbe: F.zeder });
+  treppe(m, t.x - 9, t.x + 9, y0 - 6, y0, bergboden(t.x), z, 's');
+  // Vier Kammern (Middot 1:6): Trennwände mit Türen zum Saal
+  const oeffnungen = tueren.map((y) => [y, tuer.b, z, z + tuer.h]);
+  for (const x of [saal[0] - 1, saal[1]]) {
+    mauer(m, true, nord, y1, x, 1, z, dach, oeffnungen, F.stein, QUADER, false);
+    for (const y of tueren)
+      for (const [ay, by, h0, h1] of [
+        [y - tuer.b / 2 - 0.5, y - tuer.b / 2, 0, tuer.h + 0.5],
+        [y + tuer.b / 2, y + tuer.b / 2 + 0.5, 0, tuer.h + 0.5],
+        [y - tuer.b / 2, y + tuer.b / 2, tuer.h, tuer.h + 0.5],
+      ])
+        m.box(x - 0.1, ay, z + h0, 1.2, by - ay, h1 - h0, F.zeder, HOLZ);
+  }
+  for (const [ax, bx] of [
+    [innen[0], saal[0] - 1],
+    [saal[1] + 1, innen[1]],
+  ])
+    m.box(ax, grenze - 0.5, z, bx - ax, 1, h, F.stein, QUADER);
+  // »Und Köpfe von Mosaiksteinen trennen zwischen Heiligem und Profanem«
+  const steine = [F.techelet, F.marmor, F.rot, F.marmor];
+  for (let i = 0; i < 36; i++) m.box(saal[0] + i * 0.5, grenze - 0.25, z, 0.5, 0.5, 0.03, steine[i % 4], MARMOR);
+  // Stufen aus Stein ringsum, auf ihnen schlafen die Ältesten des Beit Aw (Middot 1:8; Tamid 1:1)
+  for (const [ax, bx, ay, by, hoch] of stufen) m.box(ax, ay, z, bx - ax, by - ay, hoch, F.sims, PFLASTER);
+  // Feuerstelle, an der sich die Kohanim wärmen
+  m.cylinder(feuer[0], feuer[1], z, 1.7, 0.6, F.stein2, 14, 1.6, QUADER);
+  m.cylinder(feuer[0], feuer[1], z + 0.6, 1.3, 0.06, '#2c211b', 14, 1.3);
+  for (let i = 0; i < 6; i++) {
+    const w = (i / 6) * Math.PI;
+    const [c, s] = [Math.cos(w) * 1.1, Math.sin(w) * 1.1];
+    m.beam(
+      [feuer[0] - c, z + 0.72 + i * 0.05, feuer[1] - s],
+      [feuer[0] + c, z + 0.9, feuer[1] + s],
+      0.16,
+      '#5a3d28',
+      6,
+      HOLZ,
+    );
+  }
+  m.fuege('flammen', { x: feuer[0], y: feuer[1], z: z + 0.6, breite: 1.9, hoehe: 1.9, licht: 1 });
+  // »Ein Ort war dort, eine Elle auf eine Elle, eine Marmortafel, und ein Ring war daran befestigt und eine Kette, an der
+  // die Schlüssel hingen« (Middot 1:9)
+  m.box(tafel[0] - 0.7, tafel[1] - 0.7, z, 1.4, 1.4, 0.015, '#5b5348', PFLASTER);
+  m.box(tafel[0] - 0.5, tafel[1] - 0.5, z, 1, 1, 0.05, F.marmor, MARMOR);
+  const ringpunkt = (i) => {
+    const w = (i / 8) * 2 * Math.PI;
+    return [tafel[0] + Math.cos(w) * 0.2, z + 0.08, tafel[1] + Math.sin(w) * 0.2];
+  };
+  for (let i = 0; i < 8; i++) m.beam(ringpunkt(i), ringpunkt(i + 1), 0.03, F.bronze, 5, BRONZE);
+  m.beam(ringpunkt(0), [tafel[0] + 0.9, z + 0.05, tafel[1] + 0.3], 0.025, '#6d6a66', 5, BRONZE);
+  for (const s of [0, 0.16, 0.32])
+    m.beam(
+      [tafel[0] + 0.9, z + 0.05, tafel[1] + 0.3],
+      [tafel[0] + 1.35, z + 0.05, tafel[1] + 0.1 + s],
+      0.035,
+      F.eiche,
+      5,
+      HOLZ,
+    );
+  // Südwesten: Lämmer für das Korban, in Hürden mit Stroh (Arachin 2:5: nie weniger als sechs geprüfte)
+  m.box(innen[0], -14.5, z, 6, 9.5, 0.04, '#cdb478', 0);
+  m.box(innen[0], -6.2, z, 3, 1.1, 0.7, F.eiche, HOLZ);
+  // Südosten: die das Lechem HaPanim bereiten; Tisch, Backofen und Regal
+  m.box(47.2, -13.9, z + 1.7, 3.6, 1.5, 0.15, F.marmor, MARMOR);
+  for (const x of [47.4, 50.4]) m.box(x, -13.7, z, 0.25, 1.1, 1.7, F.marmor, MARMOR);
+  m.cylinder(49.4, -6.7, z, 1.4, 1.9, '#a5714d', 14, 0.9);
+  for (const k of [1.2, 2.4, 3.6]) m.box(50.4, -11.4, z + k, 0.6, 3, 0.12, F.zeder, HOLZ);
+  // Nordosten: Dort verwahrten die Chaschmonaim die Steine des Altars, den die Könige Jawans entweiht hatten.
+  for (const [i, [x, y, k]] of [
+    [47.2, -24.6, 0],
+    [48.9, -24.7, 0],
+    [49.2, -23, 0],
+    [47.7, -22.9, 0],
+    [48, -24.4, 1],
+    [49.1, -23.7, 1],
+  ].entries())
+    m.box(x, y, z + k * 1.1, 1.5 + (i % 3) * 0.1, 1.4, 1.1, i % 2 ? '#cbbfa6' : '#bfb39a', QUADER);
+  // Nordwesten: Hier steigt man zum Tauchbad hinab, Lichter zu beiden Seiten des Gangs (Middot 1:9; Tamid 1:1)
+  const tritt = (a.x1 - a.x0 - 1.6) / a.n;
+  for (let i = 1; i < a.n; i++)
+    m.box(a.x1 - i * tritt, a.y0, tief, tritt, a.y1 - a.y0, (a.n - i) * 0.5, F.sims, PFLASTER);
+  m.box(a.x0 - 0.02, a.y0 + 0.3, tief, 0.12, 1.8, 3.4, '#171310', 0);
+  m.fuege('flammen', { x: a.x0 + 0.5, y: a.y1 + 0.35, z: z + 1.9, breite: 0.3, hoehe: 0.5, licht: 0.35 });
+  m.cylinder(a.x0 + 0.5, a.y1 + 0.35, z, 0.09, 1.9, F.bronze, 8, 0.2, BRONZE);
 }
 function kuppel(m, x, y, z, r, farbe, mat) {
   const n = 28,

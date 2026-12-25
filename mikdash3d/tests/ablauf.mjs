@@ -208,7 +208,7 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
       const belegt = (x, y) => raster[Math.floor((y - Y0) / R) * N + Math.floor((x - X0) / R)] === 1;
       // Zugelassene Stellen zum Erscheinen und Verschwinden: [x0, x1, y0, y1]
       const ZUGANG = [
-        [30, 40, -27, -2], // Beit HaMoked
+        [19, 25, -14.5, -5], // Kammer der Lämmer im Beit HaMoked
         [75, 85, -9, -2], // Schaar HaKorban
         [117, 127, -9, -2], // Schaar HaNizoz
         [35, 45, 136, 143], // Schaar HaDelek

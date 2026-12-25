@@ -10,6 +10,7 @@ import {
   BERG,
   HEICHAL,
   HOEHE,
+  MOKED,
   NASHIM,
   SCHOFAROT,
   TOR,
@@ -240,8 +241,7 @@ function baue({ torOffen, kammern, simcha }) {
         const aus = innen > 0 ? y - 6 : y + W;
         if (id !== 'moked')
           treppe('Stufen · ' + name, x - 9, x + 9, aus, aus + 6, bergboden(x), zK, innen > 0 ? 's' : 'n');
-        // Hinter diesem Tor steht im Modell das massive Beit HaMoked
-        tor(id, name, false, x, y, W, zK, innen, id === 'moked' ? { blind: true } : {});
+        tor(id, name, false, x, y, W, zK, innen);
         if (id === 'majim' || id === 'nizoz')
           // Exedra: Pfeiler tragen das Obergemach (Middot 1:5), bau.js
           for (const px of [x - 11, x + 9.6])
@@ -249,9 +249,7 @@ function baue({ torOffen, kammern, simcha }) {
       }
     // Zwölf Stufen im Chel (Middot 2:3)
     treppe('Stufen im Chel', NASHIM.x1 + W, NASHIM.x1 + W + 6, 0, ASARA.y1, 0, HOEHE.nashim, 'w');
-    // Beit HaMoked (Middot 1:6): im Modell massiv, die äußere Tür geschlossen; bau.js
-    kiste('Beit HaMoked', 17, -27, 8, 36, 22, zK + 8);
-    tor(null, 'Beit HaMoked, Tür zum Chel', false, 35, -28, 1, 10, 1, { h: 12, b: 7 });
+    moked();
     // Pinchas HaMalbisch und Osei Chawitin neben Nikanor (Middot 1:4), massiv; bau.js
     for (const [name, y] of [
       ['Kammer des Pinchas HaMalbisch', M - 28],
@@ -332,6 +330,46 @@ function baue({ torOffen, kammern, simcha }) {
     for (const [x, y] of SCHOFAROT) kiste('Schofar für Spenden', x - 0.6, y - 0.6, z, 1.2, 1.2, 2.3, { niedrig: true });
     // Kammern der Instrumente unter Ezrat Jisrael (Middot 2:6): Türen geschlossen
     for (const y of [47, 88]) kiste('Tür zur Kammer der Instrumente', 191.95, y - 2, z, 0.2, 4, 6);
+  }
+  /** Beit HaMoked (Middot 1:6–9) wie moked() in bau.js */
+  function moked() {
+    const { x0, x1, y0, y1, wand: d, z, h, saal, grenze, tueren, tuer, tor: t, feuer, stufen, abstieg: a } = MOKED,
+      w = 'Mauer des Beit HaMoked',
+      tief = z - a.n * 0.5,
+      nord = y0 + d;
+    kiste('Unterbau des Beit HaMoked', x0, y0, 8, x1 - x0, y1 - y0, tief - 8);
+    platte(x0, x1, y0, y1, z);
+    treppe('Stufen · Beit HaMoked', t.x - 9, t.x + 9, y0 - 6, y0, bergboden(t.x), z, 's');
+    mauer(w, false, x0, x1, y0, d, 8, z + h, [[t.x, t.b, z, z + t.h]]);
+    for (const x of [x0, x1 - d]) mauer(w, true, nord, y1, x, d, 8, z + h);
+    tor('moked-chel', 'Beit HaMoked, Tür zum Chel', false, t.x, y0, d, z, 1, { h: t.h, b: t.b });
+    // Trennwände samt Türrahmen, der eine Zehntelelle vorsteht
+    for (const x of [saal[0] - 1, saal[1]])
+      mauer('Kammerwand im Beit HaMoked', true, nord, y1, x - 0.1, 1.2, z, z + h, tueren.map((y) => [y, tuer.b, z, z + tuer.h])); // prettier-ignore
+    kiste('Kammerwand im Beit HaMoked', x0 + d, grenze - 0.5, z, saal[0] - 1 - x0 - d, 1, h);
+    kiste('Kammerwand im Beit HaMoked', saal[1] + 1, grenze - 0.5, z, x1 - d - saal[1] - 1, 1, h);
+    for (const [ax, bx, ay, by, hoch] of stufen) {
+      quader('Steinstufe im Beit HaMoked', ax, bx, ay, by, z, z + hoch, { steig: true });
+      platte(ax, bx, ay, by, z + hoch);
+    }
+    rund('Feuerstelle', feuer[0], feuer[1], 1.7, z, z + 1.2);
+    kiste('Futterkrippe', x0 + d, -6.2, z, 3, 1.1, 0.7, { niedrig: true });
+    kiste('Tisch für das Lechem HaPanim', 47.2, -13.9, z, 3.6, 1.5, 1.85);
+    rund('Backofen', 49.4, -6.7, 1.4, z, z + 1.9);
+    kiste('Regal', 50.4, -11.4, z, 0.6, 3, 3.8);
+    kiste('Steine des entweihten Altars', 47.2, -24.7, z, 3.7, 3.2, 2.2);
+    // Abstieg nach Westen; unten endet das Modell vor dem dunklen Gang.
+    const tritt = (a.x1 - a.x0 - 1.6) / a.n;
+    for (let i = 1; i <= a.n; i++) {
+      const west = i === a.n ? a.x0 : a.x1 - i * tritt,
+        ost = a.x1 - (i - 1) * tritt;
+      if (i < a.n) quader('Abstieg zum Tauchbad', west, ost, a.y0, a.y1, tief, z - i * 0.5, { steig: true });
+      platte(west, ost, a.y0, a.y1, z - i * 0.5);
+    }
+    // Wände des Schachts bis zum Boden des Raums
+    quader('Schacht des Abstiegs', a.x0, a.x1, a.y1, a.y1 + 0.3, tief, z);
+    quader('Schacht des Abstiegs', x0 + d - 0.3, a.x0, a.y0, a.y1, tief, z);
+    rund('Leuchter am Abstieg', a.x0 + 0.5, a.y1 + 0.35, 0.2, z, z + 2);
   }
   function holzstoss(was, x, y, z, l, b, lagen) {
     kiste(was, x, y, z, l, b, 0.78 + (lagen - 1) * 0.72);

@@ -3,7 +3,7 @@
 import './erleben.css';
 import { country } from '../../data/orte.js';
 import { mikdash, waehleBlick, zeigeMikdashOrt } from '../../mikdash/ansicht.js';
-import { STUFEN, stufe } from '../../mikdash/kedusha.js';
+import { STUFEN, imMoked, stufe } from '../../mikdash/kedusha.js';
 import { events, modal, toast } from '../../simulation/engine.js';
 import { roomView } from '../../ui/raumpanel.js';
 import { erzeugeAnsicht } from '../betrachten/index.js';
@@ -17,6 +17,20 @@ const WIPPEN = 'minhal_3d_wippen';
 const RUHIG = matchMedia('(prefers-reduced-motion: reduce)');
 const GROB = matchMedia('(pointer: coarse)');
 const STUFE = new Map(STUFEN.map((s) => [s.id, s]));
+STUFE.set('moked-profan', {
+  name: 'Beit HaMoked',
+  he: 'בֵּית הַמּוֹקֵד',
+  regel: 'Nördlich der Mosaiksteine ist der Raum profan: Hier schlafen die Ältesten des Beit Aw auf den Steinstufen.',
+  stelle: 'Middot 1:6–8; Tamid 1:1',
+});
+STUFE.set('moked-heilig', {
+  name: 'Beit HaMoked · im Heiligen',
+  he: 'בֵּית הַמּוֹקֵד',
+  regel: 'Mosaiksteine trennen Heiliges und Profanes. Südlich davon gilt die Heiligkeit der Asara.',
+  stelle: 'Middot 1:6',
+});
+/** Stufe der Heiligkeit; im Beit HaMoked genauer, weil die Grenze durch den Raum läuft */
+const wo = (x, y) => (imMoked(x, y) ? `moked-${imMoked(x, y)}` : stufe(x, y));
 
 let gang = null,
   huelle = null,
@@ -134,7 +148,7 @@ function takt() {
   huelle.griff.hidden = huelle.feld.hidden = huelle.tafel.hidden = !hier;
   if (!hier) return gang.los();
   const [x, y] = gang.ort,
-    s = stufe(x, y);
+    s = wo(x, y);
   // Wer weitergeht, liest wieder, wo er ist.
   if (gefragt && Math.hypot(x - gefragt[0], y - gefragt[1]) > 8) {
     gefragt = null;

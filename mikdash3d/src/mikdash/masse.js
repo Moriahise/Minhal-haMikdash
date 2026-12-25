@@ -122,6 +122,39 @@ export const ALTAR = {
   einzug: 5 * T,
   rampe: { x0: 141, x1: 157, y1: 122.5 }, // 32 lang, 16 breit (Middot 3:3)
 };
+/**
+ * Beit HaMoked (Middot 1:6–9): großer Kuppelraum an der Nordmauer, vier Kammern darin, »wie Schlafkammern, die sich zu
+ * einem Saal öffnen, zwei im Heiligen und zwei im Profanen«. Die Quellen nennen keine Maße: alle Zahlen sind Annahme.
+ */
+export const MOKED = {
+  x0: 17,
+  x1: 53,
+  y0: -27,
+  y1: -5,
+  wand: 2,
+  z: HOEHE.kohanim,
+  h: 16, // bis zur Decke
+  saal: [26, 44], // dazwischen, x; die Trennwände sind eine Elle dick und stehen außen daran
+  grenze: -15, // y: nördlich davon profan, südlich heilig; »Köpfe von Mosaiksteinen trennen«
+  tueren: [-20.5, -9], // y der Kammertüren
+  tuer: { b: 3.6, h: 8 },
+  tor: { x: 35, b: 7, h: 12 }, // zum Chel
+  feuer: [35, -19.5],
+  tafel: [29.5, -7.6], // Marmortafel von einer Elle mit Ring und Kette für die Schlüssel (Middot 1:9)
+  // »Mit Stufen aus Stein umgeben«: [x0, x1, y0, y1, Höhe über dem Boden]
+  stufen: [
+    [26, 30, -25, -22.4, 0.5],
+    [26, 30, -25, -23.7, 1],
+    [40, 44, -25, -22.4, 0.5],
+    [40, 44, -25, -23.7, 1],
+    [26, 28.6, -18, -15.5, 0.5],
+    [26, 27.3, -18, -15.5, 1],
+    [41.4, 44, -18, -15.5, 0.5],
+    [42.7, 44, -18, -15.5, 1],
+  ],
+  // Abstieg zum Tauchbad in der nordwestlichen Kammer: Stufen von einer halben Elle nach Westen hinab, dann der Gang
+  abstieg: { x0: 19, x1: 24, y0: -25, y1: -22.6, n: 7 },
+};
 // Tore: 20 hoch, 10 breit (Middot 2:3)
 export const TOR = { b: 10, h: 20 };
 export const TORE_SUED = [
@@ -142,6 +175,7 @@ export function bergboden(x) {
 }
 /** Standhöhe an jedem Ort des Modells, für Figuren und Wege. */
 export function standhoehe(x, y) {
+  if (x > MOKED.x0 && x < MOKED.x1 && y > MOKED.y0 && y < 0) return MOKED.z;
   const inY = y >= ASARA.y0 && y <= ASARA.y1;
   if (inY && x >= 0 && x <= 187) {
     const A = ALTAR,
