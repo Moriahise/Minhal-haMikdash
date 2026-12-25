@@ -6,6 +6,9 @@ import { defineConfig } from 'vite';
 // auch app/, seker/ und blaupause/ liegen, die unberührt bleiben müssen.
 export default defineConfig({
   base: './',
+  // Für Prüfungen (PRUEFUNG=1 npx vite …) ohne Überwachung: Sonst liefert der Server geänderte Module mit ?t=… ein
+  // zweites Mal aus, und eine Prüfung spricht mit einem anderen Exemplar als die Seite.
+  server: process.env.PRUEFUNG ? { watch: null, hmr: false } : {},
   build: {
     outDir: '../3d',
     emptyOutDir: true,
