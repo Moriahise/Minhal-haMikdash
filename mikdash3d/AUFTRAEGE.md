@@ -218,6 +218,12 @@ const ton = erzeugeTon({ an, laut, musik }); // berechnete Geräusche, keine Auf
 Himmel. Er wird bei jedem Umbau (offenes Heichal, Kammern nach Rambam, Tore zu) im Hintergrund neu gerechnet, rund zwei
 Sekunden; so lange gilt der alte Stand.
 
+**4.2 ist erledigt.** `src/scene/three/stein.js`: Jede Lage einer Mauer oder eines Pflasters nimmt eine beliebige Lage der
+Textur und beginnt woanders, deshalb wiederholt sich nichts. Dazu kommen Korn und Flecken aus `korn.webp`
+(`werkzeuge/korn.py`), leicht wellige Kanten, schmalere Fugen (`werkzeuge/fugen.py`) und Goldplatten, die einzeln spiegeln.
+In der schnellen Stufe entfallen Korn, Flecken und Wellen. Ohne Grafikkarte gemessen kostet ein Bild dort rund 5 % mehr, in
+der mittleren Stufe rund 13 %.
+
 ## Etappe 5 bis 8 · noch zu zerlegen
 
 **5 Rollen, Zugang, Opfer.** Zugangsregeln aus `src/mikdash/kedusha.js` (Kelim 1:6–9) · Pilgerweg · vier Lose (Joma 2) · Terumat HaDeschen (Tamid 1:4) ·

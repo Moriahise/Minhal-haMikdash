@@ -17,6 +17,7 @@ import { Figuren } from './figuren.js';
 import { Feuer } from './feuer.js';
 import { Blick } from './blick.js';
 import { Lichtraum } from './lichtraum.js';
+import { fein } from './stein.js';
 import { Automatik, LEITER, SPARSTART } from './automatik.js';
 import { chipname, eingebaut, Grafikuhr } from './grafikchip.js';
 
@@ -201,6 +202,7 @@ class Renderer {
       r.setPixelRatio(px);
       r.setSize(W, H, false);
       this.himmel.schattenqualitaet(st.schatten);
+      fein.value = this.stufe === 'schnell' ? 0 : 1;
       this.groesse = g;
       this.schattenfest = null;
     }

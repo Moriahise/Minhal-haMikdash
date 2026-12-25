@@ -3,6 +3,7 @@
 // bleibt das Material mit seinen Grundwerten benutzbar.
 import * as THREE from 'three';
 import { mitLichtraum } from './lichtraum.js';
+import { mitStein } from './stein.js';
 
 /** Materialnummern im Mesh3D-Format. 0–6 stammen aus Version 13.1. */
 export const MAT = {
@@ -121,6 +122,7 @@ function texturen(name) {
     });
   return satz.get(name);
 }
+let kornkarte;
 export function material(nr) {
   const k = KLASSEN[nr] || KLASSEN[0];
   if (k.material) return k.material;
@@ -148,6 +150,7 @@ export function material(nr) {
     m.roughnessMap = t.rau;
     m.aoMap = t.rau;
     m.aoMapIntensity = 0.7;
+    mitStein(m, k.name, () => (kornkarte ||= textur('korn')));
   }
   if (nr === MAT.WASSER) {
     const n = textur('wasser_normal');

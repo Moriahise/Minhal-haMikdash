@@ -499,14 +499,19 @@ function hoefe(m, o) {
     m.box(181.85, y + 2.6, HOEHE.jisrael, 0.2, 2.8, 6, F.zeder, HOLZ);
   }
 }
+const SCHATTENFUGE = '#a89c84';
 function halbrund(m, x, y, r, z, h) {
   const n = 28,
-    c = '#e9dfc8';
+    c = '#e9dfc8',
+    fuss = h * 0.2; // Schattenfuge, sonst verschwimmen die Stufen aus Augenhöhe zu einer Fläche
   for (let i = 0; i < n; i++) {
     const a = -Math.PI / 2 + (i / n) * Math.PI,
       b = -Math.PI / 2 + ((i + 1) / n) * Math.PI,
-      P = (w, zz) => [x + Math.cos(w) * r, zz, y + Math.sin(w) * r];
-    m.quad(P(a, z), P(a, z + h), P(b, z + h), P(b, z), c, MARMOR, [Math.cos((a + b) / 2), 0, Math.sin((a + b) / 2)]);
+      P = (w, zz) => [x + Math.cos(w) * r, zz, y + Math.sin(w) * r],
+      stirn = (u, o, farbe) =>
+        m.quad(P(a, u), P(a, o), P(b, o), P(b, u), farbe, MARMOR, [Math.cos((a + b) / 2), 0, Math.sin((a + b) / 2)]);
+    stirn(z, z + fuss, SCHATTENFUGE);
+    stirn(z + fuss, z + h, c);
     m.tri([x, z + h, y], P(b, z + h), P(a, z + h), c, MARMOR, [0, 1, 0]);
   }
 }
@@ -965,6 +970,7 @@ function heichal(m, o) {
   let p = 130;
   ULAMSTUFEN.forEach((t, i) => {
     m.box(H.x1, M - 30, z + i * 0.5, p - H.x1, 60, 0.5, i % 2 ? '#ece4d2' : '#f1ebdc', MARMOR);
+    m.box(p, M - 30, z + i * 0.5, 0.012, 60, 0.09, SCHATTENFUGE, MARMOR);
     p -= t;
   });
 }
