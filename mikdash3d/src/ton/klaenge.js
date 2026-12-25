@@ -18,18 +18,24 @@ export function filtere(d, rate, art, f, q = 0.707) {
   const w = (2 * Math.PI * Math.min(f, rate * 0.45)) / rate,
     c = Math.cos(w),
     a = Math.sin(w) / (2 * q),
-    [b0, b1, b2] =
-      art === 'tief'
-        ? [(1 - c) / 2, 1 - c, (1 - c) / 2]
-        : art === 'hoch'
-          ? [(1 + c) / 2, -1 - c, (1 + c) / 2]
-          : [a, 0, -a],
-    n = 1 + a;
-  let [x1, x2, y1, y2] = [0, 0, 0, 0];
+    // Zähler je Art: Tief- und Hochpass sind symmetrisch, der Bandpass hat in der Mitte null.
+    n = 1 + a,
+    b0 = (art === 'tief' ? (1 - c) / 2 : art === 'hoch' ? (1 + c) / 2 : a) / n,
+    b1 = (art === 'tief' ? 1 - c : art === 'hoch' ? -1 - c : 0) / n,
+    b2 = art === 'band' ? -b0 : b0,
+    a1 = (2 * c) / n,
+    a2 = (a - 1) / n;
+  let x1 = 0,
+    x2 = 0,
+    y1 = 0,
+    y2 = 0;
   for (let i = 0; i < d.length; i++) {
     const x = d[i],
-      y = (b0 * x + b1 * x1 + b2 * x2 + 2 * c * y1 - (1 - a) * y2) / n;
-    [x2, x1, y2, y1] = [x1, x, y1, y];
+      y = b0 * x + b1 * x1 + b2 * x2 + a1 * y1 + a2 * y2;
+    x2 = x1;
+    x1 = x;
+    y2 = y1;
+    y1 = y;
     d[i] = y;
   }
   return d;
@@ -105,6 +111,12 @@ function fertig(d, rate, spitze, { an = 0.001, aus = 0.03 } = {}) {
   for (let i = 0; i < n; i++) d[i] *= spitze / hoch;
   return d;
 }
+function aufRms(d, rms) {
+  const mittel = d.reduce((a, b) => a + b, 0) / d.length,
+    ist = Math.sqrt(d.reduce((a, b) => a + (b - mittel) ** 2, 0) / d.length);
+  for (let i = 0; i < d.length; i++) d[i] = ((d[i] - mittel) * rms) / ist;
+  return d;
+}
 /** Blendet den Überhang in den Anfang, damit die Schleife ohne Naht läuft, und bringt sie auf den gewünschten RMS. */
 function schleife(d, n, rms) {
   const ueber = d.length - n,
@@ -113,9 +125,7 @@ function schleife(d, n, rms) {
     const u = (Math.PI / 2) * (i / ueber);
     s[i] = d[i] * Math.sin(u) + d[n + i] * Math.cos(u);
   }
-  const mittel = s.reduce((a, b) => a + b, 0) / n,
-    ist = Math.sqrt(s.reduce((a, b) => a + (b - mittel) ** 2, 0) / n);
-  return s.map((x) => ((x - mittel) * rms) / ist);
+  return aufRms(s, rms);
 }
 
 /** Wie der Boden den Fuß erwidert: Stein trocken, Marmor glatt und eine Spur heller, Erde weich und körnig */
@@ -133,12 +143,12 @@ export function schritt(rate, zufall, { grund = 'stein', eile = 0 } = {}) {
     d = leer(rate, 0.26),
     w = (a, b) => zwischen(zufall, a, b),
     rolle = w(0.052, 0.068) * (1 - 0.5 * eile);
-  toene(d, rate, 0.002, w(84, 104), w(0.014, 0.019), 0.42 * g.dumpf * (1 + 0.4 * eile), 0.5);
+  toene(d, rate, 0.002, w(84, 104), w(0.014, 0.019), 0.3 * g.dumpf * (1 + 0.4 * eile), 0.5);
   toene(d, rate, 0.003, w(190, 235), w(0.009, 0.012), 0.2 * g.dumpf, 0.2);
   const haut = (t, staerke, abkling) =>
     stoss(d, rate, t, { von: 170, bis: g.hoch * w(0.88, 1.12), an: 0.006, abkling, staerke: staerke * g.haut }, zufall);
-  haut(0, 1.25, w(0.012, 0.016));
-  haut(rolle, w(0.6, 0.85), w(0.013, 0.018));
+  haut(0, 1.5, w(0.012, 0.016));
+  haut(rolle, w(1, 1.35), w(0.013, 0.018));
   stoss(d, rate, rolle * 0.4, { von: 900, bis: 2600, an: 0.03, abkling: 0.018, staerke: g.reiben }, zufall);
   return fertig(d, rate, 1);
 }
@@ -146,11 +156,11 @@ export function schritt(rate, zufall, { grund = 'stein', eile = 0 } = {}) {
 export function stab(rate, zufall) {
   const d = leer(rate, 0.7),
     w = (f) => f * zwischen(zufall, 0.97, 1.03);
-  toene(d, rate, 0.001, w(72), 0.045, 0.7, 0.6);
+  toene(d, rate, 0.001, w(72), 0.045, 0.5, 0.6);
   for (const [f, abkling, staerke] of [
     [148, 0.06, 0.5],
-    [352, 0.042, 0.34],
-    [668, 0.026, 0.17],
+    [352, 0.042, 0.52],
+    [668, 0.026, 0.28],
     [1085, 0.014, 0.07],
   ])
     toene(d, rate, 0.001, w(f), abkling, staerke);
@@ -169,6 +179,7 @@ export function tor(rate, zufall) {
     angel[Math.round(t * rate)] += Math.sin(Math.PI * Math.min(1, u * 1.08)) ** 0.8 * w(0.5, 1);
     t += w(0.75, 1.3) / (24 + 30 * Math.sin(Math.PI * u) + 6 * Math.sin(17 * u));
   }
+  const aechzen = leer(rate, 4.6);
   for (const [f, q, staerke] of [
     [118, 7, 2.6],
     [236, 9, 1.7],
@@ -176,20 +187,22 @@ export function tor(rate, zufall) {
     [730, 13, 0.25],
   ]) {
     const teil = filtere(angel.slice(), rate, 'band', f * w(0.96, 1.04), q);
-    for (let i = 0; i < d.length; i++) d[i] += teil[i] * staerke;
+    for (let i = 0; i < d.length; i++) aechzen[i] += teil[i] * staerke;
   }
+  const laut = aechzen.reduce((a, x) => Math.max(a, Math.abs(x)), 0);
+  for (let i = 0; i < d.length; i++) d[i] += (aechzen[i] / laut) * 0.42;
   // Schleifen des Flügels
-  stoss(d, rate, 0.1, { von: 90, bis: 420, an: 1.3, abkling: 0.12, staerke: 0.05 }, zufall);
+  stoss(d, rate, 0.1, { von: 90, bis: 420, an: 1.3, abkling: 0.12, staerke: 0.25 }, zufall);
   for (const [t, staerke] of [
     [TOR_SCHLAG, 1],
     [TOR_SCHLAG + w(0.1, 0.13), 0.42],
   ]) {
-    toene(d, rate, t, 47, 0.24, 0.75 * staerke, 0.5);
+    toene(d, rate, t, 47, 0.24, 0.52 * staerke, 0.5);
     for (const [f, abkling, s] of [
       [82, 0.19, 0.6],
       [131, 0.13, 0.42],
-      [214, 0.09, 0.28],
-      [347, 0.05, 0.16],
+      [214, 0.09, 0.42],
+      [347, 0.06, 0.3],
       // Bronze der Beschläge und Riegel
       [523, 0.42, 0.028],
       [811, 0.34, 0.02],
@@ -226,15 +239,18 @@ export function hahn(rate, zufall) {
           hoch *
           (u < 0.3 ? f0 + (f1 - f0) * Math.sin((Math.PI / 2) * (u / 0.3)) : f1 + (f2 - f1) * ((u - 0.3) / 0.7) ** 2),
         ende = dauer > 1 ? Math.max(0, (u - 0.55) / 0.45) : 0;
-      phase += (2 * Math.PI * f * (1 + 0.008 * zittern[i])) / rate;
+      phase += (2 * Math.PI * f * (1 + 0.012 * zittern[i])) / rate;
       let y = 0;
       for (let k = 1; k <= 7 && k * f < rate * 0.45; k++) {
         const h = k * f;
         // Kehle und offener Schnabel: ein breiter Hügel um 1700 Hz
         y += Math.sin(k * phase + k * k) * (0.25 + 1 / (1 + ((h - 1700) / 800) ** 2)) * k ** -0.7;
       }
-      const huelle = Math.min(1, u * dauer * 40) * Math.min(1, (1 - u) * (dauer > 1 ? 2.2 : 7));
-      d[p] += y * staerke * huelle * (1 - ende * 0.45 * (0.5 + 0.5 * rau[i]));
+      const huelle =
+        Math.min(1, u * dauer * 30) ** 1.5 *
+        Math.min(1, (1 - u) * (dauer > 1 ? 1.7 : 3)) *
+        (0.8 + 0.2 * Math.sin(Math.PI * u));
+      d[p] += y * staerke * huelle * (1 - (0.12 + ende * 0.5) * (0.5 + 0.5 * rau[i]));
     }
     stoss(d, rate, ab, { von: 900, bis: 3200, an: 0.02, abkling: dauer / 4, staerke: 0.25 * staerke }, zufall);
   }
@@ -275,14 +291,18 @@ function knistere(d, rate, { jeSekunde, von, bis, staerke }, zufall) {
     for (let k = 0, s = t; k < schar; k++, s += zwischen(zufall, 0.006, 0.05)) {
       const kraft = Math.min(4, 0.35 * (1 - zufall()) ** -0.7),
         f = zwischen(zufall, von, bis) / (1 + 0.25 * kraft);
-      if (s < dauer - 0.05)
-        stoss(
-          d,
-          rate,
-          s,
-          { von: f * 0.6, bis: f * 1.5, an: 0.0006, abkling: 0.0012 + 0.0016 * kraft, staerke: staerke * kraft },
-          zufall,
-        );
+      if (s > dauer - 0.05) continue;
+      const knack = leer(rate, 0.05),
+        ab = Math.round(s * rate);
+      stoss(
+        knack,
+        rate,
+        0,
+        { von: f * 0.6, bis: f * 1.5, an: 0.0006, abkling: 0.0012 + 0.0016 * kraft, staerke: 1 },
+        zufall,
+      );
+      const hoch = knack.reduce((a, x) => Math.max(a, Math.abs(x)), 1e-9);
+      for (let i = 0; i < knack.length; i++) d[ab + i] += (knack[i] / hoch) * staerke * kraft;
     }
   }
 }
@@ -299,8 +319,9 @@ function flamme(rate, zufall, { dauer, tief, hauch, flackern, tiefe, knistern, r
     const h = Math.max(0.1, 1 + tiefe * schnell[i] + 0.3 * langsam[i]);
     d[i] = unten[i] * h * h + oben[i] * 0.42 * h;
   }
-  knistere(d, rate, knistern, zufall);
   filtere(d, rate, 'hoch', 45);
+  aufRms(d, 1); // Die Knister zählen in Vielfachen des Brausens.
+  knistere(d, rate, knistern, zufall);
   return schleife(d, n, rms);
 }
 /** Fackel: flatternde kleine Flamme, dazu Harz und Fasern, die knistern (Schleife) */
@@ -311,7 +332,7 @@ export const fackel = (rate, zufall) =>
     hauch: 1100,
     flackern: 13,
     tiefe: 0.55,
-    knistern: { jeSekunde: 3.2, von: 1500, bis: 5200, staerke: 0.55 },
+    knistern: { jeSekunde: 3.2, von: 1500, bis: 5200, staerke: 2.4 },
     rms: 0.1,
   });
 /** Großes offenes Feuer: tiefes, ruhiges Brausen, Knacken der Scheite (Schleife) */
@@ -322,7 +343,7 @@ export const feuer = (rate, zufall) =>
     hauch: 650,
     flackern: 6,
     tiefe: 0.35,
-    knistern: { jeSekunde: 4.5, von: 700, bis: 3200, staerke: 0.6 },
+    knistern: { jeSekunde: 4.5, von: 700, bis: 3200, staerke: 1.7 },
     rms: 0.1,
   });
 /** Nachtluft: weicher Wind, der sehr langsam an- und abschwillt (Schleife) */

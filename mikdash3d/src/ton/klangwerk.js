@@ -5,13 +5,14 @@
 // Richtung und Entfernung rechnet raum.js; das ist auf dem Telefon viel billiger als ein PannerNode je Quelle und
 // verschiebt nichts ganz auf ein Ohr.
 import { GEHEN, LAUFEN } from '../kern/kern.js';
-import { fackel, feuer, grille, hahn, schritt, stab, tor, wind } from './klaenge.js';
-import { SCHALL, abnahme, grenzfrequenz, impulsantwort, ortung, RAEUME } from './raum.js';
+import { SCHALL, abnahme, grenzfrequenz, ortung, RAEUME } from './raum.js';
+import { rechne as sofort } from './rechner.js';
 
 export const DAUERND = 10, // Fackeln und Feuer zugleich hörbar
   EINMALIG = 5; // Schritte, Stoß, Tor … zugleich, dazu eines, das gerade verdrängt wird; zusammen höchstens 16
 const SEITE = 0.75, // auch das abgewandte Ohr hört noch etwas
-  RATE = 24000, // Schleifen: 12 kHz genügen, halber Speicher
+  RATE = 24000, // für lange Klänge: 12 kHz genügen, halber Speicher
+  GROB = new Set(['fackel', 'feuer', 'wind', 'tor', 'hahn']),
   FASSUNGEN = 7; // verschiedene Schritte je Untergrund und Gangart
 
 /** pegel: Spitze (Einmalgeräusche) oder RMS × 10 (Schleifen) in der Entfernung »nah«; hall: Anteil im Raum */
@@ -24,6 +25,7 @@ const ARTEN = {
   hahn: { pegel: 0.2, nah: 60, reich: 1500, hall: 0.9 },
   grille: { pegel: 0.012, nah: 60, reich: 400, hall: 0.3 },
 };
+const DAUER = new Set(['fackel', 'feuer']);
 const WIND = 0.028, // RMS × 10 in tiefer Nacht unter freiem Himmel
   LUFT = { offen: 1, halle: 0.65, innen: 0.12 }; // wie viel davon in den Raum dringt
 
@@ -37,9 +39,13 @@ const KENNLINIE = Float32Array.from({ length: 4097 }, (_, i) => {
 /**
  * @param ctx AudioContext oder OfflineAudioContext
  * @param o.zufall Zufallszahlen 0 … 1
+ * @param o.rechne (auftrag, fertig) => void: berechnet einen Klang, siehe rechner.js
  * takt() etwa zwölfmal je Sekunde aufrufen: Er wählt die nächsten Quellen aus und führt Richtung und Entfernung nach.
  */
-export function erzeugeKlangwerk(ctx, { zufall = Math.random } = {}) {
+export function erzeugeKlangwerk(
+  ctx,
+  { zufall = Math.random, rechne = (auftrag, fertig) => fertig(sofort(auftrag)) } = {},
+) {
   let knoten = 0;
   const neu = (k) => (knoten++, k),
     weg = (...l) => {
@@ -57,7 +63,7 @@ export function erzeugeKlangwerk(ctx, { zufall = Math.random } = {}) {
   const ziele = new WeakMap();
   function fuehre(param, wert, traege) {
     const alt = ziele.get(param);
-    if (alt !== undefined && Math.abs(alt - wert) <= 0.002 * Math.abs(alt)) return;
+    if (alt !== undefined && Math.abs(alt - wert) <= 0.005 * Math.abs(alt)) return;
     ziele.set(param, wert);
     param.setTargetAtTime(wert, ctx.currentTime, traege);
   }
@@ -74,29 +80,35 @@ export function erzeugeKlangwerk(ctx, { zufall = Math.random } = {}) {
   hallweg.channelCount = 1;
   hallweg.channelCountMode = 'explicit';
 
-  // ---- Klänge, erst berechnet, wenn sie gebraucht werden ----
+  // ---- Klänge: einmal bestellt, dann aus dem Vorrat; bis sie berechnet sind, gibt puffer() null ----
 
-  const vorrat = new Map();
-  function puffer(name, rate, rechne) {
+  const vorrat = new Map(); // Name → AudioBuffer oder null, solange gerechnet wird
+  function puffer(name, art, wie) {
     if (!vorrat.has(name)) {
-      const kanaele = [rechne()].flat(),
-        b = ctx.createBuffer(kanaele.length, kanaele[0].length, rate);
-      kanaele.forEach((d, i) => b.getChannelData(i).set(d));
-      vorrat.set(name, b);
+      const rate = GROB.has(art) ? RATE : ctx.sampleRate;
+      vorrat.set(name, null);
+      rechne({ art, rate, wie, saat: Math.floor(zufall() * 2 ** 32) }, (kanaele) => {
+        const b = ctx.createBuffer(kanaele.length, kanaele[0].length, rate);
+        kanaele.forEach((d, i) => b.getChannelData(i).set(d));
+        vorrat.set(name, b);
+      });
     }
     return vorrat.get(name);
   }
-  const SCHLEIFEN = { fackel, feuer, wind },
-    EINZELN = { stab, tor, hahn, grille },
-    schleife = (art) => puffer(art, RATE, () => SCHLEIFEN[art](RATE, zufall));
-  let letzte = -1;
-  function einzeln(art, { grund = 'stein', tempo = GEHEN }) {
-    const r = ctx.sampleRate;
-    if (art !== 'schritt') return puffer(art, r, () => EINZELN[art](r, zufall));
+  let letzte = 0;
+  function schrittpuffer(grund = 'stein', tempo = GEHEN) {
+    const eile = tempo > (GEHEN + LAUFEN) / 2 ? 1 : 0,
+      alle = Array.from({ length: FASSUNGEN }, (_, i) =>
+        puffer(`schritt ${grund} ${eile} ${i}`, 'schritt', { grund, eile }),
+      );
     // Nie zweimal nacheinander derselbe Schritt
     letzte = (letzte + 1 + Math.floor(zufall() * (FASSUNGEN - 1))) % FASSUNGEN;
-    const eile = tempo > (GEHEN + LAUFEN) / 2 ? 1 : 0;
-    return puffer(`schritt ${grund} ${eile} ${letzte}`, r, () => schritt(r, zufall, { grund, eile }));
+    return alle[letzte] ?? alle.find(Boolean) ?? null;
+  }
+  /** Was plötzlich gebraucht wird, liegt vorher bereit. */
+  function bereite() {
+    schrittpuffer();
+    for (const art of ['stab', 'tor', 'grille', 'hahn']) puffer(art, art);
   }
 
   // ---- Hall: ein Faltungsknoten; nur beim Wechsel des Ortes laufen kurz zwei ----
@@ -104,12 +116,14 @@ export function erzeugeKlangwerk(ctx, { zufall = Math.random } = {}) {
   let raum = 'offen';
   const hallen = new Map(); // Raum → { ein, faltung, bis }
   function stelleHall() {
-    const t = ctx.currentTime;
+    const t = ctx.currentTime,
+      antwort = puffer('hall ' + raum, 'hall', raum);
+    if (!antwort) return; // bis dahin gilt der alte Hall
     if (!hallen.has(raum)) {
       const ein = pegel(0),
         faltung = neu(ctx.createConvolver());
       faltung.normalize = false;
-      faltung.buffer = puffer('hall ' + raum, ctx.sampleRate, () => impulsantwort(ctx.sampleRate, raum));
+      faltung.buffer = antwort;
       hallweg.connect(ein).connect(faltung).connect(summe);
       hallen.set(raum, { ein, faltung, bis: Infinity });
     }
@@ -206,11 +220,9 @@ export function erzeugeKlangwerk(ctx, { zufall = Math.random } = {}) {
       }
     let frei = DAUERND - zahl(true);
     for (const q of darf)
-      if (!q.stimme && frei-- > 0) {
-        q.stimme = beginne(q.art, q.ort, q.laut, schleife(q.art), {
-          dauernd: true,
-          schnell: 0.94 + 0.12 * zufall(),
-        });
+      if (!q.stimme && puffer(q.art, q.art) && frei-- > 0) {
+        const schnell = 0.94 + 0.12 * zufall();
+        q.stimme = beginne(q.art, q.ort, q.laut, puffer(q.art, q.art), { dauernd: true, schnell });
       }
   }
 
@@ -223,9 +235,9 @@ export function erzeugeKlangwerk(ctx, { zufall = Math.random } = {}) {
   function stelleLuft() {
     const t = ctx.currentTime,
       soll = WIND * nacht * LUFT[raum];
-    if (soll && !luft) {
-      const g = pegel(0),
-        b = schleife('wind');
+    const b = soll ? puffer('wind', 'wind') : null;
+    if (b && !luft) {
+      const g = pegel(0);
       luft = { pegel: g, teile: [g], quellen: [] };
       g.connect(summe);
       // Zweimal dieselbe Schleife an verschiedenen Stellen: Der Wind kommt von keiner bestimmten Seite.
@@ -264,40 +276,42 @@ export function erzeugeKlangwerk(ctx, { zufall = Math.random } = {}) {
       const w = 2 * Math.PI * zufall(),
         weit = 60 + 90 * zufall(),
         ort = { x: ohr.x + weit * Math.sin(w), y: ohr.y + weit * Math.cos(w), z: ohr.z };
-      vorrat.delete('grille'); // jede ruft anders
       spiele('grille', { ...ort, laut: nacht * LUFT[raum] });
+      vorrat.delete('grille'); // die nächste ruft anders
+      puffer('grille', 'grille');
     }
   }
 
   function spiele(art, { x, y, z = ohr.z, laut = 1, grund, tempo }) {
-    const a = ARTEN[art];
-    if (!a || !(laut > 0)) return false;
+    if (!ARTEN[art] || DAUER.has(art) || !(laut > 0)) return false;
     const probe = lage({ art, ort: { x, y, z }, laut }).laut;
     if (probe < 2e-4) return false; // zu weit weg
-    if (zahl(false) > EINMALIG) return false;
+    const geht = art === 'schritt',
+      klang = geht ? schrittpuffer(grund, tempo) : puffer(art, art);
+    if (!klang || zahl(false) > EINMALIG) return false;
     if (zahl(false) === EINMALIG) {
       // Voll: Das leiseste weicht, wenn das neue lauter ist.
       const leise = [...stimmen].filter((s) => !s.dauernd && !s.aus).sort((p, q) => lage(p).laut - lage(q).laut)[0];
       if (!leise || lage(leise).laut >= probe) return false;
       beende(leise, 0.006);
     }
-    const geht = art === 'schritt';
     // Jeder Schritt fällt etwas anders aus; wer schneller geht, tritt fester auf.
     if (geht) laut *= (0.78 + 0.44 * zufall()) * Math.max(0.35, Math.min(1.9, 0.4 + (0.6 * (tempo ?? GEHEN)) / GEHEN));
-    beginne(art, { x, y, z }, laut, einzeln(art, { grund, tempo }), { schnell: geht ? 0.93 + 0.14 * zufall() : 1 });
+    beginne(art, { x, y, z }, laut, klang, { schnell: geht ? 0.93 + 0.14 * zufall() : 1 });
     return true;
   }
 
+  bereite();
   return {
     hoerer(x, y, z, d) {
       Object.assign(ohr, { x, y, z, d });
     },
     quelle(id, was) {
       const alt = quellen.get(id);
-      if (!was || !SCHLEIFEN[was.art] || !ARTEN[was.art] || (alt && alt.art !== was.art)) {
+      if (!DAUER.has(was?.art) || (alt && alt.art !== was.art)) {
         if (alt?.stimme) beende(alt.stimme, 0.15);
         quellen.delete(id);
-        if (!was || !ARTEN[was.art] || !SCHLEIFEN[was.art]) return;
+        if (!DAUER.has(was?.art)) return;
       }
       const { art, x, y, z = 0, laut = 1 } = was,
         q = quellen.get(id) ?? { art, stimme: null };
@@ -321,7 +335,8 @@ export function erzeugeKlangwerk(ctx, { zufall = Math.random } = {}) {
           traege = s.dauernd && ctx.currentTime - (s.ab ??= ctx.currentTime) < 0.8 ? 0.25 : 0.05;
         fuehre(s.pegel.gain, l.laut, traege);
         fuehre(s.hall.gain, l.hall, traege);
-        fuehre(s.filter.frequency, l.hoehen, 0.05);
+        // In kleinen Stufen statt gleitend: Ein gleitendes Filter rechnet der Browser für jeden Abtastwert neu aus.
+        if (Math.abs(l.hoehen / ziele.get(s.filter.frequency) - 1) > 0.05) setze(s.filter.frequency, l.hoehen);
         if (s.seite) fuehre(s.seite.pan, l.seite, 0.05);
       }
     },

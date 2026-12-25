@@ -1,6 +1,7 @@
 // Räumlicher Klang für die Ansicht »Erleben«: Schritte bloßer Füße, Fackeln, Feuer, Tor, Stab und Nachtluft.
 // Alles wird berechnet (klaenge.js); es gibt keine Dateien, keine Instrumente und keine Stimmen.
 import { erzeugeKlangwerk } from './klangwerk.js';
+import { erzeugeRechner } from './rechner.js';
 
 const TAKT = 80, // Millisekunden zwischen zwei Nachführungen
   MUSIK = 0.55; // so laut bleibt die Musik, solange Geräusche zu hören sind
@@ -19,6 +20,7 @@ export function erzeugeTon({ an = true, laut = 0.8, musik = () => {} } = {}) {
     begrenzt = (w) => Math.max(0, Math.min(1, Number(w) || 0));
   let ctx = null,
     werk = null,
+    rechner = null,
     uhr = 0, // Nachführung
     pause = 0, // Aussetzen, sobald es still ist
     vorbei = false,
@@ -63,7 +65,8 @@ export function erzeugeTon({ an = true, laut = 0.8, musik = () => {} } = {}) {
       if (!werk) {
         try {
           ctx = new Kontext({ latencyHint: 'interactive' });
-          werk = erzeugeKlangwerk(ctx);
+          rechner = erzeugeRechner();
+          werk = erzeugeKlangwerk(ctx, { rechne: rechner.rechne });
         } catch {
           return void (ctx = werk = null); // zu viele Kontexte oder kein Ausgabegerät: still weiter
         }
@@ -109,6 +112,7 @@ export function erzeugeTon({ an = true, laut = 0.8, musik = () => {} } = {}) {
       if (vorbei) return;
       vorbei = true;
       if (werk) document.removeEventListener('visibilitychange', gleicheAb);
+      rechner?.ende();
       gleicheAb();
       quellen.clear();
     },
