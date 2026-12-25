@@ -15,6 +15,7 @@
     "test:ablauf": "node tests/ablauf.mjs",
     "test:dienste": "node tests/dienste.mjs",
     "test:musik": "node tests/musik.mjs",
+    "test:ton": "node tests/ton.mjs",
     "test:lieder": "node tests/lieder.mjs",
     "test:automatik": "node tests/automatik.mjs",
     "test:gleichheit": "node tests/gleichheit.mjs",

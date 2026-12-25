@@ -62,7 +62,10 @@ const merke = () => {
 /** Laufender Zustand; für Prüfungen lesbar */
 export const MUSIK = { an: false, id: null, lage: null, durch: null, fertig: false, aus: null, fehler: 0, ton, wahl };
 let blende = 0,
+  daempfung = 1, // 0 … 1, solange anderes zu hören ist
+  leiser = false, // das Lied wird gerade ausgeblendet
   jetzt = null; // Lied oder Ausschnitt, der gerade läuft
+const pegel = () => (wahl.laut / 100) * daempfung;
 const zuEnde = () => MUSIK.fertig || ton.ended;
 
 function lautstaerke(ziel, dauer, dann) {
@@ -76,6 +79,15 @@ function lautstaerke(ziel, dauer, dann) {
     clearInterval(blende);
     dann?.();
   }, 40);
+}
+/**
+ * Musik leiser, solange Geräusche zu hören sind (faktor 0 … 1; 1 = wieder wie eingestellt). Der Regler des Benutzers
+ * bleibt, wie er ist. Auf dem iPhone lässt sich volume nicht ändern; dort geschieht einfach nichts.
+ */
+export function daempfe(faktor) {
+  daempfung = Math.max(0, Math.min(1, faktor));
+  // Ein Ausblenden läuft zu Ende: Das nächste Lied beginnt dann mit der neuen Lautstärke.
+  if (!ton.paused && !leiser) lautstaerke(pegel(), 600);
 }
 function beschrifte(hinweis) {
   const { l, sammlung, vers } = MUSIK.id ? lied(MUSIK.id) : {};
@@ -101,13 +113,14 @@ function spiele(id, sofort) {
     jetzt = lied(id);
     // »#t=« lässt den Browser gleich ab dieser Stelle laden, nicht das ganze Lied
     ton.src = adresse(id) + (jetzt.von ? '#t=' + jetzt.von : '');
-    ton.volume = sofort ? wahl.laut / 100 : 0;
+    leiser = false;
+    ton.volume = sofort ? pegel() : 0;
     beschrifte();
     ton
       .play()
       .then(() => {
         MUSIK.fehler = 0;
-        if (!sofort) lautstaerke(wahl.laut / 100, 900);
+        if (!sofort) lautstaerke(pegel(), 900);
         if (navigator.mediaSession && window.MediaMetadata)
           navigator.mediaSession.metadata = new MediaMetadata({
             title: jetzt.l[0],
@@ -120,8 +133,10 @@ function spiele(id, sofort) {
         if (e.name === 'NotAllowedError') schalte(false, 'Bitte einmal auf „Musik an“ drücken.');
       });
   };
-  if (!sofort && !ton.paused) lautstaerke(0, 700, los);
-  else los();
+  if (!sofort && !ton.paused) {
+    leiser = true;
+    lautstaerke(0, 700, los);
+  } else los();
 }
 /** Nächstes Lied derselben Handlung; am Ende der Reihe von vorn. */
 function weiter() {
@@ -189,6 +204,7 @@ ton.addEventListener('timeupdate', () => {
   if (ton.currentTime >= jetzt.bis) geendet();
   else if (ton.currentTime > jetzt.bis - 0.9 && MUSIK.aus !== MUSIK.id) {
     MUSIK.aus = MUSIK.id;
+    leiser = true;
     lautstaerke(0, 800);
   }
 });
@@ -203,7 +219,7 @@ $('musikweiter').onclick = weiter;
 $('musiklaut').oninput = (e) => {
   wahl.laut = Number(e.target.value);
   clearInterval(blende);
-  ton.volume = wahl.laut / 100;
+  ton.volume = pegel();
   merke();
 };
 $('musikart').onchange = (e) => {
