@@ -178,6 +178,31 @@ mikdash.fuss; // { kern, bild(dt), figuren(netz) }, solange jemand zu Fuß geht;
 
 Gleichzeitig: 3.1, 3.4, 3.5, 3.6.
 
+**Stand:** alle Pakete gebaut. Bereitgestellte Schnittstellen:
+
+```js
+// src/kern/rollen/wache.js (Paket 3.2)
+erzeugeWache({ rolle: 'levi' | 'isch', posten, fackeln }); // → { figuren, regel, befehle } für erzeugeKern
+// Befehle: { wer: 'ich', art: 'wache', was: 'setzen' | 'aufstehen' | 'gruessen' | 'pendeln' | 'folgen' | 'wecken' | … }
+lageDerWache(zustand); // → { lage, knopf, nah, frist }: genau ein Knopf je Lage, Grundlage der Ansicht und der Prüfung
+
+// src/oberflaechen/erleben/wache.js und folgen.js (Pakete 3.3 und 3.7)
+erzeugeWachspiel({ eltern, gang, rolle, ruhe, uhr, beende }); // Text, Quelle und Knopf zu jeder Lage
+
+// src/ton/ (Paket 3.6)
+const ton = erzeugeTon({ an, laut, musik }); // berechnete Geräusche, keine Aufnahmen
+```
+
+### Aus Etappe 3 mitzunehmen
+
+- **Tore der Höfe nachts (4).** Kern und Bild lassen sie offen; der Weg der Runde führt schon außen herum.
+- **Schlafende (4).** Die Augen bleiben beim Schlafen offen, das Modell hat keine Lider. Die Ältesten des Beit Aw und die
+  jungen Kohanim im Beit HaMoked (Middot 1:8; Tamid 1:1) sind noch nicht dargestellt.
+- **Kohen auf Wache (5).** Seine drei Posten stehen im Dienstblatt und im Bild, sind aber noch keine Rolle. Ob ihn beim
+  Einschlafen dasselbe trifft wie einen Levi, ist umstritten; das Dienstblatt nennt die Meinungen.
+- **Geräusche von Tor und Hahn (4).** Berechnet, aber noch nicht eingebaut; erst anhören, dann verwenden.
+- **iPhone.** Ton und Daumenfeld sind mit Chromium geprüft, nicht mit Safari auf einem Gerät.
+
 ## Etappe 4 bis 7 · noch zu zerlegen
 
 **4 Realismus.** Je ein Paket: Tageslicht und Umgebungsschatten · Stein und Marmor aus der Nähe · Gold und Kupfer ·

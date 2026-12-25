@@ -3,7 +3,8 @@
 //   2. Erscheinen und Verschwinden nur an Toren, Kammertüren und wenigen benannten Stellen (Liste ZUGANG).
 //   3. Niemand steht in Mauern oder Geräten, in der Luft oder im Boden (Hindernisraster aus dem gebauten Netz).
 //   4. Einmaliges geschieht genau einmal, in der Reihenfolge der Mischna.
-//   5. Schnelle Stufen: dieselben Szenen wie festgehalten (20b68aa mit den Berichtigungen aus Paket 1.10; ablauf-stand.json).
+//   5. Schnelle Stufen: dieselben Szenen wie festgehalten (20b68aa mit den Berichtigungen aus Paket 1.10
+//      und den Posten und Fackeln der Nachtwache aus Etappe 3; ablauf-stand.json).
 //   6. Ansicht: Wer an der Uhr stellt, sieht sofort den richtigen Dienst; im Zeitraffer bleibt jede Szene acht Sekunden.
 // Aufruf: npm run dev in einem Fenster, dann: node tests/ablauf.mjs
 // Adresse: URL_NEU, sonst http://127.0.0.1:5199/. NUR=Datum,… prüft einzelne Tage in beiden Stufen, NUR=stufen nur Punkt 5 und 6; AUSFUEHRLICH=1 nennt jede Stelle.

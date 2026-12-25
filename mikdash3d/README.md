@@ -69,8 +69,10 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:messen`     | Messseite, stellt danach alles zurück                                                 |
 | `npm run test:ort`        | Ort der Welt: Zahlen, Lage, zehn Heiligkeitsstufen                                    |
 
-Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
+Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
 Dafür `PRUEFUNG=1 npx vite --port 5199` nehmen und nach Änderungen neu starten.
+`node werkzeuge/figuren.mjs --nachtrag` erneuert nur die Bewegungen der Nachtwache in `levi.glb` und `kohen.glb`.
+
 Ohne Grafikkarte höchstens zwei Browserprüfungen zugleich laufen lassen, `test:zeit` allein.
 
 ## Oberflächen

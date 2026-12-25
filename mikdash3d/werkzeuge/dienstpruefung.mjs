@@ -122,6 +122,7 @@ function drucke(b) {
         `${f.name} (${f.art === 'text' ? 'nur Text' : f.art}): ${f.geschieht} [${f.quelle || 'Annahme'}]`,
         '    ',
       ),
+      ...liste(f.sagt).map((r) => `\n${umbruch(`${name(r.wer)}: »${r.de}« ${r.he}`, '      ')}`),
     );
   const streit = [];
   (function gehe(x) {

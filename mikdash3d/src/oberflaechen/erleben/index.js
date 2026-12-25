@@ -7,7 +7,6 @@ import { ALTAR } from '../../mikdash/masse.js';
 import { STUFEN, imMoked, stufe } from '../../mikdash/kedusha.js';
 import { WACHT } from '../../mikdash/tageslauf.js';
 import { ICH, POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
-import { fackelflamme } from '../../scene/fackel.js';
 import { ECHTZEIT, events, modal, plan, refresh, save, sim, toast } from '../../simulation/engine.js';
 import { sunlight } from '../../simulation/tagesablauf.js';
 import { erzeugeTon } from '../../ton/index.js';
@@ -109,7 +108,9 @@ function zeichneLichter(netz) {
       z = gang.kern.gelaende.boden(x, y);
     if (gang.kern.gelaende.stoesst(x, y, z, { r: 0.2 })) continue;
     netz.cylinder(x, y, z, 0.09, 2.7, '#6d4a2c', 6, 0.12);
-    fackelflamme(netz, 9100 + i, x, y, z - 0.1, p.d, 1, 0.8);
+    netz.cylinder(x, y, z, 0.34, 0.12, '#6d4a2c', 8, 0.2); // Fuß
+    netz.cylinder(x, y, z + 2.7, 0.14, 0.2, '#a5673f', 8, 0.34); // Öllampe aus Ton
+    netz.fuege('flammen', { id: 9100 + i, x, y, z: z + 2.84, breite: 0.4, hoehe: 0.65, licht: 0.8 });
   }
 }
 function beginneRolle(rolle, posten) {
