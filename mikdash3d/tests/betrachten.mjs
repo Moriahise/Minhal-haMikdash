@@ -671,6 +671,8 @@ for (const g of ['PC', 'Telefon', 'Telefon quer'])
         const { DREI } = await import('/src/scene/mesh3d.js');
         while (!DREI.renderer?.bereit) await new Promise((r) => setTimeout(r, 100));
         await DREI.renderer.bereit;
+        // Geprüft werden Lage und Sichtlinien, keine Bildpunkte: Ohne Ausmalen sind es viel mehr Bilder je Flug.
+        DREI.renderer.r.render = () => {};
         P.e.setDay('2026-06-10', 5);
         P.z.setzeStufe(86400);
         P.z.setzeLauf(true);

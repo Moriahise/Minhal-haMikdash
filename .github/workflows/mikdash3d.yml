@@ -31,10 +31,11 @@ jobs:
       - run: npm ci
       - name: Maße gegen Middot und Rambam prüfen
         run: npm run test:masse
-      - name: Kern und Gelände prüfen
+      - name: Kern, Gelände und Dienstblätter prüfen
         run: |
           npm run test:kern
           npm run test:gelaende
+          npm run test:dienstblatt
       - name: Grafikautomatik prüfen
         run: npm run test:automatik
       - name: Browser für die Prüfungen
