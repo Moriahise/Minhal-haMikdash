@@ -133,8 +133,15 @@ function fliegeZu(blick) {
   begleitung.dienst = fahrt.e;
   fahrt.haltung = null;
 }
+/** Zu Fuß gibt es keine Kamera, die fahren könnte: Dort bringt begleiter(e) den Menschen selbst zum Dienst. */
+let begleiter = null;
+export const setzeBegleiter = (f) => void (begleiter = f);
 /** Die Kamera fährt zum Ort eines Dienstes; wo dienstblicke.js nichts Näheres nennt, gilt der vorhandene Blick. */
 function fahreZu(e) {
+  if (begleiter) {
+    folge.szene = events.indexOf(e); // sonst brächte »Dienst folgen« gleich noch einmal hin
+    return begleiter(e);
+  }
   const vorhanden = blickZum(e),
     liste = stationen(e, vorhanden),
     seit = (sim.h - e.h) * 3600;
@@ -216,8 +223,9 @@ export function stelleUhr(minuten, fertig) {
 
 export const folge = { an: false, szene: -1 };
 export function folgeDienst() {
-  if (!folge.an || roomView || country.scope !== 'mikdash' || mikdash.szene < 0 || folge.szene === mikdash.szene)
-    return;
+  // »Dienst für Dienst« stellt die Blicke sonst selbst ein (ansicht.js).
+  if (!folge.an && !(begleiter && mikdash.tour)) return;
+  if (roomView || country.scope !== 'mikdash' || mikdash.szene < 0 || folge.szene === mikdash.szene) return;
   folge.szene = mikdash.szene;
   fahreZu(gezeigt());
 }
@@ -227,4 +235,5 @@ export function setzeFolge(an) {
   if (!an) return;
   inDenMikdash();
   folgeDienst();
+  toast(`Dienst folgen: ${dienstname(gezeigt())}`);
 }

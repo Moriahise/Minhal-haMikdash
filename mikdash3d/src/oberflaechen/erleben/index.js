@@ -15,7 +15,7 @@ import { daempfe } from '../../ui/musik.js';
 import { roomView } from '../../ui/raumpanel.js';
 import { erzeugeAnsicht } from '../betrachten/index.js';
 import { neu, schreibe, seitenmenue, unterseite } from '../betrachten/hilfen.js';
-import { dienstname, gezeigt, inDenMikdash, stelleUhr } from '../betrachten/szene.js';
+import { dienstname, gezeigt, inDenMikdash, setzeBegleiter, setzeFolge, stelleUhr } from '../betrachten/szene.js';
 import { wechsle } from '../rahmen.js';
 import { erzeugeGang } from './gehen.js';
 import { ORTE_ZU_FUSS, platzZum } from './orte.js';
@@ -48,6 +48,7 @@ let gang = null,
   huelle = null,
   letzte = null, // Stufe, auf der man zuletzt stand
   zuletzt = null, // wo man die Ansicht verlassen hat
+  beimDienst = null, // Platz, an den der letzte Dienst einen gebracht hat
   gefragt = null, // wo man stand, als man ein Ortsschild antippte
   uhr = 0;
 
@@ -125,6 +126,7 @@ function zeichneLichter(netz) {
   }
 }
 function beginneRolle(rolle, posten) {
+  setzeFolge(false); // auf der Wache bleibt man
   inDenMikdash();
   spiel?.tafel.entferne();
   const ruhe = ohneFeuer(),
@@ -183,6 +185,16 @@ const wachtposten = () =>
 /** Nachts ist der Heichal geschlossen; wer dorthin will, steht vor dem Ulam. */
 const offenerPlatz = (ort) =>
   !mikdash.torOffen && stufe(...ort) === 'heichal' ? ORTE_ZU_FUSS.find((o) => o.id === 'ulam').ort : ort;
+/** Bringt einen dorthin, wo ein Dienst zu sehen ist; wer schon in der Nähe steht, bleibt stehen. */
+function geheZumDienst(e = gezeigt() ?? events[0]) {
+  if (!gang) return;
+  beendeRolle();
+  const platz = offenerPlatz(platzZum(e)),
+    [x, y] = gang.ort;
+  if (platz === beimDienst && Math.hypot(platz[0] - x, platz[1] - y) < 12) return;
+  beimDienst = platz;
+  gang.stelle(platz);
+}
 const ortsmenue = (knopf) =>
   seitenmenue({
     knopf,
@@ -218,7 +230,7 @@ const ortsmenue = (knopf) =>
             unterzeile: dienstname(gezeigt()),
             gruppe: 'Jetzt',
             handlung: true,
-            wahl: () => (beendeRolle(), gang?.stelle(offenerPlatz(platzZum(gezeigt() ?? events[0])))),
+            wahl: () => ((beimDienst = null), geheZumDienst()),
           },
           ...ORTE_ZU_FUSS.map((o) => ({
             text: o.name,
@@ -281,6 +293,7 @@ function beginne(eltern) {
   ton = erzeugeTon({ an: hoert(), musik: daempfe });
   ton.quelle('altar', { art: 'feuer', x: (ALTAR.x0 + ALTAR.x1) / 2, y: (ALTAR.y0 + ALTAR.y1) / 2, z: ALTAR.z + 10 });
   richteGang(offenerPlatz(zuletzt ?? ORTE_ZU_FUSS[0].ort));
+  setzeBegleiter(geheZumDienst);
 }
 /** Baut die eigene Figur neu auf: frei an einem Ort oder mit den Regeln einer Rolle */
 function richteGang(start, regeln = null) {
@@ -340,6 +353,8 @@ function takt() {
 }
 function ende() {
   clearTimeout(uhr);
+  setzeBegleiter(null);
+  beimDienst = null;
   spiel?.tafel.entferne();
   WACHT.spiel = view.ohneSchilder = false;
   zuletzt = gang.ort;

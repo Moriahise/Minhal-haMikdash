@@ -24,6 +24,7 @@ const TEILE = {
   Haus: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: haus },
   Verlassen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: verlassen },
   Telefon: { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: telefon },
+  Dienst: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: dienst },
   Wache: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: wache },
   'Wache Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: wacheTelefon },
   'Telefon quer': { optionen: { viewport: { width: 844, height: 390 }, ...TELEFON }, ablauf: platz },
@@ -311,6 +312,56 @@ async function haus(s, pruefe) {
   await s.keyboard.press('Escape');
   b = await zumHeichal();
   pruefe('nachts ist das Tor des Heichal zu', b.x > 93, b);
+}
+/** Zu Fuß bringt einen jeder Weg über das Dienstmenü zum Dienst, nicht nur die Uhr dorthin. */
+async function dienst(s, pruefe) {
+  const { platzZum } = await import('../src/oberflaechen/erleben/orte.js');
+  const waehle = async (text) => {
+    if (!(await eintrag(s, text).count())) await s.click('.bt-dienst');
+    await eintrag(s, text).click();
+  };
+  /** Wartet, bis man am Platz des Dienstes steht, der gerade zu sehen ist */
+  const beimDienst = async (titel) => {
+    const e = await s
+      .waitForFunction((t) => t.test(P.e.events[P.a.mikdash.szene]?.title ?? ''), titel, { timeout: 15000 })
+      .then(() => s.evaluate(() => (({ title, site }) => ({ title, site }))(P.e.events[P.a.mikdash.szene])));
+    const [x, y] = platzZum(e);
+    return s
+      .waitForFunction(
+        ([x, y]) => Math.hypot(P.a.mikdash.camera.ich.auge[0] - x, P.a.mikdash.camera.ich.auge[2] - y) < 1.5,
+        [x, y],
+        { timeout: 15000 },
+      )
+      .then(
+        () => true,
+        () => false,
+      );
+  };
+  const uhr = (h) => s.evaluate((h) => ((P.e.sim.h = h), P.e.refresh(true)), h);
+  await s.evaluate(() => P.e.setDay('2026-06-10', 10));
+  await stelle(s, 'Osttor');
+  await waehle('Dienst folgen');
+  pruefe('»Dienst folgen« bringt einen gleich zum Dienst', await beimDienst(/Yachid/));
+  pruefe('und sagt es', /Dienst folgen: Korbanot Jachid/.test(await s.locator('#toast').textContent()));
+  await uhr(13);
+  pruefe('beim nächsten Dienst geht man mit', await beimDienst(/Lishkot/));
+  await uhr(20.7);
+  pruefe('auch in die Nacht', await beimDienst(/Nachtwachen/));
+  await waehle('Dienst folgen');
+  const vorher = await auge(s);
+  await uhr(13);
+  await s.waitForFunction(() => /Lishkot/.test(P.e.events[P.a.mikdash.szene]?.title));
+  await s.waitForTimeout(700);
+  const nachher = await auge(s);
+  pruefe('ausgeschaltet bleibt man stehen', Math.hypot(vorher.x - nachher.x, vorher.y - nachher.y) < 0.5, nachher);
+  await s.evaluate(() => P.e.setDay('2026-06-10', 10));
+  await waehle('Tore & Nachtwachen').catch(async () => {
+    await waehle('Alle Dienste des Tages');
+    await eintrag(s, 'Tore & Nachtwachen').click();
+  });
+  pruefe('ein gewählter Dienst bringt einen hin', await beimDienst(/Nachtwachen/));
+  await waehle('Dienst für Dienst');
+  pruefe('»Dienst für Dienst« nimmt einen mit', await beimDienst(/./));
 }
 // ---- Die Nachtwache mitspielen (die Regeln selbst prüft tests/wache.mjs) ----
 const aufgabe = (s) =>

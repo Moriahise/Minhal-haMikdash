@@ -87,7 +87,7 @@ export const dienstmenue = (knopf) =>
             unterseite('Festtage, anderer Tag', '', gehe, 'tage', ''),
             {
               text: 'Dienst folgen',
-              unterzeile: 'Die Kamera geht mit der Uhr mit',
+              unterzeile: mikdash.fuss ? 'Du stehst immer beim laufenden Dienst' : 'Die Kamera geht mit der Uhr mit',
               gruppe: VON_SELBST,
               aktiv: folge.an,
               bleibtOffen: true,
