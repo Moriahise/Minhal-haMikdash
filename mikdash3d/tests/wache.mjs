@@ -50,6 +50,30 @@ function spiele(n, spieler, ende, laenge = 1500) {
   }
   return false;
 }
+/** Folgt den Fackeln, grüßt zurück mit einem Blick, sieht nach, weckt. springt = kürzt lange Wege ab */
+const runde = (springt) => (n, i) => {
+  if (i % 7) return;
+  const { lage, knopf } = n.lage,
+    z = n.kern.zustand,
+    f = z.figuren[ICH];
+  if (!z.wache) return;
+  if (knopf && (knopf !== 'zur-naechsten' || springt)) return n.tu(knopf);
+  if (lage === 'gehen' && !f.auftrag) {
+    const p = POSTEN[z.wache.naechster];
+    n.kern.befehl({ art: 'geheZu', wer: ICH, ziel: [p.x, p.y], tempo: springt ? 5.8 : 2.8 });
+  } else if (lage !== 'gehen' && f.auftrag) n.kern.befehl({ art: 'halt', wer: ICH });
+};
+/** folgt den Trägern wie jemand, der hinter dem Licht hergeht */
+const runde2 = (drin) => (n, i) => {
+  const z = n.kern.zustand,
+    f = z.figuren[ICH],
+    t = z.figuren.f1;
+  if (t.x > 0 && t.x < 186 && t.y > 1 && t.y < 134) drin();
+  if (i % 7) return;
+  if (n.lage.knopf && n.lage.knopf !== 'zur-naechsten') return n.tu(n.lage.knopf);
+  if (n.lage.lage === 'gehen' && abstand(f, t) > 4)
+    n.kern.befehl({ art: 'geheZu', wer: ICH, ziel: [t.x, t.y], tempo: 2.8 });
+};
 const nenne = (n) => `${n.lage.lage}, Phase ${n.kern.zustand.wache?.phase}, Ziel ${n.kern.zustand.wache?.naechster}`;
 const arten = (n, art) => n.alle.filter((e) => e.art === art);
 
@@ -65,11 +89,11 @@ const wach = (n, i) => {
     f = z.figuren[ICH];
   if (!z.wache) return;
   const p = POSTEN[z.wache.posten];
-  if (lage === 'muede' || z.wache.muede > 0.6) {
+  if (lage === 'muede' || (lage === 'wacht' && z.wache.muede > 0.6)) {
     if (knopf === 'aufstehen') return n.tu('aufstehen');
     if (lage === 'muede' && !f.auftrag) {
       // vier Ellen neben den Posten und zurück
-      const s = abstand(f, p) > 2 ? 0 : 4;
+      const s = abstand(f, p) > 2 ? 0 : i % 2 ? 4 : -4;
       n.kern.befehl({ art: 'geheZu', wer: ICH, ziel: [p.x + Math.cos(p.d) * s, p.y - Math.sin(p.d) * s] });
     }
     return;
@@ -90,7 +114,7 @@ for (let i = 0; i < naechte; i++) {
   pruefe(`${wo}: in keiner Wand`, !n.wand, n.wand?.[0]);
 }
 // Wer nichts tut, schläft ein, wird geweckt und hört die anderen; auch danach geht die Nacht weiter.
-for (const posten of [0, 3, 8, 14, 20]) {
+for (const posten of NAECHTE < 20 ? [3] : [0, 3, 8, 14, 20]) {
   const n = nacht('levi', posten, 7 + posten),
     wo = `Levi, ${POSTEN[posten].name}, schläft`;
   const fertig = spiele(n, (m, i) => void (i % 20 || (m.lage.knopf === 'weiter' && m.tu('weiter'))), 'morgen', 2400);
@@ -101,6 +125,52 @@ for (const posten of [0, 3, 8, 14, 20]) {
     saetze = n.alle.slice(e).filter((x) => x.art === 'sagt').slice(0, 2).map((x) => x.satz); // prettier-ignore
   pruefe(`${wo}: Frage und Auskunft`, saetze.join() === 'frage,auskunft', saetze);
   pruefe(`${wo}: niemand hängt`, !n.haenger, n.haenger?.slice(0, 3));
+}
+// Die Folge lässt sich in jedem Augenblick überspringen.
+for (const wann of ['schlaeft-ein', 'beginnt', 'geweckt', 'sagt']) {
+  const n = nacht('levi', 8, 3);
+  let bereit = false;
+  const fertig = spiele(
+    n,
+    (m, i) => {
+      if (i % 20 === 0 && m.lage.knopf === 'weiter') m.tu('weiter');
+      const e = m.alle.at(-1);
+      bereit ||= arten(m, 'schlaeft-ein').length > 0 && e.art === wann && (wann !== 'beginnt' || e.was === 'stab');
+      if (bereit && !m.gesprungen) m.gesprungen = m.tu('ueberspringen') ?? true;
+    },
+    'vorbei',
+    2000,
+  );
+  for (let i = 0; i < 10 && !arten(n, 'vorbei').some((e) => e.wer === ICH && e.wie === 'geweckt'); i++)
+    spiele(n, (m, j) => void (j % 20 || (m.lage.knopf === 'weiter' && m.tu('weiter')) || (arten(m, 'schlaeft-ein').length && m.tu('ueberspringen'))), 'vorbei', 600); // prettier-ignore
+  pruefe(`Überspringen bei ${wann}`, fertig && arten(n, 'vorbei').some((e) => e.wer === ICH && e.wie === 'geweckt'), nenne(n)); // prettier-ignore
+  pruefe(
+    `Überspringen bei ${wann}: er steht wieder`,
+    !n.kern.zustand.figuren[ICH].tut,
+    n.kern.zustand.figuren[ICH].tut,
+  );
+}
+// Vom Tor Nikanor aus geht der Zug außen herum: Nachts sind die Tore der Asara zu.
+{
+  const n = nacht('isch', 3, 9);
+  let innen = 0;
+  spiele(
+    n,
+    (m, i) => {
+      runde(false)(m, i);
+      const f = m.kern.zustand.figuren.f1;
+      if (m.kern.zustand.wache && f.x > 0 && f.x < 186 && f.y > 1 && f.y < 134) innen++;
+    },
+    'vorbei',
+    100,
+  );
+  spiele(
+    n,
+    runde2(() => innen++),
+    'vorbei',
+    400,
+  );
+  pruefe('niemand geht durch die Asara', innen === 0, innen);
 }
 // Wach, aber sitzen geblieben; aufgestanden, aber stumm; fort vom Posten
 for (const [was, wie] of [
@@ -131,19 +201,6 @@ for (const [was, wie] of [
 }
 
 // ---------- Isch Har HaBajit ----------
-/** Folgt den Fackeln, grüßt zurück mit einem Blick, sieht nach, weckt. springt = kürzt lange Wege ab */
-const runde = (springt) => (n, i) => {
-  if (i % 7) return;
-  const { lage, knopf } = n.lage,
-    z = n.kern.zustand,
-    f = z.figuren[ICH];
-  if (!z.wache) return;
-  if (knopf && (knopf !== 'zur-naechsten' || springt)) return n.tu(knopf);
-  if (lage === 'gehen' && !f.auftrag) {
-    const p = POSTEN[z.wache.naechster];
-    n.kern.befehl({ art: 'geheZu', wer: ICH, ziel: [p.x, p.y], tempo: springt ? 5.8 : 2.8 });
-  } else if (lage !== 'gehen' && f.auftrag) n.kern.befehl({ art: 'halt', wer: ICH });
-};
 for (let i = 0; i < NAECHTE - naechte; i++) {
   const n = nacht('isch', i % 21, 1000 + i),
     fertig = spiele(n, runde(i % 5 > 0), 'runde', 2400),

@@ -207,10 +207,11 @@ export function erzeugeKern({
       f.blick = rund(winkel(d));
     },
     /** Eine Handlung an Ort und Stelle; meldet »beginnt« und nach ihrer Dauer »fertig« */
-    tue(f, { was, dauer = null, prop }) {
+    tue(f, { was, dauer = null, prop, clip }) {
       if (typeof was !== 'string' || !was || (dauer !== null && (!zahl(dauer) || dauer < 0))) return 'Handlung fehlt';
       if (f.tut) melde('abgebrochen', f.id, { was: f.tut.was });
       f.tut = { was, ab: z.nr, bis: dauer === null ? null : z.nr + Math.max(1, Math.round(dauer / SCHRITT)) };
+      if (typeof clip === 'string') f.tut.clip = clip; // Bewegung im Bild, siehe scene/kernfiguren.js
       if (prop !== undefined) f.prop = prop;
       f.auftrag = null;
       melde('beginnt', f.id, { was });

@@ -10,7 +10,7 @@ import { Figuren } from '../src/scene/three/figuren.js';
 
 // kernfiguren.js hängt über human3 an der Seite; für die reine Auswahl der Bewegung genügt ein Platzhalter.
 const quelle = readFileSync(new URL('../src/scene/kernfiguren.js', import.meta.url), 'utf8')
-    .replace(/import \{ human3 \}.*\n/, 'const human3 = null;\n')
+    .replace(/import \{ (human3|fackelflamme) \}.*\n/g, 'const $1 = null;\n')
     .replace(/'\.\.\/kern\/kern\.js'/, JSON.stringify(new URL('../src/kern/kern.js', import.meta.url).href)),
   { bewegung } = await import('data:text/javascript,' + encodeURIComponent(quelle));
 

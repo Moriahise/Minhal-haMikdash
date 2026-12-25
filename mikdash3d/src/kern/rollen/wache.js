@@ -18,19 +18,27 @@ export const ICH = 'ich';
 export const WARTET = 10, // Sekunden, die er auf Aufstehen und Gruß wartet …
   PRUEFT = 5; // … und in denen er näher hinsieht (Dienstblatt, Schritte »warten« und »pruefen«)
 
+/** Nachts sind die Tore der Asara verschlossen: Vom Tor Nikanor führt der Weg außen herum. Posten → Zwischenpunkte */
+const UEBER = new Map([
+  [POSTEN.findIndex((p) => p.ort === 'asara-nordost'), [[348, 67.5], [347, -15]]],
+]); // prettier-ignore
+
 const HOERT = 24, // ab hier sieht ein Wächter die Fackeln kommen und steht auf
+  SICHT = 60, // so weit sieht man in der Nacht den Schein der Fackeln
   GRUSSWEITE = 8,
   AM_POSTEN = 9, // so weit darf man umhergehen und steht noch auf seiner Wache
-  ANMARSCH = 105, // so weit entfernt erscheint der Aufseher in der Rolle des Levi
+  NACHBARN = 60, // kürzere Zuwege beginnen eine Wache früher
+  ANMARSCH = 130, // so weit entfernt erscheint der Aufseher in der Rolle des Levi
   VORAUS = 8, // weiter als das laufen die Fackelträger dem Spieler nicht davon
   // Müdigkeit je Sekunde; Annahme, damit eine Wache Aufmerksamkeit verlangt und nicht ermüdet
-  STEHT = 1 / 170,
+  STEHT = 1 / 150,
   SITZT = 1 / 95,
   GEHT = -1 / 45,
-  ANFANG = [0.1, 0.38, 0.58], // zu Beginn jedes Gangs
+  ANFANG = [0.1, 0.45, 0.86], // zu Beginn jedes Gangs
   SCHLAEFER = 0.2, // Anteil der Wächter, die eingeschlafen sind
-  AUFSTEHEN = 1.6,
-  GRUESSEN = 3.2;
+  AUFSTEHEN = 1.6, // der Spieler, aus dem Sitzen
+  ERWACHEN = 4.2, // wer geschlafen hat (Bewegung StandUp)
+  GRUESSEN = 2.8;
 
 const rund = (v) => Math.round(v * 4096) / 4096;
 const weit = (a, b) => Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
@@ -85,6 +93,8 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
   const tut = (f, was) => f.tut?.was === was;
   const auf = (f) => !tut(f, 'sitzen') && !tut(f, 'schlafen') && !tut(f, 'hinsetzen') && !tut(f, 'aufstehen');
   const zeigt = (k, f, ziel) => k.jetzt({ art: 'schau', wer: f.id, d: Math.atan2(ziel.x - f.x, ziel.y - f.y) });
+  const frei = (k, x, y) => k.gelaende.frei?.(x, y) ?? [x, y];
+  const laenge = (weg) => weg.reduce((l, p, i) => l + (i ? weit({ x: p[0], y: p[1] }, { x: weg[i - 1][0], y: weg[i - 1][1] }) : 0), 0); // prettier-ignore
   const wegZu = (k, von, nach) => k.wege?.weg([von.x, von.y], [nach.x, nach.y]) ?? [[von.x, von.y], [nach.x, nach.y]]; // prettier-ignore
 
   function lege(k, z) {
@@ -99,21 +109,25 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
       besucht: 0,
       schliefen: 0,
       geweckt: 0,
+      kommt: levi, // der Aufseher war in diesem Gang noch nicht da
       gemeldet: false,
       gruesste: false,
       los: 0, // so viele Schritte nach den Fackelträgern bricht der Aufseher auf
     };
     for (let i = 0; i < POSTEN.length; i++) if (!levi || i !== posten) richteEin(k, i);
-    if (levi) ruecke(k, ANMARSCH);
-    else brichAuf(k);
+    if (levi) naht(k);
+    else ruecke(k, 14);
   }
-  /** Wie der Wächter vor dem nächsten Besuch dasteht: wach, sitzend oder eingeschlafen */
+  /** Wie der Wächter vor dem nächsten Besuch dasteht: wach, müde oder eingeschlafen */
   function richteEin(k, nr) {
     const f = waechter(k, nr),
       zufall = k.zufall(),
-      was = zufall < SCHLAEFER ? 'schlafen' : zufall < 0.55 ? 'sitzen' : null;
+      schlaeft = zufall < SCHLAEFER;
     if (f.tut) k.jetzt({ art: 'lass', wer: f.id });
-    if (was) k.jetzt({ art: 'tue', wer: f.id, was });
+    if (schlaeft) k.jetzt({ art: 'tue', wer: f.id, was: 'schlafen', clip: 'Sleep' });
+    // Mancher Wachende nickt im Stehen, fährt aber auf, sobald er Licht sieht.
+    if (!schlaeft && zufall < SCHLAEFER + 0.2) f.haltung = { steht: 'Doze' };
+    else delete f.haltung;
   }
 
   // ---------- Der Zug: zwei Fackelträger, dahinter der Aufseher ----------
@@ -122,51 +136,93 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
     const vorn = vorEnde(weg, 3),
       hinten = vorEnde(weg, 4),
       [qx, qy] = [Math.cos(vorn.d), -Math.sin(vorn.d)];
-    return [...[1.9, -1.9].map((s) => k.gelaende.frei?.(vorn.x + qx * s, vorn.y + qy * s) ?? vorn), hinten].map((p) => [
-      p.x ?? p[0],
-      p.y ?? p[1],
-    ]);
+    return [...[1.9, -1.9].map((s) => frei(k, vorn.x + qx * s, vorn.y + qy * s)), [hinten.x, hinten.y]];
   }
   /** Der Zug macht sich zur nächsten Wache auf. */
-  function brichAuf(k) {
+  function brichAuf(k, ueber = UEBER.get(k.zustand.wache.naechster) ?? []) {
+    const w = k.zustand.wache;
+    phase(k, 'geht');
+    w.gruesste = false;
+    w.ueber = ueber.map((p) => [...p]);
+    stecke(k);
+    if (levi) w.los = 24;
+  }
+  /** Das nächste Ziel des Zuges: ein Zwischenpunkt oder die Plätze vor dem Wächter */
+  function stecke(k) {
     const w = k.zustand.wache,
       f = k.zustand.figuren,
       ziel = waechter(k, w.naechster),
-      orte = plaetze(k, ziel, wegZu(k, f[aufseher], ziel));
-    phase(k, 'geht');
-    w.gemeldet = w.gruesste = false;
-    TRAEGER.forEach((id, i) => k.jetzt({ art: 'geheZu', wer: id, ziel: orte[i], tempo: GEHEN }));
+      orte = w.ueber.length
+        ? [-1, 1, 0].map((s) => frei(k, w.ueber[0][0] + s, w.ueber[0][1] + s))
+        : plaetze(k, ziel, wegZu(k, f[aufseher], ziel));
     w.ziele = orte.map((o) => o.map(rund));
-    if (levi) w.los = 24;
+    TRAEGER.forEach((id, i) => k.jetzt({ art: 'geheZu', wer: id, ziel: w.ziele[i], tempo: GEHEN }));
+    if (levi && f[aufseher].auftrag) k.jetzt({ art: 'geheZu', wer: aufseher, ziel: w.ziele[2], tempo: GEHEN });
   }
-  /** Setzt den Zug auf den Weg zur nächsten Wache, `rest` Ellen davor. */
+  /** Setzt den Zug auf den Weg zur nächsten Wache, `rest` Ellen davor. @returns wie weit es wirklich ist */
   function ruecke(k, rest) {
     const w = k.zustand.wache,
       f = k.zustand.figuren,
       ziel = waechter(k, w.naechster),
-      von = POSTEN[(w.naechster + POSTEN.length - 1) % POSTEN.length],
-      weg = wegZu(k, von, ziel);
+      ueber = UEBER.get(w.naechster) ?? [];
+    let weg = [],
+      von = POSTEN[(w.naechster + POSTEN.length - 1) % POSTEN.length];
+    for (const p of [...ueber.map(([x, y]) => ({ x, y })), ziel]) {
+      weg.push(...wegZu(k, von, p));
+      von = p;
+    }
+    // Zwischenpunkte, die schon hinter ihm liegen, entfallen.
+    const offen = ueber.filter(([x, y]) => laenge(weg.slice(weg.findIndex((p) => p[0] === x && p[1] === y))) < rest);
     [
       [TRAEGER[0], rest - 4, 0.9],
       [TRAEGER[1], rest - 4, -0.9],
       [aufseher, rest, 0],
     ].forEach(([id, r, s]) => {
       const p = vorEnde(weg, Math.max(5, r)),
-        ort = k.gelaende.frei?.(p.x + Math.cos(p.d) * s, p.y - Math.sin(p.d) * s) ?? p;
-      Object.assign(f[id], { x: rund(ort.x), y: rund(ort.y), z: rund(k.gelaende.boden(ort.x, ort.y)), vx: 0, vy: 0 });
+        [x, y] = frei(k, p.x + Math.cos(p.d) * s, p.y - Math.sin(p.d) * s);
+      Object.assign(f[id], { x: rund(x), y: rund(y), z: rund(k.gelaende.boden(x, y)), vx: 0, vy: 0 });
       Object.assign(f[id], { d: rund(p.d), auftrag: null });
     });
-    brichAuf(k);
+    brichAuf(k, offen);
+    return Math.min(rest, laenge(weg));
+  }
+  /**
+   * Ein neuer Gang: Der Aufseher kommt von weitem. Liegen die Posten dicht beieinander, besucht er vorher sichtbar die
+   * Nachbarn. @returns Ellen bis zum Spieler
+   */
+  function naht(k) {
+    const w = k.zustand.wache;
+    const strecke = (nr) => laenge(wegZu(k, POSTEN[(nr + POSTEN.length - 1) % POSTEN.length], POSTEN[nr]));
+    let nr = posten,
+      dazu = 0; // Strecke von der ersten besuchten Wache bis zum Spieler
+    for (let l = strecke(nr); l + dazu < NACHBARN; l = strecke(nr)) {
+      dazu += l;
+      nr = (nr + POSTEN.length - 1) % POSTEN.length;
+    }
+    w.kommt = true;
+    w.gemeldet = false;
+    w.naechster = nr;
+    return dazu + ruecke(k, ANMARSCH - dazu);
   }
   /** Die Träger gehen voran, aber nicht davon; bleibt einer hängen, sucht er neu. */
   function fuehreZug(k) {
     const w = k.zustand.wache,
       f = k.zustand.figuren,
       ich = f[aufseher];
+    // Am Zwischenpunkt, oder wer den Weg abgekürzt hat und schon beim Wächter steht
+    const dort = w.ueber.length && weit(ich, waechter(k, w.naechster)) < HOERT;
+    if (dort || (w.ueber.length && weit(ich, { x: w.ueber[0][0], y: w.ueber[0][1] }) < VORAUS)) {
+      w.ueber = dort ? [] : w.ueber.slice(1);
+      stecke(k);
+    }
     TRAEGER.forEach((id, i) => {
       const t = f[id],
         ziel = { x: w.ziele[i][0], y: w.ziele[i][1] };
-      if (weit(t, ziel) < 0.8) return void (t.auftrag || zeigt(k, t, waechter(k, w.naechster)));
+      const fehlt = weit(t, ziel);
+      // Steht jemand auf seinem Platz, bleibt er daneben stehen.
+      if (fehlt < 3 && t.auftrag?.stockt > 8) k.jetzt({ art: 'halt', wer: id });
+      if (fehlt < 3 && !t.auftrag) return void zeigt(k, t, w.ueber.length ? ich : waechter(k, w.naechster));
+      if (fehlt < 0.8) return;
       const davon = !levi && weit(t, ich) > VORAUS && weit(t, ziel) < weit(ich, ziel);
       if (davon) {
         if (t.auftrag) k.jetzt({ art: 'halt', wer: id });
@@ -183,12 +239,9 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
 
   // ---------- Wächter, die das Programm führt ----------
   function fuehreWaechter(k, f, ich) {
-    if (tut(f, 'schlafen') || !auf(f)) {
-      if (tut(f, 'sitzen') && weit(f, ich) < HOERT)
-        k.jetzt({ art: 'tue', wer: f.id, was: 'aufstehen', dauer: AUFSTEHEN });
-      return;
-    }
-    if (weit(f, ich) < HOERT) zeigt(k, f, ich);
+    if (!auf(f) || weit(f, ich) >= HOERT) return;
+    delete f.haltung;
+    zeigt(k, f, ich);
   }
 
   function regel(k) {
@@ -207,7 +260,8 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
     const v = waechter(k, w.naechster),
       ist = levi && w.naechster === posten;
     if (w.phase === 'geht') {
-      if (ist && !w.gemeldet && weit(v, ich) < 60) {
+      if (w.ueber.length) return;
+      if (levi && w.kommt && !w.gemeldet && weit(f[ICH], ich) < SICHT) {
         w.gemeldet = true;
         k.melde('kommt', ICH);
       }
@@ -246,12 +300,12 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
       }
       return;
     }
-    if (w.phase === 'weckt' && t > 1.4) {
+    if (w.phase === 'weckt' && t > 1.2) {
       w.geweckt++;
       w.schliefen++;
       k.melde('geweckt', v.id);
       if (v.id === ICH) w.muede = 0.15;
-      k.jetzt({ art: 'tue', wer: v.id, was: 'aufstehen', dauer: AUFSTEHEN + 0.8 });
+      k.jetzt({ art: 'tue', wer: v.id, was: 'aufstehen', dauer: ERWACHEN, clip: 'StandUp' });
       phase(k, 'stimmen');
     }
     // »Und sie sagen: Was ist das für eine Stimme in der Asara?« (Middot 1:2)
@@ -272,17 +326,18 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
     const w = k.zustand.wache;
     w.gruesste = true;
     zeigt(k, f, k.zustand.figuren[aufseher]);
-    k.jetzt({ art: 'tue', wer: f.id, was: 'gruessen', dauer: GRUESSEN });
+    k.jetzt({ art: 'tue', wer: f.id, was: 'gruessen', dauer: GRUESSEN, clip: 'Greet' });
     k.melde('sagt', f.id, { satz: 'gruss' });
   }
   function schlag(k) {
     phase(k, 'weckt');
-    k.jetzt({ art: 'tue', wer: aufseher, was: 'stab', dauer: 1.4 });
+    k.jetzt({ art: 'tue', wer: aufseher, was: 'stab', dauer: 1.2, clip: 'StaffTap' });
   }
   function vorbei(k, wie) {
     const w = k.zustand.wache,
       nr = w.naechster;
     w.besucht++;
+    if (levi && nr === posten) w.kommt = false;
     k.melde('vorbei', waechter(k, nr).id, { wie, nr });
     w.naechster = (nr + 1) % POSTEN.length;
     if (!levi && w.besucht >= POSTEN.length) {
@@ -298,7 +353,7 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
     const w = k.zustand.wache,
       f = k.zustand.figuren[ICH];
     if (w.phase === 'morgen' || tut(f, 'schlafen')) return;
-    const kommt = w.naechster === posten && weit(f, k.zustand.figuren.isch) < HOERT;
+    const kommt = w.kommt && w.gemeldet;
     let je = tut(f, 'sitzen') ? SITZT : f.vx * f.vx + f.vy * f.vy > 0.3 ? GEHT : STEHT;
     if (kommt && je > 0) je = 0; // die Fackeln halten wach
     w.muede = rund(Math.max(0, Math.min(1, w.muede + je * SCHRITT)));
@@ -307,9 +362,11 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
     k.melde('schlaeft-ein', ICH);
     // Niemand wartet lange im Dunkeln.
     if (w.naechster === posten && weit(f, k.zustand.figuren.isch) > 45) ruecke(k, 45);
-    else if (w.naechster !== posten) {
+    else if (!w.kommt) {
       w.gang = Math.min(GAENGE, w.gang + 1);
       w.naechster = posten;
+      w.kommt = true;
+      w.gemeldet = false;
       ruecke(k, 45);
       k.melde('gang', ICH, { nr: w.gang });
     }
@@ -338,8 +395,9 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
           // Wer schon beim Herankommen grüßt, hält ihn nicht auf.
           if (w.phase === 'geht') phase(k, 'wartet');
           return;
-        case 'weiter': // die Nacht vergeht bis zum nächsten Gang
-          if (!levi || w.naechster === posten || tut(f, 'schlafen')) return 'Er ist noch hier';
+        case 'weiter': {
+          // die Nacht vergeht bis zum nächsten Gang
+          if (!levi || w.kommt || tut(f, 'schlafen')) return 'Er ist noch hier';
           if (w.gang >= GAENGE) {
             phase(k, 'morgen');
             k.melde('morgen', ICH);
@@ -347,10 +405,25 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
           }
           w.gang++;
           w.muede = ANFANG[w.gang - 1];
-          w.naechster = posten;
           for (let i = 0; i < POSTEN.length; i++) if (i !== posten) richteEin(k, i);
-          ruecke(k, ANMARSCH);
+          // Beim letzten Gang fallen dem Müden die Augen zu, ehe das Licht zu sehen ist, wenn er nichts dagegen tut.
+          const fern = (Math.max(0, naht(k) - SICHT) / GEHEN) * STEHT;
+          if (w.gang === GAENGE) w.muede = rund(Math.max(0.5, Math.min(0.96, 1 - 0.3 * fern)));
           k.melde('gang', ICH, { nr: w.gang });
+          return;
+        }
+        case 'ueberspringen': // die Folge des Einschlafens
+          if (!levi || w.naechster !== posten || (w.phase !== 'stimmen' && !tut(f, 'schlafen')))
+            return 'Nichts zu überspringen';
+          if (w.phase !== 'stimmen') {
+            w.geweckt++;
+            w.schliefen++;
+            w.muede = 0.15;
+            k.melde('geweckt', ICH);
+          }
+          k.jetzt({ art: 'lass', wer: ICH });
+          delete w.stimme;
+          vorbei(k, 'geweckt');
           return;
         case 'nachsehen':
           if (levi || w.phase !== 'prueft' || w.erkannt === w.naechster) return 'Nichts zu sehen';
@@ -398,13 +471,14 @@ export function lageDerWache(z) {
   const nah = weit(f, isch);
   if (was === 'schlafen') return { lage: 'schlaeft', knopf: null, nah };
   if (w.phase === 'weckt' || w.phase === 'stimmen') return w.naechster === w.posten ? { lage: 'geweckt', knopf: null, nah } : { lage: 'andere', knopf: null, nah }; // prettier-ignore
-  if (w.naechster === w.posten) {
-    if (w.gruesste) return { lage: 'gegruesst', knopf: null, nah };
-    if (nah < 60) {
+  if (w.kommt) {
+    if (w.gruesste && w.naechster === w.posten) return { lage: 'gegruesst', knopf: null, nah };
+    if (nah < SICHT) {
+      const hier = nah <= GRUSSWEITE && w.naechster === w.posten;
       if (was === 'sitzen') return { lage: 'kommt', knopf: 'aufstehen', nah };
-      return { lage: nah > GRUSSWEITE ? 'kommt' : 'vor-dir', knopf: nah > GRUSSWEITE ? null : 'gruessen', nah };
+      return { lage: hier ? 'vor-dir' : 'kommt', knopf: hier ? 'gruessen' : null, nah };
     }
-  } else if (w.besucht && nah > 12) return { lage: 'vorbei', knopf: 'weiter', nah };
+  } else if (nah > 12) return { lage: 'vorbei', knopf: 'weiter', nah };
   if (weit(f, POSTEN[w.posten]) >= AM_POSTEN) return { lage: 'fort', knopf: null, nah };
   return {
     lage: w.muede > 0.7 ? 'muede' : 'wacht',
