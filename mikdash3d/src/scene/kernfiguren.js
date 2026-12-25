@@ -1,10 +1,35 @@
 // Brücke vom Kern zum Bild: zeichnet die Figuren eines Kerns neben die bisherigen Szenen. Der Kern rechnet in festen
 // Schritten, das Bild kommt dazwischen; darum steht jede Figur zwischen ihren zwei letzten Schritten.
 import { human3 } from './figuren3d.js';
-import { winkel } from '../kern/kern.js';
+import { SCHRITT, winkel } from '../kern/kern.js';
 
 const GROESSE = 1.13; // Mensch von 3½ Ellen, wie in mikdash/dienst.js
 const ERSTE = 8000; // Zahlen für die Darstellung, abseits aller Figuren aus dienst.js und tageslauf.js
+
+const WEICH = 0.35; // Sekunden, in denen eine Bewegung in die nächste übergeht
+/** Bewegungen, die einmal ablaufen und am Ende stehen bleiben */
+const EINMAL = new Set(['SitDown', 'StandUp', 'Greet', 'StaffTap']);
+/** [gehen, stehen], je nachdem, was jemand trägt */
+const TRAEGT = { fackel: ['TorchWalk', 'TorchIdle'], stab: ['StaffWalk', 'StaffIdle'] };
+
+/**
+ * Welche Bewegung eine Figur des Kerns zeigt; u = Anteil am laufenden Rechenschritt.
+ *   f.tut.clip     während der Handlung; Namen aus EINMAL laufen einmal ab, gezählt ab f.tut.ab
+ *                  (f.tut.einmal: true oder false entscheidet anders)
+ *   f.haltung      { steht, geht }: was sie sonst zeigt, etwa { steht: 'Sleep' }. Vor dem Ende von SitDown setzen,
+ *                  damit zwischen Hinsetzen und Schlafen kein Schritt im Stehen liegt.
+ */
+export function bewegung(f, nr, u) {
+  const geht = f.vx * f.vx + f.vy * f.vy > 0.02,
+    clip = f.tut?.clip;
+  if (clip)
+    return (f.tut.einmal ?? EINMAL.has(clip)) ? { clip, seit: Math.max(0, (nr - f.tut.ab + u) * SCHRITT) } : { clip };
+  const eigen = geht ? f.haltung?.geht : f.haltung?.steht;
+  if (eigen) return { clip: eigen };
+  const [gehen, stehen] =
+    [f.prop].flat().reduce((a, p) => a ?? TRAEGT[p], undefined) ?? (f.prop ? ['Carry', 'CarryIdle'] : ['Walk', 'Idle']);
+  return { clip: geht ? gehen : stehen };
+}
 
 /** Merkt sich je Kern den vorletzten Schritt. nach() gehört hinter jeden Rechenschritt. */
 export function erzeugeKernfiguren(kern) {
@@ -38,7 +63,8 @@ export function erzeugeKernfiguren(kern) {
         const f = kern.zustand.figuren[id];
         if (id === ohne || !f) continue;
         const [x, y, z, d] = lage(id, u),
-          geht = f.vx * f.vx + f.vy * f.vy > 0.02;
+          geht = f.vx * f.vx + f.vy * f.vy > 0.02,
+          zeigt = bewegung(f, kern.zustand.nr, u);
         human3(
           netz,
           {
@@ -47,7 +73,8 @@ export function erzeugeKernfiguren(kern) {
             role: f.rolle ?? 'visitor',
             frau: !!f.frau,
             prop: f.prop,
-            clip: f.tut?.clip ?? (geht ? (f.prop ? 'Carry' : 'Walk') : f.prop ? 'CarryIdle' : 'Idle'),
+            weich: WEICH,
+            ...zeigt,
             dreh: d,
             ...f.aussehen,
           },
@@ -57,7 +84,7 @@ export function erzeugeKernfiguren(kern) {
           { moving: geht, working: !!f.tut },
           GROESSE,
           zeit,
-          f.tut?.clip === 'Sit',
+          zeigt.clip === 'Sit' || zeigt.clip === 'Sleep',
         );
       }
     },

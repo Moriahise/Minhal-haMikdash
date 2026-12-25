@@ -34,17 +34,40 @@ const CLIP_ERSATZ = {
   CarryShoulder: ['Carry', 'Walk'],
   PlayInstrument: ['play', 'playing', 'guitar', 'Idle'],
   Graze: ['graze', 'eat', 'Idle'],
+  // Nachtwache: nur kohen.glb und levi.glb haben diese Bewegungen
+  Doze: ['Idle'],
+  Sleep: ['Sit'],
+  SitDown: ['Sit'],
+  StandUp: ['Idle'],
+  Greet: ['Idle'],
+  TorchWalk: ['Carry'],
+  TorchIdle: ['CarryIdle'],
+  StaffWalk: ['Walk'],
+  StaffIdle: ['Idle'],
+  StaffTap: ['Idle'],
 };
+/** Zu jedem Gang das Stehen und umgekehrt */
+const STEHT = {
+    Walk: 'Idle',
+    Carry: 'CarryIdle',
+    CarryShoulder: 'CarryIdle',
+    TorchWalk: 'TorchIdle',
+    StaffWalk: 'StaffIdle',
+  },
+  GEHT = { Idle: 'Walk', CarryIdle: 'Carry', TorchIdle: 'TorchWalk', StaffIdle: 'StaffWalk' };
+const WEICH = 0.35; // Sekunden der Überblendung, wenn die Figur nichts anderes sagt
 const BILDER = 20; // Zwischenbilder je Sekunde
 
 const KOPF = `
 uniform highp sampler2D uKnochen;uniform int uBreite;uniform float uUhrF;
-attribute vec4 aClip;attribute float aPhase;
+attribute vec4 aClip;attribute vec3 aPhase;
 mat4 knochen(int bild,float nr){int i=(bild*uBreite)+int(nr+.5)*3;ivec2 g=textureSize(uKnochen,0);
  vec4 a=texelFetch(uKnochen,ivec2(i%g.x,i/g.x),0),b=texelFetch(uKnochen,ivec2((i+1)%g.x,(i+1)/g.x),0),c=texelFetch(uKnochen,ivec2((i+2)%g.x,(i+2)/g.x),0);
  return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}
 mat4 haltung(int bild){return knochen(bild,skinIndex.x)*skinWeight.x+knochen(bild,skinIndex.y)*skinWeight.y+knochen(bild,skinIndex.z)*skinWeight.z+knochen(bild,skinIndex.w)*skinWeight.w;}
-mat4 bewegung(){float f=fract(aPhase+uUhrF*aClip.z)*(aClip.y-1.);int b=int(floor(f));float t=fract(f);return haltung(int(aClip.x)+b)*(1.-t)+haltung(int(aClip.x)+min(b+1,int(aClip.y)-1))*t;}`;
+mat4 bewegung(){float f=fract(aPhase.x+uUhrF*aClip.z)*(aClip.y-1.);int b=int(floor(f));float t=fract(f);mat4 m=haltung(int(aClip.x)+b)*(1.-t)+haltung(int(aClip.x)+min(b+1,int(aClip.y)-1))*t;
+ if(aPhase.z>0.){int c=int(floor(aPhase.y));t=fract(aPhase.y);m=m*(1.-aPhase.z)+(haltung(c)*(1.-t)+haltung(c+1)*t)*aPhase.z;}
+ return m;}`;
 function belebe(material, tex, breite) {
   const eintrag = (s) => {
     s.uniforms.uKnochen = { value: tex };
@@ -245,7 +268,8 @@ class Modell {
       t.eigen.dispose();
     }
     t.platz = Math.ceil(n * 1.4) + 4;
-    // Instanzattribute je Netz: gemeinsame Ecken, eigene Instanzdaten
+    // Instanzattribute je Netz: gemeinsame Ecken, eigene Instanzdaten.
+    // aClip: erstes Bild, Bilderzahl, Umläufe je Sekunde; aPhase: Phase, Bild der vorigen Bewegung, deren Anteil
     const g = (t.eigen = new THREE.BufferGeometry());
     g.index = t.g.index;
     Object.assign(g.attributes, t.g.attributes);
@@ -255,7 +279,7 @@ class Modell {
     );
     g.setAttribute(
       'aPhase',
-      new THREE.InstancedBufferAttribute(new Float32Array(t.platz), 1).setUsage(THREE.DynamicDrawUsage),
+      new THREE.InstancedBufferAttribute(new Float32Array(t.platz * 3), 3).setUsage(THREE.DynamicDrawUsage),
     );
     t.mesh = new THREE.InstancedMesh(g, t.m, t.platz);
     t.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -273,7 +297,7 @@ class Modell {
   }
   zeichne(liste) {
     for (const t of this.teile) {
-      const hat = (a) => !t.prop || a.props.includes(t.prop),
+      const hat = (a) => !t.prop || a.geraet.includes(t.prop),
         l = liste.filter((a) => a.imBild && (!this.hatFern || a.stufe === t.stufe) && hat(a));
       t.bild = l.length;
       if (t.stufe || !this.hatFern)
@@ -295,8 +319,13 @@ class Modell {
       l.forEach((a, i) => {
         m.setMatrixAt(i, a.matrix);
         const k = this.clip(a.clip);
-        c.setXYZW(i, k.start, k.anzahl, a.takt / k.dauer, 0);
-        p.setX(i, a.phase);
+        if (a.lauf) {
+          c.setXYZW(i, k.start, k.anzahl, 0, 0);
+          p.setXYZ(i, a.lauf.phase, a.lauf.bild, a.lauf.anteil);
+        } else {
+          c.setXYZW(i, k.start, k.anzahl, a.takt / k.dauer, 0);
+          p.setXYZ(i, a.phase, 0, 0);
+        }
         if (t.ton) m.setColorAt(i, a.farben[t.ton]);
       });
       c.needsUpdate = p.needsUpdate = m.instanceMatrix.needsUpdate = true;
@@ -398,6 +427,64 @@ export class Figuren {
     s.zeit = zeit;
     return s;
   }
+  /**
+   * Weiche Wechsel und einmalige Bewegungen. Gilt für Figuren mit einem dieser Felder und danach für sie weiter:
+   *   seit   Sekunden seit Beginn der Bewegung (bei jedem Bild neu): Sie läuft einmal ab und bleibt am Ende stehen.
+   *   weich  Sekunden der Überblendung aus der vorigen Bewegung (sonst WEICH; 0 = harter Wechsel).
+   * Solche Figuren führen ihre Phase selbst; eine Schleife beginnt nach dem Wechsel vorn, ein Gang behält den Schritt.
+   * Liefert Phase, Bild der vorigen Bewegung in der Haltungstextur und deren Anteil.
+   */
+  ablauf(a, sp, m, zeit) {
+    const k = m.clip(a.clip),
+      einmal = a.seit !== undefined,
+      rate = einmal ? 1 / k.dauer : a.takt / k.dauer,
+      bruch = (x) => x - Math.floor(x),
+      anteil = (b) => {
+        const u = b.alt ? Math.min(1, (zeit - b.ab) / b.dauer) : 1;
+        return 1 - u * u * (3 - 2 * u);
+      },
+      weiter = (b, dt) => (b.phase = b.einmal ? Math.min(1, b.phase + dt * b.rate) : bruch(b.phase + dt * b.rate));
+    let v = sp.ablauf;
+    if (!v && sp.clip !== undefined) {
+      const kv = m.clip(sp.clip),
+        r = sp.takt / kv.dauer;
+      v = { clip: sp.clip, k: kv, rate: r, phase: bruch(sp.phase + uhr.value * r), zeit };
+    }
+    if (v && (zeit < v.zeit || zeit - v.zeit > 1)) v = null; // lange nicht gezeichnet
+    const dt = v ? zeit - v.zeit : 0;
+    if (v) {
+      weiter(v, dt);
+      if (v.alt) weiter(v.alt, dt);
+      v.zeit = zeit;
+    }
+    let b = v;
+    if (!v || v.clip !== a.clip || !!v.einmal !== einmal || (einmal && a.seit < v.seit - 0.2)) {
+      const dauer = v ? (a.weich ?? WEICH) : 0,
+        schritt = v && STEHT[v.clip] && STEHT[a.clip];
+      b = { clip: a.clip, k, einmal, zeit, phase: !v ? bruch(a.phase + uhr.value * rate) : schritt ? v.phase : 0 };
+      // Wechselt sie mitten in einer Überblendung, zählt die Bewegung, die gerade überwiegt.
+      if (dauer > 0) {
+        const mitten = v.alt && anteil(v) > 0.5;
+        b.alt = mitten ? v.alt : { ...v, alt: null };
+        b.ab = mitten ? v.ab : zeit;
+        b.dauer = mitten ? v.dauer : dauer;
+      }
+      sp.ablauf = b;
+    }
+    b.rate = rate;
+    if (einmal) {
+      b.seit = a.seit;
+      b.phase = Math.max(0, Math.min(1, a.seit * rate));
+    }
+    const rest = anteil(b),
+      stelle = (x) => Math.min(x, 0.99999);
+    if (!rest) b.alt = null;
+    return {
+      phase: stelle(b.phase),
+      bild: b.alt ? b.alt.k.start + stelle(b.alt.phase) * (b.alt.k.anzahl - 1) : 0,
+      anteil: rest,
+    };
+  }
   /** @param blick {sichtbar(x,y,z,r), groesse(x,y,z,h), wirft(x,z)} – siehe Blick in blick.js; ab: Bildhöhe der leichten Fassung */
   setze(liste, zeit, blick, ab = 50) {
     const nach = {},
@@ -416,17 +503,17 @@ export class Figuren {
       a.schluessel = basis + '|' + n;
       const sp = this.spur(a, zeit),
         k = m.masstab * a.k * (a.gleich ? 1 : 0.95 + ((a.id * 37) % 11) / 100),
-        geht = a.clip === 'Walk' || a.clip === 'Carry' || a.clip === 'CarryShoulder';
+        einmal = a.seit !== undefined;
       let clip = a.clip;
       // Wer sich bewegt, geht; wer stehen bleibt, steht – unabhängig vom Rohzustand der Szene.
-      if (geht && sp.tempo < 0.12 * a.k) clip = a.clip === 'Walk' ? 'Idle' : 'CarryIdle';
-      if ((clip === 'Idle' || clip === 'CarryIdle') && sp.tempo > 0.35 * a.k) clip = clip === 'Idle' ? 'Walk' : 'Carry';
+      if (!einmal && STEHT[clip] && sp.tempo < 0.12 * a.k) clip = STEHT[clip];
+      if (!einmal && GEHT[clip] && sp.tempo > 0.35 * a.k) clip = GEHT[clip];
       e.set(a.neige || 0, sp.dreh, a.roll || 0);
       s.setScalar(k);
       p.set(a.x, a.z - m.fuss * k, a.y);
       a.matrix = new M().compose(p, q.setFromEuler(e), s);
       a.wirklich = clip;
-      const laeuft = clip === 'Walk' || clip === 'Carry' || clip === 'CarryShoulder';
+      const laeuft = !!STEHT[clip];
       // Schrittfrequenz folgt dem Weg, bleibt aber im menschlichen Rahmen
       const takt = a.takt ?? (laeuft ? Math.max(0.75, Math.min(1.7, 0.62 + sp.tempo / (6 * a.k))) : 1);
       a.gerundet = Math.round(takt * 5) / 5;
@@ -441,8 +528,16 @@ export class Figuren {
           clip,
           takt: a.gerundet,
           phase: a.phase ?? (a.id * 0.618) % 1,
+          geraet: a.props,
         }),
       );
+      // In einer Hand liegt die Fackel anders als zwischen beiden.
+      if ((clip === 'TorchWalk' || clip === 'TorchIdle') && m.teile.some((t) => t.prop === 'fackelhand'))
+        a.geraet = a.props.map((g) => (g === 'fackel' ? 'fackelhand' : g));
+      a.lauf = einmal || a.weich !== undefined || sp.ablauf ? this.ablauf(a, sp, m, zeit) : null;
+      sp.clip = clip;
+      sp.takt = a.takt;
+      sp.phase = a.phase;
     }
     for (const [name, m] of Object.entries(this.modelle))
       if (nach[name] || m.aktiv) {

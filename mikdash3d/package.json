@@ -18,6 +18,7 @@
     "test:lieder": "node tests/lieder.mjs",
     "test:automatik": "node tests/automatik.mjs",
     "test:gleichheit": "node tests/gleichheit.mjs",
+    "test:bewegungen": "node tests/bewegungen.mjs",
     "test:kern": "node tests/kern.mjs",
     "test:erleben": "node tests/erleben.mjs",
     "test:rahmen": "node tests/rahmen.mjs",

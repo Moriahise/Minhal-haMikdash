@@ -96,7 +96,13 @@ function buildHuman3Raw(m, a, x, y, z = 0, state = null, size = 1, time = sceneT
 }
 const humanCache3 = new Map();
 function human3(m, a, x, y, z = 0, state = null, size = 1, time = sceneTime(), seated = false) {
-  if (DREI.renderer && figur3(m, a, x, y, z, state, size, seated)) return;
+  if (DREI.renderer && figur3(m, a, x, y, z, state, size, seated)) {
+    // Einmalige Bewegung und weicher Wechsel, siehe Figuren.ablauf in three/figuren.js
+    const f = m.agenten.at(-1);
+    if (a.seit !== undefined) f.seit = a.seit;
+    if (a.weich !== undefined) f.weich = a.weich;
+    return;
+  }
   const style = humanStyle(a.role, a.id),
     moving = state ? state.moving : sim.running,
     walk = moving ? (Math.round(Math.sin(time * 6 + a.id) * 4) / 4) * 0.28 * size : 0,

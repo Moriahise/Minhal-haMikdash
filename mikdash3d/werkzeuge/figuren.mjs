@@ -716,7 +716,7 @@ const SCHLAF = schlaf(0),
     head: [-0.05],
     _hand: {
       ...knie(0.6, -0.1, -0.75),
-      R: { ort: V(-0.33, 0.13, -0.4), lage: dreh(0.15, 0, -0.2), pol: V(-0.6, 0.2, -1) },
+      R: { ort: V(-0.33, 0.17, -0.4), lage: dreh(0.15, 0, -0.2), pol: V(-0.6, 0.2, -1) },
     },
   }),
   HOCKE = haltung({
@@ -815,7 +815,7 @@ const NACHTCLIPS = {
   TorchIdle: [
     4,
     (t) => {
-      const o = CLIPS.Idle[1](t);
+      const o = { ...CLIPS.Idle[1](t), _fuesse: 0 };
       o._hand = fackelhand(0.005 * S(t));
       return haltung(o);
     },
@@ -832,13 +832,13 @@ const NACHTCLIPS = {
     },
     16,
   ],
-  StaffIdle: [4, (t) => haltung({ ...CLIPS.Idle[1](t), _hand: stabhand(0) }), 8],
+  StaffIdle: [4, (t) => haltung({ ...CLIPS.Idle[1](t), _fuesse: 0, _hand: stabhand(0) }), 8],
   // Einmal kurz mit dem Stab anstoßen: anheben, aufsetzen, stehen lassen
   StaffTap: [
     1.2,
     (t) => {
       const hub = 0.085 * stufe(0.08, 0.42, t) * (1 - stufe(0.44, 0.6, t));
-      return haltung({ ...CLIPS.Idle[1](0), head: [0.03 + 0.5 * hub], _hand: stabhand(hub) });
+      return haltung({ ...CLIPS.Idle[1](0), _fuesse: 0, head: [0.03 + 0.5 * hub], _hand: stabhand(hub) });
     },
     20,
   ],
