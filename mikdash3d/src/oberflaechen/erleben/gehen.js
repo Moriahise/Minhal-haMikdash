@@ -100,6 +100,8 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
     e.preventDefault();
     e.stopPropagation();
     gedrueckt.add(t);
+    // Auch ein Druck, der kürzer ist als ein Bild, bricht einen angetippten Weg ab; umsehen darf man sich dabei.
+    if (!e.repeat && !/^dreh|zuegig/.test(t) && ich().auftrag?.art === 'geheZu') halteAn();
   };
   const runter = (e) => taste(e, true),
     hoch = (e) => taste(e, false),
