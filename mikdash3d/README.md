@@ -15,7 +15,8 @@ src/scene/three/      Three.js: Himmel, Materialien, Bäume, Feuer, Figuren
 src/mikdash/          Maßstäbliches Modell: masse, bau, orte, dienst, ansicht
 src/ui/               Karte, Kamera, Räume, Bedienfelder
 src/oberflaechen/     Umschaltbare Ansichten: Rahmen, Betrachten, Ort der Welt, Klassisch
-src/daten/            Genaue Quellenstellen, Heiligkeitsstufen
+src/daten/            Genaue Quellenstellen, Lesen von Quellenangaben, Heiligkeitsstufen
+src/dienste/          Dienstblätter: jeder Dienst eine Datei, dazu Aufbau und Prüfung (schema.js)
 public/models/        Figuren und Tiere (GLB)
 public/textures/      Steine, Metalle, Stoffe (WebP)
 werkzeuge/            Erzeugen Figuren und Texturen, werden nicht ausgeliefert
@@ -77,6 +78,23 @@ Es läuft immer genau eine Oberfläche; umgeschaltet wird im Ansicht-Menü, die 
   wird. Kommt sie nicht hoch, übernimmt „Klassisch“.
 - Beim ersten Öffnen läuft die Uhr wie in Jerusalem; danach gilt das selbst gewählte Tempo.
 - `?messen=1` misst die Bildrate auf dem eigenen Gerät und zeigt ein Ergebnis zum Kopieren.
+
+## Ein neuer Dienst
+
+Ein Dienst ist eine Datei in `src/dienste/`, kein neuer Programmteil. Sie enthält nur Daten: Rollen, Geräte, Schritte,
+Folgen bei Fehlern, Meinungen. Vorlage ist `src/dienste/terumat-hadeschen.js`; wie man ein Blatt liest und welche Felder es
+gibt, steht am Anfang von `src/dienste/schema.js`.
+
+1. Vorlage kopieren; Dateiname und `id` sind gleich.
+2. Jede Stelle im hebräischen Text nachschlagen. Was die Quelle nicht sagt (meist Dauer und Anzahl), steht unter `annahme`
+   mit Begründung. Widersprechen sich Quellen, stehen beide unter `meinungen`, die gezeigte mit `gezeigt: true`.
+3. `npm run dienstblaetter` druckt alle Blätter lesbar aus und nennt Fehler mit Fundort. Ohne Quelle wird ein Blatt
+   abgelehnt.
+4. `npm run test:dienstblatt` prüft alle Blätter und die Prüfung selbst: Zu jeder Regel gibt es ein absichtlich kaputtes
+   Blatt. Läuft ohne Browser.
+
+Fehlt ein Ort, kommt er in die Ortsliste in `schema.js`; fehlt ein Buch, in `src/daten/quellenangabe.js`. Der Gottesname wird
+nie ausgeschrieben. Todes- und Leibesstrafen von Himmel und Gericht erscheinen nur als Text.
 
 ## Musik
 

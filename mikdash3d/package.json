@@ -22,7 +22,9 @@
     "test:zeit": "node tests/zeit.mjs",
     "test:erklaerung": "node tests/erklaerung.mjs",
     "test:ort": "node tests/ort.mjs",
-    "test:themen": "node tests/themen.mjs"
+    "test:themen": "node tests/themen.mjs",
+    "test:dienstblatt": "node werkzeuge/dienstpruefung.mjs --kurz && node tests/dienstblatt.mjs",
+    "dienstblaetter": "node werkzeuge/dienstpruefung.mjs"
   },
   "dependencies": {
     "three": "^0.188.0"

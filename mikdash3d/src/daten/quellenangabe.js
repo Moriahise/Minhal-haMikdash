@@ -1,0 +1,142 @@
+// Quellenangaben lesen: kennt die Schreibweisen der Bücher im Bestand und findet zu »Middot 2:3; 3:7« die Stellen bei
+// Sefaria. Reine Rechnung ohne Seite; benutzt von der Erklärung (src/oberflaechen/erklaerung.js), den Dienstblättern
+// (src/dienste/schema.js) und später vom Kern. Ein fehlendes Buch wird hier ergänzt, nirgends sonst.
+
+// Name bei Sefaria: [Name in der Anzeige, weitere Schreibweisen im Bestand]
+const MISCHNA = {
+  Arakhin: ['Arachin'],
+  Bekhorot: ['Bechorot'],
+  Berakhot: ['Berachot'],
+  Bikkurim: ['Bikkurim'],
+  Chagigah: ['Chagiga'],
+  Chullin: ['Chullin'],
+  'Avodah Zarah': ['Awoda Sara', 'Avoda Zara'],
+  Keritot: ['Keritot'],
+  Kelim: ['Kelim'],
+  Makkot: ['Makkot'],
+  Menachot: ['Menachot'],
+  Middot: ['Middot'],
+  Negaim: ['Negaim'],
+  Parah: ['Para'],
+  Pesachim: ['Pessachim', 'Pesachim'],
+  'Rosh Hashanah': ['Rosch HaSchana', 'Rosh HaShana'],
+  Sanhedrin: ['Sanhedrin'],
+  Shekalim: ['Schekalim', 'Shekalim'],
+  Sotah: ['Sota', 'Sotah'],
+  Sukkah: ['Sukka'],
+  Taanit: ['Taanit'],
+  Tamid: ['Tamid'],
+  Temurah: ['Temura'],
+  Yoma: ['Joma', 'Yoma'],
+  Zevachim: ['Sewachim', 'Zevachim'],
+};
+const TANACH = {
+  Genesis: ['Bereschit'],
+  Exodus: ['Schemot', 'Shemot'],
+  Leviticus: ['Wajikra', 'Vayikra'],
+  Numbers: ['Bamidbar'],
+  Deuteronomy: ['Devarim'],
+  Joshua: ['Jehoschua'],
+  Judges: ['Schoftim', 'Shoftim'],
+  'II Samuel': ['II Schmuel'],
+  'I Kings': ['I Melachim'],
+  Ezekiel: ['Jecheskel'],
+  Zechariah: ['Secharja'],
+  Psalms: ['Tehillim'],
+  Nehemiah: ['Nechemja'],
+  'I Chronicles': ['Divrei HaYamim I'],
+  'II Chronicles': ['Divrei HaYamim II'],
+};
+const RAMBAM = {
+  'Admission into the Sanctuary': ['Biat HaMikdasch'],
+  'The Chosen Temple': ['Beit HaBechira'],
+  'Daily Offerings and Additional Offerings': ['Temidin uMusafin', 'Temidin'],
+  'Service on the Day of Atonement': ['Awodat Jom HaKippurim', 'Avodat Yom HaKippurim'],
+  'Vessels of the Sanctuary and Those who Serve Therein': ['Klei HaMikdasch', 'Klei HaMikdash'],
+  'Paschal Offering': ['Korban Pessach', 'Korban Pesach'],
+  'Sanctification of the New Month': ['Kiddusch HaChodesch'],
+  'Gifts to the Poor': ['Matnot Anijim'],
+  'Heave Offerings': ['Terumot'],
+  Tithes: ['Ma’aser'],
+  "Second Tithes and Fourth Year's Fruit": ['Ma’aser Scheni'],
+  'First Fruits and other Gifts to Priests Outside the Sanctuary': ['Bikkurim'],
+  Firstlings: ['Bechorot'],
+  'Red Heifer': ['Para Aduma'],
+  'Murderer and the Preservation of Life': ['Rotzeach'],
+  'Kings and Wars': ['Melachim'],
+};
+const schluessel = (s) => s.toLowerCase().replace(/[^a-z]/g, '');
+const verzeichnis = (tafel) =>
+  new Map(Object.entries(tafel).flatMap(([titel, namen]) => namen.map((n) => [schluessel(n), [titel, namen[0]]])));
+const BUECHER = { mischna: verzeichnis(MISCHNA), tanach: verzeichnis(TANACH), rambam: verzeichnis(RAMBAM) };
+const DAF = /^(\d+)([ab])(?:–(\d*)([ab]))?$/;
+const VERS = /^(\d+)(?::(\d+)(?:–(?:(\d+):)?(\d+))?|–(\d+))?$/;
+
+/** »Middot«, »Rambam Bechorot« oder nur »Rambam«; vorher = zuletzt genanntes Buch derselben Angabe */
+function findeBuch(name, vorher) {
+  const rambam = /^Rambam\b/.test(name),
+    mischna = /^Mischna\b/.test(name),
+    k = schluessel(name.replace(/^(Rambam|Mischna)\b/, ''));
+  const treffer = (art) => {
+    const b = BUECHER[art].get(k);
+    return b && { art, titel: b[0], name: (art === 'rambam' ? 'Rambam ' : '') + b[1] };
+  };
+  if (rambam) return k ? treffer('rambam') : { ...findeBuch('Rambam Beit HaBechira') };
+  // »Rambam Ma’aser 3; Terumot 3:23«: das zweite Buch gehört noch zu Rambam
+  if (vorher?.art === 'rambam' && !mischna && BUECHER.rambam.has(k)) return treffer('rambam');
+  return treffer('mischna') || (!mischna && treffer('tanach'));
+}
+const sefaria = (titel, stelle) =>
+  'https://www.sefaria.org/' + encodeURI(`${titel}.${stelle}`.replace(/ /g, '_')).replace(/'/g, '%27');
+function stelleIn(buch, t, stand) {
+  const d = t.match(DAF),
+    v = t.match(VERS);
+  if (d && buch.art === 'mischna')
+    return { adresse: sefaria(buch.titel, d[1] + d[2] + (d[4] ? `-${d[3] || d[1]}${d[4]}` : '')) };
+  if (!v) return {};
+  const titel = { mischna: 'Mishnah ', rambam: 'Mishneh Torah, ', tanach: '' }[buch.art] + buch.titel;
+  const bis = v[4] ? `-${v[3] ? v[3] + '.' : ''}${v[4]}` : v[5] ? `-${v[5]}` : '';
+  if (v[2]) {
+    stand.kapitel = v[1];
+    return { adresse: sefaria(titel, `${v[1]}.${v[2]}${bis}`) };
+  }
+  // »46:1–3,12«: nach einem Vers zählt die nächste Zahl ohne Doppelpunkt im selben Kapitel
+  if (stand.kapitel)
+    return { adresse: sefaria(titel, `${stand.kapitel}.${v[1]}${bis}`), text: `${stand.kapitel}:${t}` };
+  return { adresse: sefaria(titel, v[1] + bis), pauschal: true };
+}
+/** Zerlegt eine Quellenangabe in { buch, text, stelle, adresse, pauschal }; pauschal = nur Buch oder ganzes Kapitel */
+export function zerlege(angabe) {
+  const erg = [];
+  let vorher = null;
+  for (const roh of String(angabe || '').split(/\s*;\s*|\s+·\s+(?=https?:)/)) {
+    const stueck = roh.trim().replace(/\.$/, '');
+    if (!stueck) continue;
+    if (/^https?:/.test(stueck)) {
+      if (!/^https:\/\/[\w.-]+\//.test(stueck)) continue;
+      const letzte = erg[erg.length - 1];
+      if (letzte && !letzte.adresse) letzte.adresse = stueck;
+      else erg.push({ text: new URL(stueck).hostname.replace(/^www\./, ''), adresse: stueck });
+      continue;
+    }
+    const m = stueck.match(/^(.*?)\s*(\d+(?:[ab:]|–|\s*,|$)[\dab:–, ]*)(\s*\(.*\))?$/),
+      buch = m ? (m[1] ? findeBuch(m[1], vorher) : vorher) : findeBuch(stueck, vorher);
+    if (!buch) {
+      erg.push({ text: stueck });
+      vorher = null;
+      continue;
+    }
+    vorher = buch;
+    if (!m) {
+      erg.push({ buch: buch.titel, text: buch.name, pauschal: true });
+      continue;
+    }
+    const stand = {};
+    for (const t of m[2].trim().split(/\s*,\s*/)) {
+      const s = stelleIn(buch, t, stand),
+        stelle = s.text || t;
+      erg.push({ ...s, buch: buch.titel, name: buch.name, stelle, text: `${buch.name} ${stelle}` });
+    }
+  }
+  return erg;
+}
