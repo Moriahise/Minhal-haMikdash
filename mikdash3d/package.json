@@ -15,6 +15,7 @@
     "test:lieder": "node tests/lieder.mjs",
     "test:automatik": "node tests/automatik.mjs",
     "test:gleichheit": "node tests/gleichheit.mjs",
+    "test:kern": "node tests/kern.mjs",
     "test:rahmen": "node tests/rahmen.mjs",
     "test:menue": "node tests/menue.mjs",
     "test:betrachten": "node tests/betrachten.mjs",
