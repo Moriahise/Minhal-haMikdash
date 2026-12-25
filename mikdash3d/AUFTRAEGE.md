@@ -152,6 +152,12 @@ mikdash.fuss; // { kern, bild(dt), figuren(netz) }, solange jemand zu Fuß geht;
   nur dieses. Sobald die Tore der Höfe gezeichnete geschlossene Flügel haben, genügt `torOffen: false`.
 - **Fünfter Torposten der Asara (3.1).** Das Bild stellt ihn vor das Osttor der Ezrat Naschim, das Ortsverzeichnis im
   Dienstblatt vor Nikanor (Middot 1:1; 1:4). Der Quellen-Agent entscheidet.
+- **Massive Kammern (3, 4).** Beit HaMoked, die sechs Kammern der Asara und die zwei neben Nikanor haben noch keinen
+  Innenraum, Awtinas und Nizoz sind Obergemächer ohne Treppe. Nachtwache und Terumat HaDeschen beginnen im Beit HaMoked;
+  er wird dafür zuerst begehbar. Der Testpilger schlägt an, sobald eine Kammer offen ist, dann dort eintragen.
+- **Pförtchen neben Nikanor (4).** Ihre Schwellen liegen zwei bis drei Ellen über den halbrunden Stufen; kein Durchgang.
+- **Treppe vor den Chulda-Toren (4).** 24 Stufen zu je 1,08 Ellen, zu hoch zum Gehen; draußen endet das Modell dort.
+- **Schluss des Heichal.** Der Kern meldet `hinaus` und stellt, wer noch darin steht, in den Ulam.
 - **Terumat HaDeschen (5).** Uhrzeit nach der Mischna, Reihenfolge nach Rambam: vom Quellen-Agenten zu bestätigen.
 - **Meinungen umschalten (5).** Dienstblätter nennen alle, spielen aber nur die gezeigte.
 - **Wer wohin darf (5).** Zu Fuß geht man bisher als Lernender überallhin außer ins Kodesch HaKodaschim; an jeder Grenze
