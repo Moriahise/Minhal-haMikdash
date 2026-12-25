@@ -95,6 +95,7 @@ export function pruefsumme(zustand) {
  * @param o.figuren Figuren zu Beginn: { id, x, y, art?, d?, steuert?, … }
  * @param o.regeln Rollen und Dienste: Funktionen (k) => void, die in jedem Schritt vor der Bewegung laufen. Was sie sich
  *   merken wollen, gehört in k.zustand; sonst ist der Verlauf nicht wiederholbar.
+ * @param o.befehle weitere Befehle der Rollen: { name: (figur, befehl, k) => Grund oder nichts }
  */
 export function erzeugeKern({
   gelaende = FELD,
@@ -104,6 +105,7 @@ export function erzeugeKern({
   zeit = 0,
   figuren = [],
   regeln = [],
+  befehle = {},
 } = {}) {
   const gelaendeBei = typeof gelaende === 'function' ? gelaende : () => gelaende,
     wegeBei = typeof wege === 'function' ? wege : () => wege;
@@ -225,6 +227,7 @@ export function erzeugeKern({
       melde('uebernommen', f.id, { durch });
     },
   };
+  for (const [name, tu] of Object.entries(befehle)) BEFEHLE[name] = (f, b) => tu(f, b, k);
   const OHNE_FIGUR = new Set(['dazu', 'tore']);
   function fuehreAus(b) {
     const tu = Object.hasOwn(BEFEHLE, b?.art) && BEFEHLE[b.art],
@@ -335,6 +338,9 @@ export function erzeugeKern({
     /** Das Gelände, das gerade gilt */
     get gelaende() {
       return gelaende;
+    },
+    get wege() {
+      return wege;
     },
     /** Gilt ab dem nächsten Schritt. Ungültiges wird nicht ausgeführt und als »abgelehnt« gemeldet. */
     befehl(b) {
