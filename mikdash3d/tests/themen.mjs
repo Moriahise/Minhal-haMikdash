@@ -495,14 +495,11 @@ async function rueckkehr(g) {
       window.WARTET = [];
       window.requestAnimationFrame = (f) => window.WARTET.push(f);
     });
+    // Ein Bild kann noch unterwegs sein; auf langsamen Rechnern käme es sonst erst nach der ersten Aufnahme an.
+    await s.waitForFunction(() => window.WARTET.some((f) => f.name === 'frame'), null, { polling: 50 });
     await ruhe(s);
     const seiteJetzt = () =>
-      s.evaluate(() =>
-        document.documentElement.outerHTML.replace(
-          /<style[\s\S]*?<\/style>| style=""|(?<=id="bikprogress") style="[^"]*"/g,
-          '',
-        ),
-      );
+      s.evaluate(() => document.documentElement.outerHTML.replace(/<style[\s\S]*?<\/style>| style=""/g, ''));
     const vorher = await seiteJetzt();
     await s.evaluate(() => P.r.wechsle('betrachten'));
     await ruhe(s);
