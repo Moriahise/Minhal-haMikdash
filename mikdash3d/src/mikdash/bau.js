@@ -776,8 +776,9 @@ function heichal(m, o) {
   }
   m.box(H.ulam[0], ua, b, 11, 5, dach - 4 - b, L, LAGEN);
   m.box(H.ulam[0], ub - 5, b, 11, 5, dach - 4 - b, L, LAGEN);
-  m.box(H.ulam[0] - 5, ua, b, 5, H.hinten[0] - ua, dach - 4 - b, L, LAGEN);
-  m.box(H.ulam[0] - 5, H.hinten[1], b, 5, ub - H.hinten[1], dach - 4 - b, L, LAGEN);
+  // Die überstehenden Teile stehen auf dem Boden des Hofs, nicht auf dem Unterbau des Hauses.
+  m.box(H.ulam[0] - 5, ua, z, 5, H.hinten[0] - ua, dach - 4 - z, L, LAGEN);
+  m.box(H.ulam[0] - 5, H.hinten[1], z, 5, ub - H.hinten[1], dach - 4 - z, L, LAGEN);
   // Westwand des Ulam oberhalb der seitlichen Kammern
   m.box(H.ulam[0] - 2, H.hinten[0], seite, 2, y0 - 6 - H.hinten[0], dach - 4 - seite, L, LAGEN);
   m.box(H.ulam[0] - 2, y1 + 6, seite, 2, H.hinten[1] - y1 - 6, dach - 4 - seite, L, LAGEN);
@@ -796,10 +797,11 @@ function heichal(m, o) {
   // Goldene Ketten für die jungen Kohanim (Middot 3:8)
   for (const y of [M - 13, M + 13])
     for (let i = 0; i < 22; i++) m.ellipsoid(100, y, b + 10 + i * 1.3, 0.16, 0.1, 0.5, F.gold, 6, 4, GOLDM);
-  // Boden des Ulam: Marmortisch und Goldtisch (Schekalim 6:4); Platte mit Ring (Middot 4:... / Sota 2:2)
+  // Boden des Ulam: Marmortisch und Goldtisch (Schekalim 6:4)
   tisch(m, 98, M - 9.5, b, 3, 1.6, 2, F.marmor, MARMOR);
   tisch(m, 98, M + 8, b, 3, 1.6, 2, F.gold, GOLDM);
-  m.box(93.5, M + 11, b, 1, 1, 0.05, F.marmor, MARMOR);
+  // Marmorplatte mit Ring, eine Elle im Quadrat: wer in den Heichal tritt, hat sie rechts (Sota 2:2)
+  m.box(H.kodesch[1] - 2, M - 8, b, 1, 1, 0.05, F.marmor, MARMOR);
   // Vergoldete Ostwand des Heichal um das Tor, vier Türflügel (Middot 4:1)
   m.box(H.torwand[1], M - 16, b, 0.15, 11, 40, F.gold, GOLDM);
   m.box(H.torwand[1], M + 5, b, 0.15, 11, 40, F.gold, GOLDM);

@@ -1,5 +1,7 @@
 // Prüft den Kern: feste Schritte, Befehle, Ereignisse, Zufall. Läuft ohne Browser.
 //   npm run test:kern
+import { erzeugeGelaende } from '../src/kern/gelaende.js';
+import { erzeugeWege } from '../src/kern/wege.js';
 import { readdirSync, readFileSync } from 'node:fs';
 import { GEHEN, LAUFEN, SCHRITT, erzeugeKern, pruefsumme, voran, winkel } from '../src/kern/kern.js';
 
@@ -244,6 +246,29 @@ const UMWEG = { weg: (a, b) => (a[0] < 5 === b[0] < 5 ? [a, b] : [a, [4, 20], [6
   k.lade(zu);
   k.laufe(2);
   pruefe('geladen gilt wieder »zu«', k.zustand.figuren.a.x < 5 && k.zustand.tore === 'zu', k.zustand.figuren.a.x);
+}
+
+// Mit dem wirklichen Gelände: zwei Gruppen im Gegenverkehr durch ein Tor, Wege und Ausweichen aus wege.js
+{
+  const G = erzeugeGelaende(),
+    W = erzeugeWege(G),
+    figuren = Array.from({ length: 10 }, (_, i) => ({ id: `p${i}`, x: i < 5 ? 345 : 318, y: 63 + (i % 5) * 2.2 })),
+    k = erzeugeKern({ gelaende: G, wege: W, figuren });
+  figuren.forEach((f, i) => k.befehl({ wer: f.id, art: 'geheZu', ziel: [i < 5 ? 318 : 345, 63 + (i % 5) * 2.2] }));
+  let eng = Infinity,
+    drin = 0,
+    da = 0;
+  for (let n = 0; n < 40 / SCHRITT && da < 10; n++) {
+    da += k.schritt().filter((e) => e.art === 'angekommen').length;
+    const alle = Object.values(k.zustand.figuren);
+    alle.forEach((a, i) => {
+      if (G.stoesst(a.x, a.y, a.z, { r: 0.55 })) drin++;
+      for (const b of alle.slice(i + 1)) eng = Math.min(eng, Math.hypot(a.x - b.x, a.y - b.y));
+    });
+  }
+  pruefe('Gegenverkehr im Osttor der Ezrat Naschim: alle kommen an', da === 10, da);
+  pruefe('niemand geht durch einen anderen (Schultern knapp eine Elle breit)', eng > 0.95, eng);
+  pruefe('niemand steht in einer Mauer', drin === 0, drin);
 }
 
 // 7. Zufall ist gleichmäßig verteilt; die Darstellung kann mit derselben Rechnung vorausgehen

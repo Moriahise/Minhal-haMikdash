@@ -8,6 +8,7 @@ export const SCHRITT = 1 / 20;
 /** Ellen je Sekunde (Annahme): ruhiges Gehen und das Schnellste, was der Kern zulässt */
 export const GEHEN = 2.8;
 export const LAUFEN = 5.8;
+const ARMLAENGE = 1.4; // näher kommt man einander im Gehen nicht
 
 const FASSUNG = 1,
   HALBMESSER = 0.6,
@@ -287,7 +288,20 @@ export function erzeugeKern({
       let w = f.tut ? [0, 0] : wunsch(f);
       if (f.steuert === 'programm' && (w[0] || w[1]) && wege?.ausweichen) {
         const nachbarn = nah(f);
-        if (nachbarn.length) w = gedeckelt(...wege.ausweichen({ ...f, wx: w[0], wy: w[1] }, nachbarn), LAUFEN);
+        if (nachbarn.length) {
+          const n = wege.ausweichen({ ...f, vx: w[0], vy: w[1] }, nachbarn);
+          // Wird es trotzdem eng, weicht jeder ein wenig vom anderen zurück.
+          for (const m of nachbarn) {
+            const dx = f.x - m.x,
+              dy = f.y - m.y,
+              weit = Math.sqrt(dx * dx + dy * dy);
+            if (weit >= ARMLAENGE || weit < 1e-3) continue;
+            const kraft = ((ARMLAENGE - weit) * GEHEN) / weit;
+            n.vx += dx * kraft;
+            n.vy += dy * kraft;
+          }
+          w = gedeckelt(n.vx, n.vy, LAUFEN);
+        }
       }
       return [f, w];
     });
