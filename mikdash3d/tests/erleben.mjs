@@ -312,6 +312,60 @@ async function haus(s, pruefe) {
   await s.keyboard.press('Escape');
   b = await zumHeichal();
   pruefe('nachts ist das Tor des Heichal zu', b.x > 93, b);
+
+  // Die Tore der Asara: von der Ezrat Naschim nicht hinein, vom Beit HaMoked durch das Pförtchen, das dabei aufgeht.
+  const gehe = async (ort, ms) => {
+    await s.evaluate((ort) => P.a.mikdash.fuss.stelle(ort), ort);
+    await s.waitForTimeout(400);
+    await s.keyboard.down('ShiftLeft');
+    await halte(s, 'KeyW', ms);
+    await s.keyboard.up('ShiftLeft');
+    return auge(s);
+  };
+  b = await gehe([200, 67.5, -Math.PI / 2], 5000);
+  pruefe('nachts ist Nikanor zu', b.x > 189, b);
+  pruefe('und warum, steht da', /Middot 1:9/.test(await s.locator('#toast').textContent()));
+  const pforte = s.evaluate(async () => {
+    let weit = 0;
+    for (const t0 = performance.now(); performance.now() - t0 < 5000;) {
+      weit = Math.max(weit, P.a.mikdash.pforte);
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    return weit;
+  });
+  b = await gehe([33.3, -8, 0], 4500);
+  pruefe('nachts durch das Pförtchen in die Asara', b.y > 2, b);
+  pruefe('das Pförtchen geht dabei auf', (await pforte) > 0.9, await pforte);
+
+  // Klang der Tore: nur wenn die Zeit von selbst vergeht, jeder Wechsel einmal, der Hahn einmal am Tag
+  const klang = await s.evaluate(async () => {
+    const { erzeugeTorklang } = await import('/src/oberflaechen/erleben/torklang.js'),
+      { erzeugeGelaende } = await import('/src/kern/gelaende.js'),
+      { tore } = erzeugeGelaende({}),
+      sim = P.e.sim,
+      vorher = { ...sim },
+      tag = async (speed, schritt) => {
+        const l = [];
+        let rufe = 0;
+        const k = erzeugeTorklang({ ton: { einmal: (art, wo) => l.push([art, wo.x]) }, ruf: () => rufe++ });
+        Object.assign(sim, { speed, running: true });
+        for (sim.h = 0; sim.h < 23.99; sim.h += schritt) k.bild(tore, [260, 67.5]);
+        await new Promise((r) => setTimeout(r, 1100));
+        k.ende();
+        const zahl = (art) => l.filter((e) => e[0] === art).length;
+        return { auf: zahl('torauf'), zu: zahl('tor'), hahn: zahl('hahn'), rufe };
+      },
+      erg = { ruhig: await tag(8640, 0.0005), schnell: await tag(180, 0.0005), gestellt: await tag(8640, 1) };
+    Object.assign(sim, vorher);
+    return erg;
+  });
+  // morgens drei Tore und das Haus, abends das Haus und drei Tore
+  pruefe('Tore und Hahn klingen je einmal', JSON.stringify(klang.ruhig) === '{"auf":4,"zu":4,"hahn":1,"rufe":1}', klang); // prettier-ignore
+  pruefe(
+    'nicht im Zeitraffer und nicht beim Stellen der Uhr',
+    [klang.schnell, klang.gestellt].every((k) => k.auf + k.zu + k.hahn + k.rufe === 0),
+    klang,
+  );
 }
 /** Zu Fuß bringt einen jeder Weg über das Dienstmenü zum Dienst, nicht nur die Uhr dorthin. */
 async function dienst(s, pruefe) {
