@@ -79,7 +79,7 @@ export const hauptmenue = (knopf, hilfe = anleitung) =>
             ? [schalter('Wände öffnen', view.interior, 'interior')]
             : country.scope === 'mikdash'
               ? [
-                  schalter('Heichal öffnen', mikdash.schnitt, 'mikdashschnitt'),
+                  ...(mikdash.fuss ? [] : [schalter('Heichal öffnen', mikdash.schnitt, 'mikdashschnitt')]),
                   unterseite(
                     'Lage der Kammern',
                     mikdash.kammern === 'rambam' ? 'Rambam' : 'Mischna',

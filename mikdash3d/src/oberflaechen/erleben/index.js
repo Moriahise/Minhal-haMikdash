@@ -2,7 +2,7 @@
 // sind das Gehen (gehen.js), das Ortsmenü und die Tafel, die beim Betreten einer Stufe der Heiligkeit erscheint.
 import './erleben.css';
 import { country } from '../../data/orte.js';
-import { mikdash, waehleBlick } from '../../mikdash/ansicht.js';
+import { mikdash, waehleBlick, zeigeMikdashOrt } from '../../mikdash/ansicht.js';
 import { STUFEN, stufe } from '../../mikdash/kedusha.js';
 import { events, modal } from '../../simulation/engine.js';
 import { roomView } from '../../ui/raumpanel.js';
@@ -22,6 +22,7 @@ let gang = null,
   huelle = null,
   letzte = null, // Stufe, auf der man zuletzt stand
   zuletzt = null, // wo man die Ansicht verlassen hat
+  gefragt = null, // wo man stand, als man ein Ortsschild antippte
   uhr = 0;
 
 const wippt = () => {
@@ -107,6 +108,10 @@ function beginne(eltern) {
   gang = erzeugeGang(griff, {
     start: zuletzt ?? ORTE_ZU_FUSS[0].ort,
     wippen: wippt(),
+    schild(ort) {
+      zeigeMikdashOrt(ort);
+      gefragt = gang.ort;
+    },
     daumen(stand) {
       feld.classList.toggle('er-an', !!stand);
       feld.style.left = stand ? `${stand.x}px` : '';
@@ -125,6 +130,11 @@ function takt() {
   if (!hier) return gang.los();
   const [x, y] = gang.ort,
     s = stufe(x, y);
+  // Wer weitergeht, liest wieder, wo er ist.
+  if (gefragt && Math.hypot(x - gefragt[0], y - gefragt[1]) > 8) {
+    gefragt = null;
+    zeigeMikdashOrt(null);
+  }
   if (s !== letzte) {
     letzte = s;
     zeigeStufe(s);
@@ -171,6 +181,7 @@ export const erleben = erzeugeAnsicht({
   id: 'erleben',
   name: 'Erleben',
   ortsmenue,
+  karteZu: () => GROB.matches, // der Daumen braucht den Platz
   anleitung,
   hinweis: {
     speicher: 'minhal_3d_hinweis_gehen',

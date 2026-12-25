@@ -214,7 +214,7 @@ function start(ansicht) {
       hauptmenue(leiste.mehr, eigen.anleitung),
     ];
   teile = { zweites: 'dienst', el, leiste, menues, musik, vorher, wurzel, schirm };
-  teile.karte = baueKarte(el);
+  teile.karte = baueKarte(el, eigen.karteZu?.());
   teile.hinweis = baueHinweis(el);
   view.randtexte = false;
   eigen.beginne?.(el);

@@ -6,6 +6,7 @@ import { erzeugeGelaende } from '../../kern/gelaende.js';
 import { erzeugeWege } from '../../kern/wege.js';
 import { mikdash } from '../../mikdash/ansicht.js';
 import { erzeugeKernfiguren } from '../../scene/kernfiguren.js';
+import { scene3d } from '../../scene/mesh3d.js';
 import { elapsed } from '../../simulation/engine.js';
 import { H, W } from '../../ui/karte.js';
 
@@ -52,11 +53,12 @@ function welt(kammern, tore) {
 /**
  * @param griff Element über dem Bild, das Maus und Finger entgegennimmt
  * @param o.wippen Kopf bewegt sich beim Gehen
+ * @param o.schild (ort) => void: ein Ortsschild im Bild wurde angetippt
  * @param o.daumen (stand) => void: zeichnet das Daumenfeld; stand = { x, y, dx, dy } oder null
  */
-export function erzeugeGang(griff, { start, wippen = true, daumen = () => {} }) {
-  const camera = mikdash.camera,
-    kammern = mikdash.kammern;
+export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, schild = () => {} }) {
+  const camera = mikdash.camera;
+  let kammern = mikdash.kammern;
   const kern = erzeugeKern({
     gelaende: (tore) => welt(kammern, tore).gelaende,
     wege: (tore) => ({
@@ -152,8 +154,10 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {} }) 
     }
     if (e.type === 'pointerup' && f.weit < 8 && performance.now() - f.ab < 400) tippe(f.x, f.y);
   };
-  /** Antippen: dorthin gehen, wo der Boden getroffen wurde */
+  /** Antippen: ein Schild erklärt sich; sonst dorthin gehen, wo der Boden getroffen wurde */
   function tippe(x, y) {
+    const l = scene3d.labels.findLast((l) => Math.abs(x - l.x) <= l.w / 2 + 4 && Math.abs(y - l.y) <= 16);
+    if (l?.kind === 'mikdash') return schild(l.extra);
     const ziel = bodenUnter(x, y);
     if (!ziel) return;
     halteAn();
@@ -228,6 +232,10 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {} }) 
   function bild(dt) {
     const tore = mikdash.torOffen ? 'offen' : 'zu';
     if (kern.zustand.tore !== tore) kern.befehl({ art: 'tore', stand: tore });
+    if (kammern !== mikdash.kammern) {
+      kammern = mikdash.kammern;
+      kern.lade(kern.zustand); // sucht das Gelände neu heraus
+    }
     const wende = (gedrueckt.has('drehLinks') ? 1 : 0) - (gedrueckt.has('drehRechts') ? 1 : 0);
     if (wende) drehe(wende * DREHEN * dt, 0);
 

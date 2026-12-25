@@ -25,7 +25,7 @@
 @media (pointer: coarse) {
   .er-daumen {
     position: absolute;
-    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 132px);
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 72px + var(--bt-karte, 48px));
     left: calc(max(20px, env(safe-area-inset-left)));
     display: block;
     box-sizing: border-box;
