@@ -20,13 +20,14 @@ import { tickRoomAnimation, updateMotionPanel } from './raumarbeit.js';
 import { draw } from '../ui/karte.js';
 import { TAKT } from '../ui/musiktakt.js';
 import { stelleNachUhr } from './zeit.js';
+import { DREI } from '../scene/mesh3d.js';
 
 setDay(sim.iso, sim.h);
 save();
 let lastRefresh = 0;
 function frame(ms) {
-  // Bildschirme mit 120 Hz und mehr: jedes zweite Bild genügt und halbiert die Last.
-  if (ms - lastUI < 9.5 && ms >= lastUI) {
+  // Bildschirme mit 120 Hz und mehr: jedes zweite Bild genügt und halbiert die Last. Sparstufe: 30 Bilder je Sekunde.
+  if (ms - lastUI < (DREI.renderer?.sparsam ? 28 : 9.5) && ms >= lastUI) {
     requestAnimationFrame(frame);
     return;
   }

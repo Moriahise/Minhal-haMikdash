@@ -461,7 +461,7 @@ await teil('Musik und Mehr', GERAETE.PC, async (s) => {
   gleich('Kammern nach Rambam', await s.evaluate(() => P.a.mikdash.kammern), 'rambam');
   await s.click('.bt-mehr');
   await eintrag(s, 'Grafikqualität').click();
-  gleich('Grafikstufen', await s.locator(`${FELD} [role=menuitemradio]`).count(), 4);
+  gleich('Grafikstufen', await s.locator(`${FELD} [role=menuitemradio]`).count(), 5);
   await s.keyboard.press('Escape');
   await s.click('.bt-mehr');
   const laden = s.waitForEvent('download');

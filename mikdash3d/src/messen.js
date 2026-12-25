@@ -236,6 +236,7 @@ function merke() {
 function stelleHer(m) {
   const R = DREI.renderer;
   delete R.zeichne; // die gezählte Fassung überdeckt nur die der Klasse
+  R.messung = false;
   R.wahl = m.wahl;
   R.automatik = m.automatik;
   R.automatik.neu();
@@ -352,6 +353,7 @@ function starte() {
   Object.assign(mikdash, { gang: null, ort: null, flug: null });
   // Immer die Automatik und immer vom selben Startpunkt, damit Durchläufe vergleichbar sind (wie renderer.js).
   R.wahl = 'auto';
+  R.messung = true; // ohne Sparstufe
   // Die Klasse kommt vom Renderer: Ein eigener Import ergäbe für alle Besucher eine weitere Datei.
   R.automatik = new R.automatik.constructor(geraeteart === 'Telefon' ? 3 : 2, () => lauf && lauf.wechsel++);
   R.uebernimm();
@@ -433,11 +435,6 @@ function browserKurz() {
                   : 'unbekanntes System';
   return `${name}${fassung ? ' ' + fassung : ''} · ${system}`;
 }
-function grafikkarte() {
-  const gl = DREI.renderer.r.getContext(),
-    ext = gl.getExtension('WEBGL_debug_renderer_info');
-  return String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || 'nicht genannt').slice(0, 160);
-}
 /** Bytes bis zu einem Zeitpunkt: gepackte Größe (auch aus dem Zwischenspeicher) und wirklich übertragen */
 function datenmenge(bis) {
   const l = [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')].filter(
@@ -465,7 +462,7 @@ function fasseZusammen(l) {
       schirm:
         `${screen.width} × ${screen.height}, Fenster ${innerWidth} × ${innerHeight}, ` +
         `Pixeldichte ${devicePixelRatio.toLocaleString('de-DE', { maximumFractionDigits: 2 })}, Bildtakt etwa ${zahl(hz)} Hz`,
-      grafik: grafikkarte(),
+      grafik: DREI.renderer.chip,
       browser: browserKurz(),
       rechner:
         `${navigator.hardwareConcurrency || 'unbekannt viele'} Kerne, Arbeitsspeicher ` +

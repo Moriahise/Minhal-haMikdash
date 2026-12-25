@@ -125,6 +125,9 @@ dort abgespielt – erst nach dem Einschalten und immer nur das laufende Lied.
 - Schatten werfen nur die leichten Fassungen; die Schattenkarte wird rund 20-mal je Sekunde erneuert.
 - `automatik.js` senkt bei weniger als 40 Bildern je Sekunde zuerst die Auflösung, dann die Detailstufe, und merkt sich
   die passende Sprosse. Die Auswahl „Grafik“ schaltet die Automatik ab.
+- Aufwärts geht es nur, solange der Grafikchip Luft hat (`grafikchip.js` misst seine Rechenzeit, wo der Browser es erlaubt).
+- Rechner mit eingebauter Grafik bekommen von selbst die Sparstufe: 30 Bilder je Sekunde und höchstens »mittel«. Sonst
+  laufen sie dauernd unter Volllast und werden heiß. Von Hand: Grafik »sparsam«; »hoch«, »mittel« und »schnell« heben sie auf.
 - Außerhalb des Fensters wird nicht gezeichnet, Bildschirme über 100 Hz bekommen jedes zweite Bild.
 
 ## Eigene 3D-Figuren einsetzen

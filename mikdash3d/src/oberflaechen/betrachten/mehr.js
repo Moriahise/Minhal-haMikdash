@@ -7,6 +7,8 @@ import { erzeugeMenue } from '../menue.js';
 import { aktuelle, liste, wechsle } from '../rahmen.js';
 import { verwaltungsliste } from '../verwaltung/index.js';
 import { anleitung } from './anleitung.js';
+import { DREI } from '../../scene/mesh3d.js';
+import { ohneChip } from '../../scene/three/grafikchip.js';
 import { auswahl, klicke, menuefeld, schalter, seitenmenue, unterseite } from './hilfen.js';
 
 const $ = (id) => document.getElementById(id);
@@ -66,6 +68,15 @@ function quellen() {
   return [zeile('Quellen zum Thema', 'expansionsources')];
 }
 
+/** Bei »Automatisch« steht dabei, warum ein Gerät geschont wird. */
+function grafikstufen() {
+  const R = DREI.renderer,
+    [auto, ...rest] = auswahl('grafikwahl');
+  if (R && ohneChip(R.chip))
+    auto.unterzeile = 'Der Browser nutzt keinen Grafikchip: Hardwarebeschleunigung einschalten';
+  else if (auto.aktiv && R?.sparsam) auto.unterzeile = 'Eingebaute Grafik erkannt: sparsam, kühl und leise';
+  return [auto, ...rest];
+}
 export const hauptmenue = (knopf, hilfe = anleitung) =>
   seitenmenue({
     knopf,
@@ -100,6 +111,6 @@ export const hauptmenue = (knopf, hilfe = anleitung) =>
         ],
       },
       kammern: { titel: () => 'Lage der Kammern', inhalt: () => auswahl('mikdashkammern') },
-      grafik: { titel: () => 'Grafikqualität', inhalt: () => auswahl('grafikwahl') },
+      grafik: { titel: () => 'Grafikqualität', inhalt: grafikstufen },
     },
   });

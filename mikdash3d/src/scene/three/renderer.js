@@ -16,7 +16,8 @@ import { Baeume } from './baeume.js';
 import { Figuren } from './figuren.js';
 import { Feuer } from './feuer.js';
 import { Blick } from './blick.js';
-import { Automatik, LEITER } from './automatik.js';
+import { Automatik, LEITER, SPARSTART } from './automatik.js';
+import { chipname, eingebaut, Grafikuhr } from './grafikchip.js';
 
 // figur, baum: Bildhöhe in Pixeln, unter der die leichte Fassung genügt; takt: ms zwischen zwei Schattenkarten
 const STUFEN = {
@@ -25,7 +26,8 @@ const STUFEN = {
   schnell: { pixel: 1, schatten: 1024, figur: 170, baum: 320, takt: 110 },
 };
 const SPEICHER = 'minhal_3d_grafik',
-  SPROSSE = 'minhal_3d_sprosse';
+  SPROSSE = 'minhal_3d_sprosse',
+  TELEFON = matchMedia('(pointer: coarse)').matches;
 
 class Renderer {
   constructor(flaeche) {
@@ -67,12 +69,9 @@ class Renderer {
     this.umland.renderOrder = 2;
     this.blick = new Blick();
     this.wahl = localStorage.getItem(SPEICHER) || 'auto';
-    // Automatik beginnt in der Mitte (Telefon: darunter) oder dort, wo sie zuletzt gut lief.
-    const gemerkt = parseInt(localStorage.getItem(SPROSSE), 10);
-    this.automatik = new Automatik(
-      Number.isInteger(gemerkt) ? gemerkt : matchMedia('(pointer: coarse)').matches ? 3 : 2,
-      (n) => localStorage.setItem(SPROSSE, n),
-    );
+    this.chip = chipname(r.getContext());
+    this.chipuhr = new Grafikuhr(r.getContext());
+    this.starteAutomatik();
     this.uebernimm();
     // Ist das Bild aus dem Fenster gerollt, wird nicht gezeichnet.
     this.sichtbar = true;
@@ -86,14 +85,34 @@ class Renderer {
     this.szene.add(g);
     return g;
   }
+  /** 30 statt 60 Bilder je Sekunde: gewählt oder von selbst auf Rechnern mit eingebauter Grafik */
+  get sparsam() {
+    if (this.messung) return false; // »Leistung messen« fragt, was das Gerät kann
+    return this.wahl === 'sparsam' || (this.wahl === 'auto' && !TELEFON && eingebaut(this.chip));
+  }
+  /** Beginnt in der Mitte (Telefon und Sparstufe: darunter) oder dort, wo es zuletzt gut lief. */
+  starteAutomatik() {
+    const sparsam = this.sparsam,
+      ort = SPROSSE + (sparsam ? '_sparsam' : ''),
+      gemerkt = parseInt(localStorage.getItem(ort), 10);
+    this.automatik = new Automatik(
+      Number.isInteger(gemerkt) ? gemerkt : sparsam ? SPARSTART : TELEFON ? 3 : 2,
+      (n) => localStorage.setItem(ort, n),
+      sparsam,
+    );
+  }
+  get selbsttaetig() {
+    return this.wahl === 'auto' || this.wahl === 'sparsam';
+  }
   uebernimm() {
-    [this.stufe, this.skala] = this.wahl === 'auto' ? LEITER[this.automatik.sprosse] : [this.wahl, 1];
+    this.chipuhr.neu();
+    [this.stufe, this.skala] = this.selbsttaetig ? LEITER[this.automatik.sprosse] : [this.wahl, 1];
     this.groesse = null;
   }
   setzeWahl(w) {
     this.wahl = w;
     localStorage.setItem(SPEICHER, w);
-    this.automatik.neu();
+    this.starteAutomatik();
     this.uebernimm();
   }
   /** Schatten wandern langsam: Die Karte wird rund 20-mal je Sekunde erneuert statt in jedem Bild. */
@@ -161,7 +180,7 @@ class Renderer {
     const r = this.r,
       ms = performance.now(),
       c = orbit3();
-    if (this.wahl === 'auto' && this.automatik.miss(ms)) this.uebernimm();
+    if (this.selbsttaetig && this.automatik.miss(ms, this.chipuhr.mittel)) this.uebernimm();
     const st = STUFEN[this.stufe],
       px = Math.min(DPR, st.pixel) * this.skala,
       g = `${W}|${H}|${px}`;
@@ -218,7 +237,9 @@ class Renderer {
       fest.lichteinheit || 1,
     );
     this.schattentakt(ms, st);
+    this.chipuhr.beginne();
     r.render(this.szene, k);
+    this.chipuhr.beende();
   }
 }
 
