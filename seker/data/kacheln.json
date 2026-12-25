@@ -1082,7 +1082,7 @@
    31.8
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -1130,7 +1130,7 @@
     }
    ]
   },
-  "schwelle_rx": 11.27,
+  "schwelle_rx": 11.26,
   "anteil_auswertbar": 0.102,
   "n_objekte_roh": 9,
   "n_kandidaten": 7,
@@ -1141,13 +1141,13 @@
   "perzentile": [
    {
     "name": "Al-Jura",
-    "p": 0.32
+    "p": 0.34
    }
   ],
-  "neu": 7,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 7,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3525_3190": {
@@ -1161,7 +1161,7 @@
    31.95
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -1209,7 +1209,7 @@
     }
    ]
   },
-  "schwelle_rx": 15.22,
+  "schwelle_rx": 15.21,
   "anteil_auswertbar": 0.724,
   "n_objekte_roh": 60,
   "n_kandidaten": 12,
@@ -1220,21 +1220,21 @@
   "perzentile": [
    {
     "name": "Et-Tell",
-    "p": 0.45
+    "p": 0.463
    },
    {
     "name": "Et-Tell",
-    "p": 0.86
+    "p": 0.85
    },
    {
     "name": "Khirbat Tantura",
-    "p": 0.68
+    "p": 0.693
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
-  "entfallen": 0,
-  "laeufe": 2,
+  "neu": 1,
+  "wiedererkannt": 11,
+  "entfallen": 1,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3510_3155": {
@@ -1248,7 +1248,7 @@
    31.6
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -1296,28 +1296,32 @@
     }
    ]
   },
-  "schwelle_rx": 8.72,
-  "anteil_auswertbar": 0.349,
-  "n_objekte_roh": 51,
+  "schwelle_rx": 8.77,
+  "anteil_auswertbar": 0.341,
+  "n_objekte_roh": 50,
   "n_kandidaten": 12,
   "osm_maske": true,
   "wikidata": true,
-  "n_fundorte": 6,
+  "n_fundorte": 7,
   "n_kontrollen": 300,
   "perzentile": [
    {
     "name": "חורבת בית ח׳יירן",
-    "p": 0.117
+    "p": 0.163
    },
    {
     "name": "Khirbet Ras at-Tawil",
-    "p": 0.877
+    "p": 0.77
+   },
+   {
+    "name": "חרבת דיראת (חצרות)",
+    "p": 0.123
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
-  "entfallen": 0,
-  "laeufe": 2,
+  "neu": 2,
+  "wiedererkannt": 10,
+  "entfallen": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3500_3125": {
@@ -1331,7 +1335,7 @@
    31.3
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -1379,19 +1383,19 @@
     }
    ]
   },
-  "schwelle_rx": 17.34,
-  "anteil_auswertbar": 0.34,
-  "n_objekte_roh": 52,
+  "schwelle_rx": 16.96,
+  "anteil_auswertbar": 0.338,
+  "n_objekte_roh": 55,
   "n_kandidaten": 12,
   "osm_maske": true,
   "wikidata": true,
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
-  "entfallen": 0,
-  "laeufe": 2,
+  "neu": 3,
+  "wiedererkannt": 9,
+  "entfallen": 3,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3530_3150": {
@@ -1405,7 +1409,7 @@
    31.55
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -1462,10 +1466,10 @@
   "n_fundorte": 1,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3475_3090": {
@@ -1479,7 +1483,7 @@
    30.95
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -1541,10 +1545,10 @@
     "p": 0.063
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3465_3165": {
@@ -1558,7 +1562,7 @@
    31.7
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -1615,10 +1619,10 @@
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3525_3220": {
@@ -1632,7 +1636,7 @@
    32.25
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -1680,8 +1684,8 @@
     }
    ]
   },
-  "schwelle_rx": 10.24,
-  "anteil_auswertbar": 0.459,
+  "schwelle_rx": 10.31,
+  "anteil_auswertbar": 0.451,
   "n_objekte_roh": 40,
   "n_kandidaten": 12,
   "osm_maske": true,
@@ -1691,25 +1695,25 @@
   "perzentile": [
    {
     "name": "Altar on Mount Ebal",
-    "p": 0.183
+    "p": 0.21
    },
    {
     "name": "Bir el-Hamam",
-    "p": 0.65
+    "p": 0.657
    },
    {
     "name": "Kirche der Jungfrau Maria",
-    "p": 0.47
+    "p": 0.453
    },
    {
     "name": "קבר השייח' ר'אנם",
-    "p": 0.47
+    "p": 0.453
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3525_3255": {
@@ -1723,7 +1727,7 @@
    32.6
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -1780,10 +1784,10 @@
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3535_3280": {
@@ -1797,7 +1801,7 @@
    32.85
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -1863,10 +1867,10 @@
     "p": 0.333
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3555_3310": {
@@ -1880,7 +1884,7 @@
    33.15
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -1946,10 +1950,10 @@
     "p": 0.16
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3490_3170": {
@@ -3850,7 +3854,7 @@
    32.0
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -3898,19 +3902,19 @@
     }
    ]
   },
-  "schwelle_rx": 7.04,
-  "anteil_auswertbar": 0.149,
-  "n_objekte_roh": 9,
-  "n_kandidaten": 4,
+  "schwelle_rx": 7.33,
+  "anteil_auswertbar": 0.142,
+  "n_objekte_roh": 8,
+  "n_kandidaten": 3,
   "osm_maske": true,
   "wikidata": true,
   "n_fundorte": 2,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 4,
-  "wiedererkannt": 0,
-  "entfallen": 0,
-  "laeufe": 1,
+  "neu": 0,
+  "wiedererkannt": 3,
+  "entfallen": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3485_3240": {
@@ -3924,7 +3928,7 @@
    32.45
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -3981,10 +3985,10 @@
   "n_fundorte": 1,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 7,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 7,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3495_3275": {
@@ -3998,7 +4002,7 @@
    32.8
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -4046,19 +4050,19 @@
     }
    ]
   },
-  "schwelle_rx": 18.42,
+  "schwelle_rx": 18.5,
   "anteil_auswertbar": 0.06,
   "n_objekte_roh": 3,
   "n_kandidaten": 2,
   "osm_maske": true,
   "wikidata": true,
   "n_fundorte": 2,
-  "n_kontrollen": 256,
+  "n_kontrollen": 244,
   "perzentile": [],
-  "neu": 2,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 2,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3515_3295": {
@@ -4072,7 +4076,7 @@
    33.0
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -4134,10 +4138,10 @@
     "p": 0.17
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3555_3280": {
@@ -4151,7 +4155,7 @@
    32.85
   ],
   "status": "ok",
-  "datum": "2026-11-15",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -4211,7 +4215,7 @@
   "neu": 0,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3555_3210": {
@@ -4225,7 +4229,7 @@
    32.15
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -4282,10 +4286,10 @@
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3550_3140": {
@@ -4299,7 +4303,7 @@
    31.45
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -4359,7 +4363,7 @@
   "neu": 0,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3580_3235": {
@@ -4373,7 +4377,7 @@
    32.4
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -4435,10 +4439,10 @@
     "p": 0.503
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3580_3190": {
@@ -4452,7 +4456,7 @@
    31.95
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-25",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -4500,9 +4504,9 @@
     }
    ]
   },
-  "schwelle_rx": 8.83,
-  "anteil_auswertbar": 0.425,
-  "n_objekte_roh": 41,
+  "schwelle_rx": 8.76,
+  "anteil_auswertbar": 0.409,
+  "n_objekte_roh": 43,
   "n_kandidaten": 12,
   "osm_maske": true,
   "wikidata": true,
@@ -4511,13 +4515,13 @@
   "perzentile": [
    {
     "name": "Al Saadah",
-    "p": 0.613
+    "p": 0.6
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
-  "entfallen": 0,
-  "laeufe": 1,
+  "neu": 5,
+  "wiedererkannt": 7,
+  "entfallen": 5,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3575_3140": {
