@@ -19,7 +19,7 @@
 //   was sie offen lässt.
 import { zerlege } from '../daten/quellenangabe.js';
 import { rang, stufe, STUFEN } from '../mikdash/kedusha.js';
-import { ALTAR, ASARA, BERG, HEICHAL, NASHIM } from '../mikdash/masse.js';
+import { ALTAR, ASARA, BERG, HEICHAL } from '../mikdash/masse.js';
 
 /**
  * @typedef {object} Beleg      Steht an allem, was etwas behauptet; mindestens eines von beiden.
@@ -98,6 +98,7 @@ import { ALTAR, ASARA, BERG, HEICHAL, NASHIM } from '../mikdash/masse.js';
  *           Ereignis, einen Tag, eine Zeit oder 'sonst'
  *
  * @typedef {object} Folge      mit Beleg; dazu [he], [meinungen]
+ * @property {{wer: string, he: string, de: string}[]} [sagt] was dabei gesprochen wird, der Reihe nach, und von welcher Rolle
  * @property {string} name
  * @property {string} wann      wodurch es dazu kommt
  * @property {string} geschieht was dann geschieht
@@ -154,8 +155,7 @@ const DANACH = ['weiter', 'noch-einmal', 'ende'];
 // über, unter oder neben dem er liegt.
 const M = ASARA.mitte,
   R = ALTAR.rampe,
-  MOKED = [35, -13],
-  HOF_OST = NASHIM.x1 + 15;
+  MOKED = [35, -13];
 const ORTSLISTE = {
   // Altar und Hof der Kohanim
   'altar-oben': ['oben auf dem Altar', 152, 83],
@@ -179,7 +179,8 @@ const ORTSLISTE = {
   schulchan: ['am Schulchan', 77, 63],
   kodaschim: ['im Kodesch HaKodaschim', (HEICHAL.kodaschim[0] + HEICHAL.kodaschim[1]) / 2, M],
   // Kammern und Tore der Asara
-  moked: ['im Beit HaMoked', ...MOKED, 'chel'], // halb Kodesch, halb Chol, Middot 1:6
+  // halb Kodesch, halb Chol, Middot 1:6. Geschlafen und gesessen wird im profanen Teil, im Norden (Rosch zu Tamid 26b)
+  moked: ['im Beit HaMoked, im profanen Teil', 32, -19, 'chel'],
   tewila: ['im Tauchbad unter dem Beit HaMoked', ...MOKED, 'berg'], // die Gänge sind nicht geheiligt, Rambam 8:7
   'moked-chel': ['vor dem Beit HaMoked, am Tor zum Chel', MOKED[0], -36, 'chel'], // Middot 1:7
   'moked-hof': ['an der kleinen Pforte vom Beit HaMoked in den Hof', MOKED[0], 6], // Middot 1:7
@@ -187,7 +188,7 @@ const ORTSLISTE = {
   // »Dächer und Obergemächer sind nicht geheiligt« (Rambam, Beit HaBechira 6:7)
   awtinas: ['im Obergemach des Beit Awtinas', 122, 138, 'chel'],
   nizoz: ['im Obergemach des Beit HaNizoz', 122, -6, 'chel'],
-  nikanor: ['vor dem Tor Nikanor', 194, M],
+  nikanor: ['vor dem Tor Nikanor', 194, M], // außen vor dem Osttor der Asara, noch in der Ezrat Naschim
   'tor-delek': ['außen am Brennholztor', 40, 149, 'chel'],
   'tor-bechorot': ['außen am Erstlingstor', 80, 149, 'chel'],
   'tor-majim': ['außen am Wassertor', 122, 150, 'chel'],
@@ -195,10 +196,11 @@ const ORTSLISTE = {
   'kammer-korban': ['vor der Kammer des Korban', 68.6, -13, 'chel'],
   'kammer-parochet': ['vor der Kammer der Parochet', 69.6, 148.5, 'chel'],
   'hinter-kapporet': ['hinter dem Haus des Kapporet', -10, M],
+  // Ecken der Asara selbst, 187 auf 135 Ellen (Middot 2:6); die Ezrat Naschim liegt davor (Rambam, Beit HaBechira 5:7)
   'asara-nordwest': ['außen an der Nordwestecke der Asara', -11, -11, 'chel'],
-  'asara-nordost': ['außen an der Nordostecke der Asara', HOF_OST, -11, 'chel'],
+  'asara-nordost': ['außen an der Nordostecke der Asara', ASARA.x1, -11, 'chel'],
   'asara-suedwest': ['außen an der Südwestecke der Asara', -11, 146, 'chel'],
-  'asara-suedost': ['außen an der Südostecke der Asara', HOF_OST, 146, 'chel'],
+  'asara-suedost': ['außen an der Südostecke der Asara', ASARA.x1, 146, 'chel'],
   // Höfe und Tempelberg
   jisrael: ['im Hof Jisraels', 181, 100],
   nashim: ['in der Ezrat Naschim', 262, M],
@@ -276,7 +278,8 @@ const FELDER = {
   geraet: 'name he liegt traegt quelle annahme',
   schritt:
     'id wer ort reihum bei tut he sagt nach mit um dauer nimmt benutzt legt gibt braucht frist sonst leer weiter quelle annahme meinungen',
-  folge: 'name he wann geschieht art strafe danach quelle annahme meinungen',
+  folge: 'name he wann geschieht sagt art strafe danach quelle annahme meinungen',
+  satz: 'wer he de',
   meinung: 'wer sagt quelle gezeigt',
   text: 'text quelle annahme',
   sekunden: 'sekunden quelle annahme',
@@ -498,6 +501,16 @@ export function pruefeBlatt(blatt) {
     hebraeisch(f, 'he', wo);
     beleg(f, wo);
     meinungen(f, wo);
+    if (f.sagt !== undefined && !(Array.isArray(f.sagt) && f.sagt.length))
+      melde(`${wo}.sagt`, 'hier wird eine Liste gesprochener Sätze in [ ] erwartet');
+    else
+      liste(f.sagt).forEach((x, i) => {
+        const w = `${wo}.sagt[${i}]`;
+        if (!felder(x, 'satz', w)) return;
+        bekannt(x.wer, rollen, `${w}.wer`, 'Die Rolle');
+        hebraeisch(x, 'he', w, true);
+        text(x, 'de', w);
+      });
     if (!ARTEN.includes(f.art)) melde(`${wo}.art`, `»${f.art}« gibt es nicht; möglich sind: ${ARTEN.join(', ')}`);
     if (f.danach !== undefined && !DANACH.includes(f.danach))
       melde(`${wo}.danach`, `»${f.danach}« gibt es nicht; möglich sind: ${DANACH.join(', ')}`);
