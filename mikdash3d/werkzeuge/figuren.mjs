@@ -1,6 +1,8 @@
 // Erzeugt die Figuren und Tiere als GLB mit Skelett und Animationen:  node werkzeuge/figuren.mjs
 // Maße in Metern, Füße auf y = 0, Blick nach +z. Zu jedem Netz gibt es eine einfache Fernfassung (_LOD1).
 // Kleidung nach Schemot 28 und Rambam, Hilchot Klei HaMikdash 8–10.
+// Nur die Bewegungen der Nachtwache und ihren Stab nachtragen, alles andere bleibt Byte für Byte:
+//   node werkzeuge/figuren.mjs --nachtrag
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
@@ -549,10 +551,303 @@ const TIERCLIPS = {
     }),
   ],
 };
+// ---------- Bewegungen der Nachtwache (nur ROLLEN in NACHTROLLEN) ----------
+// Hände und Füße haben feste Ziele; Ober- und Unterarm, Ober- und Unterschenkel werden daraus berechnet. So gleitet kein
+// Fuß, und Fackel und Stab bleiben aufrecht. Eine fertige Haltung trägt ihre Drehungen in _q.
+const NACHTROLLEN = ['kohen', 'levi'],
+  NACHTGERAET = ['fackelhand', 'stab:wache'];
+const V = (...a) => new THREE.Vector3(...a),
+  dreh = (x = 0, y = 0, z = 0) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z)),
+  /** Drehung, die Richtung a und Scharnier b des Knochens in Ruhe auf die gewünschten bringt */
+  richte = (a, b, a2, b2) => {
+    const basis = (r, q) => {
+      const x = r.clone().normalize(),
+        z = q.clone().addScaledVector(x, -q.dot(x)).normalize();
+      return new THREE.Matrix4().makeBasis(x, z.clone().cross(x), z);
+    };
+    return new THREE.Quaternion().setFromRotationMatrix(basis(a2, b2).multiply(basis(a, b).transpose()));
+  };
+const PROBE = skelett(SKELETT); // Skelett zum Rechnen
+/** Führt das Ende einer zweiteiligen Kette (Arm, Bein) an den Ort ziel; pol = wohin Knie oder Ellbogen zeigt. */
+function greife(sk, [oben, mitte, ende], ziel, pol, vorn, lage) {
+  const [o, m, e] = [oben, mitte, ende].map((n) => sk.b[n]),
+    A = V().setFromMatrixPosition(o.matrixWorld),
+    r1 = m.position.clone(),
+    r2 = e.position.clone(),
+    l1 = r1.length(),
+    l2 = r2.length(),
+    weg = ziel.clone().sub(A),
+    d = min(weg.length(), (l1 + l2) * 0.99999),
+    zu = weg.clone().normalize(),
+    seit = pol.clone().addScaledVector(zu, -pol.dot(zu)).normalize(),
+    c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d),
+    B = zu
+      .clone()
+      .multiplyScalar(c * l1)
+      .addScaledVector(seit, sqrt(max(0, 1 - c * c)) * l1),
+    scharnier = seit.clone().cross(zu).multiplyScalar(vorn),
+    q1 = richte(r1, V(1, 0, 0), B, scharnier),
+    q2 = richte(r2, V(1, 0, 0), zu.clone().multiplyScalar(d).sub(B), scharnier);
+  o.quaternion.copy(o.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q1));
+  m.quaternion.copy(q1.clone().invert().multiply(q2));
+  if (lage) e.quaternion.copy(q2.clone().invert().multiply(lage));
+  sk.liste[0].updateMatrixWorld(true);
+}
+/**
+ * Fertige Haltung. pose wie in CLIPS, dazu _hand: { L|R: { ort, lage, pol } } und _fuesse: Knie zeigen so weit nach
+ * außen; die Füße stehen dann flach an ihrem Platz.
+ */
+function haltung(pose) {
+  const sk = PROBE;
+  setzePose(sk, pose);
+  for (const [s, x] of [
+    ['L', 1],
+    ['R', -1],
+  ]) {
+    if (pose._fuesse !== undefined)
+      greife(
+        sk,
+        ['thigh' + s, 'shin' + s, 'foot' + s],
+        V(...sk.b['foot' + s].welt),
+        V(pose._fuesse * x, 1, 1),
+        1,
+        dreh(),
+      );
+    const h = pose._hand?.[s];
+    if (h) greife(sk, ['upperArm' + s, 'foreArm' + s, 'hand' + s], h.ort, h.pol, -1, h.lage);
+  }
+  return {
+    _q: Object.fromEntries(sk.liste.map((k) => [k.name, k.quaternion.clone()])),
+    _hoehe: pose._hoehe || 0,
+    _vor: pose._vor || 0,
+    _fuesse: pose._fuesse,
+  };
+}
+/** Weicher Verlauf durch Haltungen [[t, Haltung], …]; am Anfang und am Ende in Ruhe. Die Füße bleiben stehen. */
+function verlauf(folge, t) {
+  const i = max(
+      0,
+      folge.findLastIndex(([z], j) => z <= t && j < folge.length - 1),
+    ),
+    b = folge.length - 1,
+    [t0, t1] = [folge[i][0], folge[i + 1][0]],
+    u = (t - t0) / (t1 - t0),
+    kurve = (wert) => {
+      const steigung = (j) =>
+          j === 0 || j === b
+            ? 0
+            : ((wert(j + 1) - wert(j)) / (folge[j + 1][0] - folge[j][0]) +
+                (wert(j) - wert(j - 1)) / (folge[j][0] - folge[j - 1][0])) /
+              2,
+        h = t1 - t0;
+      return (
+        (2 * u ** 3 - 3 * u ** 2 + 1) * wert(i) +
+        (u ** 3 - 2 * u ** 2 + u) * h * steigung(i) +
+        (3 * u ** 2 - 2 * u ** 3) * wert(i + 1) +
+        (u ** 3 - u ** 2) * h * steigung(i + 1)
+      );
+    },
+    q = {};
+  for (const { name } of PROBE.liste) {
+    const w = folge.map(([, h]) => h._q[name].toArray());
+    for (let j = 1; j <= b; j++) if (w[j].reduce((s, x, k) => s + x * w[j - 1][k], 0) < 0) w[j] = w[j].map((x) => -x);
+    q[name] = new THREE.Quaternion(...[0, 1, 2, 3].map((k) => kurve((j) => w[j][k]))).normalize();
+  }
+  const fuss = (j) => folge[j][1]._fuesse ?? 0;
+  return haltung({
+    _q: q,
+    _hoehe: kurve((j) => folge[j][1]._hoehe),
+    _vor: kurve((j) => folge[j][1]._vor),
+    _fuesse: kurve(fuss),
+  });
+}
+const RUHE = haltung({ ...CLIPS.Idle[1](0), _fuesse: 0 });
+
+// Was eine Hand allein hält, liegt quer in ihr, zwischen Handfläche und Daumen: Ort und Richtung im Maß des Handknochens.
+const IN_DER_HAND = { ort: V(0.034, -0.085, 0.004), dreh: dreh(PI / 2) },
+  WACHSTAB = { griff: 1.12, laenge: 1.5 };
+/** Rechte Hand, die einen solchen Gegenstand senkrecht am Ort (x, y, z) hält; Finger und Unterarm zeigen nach vorn. */
+const griff = (x, y, z, gier) => {
+  const lage = dreh(0, gier).multiply(IN_DER_HAND.dreh.clone().invert());
+  return {
+    R: { lage, ort: V(x, y, z).sub(IN_DER_HAND.ort.clone().applyQuaternion(lage)), pol: V(-0.35, -1, -0.3) },
+  };
+};
+const fackelhand = (hub) => griff(-0.21, 1.31 + hub, 0.42, 0.1),
+  stabhand = (hub) => griff(-0.25, WACHSTAB.griff + hub, 0.36, 0.1);
+
+// Beim Beugen kippt das Becken nach hinten und der Rücken gleicht es aus; so folgt der Rock den Beinen und bedeckt sie.
+const knie = (y, z, senke) => ({
+  L: { ort: V(0.125, y, z), lage: dreh(senke, 0, 0.12), pol: V(0.8, -1, -0.4) },
+  R: { ort: V(-0.125, y, z), lage: dreh(senke, 0, -0.12), pol: V(-0.8, -1, -0.4) },
+});
+/** Schlaf im Sitzen auf dem Boden, Rücken leicht angelehnt, Hände auf den Knien, Kinn auf der Brust; a = Atem */
+const schlaf = (a) =>
+  haltung({
+    _hoehe: -0.8,
+    _vor: -0.37,
+    _fuesse: 0.12,
+    hips: [-1.3],
+    spine: [1.18 + 0.008 * a],
+    chest: [0.18 - 0.022 * a],
+    neck: [0.3 + 0.012 * a],
+    head: [0.36 + 0.02 * a, 0, 0.05],
+    _hand: knie(0.6, -0.1, -0.75),
+  });
+const SCHLAF = schlaf(0),
+  WACH = haltung({
+    _hoehe: -0.8,
+    _vor: -0.37,
+    _fuesse: 0.12,
+    hips: [-1.3],
+    spine: [1.24],
+    chest: [0.08],
+    neck: [0.04],
+    head: [0.0],
+    _hand: knie(0.6, -0.1, -0.75),
+  }),
+  STUETZE = haltung({
+    _hoehe: -0.76,
+    _vor: -0.35,
+    _fuesse: 0.12,
+    hips: [-1.2],
+    spine: [1.34],
+    chest: [0.14],
+    head: [-0.05],
+    _hand: {
+      ...knie(0.6, -0.1, -0.75),
+      R: { ort: V(-0.33, 0.17, -0.4), lage: dreh(0.15, 0, -0.2), pol: V(-0.6, 0.2, -1) },
+    },
+  }),
+  HOCKE = haltung({
+    _hoehe: -0.42,
+    _vor: -0.24,
+    _fuesse: 0.12,
+    hips: [-0.75],
+    spine: [1.3],
+    chest: [0.16],
+    head: [-0.25],
+    _hand: knie(0.66, 0.2, -0.6),
+  });
+const HINSETZEN = [
+    [0, RUHE],
+    [0.36, HOCKE],
+    [0.62, STUETZE],
+    [0.8, WACH],
+    [1, SCHLAF],
+  ],
+  AUFSTEHEN = [
+    [0, SCHLAF],
+    [0.2, WACH],
+    [0.42, STUETZE],
+    [0.66, HOCKE],
+    [1, RUHE],
+  ];
+// Finger zur linken Seite und leicht nach oben, Handfläche zur Brust
+const HAND_ZUR_BRUST = dreh(0, 0, 0.3).multiply(
+  new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0, 0, -1), V(-1, 0, 0), V(0, 1, 0))),
+);
+const GRUSS = haltung({
+  _fuesse: 0,
+  hips: [0.03],
+  spine: [0.05],
+  chest: [0.07],
+  neck: [0.12],
+  head: [0.24],
+  upperArmL: [-0.05, 0, 0.1],
+  foreArmL: [-0.28],
+  _hand: { R: { ort: V(-0.115, 1.255, 0.195), lage: HAND_ZUR_BRUST, pol: V(-1, -0.7, -0.1) } },
+});
+/** Name: [Dauer, Haltung(t), Zahl der Schritte oder ihre Zeitpunkte (0 bis 1)]; geprüft in tests/bewegungen.mjs */
+const NACHTCLIPS = {
+  // Im Stehen müde werden: Der Kopf sinkt, ein kleines Zusammenzucken, er richtet sich auf.
+  Doze: [
+    8,
+    (t) => {
+      const s = stufe(0, 0.62, t) * (1 - stufe(0.7, 0.755, t)) * (0.94 + 0.06 * cos(t * 10 * PI)),
+        ruck = stufe(0.7, 0.75, t) * (1 - stufe(0.76, 0.95, t)),
+        ruhe = CLIPS.Idle[1](0),
+        o = {
+          ...ruhe,
+          _fuesse: 0,
+          _hoehe: -0.012 * s,
+          hips: [0.02 * s],
+          spine: [0.04 * s - 0.02 * ruck],
+          chest: [0.02 + 0.09 * s - 0.03 * ruck],
+          neck: [0.24 * s - 0.03 * ruck],
+          head: [0.03 + 0.36 * s - 0.07 * ruck, 0.05 * s, 0.05 * s],
+        };
+      arm(o, 'L', [-0.05 - 0.05 * s, 0, 0.1 + 0.05 * ruck], [-0.28 + 0.1 * s - 0.12 * ruck, 0, 0]);
+      const r = ruhe.upperArmR[0];
+      arm(o, 'R', [r - 0.05 * s, 0, 0.1 + 0.05 * ruck], [-0.28 + 0.1 * s - 0.12 * ruck, 0, 0]);
+      return haltung(o);
+    },
+    [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.56, 0.62, 0.66, 0.7, 0.714, 0.728, 0.742, 0.76, 0.79, 0.83, 0.87, 0.91, 0.95, 1],
+  ],
+  Sleep: [5, (t) => schlaf(sin(t * 2 * PI)), 10],
+  SitDown: [3.6, (t) => verlauf(HINSETZEN, t), 20],
+  StandUp: [4.2, (t) => verlauf(AUFSTEHEN, t), 22],
+  // Hand zur Brust und den Kopf neigen; kein Winken, kein Niederwerfen
+  Greet: [
+    2.8,
+    (t) =>
+      verlauf(
+        [
+          [0, RUHE],
+          [0.36, GRUSS],
+          [0.62, GRUSS],
+          [1, RUHE],
+        ],
+        t,
+      ),
+    20,
+  ],
+  TorchWalk: [
+    1.05,
+    (t) => {
+      const o = CLIPS.Walk[1](t);
+      o.chest = [0.02, -0.05 * S(t), 0];
+      o._hand = fackelhand(0.006 * cos(t * 4 * PI));
+      return haltung(o);
+    },
+    16,
+  ],
+  TorchIdle: [
+    4,
+    (t) => {
+      const o = { ...CLIPS.Idle[1](t), _fuesse: 0 };
+      o._hand = fackelhand(0.005 * S(t));
+      return haltung(o);
+    },
+    8,
+  ],
+  StaffWalk: [
+    1.05,
+    (t) => {
+      const o = CLIPS.Walk[1](t);
+      o.chest = [0.02, -0.05 * S(t), 0];
+      // Der Stab wird mit dem linken Bein vorgesetzt und knapp über dem Boden geführt.
+      o._hand = stabhand(0.03 + 0.02 * S(t));
+      return haltung(o);
+    },
+    16,
+  ],
+  StaffIdle: [4, (t) => haltung({ ...CLIPS.Idle[1](t), _fuesse: 0, _hand: stabhand(0) }), 8],
+  // Einmal kurz mit dem Stab anstoßen: anheben, aufsetzen, stehen lassen
+  StaffTap: [
+    1.2,
+    (t) => {
+      const hub = 0.085 * stufe(0.08, 0.42, t) * (1 - stufe(0.44, 0.6, t));
+      return haltung({ ...CLIPS.Idle[1](0), _fuesse: 0, head: [0.03 + 0.5 * hub], _hand: stabhand(hub) });
+    },
+    20,
+  ],
+};
 function setzePose(sk, pose) {
   for (const k of sk.liste) {
     const r = pose[k.name];
-    k.rotation.set(...(r ? [r[0] || 0, r[1] || 0, r[2] || 0] : [0, 0, 0]));
+    if (pose._q) k.quaternion.copy(pose._q[k.name]);
+    else k.rotation.set(...(r ? [r[0] || 0, r[1] || 0, r[2] || 0] : [0, 0, 0]));
   }
   const h = sk.b.root.welt;
   sk.b.root.position.set(h[0], h[1] + (pose._hoehe || 0), h[2] + (pose._vor || 0));
@@ -561,13 +856,14 @@ function setzePose(sk, pose) {
 function clips(sk, def, auswahl) {
   return Object.entries(def)
     .filter(([n]) => !auswahl || auswahl.includes(n))
-    .map(([name, [dauer, f]]) => {
-      const n = name === 'Prostrate' ? 24 : 16,
-        zeiten = Array.from({ length: n + 1 }, (_, i) => (i / n) * dauer),
+    .map(([name, [dauer, f, schritte]]) => {
+      const n = schritte ?? (name === 'Prostrate' ? 24 : 16),
+        anteile = Array.isArray(n) ? n : Array.from({ length: n + 1 }, (_, i) => i / n),
+        zeiten = anteile.map((t) => t * dauer),
         dreh = {},
         ort = [];
-      for (let i = 0; i <= n; i++) {
-        setzePose(sk, f(i / n));
+      for (const t of anteile) {
+        setzePose(sk, f(t));
         for (const k of sk.liste) (dreh[k.name] ||= []).push(...k.quaternion.toArray());
         ort.push(...sk.b.root.position.toArray());
       }
@@ -1534,12 +1830,12 @@ function gegenstaende(b, sk, liste) {
     fackel: [
       'CarryIdle',
       'handR',
-      (o) => {
+      (o, _, hoch = 0) => {
         o.rohr(
           'p',
           [
-            [0, -0.25, 0],
-            [0, 0.22, 0],
+            [0, hoch - 0.25, 0],
+            [0, hoch + 0.22, 0],
           ],
           [0.014, 0.022],
           0,
@@ -1547,7 +1843,7 @@ function gegenstaende(b, sk, liste) {
           8,
           1,
         );
-        o.kugel('glut', [0, 0.3, 0], [0.035, 0.1, 0.035], 0, '#ffb04a', 10, 8);
+        o.kugel('glut', [0, hoch + 0.3, 0], [0.035, 0.1, 0.035], 0, '#ffb04a', 10, 8);
       },
       [-0.09, 1.12, 0.33],
       [0.1, 0, 0],
@@ -1704,9 +2000,34 @@ function gegenstaende(b, sk, liste) {
       null,
       null,
     ],
+    // Langer Stab des Isch Har HaBajit; steht in StaffIdle senkrecht auf dem Boden. Das Netz heißt prop_stab.
+    'stab:wache': [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        const unten = -WACHSTAB.griff;
+        o.rohr(
+          'p',
+          [
+            [0, unten, 0],
+            [0, unten + WACHSTAB.laenge, 0],
+          ],
+          [0.013, 0.016],
+          0,
+          'holz',
+          8,
+          1,
+        );
+        o.kugel('p', [0, unten + WACHSTAB.laenge, 0], [0.024, 0.026, 0.024], 0, '#6d4526', 10, 7);
+      },
+      'hand',
+    ],
+    // Dieselbe Fackel für eine Hand (TorchWalk, TorchIdle); »fackel« selbst liegt zwischen den Händen von Carry.
+    fackelhand: ['CarryIdle', 'handR', (o) => G.fackel[2](o, 1, 0.09), 'hand'],
   };
   for (const n of liste) {
-    const [clip, hand, bau, ort, dreh] = G[n];
+    const [clip, hand, bau, ort, dreh] = G[n],
+      netzname = 'prop_' + n.split(':')[0];
     setzePose(sk, CLIPS[clip][1](0));
     for (const [h, s] of hand === 'beide'
       ? [
@@ -1724,15 +2045,20 @@ function gegenstaende(b, sk, liste) {
       bau(o, s);
       const k = sk.b[h],
         ruhe = new THREE.Matrix4().makeTranslation(...k.welt),
-        ziel = ort
-          ? new THREE.Matrix4().compose(
-              new THREE.Vector3(...ort),
-              new THREE.Quaternion().setFromEuler(new THREE.Euler(...dreh)),
-              new THREE.Vector3(1, 1, 1),
-            )
-          : new THREE.Matrix4().makeTranslation(
-              ...new THREE.Vector3(hand === 'beide' ? 0 : 0, -0.09, 0.02).applyMatrix4(k.matrixWorld).toArray(),
-            ),
+        ziel =
+          ort === 'hand'
+            ? k.matrixWorld
+                .clone()
+                .multiply(new THREE.Matrix4().makeRotationFromQuaternion(IN_DER_HAND.dreh).setPosition(IN_DER_HAND.ort))
+            : ort
+              ? new THREE.Matrix4().compose(
+                  new THREE.Vector3(...ort),
+                  new THREE.Quaternion().setFromEuler(new THREE.Euler(...dreh)),
+                  new THREE.Vector3(1, 1, 1),
+                )
+              : new THREE.Matrix4().makeTranslation(
+                  ...new THREE.Vector3(hand === 'beide' ? 0 : 0, -0.09, 0.02).applyMatrix4(k.matrixWorld).toArray(),
+                ),
         M = ruhe.multiply(k.matrixWorld.clone().invert()).multiply(ziel),
         N = new THREE.Matrix3().getNormalMatrix(M);
       const ART = {
@@ -1743,7 +2069,7 @@ function gegenstaende(b, sk, liste) {
         glut: '~glut',
       };
       for (const [t, q] of Object.entries(o.netze)) {
-        const z = b.netz('prop_' + n + ART[t]),
+        const z = b.netz(netzname + ART[t]),
           basis = z.p.length / 3;
         for (let i = 0; i < q.p.length; i += 3) {
           z.p.push(...new THREE.Vector3(...q.p.slice(i, i + 3)).applyMatrix4(M).toArray());
@@ -1904,10 +2230,24 @@ const ROLLEN = {
   },
 };
 const PROPS = {
-  kohen: ['gefaess', 'machta', 'magrefa', 'holz', 'fackel', 'kaf', 'chazozra', 'sudar', 'korb', 'arawa', 'brot'],
+  kohen: [
+    'gefaess',
+    'machta',
+    'magrefa',
+    'holz',
+    'fackel',
+    'kaf',
+    'chazozra',
+    'sudar',
+    'korb',
+    'arawa',
+    'brot',
+    'fackelhand',
+    'stab:wache',
+  ],
   kohen_gadol: ['kaf', 'gefaess', 'machta'],
   kohen_gadol_weiss: ['kaf', 'gefaess', 'machta', 'rolle'],
-  levi: ['kinor', 'nevel', 'chalil', 'zelazal', 'chazozra', 'fackel', 'korb'],
+  levi: ['kinor', 'nevel', 'chalil', 'zelazal', 'chazozra', 'fackel', 'korb', 'fackelhand', 'stab:wache'],
   pilger: ['korb', 'korb_schulter', 'holz', 'gefaess', 'chalil', 'schofar', 'rolle', 'fackel'],
   pilgerin: ['korb', 'gefaess'],
   arbeiter: ['korb', 'korb_schulter', 'holz', 'gefaess', 'stab', 'fackel'],
@@ -2279,7 +2619,198 @@ async function schreibe(name, def, bau, clipdef, auswahl) {
     animations.length,
   );
 }
-fs.mkdirSync(ZIEL, { recursive: true });
-for (const [name, bau] of Object.entries(ROLLEN))
-  await schreibe(name, SKELETT, (b, sk) => (bau(b), gegenstaende(b, sk, PROPS[name])), CLIPS);
-for (const [name, t] of Object.entries(TIERE)) await schreibe(name, VIERBEINER(t.L, t.H), (b) => tier(b, t), TIERCLIPS);
+/**
+ * Hängt die Bewegungen der Nachtwache samt NACHTGERAET an eine fertige, schon verdichtete Datei an. Alles Bisherige bleibt
+ * Byte für Byte; ein zweiter Lauf ersetzt nur das Angehängte (Merkzettel in extras.nachtrag).
+ */
+async function nachtrag(name) {
+  const datei = path.join(ZIEL, name + '.glb'),
+    roh = fs.readFileSync(datei),
+    lang = roh.readUInt32LE(12),
+    j = JSON.parse(roh.subarray(20, 20 + lang)),
+    LISTEN = ['accessors', 'bufferViews', 'meshes', 'nodes', 'animations'];
+  let daten = roh.subarray(28 + lang, 28 + lang + j.buffers[0].byteLength);
+  const wurzel = j.nodes[j.scenes[j.scene ?? 0].nodes[0]],
+    alt = j.extras?.nachtrag;
+  if (alt) {
+    for (const k of LISTEN) j[k].length = alt[k];
+    wurzel.children.length = alt.kinder;
+    daten = daten.subarray(0, alt.bytes);
+  }
+  j.extras = {
+    nachtrag: {
+      ...Object.fromEntries(LISTEN.map((k) => [k, j[k].length])),
+      kinder: wurzel.children.length,
+      bytes: daten.length,
+    },
+  };
+  const teile = [daten];
+  let ort = daten.length;
+  /** Legt Zahlen ab und liefert die Nummer ihrer Ansicht (bufferView). */
+  const ablage = (feld, mehr) => {
+    const luecke = -ort & 3;
+    teile.push(Buffer.alloc(luecke), Buffer.from(feld.buffer, feld.byteOffset, feld.byteLength));
+    ort += luecke;
+    j.bufferViews.push({ buffer: 0, byteOffset: ort, byteLength: feld.byteLength, ...mehr });
+    ort += feld.byteLength;
+    return j.bufferViews.length - 1;
+  };
+  const zugriff = (o) => j.accessors.push(o) - 1,
+    knoten = (n) => j.nodes.findIndex((k) => k.name === n);
+
+  // Fackel und Stab: dieselben Einheiten wie die übrigen Netze, damit alle ein Skelett teilen
+  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js'),
+    { MeshoptDecoder } = await import('three/examples/jsm/libs/meshopt_decoder.module.js'),
+    gltf = await new GLTFLoader()
+      .setMeshoptDecoder(MeshoptDecoder)
+      .parseAsync(roh.buffer.slice(roh.byteOffset, roh.byteOffset + roh.length), '');
+  gltf.scene.updateMatrixWorld(true);
+  const muster = gltf.scene.getObjectByName('prop_fackel'),
+    { bones, boneInverses } = muster.skeleton,
+    inEinheiten = bones[0].matrixWorld.clone().multiply(boneInverses[0]).invert(),
+    hand = j.skins[0].joints.indexOf(knoten('handR'));
+  // Das Gerät ist so einfach, dass nah und fern dasselbe Netz genügt.
+  {
+    const sk = skelett(SKELETT),
+      b = new Bau(sk.nr, 1);
+    gegenstaende(b, sk, NACHTGERAET);
+    for (const [netzname, z] of Object.entries(b.netze)) {
+      const netz = netzname.replace('~', '__'),
+        n = z.p.length / 3,
+        p = new Float32Array(n * 3), // im Ruhestand ragt der Stab über den gerundeten Raum hinaus
+        no = new Int8Array(n * 4),
+        c = new Uint8Array(n * 4),
+        ji = new Uint8Array(n * 4),
+        jw = new Uint8Array(n * 4),
+        lo = [9, 9, 9],
+        hi = [-9, -9, -9];
+      for (let i = 0; i < n; i++) {
+        const q = V(...z.p.slice(i * 3, i * 3 + 3))
+          .applyMatrix4(inEinheiten)
+          .toArray();
+        for (let k = 0; k < 3; k++) {
+          const w = (p[i * 3 + k] = Math.fround(q[k]));
+          lo[k] = min(lo[k], w);
+          hi[k] = max(hi[k], w);
+          no[i * 4 + k] = Math.round(z.n[i * 3 + k] * 127);
+          c[i * 4 + k] = Math.round(max(0, min(1, z.c[i * 3 + k])) * 255);
+        }
+        ji[i * 4] = hand;
+        jw[i * 4] = 255;
+      }
+      const ecken = { target: 34962 },
+        a = (feld, componentType, type, mehr) =>
+          zugriff({
+            bufferView: ablage(feld, { ...ecken, byteStride: feld.byteLength / n }),
+            componentType,
+            type,
+            count: n,
+            ...mehr,
+          });
+      j.meshes.push({
+        name: netz,
+        primitives: [
+          {
+            attributes: {
+              POSITION: a(p, 5126, 'VEC3', { min: lo, max: hi }),
+              NORMAL: a(no, 5120, 'VEC3', { normalized: true }),
+              COLOR_0: a(c, 5121, 'VEC3', { normalized: true }),
+              JOINTS_0: a(ji, 5121, 'VEC4'),
+              WEIGHTS_0: a(jw, 5121, 'VEC4', { normalized: true }),
+            },
+            indices: zugriff({
+              bufferView: ablage(new Uint16Array(z.i), { target: 34963 }),
+              componentType: 5123,
+              type: 'SCALAR',
+              count: z.i.length,
+            }),
+            material: j.materials.findIndex((m) => m.name === (netzname.split('~')[1] ?? 'prop')),
+            mode: 4,
+          },
+        ],
+      });
+      for (const suffix of ['', '_LOD1']) {
+        j.nodes.push({ name: netz + suffix, mesh: j.meshes.length - 1, skin: 0 });
+        wurzel.children.push(j.nodes.length - 1);
+      }
+    }
+  }
+
+  // Bewegungen: Drehungen als 16-Bit-Zahlen. Wer ruht, bekommt nur ein Bild; gleiche Folgen stehen nur einmal da.
+  const ART = {
+      SCALAR: { feld: [], g: 1, bytes: 4, componentType: 5126 },
+      VEC3: { feld: [], g: 3, bytes: 4, componentType: 5126 },
+      VEC4: { feld: [], g: 4, bytes: 2, componentType: 5122, normalized: true },
+    },
+    schonDa = new Map();
+  const folge = (type, w) => {
+    const k = type + w.join();
+    if (!schonDa.has(k)) {
+      const { feld, g, bytes, ...art } = ART[type],
+        grenzen = g === 1 ? { min: [w[0]], max: [w.at(-1)] } : {};
+      schonDa.set(
+        k,
+        zugriff({ bufferView: 0, byteOffset: feld.length * bytes, ...art, type, count: w.length / g, ...grenzen }),
+      );
+      feld.push(...w);
+    }
+    return schonDa.get(k);
+  };
+  for (const clip of clips(skelett(SKELETT), NACHTCLIPS)) {
+    const samplers = [],
+      channels = [];
+    for (const spur of clip.tracks) {
+      const [ziel, art] = spur.name.split('.'),
+        istOrt = art === 'position',
+        type = istOrt ? 'VEC3' : 'VEC4',
+        { g } = ART[type],
+        w = Array.from(spur.values, (x) => (istOrt ? Math.fround(x) : Math.round(x * 32767))),
+        ruht = w.every((x, i) => abs(x - w[i % g]) <= (istOrt ? 1e-6 : 1));
+      samplers.push({
+        input: folge('SCALAR', ruht ? [0] : Array.from(spur.times, Math.fround)),
+        output: folge(type, ruht ? w.slice(0, g) : w),
+      });
+      channels.push({
+        sampler: samplers.length - 1,
+        target: { node: knoten(ziel), path: istOrt ? 'translation' : 'rotation' },
+      });
+    }
+    j.animations.push({ name: clip.name, samplers, channels });
+  }
+  const ansicht = Object.fromEntries(
+    Object.entries(ART).map(([k, { feld, bytes }]) => [k, ablage(new (bytes === 4 ? Float32Array : Int16Array)(feld))]),
+  );
+  for (const a of j.accessors.slice(j.extras.nachtrag.accessors)) a.bufferView ||= ansicht[a.type];
+
+  j.buffers[0].byteLength = ort;
+  teile.push(Buffer.alloc(-ort & 3));
+  let text = Buffer.from(JSON.stringify(j));
+  text = Buffer.concat([text, Buffer.alloc(-text.length & 3, 0x20)]);
+  const bin = Buffer.concat(teile),
+    kopfteil = Buffer.alloc(20),
+    mitte = Buffer.alloc(8);
+  kopfteil.write('glTF');
+  kopfteil.writeUInt32LE(2, 4);
+  kopfteil.writeUInt32LE(28 + text.length + bin.length, 8);
+  kopfteil.writeUInt32LE(text.length, 12);
+  kopfteil.write('JSON', 16);
+  mitte.writeUInt32LE(bin.length, 0);
+  mitte.write('BIN\0', 4);
+  const neu = Buffer.concat([kopfteil, text, mitte, bin]);
+  fs.writeFileSync(datei, neu);
+  console.log(name.padEnd(18), roh.length >> 10, '→', neu.length >> 10, 'KB  Clips', j.animations.length);
+}
+
+if (process.argv.includes('--nachtrag')) for (const name of NACHTROLLEN) await nachtrag(name);
+else {
+  fs.mkdirSync(ZIEL, { recursive: true });
+  for (const [name, bau] of Object.entries(ROLLEN))
+    await schreibe(
+      name,
+      SKELETT,
+      (b, sk) => (bau(b), gegenstaende(b, sk, PROPS[name])),
+      NACHTROLLEN.includes(name) ? { ...CLIPS, ...NACHTCLIPS } : CLIPS,
+    );
+  for (const [name, t] of Object.entries(TIERE))
+    await schreibe(name, VIERBEINER(t.L, t.H), (b) => tier(b, t), TIERCLIPS);
+}

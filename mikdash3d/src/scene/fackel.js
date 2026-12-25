@@ -1,9 +1,9 @@
 // Die Flamme einer Fackel in der Hand: wo sie brennt und wie viel Licht sie gibt.
 
 /** Handhöhe und Abstand der Flamme vom Leib, für eine Figur der Größe 1 (Bewegungen Torch… in werkzeuge/figuren.mjs) */
-const VOR = 0.72,
-  RECHTS = 0.5,
-  HOCH = 2.75;
+const VOR = 0.71,
+  RECHTS = 0.35,
+  HOCH = 2.62;
 /**
  * @param netz Netz, dem die Flamme beigegeben wird
  * @param id Kennung; mit ihr bleibt das Licht bei derselben Fackel, während sie sich bewegt
