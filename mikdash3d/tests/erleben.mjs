@@ -241,6 +241,27 @@ async function mauern(s, pruefe) {
     return { da: t.classList.contains('er-da'), text: t.textContent };
   });
   pruefe('Tafel an der Grenze nennt Stufe und Quelle', tafel.da && /Jisrael.*Kelim/s.test(tafel.text), tafel);
+  // Die Karte erklärt, was man vor sich hat, nie etwas im Rücken oder hinter einer Mauer.
+  for (const [ort, d, soll] of [
+    [[388, 67.5], -Math.PI / 2, 'Doppelte Halle'],
+    [[366, 73], -Math.PI / 2, 'Soreg & Chel'],
+    [[366, 73], Math.PI / 2, 'Osttor · Schuschan'],
+    [[318, 67.5], -Math.PI / 2, 'Ezrat Naschim'],
+    [[222, 67.5], -Math.PI / 2, '15 Stufen'],
+    [[131, 118], Math.atan2(121 - 131, 104 - 118), 'Kijor'],
+    [[86, 67.5], -Math.PI / 2, 'Goldener Altar'],
+  ]) {
+    const ist = await s.evaluate(
+      async ([ort, d]) => {
+        P.a.mikdash.fuss.stelle([...ort, d]);
+        await new Promise((r) => setTimeout(r, 350));
+        return document.querySelector('.bt-karte .ob-karte-titel').textContent;
+      },
+      [ort, d],
+    );
+    pruefe(`Karte bei ${ort}: ${soll}`, ist === soll, ist);
+  }
+  await stelle(s, 'Ezrat Jisrael');
   pruefe('die Leiste nennt die Stufe', /Jisrael/.test(await s.locator('.bt-ort').textContent()));
 }
 async function haus(s, pruefe) {

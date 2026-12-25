@@ -304,24 +304,36 @@ function gewaehlterOrt(m) {
   if (mikdash.gang || imBild(m, o.pos[0], suedlich(o.id, o.pos[1]), 0.35)) return o;
   return Math.hypot(gewaehlt.x - m.x, gewaehlt.y - m.y) < Math.max(12, m.weit * 0.3) ? o : null;
 }
-/** Zu Fuß gilt, was man vor sich hat; ein ganzer Hof nur, wenn man in ihm steht. */
-const HOEFE = { jisrael: 'jisrael', nashim: 'nashim', soreg: 'chel' };
-function ortVorAugen({ auge, d }) {
-  const hier = stufe(auge[0], auge[2]);
+// Zu Fuß: In welchem Hof steht man, und was sieht man von dort? Mauern trennen, deshalb zählt nur der eigene Hof.
+const hofBei = (x, y) => (y < 0 || y > 135 || x < 0 || x > 332 ? 'berg' : x < 187 ? 'asara' : 'nashim');
+const HOF = {
+  ...{ nikanor: ['asara', 'nashim'], heichal: ['asara'], moked: ['asara', 'berg'], nizoz: ['asara', 'berg'] },
+  ...{ parwa: ['asara'], gasit: ['asara'], avtinas: ['asara'], stufen: ['nashim'] },
+};
+/** Flächen haben keinen Punkt, auf den man schaut: Sie gelten, wo man in ihnen steht, wenn nichts Näheres vor einem ist. */
+const FLAECHEN = {
+  jisrael: ({ x, y }) => stufe(x, y) === 'jisrael' && 28,
+  nashim: ({ x, y }) => stufe(x, y) === 'nashim' && 28,
+  soreg: ({ x, y }) => hofBei(x, y) === 'berg' && 45,
+  stoa: ({ x, y }) => Math.min(x + 100, 400 - x, y + 115, 385 - y) < 32 && 20,
+};
+function ortVorAugen({ auge: [x, , y], d }) {
+  const hier = hofBei(x, y);
   let bester = null,
     wert = Infinity;
   for (const o of ORTE) {
-    const x = o.pos[0] - auge[0],
-      y = suedlich(o.id, o.pos[1]) - auge[2],
-      weit = Math.hypot(x, y);
-    let w = weit * (1 + 2.5 * (1 - (x * Math.sin(d) + y * Math.cos(d)) / (weit || 1)));
-    if (HOEFE[o.id]) {
-      if (HOEFE[o.id] !== hier) continue;
-      w = 28; // was näher vor einem steht, geht vor
+    const oy = suedlich(o.id, o.pos[1]),
+      weit = Math.hypot(o.pos[0] - x, oy - y);
+    let w = Infinity;
+    if (FLAECHEN[o.id]) w = FLAECHEN[o.id]({ x, y }) || Infinity;
+    else if ((HOF[o.id] ?? [hofBei(o.pos[0], oy)]).includes(hier)) {
+      const vorn = ((o.pos[0] - x) * Math.sin(d) + (oy - y) * Math.cos(d)) / (weit || 1);
+      if (weit < 5) w = weit;
+      else if (vorn > 0.5) w = weit * (1 + 2.5 * (1 - vorn));
     }
     if (w < wert) [bester, wert] = [o, w];
   }
-  return bester;
+  return bester ?? ORT.get('altar'); // Asara, Blick auf eine leere Mauer
 }
 function ortImBild(m) {
   if (mikdash.camera.ich) return ortVorAugen(mikdash.camera.ich);
