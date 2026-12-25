@@ -57,7 +57,8 @@ export const mikdash = {
   stunde: NaN, // zuletzt gezeigte Uhrzeit in Stunden, um einen Griff an die Uhr zu erkennen
   tafel: '',
   flug: null,
-  torOffen: true,
+  torOffen: true, // das Tor des Heichal; die übrigen Tore zeichnet das Modell immer offen
+  simcha: false, // die großen Leuchter stehen in der Ezrat Naschim
   // Wer zu Fuß unterwegs ist (oberflaechen/erleben): bild(dt) stellt vor jedem Bild camera.ich, figuren(netz) zeichnet
   // die Figuren aus dem Kern zu den bisherigen Szenen.
   fuss: null,
@@ -306,7 +307,7 @@ export function rendereMikdash(dt) {
   const ev = events[mikdash.szene] || events[0],
     sonne = sunlight(sim.iso),
     nacht = sim.h < sonne.rise - 0.4 || sim.h > sonne.set + 0.3,
-    simcha = plan.fest.code.includes('sukkot') || /Simchat/.test(ev.title),
+    simcha = (mikdash.simcha = plan.fest.code.includes('sukkot') || /Simchat/.test(ev.title)),
     // Türen: abends geschlossen, morgens geöffnet; an Jom Kippur und bei jedem Dienst im Heichal offen (Tamid 3:7)
     torOffen = (mikdash.torOffen = !nacht),
     key = ['mikdash', mikdash.schnitt, mikdash.kammern, simcha, torOffen].join('|');

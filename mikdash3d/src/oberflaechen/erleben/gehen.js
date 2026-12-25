@@ -33,12 +33,13 @@ const TASTEN = {
 };
 const sprachfeld = (e) => e.target.closest?.('input, select, textarea, [role="menu"], dialog, .ob-menue');
 
-/** Gelände und Wege je Lage der Kammern und Stand der Tore; einmal gebaut, dann behalten */
+/** Gelände und Wege zu dem, was gerade gezeichnet ist; einmal gebaut, dann behalten */
 const welten = new Map();
-function welt(kammern, tore) {
-  const k = kammern + tore;
+const bauart = () => ({ kammern: mikdash.kammern, simcha: mikdash.simcha });
+function welt(art, tore) {
+  const k = [art.kammern, art.simcha, tore].join('|');
   if (!welten.has(k)) {
-    const gelaende = erzeugeGelaende({ torOffen: tore === 'offen', kammern });
+    const gelaende = erzeugeGelaende({ ...art, torOffen: { heichal: tore === 'offen' } });
     let wege;
     welten.set(k, {
       gelaende,
@@ -58,12 +59,12 @@ function welt(kammern, tore) {
  */
 export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, schild = () => {} }) {
   const camera = mikdash.camera;
-  let kammern = mikdash.kammern;
+  let art = bauart();
   const kern = erzeugeKern({
-    gelaende: (tore) => welt(kammern, tore).gelaende,
+    gelaende: (tore) => welt(art, tore).gelaende,
     wege: (tore) => ({
-      weg: (von, nach) => welt(kammern, tore).wege.weg(von, nach),
-      ausweichen: (f, n) => welt(kammern, tore).wege.ausweichen(f, n),
+      weg: (von, nach) => welt(art, tore).wege.weg(von, nach),
+      ausweichen: (f, n) => welt(art, tore).wege.ausweichen(f, n),
     }),
     tore: mikdash.torOffen ? 'offen' : 'zu',
     figuren: [{ id: ICH, art: 'spieler', steuert: 'spieler', x: start[0], y: start[1], d: start[2] }],
@@ -232,8 +233,8 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
   function bild(dt) {
     const tore = mikdash.torOffen ? 'offen' : 'zu';
     if (kern.zustand.tore !== tore) kern.befehl({ art: 'tore', stand: tore });
-    if (kammern !== mikdash.kammern) {
-      kammern = mikdash.kammern;
+    if (art.kammern !== mikdash.kammern || art.simcha !== mikdash.simcha) {
+      art = bauart();
       kern.lade(kern.zustand); // sucht das Gelände neu heraus
     }
     const wende = (gedrueckt.has('drehLinks') ? 1 : 0) - (gedrueckt.has('drehRechts') ? 1 : 0);

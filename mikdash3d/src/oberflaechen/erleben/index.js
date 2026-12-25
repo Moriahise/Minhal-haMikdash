@@ -164,7 +164,10 @@ function anleitung() {
       ];
   zeilen.push(
     ['Ort', 'Stellt dich an ein Tor, in einen Hof oder zu dem Dienst, der gerade geschieht.'],
-    ['Tore', 'Nachts sind sie geschlossen. Unter »Zeit« kannst du den Morgen wählen.'],
+    [
+      'Tore',
+      'Das Tor des Heichal ist nachts geschlossen und morgens offen (Tamid 3:7). Die Uhrzeit stellst du unter »Zeit«.',
+    ],
     [
       'Wer hier stehen darf',
       'Du gehst als Lernender durch ein Modell. An jeder Grenze steht, wen sie zurückhält (Kelim 1:8–9). Das Kodesch HaKodaschim bleibt verschlossen.',

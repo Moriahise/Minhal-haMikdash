@@ -329,12 +329,12 @@ function hoefe(m, o) {
     zK = HOEHE.kohanim,
     oben = zK + 25; // Mauer innen 25 Ellen (Josephus, Bell. 5,5,2; Middot nennt keine Höhe)
   // Unterbau und Pflaster
-  m.box(0, 0, 2, 175, 135, zK - 2, F.boden, PFLASTER);
+  m.box(0, 0, 2, 172.2, 135, zK - 2, F.boden, PFLASTER);
   // Eine Stufe von einer Elle und der Duchan mit drei Stufen zu je einer halben Elle (Middot 2:6)
   m.box(175, 0, 2, 1, 135, 12.5, F.sims, PFLASTER);
   m.box(173.6, 0, 2, 1.4, 135, 13, F.sims, PFLASTER);
   m.box(176, 0, 2, 11, 135, HOEHE.jisrael - 2, '#ddd0b5', PFLASTER);
-  m.box(172.2, 0, 15.98, 1.4, 135, 0.03, F.sims, PFLASTER);
+  m.box(172.2, 0, 2, 1.4, 135, 13.5, F.sims, PFLASTER);
   m.box(NASHIM.x0 - W, 0, 0, 135 + 2 * W, 135, HOEHE.nashim, F.boden, PFLASTER);
   const auf = (l) => l.map(([, , x]) => [x, TOR.b, zK, zK + TOR.h]);
   mauer(m, false, -W, 187 + W, -W, W, 4, oben, auf(TORE_NORD));

@@ -3,6 +3,8 @@
 // Aufruf: npm run dev in einem Fenster, dann: node tests/erleben.mjs   (NUR=PC oder NUR=Telefon für einen Teil)
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { erzeugeGelaende } from '../src/kern/gelaende.js';
+import { ORTE_ZU_FUSS, platzZum } from '../src/oberflaechen/erleben/orte.js';
 const require = createRequire(import.meta.url);
 let pw;
 try {
@@ -10,22 +12,34 @@ try {
 } catch {
   pw = require(path.join(process.env.NODE_PATH || '/opt/node22/lib/node_modules', 'playwright'));
 }
+let anzahl = 0,
+  fehler = 0;
+const SITES = 'altar heichal inner levi water gazit moked animals women wood roofbath watch'.split(' ');
 const url = new URL(process.env.URL_NEU || 'http://127.0.0.1:5199/');
 url.searchParams.set('ansicht', 'erleben');
 const TELEFON = { hasTouch: true, isMobile: true };
 const TEILE = {
   PC: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: pc },
   Mauern: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: mauern },
+  Haus: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: haus },
   Verlassen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: verlassen },
   Telefon: { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: telefon },
   'Telefon quer': { optionen: { viewport: { width: 844, height: 390 }, ...TELEFON }, ablauf: platz },
   'kleines Telefon': { optionen: { viewport: { width: 320, height: 568 }, ...TELEFON }, ablauf: platz },
 };
+{
+  // Jeder Ausgangspunkt ist frei, und von jedem kommt man weiter.
+  const G = erzeugeGelaende({}),
+    punkte = [...ORTE_ZU_FUSS.map((o) => [o.id, ...o.ort]), ...SITES.map((site) => [site, ...platzZum({ site })])];
+  for (const [id, x, y] of punkte) {
+    const an = G.stoesst(x, y, G.boden(x, y));
+    if (an) (console.log(`FEHLT ${id}: Ausgangspunkt steht in »${an.was}«`), fehler++);
+    anzahl++;
+  }
+}
 const browser = await pw.chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
-let anzahl = 0,
-  fehler = 0;
 
 async function teil(name, { optionen, ablauf }) {
   const zeilen = [`\n${name}`];
@@ -191,7 +205,12 @@ async function pc(s, pruefe) {
   await s.keyboard.up('KeyW');
 }
 async function mauern(s, pruefe) {
-  let a, b;
+  await stelle(s, 'Am Kijor');
+  await s.keyboard.down('ShiftLeft');
+  await halte(s, 'KeyS', 5000);
+  await s.keyboard.up('ShiftLeft');
+  const a = await auge(s);
+  pruefe('durch die Südmauer geht es nicht', a.y < 134.5, a);
   // Stufen: 15 Stufen, siebeneinhalb Ellen, ohne Ruck
   await stelle(s, 'Die 15 Stufen');
   const hoehen = await s.evaluate(
@@ -223,8 +242,9 @@ async function mauern(s, pruefe) {
   });
   pruefe('Tafel an der Grenze nennt Stufe und Quelle', tafel.da && /Jisrael.*Kelim/s.test(tafel.text), tafel);
   pruefe('die Leiste nennt die Stufe', /Jisrael/.test(await s.locator('.bt-ort').textContent()));
-
-  // Mauern und Vorhang
+}
+async function haus(s, pruefe) {
+  let a, b;
   await stelle(s, 'Im Heichal');
   await s.keyboard.down('ShiftLeft');
   await halte(s, 'KeyW', 9000);
@@ -235,18 +255,23 @@ async function mauern(s, pruefe) {
     (await s.evaluate(({ x, y }) => P.ka.stufe(x, y), a)) === 'heichal',
     a,
   );
-  // Nachts sind die Tore zu.
-  await stelle(s, 'Osttor');
-  await s.evaluate(() => P.e.setDay('2026-06-10', 23));
-  await s.evaluate(() => (P.e.sim.running = false));
+  // Bei Tag geht man durch das Tor des Heichal, nachts nicht.
+  const zumHeichal = async () => {
+    await stelle(s, 'Vor dem Ulam');
+    await s.keyboard.down('ShiftLeft');
+    await halte(s, 'KeyW', 7500);
+    await s.keyboard.up('ShiftLeft');
+    return auge(s);
+  };
+  a = await zumHeichal();
+  pruefe('bei Tag durch das Tor in den Heichal', a.x < 92, a);
+  await s.evaluate(() => {
+    P.e.setDay('2026-06-10', 23);
+    P.e.sim.running = false;
+  });
   await s.waitForFunction(() => !P.a.mikdash.torOffen);
-  await stelle(s, 'Ezrat Naschim');
-  a = await auge(s);
-  await s.keyboard.down('ShiftLeft');
-  await halte(s, 'KeyS', 4000);
-  await s.keyboard.up('ShiftLeft');
-  b = await auge(s);
-  pruefe('nachts geschlossen: rückwärts durchs Tor geht nicht', b.x < 330, [a.x, b.x]);
+  b = await zumHeichal();
+  pruefe('nachts ist das Tor des Heichal zu', b.x > 93, b);
 }
 async function verlassen(s, pruefe) {
   // Wippen
