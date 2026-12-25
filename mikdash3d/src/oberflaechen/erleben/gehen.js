@@ -322,6 +322,7 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
     },
   };
   mikdash.fuss = {
+    kern,
     bild,
     figuren(netz) {
       figuren.zeichne(netz, zeit / SCHRITT, elapsed, ICH);
