@@ -21,6 +21,7 @@ import {
   bergboden,
   standhoehe,
 } from '../mikdash/masse.js';
+import { PFORTE, istOffen } from '../mikdash/tore.js';
 
 export const MENSCH = { r: 0.6, h: 3.5, stufe: 1 }; // Halbmesser, Größe, höchste Stufe (Middot 2:6)
 const M = ASARA.mitte,
@@ -63,13 +64,11 @@ function baue({ torOffen, kammern, simcha }) {
     }
     stueck(u, b, z0, z1);
   };
-  const istOffen = (id, sonst = true) =>
-    typeof torOffen === 'object' && torOffen ? (torOffen[id] ?? sonst) : torOffen ? sonst : false;
   /** Tor wie tor() in bau.js: Rahmen, Flügel an der Laibung oder geschlossen in der Mitte, Schwelle eine Elle vor. */
   const tor = (id, name, quer, mitte, fest, dicke, z, innen, { b = TOR.b, h = TOR.h, sonst = true, ...merk } = {}) => {
     const kasten = (was, u0, u1, v0, v1, z0, z1, m) =>
       quer ? quader(was, v0, v1, u0, u1, z0, z1, m) : quader(was, u0, u1, v0, v1, z0, z1, m);
-    const offen = id ? istOffen(id, sonst) : false;
+    const offen = id ? istOffen(torOffen, id, sonst) : false;
     for (const s of [-1, 1]) {
       const a = innen > 0 ? fest : fest + dicke - b / 2,
         laibung = mitte + (s < 0 ? -b / 2 : b / 2 - 0.35);
@@ -78,16 +77,12 @@ function baue({ torOffen, kammern, simcha }) {
       for (const v of [fest - 0.35, fest + dicke])
         kasten(name + ' · Rahmen', rahmen, rahmen + 1.2, v, v + 0.35, z, z + h + 1.2);
     }
-    if (!offen)
-      kasten(
-        name + ' · geschlossen',
-        mitte - b / 2,
-        mitte + b / 2,
-        fest + dicke / 2,
-        fest + dicke / 2 + 0.35,
-        z,
-        z + h,
-      );
+    if (!offen) {
+      const v = fest + dicke / 2,
+        // Neben dem Pförtchen im Tor zum Beit HaMoked bleibt der Flügel zu.
+        teile = id === 'moked' ? [[mitte - b / 2, PFORTE.x0], [PFORTE.x1, mitte + b / 2]] : [[mitte - b / 2, mitte + b / 2]]; // prettier-ignore
+      for (const [u0, u1] of teile) kasten(name + ' · geschlossen', u0, u1, v, v + 0.35, z, z + h);
+    }
     kasten(name + ' · Schwelle', mitte - b / 2, mitte + b / 2, fest - 1, fest + dicke + 1, z - 1.5, z, { steig: true });
     if (quer) platte(fest - 1, fest + dicke + 1, mitte - b / 2, mitte + b / 2, z);
     else platte(mitte - b / 2, mitte + b / 2, fest - 1, fest + dicke + 1, z);
@@ -467,7 +462,7 @@ function baue({ torOffen, kammern, simcha }) {
     quader('Goldener Weinstock', tx1, tx1 + 1.2, M - 8, M - 5.1, b, b + 28); // Middot 3:8; Umriss der Reben, bau.js
     quader('Goldener Weinstock', tx1, tx1 + 1.2, M + 5.1, M + 8, b, b + 28);
     // Vier Türflügel (Middot 4:1), Maße aus bau.js: offen stehen zwei in der Laibung und zwei an der Wand im Heichal
-    const offen = istOffen('heichal'),
+    const offen = istOffen(torOffen, 'heichal'),
       tuer = 'Tor des Heichal';
     tore.push({
       id: 'heichal',
@@ -544,7 +539,7 @@ function raster(rechtecke, rand) {
 /**
  * Das Gelände des Mikdash.
  * @param torOffen true: Tore wie gezeichnet, Tadi geschlossen; false: alle geschlossen; { id: wahr/falsch } für einzelne.
- *   Das Bild schließt nachts nur das Tor des Heichal: dem entspricht { heichal: false }.
+ *   Die Zustände des Tages und der Nacht stehen in mikdash/tore.js.
  * @param kammern 'mischna' oder 'rambam': Lage der Kammern der Asara
  * @param simcha goldene Leuchter in der Ezrat Naschim
  */

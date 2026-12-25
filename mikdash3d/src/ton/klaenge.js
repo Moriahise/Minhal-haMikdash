@@ -169,17 +169,25 @@ export function stab(rate, zufall) {
 }
 /** Ein großes Tor schließt: Die Angel ächzt, dann schlagen die Flügel kurz nacheinander an; Holz tief, Beschläge leise. */
 export const TOR_SCHLAG = 1.75; // Sekunden vom Anfang bis zum Anschlag
-export function tor(rate, zufall) {
-  const d = leer(rate, 4.6),
+export const tor = (rate, zufall) => torklang(rate, zufall, { schlag: TOR_SCHLAG, dauer: 4.6 });
+/**
+ * Ein großes Tor öffnet sich: Der Riegel wird zurückgezogen, die Angel ächzt länger, dann liegen die Flügel weich an der
+ * Laibung an. »Von Jericho hörte man den Klang des großen Tores, wenn es sich öffnete« (Tamid 3:8).
+ */
+export const TOR_FREI = 0.75; // Sekunden, bis der Riegel zurück ist und die Flügel sich rühren
+export const torauf = (rate, zufall) =>
+  torklang(rate, zufall, { ab: TOR_FREI, schlag: 3.6, dauer: 6, anschlag: 0.38, riegel: true });
+function torklang(rate, zufall, { ab = 0, schlag, dauer, anschlag = 1, riegel = false }) {
+  const d = leer(rate, dauer),
     w = (a, b) => zwischen(zufall, a, b);
   // Angel: Der Zapfen haftet und rutscht in unregelmäßiger Folge; das Holz des Flügels gibt den Klang.
-  const angel = leer(rate, 4.6);
-  for (let t = 0.05; t < TOR_SCHLAG - 0.12;) {
-    const u = t / TOR_SCHLAG;
+  const angel = leer(rate, dauer);
+  for (let t = ab + 0.05; t < schlag - 0.12;) {
+    const u = (t - ab) / (schlag - ab);
     angel[Math.round(t * rate)] += Math.sin(Math.PI * Math.min(1, u * 1.08)) ** 0.8 * w(0.5, 1);
     t += w(0.75, 1.3) / (24 + 30 * Math.sin(Math.PI * u) + 6 * Math.sin(17 * u));
   }
-  const aechzen = leer(rate, 4.6);
+  const aechzen = leer(rate, dauer);
   for (const [f, q, staerke] of [
     [118, 7, 2.6],
     [236, 9, 1.7],
@@ -192,10 +200,21 @@ export function tor(rate, zufall) {
   const laut = aechzen.reduce((a, x) => Math.max(a, Math.abs(x)), 0);
   for (let i = 0; i < d.length; i++) d[i] += (aechzen[i] / laut) * 0.42;
   // Schleifen des Flügels
-  stoss(d, rate, 0.1, { von: 90, bis: 420, an: 1.3, abkling: 0.12, staerke: 0.25 }, zufall);
+  stoss(d, rate, ab + 0.1, { von: 90, bis: 420, an: 1.3, abkling: 0.12, staerke: 0.25 }, zufall);
+  if (riegel) {
+    // Der Balken gleitet durch die Krampen und schlägt am Ende an.
+    stoss(d, rate, 0.04, { von: 180, bis: 1400, an: 0.34, abkling: 0.06, staerke: 0.3 }, zufall);
+    for (const [f, abkling, s] of [
+      [168, 0.07, 0.4],
+      [297, 0.05, 0.3],
+      [905, 0.2, 0.03],
+    ])
+      toene(d, rate, 0.46, f * w(0.98, 1.02), abkling, s);
+    stoss(d, rate, 0.46, { von: 120, bis: 1500, an: 0.003, abkling: 0.02, staerke: 0.7 }, zufall);
+  }
   for (const [t, staerke] of [
-    [TOR_SCHLAG, 1],
-    [TOR_SCHLAG + w(0.1, 0.13), 0.42],
+    [schlag, anschlag],
+    [schlag + w(0.1, 0.13), anschlag * 0.42],
   ]) {
     toene(d, rate, t, 47, 0.24, 0.52 * staerke, 0.5);
     for (const [f, abkling, s] of [
@@ -216,7 +235,7 @@ export function tor(rate, zufall) {
 }
 /**
  * Hahnenschrei aus der Ferne: vier Silben, die letzte lang und fallend, am Ende rau. Für die Zeit »קריאת הגבר«
- * (Tamid 1:2); nach einer Meinung ist es ein Mensch, der ruft (Joma 20b), deshalb erklingt er nie von selbst.
+ * (Tamid 1:2). Nach Raw ruft ein Mensch, nach Rabbi Schila der Hahn (Joma 20b); die Ansicht nennt beides.
  */
 export function hahn(rate, zufall) {
   const d = leer(rate, 2.5),

@@ -6,10 +6,12 @@ import { mikdash, waehleBlick, zeigeMikdashOrt } from '../../mikdash/ansicht.js'
 import { ALTAR } from '../../mikdash/masse.js';
 import { STUFEN, imMoked, stufe } from '../../mikdash/kedusha.js';
 import { WACHT } from '../../mikdash/tageslauf.js';
+import { torstand } from '../../mikdash/torzeiten.js';
 import { ICH, POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
 import { ECHTZEIT, events, modal, plan, refresh, save, sim, toast } from '../../simulation/engine.js';
 import { sunlight } from '../../simulation/tagesablauf.js';
 import { erzeugeTon } from '../../ton/index.js';
+import { klangraum } from '../../ton/raum.js';
 import { view } from '../../ui/karte.js';
 import { daempfe } from '../../ui/musik.js';
 import { roomView } from '../../ui/raumpanel.js';
@@ -19,6 +21,7 @@ import { dienstname, gezeigt, inDenMikdash, setzeBegleiter, setzeFolge, stelleUh
 import { wechsle } from '../rahmen.js';
 import { erzeugeGang } from './gehen.js';
 import { ORTE_ZU_FUSS, platzZum } from './orte.js';
+import { erzeugeTorklang } from './torklang.js';
 import { erzeugeWachspiel } from './wache.js';
 
 const WIPPEN = 'minhal_3d_wippen';
@@ -39,12 +42,14 @@ STUFE.set('moked-heilig', {
     'Mosaiksteine trennen Heiliges und Profanes (nach Bartenura: Balkenköpfe). Südlich davon gilt die Heiligkeit der Asara.',
   stelle: 'Middot 1:6',
 });
+const RANG_HOF = new Set(['jisrael', 'kohanim', 'ulam-altar']);
 /** Stufe der Heiligkeit; im Beit HaMoked genauer, weil die Grenze durch den Raum läuft */
 const wo = (x, y) => (imMoked(x, y) ? `moked-${imMoked(x, y)}` : stufe(x, y));
 
 let gang = null,
   spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }
   ton = null,
+  torklang = null,
   huelle = null,
   letzte = null, // Stufe, auf der man zuletzt stand
   zuletzt = null, // wo man die Ansicht verlassen hat
@@ -131,8 +136,8 @@ function beginneRolle(rolle, posten) {
   spiel?.tafel.entferne();
   const ruhe = ohneFeuer(),
     regeln = erzeugeWache({ rolle, posten, fackeln: !ruhe });
-  mikdash.torOffen = false; // es ist Nacht; das Bild folgt mit dem nächsten Takt
   stelleNacht(0);
+  mikdash.tore = torstand(sim.iso, sim.h); // das Bild folgt mit dem nächsten Takt
   WACHT.spiel = view.ohneSchilder = true; // Schilder stünden vor den Gesichtern
   spiel = { rolle, posten, tafel: null };
   richteGang(null, {
@@ -184,7 +189,7 @@ const wachtposten = () =>
 
 /** Nachts ist der Heichal geschlossen; wer dorthin will, steht vor dem Ulam. */
 const offenerPlatz = (ort) =>
-  !mikdash.torOffen && stufe(...ort) === 'heichal' ? ORTE_ZU_FUSS.find((o) => o.id === 'ulam').ort : ort;
+  mikdash.tore !== 'offen' && stufe(...ort) === 'heichal' ? ORTE_ZU_FUSS.find((o) => o.id === 'ulam').ort : ort;
 /** Bringt einen dorthin, wo ein Dienst zu sehen ist; wer schon in der Nähe steht, bleibt stehen. */
 function geheZumDienst(e = gezeigt() ?? events[0]) {
   if (!gang) return;
@@ -249,7 +254,7 @@ const ortsmenue = (knopf) =>
           },
           {
             text: 'Geräusche',
-            unterzeile: 'Schritte, Fackeln, Feuer, Nacht',
+            unterzeile: 'Schritte, Fackeln, Feuer, Tore, Nacht',
             gruppe: 'Einstellung',
             aktiv: hoert(),
             bleibtOffen: true,
@@ -291,6 +296,11 @@ function beginne(eltern) {
   eltern.append(feld, tafel);
   huelle = { eltern, griff, feld, tafel, name, he, regel, quelle };
   ton = erzeugeTon({ an: hoert(), musik: daempfe });
+  torklang = erzeugeTorklang({
+    ton,
+    ruf: () =>
+      toast('Kriat HaGever: Nach Raw ruft jetzt ein Mensch zum Dienst, nach Rabbi Schila kräht der Hahn (Joma 20b).'),
+  });
   ton.quelle('altar', { art: 'feuer', x: (ALTAR.x0 + ALTAR.x1) / 2, y: (ALTAR.y0 + ALTAR.y1) / 2, z: ALTAR.z + 10 });
   richteGang(offenerPlatz(zuletzt ?? ORTE_ZU_FUSS[0].ort));
   setzeBegleiter(geheZumDienst);
@@ -303,7 +313,16 @@ function richteGang(start, regeln = null) {
     start,
     spiel: regeln,
     ton,
-    ereignis: (e) => spiel?.tafel?.ereignis(e),
+    torklang,
+    ereignis: (e) => {
+      if (e.art === 'tore' && /zu|feier/.test(e.stand) && !spiel && RANG_HOF.has(stufe(...gang.ort)))
+        toast('Die Tore der Asara sind jetzt geschlossen (Middot 1:9). Unter »Ort« kommst du überallhin.');
+      spiel?.tafel?.ereignis(e);
+    },
+    versperrt() {
+      if (!spiel && /zu|feier/.test(mikdash.tore))
+        toast('Nachts sind die Tore geschlossen (Middot 1:9). Unter »Ort« kommst du trotzdem weiter.');
+    },
     wippen: wippt(),
     hinaus: () => toast('Das Tor des Heichal wird geschlossen. Du stehst jetzt im Ulam.'),
     schild(ort) {
@@ -339,8 +358,8 @@ function takt() {
   }
   const [x, y] = gang.ort,
     s = wo(x, y),
-    halle = /^chel|^moked|^berg/.test(s ?? '') ? 'offen' : 'halle';
-  ton.umgebung({ nacht: mikdash.torOffen ? 0 : 1, raum: imMoked(x, y) || s === 'heichal' ? 'innen' : halle });
+    { rise, set } = sunlight(sim.iso);
+  ton.umgebung({ nacht: sim.h < rise - 0.4 || sim.h > set + 0.3 ? 1 : 0, raum: klangraum(x, y) });
   // Wer weitergeht, liest wieder, wo er ist.
   if (gefragt && Math.hypot(x - gefragt[0], y - gefragt[1]) > 8) {
     gefragt = null;
@@ -359,9 +378,10 @@ function ende() {
   WACHT.spiel = view.ohneSchilder = false;
   zuletzt = gang.ort;
   gang.ende();
+  torklang.ende();
   ton.ende();
   huelle.griff.remove();
-  gang = huelle = spiel = ton = null;
+  gang = huelle = spiel = ton = torklang = null;
   mikdash.blick = '';
   if (roomView || country.scope !== 'mikdash') waehleBlick('asara', true);
 }
@@ -386,7 +406,7 @@ function anleitung() {
     ['Ort', 'Stellt dich an ein Tor, in einen Hof oder zu dem Dienst, der gerade geschieht.'],
     [
       'Tore',
-      'Das Tor des Heichal ist nachts geschlossen und morgens offen (Tamid 3:7). Die Uhrzeit stellst du unter »Zeit«.',
+      'Abends schließt man die Tore der Asara (Middot 1:9), mit dem ersten Licht gehen sie auf und vor dem Tamid das große Tor des Heichal (Tamid 3:7). Nachts führt nur das Pförtchen vom Beit HaMoked in die Asara. Die Uhrzeit stellst du unter »Zeit«.',
     ],
     [
       'Wer hier stehen darf',

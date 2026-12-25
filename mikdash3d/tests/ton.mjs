@@ -164,7 +164,8 @@ const knack = (d) => {
     return x;
   });
   let m = 0;
-  for (let i = 0; i + n <= d.length; i += n) m = Math.max(m, rms(hoch.subarray(i, i + n)));
+  // Die ersten 10 ms schwingt das Filter ein: Der Anschnitt selbst sähe sonst wie ein Knack aus.
+  for (let i = 5 * n; i + n <= d.length; i += n) m = Math.max(m, rms(hoch.subarray(i, i + n)));
   return m;
 };
 function schreibeWav(name, r) {
@@ -207,7 +208,7 @@ const roh = await page.evaluate(async () => {
       };
     },
     aus = {};
-  for (const art of ['stab', 'tor', 'hahn', 'grille']) aus[art] = mass(K[art](48000, K.zufallsfolge(3)));
+  for (const art of ['stab', 'tor', 'torauf', 'hahn', 'grille']) aus[art] = mass(K[art](48000, K.zufallsfolge(3)));
   for (const grund of Object.keys(K.GRUND))
     for (const eile of [0, 1])
       aus[`schritt ${grund} ${eile}`] = mass(K.schritt(48000, K.zufallsfolge(3), { grund, eile }));
@@ -225,8 +226,8 @@ for (const [name, m] of Object.entries(roh))
 // ---- Einmalgeräusche im Raum ----
 
 const OHR = [0, 0, 3.25, 0], // steht, schaut nach Süden
-  innen = [0, 'umgebung', { nacht: 0, raum: 'innen' }],
-  hof = [0, 'umgebung', { nacht: 0, raum: 'offen' }],
+  innen = [0, 'umgebung', { nacht: 0, raum: 'moked' }],
+  hof = [0, 'umgebung', { nacht: 0, raum: 'berg' }],
   halle = [0, 'umgebung', { nacht: 0, raum: 'halle' }],
   hoerer = [0, 'hoerer', ...OHR];
 const gut = (r) =>
@@ -243,6 +244,7 @@ const fall = [
   ['schritt-laufen', ['schritt', { x: 0.2, y: 0, z: 0, tempo: 5.8 }], 1.2, [-20, -7], [180, 900], 150],
   ['stab', ['stab', { x: 0, y: 4, z: 0 }], 2, [-16, -6], [80, 600], 260],
   ['tor', ['tor', { x: 0, y: 14, z: 4 }], 6, [-14, -3], [50, 400], 1000],
+  ['torauf', ['torauf', { x: 0, y: 14, z: 4 }], 7, [-16, -4], [50, 450], 4200],
   ['hahn', ['hahn', { x: -90, y: 200, z: 10 }], 5, [-40, -18], [600, 2500], 2500],
 ];
 for (const [name, ruf, dauer, [von, bis], [tief, hoch], zeit] of fall) {
@@ -296,8 +298,9 @@ for (const [art, weit, [von, bis], [tief, hoch], dicht] of [
   ['fackel', 4, [-46, -30], [150, 1400], [1, 9]],
   ['feuer', 12, [-38, -24], [80, 900], [0.8, 12]],
 ]) {
-  const r = await rechne({ dauer: 12, ablauf: [hoerer, hof, [0, 'quelle', 'a', { art, x: 0, y: weit, z: 4 }]] }),
-    d = teil(r.mono, 2, 12),
+  // Dreißig Sekunden: In zehn knistert es nur acht bis vierzehn Mal, da entschiede der Zufall.
+  const r = await rechne({ dauer: 32, ablauf: [hoerer, hof, [0, 'quelle', 'a', { art, x: 0, y: weit, z: 4 }]] }),
+    d = teil(r.mono, 2, 32),
     k = knister(d),
     // Steigung des Brausens zwischen 150 und 5000 Hz in dB je Oktave
     steigung = (band(d, 2500, 5000) - band(d, 150, 300)) / 4 - 1,
@@ -318,7 +321,7 @@ for (const [art, weit, [von, bis], [tief, hoch], dicht] of [
   pruefe(`${art}: knistert unregelmäßig`, k.jeSekunde > dicht[0] && k.jeSekunde < dicht[1] && k.streuung > 0.6);
 }
 {
-  const r = await rechne({ dauer: 60, saat: 4, ablauf: [hoerer, [0, 'umgebung', { nacht: 1, raum: 'offen' }]] }),
+  const r = await rechne({ dauer: 60, saat: 4, ablauf: [hoerer, [0, 'umgebung', { nacht: 1, raum: 'berg' }]] }),
     je = Array.from({ length: 55 }, (_, i) => band(teil(r.mono, 4 + i, 5 + i), 3900, 4900)),
     ruhig = je.toSorted((a, b) => a - b)[10],
     zirpt = je.filter((x) => x > ruhig + 10).length;
@@ -410,14 +413,20 @@ for (const [art, weiten] of [
 
 {
   const e = {};
-  for (const [name, u] of Object.entries({ hof, halle, innen })) {
+  const orte = ['nashim', 'asara', 'ulam', 'heichal'].map((raum) => [raum, [0, 'umgebung', { nacht: 0, raum }]]);
+  for (const [name, u] of [...Object.entries({ hof, halle, innen }), ...orte]) {
     const r = await rechne({ dauer: 3.5, ablauf: [hoerer, u, [0.5, 'einmal', 'stab', { x: 0, y: 6, z: 0 }]] });
     e[name] = abklingen(r.mono, 45);
     schreibeWav(`stab-${name}`, r);
   }
   pruefe(
-    'Nachhall: Hof kürzer als Säulenhalle, Halle kürzer als überdachter Raum',
-    e.hof + 100 < e.halle && e.halle + 100 < e.innen,
+    'Nachhall: Berg < Ezrat Naschim < Asara < Halle < Beit HaMoked < Heichal, der Ulam über der Halle',
+    e.hof < e.nashim &&
+      e.nashim < e.asara &&
+      e.asara < e.halle &&
+      e.halle + 100 < e.innen &&
+      e.innen < e.heichal &&
+      e.halle < e.ulam,
     e,
   );
 }
@@ -451,21 +460,18 @@ for (const [art, weiten] of [
   pruefe('kein Knack beim Löschen', knack(teil(r.l, 2.98, 5)) <= knack(teil(ohne.l, 2.98, 5)) * 1.1);
 }
 {
-  // Ein reiner Vergleich ohne Knistern: nur Wind, laut gestellt, dabei Gesamtpegel aus und ein, Ort gewechselt
-  const r = await rechne({
-    dauer: 14,
-    laut: 1,
-    ablauf: [
-      hoerer,
-      [0, 'umgebung', { nacht: 0.49, raum: 'offen' }],
+  // Ohne Knistern: nur Wind, laut gestellt, dabei Gesamtpegel aus und ein, Ort gewechselt. Zum Vergleich derselbe Wind,
+  // an dem niemand etwas verstellt.
+  const wind = [hoerer, [0, 'umgebung', { nacht: 0.49, raum: 'berg' }]],
+    schalten = [
       [6, 'pegel', 0, 0.04],
       [8, 'pegel', 1, 0.12],
-      [11, 'umgebung', { nacht: 0.49, raum: 'innen' }],
+      [11, 'umgebung', { nacht: 0.49, raum: 'moked' }],
     ],
-  });
-  const ruhe = knack(teil(r.l, 3, 5.9)),
-    schalten = knack(teil(r.l, 5.95, 14));
-  pruefe('kein Knack beim Aus- und Einschalten und beim Ortswechsel', schalten < ruhe * 1.6, [db(ruhe), db(schalten)]);
+    r = await rechne({ dauer: 14, laut: 1, ablauf: [...wind, ...schalten] }),
+    ohne = await rechne({ dauer: 14, laut: 1, ablauf: wind }),
+    [mit, still] = [r, ohne].map((x) => knack(teil(x.l, 5.95, 14)));
+  pruefe('kein Knack beim Aus- und Einschalten und beim Ortswechsel', mit <= still * 1.1, [db(mit), db(still)]);
   pruefe('ausgeschaltet ist es still', spitze(teil(r.l, 7, 7.9)) < 1e-6, db(spitze(teil(r.l, 7, 7.9))));
 }
 {
@@ -493,7 +499,7 @@ for (const [art, weiten] of [
 
 {
   const ablauf = [
-    [0, 'umgebung', { nacht: 1, raum: 'offen' }],
+    [0, 'umgebung', { nacht: 1, raum: 'berg' }],
     [4.5, 'umgebung', { nacht: 1, raum: 'halle' }],
     [0, 'quelle', 'altar', { art: 'feuer', x: 95, y: -70, z: 12 }],
     [0, 'quelle', 'eigene', { art: 'fackel', x: 1, y: 1, z: 3.5 }],
@@ -641,7 +647,7 @@ const ohne = await page.evaluate(async () => {
     t.hoerer(0, 0, 0, 0);
     t.quelle('a', { art: 'feuer', x: 0, y: 0, z: 0 });
     t.einmal('tor', { x: 0, y: 0, z: 0 });
-    t.umgebung({ nacht: 1, raum: 'innen' });
+    t.umgebung({ nacht: 1, raum: 'moked' });
     t.an(false);
     t.laut(0.3);
     t.ende();

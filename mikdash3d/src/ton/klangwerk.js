@@ -12,7 +12,7 @@ export const DAUERND = 10, // Fackeln und Feuer zugleich hörbar
   EINMALIG = 5; // Schritte, Stoß, Tor … zugleich, dazu eines, das gerade verdrängt wird; zusammen höchstens 16
 const SEITE = 0.75, // auch das abgewandte Ohr hört noch etwas
   RATE = 24000, // für lange Klänge: 12 kHz genügen, halber Speicher
-  GROB = new Set(['fackel', 'feuer', 'wind', 'tor', 'hahn']),
+  GROB = new Set(['fackel', 'feuer', 'wind', 'tor', 'torauf', 'hahn']),
   FASSUNGEN = 7; // verschiedene Schritte je Untergrund und Gangart
 
 /** pegel: Spitze (Einmalgeräusche) oder RMS × 10 (Schleifen) in der Entfernung »nah«; hall: Anteil im Raum */
@@ -22,12 +22,14 @@ const ARTEN = {
   schritt: { pegel: 0.17, nah: 3.5, reich: 55, hall: 0.55 },
   stab: { pegel: 0.42, nah: 4, reich: 170, hall: 0.6 },
   tor: { pegel: 0.6, nah: 12, reich: 600, hall: 0.6 },
+  torauf: { pegel: 0.5, nah: 12, reich: 600, hall: 0.6 },
   hahn: { pegel: 0.2, nah: 60, reich: 1500, hall: 0.9 },
   grille: { pegel: 0.012, nah: 60, reich: 400, hall: 0.3 },
 };
 const DAUER = new Set(['fackel', 'feuer']);
 const WIND = 0.028, // RMS × 10 in tiefer Nacht unter freiem Himmel
-  LUFT = { offen: 1, halle: 0.65, innen: 0.12 }; // wie viel davon in den Raum dringt
+  // wie viel davon in den Raum dringt
+  LUFT = { berg: 1, nashim: 0.9, asara: 0.85, halle: 0.65, ulam: 0.4, moked: 0.12, heichal: 0.1 };
 
 /** Gerade bis 0,7, darüber weich begrenzt: Auch viele Geräusche zugleich übersteuern nicht. */
 const KENNLINIE = Float32Array.from({ length: 4097 }, (_, i) => {
@@ -108,12 +110,12 @@ export function erzeugeKlangwerk(
   /** Was plötzlich gebraucht wird, liegt vorher bereit. */
   function bereite() {
     schrittpuffer();
-    for (const art of ['stab', 'tor', 'grille', 'hahn']) puffer(art, art);
+    for (const art of ['stab', 'tor', 'torauf', 'grille', 'hahn']) puffer(art, art);
   }
 
   // ---- Hall: ein Faltungsknoten; nur beim Wechsel des Ortes laufen kurz zwei ----
 
-  let raum = 'offen';
+  let raum = 'berg';
   const hallen = new Map(); // Raum → { ein, faltung, bis }
   function stelleHall() {
     const t = ctx.currentTime,
@@ -269,7 +271,7 @@ export function erzeugeKlangwerk(
         };
       }
     }
-    if (nacht < 0.5 || raum === 'innen') zirpt = 0;
+    if (nacht < 0.5 || LUFT[raum] < 0.2) zirpt = 0;
     else if (!zirpt) zirpt = t + 3 + 9 * zufall();
     else if (t > zirpt) {
       zirpt = t + 9 + 26 * zufall();

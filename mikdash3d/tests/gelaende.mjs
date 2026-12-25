@@ -3,6 +3,7 @@
 import { baueMikdash } from './modell.mjs';
 import * as K from '../src/mikdash/masse.js';
 import { KANTE, erzeugeGelaende } from '../src/kern/gelaende.js';
+import { TORSTAND } from '../src/mikdash/tore.js';
 
 let fehler = 0,
   n = 0;
@@ -253,7 +254,9 @@ function vergleiche(name, bild, gelaende) {
 
 let t = performance.now();
 vergleiche('Mischna, Tore offen', { torOffen: true, kammern: 'mischna' }, {});
-vergleiche('Rambam, Heichal geschlossen', { torOffen: false, kammern: 'rambam', simcha: true }, { torOffen: { heichal: false }, kammern: 'rambam', simcha: true }); // prettier-ignore
+vergleiche('Rambam, alle Tore geschlossen', { torOffen: false, kammern: 'rambam', simcha: true }, { torOffen: false, kammern: 'rambam', simcha: true }); // prettier-ignore
+for (const [name, torOffen] of Object.entries(TORSTAND).slice(1))
+  vergleiche(`Zustand »${name}«`, { torOffen, kammern: 'mischna' }, { torOffen });
 uhr('Netz und Hindernisse', t);
 
 // ---------- Gehen ----------

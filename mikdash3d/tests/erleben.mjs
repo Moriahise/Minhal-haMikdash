@@ -76,7 +76,7 @@ async function teil(name, { optionen, ablauf }) {
       e.setDay('2026-06-10', 10); // Vormittag eines Werktags, Tore offen
       e.sim.running = false;
     });
-    await s.waitForFunction(() => P.a.mikdash.camera.ich && P.a.mikdash.torOffen);
+    await s.waitForFunction(() => P.a.mikdash.camera.ich && P.a.mikdash.tore === 'offen');
     await ablauf(s, pruefe);
   } catch (e) {
     pruefe('Ablauf', false, e.message.split('\n').slice(0, 3).join(' '));
@@ -301,7 +301,7 @@ async function haus(s, pruefe) {
     P.e.setDay('2026-06-10', 23);
     P.e.sim.running = false;
   });
-  await s.waitForFunction(() => !P.a.mikdash.torOffen);
+  await s.waitForFunction(() => P.a.mikdash.tore === 'zu');
   await s.waitForTimeout(400);
   // Wer drinnen steht, wenn geschlossen wird, steht danach im Ulam und kommt fort.
   b = await auge(s);

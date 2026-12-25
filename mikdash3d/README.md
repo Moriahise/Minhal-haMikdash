@@ -57,6 +57,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:betrachten` | Betrachten am PC, am Telefon und quer; Kamera auf den Handelnden                      |
 | `npm run test:kern`       | Kern: gleicher Anfang und gleiche Befehle ergeben denselben Tag; 300 Figuren          |
 | `npm run test:gelaende`   | Mauern, Tore und Böden der Rechnung gegen das gezeichnete Modell                      |
+| `npm run test:tore`       | wann die Tore offen stehen, wer dann wohin kommt, welche man hört                     |
 | `npm run test:wege`       | Wege vom Chulda-Tor zu jedem erreichbaren Ort, Ausweichen im Gegenverkehr             |
 | `npm run test:testpilger` | läuft alle Böden ab: Mauern, Löcher, Hänger, Erreichbarkeit; findet eingebaute Fehler |
 | `npm run test:wache`      | Nachtwache: beide Rollen, hundert Nächte, einschlafen, wecken, überspringen           |

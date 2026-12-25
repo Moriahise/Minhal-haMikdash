@@ -119,8 +119,25 @@ Eine Reihenfolge ist strittig: Die Mischna nennt das Los vor der Untersuchung de
 - **Ringe.** Sechs Reihen zu vier oder vier Reihen zu sechs (Middot 3:5).
 - **Auftritte der Ulam-Stufen.** Nach Bartenura zu Middot 3:6; Rambam (6:4) versteht sie anders.
 
+- **Kriat HaGever.** Nach Raw ruft ein Mensch, nach Rabbi Schila kräht der Hahn (Joma 20b). Zu hören ist ein Hahn aus der
+  Ferne, von außerhalb der Stadt, weil man in Jerusalem keine Hühner hält (Bawa Kamma 7:7); der Text nennt beide Meinungen.
+
+## Wann die Tore offen stehen
+
+- Abends »kam die Zeit des Schließens«, und die Schlüssel lagen im Beit HaMoked (Middot 1:8–9; Tamid 1:1).
+- Das Tor vom Beit HaMoked zur Asara hatte ein Pförtchen, durch das man hineinging, den Hof zu prüfen (Middot 1:7; Tamid 1:3).
+  Nachts ist es der einzige Weg in die Asara.
+- Das große Tor des Heichal geht auf, bevor das Tamid geschlachtet wird; man hörte es bis Jericho (Tamid 3:7–8).
+- An den Wallfahrtsfesten und am Jom Kippur war die Asara schon vor dem Hahnenruf voll (Joma 1:8): Dann öffnen die Höfe früher.
+- In den Nächten der Simchat Beit HaSchoewa stehen der Hof der Frauen und das obere Tor offen (Sukka 5:2–4).
+- Dass auch die Tore des Berges nachts geschlossen waren, folgt aus Josephus (Altertümer 18:2:2), der ihr Öffnen nach
+  Mitternacht an Pessach als Besonderheit erwähnt.
+
 ## Annahmen, weil die Quellen schweigen
 
+- Uhrzeiten von Schließen, Öffnen und Kriat HaGever; das Osttor der Ezrat Naschim bleibt nachts offen, weil der Isch Har
+  HaBajit jede Wache erreichen muss (Middot 1:2); Lage und Maße des Pförtchens; Querhölzer und Riegel der Tore
+- Nachhall der Höfe und Räume, aus den Maßen gerechnet
 - Dicke der Hofmauern (5) und ihre innere Höhe (25, nach Josephus, Jüdischer Krieg 5,5,2)
 - Höhe der seitlichen Kammern des Hauses (60, nach Josephus 5,5,5)
 - Lage der Höfe auf dem Berg: Middot gibt nur die Rangfolge der Freiräume; die Zahlen folgen Tosafot Jom Tow

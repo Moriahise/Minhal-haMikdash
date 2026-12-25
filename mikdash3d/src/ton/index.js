@@ -27,7 +27,7 @@ export function erzeugeTon({ an = true, laut = 0.8, musik = () => {} } = {}) {
     gedaempft = false,
     versucht = 0,
     ohr = [0, 0, 0, 0],
-    umwelt = { nacht: 0, raum: 'offen' };
+    umwelt = { nacht: 0, raum: 'berg' };
   laut = begrenzt(laut);
 
   /** Bringt Kontext, Uhr und Musik in den Zustand, der gelten soll. */
@@ -89,13 +89,13 @@ export function erzeugeTon({ an = true, laut = 0.8, musik = () => {} } = {}) {
       werk?.quelle(id, was);
     },
     /**
-     * Ein Geräusch: 'schritt' | 'stab' | 'tor' | 'hahn' mit { x, y, z, laut? }; Schritte kennen dazu tempo (Ellen je
+     * Ein Geräusch: 'schritt' | 'stab' | 'tor' | 'torauf' | 'hahn' mit { x, y, z, laut? }; Schritte kennen dazu tempo (Ellen je
      * Sekunde) und grund ('stein' | 'marmor' | 'erde'). Schritte kommen vom Boden, z ist also die Höhe der Füße.
      */
     einmal(art, wo) {
       if (an && !vorbei && ctx?.state === 'running' && !document.hidden) werk.einmal(art, wo);
     },
-    /** nacht 0 … 1: Wind und Grillen; raum: 'offen' | 'halle' | 'innen' bestimmt den Nachhall */
+    /** nacht 0 … 1: Wind und Grillen; raum: Name aus RAEUME (raum.js), bestimmt den Nachhall */
     umgebung(u) {
       umwelt = { ...umwelt, ...u };
       werk?.umgebung(umwelt);

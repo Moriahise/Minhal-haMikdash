@@ -36,6 +36,7 @@ jobs:
           npm run test:kern
           npm run test:licht
           npm run test:gelaende
+          npm run test:tore
           npm run test:wege
           npm run test:testpilger
           npm run test:dienstblatt

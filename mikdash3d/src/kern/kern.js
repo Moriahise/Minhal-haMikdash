@@ -3,6 +3,8 @@
 // deshalb kann er später unverändert auf einem Server laufen, und ein Fehler lässt sich genau wiederholen.
 // Achsen wie in masse.js: x = Osten, y = Süden, z = Höhe, in Ellen. Blick d: 0 = Süden, π/2 = Osten.
 
+import { TORSTAND } from '../mikdash/tore.js';
+
 /** Länge eines Rechenschritts in Sekunden */
 export const SCHRITT = 1 / 20;
 /** Ellen je Sekunde (Annahme): ruhiges Gehen und das Schnellste, was der Kern zulässt */
@@ -89,7 +91,7 @@ export function pruefsumme(zustand) {
  * @param {object} o
  * @param o.gelaende aus gelaende.js: boden(x, y), bewege(…); oder (tore) => Gelände, wenn Tore auf- und zugehen
  * @param o.wege aus wege.js: weg(von, nach), wahlweise ausweichen(figur, nachbarn); oder (tore) => Wege
- * @param o.tore 'offen' oder 'zu' zu Beginn; der Befehl { art: 'tore', stand } ändert es
+ * @param o.tore Zustand der Tore zu Beginn, ein Name aus TORSTAND (mikdash/tore.js); der Befehl { art: 'tore', stand } ändert es
  * @param o.startwert Anfang der Zufallsreihe
  * @param o.zeit Sekunden, von denen an gezählt wird
  * @param o.figuren Figuren zu Beginn: { id, x, y, art?, d?, steuert?, … }
@@ -148,7 +150,7 @@ export function erzeugeKern({
   const BEFEHLE = {
     /** Alle Tore des Hauses, morgens und abends */
     tore(_, { stand }) {
-      if (stand !== 'offen' && stand !== 'zu') return 'Tore offen oder zu?';
+      if (!Object.hasOwn(TORSTAND, stand)) return 'Diesen Zustand der Tore gibt es nicht';
       if (stand === z.tore) return;
       z.tore = stand;
       richteEin();

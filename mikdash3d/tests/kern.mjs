@@ -27,7 +27,7 @@ for (const datei of readdirSync(ordner, { recursive: true }).filter((d) => d.end
   gleich(`${datei}: nichts vom Browser, keine Geräteuhr, kein fremder Zufall`, verboten, null);
   const fremd = [...text.matchAll(/from\s+'([^']+)'/g)]
     .map((m) => new URL(m[1], new URL(datei, ordner)).pathname.split('/src/')[1] ?? m[1])
-    .filter((p) => !/^(kern|dienste)\/|^mikdash\/(masse|kedusha)\.js$|^daten\/quellenangabe\.js$/.test(p));
+    .filter((p) => !/^(kern|dienste)\/|^mikdash\/(masse|kedusha|tore)\.js$|^daten\/quellenangabe\.js$/.test(p));
   gleich(`${datei}: nur erlaubte Einfuhren`, fremd, []);
 }
 

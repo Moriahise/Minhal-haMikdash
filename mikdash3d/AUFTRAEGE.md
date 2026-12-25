@@ -148,8 +148,7 @@ mikdash.fuss; // { kern, bild(dt), figuren(netz) }, solange jemand zu Fuß geht;
 
 ### Aus Etappe 2 mitzunehmen
 
-- **Nächtliche Tore (3.1, 5).** Gezeichnet schließt nachts nur das Tor des Heichal. Das Gelände sperrt deshalb zu Fuß auch
-  nur dieses. Sobald die Tore der Höfe gezeichnete geschlossene Flügel haben, genügt `torOffen: false`.
+- **Nächtliche Tore (3.1, 5).** Erledigt mit 4.3.
 - **Fünfter Torposten der Asara (3.1).** Das Bild stellt ihn vor das Osttor der Ezrat Naschim, das Ortsverzeichnis im
   Dienstblatt vor Nikanor (Middot 1:1; 1:4). Der Quellen-Agent entscheidet.
 - **Massive Kammern (4).** Beit HaMoked ist begehbar (Middot 1:6–9). Die sechs Kammern der Asara und die zwei neben
@@ -195,12 +194,12 @@ const ton = erzeugeTon({ an, laut, musik }); // berechnete Geräusche, keine Auf
 
 ### Aus Etappe 3 mitzunehmen
 
-- **Tore der Höfe nachts (4).** Kern und Bild lassen sie offen; der Weg der Runde führt schon außen herum.
-- **Schlafende (4).** Die Augen bleiben beim Schlafen offen, das Modell hat keine Lider. Die Ältesten des Beit Aw und die
+- **Tore der Höfe nachts (4).** Erledigt mit 4.3.
+- **Schlafende (4).** Augen im Schlaf geschlossen: erledigt mit 4.3. Die Ältesten des Beit Aw und die
   jungen Kohanim im Beit HaMoked (Middot 1:8; Tamid 1:1) sind noch nicht dargestellt.
 - **Kohen auf Wache (5).** Seine drei Posten stehen im Dienstblatt und im Bild, sind aber noch keine Rolle. Ob ihn beim
   Einschlafen dasselbe trifft wie einen Levi, ist umstritten; das Dienstblatt nennt die Meinungen.
-- **Geräusche von Tor und Hahn (4).** Berechnet, aber noch nicht eingebaut; erst anhören, dann verwenden.
+- **Geräusche von Tor und Hahn (4).** Eingebaut mit 4.3.
 - **iPhone.** Ton und Daumenfeld sind mit Chromium geprüft, nicht mit Safari auf einem Gerät.
 
 ## Etappe 4 · Realismus
@@ -223,6 +222,13 @@ Textur und beginnt woanders, deshalb wiederholt sich nichts. Dazu kommen Korn un
 (`werkzeuge/korn.py`), leicht wellige Kanten, schmalere Fugen (`werkzeuge/fugen.py`) und Goldplatten, die einzeln spiegeln.
 In der schnellen Stufe entfallen Korn, Flecken und Wellen. Ohne Grafikkarte gemessen kostet ein Bild dort rund 5 % mehr, in
 der mittleren Stufe rund 13 %.
+
+**4.3 ist erledigt.** `src/mikdash/tore.js` nennt vier Zustände (offen, hof, feier, zu), `torzeiten.js` die Uhrzeiten aus der
+Tagesordnung; Bild, Gelände und Klang lesen dieselbe Tabelle. Nachts führt nur das Pförtchen vom Beit HaMoked in die Asara
+(`PFORTE`). `tests/tore.mjs` prüft Zeiten und Wege über vierzehn Monate, `tests/ablauf.mjs` meldet jeden, der durch ein
+geschlossenes Tor geht. Die Augen schließen sich in `figuren.js` ohne neue Modelle: im Schlaf ganz, beim Dösen fast, sonst als
+Lidschlag. `src/ton/raum.js` hat sieben Räume mit eigenem Hall; `torklang.js` spielt Tore und Kriat HaGever, aber nur, wenn die
+Zeit in Echtzeit oder ruhig von selbst vergeht. Offen für Etappe 5: Flügel, die sich sichtbar drehen, und wer sie bewegt.
 
 ## Etappe 5 bis 8 · noch zu zerlegen
 

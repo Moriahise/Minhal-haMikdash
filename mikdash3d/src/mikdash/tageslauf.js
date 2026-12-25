@@ -260,6 +260,7 @@ const WACHEN = [
 // »Der Mann des Tempelbergs ging bei jeder Wache umher, und Fackeln brannten vor ihm« (Middot 1:2), »die ganze Nacht«
 // (Rambam 8:10). Der Weg läuft einmal um den Berg und einmal um die Asara und berührt alle Posten der Levi’im; die drei
 // Wachen der Kohanim liegen innen und werden im Bild nicht aufgesucht. Weg und Dauer: Annahme.
+const INNEN = [187.6, 370]; // hier beginnt und endet jede Runde: Nachts ist auch das Tor des Berges geschlossen
 const RUNDE = [
   { w: [[186.8, 380]] },
   { p: 4 },
@@ -428,24 +429,35 @@ const RUNDE = [
   },
   { p: 3 },
   {
-    w: [[104, 380], [104, 370], [187.6, 370], [187.6, 384], CHULDA_O],
+    w: [[104, 380], [104, 370], INNEN],
   },
 ];
 function rundgang(ab, bis) {
-  const schritte = [
-      { r: 1, h: 4, fern: true },
-      ...RUNDE.map((s) =>
+  const runde = (erste, letzte) => [
+      // Abends kommt er herein, bevor man schließt, und morgens geht er hinaus, wenn wieder offen ist.
+      ...(erste ? [] : [{ r: 1, h: 4, d: NORD }]),
+      ...RUNDE.map((s, i) =>
         s.p === undefined
           ? { ...s, v: 3 }
-          : { h: 9, d: Math.atan2(WACHEN[s.p].p[0], WACHEN[s.p].p[1]), posten: s.p, starr: true },
+          : {
+              h: 9,
+              d: Math.atan2(WACHEN[s.p].p[0], WACHEN[s.p].p[1]),
+              posten: s.p,
+              starr: true,
+              ...(erste && i === 1 && { r: 1 }),
+            },
       ),
+      ...(letzte ? [{ w: [[187.6, 384], CHULDA_O], v: 3 }] : []),
     ],
-    eine = planen(CHULDA_O, schritte, 0).ende,
+    eine = planen(INNEN, runde(), 0).ende,
     n = max(1, round((bis - ab) / (eine * 1.08))),
     dauer = (bis - ab) / n;
   if (T < ab || T >= bis) return null;
   const nr = floor((T - ab) / dauer),
-    plan = planen(CHULDA_O, schritte, ab + nr * dauer, ab + (nr + 1) * dauer),
+    letzte = nr === n - 1,
+    plan = planen(nr ? INNEN : CHULDA_O, runde(!nr, letzte), ab + nr * dauer, ab + (nr + 1) * dauer),
+    // Die Fackelträger sind am Ende einer Runde schon ein Stück in der nächsten.
+    linie = letzte ? plan.linie : [...plan.linie, ...RUNDE[0].w],
     p = stelle(plan, T);
   if (!p) return null;
   if (p.s.posten !== undefined) {
@@ -458,15 +470,14 @@ function rundgang(ab, bis) {
     [3340, 3.4, 0.9],
     [3342, 5.2, 0],
   ]) {
-    const s = min(p.strecke + vor, plan.strecke);
-    if (p.strecke + vor > plan.strecke + 3) continue;
-    const [x, y, d] = aufWeg(plan.linie, s);
+    if (letzte && p.strecke + vor > plan.strecke + 3) continue;
+    const [x, y, d] = aufWeg(linie, letzte ? min(p.strecke + vor, plan.strecke) : p.strecke + vor);
     male(id, { ...p, x, y, d: p.geht ? d : d + schau(id, T, 0.3), prop: 'fackel' }, { role: 'leviguard', licht });
   }
   return p;
 }
 function nachtwache(ab, bis) {
-  const gang = WACHT.spiel ? null : rundgang(ab + min(240, (bis - ab) * 0.04), bis);
+  const gang = WACHT.spiel ? null : rundgang(ab + min(240, (bis - ab) * 0.02), bis);
   WACHEN.forEach((q, i) => {
     if (WACHT.spiel && !q.k) return;
     const weg = [...q.weg, q.p],

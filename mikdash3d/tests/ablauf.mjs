@@ -2,6 +2,7 @@
 //   1. Kein Springen: Zwischen zwei Abtastungen bewegt sich keine Figur schneller als zügiges Laufen.
 //   2. Erscheinen und Verschwinden nur an Toren, Kammertüren und wenigen benannten Stellen (Liste ZUGANG).
 //   3. Niemand steht in Mauern oder Geräten, in der Luft oder im Boden (Hindernisraster aus dem gebauten Netz).
+//      und niemand geht durch ein geschlossenes Tor (Zeiten: torzeiten.js).
 //   4. Einmaliges geschieht genau einmal, in der Reihenfolge der Mischna.
 //   5. Schnelle Stufen: dieselben Szenen wie festgehalten (20b68aa mit den Berichtigungen aus Paket 1.10
 //      und den Posten und Fackeln der Nachtwache aus Etappe 3; ablauf-stand.json).
@@ -169,6 +170,9 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
         { baueMikdash } = await import('/src/mikdash/bau.js'),
         { standhoehe } = await import('/src/mikdash/masse.js'),
         { hoehe } = await import('/src/mikdash/handlung.js');
+      const { TORSTAND, PFORTE, istOffen } = await import('/src/mikdash/tore.js'),
+        { torstand } = await import('/src/mikdash/torzeiten.js'),
+        { tore } = (await import('/src/kern/gelaende.js')).erzeugeGelaende({});
       e.setDay(iso, 0);
       e.sim.speed = speed;
       // Hindernisse aus dem gebauten Netz: alles, was in Körperhöhe (1 bis 2,8 Ellen über dem Boden) steht
@@ -299,6 +303,16 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
             if (!v) {
               if (!oben && !in_(ZUGANG, a.x, a.y, 3)) melde('erscheint im Freien', ev, a, h);
             } else {
+              const t = tore.find((t) => {
+                // Seite des Tors vorher und jetzt, dazu die Stelle in der Breite
+                const [u, uv, b] = t.quer
+                  ? [a.x - t.mitte[0], v.x - t.mitte[0], a.y - t.mitte[1]]
+                  : [a.y - t.mitte[1], v.y - t.mitte[1], a.x - t.mitte[0]];
+                if (u > 0 === uv > 0 || Math.abs(b) > t.breite / 2 || Math.abs(a.z - t.z) > 4) return false;
+                if (istOffen(TORSTAND[torstand(iso, h)], t.id, t.id !== 'tadi')) return false;
+                return !(t.id === 'moked' && a.x > PFORTE.x0 && a.x < PFORTE.x1);
+              });
+              if (t) melde(`durch geschlossenes Tor ${t.id}`, ev, a, h);
               const tempo = Math.hypot(a.x - v.x, a.y - v.y) / dt;
               if (tempo > max && tempo < 7) max = tempo;
               if (tempo > 6.2 && Math.hypot(a.x - v.x, a.y - v.y) > 0.05)

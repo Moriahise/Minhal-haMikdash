@@ -10,6 +10,7 @@
 //   STARTWERT=17     andere Zufallsreihe; jeder Fund nennt Ort, Startwert und Schritt
 //   AUSFUEHRLICH=1   alle Beispiele statt der ersten sechs
 import { ALTAR, ASARA, BERG, HEICHAL, HOEHE, TOR, TORE_NORD, TORE_SUED } from '../src/mikdash/masse.js';
+import { PFORTE, TORSTAND } from '../src/mikdash/tore.js';
 import { ORTE } from '../src/dienste/schema.js';
 import { erzeugeGelaende } from '../src/kern/gelaende.js';
 import { GEHEN, LAUFEN, SCHRITT, erzeugeKern, voran } from '../src/kern/kern.js';
@@ -81,6 +82,8 @@ function inMauer(x, y, offen) {
     const s = w.quer ? y : x,
       t = w.durch.find(([a, b]) => s > a && s < b);
     if (!t) return w.name;
+    // Im geschlossenen Tor zum Beit HaMoked ist ein Pförtchen (Middot 1:7).
+    if (t[2] === 'moked' && s > PFORTE.x0 && s < PFORTE.x1) return null;
     // Ist das Tor zu, darf man in der Laibung davor stehen, aber nicht in der Mitte der Mauer, wo die Flügel sind. Das
     // Tor des Heichal hat zwei Paar Flügel, innen und außen (Middot 4:1); dazwischen prüft pruefeTorschluss.
     if (!offen(t[2]) && t[2] !== 'heichal' && abs(w.quer ? x - (w.x0 + w.x1) / 2 : y - (w.y0 + w.y1) / 2) < 0.3)
@@ -415,7 +418,8 @@ function erkunde(G, { torOffen = true, F = 0.5, menge = 1, zuFuss = true, ganz =
     offen = (id) =>
       id === 'ulam' || (typeof torOffen === 'object' ? (torOffen[id] ?? id !== 'tadi') : torOffen && id !== 'tadi'),
     hausOffen = offen('heichal'),
-    alleZu = torOffen === false,
+    nacht = torOffen === TORSTAND.zu,
+    alleZu = torOffen === false || nacht,
     haupt = L.wo(262, 100),
     zufall = zufallAb(startwert * 7919),
     winzig = (g) => L.groesse[g] * F * F < 2, // Winkel, die nur in Berührung mit dem Nachbargebiet stehen; siehe 7.
@@ -439,12 +443,16 @@ function erkunde(G, { torOffen = true, F = 0.5, menge = 1, zuFuss = true, ganz =
 
   // 3. Erreichbarkeit
   if (alleZu) {
-    // Jeder Hof ist für sich, von keinem führt etwas in den nächsten.
-    const hoefe = [['Tempelberg', 150, -60], ['Ezrat Naschim', 262, 100], ['Asara', 168, 57], ['Heichal', 80, M], ['Chulda-Tor außen', 190, 390]]; // prettier-ignore
+    // Jeder Hof ist für sich, von keinem führt etwas in den nächsten; nur das Pförtchen verbindet Beit HaMoked und Asara,
+    // und in der Nacht steht das Osttor der Ezrat Naschim offen.
+    const verbunden = ['Asara, Beit HaMoked', nacht && 'Tempelberg, Ezrat Naschim'];
+    const hoefe = [['Tempelberg', 150, -60], ['Ezrat Naschim', 262, 100], ['Asara', 168, 57], ['Beit HaMoked', 35, -9], ['Heichal', 80, M], ['Chulda-Tor außen', 190, 390]]; // prettier-ignore
     for (const [i, [a, ax, ay]] of hoefe.entries()) {
       if (!L.wo(ax, ay)) S.melde('Unerreichbar', `${a} ${ort(ax, ay)}: kein Platz`, a);
       for (const [b, bx, by] of hoefe.slice(i + 1))
-        if (L.wo(ax, ay) === L.wo(bx, by))
+        if (verbunden.includes(`${a}, ${b}`)) {
+          if (L.wo(ax, ay) !== L.wo(bx, by)) S.melde('Unerreichbar', `Nachts kein Weg von »${a}« nach »${b}«`, a + b);
+        } else if (L.wo(ax, ay) === L.wo(bx, by))
           S.melde('Loch', `Bei geschlossenen Toren führt ein Weg von »${a}« nach »${b}«`, a + b);
     }
   } else {
@@ -955,6 +963,7 @@ const WELTEN = [
   { name: 'Mischna, Simcha, Heichal zu', kammern: 'mischna', torOffen: HEICHAL_ZU, simcha: true, F: 0.5, menge: 0.25 },
   { name: 'Rambam, Simcha, Heichal zu', kammern: 'rambam', torOffen: HEICHAL_ZU, simcha: true, F: 0.5, menge: 0.25 },
   { name: 'alle Tore zu', kammern: 'mischna', torOffen: false, simcha: false, F: 0.5, menge: 0.5 },
+  { name: 'Nacht', kammern: 'mischna', torOffen: TORSTAND.zu, simcha: false, F: 0.5, menge: 0.5 },
   { name: 'auch Tadi offen', kammern: 'mischna', torOffen: { tadi: true }, simcha: false, F: 0.5, menge: 0.25 },
 ];
 for (const { name, F, menge, ...art } of WELTEN) {

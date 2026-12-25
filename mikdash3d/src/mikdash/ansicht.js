@@ -5,7 +5,9 @@ import { activeIndex, elapsed, events, plan, sim } from '../simulation/engine.js
 import { ANSICHT, DREI, V3, camera3Matrices, drawSoftware3, drawWebGL3, orbit3, scene3d } from '../scene/mesh3d.js';
 import { DPR, H, W, ctx } from '../ui/karte.js';
 import { setCountryScope } from '../ui/land.js';
-import { baueMikdash } from './bau.js';
+import { baueMikdash, zeichnePforte } from './bau.js';
+import { PFORTE, TORSTAND } from './tore.js';
+import { torstand } from './torzeiten.js';
 import { WIRKLICH, aufWeg, baueDienst, laenge } from './dienst.js';
 import { BLICKE, ORT, ORTE } from './orte.js';
 import { TAKT } from '../ui/musiktakt.js';
@@ -57,7 +59,8 @@ export const mikdash = {
   stunde: NaN, // zuletzt gezeigte Uhrzeit in Stunden, um einen Griff an die Uhr zu erkennen
   tafel: '',
   flug: null,
-  torOffen: true, // das Tor des Heichal; die übrigen Tore zeichnet das Modell immer offen
+  tore: 'offen', // Zustand der Tore, siehe tore.js
+  pforte: 0, // wie weit das Pförtchen zum Beit HaMoked offen steht, 0 … 1
   simcha: false, // die großen Leuchter stehen in der Ezrat Naschim
   // Wer zu Fuß unterwegs ist (oberflaechen/erleben): bild(dt) stellt vor jedem Bild camera.ich, figuren(netz) zeichnet
   // die Figuren aus dem Kern zu den bisherigen Szenen.
@@ -159,6 +162,16 @@ function gehe(dt) {
     c.target[1] + (z + 4.5 - c.target[1]) * k,
     c.target[2] + (y - c.target[2]) * k,
   ];
+}
+/** Das Pförtchen geht auf, wenn jemand davorsteht, und hinter ihm wieder zu. */
+function bewegePforte(dt) {
+  if (TORSTAND[mikdash.tore].moked !== false) return void (mikdash.pforte = 0);
+  const x = (PFORTE.x0 + PFORTE.x1) / 2,
+    nah = (px, py) => Math.hypot(px - x, py - PFORTE.y) < 4.5,
+    ich = mikdash.camera.ich?.auge,
+    jemand = (scene3d.dynamic.agenten ?? []).some((a) => nah(a.x, a.y)) || (ich && nah(ich[0], ich[2]));
+  mikdash.pforte = Math.max(0, Math.min(1, mikdash.pforte + (jemand ? dt : -dt) * 1.4));
+  zeichnePforte(scene3d.dynamic, mikdash.pforte);
 }
 export function mikdashLoslassen() {
   mikdash.flug = null;
@@ -308,21 +321,23 @@ export function rendereMikdash(dt) {
     sonne = sunlight(sim.iso),
     nacht = sim.h < sonne.rise - 0.4 || sim.h > sonne.set + 0.3,
     simcha = (mikdash.simcha = plan.fest.code.includes('sukkot') || /Simchat/.test(ev.title)),
-    // Türen: abends geschlossen, morgens geöffnet; an Jom Kippur und bei jedem Dienst im Heichal offen (Tamid 3:7)
-    torOffen = (mikdash.torOffen = !nacht),
-    key = ['mikdash', mikdash.schnitt, mikdash.kammern, simcha, torOffen].join('|');
+    stand = torstand(sim.iso, sim.h),
+    // Der gezeigte Gang eines Pilgers führt immer durch offene Tore.
+    tore = (mikdash.tore = mikdash.gang && stand !== 'offen' ? 'hof' : stand),
+    key = ['mikdash', mikdash.schnitt, mikdash.kammern, simcha, tore].join('|');
   if (key !== scene3d.key) {
     scene3d.mesh = baueMikdash({
       schnitt: mikdash.schnitt,
       kammern: mikdash.kammern,
       simcha,
-      torOffen,
+      torOffen: TORSTAND[tore],
     });
     scene3d.key = key;
     scene3d.upload = true;
   }
   scene3d.dynamic = baueDienst(elapsed, ev, events, mikdash.kammern, dienstUhr());
   mikdash.fuss?.figuren(scene3d.dynamic);
+  bewegePforte(dt);
   if (mikdash.gang?.ort && DREI.renderer) {
     const [x, y, z, d] = mikdash.gang.ort;
     scene3d.dynamic.fuege('agenten', {

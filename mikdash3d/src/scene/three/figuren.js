@@ -66,6 +66,12 @@ mat4 knochen(int bild,float nr){int i=(bild*uBreite)+int(nr+.5)*3;ivec2 g=textur
  vec4 a=texelFetch(uKnochen,ivec2(i%g.x,i/g.x),0),b=texelFetch(uKnochen,ivec2((i+1)%g.x,(i+1)/g.x),0),c=texelFetch(uKnochen,ivec2((i+2)%g.x,(i+2)/g.x),0);
  return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}
 mat4 haltung(int bild){return knochen(bild,skinIndex.x)*skinWeight.x+knochen(bild,skinIndex.y)*skinWeight.y+knochen(bild,skinIndex.z)*skinWeight.z+knochen(bild,skinIndex.w)*skinWeight.w;}
+#ifdef MIT_AUGEN
+attribute vec4 aLid;
+#define ORT mix(position,aLid.xyz,aLid.w*aClip.w)
+#else
+#define ORT position
+#endif
 mat4 bewegung(){float f=fract(aPhase.x+uUhrF*aClip.z)*(aClip.y-1.);int b=int(floor(f));float t=fract(f);mat4 m=haltung(int(aClip.x)+b)*(1.-t)+haltung(int(aClip.x)+min(b+1,int(aClip.y)-1))*t;
  if(aPhase.z>0.){int c=int(floor(aPhase.y));t=fract(aPhase.y);m=m*(1.-aPhase.z)+(haltung(c)*(1.-t)+haltung(c+1)*t)*aPhase.z;}
  return m;}`;
@@ -84,16 +90,81 @@ function belebe(material, tex, breite) {
     )
       s.vertexShader = s.vertexShader
         .replace('#include <beginnormal_vertex>', 'mat4 lebend=bewegung();vec3 objectNormal=mat3(lebend)*normal;')
-        .replace('#include <begin_vertex>', 'vec3 transformed=(lebend*vec4(position,1.)).xyz;');
+        .replace('#include <begin_vertex>', 'vec3 transformed=(lebend*vec4(ORT,1.)).xyz;');
     else
       s.vertexShader = s.vertexShader.replace(
         '#include <begin_vertex>',
-        'vec3 transformed=(bewegung()*vec4(position,1.)).xyz;',
+        'vec3 transformed=(bewegung()*vec4(ORT,1.)).xyz;',
       );
   };
   material.onBeforeCompile = eintrag;
-  material.customProgramCacheKey = () => 'figur' + material.type;
+  material.customProgramCacheKey = () => 'figur' + material.type + (material.defines?.MIT_AUGEN ? 'a' : '');
   return material;
+}
+
+/** Wie weit die Augen bei einer Bewegung geschlossen sind, 0 … 1 */
+const LID = { Sleep: 1, Doze: 0.8 };
+/** Lidschlag: alle paar Sekunden für einen Augenblick, bei jedem zu anderer Zeit */
+const blinzelt = (nr, zeit) => {
+  const takt = 3.4 + ((nr * 0.618) % 1) * 2.6,
+    t = (zeit + nr * 1.7) % takt;
+  return t < 0.18 ? Math.sin((Math.PI * t) / 0.18) : 0;
+};
+/** Wo die Haut in Augenhöhe liegt: Abstand von der Mitte des Gesichts → nach vorn; an den Modellen gemessen, in Metern */
+const GESICHT = [
+  [0.018, 0.1038],
+  [0.022, 0.0984],
+  [0.0275, 0.092],
+  [0.033, 0.0908],
+  [0.038, 0.09],
+];
+function hautBei(x) {
+  const k = Math.max(
+      1,
+      GESICHT.findIndex(([w]) => w >= x),
+    ),
+    [a, za] = GESICHT[k - 1],
+    [b, zb] = GESICHT[k];
+  return za + ((zb - za) * (x - a)) / (b - a);
+}
+/**
+ * Die Modelle haben keine Lider. Schließen sich die Augen, sinkt deshalb der Augapfel hinter die Haut, und die Iris wird
+ * zum Strich der Wimpern. Hier steht zu jeder Ecke beider Augen, wohin sie dann rückt; w = 1 bei den Augen, sonst 0.
+ * Maße der Augen wie in werkzeuge/figuren.mjs, in Metern; einheit und null führen auf das verdichtete Netz.
+ */
+function lider(netz) {
+  const g = netz.geometry,
+    n = g.attributes.position.count,
+    lid = new Float32Array(n * 4),
+    p = new THREE.Vector3(),
+    q = new THREE.Vector3();
+  let zahl = 0;
+  // Das Netz steht in Ruhe: Der Kopf ist gegen das Modell nur verschoben und gestreckt.
+  const paare = [];
+  for (let i = 0; i < n; i++) {
+    netz.getVertexPosition(i, p);
+    const x = Math.abs(p.x);
+    if (x < 0.013 || x > 0.043 || Math.abs(p.y - 1.638) > 0.0095 || p.z < 0.07) continue;
+    q.fromBufferAttribute(g.attributes.position, i);
+    paare.push([i, p.clone(), q.clone()]);
+  }
+  if (paare.length < 40) return null;
+  const spanne = (k, w) => Math.max(...paare.map((a) => a[k][w])) - Math.min(...paare.map((a) => a[k][w])),
+    streck = spanne(2, 'x') / spanne(1, 'x'),
+    [, m0, e0] = paare[0];
+  for (const [i, m] of paare) {
+    const s = Math.sign(m.x),
+      iris =
+        Math.abs(Math.hypot((m.x - s * 0.0275) / 0.0058, (m.y - 1.6385) / 0.0064, (m.z - 0.0935) / 0.0045) - 1) < 0.12,
+      // Strich der Wimpern: breiter als die Iris, flach, außen leicht gehoben, dicht auf der Haut
+      quer = Math.min(0.038, Math.max(0.018, 0.028 + (Math.abs(m.x) - 0.0275) * 2)),
+      ziel = iris
+        ? [s * quer, 1.634 + (m.y - 1.6385) * 0.14 + 0.0016 * ((quer - 0.028) / 0.01) ** 2, hautBei(quer) + 0.0012]
+        : [m.x, m.y, m.z - 0.022];
+    lid.set([...['x', 'y', 'z'].map((w, k) => e0[w] + (ziel[k] - m0[w]) * streck), 1], i * 4);
+    zahl++;
+  }
+  return zahl && lid;
 }
 
 /**
@@ -176,6 +247,9 @@ class Modell {
     for (const n of netze) if (!n.name.startsWith('prop_')) box.expandByObject(n, true);
     this.masstab = MODEL_CONFIG[name].hoehe / Math.max(1e-6, box.max.y - box.min.y);
     this.fuss = box.min.y;
+    // Vor den Bewegungen: Danach steht der Kopf nicht mehr in Ruhe.
+    const augen = MODEL_CONFIG[name].hoehe > 2.94 && netze.find((n) => n.name === 'fest' && n.isSkinnedMesh);
+    this.lider = augen ? lider(augen) : null;
     for (const clip of gltf.animations) {
       const n = Math.max(2, Math.round(clip.duration * Math.min(BILDER, 120 / clip.duration)) + 1),
         a = mixer.clipAction(clip);
@@ -241,8 +315,14 @@ class Modell {
       m.normalMap = textur('stoff_normal');
       m.normalScale.setScalar(0.35);
     }
+    const lid = !fern && name === 'fest' ? this.lider : null;
+    if (lid) {
+      g.setAttribute('aLid', new THREE.BufferAttribute(lid, 4));
+      m.defines = { ...m.defines, MIT_AUGEN: 1 };
+    }
     mitLichtraum(belebe(m, this.tex, this.breite));
     return {
+      augen: !!lid,
       g,
       m,
       stufe: fern ? 1 : 0, // 0 nah, 1 mittel, 2 fern
@@ -319,12 +399,13 @@ class Modell {
       m.count = t.bild;
       l.forEach((a, i) => {
         m.setMatrixAt(i, a.matrix);
-        const k = this.clip(a.clip);
+        const k = this.clip(a.clip),
+          lid = t.augen ? Math.max(a.lid, blinzelt(Math.abs(a.id) || 0, uhr.value)) : 0;
         if (a.lauf) {
-          c.setXYZW(i, k.start, k.anzahl, 0, 0);
+          c.setXYZW(i, k.start, k.anzahl, 0, lid);
           p.setXYZ(i, a.lauf.phase, a.lauf.bild, a.lauf.anteil);
         } else {
-          c.setXYZW(i, k.start, k.anzahl, a.takt / k.dauer, 0);
+          c.setXYZW(i, k.start, k.anzahl, a.takt / k.dauer, lid);
           p.setXYZ(i, a.phase, 0, 0);
         }
         if (t.ton) m.setColorAt(i, a.farben[t.ton]);
@@ -538,6 +619,11 @@ export class Figuren {
       if ((clip === 'TorchWalk' || clip === 'TorchIdle') && m.teile.some((t) => t.prop === 'fackelhand'))
         a.geraet = a.props.map((g) => (g === 'fackel' ? 'fackelhand' : g));
       a.lauf = einmal || a.weich !== undefined || sp.ablauf ? this.ablauf(a, sp, m, zeit) : null;
+      // Die Lider folgen der Bewegung, beim Einschlafen langsam.
+      sp.lid ??= LID[clip] ?? 0;
+      sp.lid += ((LID[clip] ?? 0) - sp.lid) * Math.min(1, Math.max(0, zeit - (sp.lidzeit ?? zeit)) * 2.5);
+      sp.lidzeit = zeit;
+      a.lid = sp.lid;
       sp.clip = clip;
       sp.takt = a.takt;
       sp.phase = a.phase;

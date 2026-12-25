@@ -18,6 +18,7 @@ import {
   bergboden,
 } from './masse.js';
 import { ORTE } from './orte.js';
+import { PFORTE, istOffen } from './tore.js';
 
 const [QUADER, PFLASTER, WASSER, LEUCHT, GOLDM, BODEN, MARMOR, LAGEN, HOLZ, STOFF, BRONZE, SILBER, KALK, FELS] = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
@@ -59,6 +60,7 @@ function mauer(m, quer, a, b, fest, dicke, z0, z1, tore = [], farbe = F.stein, m
   if (sims) box(a - 0.4, b + 0.4, z1, z1 + 1, F.sims, MARMOR, 0.5);
 }
 /** Tor mit Rahmen und geöffneten, vergoldeten Flügeln (20 × 10). innen: Richtung, in die sich die Flügel öffnen. */
+const SPALT = 0.025; // zwischen den geschlossenen Flügeln
 function tor(
   m,
   quer,
@@ -67,7 +69,7 @@ function tor(
   dicke,
   z,
   innen,
-  { mat = GOLDM, farbe = F.gold, b = TOR.b, h = TOR.h, offen = true } = {},
+  { mat = GOLDM, farbe = F.gold, b = TOR.b, h = TOR.h, offen = true, pforte = null } = {},
 ) {
   const kasten = (u, v, zz, du, dv, dz, c, k) =>
     quer ? m.box(v, u, zz, dv, du, dz, c, k) : m.box(u, v, zz, du, dv, dz, c, k);
@@ -84,12 +86,58 @@ function tor(
         farbe,
         mat,
       );
-    else kasten(s < 0 ? mitte - b / 2 : mitte, fest + dicke / 2, z, b / 2, 0.35, h, farbe, mat);
+    else {
+      const a = s < 0 ? mitte - b / 2 : mitte + SPALT,
+        e = s < 0 ? mitte - SPALT : mitte + b / 2,
+        v = fest + dicke / 2;
+      if (pforte && s < 0) {
+        kasten(a, v, z, pforte.x0 - a, 0.35, h, farbe, mat);
+        kasten(pforte.x1, v, z, e - pforte.x1, 0.35, h, farbe, mat);
+        kasten(pforte.x0, v, z + pforte.h, pforte.x1 - pforte.x0, 0.35, h - pforte.h, farbe, mat);
+      } else kasten(a, v, z, e - a, 0.35, h, farbe, mat);
+      // Querleisten zu beiden Seiten; innen liegt über der mittleren der Riegel (»neger«, Eruwin 10:11; Lage: Annahme)
+      if (h > 10)
+        for (const u of [0.05, 0.5, 0.92])
+          for (const w of [v - 0.1, v + 0.35])
+            kasten(a + 0.25, w, z + h * u + (pforte && u < 0.1 ? pforte.h : 0), e - a - 0.5, 0.1, 0.7, farbe, mat);
+    }
     for (const v of [fest - 0.35, fest + dicke])
       kasten(mitte + (s < 0 ? -b / 2 - 1.2 : b / 2), v, z, 1.2, 0.35, h + 1.2, farbe, mat);
   }
+  if (!offen && h > 10) {
+    const v = fest + dicke / 2 + (innen > 0 ? 0.45 : -0.45);
+    kasten(mitte - b / 2, v, z + h * 0.42, b, 0.35, 0.8, F.zeder, HOLZ);
+  }
   kasten(mitte - b / 2, fest - 1, z - 1.5, b, dicke + 2, 1.5, F.sims, PFLASTER); // Schwelle
   for (const v of [fest - 0.35, fest + dicke]) kasten(mitte - b / 2 - 1.2, v, z + h, b + 2.4, 0.35, 1.4, farbe, mat);
+}
+/** Das Pförtchen im geschlossenen Tor zum Beit HaMoked, in die Asara hinein geöffnet; auf = 0 … 1. Es bewegt sich. */
+export function zeichnePforte(m, auf) {
+  const { x0, x1, y, h } = PFORTE,
+    w = auf * 1.45,
+    [c, s] = [Math.cos(w), Math.sin(w)],
+    P = (u, v, z) => [x0 + c * u - s * v, HOEHE.kohanim + z, y + s * u + c * v],
+    tafel = (u0, u1, v0, v1, z0, z1, farbe, mat) => {
+      const e = [
+        [u0, v0],
+        [u1, v0],
+        [u1, v1],
+        [u0, v1],
+      ];
+      e.forEach(([u, v], i) => {
+        const [a, b] = e[(i + 1) % 4],
+          n = [b - v, u - a],
+          l = Math.hypot(...n);
+        m.quad(P(u, v, z0), P(a, b, z0), P(a, b, z1), P(u, v, z1), farbe, mat, [
+          (c * n[0] - s * n[1]) / l,
+          0,
+          (s * n[0] + c * n[1]) / l,
+        ]);
+      });
+      m.quad(...e.map(([u, v]) => P(u, v, z1)).reverse(), farbe, mat, [0, 1, 0]);
+    };
+  tafel(0.03, x1 - x0 - 0.03, 0.02, 0.3, 0.03, h - 0.03, F.zeder, HOLZ);
+  for (const z of [0.6, 2.9, 5]) tafel(0.03, x1 - x0 - 0.3, -0.04, 0.36, z, z + 0.35, F.gold, GOLDM);
 }
 function saeule(m, x, y, z, r, h, mat = MARMOR, farbe = F.marmor, n = 12) {
   m.box(x - r * 1.35, y - r * 1.35, z, r * 2.7, r * 2.7, r * 0.6, farbe, mat);
@@ -225,7 +273,8 @@ function gelaende(m) {
   }
 }
 
-function tempelberg(m) {
+function tempelberg(m, { torOffen }) {
+  const auf = (id) => istOffen(torOffen, id);
   const B = BERG,
     S = 20; // Tiefe der doppelten Halle: Modell
   // Bergboden: Westteil 10 Ellen höher; Fläche in Streifen, die Höfe ausgespart
@@ -259,11 +308,11 @@ function tempelberg(m) {
   mauer(m, true, B.y0, B.y1, B.x0 - 6, 6, -60, 44, [[M, 10, 10, 30]]);
   mauer(m, true, B.y0, B.y1, B.x1, 6, -70, 21.5, [[M, 10, 0, 20]]);
   for (const x of [110, 190]) {
-    tor(m, false, x, B.y1, 6, bergboden(x), -1);
+    tor(m, false, x, B.y1, 6, bergboden(x), -1, { offen: auf(x < 150 ? 'chulda-west' : 'chulda-ost') });
     treppe(m, x - 30, x + 30, B.y1 + 6, B.y1 + 30, -16, bergboden(x), 'n', 24);
   }
-  tor(m, true, M, B.x0 - 6, 6, 10, 1);
-  tor(m, true, M, B.x1, 6, 0, -1);
+  tor(m, true, M, B.x0 - 6, 6, 10, 1, { offen: auf('kiponos') });
+  tor(m, true, M, B.x1, 6, 0, -1, { offen: auf('schuschan') });
   // Tadi: zwei aneinander lehnende Steine statt eines Sturzes (Middot 2:3)
   for (const s of [-1, 1]) m.beam([150 + s * 6, 27.5, B.y0 - 3], [150, 34, B.y0 - 3], 1.6, F.sims, 4, MARMOR);
   tor(m, false, 150, B.y0 - 6, 6, 9, 1, { offen: false });
@@ -327,6 +376,7 @@ function tempelberg(m) {
 }
 
 function hoefe(m, o) {
+  const offen = (id) => istOffen(o.torOffen, id);
   const W = WAND,
     zK = HOEHE.kohanim,
     oben = zK + 25; // Mauer innen 25 Ellen (Josephus, Bell. 5,5,2; Middot nennt keine Höhe)
@@ -348,15 +398,20 @@ function hoefe(m, o) {
     [M - 13, 3, HOEHE.jisrael, HOEHE.jisrael + 7],
     [M + 13, 3, HOEHE.jisrael, HOEHE.jisrael + 7],
   ]);
-  tor(m, true, M, 187, W, HOEHE.jisrael, -1, { mat: BRONZE, farbe: F.bronze });
-  for (const s of [-13, 13]) tor(m, true, M + s, 187, W, HOEHE.jisrael, -1, { b: 3, h: 7 });
+  tor(m, true, M, 187, W, HOEHE.jisrael, -1, { mat: BRONZE, farbe: F.bronze, offen: offen('nikanor') });
+  for (const s of [-13, 13])
+    tor(m, true, M + s, 187, W, HOEHE.jisrael, -1, {
+      b: 3,
+      h: 7,
+      offen: offen(s < 0 ? 'nikanor-nord' : 'nikanor-sued'),
+    });
   // Torbauten mit Obergemach über Wassertor (Awtinas) und Nizoz
   for (const [liste, y, innen] of [
     [TORE_NORD, -W, 1],
     [TORE_SUED, 135, -1],
   ])
     for (const [id, , x] of liste) {
-      tor(m, false, x, y, W, zK, innen);
+      tor(m, false, x, y, W, zK, innen, { offen: offen(id), pforte: id === 'moked' ? PFORTE : null });
       if (id === 'moked') continue;
       const aus = innen > 0 ? y - 6 : y + W;
       m.box(x - 10, y - 0.6, oben, 20, W + 1.2, 3, F.stein, QUADER);
@@ -416,7 +471,7 @@ function hoefe(m, o) {
       [w, h] = BR[n] || BR.default;
     kammer(p, false, w, h, n);
   });
-  moked(m);
+  moked(m, o);
   // Ezrat Naschim
   const N = NASHIM,
     zn = HOEHE.nashim,
@@ -424,7 +479,7 @@ function hoefe(m, o) {
   mauer(m, false, N.x0, N.x1 + W, -W, W, 0, no);
   mauer(m, false, N.x0, N.x1 + W, 135, W, 0, no);
   mauer(m, true, 0, 135, N.x1, W, 0, no, [[M, 10, zn, zn + 20]]);
-  tor(m, true, M, N.x1, W, zn, -1);
+  tor(m, true, M, N.x1, W, zn, -1, { offen: offen('nashim-ost') });
   treppe(m, 332, 338, 0, 135, 0, zn, 'w'); // zwölf Stufen im Chel (Middot 2:3)
   // Fünfzehn halbrunde Stufen (Middot 2:5)
   for (let i = 0; i < 15; i++) halbrund(m, 192, M, 17 - i * 0.5, zn + i * 0.5, 0.5);
@@ -516,7 +571,7 @@ function halbrund(m, x, y, r, z, h) {
   }
 }
 /** Beit HaMoked (Middot 1:6–9), innen wie außen; die Maße stehen in masse.js */
-function moked(m) {
+function moked(m, { torOffen }) {
   const { x0, x1, y0, y1, wand: d, z, h, saal, grenze, tueren, tuer, tor: t, feuer, tafel, stufen, abstieg: a } = MOKED,
     dach = z + h,
     innen = [x0 + d, x1 - d],
@@ -553,7 +608,13 @@ function moked(m) {
     m.quad(kreis(i, true), kreis(i), kreis(i + 1), kreis(i + 1, true), F.stein2, QUADER, [0, 1, 0]);
   kuppel(m, kx, ky, dach + 0.98, r, F.stein, QUADER);
   // Tür zum Chel und die Stufen davor
-  tor(m, false, t.x, y0, d, z, 1, { h: t.h, b: t.b, mat: HOLZ, farbe: F.zeder });
+  tor(m, false, t.x, y0, d, z, 1, {
+    h: t.h,
+    b: t.b,
+    mat: HOLZ,
+    farbe: F.zeder,
+    offen: istOffen(torOffen, 'moked-chel'),
+  });
   treppe(m, t.x - 9, t.x + 9, y0 - 6, y0, bergboden(t.x), z, 's');
   // Vier Kammern (Middot 1:6): Trennwände mit Türen zum Saal
   const oeffnungen = tueren.map((y) => [y, tuer.b, z, z + tuer.h]);
@@ -604,14 +665,17 @@ function moked(m) {
   };
   for (let i = 0; i < 8; i++) m.beam(ringpunkt(i), ringpunkt(i + 1), 0.03, F.bronze, 5, BRONZE);
   // Kleine Pforte im westlichen Flügel des Tors zur Asara; durch sie geht man, den Hof zu prüfen (Middot 1:7 nach Bartenura)
+  // Hier ist sie auf dem offenen Flügel angedeutet; im geschlossenen Tor ist sie eine Tür, siehe zeichnePforte.
   const fluegel = 35 - TOR.b / 2 + 0.35;
-  for (const [ay, by, h0, h1] of [
-    [-3.6, -3.45, 0.3, 5.3],
-    [-1.55, -1.4, 0.3, 5.3],
-    [-3.6, -1.4, 5.15, 5.3],
-    [-3.6, -1.4, 0.3, 0.45],
-    [-1.95, -1.8, 2.6, 2.9],
-  ])
+  for (const [ay, by, h0, h1] of !istOffen(torOffen, 'moked')
+    ? []
+    : [
+        [-3.6, -3.45, 0.3, 5.3],
+        [-1.55, -1.4, 0.3, 5.3],
+        [-3.6, -1.4, 5.15, 5.3],
+        [-3.6, -1.4, 0.3, 0.45],
+        [-1.95, -1.8, 2.6, 2.9],
+      ])
     m.box(fluegel, ay, z + h0, 0.08, by - ay, h1 - h0, F.bronze, BRONZE);
   // Südwesten: Lämmer für das Korban, in Hürden mit Stroh (Arachin 2:5: nie weniger als sechs geprüfte)
   m.box(innen[0], -14.5, z, 6, 9.5, 0.04, '#cdb478', 0);
@@ -939,7 +1003,7 @@ function heichal(m, o) {
   m.box(H.torwand[1], M - 5, b + 20, 0.15, 10, 20, F.gold, GOLDM);
   // Die äußeren Flügel decken geöffnet die Dicke der Mauer, die inneren »öffnen sich ins Haus und decken, was hinter den
   // Türen ist; denn das ganze Haus war mit Gold überzogen, außer hinter den Türen« (Middot 4:1, erste Meinung).
-  const auf = o.torOffen,
+  const auf = istOffen(o.torOffen, 'heichal'),
     wand = H.torwand[0];
   for (const s of [-1, 1]) {
     if (auf) {
@@ -1150,7 +1214,7 @@ function schulchan(m, x, y, b) {
 export function baueMikdash(o) {
   const m = new Mesh3D();
   gelaende(m);
-  tempelberg(m);
+  tempelberg(m, o);
   hoefe(m, o);
   nordseite(m);
   altar(m);

@@ -5,6 +5,7 @@ import { GEHEN, LAUFEN, SCHRITT, erzeugeKern, voran, winkel } from '../../kern/k
 import { erzeugeGelaende } from '../../kern/gelaende.js';
 import { erzeugeWege } from '../../kern/wege.js';
 import { mikdash } from '../../mikdash/ansicht.js';
+import { TORSTAND } from '../../mikdash/tore.js';
 import { erzeugeKernfiguren } from '../../scene/kernfiguren.js';
 import { scene3d } from '../../scene/mesh3d.js';
 import { elapsed } from '../../simulation/engine.js';
@@ -40,7 +41,7 @@ const bauart = () => ({ kammern: mikdash.kammern, simcha: mikdash.simcha });
 function welt(art, tore) {
   const k = [art.kammern, art.simcha, tore].join('|');
   if (!welten.has(k)) {
-    const gelaende = erzeugeGelaende({ ...art, torOffen: { heichal: tore === 'offen' } });
+    const gelaende = erzeugeGelaende({ ...art, torOffen: TORSTAND[tore] });
     let wege;
     welten.set(k, {
       gelaende,
@@ -68,9 +69,11 @@ function zeichneGewand(netz, { x, y, z }) {
  * @param o.wippen Kopf bewegt sich beim Gehen
  * @param o.schild (ort) => void: ein Ortsschild im Bild wurde angetippt
  * @param o.hinaus () => void: Das Tor des Heichal wurde geschlossen, man steht jetzt davor
+ * @param o.versperrt () => void: Man steht vor einem geschlossenen Tor und will hindurch, oder kein Weg führt zum Ziel
  * @param o.spiel Rolle zum Mitspielen: { figuren, regel, befehle, startwert } (kern/rollen/…)
  * @param o.ereignis (e) => void: was im Kern geschehen ist
  * @param o.ton Geräusche (ton/index.js)
+ * @param o.torklang Klang der Tore (torklang.js)
  * @param o.daumen (stand) => void: zeichnet das Daumenfeld; stand = { x, y, dx, dy } oder null
  */
 export function erzeugeGang(
@@ -80,9 +83,11 @@ export function erzeugeGang(
     wippen = true,
     spiel = null,
     ton = null,
+    torklang = null,
     daumen = () => {},
     schild = () => {},
     hinaus = () => {},
+    versperrt = () => {},
     ereignis = () => {},
   },
 ) {
@@ -94,7 +99,7 @@ export function erzeugeGang(
       weg: (von, nach) => welt(art, tore).wege.weg(von, nach),
       ausweichen: (f, n) => welt(art, tore).wege.ausweichen(f, n),
     }),
-    tore: mikdash.torOffen ? 'offen' : 'zu',
+    tore: mikdash.tore,
     figuren: spiel?.figuren ?? [{ id: ICH, art: 'spieler', steuert: 'spieler', x: start[0], y: start[1], d: start[2] }],
     regeln: spiel ? [spiel.regel] : [],
     befehle: spiel?.befehle,
@@ -104,7 +109,8 @@ export function erzeugeGang(
   const ich = () => kern.zustand.figuren[ICH];
   const gedrueckt = new Set(),
     finger = new Map(); // Zeiger → { art: 'gehen' | 'schauen', x, y, … }
-  let d = ich().d,
+  let gestossen = -9,
+    d = ich().d,
     neige = 0,
     zeit = 0, // seit dem letzten Rechenschritt
     hoehe = ich().z, // geglättet, damit Stufen nicht rucken
@@ -276,8 +282,7 @@ export function erzeugeGang(
     return [vx, vy];
   }
   function bild(dt) {
-    const tore = mikdash.torOffen ? 'offen' : 'zu';
-    if (kern.zustand.tore !== tore) kern.befehl({ art: 'tore', stand: tore });
+    if (kern.zustand.tore !== mikdash.tore) kern.befehl({ art: 'tore', stand: mikdash.tore });
     if (art.kammern !== mikdash.kammern || art.simcha !== mikdash.simcha) {
       art = bauart();
       kern.lade(kern.zustand); // sucht das Gelände neu heraus
@@ -306,6 +311,7 @@ export function erzeugeGang(
       }
       for (const e of geschehen) {
         if (e.art === 'hinaus' && e.wer === ICH) hinaus();
+        if (e.art === 'keinWeg' && e.wer === ICH) versperrt();
         if (e.art === 'beginnt' && e.was === 'stab') klopfe(e.wer);
         ereignis(e);
       }
@@ -313,6 +319,11 @@ export function erzeugeGang(
     }
     const f = ich(),
       auftrag = f.auftrag?.art === 'geheZu';
+    if (w && Math.hypot(f.vx, f.vy) < 0.6 && elapsed - gestossen > 0.5) {
+      gestossen = elapsed;
+      const an = kern.gelaende.bewege(f, w[0] * 0.1, w[1] * 0.1).an;
+      if (an?.was.endsWith('geschlossen')) versperrt(an.was);
+    }
     w ??= auftrag ? [f.vx, f.vy] : [0, 0];
     const n = zeit > 1e-4 ? voran(kern.gelaende, f, w, zeit) : f;
 
@@ -351,6 +362,7 @@ export function erzeugeGang(
     if (ton) {
       const [x, h, y] = camera.ich.auge;
       ton.hoerer(x, y, h, d);
+      torklang?.bild(kern.gelaende.tore, [x, y]);
       for (const [id, g] of Object.entries(kern.zustand.figuren))
         if ([g.prop].flat().includes('fackel')) ton.quelle(id, { art: 'fackel', x: g.x, y: g.y, z: g.z + 3 });
     }
