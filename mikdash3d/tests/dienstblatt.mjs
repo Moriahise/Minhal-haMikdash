@@ -1,11 +1,13 @@
 // Prüft die Prüfung: Gute Dienstblätter gehen durch, und zu jeder Regel gibt es ein absichtlich kaputtes, das mit
-// verständlicher Meldung an der richtigen Stelle abgelehnt wird. Nachtwache, Ketoret und Jom Kippur stehen hier nur als
+// verständlicher Meldung an der richtigen Stelle abgelehnt wird. Die Proben von Nachtwache, Ketoret und Jom Kippur stehen hier nur als
 // Belastungsprobe des Formats; die echten Blätter liegen in src/dienste/.
 // Aufruf: node tests/dienstblatt.mjs (ohne Browser)
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { zerlege } from '../src/daten/quellenangabe.js';
 import { nenntGottesnamen, ORTE, pruefeBlatt, quellenFehler } from '../src/dienste/schema.js';
+import wache, { POSTEN, SAETZE } from '../src/dienste/nachtwache.js';
 import terumat from '../src/dienste/terumat-hadeschen.js';
 import { ORT } from '../src/mikdash/orte.js';
 import { rang } from '../src/mikdash/kedusha.js';
@@ -348,7 +350,7 @@ const jomKippur = {
     },
   ],
 };
-const GUT = { terumat, nachtwache, ketoret, jomKippur };
+const GUT = { terumat, wache, nachtwache, ketoret, jomKippur };
 for (const [name, b] of Object.entries(GUT)) {
   const vorher = JSON.stringify(b),
     m = pruefeBlatt(b);
@@ -361,6 +363,8 @@ pruefe(nachtwache.rollen.waechter.posten.length + 3 === 24, '24 Wachen: 21 der L
 const s = (b, id) => b.ablauf.find((x) => x.id === id);
 const HEILIG = String.fromCharCode(0x5d9, 0x5d4, 0x5d5, 0x5d4); // nie ausgeschrieben, auch hier nicht
 const ANREDE = String.fromCharCode(0x5d0, 0x5d3, 0x5e0, 0x5d9);
+const REDE = 'folgen.eingeschlafen.sagt[0]',
+  rede = (b) => b.folgen.eingeschlafen.sagt[0];
 const KAPUTT = [
   // Quelle oder Annahme
   ['Schritt ohne Quelle', terumat, (b) => delete s(b, 'rad').quelle, 'ablauf.rad', /ohne Quelle/],
@@ -780,6 +784,17 @@ const KAPUTT = [
     'folgen.ungeheiligt.strafe',
     /Die Strafe »busse«/,
   ],
+  ['Rede der Folge: Rolle', wache, (b) => (rede(b).wer = 'volk'), REDE + '.wer', /Die Rolle »volk«/],
+  ['Rede der Folge: Hebräisch', wache, (b) => delete rede(b).he, REDE + '.he', /hebräischer Text fehlt/],
+  ['Rede der Folge: Deutsch', wache, (b) => delete rede(b).de, REDE + '.de', /Text fehlt/],
+  ['Rede der Folge: Name', wache, (b) => (rede(b).he = ANREDE), REDE + '.he', /Gottesname/],
+  [
+    'Rede der Folge ohne Liste',
+    wache,
+    (b) => (b.folgen.eingeschlafen.sagt = 'wer?'),
+    'folgen.eingeschlafen.sagt',
+    /Liste gesprochener Sätze/,
+  ],
   ['unbekannte Art', nachtwache, (b) => (b.folgen.schlaeft.art = 'film'), 'folgen.schlaeft.art', /möglich sind/],
   [
     'Szene ohne Weg dorthin',
@@ -956,6 +971,52 @@ const selbst = structuredClone(nachtwache);
 selbst.rollen.isch.zugang.anlass = selbst;
 pruefe(pruefeBlatt(selbst).length > 0, 'ein Blatt, das sich selbst enthält, gilt als gut');
 
+// ---------- Nachtwache: Posten und Sätze (Middot 1:1–2) ----------
+{
+  const gleich = (ist, soll, was) => pruefe(JSON.stringify(ist) === JSON.stringify(soll), was, JSON.stringify(ist)),
+    orte = (wer) => POSTEN.filter((p) => p.wer === wer).map((p) => p.ort);
+  gleich([POSTEN.length, orte('levi').length, orte('kohen').length], [24, 21, 3], '24 Posten: 21 Levi’im, 3 Kohanim');
+  // »fünf an den fünf Toren des Tempelbergs, vier an seinen vier Ecken innen, fünf an fünf Toren der Asara, vier an ihren
+  // vier Ecken außen, einer bei der Kammer des Korban, einer bei der Kammer der Parochet, einer hinter dem Haus des Kapporet«
+  const ecken = (wo) => ['nordwest', 'nordost', 'suedwest', 'suedost'].map((e) => `${wo}-${e}`),
+    tore = ['chulda-west', 'chulda-ost', 'kiponos', 'tadi', 'schuschan'],
+    hoftore = ['tor-delek', 'tor-bechorot', 'tor-majim', 'tor-korban', 'nikanor'],
+    einzeln = ['kammer-korban', 'kammer-parochet', 'hinter-kapporet'];
+  gleich(
+    orte('levi').sort(),
+    [...tore, ...ecken('berg'), ...hoftore, ...ecken('asara'), ...einzeln].sort(),
+    'Levi’im: fünf, vier, fünf, vier, eins, eins, eins',
+  );
+  gleich(orte('kohen').sort(), ['awtinas', 'moked', 'nizoz'], 'Kohanim: Awtinas, Nizoz, Moked');
+  for (const k of ['id', 'ort'])
+    pruefe(new Set(POSTEN.map((p) => p[k])).size === 24, `jeder Posten hat ein eigenes »${k}«`);
+  for (const p of POSTEN) {
+    const o = ORTE[p.ort];
+    pruefe(!!o && !!p.name && Number.isFinite(p.d), `Posten ${p.id}: Ort, Name, Blick`);
+    pruefe(quellenFehler(p.quelle) === null, `Posten ${p.id}: Quelle`, quellenFehler(p.quelle));
+    pruefe((p.wer === 'kohen') === (p.innen === true), `Posten ${p.id}: Kohanim innen, Levi’im außen`);
+    if (!o) continue;
+    // In der Asara darf man nicht sitzen (Tamid 27a): Kein Posten liegt darin
+    pruefe(rang(o.stufe) < rang('jisrael'), `Posten ${p.id} liegt nicht in der Asara`, o.stufe);
+    const amBerg = [...tore, ...ecken('berg')].includes(p.ort);
+    if (amBerg) pruefe(o.stufe === 'berg', `Posten ${p.id} liegt innerhalb der Mauer des Tempelbergs`, o.stufe);
+  }
+  gleich(wache.rollen.levi.posten, orte('levi'), 'das Blatt benutzt dieselben Posten: Levi’im');
+  gleich(wache.rollen.kohanim.posten, orte('kohen'), 'das Blatt benutzt dieselben Posten: Kohanim');
+  const teile = (o) => [o.he, o.de],
+    folge = wache.folgen.eingeschlafen;
+  for (const [k, x] of Object.entries(SAETZE))
+    pruefe(/[א-ת]/.test(x.he) && !!x.de && quellenFehler(x.quelle) === null, `Satz »${k}« ist belegt`);
+  gleich(teile(s(wache, 'gruessen').sagt), teile(SAETZE.gruss), 'der Gruß im Blatt');
+  gleich(s(wache, 'gruessen').wer, 'levi', 'der Wächter grüßt');
+  gleich(folge.sagt.map(teile), [SAETZE.frage, SAETZE.auskunft].map(teile), 'Frage und Auskunft im Blatt');
+  gleich(
+    s(wache, 'aufstehen').frist,
+    s(wache, 'warten').dauer + s(wache, 'pruefen').dauer,
+    'die Frist endet, wenn der Aufseher lange genug gewartet und hingesehen hat',
+  );
+}
+
 // ---------- Quellen, Gottesname, Orte ----------
 for (const q of [
   'Tamid 1:4',
@@ -964,8 +1025,21 @@ for (const q of [
   'Rambam, Biat HaMikdasch 9:8',
   'Wajikra 6:3–4; Joma 24a',
   'Berachot 9:5',
+  'Bartenura zu Middot 1:9; Rosch zu Tamid 26b',
+  'Har HaMorija zu Rambam, Beit HaBechira 8:10',
 ])
   pruefe(quellenFehler(q) === null, `»${q}« ist lesbar`, quellenFehler(q));
+for (const [q, soll] of [
+  ['Bartenura zu Middot 1:9', 'Bartenura_on_Mishnah_Middot.1.9'],
+  ['Rosch zu Tamid 26b', 'Commentary_of_the_Rosh_on_Tamid.26b'],
+  ['Har HaMorija zu Rambam, Beit HaBechira 8:10', 'Har_HaMoriyah_on_Mishneh_Torah,_The_Chosen_Temple.8.10'],
+])
+  pruefe(
+    zerlege(q)[0].adresse === 'https://www.sefaria.org/' + soll,
+    `»${q}« führt zum Kommentar`,
+    zerlege(q)[0].adresse,
+  );
+pruefe(quellenFehler('Unbekannt zu Middot 1:9') !== null, 'ein unbekannter Kommentar gilt als lesbar');
 for (const t of ['הר הבית', 'ה׳', 'בני יהודה', 'Jehoschua', 'Adonija', 'אדני הכסף', 'HaSchem'])
   pruefe(!nenntGottesnamen(t), `»${t}« ist erlaubt`);
 pruefe(!nenntGottesnamen('ברוך ה׳ אלקינו', true), 'Ersatzbuchstaben sind im Sprechtext erlaubt');
