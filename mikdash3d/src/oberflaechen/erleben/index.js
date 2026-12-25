@@ -26,7 +26,8 @@ STUFE.set('moked-profan', {
 STUFE.set('moked-heilig', {
   name: 'Beit HaMoked · im Heiligen',
   he: 'בֵּית הַמּוֹקֵד',
-  regel: 'Mosaiksteine trennen Heiliges und Profanes. Südlich davon gilt die Heiligkeit der Asara.',
+  regel:
+    'Mosaiksteine trennen Heiliges und Profanes (nach Bartenura: Balkenköpfe). Südlich davon gilt die Heiligkeit der Asara.',
   stelle: 'Middot 1:6',
 });
 /** Stufe der Heiligkeit; im Beit HaMoked genauer, weil die Grenze durch den Raum läuft */

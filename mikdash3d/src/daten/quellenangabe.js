@@ -82,6 +82,7 @@ const KOMMENTAR = {
   "Be'er Sheva": ['Beer Schewa'],
   'Har HaMoriyah': ['Har HaMorija'],
   'Mishneh LaMelech': ['Mischne LaMelech'],
+  'Piskei Tosafot': ['Piskei Tosafot'], // zum Talmud, in eigenen Absätzen gezählt
 };
 const schluessel = (s) => s.toLowerCase().replace(/[^a-z]/g, '');
 const verzeichnis = (tafel) =>
@@ -120,6 +121,7 @@ function stelleIn(buch, t, stand) {
   if (d && buch.art === 'mischna')
     return { adresse: sefaria(zu + buch.titel, d[1] + d[2] + (d[4] ? `-${d[3] || d[1]}${d[4]}` : '')) };
   if (!v) return {};
+  if (/^Piskei/.test(zu)) return { adresse: sefaria(zu + buch.titel, t.replace(':', '.')) };
   const titel = zu + { mischna: 'Mishnah ', rambam: 'Mishneh Torah, ', tanach: '' }[buch.art] + buch.titel;
   const bis = v[4] ? `-${v[3] ? v[3] + '.' : ''}${v[4]}` : v[5] ? `-${v[5]}` : '';
   if (v[2]) {

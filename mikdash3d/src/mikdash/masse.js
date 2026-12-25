@@ -140,7 +140,8 @@ export const MOKED = {
   tuer: { b: 3.6, h: 8 },
   tor: { x: 35, b: 7, h: 12 }, // zum Chel
   feuer: [35, -19.5],
-  tafel: [29.5, -7.6], // Marmortafel von einer Elle mit Ring und Kette für die Schlüssel (Middot 1:9)
+  waerme: [19.95, -16.45], // zweites Feuer, beim Tauchbad
+  tafel: [31, -17], // Marmortafel von einer Elle mit Ring (Middot 1:9), im profanen Teil, denn darauf schläft einer
   // »Mit Stufen aus Stein umgeben«: [x0, x1, y0, y1, Höhe über dem Boden]
   stufen: [
     [26, 30, -25, -22.4, 0.5],

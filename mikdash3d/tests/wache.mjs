@@ -50,18 +50,12 @@ function spiele(n, spieler, ende, laenge = 1500) {
   }
   return false;
 }
-/** Folgt den Fackeln, grüßt zurück mit einem Blick, sieht nach, weckt. springt = kürzt lange Wege ab */
+/** Folgt den Fackeln, sieht nach, weckt. springt = kürzt lange Wege ab; sonst geht er von selbst hinter dem Licht her */
 const runde = (springt) => (n, i) => {
   if (i % 7) return;
-  const { lage, knopf } = n.lage,
-    z = n.kern.zustand,
-    f = z.figuren[ICH];
-  if (!z.wache) return;
-  if (knopf && (knopf !== 'zur-naechsten' || springt)) return n.tu(knopf);
-  if (lage === 'gehen' && !f.auftrag) {
-    const p = POSTEN[z.wache.naechster];
-    n.kern.befehl({ art: 'geheZu', wer: ICH, ziel: [p.x, p.y], tempo: springt ? 5.8 : 2.8 });
-  } else if (lage !== 'gehen' && f.auftrag) n.kern.befehl({ art: 'halt', wer: ICH });
+  const { lage, knopf } = n.lage;
+  if (lage === 'gehen' && !springt) return n.kern.zustand.wache?.folgt || n.tu('folgen');
+  if (knopf) n.tu(knopf);
 };
 /** folgt den Trägern wie jemand, der hinter dem Licht hergeht */
 const runde2 = (drin) => (n, i) => {
@@ -81,25 +75,16 @@ pruefe('21 Posten', POSTEN.length === 21 && POSTEN.every((p) => Number.isFinite(
 for (const p of POSTEN) pruefe(`${p.name}: dort kann man stehen`, !G.stoesst(p.x, p.y, G.boden(p.x, p.y)), [p.x, p.y]);
 
 // ---------- Levi ----------
-/** Steht auf, grüßt, lässt die Nacht weitergehen; setzt sich zwischendurch und geht auf und ab, wenn er müde wird. */
+/** Drückt immer nur den einen Knopf, der gerade da ist; setzt sich hin und wieder. */
 const wach = (n, i) => {
-  if (i % 7) return;
-  const { lage, knopf } = n.lage,
-    z = n.kern.zustand,
-    f = z.figuren[ICH];
-  if (!z.wache) return;
-  const p = POSTEN[z.wache.posten];
-  if (lage === 'muede' || (lage === 'wacht' && z.wache.muede > 0.6)) {
-    if (knopf === 'aufstehen') return n.tu('aufstehen');
-    if (lage === 'muede' && !f.auftrag) {
-      // vier Ellen neben den Posten und zurück
-      const s = abstand(f, p) > 2 ? 0 : i % 2 ? 4 : -4;
-      n.kern.befehl({ art: 'geheZu', wer: ICH, ziel: [p.x + Math.cos(p.d) * s, p.y - Math.sin(p.d) * s] });
-    }
-    return;
+  if (i % 7 || !n.kern.zustand.wache) return;
+  const { lage, knopf } = n.lage;
+  if (lage === 'fort') {
+    const p = POSTEN[n.kern.zustand.wache.posten];
+    return n.kern.befehl({ art: 'geheZu', wer: ICH, ziel: [p.x, p.y] });
   }
-  if (knopf === 'setzen' && (i % 700 || f.auftrag)) return;
-  if (knopf) n.tu(knopf);
+  if (knopf === 'setzen' && i % 700) return;
+  if (knopf && knopf !== 'ueberspringen') n.tu(knopf);
 };
 const naechte = Math.ceil(NAECHTE / 2);
 for (let i = 0; i < naechte; i++) {
@@ -203,7 +188,7 @@ for (const [was, wie] of [
 // ---------- Isch Har HaBajit ----------
 for (let i = 0; i < NAECHTE - naechte; i++) {
   const n = nacht('isch', i % 21, 1000 + i),
-    fertig = spiele(n, runde(i % 5 > 0), 'runde', 2400),
+    fertig = spiele(n, runde(i % 5 > 0), 'runde', 3000),
     wo = `Isch Har HaBajit ab ${POSTEN[i % 21].name}, Nacht ${i + 1}`;
   pruefe(`${wo}: ganze Runde`, fertig, nenne(n));
   const besucht = new Set(arten(n, 'vorbei').map((e) => e.nr));

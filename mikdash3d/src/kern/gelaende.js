@@ -353,6 +353,7 @@ function baue({ torOffen, kammern, simcha }) {
       platte(ax, bx, ay, by, z + hoch);
     }
     rund('Feuerstelle', feuer[0], feuer[1], 1.7, z, z + 1.2);
+    rund('Feuerstelle', MOKED.waerme[0], MOKED.waerme[1], 1, z, z + 1.1);
     kiste('Futterkrippe', x0 + d, -6.2, z, 3, 1.1, 0.7, { niedrig: true });
     kiste('Tisch für das Lechem HaPanim', 47.2, -13.9, z, 3.6, 1.5, 1.85);
     rund('Backofen', 49.4, -6.7, 1.4, z, z + 1.9);

@@ -33,7 +33,7 @@ const HOERT = 24, // ab hier sieht ein Wächter die Fackeln kommen und steht auf
   // Müdigkeit je Sekunde; Annahme, damit eine Wache Aufmerksamkeit verlangt und nicht ermüdet
   STEHT = 1 / 150,
   SITZT = 1 / 95,
-  GEHT = -1 / 45,
+  GEHT = -1 / 20,
   ANFANG = [0.1, 0.45, 0.86], // zu Beginn jedes Gangs
   SCHLAEFER = 0.2, // Anteil der Wächter, die eingeschlafen sind
   AUFSTEHEN = 1.6, // der Spieler, aus dem Sitzen
@@ -64,9 +64,10 @@ function vorEnde(weg, rest) {
 /**
  * @param o.rolle 'levi' oder 'isch'
  * @param o.posten Nummer des eigenen Postens (levi) oder der ersten Wache (isch)
+ * @param o.fackeln am Schabbat trägt niemand eine Fackel; dann leuchten Lichter, die schon brennen
  * @returns {{figuren: object[], regel: Function, befehle: object}} für erzeugeKern(); die eigene Figur heißt »ich«
  */
-export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
+export function erzeugeWache({ rolle = 'levi', posten = 0, fackeln = true } = {}) {
   const levi = rolle === 'levi',
     p0 = POSTEN[posten];
   const figuren = [
@@ -83,7 +84,13 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
     ...POSTEN.flatMap((p, i) =>
       levi && i === posten ? [] : [{ id: name(i), rolle: 'leviguard', x: p.x, y: p.y, d: p.d }],
     ),
-    ...TRAEGER.map((id, i) => ({ id, rolle: 'leviguard', prop: 'fackel', x: p0.x + i * 2 - 1, y: p0.y - 8 })),
+    ...TRAEGER.map((id, i) => ({
+      id,
+      rolle: 'leviguard',
+      ...(fackeln && { prop: 'fackel' }),
+      x: p0.x + i * 2 - 1,
+      y: p0.y - 8,
+    })),
     ...(levi ? [{ id: 'isch', rolle: 'levi', prop: 'stab', x: p0.x, y: p0.y - 12 }] : []),
   ];
   const aufseher = levi ? 'isch' : ICH;
@@ -112,6 +119,9 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
       kommt: levi, // der Aufseher war in diesem Gang noch nicht da
       gemeldet: false,
       gruesste: false,
+      pendelt: 0, // geht auf und ab, um wach zu bleiben: 1 oder −1 = Seite
+      folgt: false, // geht von selbst hinter den Fackeln her
+      steht: false, // steht auf, um zu grüßen
       los: 0, // so viele Schritte nach den Fackelträgern bricht der Aufseher auf
     };
     for (let i = 0; i < POSTEN.length; i++) if (!levi || i !== posten) richteEin(k, i);
@@ -157,7 +167,8 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
         : plaetze(k, ziel, wegZu(k, f[aufseher], ziel));
     w.ziele = orte.map((o) => o.map(rund));
     TRAEGER.forEach((id, i) => k.jetzt({ art: 'geheZu', wer: id, ziel: w.ziele[i], tempo: GEHEN }));
-    if (levi && f[aufseher].auftrag) k.jetzt({ art: 'geheZu', wer: aufseher, ziel: w.ziele[2], tempo: GEHEN });
+    if ((levi && f[aufseher].auftrag) || w.folgt)
+      k.jetzt({ art: 'geheZu', wer: aufseher, ziel: w.ziele[2], tempo: GEHEN });
   }
   /** Setzt den Zug auf den Weg zur nächsten Wache, `rest` Ellen davor. @returns wie weit es wirklich ist */
   function ruecke(k, rest) {
@@ -231,7 +242,8 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
         // Der Spieler geht vielleicht zügig; dann eilen sie mit.
         k.jetzt({ art: 'geheZu', wer: id, ziel: w.ziele[i], tempo: levi ? GEHEN : 4.4 });
     });
-    if (levi && !ich.auftrag && sekunden(k) * 20 > w.los) {
+    if (ich.auftrag?.art === 'gehe') w.folgt = false; // wer selbst geht, führt wieder selbst
+    if ((levi || w.folgt) && !ich.auftrag && sekunden(k) * 20 > w.los) {
       const ziel = { x: w.ziele[2][0], y: w.ziele[2][1] };
       if (weit(ich, ziel) > 0.8) k.jetzt({ art: 'geheZu', wer: aufseher, ziel: w.ziele[2], tempo: GEHEN });
     }
@@ -255,6 +267,7 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
       if (p && weit(p, ich) < HOERT + 4) fuehreWaechter(k, p, ich);
     }
     if (levi) ermuede(k);
+    if (levi && w.pendelt) pendle(k);
     if (w.phase === 'morgen' || w.phase === 'ende') return;
     fuehreZug(k);
     const v = waechter(k, w.naechster),
@@ -276,6 +289,7 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
     if (levi) zeigt(k, ich, v);
     const t = sekunden(k);
     if (w.phase === 'wartet' || w.phase === 'prueft') {
+      if (v.id === ICH && w.steht && auf(v)) gruesse(k, v);
       if (w.gruesste) {
         if (!tut(v, 'gruessen')) vorbei(k, 'gegruesst');
         return;
@@ -325,6 +339,8 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
   function gruesse(k, f) {
     const w = k.zustand.wache;
     w.gruesste = true;
+    w.steht = false;
+    w.pendelt = 0;
     zeigt(k, f, k.zustand.figuren[aufseher]);
     k.jetzt({ art: 'tue', wer: f.id, was: 'gruessen', dauer: GRUESSEN, clip: 'Greet' });
     k.melde('sagt', f.id, { satz: 'gruss' });
@@ -349,6 +365,19 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
   }
 
   // ---------- Der Spieler als Levi ----------
+  /** Auf und ab, vier Ellen nach jeder Seite, bis er wieder munter ist */
+  function pendle(k) {
+    const w = k.zustand.wache,
+      f = k.zustand.figuren[ICH],
+      p = POSTEN[posten];
+    if (f.auftrag?.art === 'gehe' || f.tut || w.phase === 'morgen') return void (w.pendelt = 0);
+    if (f.auftrag) return;
+    const fertig = w.muede < 0.3 || (w.kommt && w.gemeldet);
+    w.pendelt = fertig ? 0 : -w.pendelt;
+    const s = 4 * w.pendelt,
+      ziel = fertig ? [p.x, p.y] : frei(k, p.x + Math.cos(p.d) * s, p.y - Math.sin(p.d) * s);
+    if (weit(f, { x: ziel[0], y: ziel[1] }) > 0.6) k.jetzt({ art: 'geheZu', wer: ICH, ziel });
+  }
   function ermuede(k) {
     const w = k.zustand.wache,
       f = k.zustand.figuren[ICH];
@@ -387,11 +416,21 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
           if (!tut(f, 'sitzen')) return 'Du sitzt nicht';
           k.jetzt({ art: 'tue', wer: ICH, was: 'aufstehen', dauer: AUFSTEHEN });
           return;
+        case 'pendeln':
+          if (!levi || f.tut || w.phase === 'morgen') return 'Jetzt nicht';
+          w.pendelt = 1;
+          return;
+        case 'folgen':
+          if (levi || w.phase !== 'geht') return 'Hier wartet noch jemand';
+          w.folgt = true;
+          return;
         case 'gruessen':
           if (!levi || w.naechster !== posten || w.gruesste) return 'Niemand da';
-          if (!auf(f)) return 'Erst aufstehen';
+          if (tut(f, 'schlafen')) return 'Er schläft';
           if (weit(f, isch) > GRUSSWEITE || !['geht', 'wartet', 'prueft'].includes(w.phase)) return 'Noch zu weit';
-          gruesse(k, f);
+          if (tut(f, 'sitzen')) k.jetzt({ art: 'tue', wer: ICH, was: 'aufstehen', dauer: AUFSTEHEN });
+          if (auf(f)) gruesse(k, f);
+          else w.steht = true;
           // Wer schon beim Herankommen grüßt, hält ihn nicht auf.
           if (w.phase === 'geht') phase(k, 'wartet');
           return;
@@ -437,6 +476,7 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
           return;
         case 'zur-naechsten':
           if (levi || w.phase !== 'geht') return 'Hier wartet noch jemand';
+          w.folgt = true;
           ruecke(k, 24);
           k.melde('posten', ICH, { nr: w.naechster });
           return;
@@ -450,39 +490,44 @@ export function erzeugeWache({ rolle = 'levi', posten = 0 } = {}) {
 
 /**
  * Was der Spieler gerade tun kann: die Lage in einem Wort und der eine Knopf dazu.
- * @returns {{lage: string, knopf: string|null, nah: number}} knopf = Wort für den Befehl »wache«
+ * @returns {{lage: string, knopf: string|null, nah: number, frist: number|null}} knopf = Wort für den Befehl »wache«;
+ *   frist = Anteil der Zeit, die zum Aufstehen und Grüßen noch bleibt
  */
 export function lageDerWache(z) {
   const w = z.wache,
     f = z.figuren[ICH];
-  if (!w) return { lage: 'antreten', knopf: null, nah: Infinity };
+  if (!w) return { lage: 'antreten', knopf: null, nah: Infinity, frist: null };
   const levi = w.rolle === 'levi',
-    isch = z.figuren[levi ? 'isch' : ICH],
-    was = f.tut?.was;
-  if (w.phase === 'morgen') return { lage: 'morgen', knopf: null, nah: Infinity };
-  if (w.phase === 'ende') return { lage: 'runde', knopf: null, nah: Infinity };
+    nah = weit(f, levi ? z.figuren.isch : POSTEN[w.naechster]),
+    ist = (lage, knopf = null, frist = null) => ({ lage, knopf, nah, frist });
+  if (w.phase === 'morgen') return ist('morgen');
+  if (w.phase === 'ende') return ist('runde');
   if (!levi) {
-    const nah = weit(f, POSTEN[w.naechster]);
-    if (w.phase === 'geht') return { lage: 'gehen', knopf: nah > 45 ? 'zur-naechsten' : null, nah };
-    if (w.phase === 'wartet') return { lage: w.gruesste ? 'gruesst' : 'vor-ihm', knopf: null, nah };
-    if (w.phase === 'prueft') return w.erkannt === w.naechster ? { lage: 'schlaeft', knopf: 'wecken', nah } : { lage: 'still', knopf: 'nachsehen', nah }; // prettier-ignore
-    return { lage: 'geweckt', knopf: null, nah };
+    if (w.phase === 'geht') return ist('gehen', nah > 45 ? 'zur-naechsten' : w.folgt ? null : 'folgen');
+    if (w.phase === 'wartet') return ist(w.gruesste ? 'gruesst' : 'vor-ihm');
+    if (w.phase === 'prueft') return w.erkannt === w.naechster ? ist('schlaeft', 'wecken') : ist('still', 'nachsehen');
+    return ist('geweckt');
   }
-  const nah = weit(f, isch);
-  if (was === 'schlafen') return { lage: 'schlaeft', knopf: null, nah };
-  if (w.phase === 'weckt' || w.phase === 'stimmen') return w.naechster === w.posten ? { lage: 'geweckt', knopf: null, nah } : { lage: 'andere', knopf: null, nah }; // prettier-ignore
+  const sitzt = f.tut?.was === 'sitzen',
+    meine = w.naechster === w.posten,
+    fort = weit(f, POSTEN[w.posten]) >= AM_POSTEN;
+  if (f.tut?.was === 'schlafen') return ist('schlaeft', 'ueberspringen');
+  if (w.phase === 'weckt' || w.phase === 'stimmen')
+    return meine ? ist('geweckt', w.phase === 'stimmen' ? 'ueberspringen' : null) : ist('andere');
   if (w.kommt) {
-    if (w.gruesste && w.naechster === w.posten) return { lage: 'gegruesst', knopf: null, nah };
-    if (nah < SICHT) {
-      const hier = nah <= GRUSSWEITE && w.naechster === w.posten;
-      if (was === 'sitzen') return { lage: 'kommt', knopf: 'aufstehen', nah };
-      return { lage: hier ? 'vor-dir' : 'kommt', knopf: hier ? 'gruessen' : null, nah };
+    if (meine && w.gruesste) return ist('gegruesst');
+    if (meine && w.steht) return ist('steht-auf');
+    if (meine && nah <= GRUSSWEITE) {
+      const t = (z.nr - w.ab) * SCHRITT,
+        rest = w.phase === 'geht' ? 1 : 1 - (t + (w.phase === 'prueft' ? WARTET : 0)) / (WARTET + PRUEFT);
+      return ist(sitzt ? 'vor-dir-sitzend' : 'vor-dir', 'gruessen', Math.max(0, rest));
     }
-  } else if (nah > 12) return { lage: 'vorbei', knopf: 'weiter', nah };
-  if (weit(f, POSTEN[w.posten]) >= AM_POSTEN) return { lage: 'fort', knopf: null, nah };
-  return {
-    lage: w.muede > 0.7 ? 'muede' : 'wacht',
-    knopf: was === 'sitzen' ? 'aufstehen' : was ? null : 'setzen',
-    nah,
-  };
+    if (fort) return ist('fort');
+    if (w.gemeldet) return ist('kommt', sitzt ? 'aufstehen' : null);
+  } else if (nah > 12) return ist('vorbei', 'weiter');
+  else return ist('geht-weiter');
+  if (fort) return ist('fort');
+  if (w.pendelt) return ist('pendelt');
+  if (w.muede > 0.7) return ist('muede', sitzt ? 'aufstehen' : 'pendeln');
+  return ist(sitzt ? 'sitzt' : 'wacht', sitzt ? 'aufstehen' : f.tut ? null : 'setzen');
 }

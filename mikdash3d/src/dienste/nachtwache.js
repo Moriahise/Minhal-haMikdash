@@ -177,7 +177,7 @@ export const SAETZE = {
     quelle: 'Tamid 27b–28a; Middot 1:2; Rambam, Beit HaBechira 8:10',
   },
   /** die anderen Wächter untereinander, wenn einer geschlafen hat */
-  frage: { he: 'מַה קּוֹל בָּעֲזָרָה', de: 'Was ist das für eine Stimme in der Asara?', quelle: 'Middot 1:2' },
+  frage: { he: 'מַה קּוֹל בָּעֲזָרָה', de: 'Was ist das für ein Geschrei in der Asara?', quelle: 'Middot 1:2' },
   auskunft: {
     he: 'קוֹל בֶּן לֵוִי לוֹקֶה וּבְגָדָיו נִשְׂרָפִין, שֶׁיָּשֵׁן לוֹ עַל מִשְׁמָרוֹ',
     de: 'Die Stimme eines Levi, der geschlagen wird und dessen Kleider verbrannt werden, weil er auf seiner Wache geschlafen hat.',
@@ -233,7 +233,7 @@ export default {
         zahl: 21,
         quelle: 'Middot 1:1; Tamid 27a; Rambam, Beit HaBechira 8:4',
         annahme:
-          'Überliefert sind 21 Orte. Dass an jedem einer steht, liegt nach Tamid 26b nahe, wo für das Beit HaMoked nach einem oder zwei Wächtern gefragt wird. Nach Lechem Schamajim lösten sie einander nach Stunden ab.',
+          'Überliefert sind 21 Orte. Dass an jedem einer steht, liegt nach Tamid 26b nahe, wo für das Beit HaMoked nach einem oder zwei Wächtern gefragt wird. Nach Lechem Schamajim lösten sie einander nach Stunden ab. Rambam (8:4) spricht aber von vierundzwanzig Gruppen, und am Parbar saß ein zweiter zur Gesellschaft dabei (Tamid 27a).',
       },
       posten: orteVon('levi'),
       voraussetzungen: [
@@ -246,9 +246,9 @@ export default {
         },
       ],
       zugang: { bis: 'nashim', quelle: 'Kelim 1:8; Rambam, Beit HaBechira 8:4; 8:8' },
-      quelle: 'Middot 1:1–2; Bamidbar 18:2–4; Rambam, Beit HaBechira 8:8–9',
+      quelle: 'Middot 1:1–2; Bamidbar 18:2–4; Rambam, Beit HaBechira 8:8–9; Rosch zu Tamid 27a',
       annahme:
-        'Der fünfte Torposten der Asara steht vor Nikanor: Die Asara hat nach Middot 1:4 sieben Tore, im Osten nur dieses; an zweien wachen Kohanim, also bleiben fünf. Das Osttor der Ezrat Naschim zählt die Mischna nicht zu den Toren der Asara. Wo die Kammer der Parochet lag, ist nicht überliefert, die Lage der Kammer des Korban ist umstritten; beide Orte sind angesetzt.',
+        'Der fünfte Torposten der Asara steht vor Nikanor: Die Asara hat nach Middot 1:4 sieben Tore, im Osten nur dieses; an zweien wachen Kohanim, also bleiben fünf. Das Osttor der Ezrat Naschim zählt die Mischna nicht zu den Toren der Asara. Wo die Kammer der Parochet lag, ist nicht überliefert, die Lage der Kammer des Korban ist umstritten; beide Orte sind angesetzt. Die östlichen Eckposten stehen an den Ecken der eigentlichen Asara von 187 mal 135 Ellen (Middot 2:6); die Ezrat Naschim liegt vor ihr (Rambam, Beit HaBechira 5:7).',
       meinungen: [
         {
           wer: 'Rambam, ebenso Mefaresch zu Abaje',
@@ -270,6 +270,16 @@ export default {
           wer: 'Rawa, ebenso der Mischnakommentar des Rambam',
           sagt: 'Diese Mischna zählt überhaupt nur fünf Tore der Asara.',
           quelle: 'Tamid 27a; Mischnakommentar des Rambam zu Middot 1:1',
+        },
+        {
+          wer: 'Rosch',
+          sagt: 'Die beiden östlichen Eckposten stehen an den Ecken der Ezrat Naschim, ein weiterer am Tor Nikanor.',
+          quelle: 'Rosch zu Tamid 27a',
+        },
+        {
+          wer: 'Jachin, ebenso Har HaMorija; Rosch als eine Möglichkeit',
+          sagt: 'Die Kammer des Korban ist die Kammer der Lämmer im Beit HaMoked.',
+          quelle: 'Jachin zu Middot 1:9; Har HaMorija zu Rambam, Beit HaBechira 8:9; Rosch zu Tamid 27a',
         },
       ],
     },
@@ -329,9 +339,9 @@ export default {
           gezeigt: true,
         },
         {
-          wer: 'Beer Schewa',
+          wer: 'Rambam im Mischnakommentar, ebenso Beer Schewa',
           sagt: 'Es ist Ben Bewai aus der Liste der Beauftragten.',
-          quelle: 'Beer Schewa zu Tamid 27b; Schekalim 5:1; Joma 23a',
+          quelle: 'Mischnakommentar des Rambam zu Schekalim 5:1; Beer Schewa zu Tamid 27b; Schekalim 5:1; Joma 23a',
         },
         {
           wer: 'Jachin',
@@ -366,6 +376,16 @@ export default {
           sagt: 'Die Fackeln brennen fest in Laternen ringsum, denn von Trägern sagt die Mischna nichts.',
           quelle: 'Jachin zu Middot 1:14',
         },
+        {
+          wer: 'Lechem Schamajim, ebenso Rambam über den Rundgang der Kohanim',
+          sagt: 'Am Schabbat leuchten nur Lichter, die seit dem Vorabend brennen.',
+          quelle: 'Lechem Schamajim zu Middot 1:2; Rambam, Beit HaBechira 8:12',
+        },
+        {
+          wer: 'Tosafot Jom Tow als Erwägung',
+          sagt: 'Aus dem schlichten Wortlaut der Mischna könnte man schließen, dass sie die Fackeln auch dann trugen; er selbst fürchtet, dass das ein Entzünden wäre.',
+          quelle: 'Tosafot Jom Tow zu Tamid 1:3',
+        },
       ],
     },
     schliesser: {
@@ -391,8 +411,19 @@ export default {
       anzahl: { zahl: 6, annahme: 'Die Zahl ist nicht überliefert; angesetzt ist, was der Saal gut fasst.' },
       zugang: { bis: 'chel', quelle: 'Kelim 1:8; Rosch zu Tamid 26b' },
       quelle: 'Tamid 1:1; Middot 1:8; Rambam, Beit HaBechira 8:6',
-      annahme:
-        'Bartenura nennt sie die Wächter, die Mischna sagt, dass sie schlafen. Gezeigt ist: Einer wacht, die übrigen schlafen. Dass einer schläft, während der andere wacht, erwägt Har HaMorija zu 8:10.',
+      meinungen: [
+        {
+          wer: 'Jachin',
+          sagt: 'Einer ist wach, die übrigen schlafen; sie wechseln sich nach Stunden ab.',
+          quelle: 'Jachin zu Middot 1:60',
+          gezeigt: true,
+        },
+        {
+          wer: 'Rosch',
+          sagt: 'Die Pirchei Kehuna schliefen dort nur und wachten nicht.',
+          quelle: 'Rosch zu Tamid 27a',
+        },
+      ],
     },
   },
 
@@ -403,7 +434,7 @@ export default {
       traegt: 'fackeltraeger',
       quelle: 'Middot 1:2; Rambam, Beit HaBechira 8:10',
       annahme:
-        'Am Schabbat wird keine Fackel angezündet oder getragen. Nach Lechem Schamajim und Jachin brannten sie dann seit dem Vorabend; angenommen ist, dass sie dabei fest an ihrem Platz stehen.',
+        'Am Schabbat wird keine Fackel angezündet oder getragen. Er geht die Runde auch dann, im Schein von Lichtern, die seit dem Vorabend brennen, und notfalls im Dunkeln (Lechem Schamajim); ebenso prüfen die Kohanim am Schabbat den Hof bei solchen Lichtern (Rambam 8:12). Dass sie fest an ihrem Platz stehen, ist angenommen. Zu Jom Tow ist für die Wache nichts überliefert.',
     },
     stab: {
       name: 'Stab des Aufsehers',
@@ -440,6 +471,19 @@ export default {
       weiter: [
         { wenn: 'kommen', zu: 'aufstehen' },
         { wenn: 'morgengrauen', zu: 'abtreten' },
+      ],
+      meinungen: [
+        {
+          wer: 'Talmud, Rambam',
+          sagt: 'Wer Wache hat, darf sitzen, aber nicht schlafen.',
+          quelle: 'Tamid 27a; Middot 1:2; Rambam, Beit HaBechira 8:8; 8:10',
+          gezeigt: true,
+        },
+        {
+          wer: 'Piskei Tosafot',
+          sagt: 'Es gab feste Zeiten zum Schlafen: Schläft eine Wache, so ist die zweite wach. Geschlagen wird, wer darüber hinaus schläft und nicht zuvor aufsteht und grüßt.',
+          quelle: 'Piskei Tosafot zu Tamid 1',
+        },
       ],
     },
 
@@ -527,10 +571,10 @@ export default {
           gezeigt: true,
         },
         {
-          wer: 'Bartenura, Beer Schewa, Jachin, Lechem Schamajim',
+          wer: 'Rambam im Mischnakommentar, Bartenura, Beer Schewa, Jachin, Lechem Schamajim',
           sagt: '»Jede Wache« heißt: auch die der Kohanim. Nach Jachin hat er dafür auch die Schlüssel der Asara.',
           quelle:
-            'Bartenura zu Schekalim 5:1; Beer Schewa zu Tamid 28a; Jachin zu Middot 1:13; Lechem Schamajim zu Middot 1:2',
+            'Mischnakommentar des Rambam zu Schekalim 5:1; Bartenura zu Schekalim 5:1; Beer Schewa zu Tamid 28a; Jachin zu Middot 1:13; Lechem Schamajim zu Middot 1:2; Mischne LaMelech zu Rambam, Beit HaBechira 8:6',
         },
         {
           wer: 'Rosch',
@@ -652,7 +696,7 @@ export default {
       dauer: 12,
       quelle: 'Middot 1:9; Rabbi Schemaja zu Middot 1:9; Melechet Schlomo zu Middot 1:9',
       annahme:
-        'Er schließt nach Rabbi Schemaja alle Tore; gezeigt ist nur das zur Asara. Dass ein Levi »draußen schläft«, erklärt der Raawad (bei Melechet Schlomo): nur bis zum Schließen, dann weckt ihn der Kohen zur Wache. Zu den 21 Posten zählt ihn die Mischna nicht, deshalb ist er nicht gezeigt.',
+        'Er schließt nach Rabbi Schemaja alle Tore; gezeigt ist nur das zur Asara. Dass ein Levi »draußen schläft«, erklärt der Raawad (bei Melechet Schlomo): nur bis zum Schließen, dann weckt ihn der Kohen zur Wache. Nach Rambam und Mefaresch wacht dort kein Levi, nach dem Rosch (zu Tamid 27a) gehört er zu den 21; gezeigt ist er nicht. Bartenura liest »sitzt« statt »schläft«. Wer der Kohen ist, steht nicht da: nach dem Raawad einer der Ältesten; Schekalim 5:1 nennt Ben Gewer über das Schließen der Tore.',
     },
     {
       id: 'schluessel-zurueck',
@@ -691,8 +735,8 @@ export default {
       ort: 'moked',
       tut: 'schlafen auf den Steinstufen ringsum, die Schlüssel der Asara in ihrer Obhut',
       he: 'וְזִקְנֵי בֵּית אָב יְשֵׁנִים שָׁם, וּמַפְתְּחוֹת הָעֲזָרָה בְּיָדָם',
-      quelle: 'Tamid 1:1; Middot 1:8; Tosafot Jom Tow zu Tamid 1:1',
-      annahme: 'Sie liegen im profanen Teil des Saals, denn in der Asara darf man nicht einmal sitzen (Tamid 27a).',
+      quelle: 'Tamid 1:1; Middot 1:8; Tosafot Jom Tow zu Tamid 1:1; Mefaresch zu Tamid 25b',
+      annahme: 'Dass sie im profanen Teil des Saals liegen, ist belegt; wer auf welcher Stufe liegt, ist angesetzt.',
     },
     {
       id: 'kleider-falten',
@@ -704,9 +748,9 @@ export default {
       quelle: 'Tamid 1:1; Tamid 27a; Rambam, Beit HaBechira 8:6',
       meinungen: [
         {
-          wer: 'Talmud (Rav Papa), ebenso Rambam',
+          wer: 'Talmud, ebenso Rambam und Bartenura',
           sagt: '»Unter ihren Kopf« heißt: neben den Kopf.',
-          quelle: 'Tamid 27a; Rambam, Beit HaBechira 8:6',
+          quelle: 'Tamid 27a; Rambam, Beit HaBechira 8:6; Bartenura zu Tamid 1:1',
           gezeigt: true,
         },
         {
@@ -722,8 +766,8 @@ export default {
       ort: 'moked',
       tut: 'schlafen auf dem Boden, jeder auf seinem Polster, wie die Wächter an Königshöfen',
       he: 'וּפִרְחֵי כְהֻנָּה, אִישׁ כִּסְתּוֹ בָּאָרֶץ',
-      quelle: 'Tamid 1:1; Middot 1:8; Rambam, Beit HaBechira 8:6',
-      annahme: 'Auch sie liegen im profanen Teil. Am Morgen weckt sie der Aufseher (Blatt »Terumat HaDeschen«).',
+      quelle: 'Tamid 1:1; Middot 1:8; Rambam, Beit HaBechira 8:6; Mefaresch zu Tamid 25b',
+      annahme: 'Am Morgen weckt sie der Aufseher (Blatt »Terumat HaDeschen«).',
     },
   ],
 
@@ -751,6 +795,11 @@ export default {
           gezeigt: true,
         },
         { wer: 'Rambam', sagt: 'So sagte man in Jerusalem.', quelle: 'Rambam, Beit HaBechira 8:10' },
+        {
+          wer: 'Rabbi Elieser ben Jaakow',
+          sagt: '»Einmal fand man den Bruder meiner Mutter schlafend, und man verbrannte sein Gewand.« Nach Jachin widerspricht er damit: Es gab nur eine Strafe, nicht Schlag und Feuer zusammen.',
+          quelle: 'Middot 1:2; Tamid 28a; Jachin zu Middot 1:22',
+        },
       ],
     },
     'kohen-schlaeft': {
@@ -767,9 +816,14 @@ export default {
           gezeigt: true,
         },
         {
-          wer: 'Bartenura, ebenso Beer Schewa',
+          wer: 'Tosafot Jom Tow',
+          sagt: 'Dass Kohanim geschlagen wurden, finden wir nicht.',
+          quelle: 'Tosafot Jom Tow zu Middot 1:2',
+        },
+        {
+          wer: 'Rambam im Mischnakommentar, Bartenura, Beer Schewa',
           sagt: 'Ihn trifft dasselbe wie einen Levi.',
-          quelle: 'Bartenura zu Schekalim 5:1; Beer Schewa zu Tamid 28a',
+          quelle: 'Mischnakommentar des Rambam zu Schekalim 5:1; Bartenura zu Schekalim 5:1; Beer Schewa zu Tamid 28a',
         },
       ],
     },

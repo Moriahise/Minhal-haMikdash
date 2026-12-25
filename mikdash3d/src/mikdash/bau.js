@@ -567,7 +567,8 @@ function moked(m) {
     [saal[1] + 1, innen[1]],
   ])
     m.box(ax, grenze - 0.5, z, bx - ax, 1, h, F.stein, QUADER);
-  // »Und Köpfe von Mosaiksteinen trennen zwischen Heiligem und Profanem«
+  // »Und Köpfe von Mosaiksteinen trennen zwischen Heiligem und Profanem« (Middot 1:6). Bartenura versteht Balkenköpfe, der
+  // Rambam im Mischnakommentar ein Gitter.
   const steine = [F.techelet, F.marmor, F.rot, F.marmor];
   for (let i = 0; i < 36; i++) m.box(saal[0] + i * 0.5, grenze - 0.25, z, 0.5, 0.5, 0.03, steine[i % 4], MARMOR);
   // Stufen aus Stein ringsum, auf ihnen schlafen die Ältesten des Beit Aw (Middot 1:8; Tamid 1:1)
@@ -589,7 +590,7 @@ function moked(m) {
   }
   m.fuege('flammen', { x: feuer[0], y: feuer[1], z: z + 0.6, breite: 1.9, hoehe: 1.9, licht: 1 });
   // »Ein Ort war dort, eine Elle auf eine Elle, eine Marmortafel, und ein Ring war daran befestigt und eine Kette, an der
-  // die Schlüssel hingen« (Middot 1:9)
+  // die Schlüssel hingen« (Middot 1:9). Die Kette mit den Schlüsseln hängt unter der Platte und ist deshalb nicht zu sehen.
   m.box(tafel[0] - 0.7, tafel[1] - 0.7, z, 1.4, 1.4, 0.015, '#5b5348', PFLASTER);
   m.box(tafel[0] - 0.5, tafel[1] - 0.5, z, 1, 1, 0.05, F.marmor, MARMOR);
   const ringpunkt = (i) => {
@@ -597,16 +598,16 @@ function moked(m) {
     return [tafel[0] + Math.cos(w) * 0.2, z + 0.08, tafel[1] + Math.sin(w) * 0.2];
   };
   for (let i = 0; i < 8; i++) m.beam(ringpunkt(i), ringpunkt(i + 1), 0.03, F.bronze, 5, BRONZE);
-  m.beam(ringpunkt(0), [tafel[0] + 0.9, z + 0.05, tafel[1] + 0.3], 0.025, '#6d6a66', 5, BRONZE);
-  for (const s of [0, 0.16, 0.32])
-    m.beam(
-      [tafel[0] + 0.9, z + 0.05, tafel[1] + 0.3],
-      [tafel[0] + 1.35, z + 0.05, tafel[1] + 0.1 + s],
-      0.035,
-      F.eiche,
-      5,
-      HOLZ,
-    );
+  // Kleine Pforte im westlichen Flügel des Tors zur Asara; durch sie geht man, den Hof zu prüfen (Middot 1:7 nach Bartenura)
+  const fluegel = 35 - TOR.b / 2 + 0.35;
+  for (const [ay, by, h0, h1] of [
+    [-3.6, -3.45, 0.3, 5.3],
+    [-1.55, -1.4, 0.3, 5.3],
+    [-3.6, -1.4, 5.15, 5.3],
+    [-3.6, -1.4, 0.3, 0.45],
+    [-1.95, -1.8, 2.6, 2.9],
+  ])
+    m.box(fluegel, ay, z + h0, 0.08, by - ay, h1 - h0, F.bronze, BRONZE);
   // Südwesten: Lämmer für das Korban, in Hürden mit Stroh (Arachin 2:5: nie weniger als sechs geprüfte)
   m.box(innen[0], -14.5, z, 6, 9.5, 0.04, '#cdb478', 0);
   m.box(innen[0], -6.2, z, 3, 1.1, 0.7, F.eiche, HOLZ);
@@ -632,6 +633,11 @@ function moked(m) {
   m.box(a.x0 - 0.02, a.y0 + 0.3, tief, 0.12, 1.8, 3.4, '#171310', 0);
   m.fuege('flammen', { x: a.x0 + 0.5, y: a.y1 + 0.35, z: z + 1.9, breite: 0.3, hoehe: 0.5, licht: 0.35 });
   m.cylinder(a.x0 + 0.5, a.y1 + 0.35, z, 0.09, 1.9, F.bronze, 8, 0.2, BRONZE);
+  // »und ein Feuer war dort«, an dem man sich nach dem Tauchbad wärmt (Tamid 1:1; Kammer nach Bartenura zu Middot 1:6)
+  const [wx, wy] = MOKED.waerme;
+  m.cylinder(wx, wy, z, 1, 0.5, F.stein2, 12, 0.95, QUADER);
+  m.cylinder(wx, wy, z + 0.5, 0.75, 0.05, '#2c211b', 12, 0.75);
+  m.fuege('flammen', { x: wx, y: wy, z: z + 0.5, breite: 1.1, hoehe: 1.1, licht: 0.7 });
 }
 function kuppel(m, x, y, z, r, farbe, mat) {
   const n = 28,
