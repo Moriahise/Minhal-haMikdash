@@ -173,7 +173,17 @@ const WACHEN = [
   { p: [80, 149], d: SUED, weit: 3, von: [80, 138], weg: [] },
   { p: [122, 150], d: SUED, weit: 3, von: [122, 138], weg: [] },
   { p: [80, -14], d: NORD, weit: 3, von: KORBANTOR, weg: [] },
-  { p: [194, M], d: OST, weit: 3, von: [222, M], weg: [] }, // vor Nikanor (Middot 1:4; Rosch zu Tamid 27a)
+  {
+    p: [194, M],
+    d: OST,
+    weit: 3,
+    von: SCHUSCHAN,
+    weg: [
+      [390, 70.5],
+      [385, M],
+      [198.5, M],
+    ],
+  }, // vor Nikanor (Middot 1:4; Rosch zu Tamid 27a)
   {
     p: [-11, -11],
     d: NORD,

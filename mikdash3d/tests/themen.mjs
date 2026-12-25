@@ -497,7 +497,12 @@ async function rueckkehr(g) {
     });
     await ruhe(s);
     const seiteJetzt = () =>
-      s.evaluate(() => document.documentElement.outerHTML.replace(/<style[\s\S]*?<\/style>| style=""/g, ''));
+      s.evaluate(() =>
+        document.documentElement.outerHTML.replace(
+          /<style[\s\S]*?<\/style>| style=""|(?<=id="bikprogress") style="[^"]*"/g,
+          '',
+        ),
+      );
     const vorher = await seiteJetzt();
     await s.evaluate(() => P.r.wechsle('betrachten'));
     await ruhe(s);

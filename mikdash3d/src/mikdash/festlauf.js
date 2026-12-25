@@ -18,6 +18,7 @@ import {
   KORBANTOR,
   M,
   MAJIM,
+  AUS_MOKED,
   MOKED,
   NIZOZ,
   NORD,
@@ -701,7 +702,7 @@ export function kelimTewila(ab, bis) {
     zeige(3950 + (j % 14), t0, t0 + 260, GERAETE, [
       { w: [VOR_GERAETE, [36, 129], [6, 127], [6, 8], VOR_MOKED, MOKED], prop: 'gefaess', v: 3 },
       { h: 30, min: 20, fern: true },
-      { w: [[35, 5], [8, 10], [8, 125], [38, 127.4], [98, 127.4], GERAETE], v: 3 },
+      { w: [...AUS_MOKED, [35, 5], [8, 10], [8, 125], [38, 127.4], [98, 127.4], GERAETE], v: 3 },
     ]),
   );
 }
