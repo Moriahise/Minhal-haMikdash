@@ -1,9 +1,712 @@
-// VORLÄUFIG – nur zum Bauen, wird durch Paket 2.2 ersetzt
-import { standhoehe } from '../mikdash/masse.js';
-export const erzeugeGelaende = () => ({
-  hindernisse: [],
-  tore: [],
-  boden: standhoehe,
-  stoesst: () => null,
-  bewege: (p, dx, dy) => ({ x: p.x + dx, y: p.y + dy, z: standhoehe(p.x + dx, p.y + dy), an: null }),
-});
+// Wo ein Mensch im Mikdash gehen kann: Böden und Hindernisse als reine Rechnung, ohne Seite und Grafik.
+// Achsen wie in masse.js: x = Osten, y = Süden, z = Höhe, alles in Ellen.
+//
+// Die Hindernisse folgen Bauteil für Bauteil src/mikdash/bau.js. Die Maße kommen aus masse.js; was nur in bau.js als Zahl
+// steht (Kammern, Geräte, Säulen), ist hier wiederholt und mit »bau.js« bezeichnet. tests/gelaende.mjs vergleicht beide
+// Seiten mit dem gezeichneten Netz und schlägt an, sobald sie auseinanderlaufen.
+import {
+  ALTAR,
+  ASARA,
+  BERG,
+  HEICHAL,
+  HOEHE,
+  NASHIM,
+  TOR,
+  TORE_NORD,
+  TORE_SUED,
+  ULAMSTUFEN,
+  WAND,
+  bergboden,
+  standhoehe,
+} from '../mikdash/masse.js';
+
+export const MENSCH = { r: 0.6, h: 3.5, stufe: 1 }; // Halbmesser, Größe, höchste Stufe (Middot 2:6)
+const M = ASARA.mitte,
+  FEIN = 1e-6, // Rechenspiel, damit Anliegen nicht als Anstoßen gilt
+  ZELLE = 2, // Raster der Hindernisse
+  VORRAT = 1, // so weit reicht jede Rasterzelle über sich hinaus: bis zu diesem Halbmesser genügt eine Zelle
+  LANDUNG = BERG.y1 + 7; // oberste Stufe vor den Chulda-Toren; weiter hinaus reicht das begehbare Modell nicht
+const HIMMEL = 200; // höher als alles Gebaute
+/** Wer an einer Kante zurückgehalten wird, die höher ist als eine Stufe, berührt nichts Gebautes, sondern diese Kante. */
+export const KANTE = Object.freeze({ art: 'kante', was: 'Absatz, höher als eine Stufe' });
+
+// ---------- Bauteile ----------
+/** Sammelt Hindernisse, Böden und Tore des Modells. */
+function baue({ torOffen, kammern, simcha }) {
+  const hindernisse = [],
+    platten = [], // Böden, die von standhoehe abweichen oder genauer sind; spätere gelten vor früheren
+    tore = [];
+  /**
+   * Quader. merk.steig: Seine Oberseite ist ein Boden, über den es weiter hinaufgeht (Stufe, Rampe, Schwelle).
+   * merk.niedrig: nicht höher als eine Stufe und trotzdem nichts, worauf man tritt.
+   */
+  const quader = (was, x0, x1, y0, y1, z0, z1, merk) =>
+    hindernisse.push({ art: 'quader', x0, x1, y0, y1, z0, z1, was, ...merk });
+  const rund = (was, x, y, r, z0, z1, merk) => hindernisse.push({ art: 'rund', x, y, r, z0, z1, was, ...merk });
+  const platte = (x0, x1, y0, y1, z, zEnde = z) => platten.push({ x0, x1, y0, y1, z, zEnde }); // zEnde = Höhe bei y1
+
+  /** Mauer wie mauer() in bau.js: entlang x oder, wenn quer, entlang y; Öffnungen [Mitte, Breite, unten, oben]. */
+  const mauer = (was, quer, a, b, fest, dicke, z0, z1, oeffnungen = []) => {
+    const stueck = (u0, u1, h0, h1) => {
+      if (u1 - u0 < 0.01 || h1 - h0 < 0.01) return;
+      if (quer) quader(was, fest, fest + dicke, u0, u1, h0, h1);
+      else quader(was, u0, u1, fest, fest + dicke, h0, h1);
+    };
+    let u = a;
+    for (const [mitte, breite, unten, oben] of [...oeffnungen].sort((p, q) => p[0] - q[0])) {
+      stueck(u, mitte - breite / 2, z0, z1);
+      stueck(mitte - breite / 2, mitte + breite / 2, z0, unten);
+      stueck(mitte - breite / 2, mitte + breite / 2, oben, z1);
+      u = mitte + breite / 2;
+    }
+    stueck(u, b, z0, z1);
+  };
+  const istOffen = (id, sonst = true) =>
+    typeof torOffen === 'object' && torOffen ? (torOffen[id] ?? sonst) : torOffen ? sonst : false;
+  /** Tor wie tor() in bau.js: Rahmen, Flügel an der Laibung oder geschlossen in der Mitte, Schwelle eine Elle vor. */
+  const tor = (id, name, quer, mitte, fest, dicke, z, innen, { b = TOR.b, h = TOR.h, sonst = true, ...merk } = {}) => {
+    const kasten = (was, u0, u1, v0, v1, z0, z1, m) =>
+      quer ? quader(was, v0, v1, u0, u1, z0, z1, m) : quader(was, u0, u1, v0, v1, z0, z1, m);
+    const offen = id ? istOffen(id, sonst) : false;
+    for (const s of [-1, 1]) {
+      const a = innen > 0 ? fest : fest + dicke - b / 2,
+        laibung = mitte + (s < 0 ? -b / 2 : b / 2 - 0.35);
+      if (offen) kasten(name + ' · Flügel', laibung, laibung + 0.35, a, a + b / 2, z, z + h);
+      const rahmen = mitte + (s < 0 ? -b / 2 - 1.2 : b / 2);
+      for (const v of [fest - 0.35, fest + dicke])
+        kasten(name + ' · Rahmen', rahmen, rahmen + 1.2, v, v + 0.35, z, z + h + 1.2);
+    }
+    if (!offen)
+      kasten(
+        name + ' · geschlossen',
+        mitte - b / 2,
+        mitte + b / 2,
+        fest + dicke / 2,
+        fest + dicke / 2 + 0.35,
+        z,
+        z + h,
+      );
+    kasten(name + ' · Schwelle', mitte - b / 2, mitte + b / 2, fest - 1, fest + dicke + 1, z - 1.5, z, { steig: true });
+    if (quer) platte(fest - 1, fest + dicke + 1, mitte - b / 2, mitte + b / 2, z);
+    else platte(mitte - b / 2, mitte + b / 2, fest - 1, fest + dicke + 1, z);
+    const v = fest + dicke / 2;
+    if (id)
+      tore.push({ id, name, mitte: quer ? [v, mitte] : [mitte, v], breite: b, hoehe: h, z, quer, offen, ...merk });
+  };
+  /** Gerade Treppe wie treppe() in bau.js; richtung = Seite, nach der es hinaufgeht. */
+  const treppe = (was, x0, x1, y0, y1, zu, zo, richtung, n = 12) => {
+    for (let i = 0; i < n; i++) {
+      const z = zu + ((zo - zu) * (i + 1)) / n,
+        f = i / n;
+      const [a, b, c, d] =
+        richtung === 'w'
+          ? [x0, x1 - (x1 - x0) * f, y0, y1]
+          : richtung === 'n'
+            ? [x0, x1, y0, y1 - (y1 - y0) * f]
+            : [x0, x1, y0 + (y1 - y0) * f, y1];
+      quader(was, a, b, c, d, zu, z, { steig: true });
+      platte(a, b, c, d, z);
+    }
+  };
+  /** Rampe, die nach Süden von zo auf zu fällt, in Scheiben von etwa einer Elle. */
+  const rampe = (was, x0, x1, y0, y1, zu, zo) => {
+    const n = Math.ceil(y1 - y0);
+    for (let i = 0; i < n; i++)
+      quader(
+        was,
+        x0,
+        x1,
+        y0 + ((y1 - y0) * i) / n,
+        y0 + ((y1 - y0) * (i + 1)) / n,
+        zu,
+        zo - ((zo - zu) * i) / n, // Höhe der Scheibe an ihrem oberen Ende
+        { steig: true },
+      );
+    platte(x0, x1, y0, y1, zo, zu);
+  };
+  /** Säule wie saeule() in bau.js; der Sockel ist 1,35-mal so breit wie der Schaft. */
+  const saeule = (was, x, y, z, r, h) => rund(was, x, y, r * 1.35, z, z + h);
+  const kiste = (was, x, y, z, w, d, h, merk) => quader(was, x, x + w, y, y + d, z, z + h, merk);
+
+  berg();
+  hoefe();
+  kammernDerAsara();
+  nashim();
+  nordseite();
+  altar();
+  haus();
+  if (simcha) leuchter();
+  return { hindernisse, platten, tore };
+
+  // ---------- Tempelberg ----------
+  function berg() {
+    const B = BERG,
+      S = 20; // Tiefe der doppelten Halle, bau.js
+    const w = 'Umfassungsmauer des Tempelbergs',
+      hoch = 44,
+      ost = 21.5; // Höhen aus bau.js; die Ostmauer ist niedriger (Middot 2:4)
+    const CHULDA = [
+      ['chulda-west', 'Westliches Chulda-Tor', 110],
+      ['chulda-ost', 'Östliches Chulda-Tor', 190],
+    ]; // Lage aus bau.js
+    mauer(w, false, B.x0 - 6, B.x1 + 6, B.y1, 6, -60, hoch, CHULDA.map(([, , x]) => [x, TOR.b, 6, 26])); // prettier-ignore
+    mauer(w, false, B.x0 - 6, B.x1 + 6, B.y0 - 6, 6, -60, hoch, [[150, TOR.b, 9, 29]]);
+    mauer(w, true, B.y0, B.y1, B.x0 - 6, 6, -60, hoch, [[M, TOR.b, 10, 30]]);
+    mauer(w, true, B.y0, B.y1, B.x1, 6, -70, ost, [[M, TOR.b, 0, 20]]);
+    for (const [id, name, x] of CHULDA) {
+      platte(x - 30, x + 30, B.y1 + 6, LANDUNG + 1, bergboden(x)); // oberste Stufe der Treppe draußen
+      tor(id, name, false, x, B.y1, 6, bergboden(x), -1);
+    }
+    tor('kiponos', 'Tor Kiponos', true, M, B.x0 - 6, 6, 10, 1);
+    tor('schuschan', 'Osttor · Schuschan', true, M, B.x1, 6, 0, -1);
+    tor('tadi', 'Tor Tadi', false, 150, B.y0 - 6, 6, 9, 1, { sonst: false }); // »ohne gewöhnlichen Gebrauch«, Middot 1:3
+    platte(145, 155, B.y0, B.y0 + 1, bergboden(150)); // die Schwelle liegt hier eine Elle tiefer unter dem Pflaster
+    // Rand des Modells. Vor den Chulda-Toren führen im Bild 24 Stufen von mehr als einer Elle hinab; begehbar ist nur die
+    // oberste, denn dort erscheinen die Pilger.
+    const rand = (x0, x1, y0, y1) => quader('Rand des Modells', x0, x1, y0, y1, -HIMMEL, HIMMEL),
+      weit = 2000;
+    rand(-weit, weit, -weit, B.y0 - 6);
+    rand(-weit, B.x0 - 6, -weit, weit);
+    rand(B.x1 + 6, weit, -weit, weit);
+    rand(-weit, weit, LANDUNG + MENSCH.r + 0.01, weit);
+    let x = -weit;
+    for (const [, , t] of CHULDA) {
+      rand(x, t - 30, B.y1 + 6, weit);
+      x = t + 30;
+    }
+    rand(x, weit, B.y1 + 6, weit);
+    // »Stoa innerhalb der Stoa« (Pessachim 13b): je zwei Säulenreihen, Abstand 12, bau.js
+    const halle = (quer, a, b, fest, r) => {
+      for (let u = a + 6; u <= b - 6; u += 12)
+        for (const d of [S / 2, S]) {
+          const px = quer ? fest + r * d : u,
+            py = quer ? u : fest + r * d;
+          saeule('Säule der Halle', px, py, bergboden(px), 1, 19);
+        }
+    };
+    halle(false, B.x0, B.x1, B.y1, -1);
+    halle(false, B.x0, B.x1, B.y0, 1);
+    halle(true, B.y0 + S, B.y1 - S, B.x0, 1);
+    halle(true, B.y0 + S, M - 12, B.x1, -1);
+    halle(true, M + 12, B.y1 - S, B.x1, -1);
+    // Soreg, zehn Tefachim hoch (Middot 2:3); einziger Durchlass im Osten, zwölf Ellen breit. Lage aus bau.js
+    const [sx0, sy0, sx1, sy1] = [-16, -40, 352, 165],
+      gitter = (x0, y0, x1, y1) => {
+        const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / 4),
+          p = 0.13;
+        for (let i = 0; i < n; i++) {
+          const a = x0 + ((x1 - x0) * i) / n,
+            b = x0 + ((x1 - x0) * (i + 1)) / n,
+            c = y0 + ((y1 - y0) * i) / n,
+            d = y0 + ((y1 - y0) * (i + 1)) / n;
+          const [za, zb] = [bergboden(a), bergboden(b)];
+          quader('Soreg', a - p, b + p, c - p, d + p, Math.min(za, zb), Math.max(za, zb) + 10 / 6 + 0.1);
+        }
+      };
+    gitter(sx0, sy0, sx1, sy0);
+    gitter(sx0, sy1, sx1, sy1);
+    gitter(sx0, sy0, sx0, sy1);
+    gitter(sx1, sy0, sx1, M - 6);
+    gitter(sx1, M + 6, sx1, sy1);
+  }
+
+  // ---------- Höfe ----------
+  function hoefe() {
+    const W = WAND,
+      zK = HOEHE.kohanim,
+      zJ = HOEHE.jisrael,
+      oben = zK + 25; // bau.js nach Josephus
+    const w = 'Mauer der Asara',
+      auf = (liste) => liste.map(([, , x]) => [x, TOR.b, zK, zK + TOR.h]);
+    mauer(w, false, -W, ASARA.x1 + W, -W, W, 4, oben, auf(TORE_NORD));
+    mauer(w, false, -W, ASARA.x1 + W, ASARA.y1, W, 4, oben, auf(TORE_SUED));
+    mauer(w, true, 0, ASARA.y1, -W, W, 4, oben);
+    mauer(w, true, 0, ASARA.y1, ASARA.x1, W, 4, oben, [
+      [M, TOR.b, zJ, zJ + 20],
+      [M - 13, 3, zJ, zJ + 7],
+      [M + 13, 3, zJ, zJ + 7],
+    ]);
+    tor('nikanor', 'Schaar Nikanor', true, M, ASARA.x1, W, zJ, -1);
+    // Die Schwellen der beiden Pförtchen (Middot 2:6) enden zwei bis drei Ellen über den halbrunden Stufen: blind = nur
+    // von einer Seite zu betreten
+    tor('nikanor-nord', 'Nördliches Pförtchen', true, M - 13, ASARA.x1, W, zJ, -1, { b: 3, h: 7, blind: true });
+    tor('nikanor-sued', 'Südliches Pförtchen', true, M + 13, ASARA.x1, W, zJ, -1, { b: 3, h: 7, blind: true });
+    for (const [liste, y, innen] of [
+      [TORE_NORD, -W, 1],
+      [TORE_SUED, ASARA.y1, -1],
+    ])
+      for (const [id, name, x] of liste) {
+        const aus = innen > 0 ? y - 6 : y + W;
+        if (id !== 'moked')
+          treppe('Stufen · ' + name, x - 9, x + 9, aus, aus + 6, bergboden(x), zK, innen > 0 ? 's' : 'n');
+        // Hinter diesem Tor steht im Modell das massive Beit HaMoked
+        tor(id, name, false, x, y, W, zK, innen, id === 'moked' ? { blind: true } : {});
+        if (id === 'majim' || id === 'nizoz')
+          // Exedra: Pfeiler tragen das Obergemach (Middot 1:5), bau.js
+          for (const px of [x - 11, x + 9.6])
+            kiste('Pfeiler · ' + name, px, innen > 0 ? -W - 9 : ASARA.y1 + W + 7.4, 6, 1.6, 1.6, 38);
+      }
+    // Zwölf Stufen im Chel (Middot 2:3)
+    treppe('Stufen im Chel', NASHIM.x1 + W, NASHIM.x1 + W + 6, 0, ASARA.y1, 0, HOEHE.nashim, 'w');
+    // Beit HaMoked (Middot 1:6): im Modell massiv, die äußere Tür geschlossen; bau.js
+    kiste('Beit HaMoked', 17, -27, 8, 36, 22, zK + 8);
+    tor(null, 'Beit HaMoked, Tür zum Chel', false, 35, -28, 1, 10, 1, { h: 12, b: 7 });
+    // Pinchas HaMalbisch und Osei Chawitin neben Nikanor (Middot 1:4), massiv; bau.js
+    for (const [name, y] of [
+      ['Kammer des Pinchas HaMalbisch', M - 28],
+      ['Kammer der Osei Chawitin', M + 20],
+    ]) {
+      kiste(name, 182, y, zJ, 5, 8, 9);
+      kiste(name + ' · Tür', 181.85, y + 2.6, zJ, 0.2, 2.8, 6);
+    }
+  }
+  function kammernDerAsara() {
+    // Middot 5:3–4, nach Rambam 5:17 vertauscht. Im Modell massiv, die Türen nur gezeichnet; Lage und Größe aus bau.js
+    const NAME = {
+      melach: 'Lischkat HaMelach',
+      parwa: 'Lischkat HaParwa',
+      madichin: 'Lischkat HaMadichin',
+      ez: 'Lischkat HaEz',
+      gola: 'Lischkat HaGola',
+      gasit: 'Lischkat HaGasit',
+    };
+    const a = ['melach', 'parwa', 'madichin'],
+      b = ['ez', 'gola', 'gasit'],
+      [nord, sued] = kammern === 'rambam' ? [b, a] : [a, b],
+      tief = WAND + 11,
+      z = HOEHE.kohanim;
+    const kammer = (id, x, imNorden) => {
+      const [w, h] = id === 'gasit' ? [26, 24] : [16, 15],
+        y = imNorden ? -tief : ASARA.y1;
+      quader(NAME[id], x - w / 2, x + w / 2, y, y + tief, bergboden(x) - 1, z + h);
+      const t = imNorden ? 0 : ASARA.y1 - 0.3;
+      quader(NAME[id] + ' · Tür', x - 3.2, x + 3.2, t, t + 0.3, z, z + 10.8);
+    };
+    nord.forEach((id, i) => kammer(id, [58, 100, 150][i], true));
+    sued.forEach((id, i) => kammer(id, [60, 100, 150][i], false));
+  }
+  function nashim() {
+    const N = NASHIM,
+      W = WAND,
+      z = HOEHE.nashim,
+      oben = z + 25,
+      w = 'Mauer der Ezrat Naschim';
+    mauer(w, false, N.x0, N.x1 + W, -W, W, 0, oben);
+    mauer(w, false, N.x0, N.x1 + W, N.y1, W, 0, oben);
+    mauer(w, true, 0, N.y1, N.x1, W, 0, oben, [[M, TOR.b, z, z + TOR.h]]);
+    tor('nashim-ost', 'Osttor der Ezrat Naschim', true, M, N.x1, W, z, -1);
+    // Vier ungedeckte Kammern 40 × 40 (Middot 2:5) mit offenen Durchgängen von vier Ellen; Wände und Türen aus bau.js
+    for (const [name, x, y] of [
+      ['Kammer der Mezoraim', N.x0, 0],
+      ['Kammer des Holzes', N.x1 - 40, 0],
+      ['Kammer Beit Schemanja', N.x0, N.y1 - 40],
+      ['Kammer der Nesirim', N.x1 - 40, N.y1 - 40],
+    ]) {
+      const h = 11;
+      kiste(name, x, y ? y : y + 38.6, z, 40, 1.4, h);
+      mauer(name, true, y, y + 40, x === N.x0 ? x + 38.6 : x, 1.4, z, z + h, [[y ? 104 : 31, 4, z, z + 8]]);
+    }
+    // Einrichtung, bau.js. Die Holzstöße sind so weit wie ihre Balken.
+    holzstoss('Holz für den Altar', 300, 8, z, 12, 6, 5);
+    holzstoss('Holz für den Altar', 300, 19, z, 12, 6, 4);
+    kiste('Mikwe der Mezoraim', 203, 10, z, 12, 10, 0.9, { niedrig: true });
+    for (let i = 0; i < 12; i++) rund('Krug mit Wein oder Öl', 200 + (i % 4) * 5, 118 + Math.floor(i / 4) * 5, 1.2, z, z + 3.3); // prettier-ignore
+    for (let i = 0; i < 3; i++) rund('Kessel der Nesirim', 298 + i * 9, 122, 2.2, z, z + 1.8);
+    // Stützen der Empore (Middot 2:5; Sukka 51b)
+    for (const [x, y, w1, d] of [
+      [232, 0, 55, 9],
+      [232, 126, 55, 9],
+      [318, 40, 9, 22],
+      [318, 73, 9, 22],
+    ]) {
+      const lang = w1 > d,
+        n = Math.round((lang ? w1 : d) / 7.8);
+      for (let i = 0; i <= n; i++) {
+        const px = lang ? x + 1 + ((w1 - 2) * i) / n : x + 0.6,
+          py = lang ? (y ? y + 0.6 : y + d - 0.6) : y + 1 + ((d - 2) * i) / n;
+        saeule('Stütze der Empore', px, py, z, 0.55, 12.5);
+      }
+    }
+    // Dreizehn Schofarot (Schekalim 6:5)
+    for (let i = 0; i < 13; i++) {
+      const y = i < 7 ? 43 + i * 2.1 : 78 + (i - 7) * 2.1;
+      kiste('Schofar für Spenden', 193.2, y - 0.6, z, 1.3, 1.2, 2.3, { niedrig: true }); // drei stehen auf den Stufen
+    }
+    // Kammern der Instrumente unter Ezrat Jisrael (Middot 2:6): Türen geschlossen
+    for (const y of [47, 88]) kiste('Tür zur Kammer der Instrumente', 191.95, y - 2, z, 0.2, 4, 6);
+  }
+  function holzstoss(was, x, y, z, l, b, lagen) {
+    kiste(was, x, y, z, l, b, 0.78 + (lagen - 1) * 0.72);
+  }
+  function leuchter() {
+    // Goldene Leuchter mit je vier Leitern (Sukka 5:2), nur im Bild der Simchat Beit HaScho’eva; bau.js
+    const z = HOEHE.nashim;
+    for (const y of [45, 90]) {
+      rund('Goldener Leuchter', 250, y, 1.4, z, z + 50);
+      for (let i = 0; i < 4; i++) {
+        const a = (i / 4) * 2 * Math.PI + Math.PI / 4;
+        rund('Leiter am Leuchter', 250 + Math.cos(a) * 6.9, y + Math.sin(a) * 6.9, 0.6, z, z + 49);
+      }
+    }
+  }
+
+  // ---------- Hof der Kohanim ----------
+  function nordseite() {
+    const z = HOEHE.kohanim;
+    // Die 24 Ringe (Middot 3:5) sind niedriger als eine Stufe: man steigt darüber.
+    for (let i = 0; i < 8; i++) {
+      const x = 129 + i * 5.2; // bau.js
+      kiste('Marmortisch', x, 23, z, 3, 1.6, 1.8);
+      quader('Zwergsäule mit Haken', x + 0.1, x + 2.9, 9, 11, z, z + 4.2);
+    }
+    rund('Kijor', 121, 104, 2.4, z, z + 3.75);
+    for (const x of [120, 121.6]) quader('Schöpfwerk am Kijor', x - 0.05, x + 0.45, 107.35, 107.85, z, z + 4.75);
+  }
+  function altar() {
+    const A = ALTAR,
+      z = A.z,
+      e = A.einzug,
+      R = A.rampe,
+      yo = A.y1 - 2 * e,
+      top = z + A.maaracha;
+    // Jesod: ganz im Norden und Westen, im Süden und Osten nur eine Elle (Middot 3:1); niedriger als eine Stufe
+    platte(A.x0, A.x1, A.y0, R.y1, z);
+    platte(A.x0, A.x1, A.y0, A.y0 + e, z + A.jesod);
+    platte(A.x0, A.x0 + e, A.y0, A.y1, z + A.jesod);
+    platte(A.x0, A.x0 + 1, A.y1 - e, A.y1, z + A.jesod);
+    platte(A.x1 - e, A.x1, A.y0, A.y0 + 1, z + A.jesod);
+    // kleine Rampen zum Jesod und zum Sowew (Middot 3:3; Rambam 2:13–14)
+    platte(R.x0 - 3.1, R.x0 - 0.1, A.y1, A.y1 + 5, z + A.jesod, z);
+    rampe('Kleine Rampe zum Sowew', R.x1 + 0.1, R.x1 + 3.1, A.y1 - e, A.y1 + 20, z, z + A.sowew);
+    quader('Altar bis zum Sowew', A.x0 + e, A.x1 - e, A.y0 + e, A.y1 - e, z, z + A.sowew);
+    platte(A.x0 + e, A.x1 - e, A.y0 + e, A.y1 - e, z + A.sowew);
+    quader('Altar bis zur Maaracha', A.x0 + 2 * e, A.x1 - 2 * e, A.y0 + 2 * e, yo, z, top);
+    platte(A.x0 + 2 * e, A.x1 - 2 * e, A.y0 + 2 * e, yo, top);
+    rampe('Rampe', R.x0, R.x1, yo, R.y1, z, top);
+    for (const x of [A.x0 + 2 * e, A.x1 - 2 * e - 1])
+      for (const y of [A.y0 + 2 * e, yo - 1])
+        kiste('Horn des Altars', x, y, top, 1, 1, A.hoerner - A.maaracha, { niedrig: true });
+    rund('Tapuach', 147, 76.5, 4, top, top + 1.8); // bau.js, ebenso die folgenden
+    holzstoss('Große Maaracha', 153, 70, top, 9, 9, 4);
+    holzstoss('Zweite Maaracha', 139.5, 84, top, 4, 4, 3);
+    holzstoss('Feuer, das nie verlischt', 141, 64.5, top, 3, 3, 2);
+    kiste('Marmortisch für die Glieder', 135.5, 108, z, 4, 2, 2);
+    kiste('Silbertisch für die Geräte', 135.5, 113, z, 4, 2, 2.4);
+  }
+
+  // ---------- Haus ----------
+  function haus() {
+    const H = HEICHAL,
+      z = HOEHE.kohanim,
+      b = H.boden,
+      hoch = H.dach,
+      [y0, y1] = H.innen,
+      [h0, h1] = H.hinten,
+      [v0, v1] = H.vorn,
+      [ux, ux1] = H.ulam,
+      [wx, wx1] = H.ulamwand,
+      [tx, tx1] = H.torwand;
+    // Unterbau von sechs Ellen (Middot 4:6): zugleich der Boden des Hauses
+    quader('Unterbau des Heichal', H.x0, ux, h0, h1, z, b, { steig: true });
+    quader('Unterbau des Ulam', ux, H.x1, v0, v1, z, b, { steig: true });
+    platte(ux - 6, ux, v0, h0, z); // standhoehe rechnet hier schon Ulam; gezeichnet ist Hof unter der überstehenden Mauer
+    platte(ux - 6, ux, h1, v1, z);
+    platte(H.x0, ux, h0, h1, b);
+    platte(ux, H.x1, v0, v1, b);
+    // Mauern mit Ta’im, Mesiba und Wasserablauf (Middot 4:3–5): im Modell massiv
+    const w = 'Mauern und Seitenkammern des Heichal';
+    quader(w, H.x0, H.kodaschim[0], h0, h1, b, hoch);
+    quader(w, H.x0, ux, h0, y0, b, hoch);
+    quader(w, H.x0, ux, y1, h1, b, hoch);
+    // Kodesch HaKodaschim: verschlossen, für jede Figur (Kelim 1:9)
+    quader('Kodesch HaKodaschim', ...H.kodaschim, y0, y1, b, hoch);
+    quader('Parochot', H.traksin[0], H.traksin[1] + 0.07, y0, y1, b, hoch); // Falten bis 0,07 vor der Linie, bau.js
+    const gold = 'Goldene Wand des Heichal';
+    quader(gold, ...H.kodesch, y0, y0 + 0.2, b, b + 40);
+    quader(gold, ...H.kodesch, y1 - 0.2, y1, b, b + 40);
+    mauer('Ostmauer des Heichal', true, y0, y1, tx, tx1 - tx, b, hoch, [[M, TOR.b, b, b + TOR.h]]);
+    quader(gold, tx1, tx1 + 0.24, M - 16, M - 5, b, b + 40);
+    quader(gold, tx1, tx1 + 0.24, M + 5, M + 16, b, b + 40);
+    quader('Goldener Weinstock', tx1, tx1 + 1.2, M - 8, M - 5.1, b, b + 28); // Middot 3:8; Umriss der Reben, bau.js
+    quader('Goldener Weinstock', tx1, tx1 + 1.2, M + 5.1, M + 8, b, b + 28);
+    // Vier Türflügel (Middot 4:1), Maße aus bau.js: offen stehen zwei in der Laibung und zwei im Heichal
+    const offen = istOffen('heichal'),
+      tuer = 'Tor des Heichal';
+    tore.push({
+      id: 'heichal',
+      name: tuer,
+      mitte: [(tx + tx1) / 2, M],
+      breite: TOR.b,
+      hoehe: TOR.h,
+      z: b,
+      quer: true,
+      offen,
+    });
+    if (offen)
+      for (const x of [tx1 - 5, tx - 5])
+        for (const y of [M - 5, M + 4.65]) kiste(tuer + ' · Flügel', x, y, b, 5, 0.35, TOR.h);
+    else for (const x of [tx1 - 0.4, tx]) kiste(tuer + ' · geschlossen', x, M - 5, b, 0.35, 10, TOR.h);
+    // Ulam, innen elf Ellen tief (Middot 4:7)
+    const u = 'Mauern des Ulam';
+    mauer(u, true, v0, v1, wx, wx1 - wx, b, hoch, [[M, 20, b, b + 40]]);
+    quader(u, ux, ux1, v0, v0 + 5, b, hoch);
+    quader(u, ux, ux1, v1 - 5, v1, b, hoch);
+    quader(u, ux - 5, ux, v0, h0, b, hoch); // beginnt erst auf Höhe des Unterbaus: darunter ist Hof
+    quader(u, ux - 5, ux, h1, v1, b, hoch);
+    for (const y of [v0 - 0.5, M + 10]) quader('Sockel des Ulam', H.x1, H.x1 + 0.7, y, y + 40.5, b - 0.2, b + 1.2);
+    for (const y of [M - 11, M + 10]) quader('Goldener Rahmen des Ulam', H.x1, H.x1 + 0.5, y, y + 1, b, b + 40);
+    for (const y of [M - 10, M + 6]) quader('Vorhang des Ulam', wx + 0.78, wx + 1.22, y, y + 4, b, b + 38.6);
+    kiste('Marmortisch im Ulam', 98, M - 9.5, b, 3, 1.6, 2); // Schekalim 6:4; Lage aus bau.js
+    kiste('Goldtisch im Ulam', 98, M + 8, b, 3, 1.6, 2);
+    // Zwölf Stufen des Ulam (Middot 3:6), 60 breit
+    let p = H.x1 + ULAMSTUFEN.reduce((a, t) => a + t, 0);
+    ULAMSTUFEN.forEach((t, i) => {
+      quader('Stufen des Ulam', H.x1, p, M - 30, M + 30, z, z + (i + 1) * 0.5, { steig: true });
+      p -= t;
+    });
+    // Geräte im Heichal, Lage aus bau.js
+    const mx = 76,
+      my = y1 - 2.5;
+    quader('Menora', mx - 0.3, mx + 0.3, my - 1.45, my + 1.45, b, b + 3.4);
+    for (let i = 0; i < 3; i++) platte(mx + 0.7, mx + 1.9 - i * 0.4, my - 0.6, my + 0.6, b + (i + 1) * 0.3); // Stein mit drei Stufen, Tamid 3:9
+    quader('Schulchan', mx - 1, mx + 1, y0 + 1.9, y0 + 3.1, b, b + 4.3);
+    quader('Goldener Altar', 77.4, 78.6, M - 0.6, M + 0.6, b, b + 2);
+  }
+}
+
+// ---------- Raster ----------
+/** Verteilt Rechtecke auf ein Raster; zu jeder Zelle die Nummern in fester Reihenfolge. */
+function raster(rechtecke, rand) {
+  const x0 = BERG.x0 - 12,
+    y0 = BERG.y0 - 12,
+    nx = Math.ceil((BERG.x1 + 12 - x0) / ZELLE),
+    ny = Math.ceil((BERG.y1 + 14 - y0) / ZELLE);
+  const ix = (x) => (x <= x0 ? 0 : Math.min(nx - 1, Math.floor((x - x0) / ZELLE))),
+    iy = (y) => (y <= y0 ? 0 : Math.min(ny - 1, Math.floor((y - y0) / ZELLE)));
+  const anfang = new Uint32Array(nx * ny + 1);
+  let liste;
+  for (const zaehlen of [true, false]) {
+    if (!zaehlen) {
+      for (let i = 0; i < nx * ny; i++) anfang[i + 1] += anfang[i];
+      liste = new Uint16Array(anfang[nx * ny]);
+    }
+    const naechste = zaehlen ? null : anfang.slice();
+    rechtecke.forEach(([a, b, c, d], nr) => {
+      for (let j = iy(c - rand); j <= iy(d + rand); j++)
+        for (let i = ix(a - rand); i <= ix(b + rand); i++)
+          if (zaehlen) anfang[j * nx + i + 1]++;
+          else liste[naechste[j * nx + i]++] = nr;
+    });
+  }
+  return { nx, ix, iy, anfang, liste };
+}
+
+/**
+ * Das Gelände des Mikdash.
+ * @param torOffen true: Tore wie gezeichnet, Tadi geschlossen; false: alle geschlossen; { id: wahr/falsch } für einzelne.
+ *   Das Bild schließt nachts nur das Tor des Heichal: dem entspricht { heichal: false }.
+ * @param kammern 'mischna' oder 'rambam': Lage der Kammern der Asara
+ * @param simcha goldene Leuchter in der Ezrat Naschim
+ */
+export function erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha = false } = {}) {
+  const { hindernisse, platten, tore } = baue({ torOffen, kammern, simcha });
+  const R = raster(
+      hindernisse.map((q) =>
+        q.art === 'rund' ? [q.x - q.r, q.x + q.r, q.y - q.r, q.y + q.r] : [q.x0, q.x1, q.y0, q.y1],
+      ),
+      VORRAT,
+    ),
+    P = raster(
+      platten.map((p) => [p.x0, p.x1, p.y0, p.y1]),
+      0,
+    );
+  // Kenngrößen dicht gepackt: a–d = x0, x1, y0, y1 oder x, y, r; dazu unten, oben und Merkmale
+  const zahl = new Float64Array(hindernisse.length * 6),
+    merkmal = new Uint8Array(hindernisse.length); // 1 rund, 2 niedrig, 4 steig
+  hindernisse.forEach((q, i) => {
+    zahl.set(q.art === 'rund' ? [q.x, q.y, q.r, 0, q.z0, q.z1] : [q.x0, q.x1, q.y0, q.y1, q.z0, q.z1], i * 6);
+    merkmal[i] = (q.art === 'rund' ? 1 : 0) | (q.niedrig ? 2 : 0) | (q.steig ? 4 : 0);
+  });
+
+  function boden(x, y) {
+    const k = P.iy(y) * P.nx + P.ix(x);
+    for (let i = P.anfang[k + 1] - 1; i >= P.anfang[k]; i--) {
+      const p = platten[P.liste[i]];
+      if (x >= p.x0 && x <= p.x1 && y >= p.y0 && y <= p.y1)
+        return p.z === p.zEnde ? p.z : p.z + ((p.zEnde - p.z) * (y - p.y0)) / (p.y1 - p.y0);
+    }
+    return standhoehe(x, y);
+  }
+
+  // Ergebnis von tiefster(): Richtung und Weg, um das Hindernis zu verlassen
+  let wegX = 0,
+    wegY = 0;
+  /** Nummer des Hindernisses, in dem ein Mensch an dieser Stelle am tiefsten steckt, oder −1. */
+  function tiefster(x, y, z, r, h, stufe) {
+    let nr = -1,
+      tiefe = FEIN;
+    const weit = Math.max(0, r - VORRAT),
+      i1 = R.ix(x + weit),
+      j1 = R.iy(y + weit);
+    for (let j = R.iy(y - weit); j <= j1; j++)
+      for (let i = R.ix(x - weit); i <= i1; i++) {
+        const k = j * R.nx + i;
+        for (let l = R.anfang[k], ende = R.anfang[k + 1]; l < ende; l++) {
+          const n = R.liste[l],
+            o = n * 6,
+            art = merkmal[n],
+            oben = zahl[o + 5];
+          if (zahl[o + 4] >= z + h - FEIN || oben <= z + (art & 2 ? 0 : stufe) + FEIN) continue;
+          let d, // Abstand der Mitte vom Rand, innen negativ
+            nx,
+            ny;
+          if (art & 1) {
+            const dx = x - zahl[o],
+              dy = y - zahl[o + 1],
+              l2 = Math.sqrt(dx * dx + dy * dy);
+            d = l2 - zahl[o + 2];
+            if (r - d <= tiefe) continue;
+            if (l2 > 1e-9) {
+              nx = dx / l2;
+              ny = dy / l2;
+            } else {
+              nx = 1;
+              ny = 0;
+            }
+          } else {
+            const x0 = zahl[o],
+              x1 = zahl[o + 1],
+              y0 = zahl[o + 2],
+              y1 = zahl[o + 3],
+              dx = x < x0 ? x - x0 : x > x1 ? x - x1 : 0,
+              dy = y < y0 ? y - y0 : y > y1 ? y - y1 : 0;
+            if (dx || dy) {
+              d = Math.sqrt(dx * dx + dy * dy);
+              if (r - d <= tiefe) continue;
+              nx = dx / d;
+              ny = dy / d;
+            } else {
+              const w = x - x0,
+                e = x1 - x,
+                s = y - y0,
+                t = y1 - y,
+                m = Math.min(w, e, s, t);
+              d = -m;
+              if (r - d <= tiefe) continue;
+              nx = m === w ? -1 : m === e ? 1 : 0;
+              ny = nx ? 0 : m === s ? -1 : 1;
+            }
+          }
+          // Über Stufen und Rampen ragt der Umriss des Körpers: Je weiter weg, desto höher darf die nächste sein.
+          if (art & 4 && oben <= z + stufe + Math.max(0, d) + FEIN) continue;
+          nr = n;
+          tiefe = r - d;
+          wegX = nx * tiefe;
+          wegY = ny * tiefe;
+        }
+      }
+    return nr;
+  }
+  function stoesst(x, y, z, { r = MENSCH.r, h = MENSCH.h, stufe = MENSCH.stufe } = {}) {
+    const n = tiefster(x, y, z, r, h, stufe);
+    return n < 0 ? null : hindernisse[n];
+  }
+
+  // Ergebnis von setze()
+  let ortX = 0,
+    ortY = 0,
+    ortZ = 0,
+    beruehrt = null;
+  /** Versucht, von (x, y, z) nach (zx, zy) zu treten; drückt aus Hindernissen heraus. Wahr, wenn der Ort frei ist. */
+  function setze(x, y, z, zx, zy, r, h, stufe) {
+    const grenze = 0.9 * r;
+    for (let i = 0; i < 8; i++) {
+      // Nie weiter als bis kurz vor den eigenen Halbmesser: So kann die Mitte kein Hindernis überspringen.
+      if ((zx - x) * (zx - x) + (zy - y) * (zy - y) > grenze * grenze) return false;
+      const b = boden(zx, zy);
+      if (Math.abs(b - z) > stufe + FEIN) {
+        beruehrt = KANTE;
+        return false;
+      }
+      const n = tiefster(zx, zy, b, r, h, stufe);
+      if (n < 0) {
+        ortX = zx;
+        ortY = zy;
+        ortZ = b;
+        return true;
+      }
+      beruehrt = hindernisse[n];
+      zx += wegX;
+      zy += wegY;
+    }
+    return false;
+  }
+
+  const istFrei = (x, y, r, h, stufe) => tiefster(x, y, boden(x, y), r, h, stufe) < 0;
+  /** Der nächste Ort, an dem ein Mensch stehen kann, auf eine Viertelelle genau. */
+  function frei(x, y, { r = MENSCH.r, h = MENSCH.h, stufe = MENSCH.stufe } = {}) {
+    if (istFrei(x, y, r, h, stufe)) return [x, y];
+    // Der gerade Weg hinaus genügt meistens; nur wenn ein kürzerer möglich ist, wird ringsum gesucht.
+    let ax = x,
+      ay = y,
+      best = Infinity;
+    for (let i = 0; i < 12; i++) {
+      if (tiefster(ax, ay, boden(ax, ay), r, h, stufe) < 0) {
+        best = Math.hypot(ax - x, ay - y);
+        break;
+      }
+      ax += wegX;
+      ay += wegY;
+    }
+    for (let ring = 0.25; ring < Math.min(best, 700); ring += 0.25) {
+      const n = Math.max(16, Math.ceil(ring * 25));
+      for (let i = 0; i < n; i++) {
+        const w = (i / n) * 2 * Math.PI,
+          rx = x + Math.cos(w) * ring,
+          ry = y + Math.sin(w) * ring;
+        if (istFrei(rx, ry, r, h, stufe)) return [rx, ry];
+      }
+    }
+    return [ax, ay];
+  }
+
+  /**
+   * Ein Schritt um (dx, dy). Die Höhe folgt immer dem Boden; z im Ort wird nicht gebraucht.
+   * Große Schritte werden in Teile zerlegt, die kleiner sind als der halbe Halbmesser: So wird nichts übersprungen.
+   */
+  function bewege(ort, dx, dy, { r = MENSCH.r, h = MENSCH.h, stufe = MENSCH.stufe } = {}) {
+    let { x, y } = ort,
+      z = boden(x, y),
+      an = null;
+    const n0 = tiefster(x, y, z, r, h, stufe);
+    if (n0 >= 0) {
+      an = hindernisse[n0];
+      [x, y] = frei(x, y, { r, h, stufe });
+      z = boden(x, y);
+    }
+    const lang = Math.sqrt(dx * dx + dy * dy);
+    if (!(lang > 0) || lang === Infinity) return { x, y, z, an };
+    const n = Math.ceil(lang / (r / 2)),
+      sx = dx / n,
+      sy = dy / n,
+      zuerstX = Math.abs(sx) >= Math.abs(sy);
+    for (let i = 0; i < n; i++) {
+      beruehrt = null;
+      let geht = setze(x, y, z, x + sx, y + sy, r, h, stufe);
+      const grund = beruehrt;
+      if (!geht && sx && sy)
+        // An einer Kante oder in einer Ecke: nur nach Osten/Westen oder nur nach Süden/Norden weiter
+        geht = zuerstX
+          ? setze(x, y, z, x + sx, y, r, h, stufe) || setze(x, y, z, x, y + sy, r, h, stufe)
+          : setze(x, y, z, x, y + sy, r, h, stufe) || setze(x, y, z, x + sx, y, r, h, stufe);
+      if (grund) an = grund;
+      if (!geht || (ortX === x && ortY === y)) break; // jeder weitere Teilschritt ergäbe dasselbe
+      x = ortX;
+      y = ortY;
+      z = ortZ;
+    }
+    return { x, y, z, an };
+  }
+
+  return { hindernisse, tore, kammern, boden, stoesst, frei, bewege };
+}
