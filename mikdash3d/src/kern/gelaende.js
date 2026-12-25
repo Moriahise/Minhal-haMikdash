@@ -119,7 +119,7 @@ function baue({ torOffen, kammern, simcha }) {
         y0 + ((y1 - y0) * i) / n,
         y0 + ((y1 - y0) * (i + 1)) / n,
         zu,
-        zo - ((zo - zu) * i) / n, // Höhe der Scheibe an ihrem oberen Ende
+        zo - ((zo - zu) * (i + 1)) / n, // nie höher als der Boden darauf, sonst hinge der Aufstieg vom Schritt ab
         { steig: true },
       );
     platte(x0, x1, y0, y1, zo, zu);
@@ -154,7 +154,7 @@ function baue({ torOffen, kammern, simcha }) {
     mauer(w, true, B.y0, B.y1, B.x0 - 6, 6, -60, hoch, [[M, TOR.b, 10, 30]]);
     mauer(w, true, B.y0, B.y1, B.x1, 6, -70, ost, [[M, TOR.b, 0, 20]]);
     for (const [id, name, x] of CHULDA) {
-      platte(x - 30, x + 30, B.y1 + 6, LANDUNG + 1, bergboden(x)); // oberste Stufe der Treppe draußen
+      platte(x - TOR.b / 2, x + TOR.b / 2, B.y1 + 6, LANDUNG + 1, bergboden(x)); // oberste Stufe der Treppe draußen
       tor(id, name, false, x, B.y1, 6, bergboden(x), -1);
     }
     tor('kiponos', 'Tor Kiponos', true, M, B.x0 - 6, 6, 10, 1);
@@ -162,7 +162,7 @@ function baue({ torOffen, kammern, simcha }) {
     tor('tadi', 'Tor Tadi', false, 150, B.y0 - 6, 6, 9, 1, { sonst: false }); // »ohne gewöhnlichen Gebrauch«, Middot 1:3
     platte(145, 155, B.y0, B.y0 + 1, bergboden(150)); // die Schwelle liegt hier eine Elle tiefer unter dem Pflaster
     // Rand des Modells. Vor den Chulda-Toren führen im Bild 24 Stufen von mehr als einer Elle hinab; begehbar ist nur die
-    // oberste, denn dort erscheinen die Pilger.
+    // oberste vor der Öffnung, denn dort erscheinen die Pilger.
     const rand = (x0, x1, y0, y1) => quader('Rand des Modells', x0, x1, y0, y1, -HIMMEL, HIMMEL),
       weit = 2000;
     rand(-weit, weit, -weit, B.y0 - 6);
@@ -171,8 +171,8 @@ function baue({ torOffen, kammern, simcha }) {
     rand(-weit, weit, LANDUNG + MENSCH.r + 0.01, weit);
     let x = -weit;
     for (const [, , t] of CHULDA) {
-      rand(x, t - 30, B.y1 + 6, weit);
-      x = t + 30;
+      rand(x, t - TOR.b / 2, B.y1 + 6, weit);
+      x = t + TOR.b / 2;
     }
     rand(x, weit, B.y1 + 6, weit);
     // »Stoa innerhalb der Stoa« (Pessachim 13b): je zwei Säulenreihen, Abstand 12, bau.js
@@ -535,14 +535,19 @@ export function erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha =
       if (x >= p.x0 && x <= p.x1 && y >= p.y0 && y <= p.y1)
         return p.z === p.zEnde ? p.z : p.z + ((p.zEnde - p.z) * (y - p.y0)) / (p.y1 - p.y0);
     }
+    // Außerhalb der Höfe bleibt nur der Hang; die Treppen vor den Toren sind schon als Platten erfasst.
+    if (y < 0 || y > ASARA.y1 || x < 0 || x > NASHIM.x1 + WAND + 6) return bergboden(x);
     return standhoehe(x, y);
   }
 
   // Ergebnis von tiefster(): Richtung und Weg, um das Hindernis zu verlassen
   let wegX = 0,
     wegY = 0;
-  /** Nummer des Hindernisses, in dem ein Mensch an dieser Stelle am tiefsten steckt, oder −1. */
-  function tiefster(x, y, z, r, h, stufe) {
+  /**
+   * Nummer des Hindernisses, in dem ein Mensch an dieser Stelle am tiefsten steckt, oder −1.
+   * messen: Es geht nicht ums Hinausschieben, sondern um den Abstand (platz).
+   */
+  function tiefster(x, y, z, r, h, stufe, messen = false) {
     let nr = -1,
       tiefe = FEIN;
     const weit = Math.max(0, r - VORRAT),
@@ -598,9 +603,15 @@ export function erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha =
             }
           }
           // Über Stufen und Rampen ragt der Umriss des Körpers: Je weiter weg, desto höher darf die nächste sein.
-          if (art & 4 && oben <= z + stufe + Math.max(0, d) + FEIN) continue;
+          let halb = r;
+          if (art & 4) {
+            const noetig = oben - z - stufe; // so weit muss die Mitte von dieser Stufe weg sein, höchstens r
+            if (noetig <= Math.max(0, d) + FEIN) continue;
+            if (!messen && noetig < r) halb = noetig;
+            if (halb - d <= tiefe) continue;
+          }
           nr = n;
-          tiefe = r - d;
+          tiefe = halb - d;
           wegX = nx * tiefe;
           wegY = ny * tiefe;
         }
@@ -610,6 +621,13 @@ export function erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha =
   function stoesst(x, y, z, { r = MENSCH.r, h = MENSCH.h, stufe = MENSCH.stufe } = {}) {
     const n = tiefster(x, y, z, r, h, stufe);
     return n < 0 ? null : hindernisse[n];
+  }
+
+  /** Abstand der Mitte eines Menschen vom nächsten Hindernis, höchstens weit; negativ mitten in einem. */
+  function platz(x, y, z, weit = 2) {
+    return tiefster(x, y, z, weit, MENSCH.h, MENSCH.stufe, true) < 0
+      ? weit
+      : weit - Math.sqrt(wegX * wegX + wegY * wegY);
   }
 
   // Ergebnis von setze()
@@ -708,5 +726,5 @@ export function erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha =
     return { x, y, z, an };
   }
 
-  return { hindernisse, tore, kammern, boden, stoesst, frei, bewege };
+  return { hindernisse, tore, kammern, boden, stoesst, platz, frei, bewege };
 }
