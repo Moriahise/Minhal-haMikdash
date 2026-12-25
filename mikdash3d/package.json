@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:masse": "node tests/masse.mjs",
+    "test:gelaende": "node tests/gelaende.mjs",
     "test:ablauf": "node tests/ablauf.mjs",
     "test:dienste": "node tests/dienste.mjs",
     "test:musik": "node tests/musik.mjs",
