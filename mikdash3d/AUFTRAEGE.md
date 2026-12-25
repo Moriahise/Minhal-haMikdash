@@ -106,14 +106,15 @@ Verbindlich für alle Pakete dieser Etappe. Wer davon abweichen muss, meldet es,
 - **Achsen wie in `masse.js`:** x = Osten, y = Süden, z = Höhe, alles in Ellen. Blickrichtung `d` in Bogenmaß wie bei den
   Figuren: 0 = Süden, π/2 = Osten, π = Norden, −π/2 = Westen.
 - **`src/kern/` und `src/dienste/` sind reine Rechnung:** kein `document`, kein `window`, kein Three.js, kein `Date`, kein
-  `Math.random`. Erlaubt sind nur Einfuhren aus `src/kern/`, `src/dienste/`, `src/mikdash/masse.js` und `kedusha.js`.
+  `Math.random`. Erlaubt sind nur Einfuhren aus `src/kern/`, `src/dienste/`, `src/mikdash/masse.js`, `kedusha.js` und
+  `src/daten/quellenangabe.js`.
 - **Ein Mensch** ist 3,5 Ellen groß und braucht 0,6 Ellen Halbmesser. Er steigt höchstens eine Elle auf einmal: So hoch ist
   die Stufe zwischen Hof Jisraels und Hof der Kohanim (Middot 2:6).
 - **Kodesch HaKodaschim bleibt verschlossen.** Die Parochot sind für jede Figur ein Hindernis.
 
 ```js
 // src/kern/gelaende.js (Paket 2.2)
-const G = erzeugeGelaende({ torOffen = true, kammern = 'mischna' });
+const G = erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha = false }); // torOffen auch { heichal: false }
 G.hindernisse; // [{ art: 'quader', x0, x1, y0, y1, z0, z1, was } | { art: 'rund', x, y, r, z0, z1, was }]
 G.tore; // [{ id, name, mitte: [x, y], breite, hoehe, z, quer, offen }]; quer = der Durchgang führt entlang x
 G.boden(x, y); // Standhöhe
@@ -128,7 +129,8 @@ W.erreichbar([x, y], [x, y]);
 
 // src/kern/kern.js (Paket 2.1)
 SCHRITT; // 1/20 Sekunde
-const k = erzeugeKern({ gelaende, wege, startwert = 1, zeit = 0, figuren = [] });
+const k = erzeugeKern({ gelaende, wege, tore = 'offen', startwert = 1, zeit = 0, figuren = [] });
+// gelaende und wege auch als (tore) => …; Befehl { art: 'tore', stand: 'offen' | 'zu' }
 k.zustand; // reine Daten (JSON): { nr, zeit, zufall, figuren: { [id]: { id, art, x, y, z, d, tut, steuert, … } } }
 k.befehl({ wer, art, … }); // gilt ab dem nächsten Schritt; art: 'gehe' (vx, vy, d), 'geheZu' (ziel), 'halt', 'tue', …
 k.schritt(); // genau ein Rechenschritt; liefert die Ereignisse [{ nr, art, wer, … }]
@@ -138,7 +140,22 @@ k.lade(zustand); pruefsumme(zustand); // gleicher Startwert + gleiche Befehle = 
 
 // src/dienste/schema.js (Paket 2.4)
 pruefeBlatt(blatt); // → [{ wo, fehler }], leer = in Ordnung
+
+// src/scene/kernfiguren.js und src/oberflaechen/erleben/gehen.js (Pakete 2.5 und 2.6)
+mikdash.fuss; // { kern, bild(dt), figuren(netz) }, solange jemand zu Fuß geht; camera.ich = { auge, d, neige, weite }
+// Figur im Kern sichtbar machen: { id, art, rolle: 'levite' | 'priest' | 'visitor', frau?, prop?, aussehen?, x, y, d }
 ```
+
+### Aus Etappe 2 mitzunehmen
+
+- **Nächtliche Tore (3.1, 5).** Gezeichnet schließt nachts nur das Tor des Heichal. Das Gelände sperrt deshalb zu Fuß auch
+  nur dieses. Sobald die Tore der Höfe gezeichnete geschlossene Flügel haben, genügt `torOffen: false`.
+- **Fünfter Torposten der Asara (3.1).** Das Bild stellt ihn vor das Osttor der Ezrat Naschim, das Ortsverzeichnis im
+  Dienstblatt vor Nikanor (Middot 1:1; 1:4). Der Quellen-Agent entscheidet.
+- **Terumat HaDeschen (5).** Uhrzeit nach der Mischna, Reihenfolge nach Rambam: vom Quellen-Agenten zu bestätigen.
+- **Meinungen umschalten (5).** Dienstblätter nennen alle, spielen aber nur die gezeigte.
+- **Wer wohin darf (5).** Zu Fuß geht man bisher als Lernender überallhin außer ins Kodesch HaKodaschim; an jeder Grenze
+  steht die Regel mit Quelle.
 
 ## Etappe 3 · Nachtwache
 

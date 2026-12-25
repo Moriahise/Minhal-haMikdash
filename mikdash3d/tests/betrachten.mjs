@@ -35,8 +35,12 @@ const pruefe = (name, ok, ist) => {
 };
 const gleich = (name, ist, soll) => pruefe(name, JSON.stringify(ist) === JSON.stringify(soll), { ist, soll });
 
+// STUECK=1/2 und STUECK=2/2 teilen die Prüfung auf zwei Läufe auf, die zugleich laufen können.
+const [STUECK, VON] = (process.env.STUECK || '1/1').split('/').map(Number);
+let nummer = 0;
 /** Neue Seite. Ohne bild wird nichts gezeichnet, nur gerechnet: So prüft es sich auch ohne Grafikkarte flott. */
 async function teil(name, optionen, ablauf, { ansicht = 'betrachten', bild = false, hinweis = false } = {}) {
+  if (nummer++ % VON !== STUECK - 1) return;
   const t0 = Date.now();
   const kontext = await browser.newContext(optionen),
     s = await kontext.newPage(),
