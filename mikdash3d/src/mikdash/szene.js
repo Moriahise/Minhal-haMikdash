@@ -2,6 +2,7 @@
 // T, f, m und w gelten jeweils für das Bild, das gerade gezeichnet wird; gespeichert wird nichts.
 import { ASARA } from './masse.js';
 import { hoehe, planen, schau, stelle } from './handlung.js';
+import { fackelflamme } from '../scene/fackel.js';
 
 const M = ASARA.mitte,
   OST = Math.PI / 2,
@@ -76,11 +77,9 @@ function male(id, p, o = {}) {
     dreh: d,
     z: (o.boden ?? hoehe(p.x, p.y)) + p.hub,
   });
-  if ([prop].flat().includes('fackel') && o.licht !== 0) flamme(p.x, p.y, o.licht ?? 0);
+  if ([prop].flat().includes('fackel'))
+    fackelflamme(m, id, p.x, p.y, (o.boden ?? hoehe(p.x, p.y)) + p.hub, d, 1.13, o.licht ?? 0.9);
   return p;
-}
-function flamme(x, y, licht = 0) {
-  m.fuege('flammen', { x, y, z: hoehe(x, y) + 2.7, breite: 0.6, hoehe: 1, licht });
 }
 /** Figur mit eigener Schrittfolge. Gibt die Stelle zurück, solange sie zu sehen ist. */
 /** Wer aus dem Beit HaMoked kommt oder dorthin geht, nimmt Kammertür und Tor. */
@@ -183,7 +182,6 @@ export {
   ZUR_KAMMER,
   beginne,
   f,
-  flamme,
   floor,
   m,
   male,

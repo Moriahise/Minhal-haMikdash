@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { uhr } from './materialien.js';
 
+const STAERKE = 34; // Leuchtkraft einer Fackel (licht 1) bei Nacht
 const RAUSCHEN = `float hh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}float ff(vec2 p){return nn(p)*.55+nn(p*2.1+3.)*.3+nn(p*4.3+7.)*.15;}`;
 const VS = `attribute vec4 aOrt;attribute vec2 aMass;attribute float aKeim;varying vec2 vUv;varying float vKeim;
 void main(){vUv=uv;vKeim=aKeim;vec3 rechts=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));vec3 p=aOrt.xyz+rechts*position.x*aMass.x+vec3(0.,(position.y+.5)*aMass.y,0.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
@@ -15,6 +16,13 @@ void main(){vec2 p=vUv;float t=uUhr*1.7+vKeim*17.;float w=ff(vec2(p.x*3.+vKeim*9
 const RAUCH = `precision highp float;varying vec2 vUv;varying float vKeim;uniform float uUhr;uniform float uHell;${RAUSCHEN}
 void main(){vec2 p=vUv;float t=uUhr*.16;float b=mix(.10,.34,pow(p.y,.6));float w=(ff(vec2(p.x*3.5,p.y*5.5-t*3.))-.5);float x=abs(p.x-.5+w*.13*p.y);float d=ff(vec2(p.x*7.+vKeim*5.,p.y*15.-t*8.));float a=smoothstep(b,b*.15,x)*smoothstep(.1,.75,d)*smoothstep(0.,.03,p.y)*pow(1.-p.y,1.35);
  vec3 c=mix(vec3(.42),vec3(.86),d)*uHell;gl_FragColor=vec4(c,a*.62);if(gl_FragColor.a<.004)discard;
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+}`;
+// Der Schein um eine Flamme: weich, warm, nachts deutlich, am Tag nicht zu sehen
+const SCHEIN = `precision highp float;varying vec2 vUv;varying float vKeim;uniform float uUhr;uniform float uNacht;
+void main(){float r=length(vUv-.5)*2.;float a=pow(max(0.,1.-r),2.6);float t=uUhr*6.+vKeim*40.;a*=.86+.09*sin(t)+.05*sin(t*2.3);
+ gl_FragColor=vec4(vec3(1.,.46,.14)*uNacht*.34,a);if(gl_FragColor.a<.004)discard;
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
@@ -46,13 +54,21 @@ class Karten {
     this.mesh.renderOrder = 5;
     gruppe.add(this.mesh);
   }
-  setze(l) {
+  /** mal: so viel größer als die Flamme selbst, um deren Mitte */
+  setze(l, mal = 1) {
     const n = Math.min(l.length, this.max);
     for (let i = 0; i < n; i++) {
       const f = l[i];
-      this.ort.setXYZ(i, f.x, f.z, f.y);
-      this.mass.setXY(i, f.breite, f.hoehe);
-      this.keim.setX(i, (f.x * 0.37 + f.y * 0.71 + i * 0.13) % 1);
+      if (mal === 1) {
+        this.ort.setXYZ(i, f.x, f.z, f.y);
+        this.mass.setXY(i, f.breite, f.hoehe);
+      } else {
+        const g = Math.max(f.breite, f.hoehe) * mal;
+        this.ort.setXYZ(i, f.x, f.z + f.hoehe * 0.4 - g / 2, f.y);
+        this.mass.setXY(i, g, g);
+      }
+      // Wer sich bewegt, hat eine Kennung; sonst flackerte die Flamme mit jedem Schritt anders.
+      this.keim.setX(i, f.id !== undefined ? (Math.abs(+f.id || 0) * 0.137) % 1 : (f.x * 0.37 + f.y * 0.71) % 1);
     }
     this.mesh.geometry.instanceCount = n;
     this.mesh.visible = n > 0;
@@ -62,6 +78,8 @@ class Karten {
 export class Feuer {
   constructor(gruppe) {
     this.flammen = new Karten(gruppe, FLAMME, { uUhr: uhr }, true);
+    this.nacht = { value: 0 };
+    this.schein = new Karten(gruppe, SCHEIN, { uUhr: uhr, uNacht: this.nacht }, true);
     this.hell = { value: 1 };
     this.rauch = new Karten(gruppe, RAUCH, { uUhr: uhr, uHell: this.hell }, false, 12);
     // Feste Anzahl: ein Wechsel der Lichterzahl würde alle Shader neu übersetzen.
@@ -70,32 +88,50 @@ export class Feuer {
       gruppe.add(l);
       return l;
     });
+    // Welche Flamme jede Lampe gerade beleuchtet; kraft 0…1 blendet beim Wechsel über
+    this.plaetze = this.lichter.map(() => ({ wer: null, kraft: 0, f: null }));
+    this.zuletzt = 0;
   }
   setze(flammen, rauch, nacht, auge, zeit, einheit = 1) {
     this.flammen.setze(flammen);
+    this.nacht.value = nacht;
+    this.schein.setze(nacht > 0.05 ? flammen.filter((f) => f.licht !== 0) : [], 6.5);
     this.rauch.setze(rauch);
     this.hell.value = 0.18 + 0.82 * (1 - nacht);
-    const l = flammen
-      .filter((f) => f.licht !== 0)
-      .map((f) => ({
-        f,
-        d: Math.hypot(f.x - auge[0], f.z - auge[1], f.y - auge[2]) / (f.licht || 1),
-      }))
-      .sort((a, b) => a.d - b.d);
-    this.lichter.forEach((p, i) => {
-      const f = l[i]?.f;
-      p.intensity = f
-        ? (f.licht || 1) *
-          einheit *
-          einheit *
-          26 *
-          (0.18 + 0.82 * nacht) *
-          (0.9 + 0.1 * Math.sin(zeit * 9 + i * 2) * Math.sin(zeit * 5.3 + i))
-        : 0;
-      if (f) {
-        p.position.set(f.x, f.z + f.hoehe * 0.7, f.y);
-        p.distance = 45 * einheit * Math.sqrt(f.licht || 1);
+    const wer = (f) => f.id ?? `${Math.round(f.x)}|${Math.round(f.y)}|${Math.round(f.z)}`,
+      nah = flammen
+        .filter((f) => f.licht !== 0)
+        .map((f) => ({ f, wer: wer(f), d: Math.hypot(f.x - auge[0], f.y - auge[1], f.z - auge[2]) / (f.licht || 1) }))
+        .sort((a, b) => a.d - b.d),
+      gewollt = new Map(nah.slice(0, this.lichter.length).map((n) => [n.wer, n.f])),
+      alle = new Map(nah.map((n) => [n.wer, n.f])),
+      jetzt = performance.now() / 1000, // auch bei angehaltener Zeit geht jemand umher
+      dt = Math.min(0.5, jetzt - this.zuletzt);
+    this.zuletzt = jetzt;
+    // Eine Lampe bleibt bei ihrer Flamme; wechselt sie, geht sie erst aus und dann an der neuen Stelle an.
+    for (const p of this.plaetze) {
+      p.f = alle.get(p.wer) ?? p.f;
+      if (gewollt.has(p.wer)) p.kraft = Math.min(1, p.kraft + dt * 3);
+      else p.kraft = alle.has(p.wer) ? Math.max(0, p.kraft - dt * 3) : 0;
+    }
+    const versorgt = new Set(this.plaetze.map((p) => p.wer)),
+      offen = [...gewollt].filter(([w]) => !versorgt.has(w)),
+      ersteMal = this.plaetze.every((p) => !p.kraft);
+    for (const p of this.plaetze)
+      if (!p.kraft && !gewollt.has(p.wer)) {
+        const [w, f] = offen.shift() ?? [null, null];
+        Object.assign(p, { wer: w, f, kraft: f && ersteMal ? 1 : 0 });
       }
+    this.lichter.forEach((l, i) => {
+      const { f, kraft } = this.plaetze[i];
+      l.intensity = 0;
+      if (!f || !kraft) return;
+      const t = zeit + i * 7.3,
+        flackern = 0.88 + 0.07 * Math.sin(t * 11) * Math.sin(t * 4.7) + 0.05 * Math.sin(t * 23 + Math.sin(t * 3.1) * 2);
+      l.intensity = (f.licht || 1) * einheit * einheit * STAERKE * (0.1 + 0.9 * nacht) * flackern * kraft;
+      // Das Licht zittert mit der Flamme ein wenig hin und her, dadurch leben auch die beleuchteten Flächen.
+      l.position.set(f.x + Math.sin(t * 7) * 0.05, f.z + f.hoehe * 1.3, f.y + Math.sin(t * 6.1 + 2) * 0.05);
+      l.distance = 45 * einheit * Math.sqrt(f.licht || 1);
     });
   }
 }

@@ -2,6 +2,7 @@
 // Schritten, das Bild kommt dazwischen; darum steht jede Figur zwischen ihren zwei letzten Schritten.
 import { human3 } from './figuren3d.js';
 import { winkel } from '../kern/kern.js';
+import { fackelflamme } from './fackel.js';
 
 const GROESSE = 1.13; // Mensch von 3½ Ellen, wie in mikdash/dienst.js
 const ERSTE = 8000; // Zahlen für die Darstellung, abseits aller Figuren aus dienst.js und tageslauf.js
@@ -39,6 +40,7 @@ export function erzeugeKernfiguren(kern) {
         if (id === ohne || !f) continue;
         const [x, y, z, d] = lage(id, u),
           geht = f.vx * f.vx + f.vy * f.vy > 0.02;
+        if ([f.prop].flat().includes('fackel')) fackelflamme(netz, nummer(id), x, y, z, d, GROESSE, f.licht ?? 1);
         human3(
           netz,
           {

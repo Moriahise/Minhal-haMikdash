@@ -7,6 +7,7 @@ import { sunlight } from '../simulation/tagesablauf.js';
 import { gewandJomKippur, tier3 } from '../scene/agenten.js';
 import { plan, sim } from '../simulation/engine.js';
 import { ALTAR, ASARA, HOEHE, standhoehe } from './masse.js';
+import { fackelflamme } from '../scene/fackel.js';
 import { aufWeg, laenge } from './handlung.js';
 import { baueTageslauf } from './tageslauf.js';
 
@@ -46,7 +47,7 @@ function geh(id, weg, versatz, o = {}) {
     clip: rest.prop ? 'Carry' : 'Walk',
     ...rest,
   });
-  return [x, y, s / l];
+  return [x, y, s / l, d];
 }
 function reihe(id, n, f) {
   for (let i = 0; i < n; i++) f(id + i, i);
@@ -323,15 +324,8 @@ function nachtwache() {
   geh(3340, W, 0, { role: 'leviguard', tempo: 3.4, prop: 'fackel' });
   geh(3341, W, -3.2, { role: 'levi', tempo: 3.4 });
   geh(3342, W, 3.2, { role: 'levi', tempo: 3.4, prop: 'fackel' });
-  const [x, y] = aufWeg(W, (t * 3.4) % laenge(W));
-  m.fuege('flammen', {
-    x,
-    y,
-    z: standhoehe(x, y) + 2.7,
-    breite: 0.6,
-    hoehe: 1,
-    licht: 0.9,
-  });
+  const [x, y, d] = aufWeg(W, (t * 3.4) % laenge(W));
+  fackelflamme(m, 3340, x, y, standhoehe(x, y), d, K, 0.9);
 }
 function kreis(id, n, x, y, r, o) {
   reihe(id, n, (i2, i) => {
@@ -382,20 +376,12 @@ const SZENEN = [
         [b, 3430],
       ])
         reihe(id, 5, (i2, i) => {
-          const [x, y] = geh(i2, w, -i * 2.4 + 10, {
+          const [x, y, , d] = geh(i2, w, -i * 2.4 + 10, {
             einmal: false,
             tempo: 5,
             prop: i % 2 ? undefined : 'fackel',
           });
-          if (!i)
-            m.fuege('flammen', {
-              x,
-              y,
-              z: standhoehe(x, y) + 2.6,
-              breite: 0.6,
-              hoehe: 1,
-              licht: 1,
-            });
+          if (!i) fackelflamme(m, i2, x, y, standhoehe(x, y), d, K);
         });
     },
   ],
