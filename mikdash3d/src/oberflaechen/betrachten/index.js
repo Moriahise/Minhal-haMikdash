@@ -22,7 +22,8 @@ import { sekunden, stufe, tageFliegen, zeitmenue } from './zeit.js';
 
 const TAKT = 250; // ms; geschrieben wird nur, was sich geändert hat
 const AN = 'bt-an'; // Klasse an <html>, an der alle Regeln hängen, die das Bestehende betreffen
-const HOCHKANT = matchMedia('(max-width: 700px) and (orientation: portrait)');
+const HOCHKANT = matchMedia('(max-width: 700px) and (orientation: portrait)'),
+  QUER = matchMedia('(max-height: 500px) and (orientation: landscape)');
 const KNAPP = matchMedia('(orientation: landscape) and (max-width: 860px)'); // kein Platz für den Namen des Schritts
 const GROB = matchMedia('(pointer: coarse)');
 
@@ -115,9 +116,10 @@ function stelleKompass() {
     s = getComputedStyle(el),
     [oben, rechts, unten] = ['Top', 'Right', 'Bottom'].map((r) => parseFloat(s[`padding${r}`]) || 0),
     halb = 30;
-  view.kompass = HOCHKANT.matches
-    ? { rechts: rechts + halb, oben: oben + 44 + 10 + halb, mass: 0.62 }
-    : { rechts: rechts + halb, oben: H - unten - halb, mass: 0.62 };
+  view.kompass =
+    HOCHKANT.matches || (QUER.matches && el.classList.contains('er-rolle')) // dort steht die Aufgabe
+      ? { rechts: rechts + halb, oben: oben + 44 + 10 + halb, mass: 0.62 }
+      : { rechts: rechts + halb, oben: H - unten - halb, mass: 0.62 };
 }
 
 /** Der zweite Knopf gehört zum Thema: Dienst des Tages, Schritte eines Ablaufs oder die Landkarte. */
@@ -237,6 +239,8 @@ function start(ansicht) {
     teile.passe();
   };
   teile.waechter = new ResizeObserver(teile.passe);
+  teile.rolle = new MutationObserver(stelleKompass); // eine Rolle belegt am Telefon die Ecke des Kompasses
+  teile.rolle.observe(el, { attributeFilter: ['class'] });
   teile.passe();
   teile.waechter.observe(flaeche);
   HOCHKANT.addEventListener('change', teile.ordne);
@@ -247,10 +251,11 @@ function start(ansicht) {
 
 function stopp() {
   if (!teile) return;
-  const { el, leiste, menues, musik, karte, hinweis, waechter, ordne, uhr, vorher, wurzel, schirm } = teile;
+  const { el, leiste, menues, musik, karte, hinweis, waechter, rolle, ordne, uhr, vorher, wurzel, schirm } = teile;
   teile = null;
   clearInterval(uhr);
   waechter?.disconnect();
+  rolle?.disconnect();
   HOCHKANT.removeEventListener('change', ordne);
   setzeFolge(false);
   loeseFahrt();

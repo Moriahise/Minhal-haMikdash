@@ -38,6 +38,8 @@ jobs:
           npm run test:wege
           npm run test:testpilger
           npm run test:dienstblatt
+          npm run test:bewegungen
+          npm run test:wache
       - name: Grafikautomatik prüfen
         run: npm run test:automatik
       - name: Browser für die Prüfungen
@@ -51,6 +53,7 @@ jobs:
           npm run test:gleichheit
           npm run test:dienste
           npm run test:musik
+          npm run test:ton
       - run: npm run build
       - uses: actions/upload-artifact@v4
         with:

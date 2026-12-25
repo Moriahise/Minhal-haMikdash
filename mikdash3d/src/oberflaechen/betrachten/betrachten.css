@@ -120,7 +120,7 @@ html.bt-an #world:focus-visible {
   text-overflow: ellipsis;
 }
 .bt-ort .bt-wort {
-  max-width: 190px;
+  max-width: 250px;
 }
 .bt-dienst .bt-wort {
   max-width: 260px;

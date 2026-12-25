@@ -24,6 +24,8 @@ const TEILE = {
   Haus: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: haus },
   Verlassen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: verlassen },
   Telefon: { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: telefon },
+  Wache: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: wache },
+  'Wache Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: wacheTelefon },
   'Telefon quer': { optionen: { viewport: { width: 844, height: 390 }, ...TELEFON }, ablauf: platz },
   'kleines Telefon': { optionen: { viewport: { width: 320, height: 568 }, ...TELEFON }, ablauf: platz },
 };
@@ -309,6 +311,182 @@ async function haus(s, pruefe) {
   await s.keyboard.press('Escape');
   b = await zumHeichal();
   pruefe('nachts ist das Tor des Heichal zu', b.x > 93, b);
+}
+// ---- Die Nachtwache mitspielen (die Regeln selbst prüft tests/wache.mjs) ----
+const aufgabe = (s) =>
+  s.evaluate(() => {
+    const a = document.querySelector('.er-aufgabe');
+    if (!a) return null;
+    const k = a.querySelector('.er-tat'),
+      r = (e) =>
+        (({ left, top, right, bottom, height }) => ({ left, top, right, bottom, height }))(e.getBoundingClientRect());
+    return {
+      lage: a.dataset.lage,
+      text: a.querySelector('.er-kasten').innerText,
+      quelle: a.querySelector('.er-quelle').textContent,
+      knopf: k.checkVisibility() && !k.disabled ? k.textContent : null,
+      kasten: r(a.querySelector('.er-kasten')),
+      tat: k.checkVisibility() ? r(k) : null,
+      daumen: r(document.querySelector('.er-daumen')),
+      leiste: document.querySelector('.bt-fuss').checkVisibility() ? r(document.querySelector('.bt-fuss')) : null,
+    };
+  });
+/** Lässt den Kern rasch laufen, bis eine der Lagen erreicht ist; die Uhr der Wache zählt eigene Schritte. */
+const bis = (s, lagen, sekunden = 200) =>
+  s.evaluate(
+    async ([lagen, n]) => {
+      const a = () => document.querySelector('.er-aufgabe')?.dataset.lage;
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < 20; j++) P.a.mikdash.fuss.bild(0.05);
+        if (i % 4 === 0) await new Promise((r) => setTimeout(r, 270)); // die Leiste schreibt viermal je Sekunde
+        if (lagen.includes(a())) return a();
+      }
+      return a();
+    },
+    [lagen, sekunden],
+  );
+/** Drückt den Knopf der Aufgabe, sobald er bereit ist */
+async function druecke(s) {
+  await s.waitForTimeout(300);
+  await s.locator('.er-tat').click();
+  await s.waitForTimeout(350);
+}
+async function waehleRolle(s, ...texte) {
+  await s.click('.bt-ort');
+  for (const t of texte) {
+    await eintrag(s, t).click();
+    await s.waitForTimeout(250);
+  }
+  await s.waitForFunction(() => document.querySelector('.er-aufgabe')?.dataset.lage);
+}
+async function wache(s, pruefe) {
+  await waehleRolle(s, 'Levi auf Wache', 'Tor Nikanor');
+  let a = await aufgabe(s);
+  pruefe('es ist Nacht', await s.evaluate(() => P.e.sim.h < 1 && P.e.sim.iso === '2026-06-10'));
+  pruefe('Aufgabe mit Quelle', /Wache/.test(a.text) && /Middot 1:1/.test(a.quelle), a);
+  pruefe('ein Knopf: Hinsetzen', a.knopf === 'Hinsetzen', a.knopf);
+  pruefe('die Leiste nennt Rolle und Posten', /Levi · Tor Nikanor/.test(await s.locator('.bt-ort').textContent()));
+  pruefe('höchstens neun Bedienelemente', (await elemente(s)) <= 9, await elemente(s));
+  // Der Rechenkern zeichnet die Wächter, das alte Bild hält sich zurück: keiner steht doppelt.
+  await s.waitForTimeout(500);
+  const doppelt = await s.evaluate(() => {
+    const l = P.m.scene3d.dynamic.agenten ?? [];
+    return l.filter((a, i) => l.some((b, j) => j > i && Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 0.4)).length;
+  });
+  pruefe('keiner steht doppelt', doppelt === 0, doppelt);
+  const oben = (await auge(s)).h;
+  await druecke(s);
+  await s.waitForTimeout(1500);
+  pruefe('im Sitzen liegt das Auge tiefer', oben - (await auge(s)).h > 1, oben - (await auge(s)).h);
+  pruefe('sitzend: aufstehen', (await aufgabe(s)).knopf === 'Aufstehen', await aufgabe(s));
+  pruefe('er kommt', (await bis(s, ['kommt'])) === 'kommt');
+  pruefe('er steht vor dir', (await bis(s, ['vor-dir-sitzend'])) === 'vor-dir-sitzend');
+  a = await aufgabe(s);
+  pruefe('ein Knopf zum Aufstehen und Grüßen', /Aufstehen und »Schalom« sagen/.test(a.knopf), a.knopf);
+  // Mit der Tastatur
+  await s.waitForTimeout(300);
+  await s.keyboard.press('Enter');
+  await bis(s, ['gegruesst'], 6);
+  a = await aufgabe(s);
+  pruefe('der Gruß auf Hebräisch und Deutsch', /שָׁלוֹם עָלֶיךָ/.test(a.text) && /Friede sei mit dir/.test(a.text), a.text);
+  pruefe('danach geht er weiter', (await bis(s, ['vorbei'])) === 'vorbei');
+  const uhr = await s.evaluate(() => P.e.sim.h);
+  await druecke(s);
+  await s.waitForTimeout(900);
+  pruefe('die Nacht vergeht', (await s.evaluate(() => P.e.sim.h)) > uhr + 0.5);
+  // Zweiter Gang: nichts tun, stehen bleiben
+  pruefe('wer steht und schweigt, wird nicht geschlagen', (await bis(s, ['geht-weiter'])) === 'geht-weiter');
+  pruefe('und er erfährt, warum', /aufgestanden/.test((await aufgabe(s)).text), (await aufgabe(s)).text);
+  await bis(s, ['vorbei']);
+  await druecke(s);
+  await s.waitForTimeout(900);
+  // Dritter Gang: Die Augen werden schwer; wer nichts tut, schläft ein.
+  pruefe('müde', (await bis(s, ['muede'])) === 'muede');
+  pruefe('ein Knopf hilft', (await aufgabe(s)).knopf === 'Auf und ab gehen');
+  pruefe('eingeschlafen', (await bis(s, ['schlaeft'])) === 'schlaeft');
+  await s.waitForTimeout(2500);
+  const dunkel = () => s.evaluate(() => +getComputedStyle(document.querySelector('.er-schleier')).opacity);
+  pruefe('es wird dunkel', (await dunkel()) > 0.8, await dunkel());
+  pruefe('überspringen ist möglich', (await aufgabe(s)).knopf === 'Überspringen');
+  pruefe('geweckt', (await bis(s, ['geweckt'])) === 'geweckt');
+  a = await aufgabe(s);
+  await s.waitForTimeout(1000);
+  pruefe('ein Schlag mit dem Stab, mit Quelle', /Stab/.test(a.text) && /Middot 1:2/.test(a.quelle), a);
+  pruefe('es ist wieder hell', (await dunkel()) < 0.1, await dunkel());
+  await druecke(s);
+  pruefe('danach geht die Wache weiter', /weiter/.test((await aufgabe(s)).text), (await aufgabe(s)).text);
+  await bis(s, ['vorbei']);
+  await druecke(s);
+  await s.waitForTimeout(900);
+  a = await aufgabe(s);
+  pruefe('der Morgen graut', a.lage === 'morgen' && a.knopf === 'Wache beenden', a);
+  await druecke(s);
+  pruefe('danach wieder frei zu Fuß', !(await aufgabe(s)) && !!(await s.evaluate(() => P.a.mikdash.camera.ich)));
+
+  // Isch Har HaBajit
+  await waehleRolle(s, 'Isch Har HaBajit');
+  pruefe('den Fackeln folgen', (await aufgabe(s)).knopf === 'Den Fackeln folgen');
+  const gesehen = new Set(),
+    t0 = Date.now();
+  for (let i = 0; i < 60 && Date.now() - t0 < 90e3; i++) {
+    a = await aufgabe(s);
+    gesehen.add(a.lage);
+    if (a.lage === 'runde') break;
+    if (a.knopf) await druecke(s);
+    else await bis(s, ['still', 'schlaeft', 'gehen', 'runde'], 40);
+    if (gesehen.has('geweckt') && gesehen.has('gruesst') && i > 12) break;
+    await bis(s, ['gruesst', 'geweckt', 'still', 'runde'], 20);
+  }
+  for (const l of ['gehen', 'gruesst', 'still', 'schlaeft', 'geweckt'])
+    pruefe(`Runde: ${l}`, gesehen.has(l), [...gesehen]);
+
+  // Tag stellen beendet die Wache; Verlassen lässt nichts zurück.
+  await s.evaluate(() => P.e.setDay('2026-06-10', 11));
+  await s.waitForTimeout(600);
+  pruefe('am Tag endet die Wache', !(await aufgabe(s)) && /Tag/.test(await s.locator('#toast').textContent()));
+  await waehleRolle(s, 'Isch Har HaBajit');
+  await s.evaluate(() => P.r.wechsle('betrachten'));
+  await s.waitForTimeout(400);
+  pruefe(
+    'nichts bleibt zurück',
+    !(await s.evaluate(() => document.querySelector('.er-aufgabe, .er-schleier, .er-griff, .er-rolle'))),
+  );
+
+  // Schabbat: niemand trägt eine Fackel, es leuchtet, was schon brennt.
+  await s.evaluate(() => (P.r.wechsle('erleben'), P.e.setDay('2026-06-13', 10)));
+  await s.waitForTimeout(400);
+  await waehleRolle(s, 'Levi auf Wache', 'Tor Tadi');
+  await s.waitForTimeout(400);
+  const f = await s.evaluate(
+    () => Object.values(P.a.mikdash.fuss.kern.zustand.figuren).filter((f) => f.prop === 'fackel').length,
+  );
+  pruefe('am Schabbat trägt niemand eine Fackel', f === 0, f);
+  await bis(s, ['kommt']);
+  pruefe('und es wird erklärt', /Schabbat/.test((await aufgabe(s)).text), (await aufgabe(s)).text);
+}
+async function wacheTelefon(s, pruefe) {
+  await waehleRolle(s, 'Levi auf Wache', 'Östliches Chulda-Tor');
+  const pruefeMasse = async (wo) => {
+    const a = await aufgabe(s),
+      { width, height } = s.viewportSize(),
+      unten = Math.max(a.kasten.bottom, a.tat?.bottom ?? 0);
+    pruefe(
+      `${wo}: Text und Knopf im Bild`,
+      a.kasten.left >= 0 && a.kasten.right <= width && unten <= height && a.kasten.top > 200,
+      a,
+    );
+    pruefe(`${wo}: über der Fußleiste`, !a.leiste || unten <= a.leiste.top, [unten, a.leiste?.top]);
+    pruefe(`${wo}: das Daumenfeld bleibt frei`, a.daumen.bottom <= a.kasten.top + 1, [a.daumen.bottom, a.kasten.top]);
+    pruefe(`${wo}: Knopf groß genug`, !a.tat || a.tat.height >= 44, a.tat);
+  };
+  await pruefeMasse('Beginn');
+  await bis(s, ['vor-dir']);
+  await pruefeMasse('vor dir');
+  await s.waitForTimeout(300);
+  await s.locator('.er-tat').tap();
+  await bis(s, ['gegruesst'], 5);
+  await pruefeMasse('Gruß');
+  pruefe('gegrüßt mit einem Tippen', /שָׁלוֹם/.test((await aufgabe(s)).text), (await aufgabe(s)).text);
 }
 async function verlassen(s, pruefe) {
   // Wippen

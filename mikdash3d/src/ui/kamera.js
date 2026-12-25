@@ -375,7 +375,7 @@ function activateTarget3(t) {
 }
 function drawLabels3() {
   scene3d.labels = [];
-  if (!view.labels) return;
+  if (!view.labels || view.ohneSchilder) return;
   const c = orbit3(),
     overview = !roomView && (!globalThis.countryReady || country.scope === 'jerusalem') && c.distance > 240,
     landMap = globalThis.countryReady && country.scope === 'land' && !country.city,

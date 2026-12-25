@@ -513,6 +513,8 @@ export class Figuren {
       p.set(a.x, a.z - m.fuss * k, a.y);
       a.matrix = new M().compose(p, q.setFromEuler(e), s);
       a.wirklich = clip;
+      a.dreht = sp.dreh;
+      a.mass = k / m.masstab;
       const laeuft = !!STEHT[clip];
       // Schrittfrequenz folgt dem Weg, bleibt aber im menschlichen Rahmen
       const takt = a.takt ?? (laeuft ? Math.max(0.75, Math.min(1.7, 0.62 + sp.tempo / (6 * a.k))) : 1);

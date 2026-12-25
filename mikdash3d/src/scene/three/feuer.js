@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { uhr } from './materialien.js';
 
-const STAERKE = 34; // Leuchtkraft einer Fackel (licht 1) bei Nacht
+const STAERKE = 11, // Leuchtkraft einer Fackel (licht 1) bei Nacht
+  ABNAHME = 1.05; // sanfter als in Wirklichkeit (2), denn auch das Auge gewöhnt sich: nah nicht grell, fern noch zu sehen
 const RAUSCHEN = `float hh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}float ff(vec2 p){return nn(p)*.55+nn(p*2.1+3.)*.3+nn(p*4.3+7.)*.15;}`;
 const VS = `attribute vec4 aOrt;attribute vec2 aMass;attribute float aKeim;varying vec2 vUv;varying float vKeim;
 void main(){vUv=uv;vKeim=aKeim;vec3 rechts=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));vec3 p=aOrt.xyz+rechts*position.x*aMass.x+vec3(0.,(position.y+.5)*aMass.y,0.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
@@ -84,7 +85,7 @@ export class Feuer {
     this.rauch = new Karten(gruppe, RAUCH, { uUhr: uhr, uHell: this.hell }, false, 12);
     // Feste Anzahl: ein Wechsel der Lichterzahl würde alle Shader neu übersetzen.
     this.lichter = Array.from({ length: 4 }, () => {
-      const l = new THREE.PointLight('#ff9d4a', 0, 60, 1.6);
+      const l = new THREE.PointLight('#ff9d4a', 0, 60, ABNAHME);
       gruppe.add(l);
       return l;
     });

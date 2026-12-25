@@ -59,6 +59,9 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:gelaende`   | Mauern, Tore und Böden der Rechnung gegen das gezeichnete Modell                      |
 | `npm run test:wege`       | Wege vom Chulda-Tor zu jedem erreichbaren Ort, Ausweichen im Gegenverkehr             |
 | `npm run test:testpilger` | läuft alle Böden ab: Mauern, Löcher, Hänger, Erreichbarkeit; findet eingebaute Fehler |
+| `npm run test:wache`      | Nachtwache: beide Rollen, hundert Nächte, einschlafen, wecken, überspringen           |
+| `npm run test:bewegungen` | Bewegungen der Figuren: Schleifen ohne Sprung, keine gleitenden Füße                  |
+| `npm run test:ton`        | berechnete Geräusche: Pegel, Richtung, Nachhall, Stille beim Ausschalten              |
 | `npm run test:erleben`    | zu Fuß mit Tasten, Maus und Finger; Mauern, Stufen, Grenzen, Verlassen ohne Rest      |
 | `npm run test:themen`     | jedes Bedienelement der klassischen Seite ist auch in Betrachten erreichbar           |
 | `npm run test:erklaerung` | Erklärkarte: Text und Quelle zu jedem Dienst, Ort und Raum                            |

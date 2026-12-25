@@ -1,6 +1,7 @@
 // Three.js-Darstellung. Übernimmt dieselben Mesh3D-Szenen wie der eigene Renderer aus 13.1,
 // ergänzt um PBR-Materialien, Himmel, Schatten, instanzierte Figuren, Bäume und Feuer.
 import * as THREE from 'three';
+import { folgeTraegern } from '../fackel.js';
 import { ANSICHT, DREI, largeLandScene3, orbit3, scene3d, initWebGL3 } from '../mesh3d.js';
 import { DPR, H, W } from '../../ui/karte.js';
 import { elapsed, plan, sim } from '../../simulation/engine.js';
@@ -206,9 +207,10 @@ class Renderer {
       alle = (n) => [...(fest[n] || []), ...(dyn[n] || [])];
     this.blick.setze(k, c.target, radius, H);
     this.baeume.setze(alle('baeume'), this.blick, st.baum);
-    this.figuren.setze(alle('agenten'), elapsed, this.blick, st.figur);
+    const agenten = alle('agenten');
+    this.figuren.setze(agenten, elapsed, this.blick, st.figur);
     this.feuer.setze(
-      alle('flammen'),
+      folgeTraegern(alle('flammen'), agenten),
       alle('rauch'),
       roomView ? 0.6 : this.himmel.nacht,
       [auge[0], auge[2], auge[1]],

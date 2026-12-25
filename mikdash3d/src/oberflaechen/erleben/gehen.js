@@ -15,6 +15,7 @@ const AUGE = 3.25, // Augenhöhe eines Menschen von 3½ Ellen
   DREHEN = 1.9, // Bogenmaß je Sekunde mit den Pfeiltasten
   NEIGE = 1.35, // so weit kann man nach oben und unten schauen
   ARM = 1.15, // näher geht man an niemanden heran
+  TIEF = { sitzen: 1.55, hinsetzen: 1.55, schlafen: 1.75 }, // so viel tiefer ist das Auge im Sitzen
   LEIB = 0.75; // wer einem näher kommt, wird nicht gezeichnet, sonst sähe man durch ihn hindurch
 
 const TASTEN = {
@@ -51,14 +52,40 @@ function welt(art, tore) {
   return welten.get(k);
 }
 
+/** Ein Gewand, zusammengelegt am Boden, an einer Ecke brennt es */
+function zeichneGewand(netz, { x, y, z }) {
+  for (const [dx, dy, h, b, l] of [
+    [0, 0, 0, 1.9, 1.3],
+    [0.12, -0.08, 0.16, 1.55, 1.05],
+    [-0.1, 0.1, 0.32, 1.1, 0.8],
+  ])
+    netz.box(x + dx - b / 2, y + dy - l / 2, z + h, b, l, 0.17, h > 0.3 ? '#b9ab90' : '#e9e1cf', 0);
+  netz.fuege('flammen', { id: 9001, x: x + 0.45, y: y + 0.2, z: z + 0.4, breite: 0.7, hoehe: 0.9, licht: 0.6 });
+}
+
 /**
  * @param griff Element über dem Bild, das Maus und Finger entgegennimmt
  * @param o.wippen Kopf bewegt sich beim Gehen
  * @param o.schild (ort) => void: ein Ortsschild im Bild wurde angetippt
  * @param o.hinaus () => void: Das Tor des Heichal wurde geschlossen, man steht jetzt davor
+ * @param o.spiel Rolle zum Mitspielen: { figuren, regel, befehle, startwert } (kern/rollen/…)
+ * @param o.ereignis (e) => void: was im Kern geschehen ist
+ * @param o.ton Geräusche (ton/index.js)
  * @param o.daumen (stand) => void: zeichnet das Daumenfeld; stand = { x, y, dx, dy } oder null
  */
-export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, schild = () => {}, hinaus = () => {} }) {
+export function erzeugeGang(
+  griff,
+  {
+    start,
+    wippen = true,
+    spiel = null,
+    ton = null,
+    daumen = () => {},
+    schild = () => {},
+    hinaus = () => {},
+    ereignis = () => {},
+  },
+) {
   const camera = mikdash.camera;
   let art = bauart();
   const kern = erzeugeKern({
@@ -68,7 +95,10 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
       ausweichen: (f, n) => welt(art, tore).wege.ausweichen(f, n),
     }),
     tore: mikdash.torOffen ? 'offen' : 'zu',
-    figuren: [{ id: ICH, art: 'spieler', steuert: 'spieler', x: start[0], y: start[1], d: start[2] }],
+    figuren: spiel?.figuren ?? [{ id: ICH, art: 'spieler', steuert: 'spieler', x: start[0], y: start[1], d: start[2] }],
+    regeln: spiel ? [spiel.regel] : [],
+    befehle: spiel?.befehle,
+    startwert: spiel?.startwert ?? 1,
   });
   const figuren = erzeugeKernfiguren(kern);
   const ich = () => kern.zustand.figuren[ICH];
@@ -83,7 +113,11 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
     stock = [0, 0], // Daumenfeld, −1 … 1
     gesendet = '',
     umgesehen = -9, // wann zuletzt jemand selbst den Blick geführt hat
-    leute = [];
+    leute = [],
+    tief = 0, // sitzend liegt das Auge tiefer
+    hinsehen = null, // Richtung, in die sich der Blick von selbst wendet
+    gewand = null, // abgelegtes Gewand mit kleiner Flamme, siehe folgen.js
+    laeufer = new Map(); // Figur → Weg seit ihrem letzten Schritt
 
   // ---- Eingabe ----
 
@@ -91,6 +125,7 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
     d = winkel(d + dx);
     neige = Math.max(-NEIGE, Math.min(NEIGE, neige + dy));
     umgesehen = elapsed;
+    hinsehen = null;
   };
   const taste = (e, an) => {
     const t = TASTEN[e.code];
@@ -101,6 +136,7 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
     e.preventDefault();
     e.stopPropagation();
     gedrueckt.add(t);
+    ton?.starte();
     // Auch ein Druck, der kürzer ist als ein Bild, bricht einen angetippten Weg ab; umsehen darf man sich dabei.
     if (!e.repeat && !/^dreh|zuegig/.test(t) && ich().auftrag?.art === 'geheZu') halteAn();
   };
@@ -115,6 +151,7 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
   const REICHWEITE = 52; // Bildpunkte vom Mittelpunkt des Daumenfelds bis zum vollen Tempo
   const druck = (e) => {
     if (e.button > 0) return;
+    ton?.starte();
     griff.setPointerCapture?.(e.pointerId);
     const r = griff.getBoundingClientRect(),
       x = e.clientX - r.left,
@@ -215,6 +252,11 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
       seit = (gedrueckt.has('rechts') ? 1 : 0) - (gedrueckt.has('links') ? 1 : 0) + stock[0];
     const l = Math.hypot(vor, seit);
     if (!l) return null;
+    // Wer sitzt und losgehen will, steht erst auf.
+    if (ich().tut) {
+      if (ich().tut.was === 'sitzen') gang.wache('aufstehen');
+      return null;
+    }
     if (l > 1) [vor, seit] = [vor / l, seit / l];
     // Am Rand des Daumenfelds oder mit Umschalt geht es zügig.
     const voll = gedrueckt.has('zuegig') ? LAUFEN : l > 0.96 && stock[1] < -0.8 ? GEHEN * 1.6 : GEHEN,
@@ -252,9 +294,22 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
       gesendet = text;
     }
     for (zeit += dt; zeit >= SCHRITT; zeit -= SCHRITT) {
-      const geschehen = kern.schritt();
+      const [x, y] = [ich().x, ich().y],
+        geschehen = kern.schritt();
       figuren.nach();
-      if (geschehen.some((e) => e.art === 'hinaus' && e.wer === ICH)) hinaus();
+      // Versetzt, etwa bis kurz vor die nächste Wache: Der Blick kommt mit.
+      if (Math.hypot(ich().x - x, ich().y - y) > 3) {
+        figuren.nach();
+        d = ich().d;
+        neige = 0;
+        hoehe = ich().z;
+      }
+      for (const e of geschehen) {
+        if (e.art === 'hinaus' && e.wer === ICH) hinaus();
+        if (e.art === 'beginnt' && e.was === 'stab') klopfe(e.wer);
+        ereignis(e);
+      }
+      if (ton) schritte();
     }
     const f = ich(),
       auftrag = f.auftrag?.art === 'geheZu';
@@ -268,13 +323,22 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
       d = winkel(d + rest * Math.min(1, dt * 2.2));
       neige += (-0.04 - neige) * Math.min(1, dt * 1.5);
     }
+    if (hinsehen !== null && !auftrag && !eigen) {
+      const rest = winkel(hinsehen - d);
+      d = winkel(d + rest * Math.min(1, dt * 3));
+      neige += (0 - neige) * Math.min(1, dt * 2);
+      if (Math.abs(rest) < 0.02) hinsehen = null;
+    }
+    const was = f.tut?.was;
+    tief += ((TIEF[was] ?? 0) - tief) * (1 - Math.exp(-dt * 2.4));
+    if (was === 'schlafen') neige += (-0.7 - neige) * (1 - Math.exp(-dt * 0.9));
     hoehe = Math.abs(n.z - hoehe) > 4 ? n.z : hoehe + (n.z - hoehe) * (1 - Math.exp(-dt * 9));
     gangzeit += v * dt;
     schwung += (Math.min(1, v / GEHEN) - schwung) * Math.min(1, dt * 6);
     const wipp = gang.wippen ? Math.sin(gangzeit * 2.3) * 0.055 * schwung : 0,
       wieg = gang.wippen ? Math.sin(gangzeit * 1.15) * 0.04 * schwung : 0;
     camera.ich = {
-      auge: [n.x - Math.cos(d) * wieg, hoehe + AUGE + wipp, n.y + Math.sin(d) * wieg],
+      auge: [n.x - Math.cos(d) * wieg, hoehe + AUGE - tief + wipp, n.y + Math.sin(d) * wieg],
       d,
       neige,
       weite: W < H ? 1.25 : 1.02, // hochkant braucht mehr Höhe, damit die Breite nicht zum Schlüsselloch wird
@@ -284,6 +348,27 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
     camera.distance = 52;
     camera.yaw = Math.atan2(-Math.cos(d), -Math.sin(d));
     camera.pitch = 0.3;
+    if (ton) {
+      const [x, h, y] = camera.ich.auge;
+      ton.hoerer(x, y, h, d);
+      for (const [id, g] of Object.entries(kern.zustand.figuren))
+        if ([g.prop].flat().includes('fackel')) ton.quelle(id, { art: 'fackel', x: g.x, y: g.y, z: g.z + 3 });
+    }
+  }
+  /** Schritte aller Figuren des Kerns, je Ellen Weg einer */
+  function schritte() {
+    for (const [id, f] of Object.entries(kern.zustand.figuren)) {
+      const v = Math.hypot(f.vx, f.vy);
+      if (v < 0.4) continue;
+      const weg = (laeufer.get(id) ?? 0) + v * SCHRITT,
+        mass = v > 4 ? 2.1 : 1.45;
+      laeufer.set(id, weg % mass);
+      if (weg >= mass) ton.einmal('schritt', { x: f.x, y: f.y, z: f.z, tempo: v, laut: id === ICH ? 0.6 : 1 });
+    }
+  }
+  function klopfe(wer) {
+    const f = kern.zustand.figuren[wer];
+    setTimeout(() => ton?.einmal('stab', { x: f.x, y: f.y, z: f.z }), 550); // die Bewegung StaffTap setzt dann auf
   }
 
   const gang = {
@@ -313,7 +398,23 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
       umgesehen = -9;
     },
     los,
+    get zustand() {
+      return kern.zustand;
+    },
+    /** Befehl an die Regeln der Wache */
+    wache: (was) => void kern.befehl({ art: 'wache', wer: ICH, was }),
+    /** Wendet den Blick ruhig zu jemandem, bis man selbst schaut */
+    blicke(ziel) {
+      const f = ich();
+      if (elapsed - umgesehen > 1.5) hinsehen = Math.atan2(ziel.x - f.x, ziel.y - f.y);
+    },
+    gewand(an) {
+      const f = ich(),
+        [x, y] = [f.x + Math.sin(d + 0.6) * 4.2, f.y + Math.cos(d + 0.6) * 4.2];
+      gewand = an ? { x, y, z: kern.gelaende.boden(x, y) } : null;
+    },
     ende() {
+      for (const id of Object.keys(kern.zustand.figuren)) ton?.quelle(id, null);
       for (const [wo, art, f, c] of horcht) wo.removeEventListener(art, f, c);
       los();
       mikdash.fuss = null;
@@ -331,6 +432,8 @@ export function erzeugeGang(griff, { start, wippen = true, daumen = () => {}, sc
     bild,
     figuren(netz) {
       figuren.zeichne(netz, zeit / SCHRITT, elapsed, ICH);
+      spiel?.zeichne?.(netz);
+      if (gewand) zeichneGewand(netz, gewand);
       const f = ich();
       leute = [];
       if (!netz.agenten) return;

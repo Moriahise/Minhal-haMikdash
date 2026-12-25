@@ -101,10 +101,12 @@ function tagVon(iso, liste, v) {
 // ---------- Nacht (Middot 1:1–2; Tamid 1:1; Rambam, Beit HaBechira 8) ----------
 // Stelle, Blick, Weg vom Tor zum Posten. weit = Ellen, die ein Wächter auf und ab geht; Kohanim innen, Levi’im außen.
 const CHEL_S = 157;
+/** Spielt jemand die Nachtwache (oberflaechen/erleben), zeichnet sie der Rechenkern; hier bleiben die Kohanim innen. */
+export const WACHT = { spiel: false };
 const WACHEN = [
   { p: [122, 138], z: 45.6, d: NORD, k: 1, weit: 3, weg: [] }, // Beit Awtinas, Obergemach
   { p: [122, -6], z: 45.6, d: SUED, k: 1, weit: 3, weg: [] }, // Beit HaNizoz, Obergemach
-  { p: [35, 3], d: SUED, k: 1, weit: 2.6, von: MOKED, weg: AUS_MOKED },
+  { p: [32, -19], d: SUED, k: 1, weit: 0, von: MOKED, weg: [AUS_MOKED[0]] }, // im profanen Teil
   { p: [110, 380], d: NORD, weit: 3, von: CHULDA_W, weg: [] },
   { p: [190, 380], d: NORD, weit: 3, von: CHULDA_O, weg: [] },
   { p: [-92, M], d: OST, weit: 3, von: KIPONOS, weg: [[-96, M]] },
@@ -171,7 +173,7 @@ const WACHEN = [
   { p: [80, 149], d: SUED, weit: 3, von: [80, 138], weg: [] },
   { p: [122, 150], d: SUED, weit: 3, von: [122, 138], weg: [] },
   { p: [80, -14], d: NORD, weit: 3, von: KORBANTOR, weg: [] },
-  { p: [344, M], d: OST, weit: 3, von: [330, M], weg: [] },
+  { p: [194, M], d: OST, weit: 3, von: [222, M], weg: [] }, // vor Nikanor (Middot 1:4; Rosch zu Tamid 27a)
   {
     p: [-11, -11],
     d: NORD,
@@ -184,13 +186,13 @@ const WACHEN = [
     ],
   },
   {
-    p: [342, -11],
+    p: [187, -11],
     d: NORD,
     weit: 3,
     von: NIZOZ,
     weg: [
       [122, -23],
-      [342, -23],
+      [187, -23],
     ],
   },
   {
@@ -204,13 +206,13 @@ const WACHEN = [
     ],
   },
   {
-    p: [342, 146],
+    p: [187, 146],
     d: SUED,
     weit: 3,
     von: [122, 138],
     weg: [
       [122, CHEL_S],
-      [342, CHEL_S],
+      [187, CHEL_S],
     ],
   },
   {
@@ -274,20 +276,23 @@ const RUNDE = [
     w: [
       [385, M],
       [348, M],
+      [198.5, M],
     ],
   },
   { p: 16 },
+  // Nachts sind die Tore der Asara zu: durch die Ezrat Naschim zurück und außen herum
   {
     w: [
-      [347, M],
-      [347, -15],
-      [343.5, -15],
+      [348, M],
+      [348, -23],
+      [187, -23],
+      [187, -15],
     ],
   },
   { p: 18 },
   {
     w: [
-      [343, -33],
+      [187, -33],
       [80, -33],
       [80, -18],
     ],
@@ -351,13 +356,15 @@ const RUNDE = [
   {
     w: [
       [126, CHEL_S],
-      [342, CHEL_S],
-      [342, 150],
+      [187, CHEL_S],
+      [187, 150],
     ],
   },
   { p: 20 },
   {
     w: [
+      [187, CHEL_S],
+      [342, CHEL_S],
       [347, 148],
       [347, 70],
       [385, 66],
@@ -449,8 +456,9 @@ function rundgang(ab, bis) {
   return p;
 }
 function nachtwache(ab, bis) {
-  const gang = rundgang(ab + min(240, (bis - ab) * 0.04), bis);
+  const gang = WACHT.spiel ? null : rundgang(ab + min(240, (bis - ab) * 0.04), bis);
   WACHEN.forEach((q, i) => {
+    if (WACHT.spiel && !q.k) return;
     const weg = [...q.weg, q.p],
       von = q.von || q.p,
       dauer = laenge([von, ...weg]) / 2.8,

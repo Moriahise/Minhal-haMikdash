@@ -28,6 +28,7 @@ const HOERT = 24, // ab hier sieht ein Wächter die Fackeln kommen und steht auf
   GRUSSWEITE = 8,
   AM_POSTEN = 9, // so weit darf man umhergehen und steht noch auf seiner Wache
   NACHBARN = 60, // kürzere Zuwege beginnen eine Wache früher
+  ERSTER = 95, // beim ersten Gang kommt er bald
   ANMARSCH = 130, // so weit entfernt erscheint der Aufseher in der Rolle des Levi
   VORAUS = 8, // weiter als das laufen die Fackelträger dem Spieler nicht davon
   // Müdigkeit je Sekunde; Annahme, damit eine Wache Aufmerksamkeit verlangt und nicht ermüdet
@@ -143,10 +144,10 @@ export function erzeugeWache({ rolle = 'levi', posten = 0, fackeln = true } = {}
   // ---------- Der Zug: zwei Fackelträger, dahinter der Aufseher ----------
   /** Wo die drei vor einem Wächter stehen; sie kommen auf dem Weg `weg` */
   function plaetze(k, ziel, weg) {
-    const vorn = vorEnde(weg, 3),
-      hinten = vorEnde(weg, 4),
+    const vorn = vorEnde(weg, 4.4),
+      hinten = vorEnde(weg, 4.2),
       [qx, qy] = [Math.cos(vorn.d), -Math.sin(vorn.d)];
-    return [...[1.9, -1.9].map((s) => frei(k, vorn.x + qx * s, vorn.y + qy * s)), [hinten.x, hinten.y]];
+    return [...[2.4, -2.4].map((s) => frei(k, vorn.x + qx * s, vorn.y + qy * s)), [hinten.x, hinten.y]];
   }
   /** Der Zug macht sich zur nächsten Wache auf. */
   function brichAuf(k, ueber = UEBER.get(k.zustand.wache.naechster) ?? []) {
@@ -213,7 +214,7 @@ export function erzeugeWache({ rolle = 'levi', posten = 0, fackeln = true } = {}
     w.kommt = true;
     w.gemeldet = false;
     w.naechster = nr;
-    return dazu + ruecke(k, ANMARSCH - dazu);
+    return dazu + ruecke(k, (w.gang > 1 ? ANMARSCH : ERSTER) - dazu);
   }
   /** Die Träger gehen voran, aber nicht davon; bleibt einer hängen, sucht er neu. */
   function fuehreZug(k) {
@@ -324,13 +325,13 @@ export function erzeugeWache({ rolle = 'levi', posten = 0, fackeln = true } = {}
     }
     // »Und sie sagen: Was ist das für eine Stimme in der Asara?« (Middot 1:2)
     else if (w.phase === 'stimmen') {
-      if (!w.stimme && t > 3) {
+      if (!w.stimme && t > 5) {
         w.stimme = 1;
         k.melde('sagt', null, { satz: 'frage' });
-      } else if (w.stimme === 1 && t > 7) {
+      } else if (w.stimme === 1 && t > 10) {
         w.stimme = 2;
         k.melde('sagt', null, { satz: 'auskunft' });
-      } else if (t > 13) {
+      } else if (t > 16) {
         delete w.stimme;
         vorbei(k, 'geweckt');
       }
@@ -354,6 +355,7 @@ export function erzeugeWache({ rolle = 'levi', posten = 0, fackeln = true } = {}
       nr = w.naechster;
     w.besucht++;
     if (levi && nr === posten) w.kommt = false;
+    w.folgt = false; // weiter geht es, wenn der Spieler will
     k.melde('vorbei', waechter(k, nr).id, { wie, nr });
     w.naechster = (nr + 1) % POSTEN.length;
     if (!levi && w.besucht >= POSTEN.length) {

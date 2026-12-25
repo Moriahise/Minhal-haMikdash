@@ -9,7 +9,9 @@ import { plan, sim } from '../simulation/engine.js';
 import { ALTAR, ASARA, HOEHE, standhoehe } from './masse.js';
 import { fackelflamme } from '../scene/fackel.js';
 import { aufWeg, laenge } from './handlung.js';
-import { baueTageslauf } from './tageslauf.js';
+import { WACHT, baueTageslauf } from './tageslauf.js';
+import { POSTEN } from '../dienste/nachtwache.js';
+import { ORTE } from '../dienste/schema.js';
 
 const K = 1.13; // Mensch von 3½ Ellen bei 3,1 Einheiten je Größe 1
 const M = ASARA.mitte;
@@ -277,41 +279,20 @@ function kohanimImHof(n) {
         });
   });
 }
-/** 24 Nachtposten: drei der Kohanim, 21 der Levi’im (Middot 1:1; Tamid 1:1) */
-const POSTEN = [
-  [122, 138, 45.6, NORD, 1], // Awtinas, oben
-  [122, -6, 45.6, SUED, 1], // Nizoz, oben
-  [35, 3, null, SUED, 1], // Beit HaMoked
-  [110, 380, null, NORD],
-  [190, 380, null, NORD],
-  [-92, M, null, OST],
-  [150, -108, null, SUED],
-  [394, M, null, WEST], // fünf Tore des Berges
-  [-92, -107, null, OST],
-  [392, -107, null, WEST],
-  [-92, 377, null, OST],
-  [392, 377, null, WEST], // vier Ecken innen
-  [40, 149, null, SUED],
-  [80, 149, null, SUED],
-  [122, 149.5, null, SUED],
-  [80, -14, null, NORD],
-  [344, M, null, OST], // fünf Tore der Asara, außen
-  [-11, -11, null, NORD],
-  [340, -11, null, NORD],
-  [-11, 146, null, SUED],
-  [340, 146, null, SUED], // vier Ecken außen
-  [66, -9, null, NORD], // Kammer des Korban
-  [70, 146, null, SUED], // Kammer der Parochet
-  [-10, M, null, WEST], // hinter dem Kapporet
-];
+/** 24 Nachtposten: drei der Kohanim, 21 der Levi’im (Middot 1:1; Tamid 1:1), aus dem Dienstblatt */
+const OBEN = 45.6; // Boden der Obergemächer Awtinas und Nizoz
+const NACHTPOSTEN = POSTEN.map((p) => ({
+  ...ORTE[p.ort],
+  d: p.d,
+  kohen: p.wer === 'kohen',
+  oben: /awtinas|nizoz/.test(p.ort),
+}));
 function nachtwache() {
-  POSTEN.forEach(([x, y, z, d, k], i) =>
-    steh(3300 + i, x, y, {
-      role: k ? 'priest' : 'leviguard',
-      dreh: d,
-      ...(z ? { z } : {}),
-    }),
-  );
+  NACHTPOSTEN.forEach(({ x, y, d, kohen, oben }, i) => {
+    if (WACHT.spiel && !kohen) return; // dann zeichnet der Rechenkern die Levi’im
+    steh(3300 + i, x, y, { role: kohen ? 'priest' : 'leviguard', dreh: d, ...(oben && { z: OBEN }) });
+  });
+  if (WACHT.spiel) return;
   // Der Aufseher des Tempelbergs geht mit Fackeln von Posten zu Posten (Middot 1:2)
   const W = [
     [180, 372],

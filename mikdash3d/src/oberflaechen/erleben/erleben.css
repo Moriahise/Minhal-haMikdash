@@ -140,3 +140,136 @@
     transition: none;
   }
 }
+
+/* ---- Rolle zum Mitspielen (wache.js): eine Zeile, eine Quelle, ein Knopf ---- */
+
+.er-rolle .bt-karte,
+.er-rolle .bt-hinweis {
+  display: none;
+}
+.er-aufgabe {
+  position: absolute;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(520px, 100% - 32px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.er-kasten {
+  position: relative;
+  display: grid;
+  gap: 5px;
+  overflow: hidden;
+  padding: 12px 20px;
+  border: 1px solid var(--ob-linie);
+  border-radius: var(--ob-ecke);
+  background: var(--ob-flaeche);
+  box-shadow: var(--ob-schatten);
+  color: var(--ob-text);
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: center;
+}
+.er-kasten > [hidden] {
+  display: none;
+}
+.er-spruch {
+  color: var(--ob-gold-hell);
+  font-size: 21px;
+  line-height: 1.45;
+}
+.er-frist {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--ob-gold-hell);
+  transform-origin: left;
+  transition: transform 0.25s linear;
+}
+.er-tat,
+.er-tat:hover {
+  box-sizing: border-box;
+  min-width: 200px;
+  min-height: 48px;
+  padding: 10px 24px;
+  border: 1px solid transparent;
+  border-radius: var(--ob-ecke);
+  background: var(--ob-gold);
+  box-shadow: var(--ob-schatten);
+  color: #14211c;
+  font: 600 16px/1.3 var(--ob-schrift);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.er-tat:hover {
+  background: var(--ob-gold-hell);
+}
+.er-tat.er-leise {
+  border-color: var(--ob-linie);
+  background: var(--ob-flaeche);
+  color: var(--ob-text);
+  font-weight: 400;
+}
+.er-tat[hidden] {
+  display: none;
+}
+.er-tat[disabled] {
+  opacity: 0.5;
+}
+.er-tat:focus-visible {
+  outline: 2px solid var(--ob-gold-hell);
+  outline-offset: 3px;
+}
+.er-schleier {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background: #020405;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .er-aufgabe {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 62px);
+    left: max(12px, env(safe-area-inset-left));
+    justify-items: stretch;
+    gap: 8px;
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+  .er-kasten {
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+  .er-spruch {
+    font-size: 19px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .er-aufgabe {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: auto;
+    justify-items: stretch;
+    gap: 8px;
+    max-width: 340px;
+    transform: none;
+  }
+  .er-kasten {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  .er-spruch {
+    font-size: 17px;
+  }
+  .er-tat {
+    min-height: 44px;
+  }
+}

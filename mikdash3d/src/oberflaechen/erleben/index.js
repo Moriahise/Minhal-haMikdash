@@ -3,17 +3,27 @@
 import './erleben.css';
 import { country } from '../../data/orte.js';
 import { mikdash, waehleBlick, zeigeMikdashOrt } from '../../mikdash/ansicht.js';
+import { ALTAR } from '../../mikdash/masse.js';
 import { STUFEN, imMoked, stufe } from '../../mikdash/kedusha.js';
-import { events, modal, toast } from '../../simulation/engine.js';
+import { WACHT } from '../../mikdash/tageslauf.js';
+import { ICH, POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
+import { fackelflamme } from '../../scene/fackel.js';
+import { ECHTZEIT, events, modal, plan, refresh, save, sim, toast } from '../../simulation/engine.js';
+import { sunlight } from '../../simulation/tagesablauf.js';
+import { erzeugeTon } from '../../ton/index.js';
+import { view } from '../../ui/karte.js';
+import { daempfe } from '../../ui/musik.js';
 import { roomView } from '../../ui/raumpanel.js';
 import { erzeugeAnsicht } from '../betrachten/index.js';
-import { neu, schreibe, seitenmenue } from '../betrachten/hilfen.js';
-import { dienstname, gezeigt, inDenMikdash } from '../betrachten/szene.js';
+import { neu, schreibe, seitenmenue, unterseite } from '../betrachten/hilfen.js';
+import { dienstname, gezeigt, inDenMikdash, stelleUhr } from '../betrachten/szene.js';
 import { wechsle } from '../rahmen.js';
 import { erzeugeGang } from './gehen.js';
 import { ORTE_ZU_FUSS, platzZum } from './orte.js';
+import { erzeugeWachspiel } from './wache.js';
 
 const WIPPEN = 'minhal_3d_wippen';
+const GERAEUSCHE = 'minhal_3d_geraeusche';
 const RUHIG = matchMedia('(prefers-reduced-motion: reduce)');
 const GROB = matchMedia('(pointer: coarse)');
 const STUFE = new Map(STUFEN.map((s) => [s.id, s]));
@@ -34,6 +44,8 @@ STUFE.set('moked-heilig', {
 const wo = (x, y) => (imMoked(x, y) ? `moked-${imMoked(x, y)}` : stufe(x, y));
 
 let gang = null,
+  spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }
+  ton = null,
   huelle = null,
   letzte = null, // Stufe, auf der man zuletzt stand
   zuletzt = null, // wo man die Ansicht verlassen hat
@@ -57,6 +69,105 @@ function setzeWippen(an) {
   }
 }
 
+// ---- Geräusche ----
+
+const hoert = () => {
+  try {
+    return localStorage.getItem(GERAEUSCHE) !== 'aus';
+  } catch {
+    return true;
+  }
+};
+function setzeGeraeusche(an) {
+  ton.starte(); // ein Tippen im Menü genügt dem Browser als Erlaubnis
+  ton.an(an);
+  try {
+    localStorage.setItem(GERAEUSCHE, an ? 'an' : 'aus');
+  } catch {
+    // ohne Speicher gilt es nur für diese Sitzung
+  }
+}
+
+// ---- Rollen: die Nachtwache mitspielen ----
+
+/** An diesen Tagen wird keine Fackel getragen (Dienstblatt, Gerät »Fackeln«). */
+const ohneFeuer = () => (plan.fest.shabbat ? 'Schabbat' : plan.fest.code.includes('yk') ? 'Jom Kippur' : null);
+/** Die Nacht nach Mitternacht, damit der Tag derselbe bleibt: 0 = eine halbe Stunde danach, 1 = Morgengrauen */
+function stelleNacht(anteil) {
+  const morgen = sunlight(sim.iso).rise - 1.2; // Amud HaSchachar
+  stelleUhr(Math.round((0.5 + (morgen - 0.5) * anteil) * 60));
+  sim.speed = ECHTZEIT;
+  sim.running = true;
+  refresh(true);
+  save();
+}
+/** Am Schabbat brennen Lichter, die seit dem Vorabend stehen: ein Leuchter neben jeder Wache */
+function zeichneLichter(netz) {
+  for (const [i, p] of POSTEN.entries()) {
+    const x = p.x + Math.cos(p.d) * 2.6,
+      y = p.y - Math.sin(p.d) * 2.6,
+      z = gang.kern.gelaende.boden(x, y);
+    if (gang.kern.gelaende.stoesst(x, y, z, { r: 0.2 })) continue;
+    netz.cylinder(x, y, z, 0.09, 2.7, '#6d4a2c', 6, 0.12);
+    fackelflamme(netz, 9100 + i, x, y, z - 0.1, p.d, 1, 0.8);
+  }
+}
+function beginneRolle(rolle, posten) {
+  inDenMikdash();
+  spiel?.tafel.entferne();
+  const ruhe = ohneFeuer(),
+    regeln = erzeugeWache({ rolle, posten, fackeln: !ruhe });
+  mikdash.torOffen = false; // es ist Nacht; das Bild folgt mit dem nächsten Takt
+  stelleNacht(0);
+  WACHT.spiel = view.ohneSchilder = true; // Schilder stünden vor den Gesichtern
+  spiel = { rolle, posten, tafel: null };
+  richteGang(null, {
+    ...regeln,
+    startwert: (Date.now() / 1000) | 0,
+    zeichne: ruhe ? zeichneLichter : null,
+  });
+  spiel.tafel = erzeugeWachspiel({
+    eltern: huelle.eltern,
+    gang,
+    rolle,
+    ruhe,
+    uhr: stelleNacht,
+    beende: () => beendeRolle(),
+  });
+}
+/** Zurück zum freien Gehen, dort, wo man steht */
+function beendeRolle() {
+  if (!spiel) return;
+  spiel.tafel.entferne();
+  spiel = null;
+  WACHT.spiel = view.ohneSchilder = false;
+  richteGang(gang.ort);
+}
+const rollenname = () =>
+  spiel && (spiel.rolle === 'levi' ? `Levi · ${POSTEN[spiel.posten].name}` : 'Isch Har HaBajit · Runde');
+const GRUPPEN = [
+  ['Tore des Tempelbergs', /^(chulda|schuschan|tadi|kiponos)/],
+  ['Ecken des Tempelbergs', /^berg-/],
+  ['Tore der Asara', /^(tor-|nikanor)/],
+  ['Ecken der Asara', /^asara-/],
+  ['Kammern und hinter dem Haus', /^(kammer-|hinter-)/],
+];
+const wachtposten = () =>
+  GRUPPEN.flatMap(([gruppe, muster]) =>
+    POSTEN.flatMap((p, i) =>
+      muster.test(p.id)
+        ? [
+            {
+              text: p.name,
+              gruppe,
+              aktiv: spiel?.rolle === 'levi' && spiel.posten === i,
+              wahl: () => beginneRolle('levi', i),
+            },
+          ]
+        : [],
+    ),
+  );
+
 /** Nachts ist der Heichal geschlossen; wer dorthin will, steht vor dem Ulam. */
 const offenerPlatz = (ort) =>
   !mikdash.torOffen && stufe(...ort) === 'heichal' ? ORTE_ZU_FUSS.find((o) => o.id === 'ulam').ort : ort;
@@ -66,14 +177,36 @@ const ortsmenue = (knopf) =>
     klasse: 'bt-ortsfeld',
     seiten: {
       haupt: {
-        titel: () => 'Zu Fuß',
-        inhalt: () => [
+        titel: () => rollenname() || 'Zu Fuß',
+        inhalt: (gehe) => [
+          ...(spiel
+            ? [
+                {
+                  text: 'Wache beenden',
+                  unterzeile: 'frei umhergehen',
+                  gruppe: 'Rolle',
+                  handlung: true,
+                  wahl: beendeRolle,
+                },
+              ]
+            : []),
+          {
+            ...unterseite('Levi auf Wache', '', gehe, 'posten', 'Rolle'),
+            unterzeile: 'eine Nacht an einem der 21 Posten',
+          },
+          {
+            text: 'Isch Har HaBajit',
+            unterzeile: 'mit Fackeln von Wache zu Wache',
+            gruppe: 'Rolle',
+            aktiv: spiel?.rolle === 'isch',
+            wahl: () => beginneRolle('isch', 0),
+          },
           {
             text: 'Zum Dienst',
             unterzeile: dienstname(gezeigt()),
             gruppe: 'Jetzt',
             handlung: true,
-            wahl: () => gang?.stelle(offenerPlatz(platzZum(gezeigt() ?? events[0]))),
+            wahl: () => (beendeRolle(), gang?.stelle(offenerPlatz(platzZum(gezeigt() ?? events[0])))),
           },
           ...ORTE_ZU_FUSS.map((o) => ({
             text: o.name,
@@ -81,7 +214,7 @@ const ortsmenue = (knopf) =>
             gesperrt: offenerPlatz(o.ort) !== o.ort,
             gruppe: o.gruppe,
             handlung: true,
-            wahl: () => gang?.stelle(o.ort),
+            wahl: () => (beendeRolle(), gang?.stelle(o.ort)),
           })),
           {
             text: 'Kopf wippt beim Gehen',
@@ -90,9 +223,18 @@ const ortsmenue = (knopf) =>
             bleibtOffen: true,
             wahl: () => setzeWippen(!gang.wippen),
           },
+          {
+            text: 'Geräusche',
+            unterzeile: 'Schritte, Fackeln, Feuer, Nacht',
+            gruppe: 'Einstellung',
+            aktiv: hoert(),
+            bleibtOffen: true,
+            wahl: () => setzeGeraeusche(!hoert()),
+          },
           { text: 'Von außen betrachten', gruppe: 'Einstellung', handlung: true, wahl: () => wechsle('betrachten') },
         ],
       },
+      posten: { titel: () => 'Wo hältst du Wache?', inhalt: wachtposten },
     },
   });
 
@@ -123,9 +265,20 @@ function beginne(eltern) {
   griff.setAttribute('aria-hidden', 'true');
   document.body.prepend(griff);
   eltern.append(feld, tafel);
-  huelle = { griff, feld, tafel, name, he, regel, quelle };
+  huelle = { eltern, griff, feld, tafel, name, he, regel, quelle };
+  ton = erzeugeTon({ an: hoert(), musik: daempfe });
+  ton.quelle('altar', { art: 'feuer', x: (ALTAR.x0 + ALTAR.x1) / 2, y: (ALTAR.y0 + ALTAR.y1) / 2, z: ALTAR.z + 10 });
+  richteGang(offenerPlatz(zuletzt ?? ORTE_ZU_FUSS[0].ort));
+}
+/** Baut die eigene Figur neu auf: frei an einem Ort oder mit den Regeln einer Rolle */
+function richteGang(start, regeln = null) {
+  const { griff, feld } = huelle;
+  gang?.ende();
   gang = erzeugeGang(griff, {
-    start: offenerPlatz(zuletzt ?? ORTE_ZU_FUSS[0].ort),
+    start,
+    spiel: regeln,
+    ton,
+    ereignis: (e) => spiel?.tafel?.ereignis(e),
     wippen: wippt(),
     hinaus: () => toast('Das Tor des Heichal wird geschlossen. Du stehst jetzt im Ulam.'),
     schild(ort) {
@@ -147,9 +300,22 @@ function takt() {
   // Raum von innen oder ein anderes Thema: Dort gilt die gewöhnliche Kamera.
   const hier = !roomView && country.scope === 'mikdash';
   huelle.griff.hidden = huelle.feld.hidden = huelle.tafel.hidden = !hier;
-  if (!hier) return gang.los();
+  if (!hier) {
+    if (spiel) beendeRolle();
+    return gang.los();
+  }
+  if (spiel) {
+    // Wer die Uhr auf den Tag stellt, beendet damit die Wache.
+    const h = sim.h;
+    if (h > sunlight(sim.iso).rise && h < sunlight(sim.iso).set) {
+      beendeRolle();
+      toast('Es ist Tag: Die Nachtwache ist zu Ende.');
+    } else spiel.tafel.zeige();
+  }
   const [x, y] = gang.ort,
-    s = wo(x, y);
+    s = wo(x, y),
+    halle = /^chel|^moked|^berg/.test(s ?? '') ? 'offen' : 'halle';
+  ton.umgebung({ nacht: mikdash.torOffen ? 0 : 1, raum: imMoked(x, y) || s === 'heichal' ? 'innen' : halle });
   // Wer weitergeht, liest wieder, wo er ist.
   if (gefragt && Math.hypot(x - gefragt[0], y - gefragt[1]) > 8) {
     gefragt = null;
@@ -162,10 +328,13 @@ function takt() {
 }
 function ende() {
   clearTimeout(uhr);
+  spiel?.tafel.entferne();
+  WACHT.spiel = view.ohneSchilder = false;
   zuletzt = gang.ort;
   gang.ende();
+  ton.ende();
   huelle.griff.remove();
-  gang = huelle = null;
+  gang = huelle = spiel = ton = null;
   mikdash.blick = '';
   if (roomView || country.scope !== 'mikdash') waehleBlick('asara', true);
 }
@@ -183,6 +352,10 @@ function anleitung() {
         ['Hingehen', 'Eine Stelle am Boden anklicken: Der Weg wird von selbst gesucht.'],
       ];
   zeilen.push(
+    [
+      'Nachtwache',
+      'Unter »Ort« wählst du eine Rolle: Levi auf Wache oder Isch Har HaBajit. Unten steht immer, was gerade zu tun ist; ein Knopf genügt.',
+    ],
     ['Ort', 'Stellt dich an ein Tor, in einen Hof oder zu dem Dienst, der gerade geschieht.'],
     [
       'Tore',
@@ -211,7 +384,7 @@ export const erleben = erzeugeAnsicht({
     maus: 'W A S D gehen · Ziehen schaut',
     finger: 'Links gehen · rechts umsehen',
   },
-  ortsname: () => (gang && letzte ? STUFE.get(letzte).name : 'Ort'),
+  ortsname: () => rollenname() || (gang && letzte ? STUFE.get(letzte).name : 'Ort'),
   beginne,
   takt,
   ende,
