@@ -274,6 +274,7 @@ const orbit3 = () =>
             ? country.bik.camera
             : scene3d.camera;
 function camera3Matrices() {
+  if (orbit3().ich) return ichMatrizen(orbit3().ich);
   const c = orbit3(),
     pitch = Math.max(0.14, Math.min(Math.PI / 2 - 0.008, c.pitch)),
     aspect = W / H,
@@ -293,6 +294,14 @@ function camera3Matrices() {
   scene3d.projection = projection;
   scene3d.matrix = M4.mul(projection, viewM);
   return scene3d.matrix;
+}
+/** Blick eines Menschen: auge [x, Höhe, y], d Richtung (0 = Süden, π/2 = Osten), neige nach oben, weite in Bogenmaß */
+function ichMatrizen({ auge, d, neige, weite }) {
+  const vor = [Math.sin(d) * Math.cos(neige), Math.sin(neige), Math.cos(d) * Math.cos(neige)];
+  scene3d.eye = [...auge];
+  scene3d.viewMatrix = M4.look(auge, V3.add(auge, vor));
+  scene3d.projection = M4.perspective(weite, W / H, 0.25, 1800);
+  return (scene3d.matrix = M4.mul(scene3d.projection, scene3d.viewMatrix));
 }
 function project3(position) {
   const p = M4.transform(scene3d.matrix, position);

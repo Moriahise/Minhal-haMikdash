@@ -646,7 +646,8 @@ updateCamera3UI();
 
 // Geographic compass follows the actual view matrix, including the overhead view.
 function compassDirections3() {
-  const v = scene3d.viewMatrix;
+  const v = scene3d.viewMatrix,
+    d3 = orbit3().ich?.d; // zu Fuß: oben ist, wohin man schaut
   return [
     ['N', [0, 0, -1]],
     ['O', [1, 0, 0]],
@@ -654,7 +655,7 @@ function compassDirections3() {
     ['W', [-1, 0, 0]],
   ].map(([name, d]) => {
     const x = v[0] * d[0] + v[4] * d[1] + v[8] * d[2],
-      y = -(v[1] * d[0] + v[5] * d[1] + v[9] * d[2]),
+      y = d3 !== undefined ? -(Math.sin(d3) * d[0] + Math.cos(d3) * d[2]) : -(v[1] * d[0] + v[5] * d[1] + v[9] * d[2]),
       length = Math.hypot(x, y) || 1;
     return { name, x: x / length, y: y / length };
   });

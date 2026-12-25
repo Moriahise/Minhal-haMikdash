@@ -86,20 +86,36 @@ export function pruefsumme(zustand) {
 
 /**
  * @param {object} o
- * @param o.gelaende aus gelaende.js: boden(x, y), bewege(…)
- * @param o.wege aus wege.js: weg(von, nach), wahlweise ausweichen(figur, nachbarn)
+ * @param o.gelaende aus gelaende.js: boden(x, y), bewege(…); oder (tore) => Gelände, wenn Tore auf- und zugehen
+ * @param o.wege aus wege.js: weg(von, nach), wahlweise ausweichen(figur, nachbarn); oder (tore) => Wege
+ * @param o.tore 'offen' oder 'zu' zu Beginn; der Befehl { art: 'tore', stand } ändert es
  * @param o.startwert Anfang der Zufallsreihe
  * @param o.zeit Sekunden, von denen an gezählt wird
  * @param o.figuren Figuren zu Beginn: { id, x, y, art?, d?, steuert?, … }
  * @param o.regeln Rollen und Dienste: Funktionen (k) => void, die in jedem Schritt vor der Bewegung laufen. Was sie sich
  *   merken wollen, gehört in k.zustand; sonst ist der Verlauf nicht wiederholbar.
  */
-export function erzeugeKern({ gelaende = FELD, wege = null, startwert = 1, zeit = 0, figuren = [], regeln = [] } = {}) {
-  let z = { fassung: FASSUNG, nr: 0, anfang: zeit, zeit, zufall: startwert >>> 0, figuren: {} },
+export function erzeugeKern({
+  gelaende = FELD,
+  wege = null,
+  tore = 'offen',
+  startwert = 1,
+  zeit = 0,
+  figuren = [],
+  regeln = [],
+} = {}) {
+  const gelaendeBei = typeof gelaende === 'function' ? gelaende : () => gelaende,
+    wegeBei = typeof wege === 'function' ? wege : () => wege;
+  let z = { fassung: FASSUNG, nr: 0, anfang: zeit, zeit, zufall: startwert >>> 0, tore, figuren: {} },
     wartend = [], // Befehle bis zum nächsten Schritt
     ereignisse = [],
     folge = null; // Kennungen in fester Reihenfolge
 
+  const richteEin = () => {
+    gelaende = gelaendeBei(z.tore);
+    wege = wegeBei(z.tore);
+  };
+  richteEin();
   const reihenfolge = () => (folge ??= Object.keys(z.figuren).sort());
   const melde = (art, wer, mehr) => ereignisse.push({ nr: z.nr, art, wer, ...mehr });
 
@@ -127,6 +143,20 @@ export function erzeugeKern({ gelaende = FELD, wege = null, startwert = 1, zeit 
 
   /** Was ein Befehl bewirkt; liefert den Grund, wenn er nicht geht. */
   const BEFEHLE = {
+    /** Alle Tore des Hauses, morgens und abends */
+    tore(_, { stand }) {
+      if (stand !== 'offen' && stand !== 'zu') return 'Tore offen oder zu?';
+      if (stand === z.tore) return;
+      z.tore = stand;
+      richteEin();
+      // Wer gerade im Tor steht, wird sanft hinausgeschoben.
+      for (const id of reihenfolge()) {
+        const f = z.figuren[id],
+          n = gelaende.bewege(f, 0, 0, { r: f.r ?? HALBMESSER });
+        for (const k of ['x', 'y', 'z']) f[k] = rund(n[k]);
+      }
+      melde('tore', null, { stand });
+    },
     dazu: (_, b) => (setzeEin(b.figur ?? {}) ? null : 'Figur ungültig oder schon da'),
     fort(f) {
       delete z.figuren[f.id];
@@ -184,10 +214,11 @@ export function erzeugeKern({ gelaende = FELD, wege = null, startwert = 1, zeit 
       melde('uebernommen', f.id, { durch });
     },
   };
+  const OHNE_FIGUR = new Set(['dazu', 'tore']);
   function fuehreAus(b) {
     const tu = Object.hasOwn(BEFEHLE, b?.art) && BEFEHLE[b.art],
       f = b && Object.hasOwn(z.figuren, b.wer ?? '') ? z.figuren[b.wer] : null;
-    const grund = !tu ? 'unbekannter Befehl' : !f && b.art !== 'dazu' ? 'keine solche Figur' : tu(f, b);
+    const grund = !tu ? 'unbekannter Befehl' : !f && !OHNE_FIGUR.has(b.art) ? 'keine solche Figur' : tu(f, b);
     if (grund) melde('abgelehnt', b?.wer ?? null, { befehl: b?.art ?? null, grund });
   }
 
@@ -277,6 +308,10 @@ export function erzeugeKern({ gelaende = FELD, wege = null, startwert = 1, zeit 
     get zustand() {
       return z;
     },
+    /** Das Gelände, das gerade gilt */
+    get gelaende() {
+      return gelaende;
+    },
     /** Gilt ab dem nächsten Schritt. Ungültiges wird nicht ausgeführt und als »abgelehnt« gemeldet. */
     befehl(b) {
       wartend.push(structuredClone(b));
@@ -322,6 +357,7 @@ export function erzeugeKern({ gelaende = FELD, wege = null, startwert = 1, zeit 
     lade(zustand) {
       if (zustand?.fassung !== FASSUNG) throw Error(`Zustand mit Fassung ${zustand?.fassung} statt ${FASSUNG}`);
       z = structuredClone(zustand);
+      richteEin();
       wartend = [];
       ereignisse = [];
       folge = null;

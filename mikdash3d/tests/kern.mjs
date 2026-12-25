@@ -224,6 +224,28 @@ const UMWEG = { weg: (a, b) => (a[0] < 5 === b[0] < 5 ? [a, b] : [a, [4, 20], [6
   pruefe('fremde Fassung wird nicht geladen', /Fassung/.test(falsch ?? ''), falsch);
 }
 
+// Tore: offen und zu sind Teil des Zustands
+{
+  const FREI = { boden: () => 0, bewege: (p, dx, dy) => ({ x: p.x + dx, y: p.y + dy, z: 0, an: null }) },
+    k = erzeugeKern({ gelaende: (tore) => (tore === 'offen' ? FREI : ZAUN), figuren: [{ id: 'a', x: 4, y: 0 }] });
+  k.befehl({ art: 'tore', stand: 'zu' });
+  k.befehl({ art: 'tore', stand: 'halb' });
+  k.befehl({ wer: 'a', art: 'gehe', vx: 3, vy: 0 });
+  gleich(
+    'Tore gehen zu, Unsinn wird abgelehnt',
+    k.laufe(2).map((e) => e.art),
+    ['tore', 'abgelehnt'],
+  );
+  pruefe('geschlossen: kein Durchkommen', k.zustand.figuren.a.x < 5, k.zustand.figuren.a.x);
+  const zu = JSON.parse(JSON.stringify(k.zustand));
+  k.befehl({ art: 'tore', stand: 'offen' });
+  k.laufe(2);
+  pruefe('geöffnet: hindurch', k.zustand.figuren.a.x > 7, k.zustand.figuren.a.x);
+  k.lade(zu);
+  k.laufe(2);
+  pruefe('geladen gilt wieder »zu«', k.zustand.figuren.a.x < 5 && k.zustand.tore === 'zu', k.zustand.figuren.a.x);
+}
+
 // 7. Zufall ist gleichmäßig verteilt; die Darstellung kann mit derselben Rechnung vorausgehen
 {
   const k = erzeugeKern({ startwert: 3, figuren: [{ id: 'a', x: 0, y: 0 }] });

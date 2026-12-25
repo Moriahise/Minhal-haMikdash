@@ -12,7 +12,8 @@ import { auswahl, klicke, menuefeld, schalter, seitenmenue, unterseite } from '.
 const $ = (id) => document.getElementById(id);
 
 const WOZU = {
-  betrachten: 'Das Bild füllt den Schirm',
+  betrachten: 'Von außen, mit freier Kamera',
+  erleben: 'Zu Fuß, aus Augenhöhe',
   klassisch: 'Alles auf einer langen Seite',
   ort: 'Vom Punkt in Kreisen zur Welt',
 };
@@ -65,7 +66,7 @@ function quellen() {
   return [zeile('Quellen zum Thema', 'expansionsources')];
 }
 
-export const hauptmenue = (knopf) =>
+export const hauptmenue = (knopf, hilfe = anleitung) =>
   seitenmenue({
     knopf,
     klasse: 'bt-mehrfeld',
@@ -94,7 +95,7 @@ export const hauptmenue = (knopf) =>
             : [unterseite('Grafikqualität', $('grafikwahl').selectedOptions[0]?.textContent, gehe, 'grafik', null)]),
           ...verwaltungsliste(knopf),
           ...quellen(),
-          { text: 'Anleitung', gruppe: '', wahl: anleitung },
+          { text: 'Anleitung', gruppe: '', wahl: hilfe },
           { text: 'Leistung messen', gruppe: '', wahl: messen },
         ],
       },

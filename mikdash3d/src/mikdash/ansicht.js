@@ -57,6 +57,10 @@ export const mikdash = {
   stunde: NaN, // zuletzt gezeigte Uhrzeit in Stunden, um einen Griff an die Uhr zu erkennen
   tafel: '',
   flug: null,
+  torOffen: true,
+  // Wer zu Fuß unterwegs ist (oberflaechen/erleben): bild(dt) stellt vor jedem Bild camera.ich, figuren(netz) zeichnet
+  // die Figuren aus dem Kern zu den bisherigen Szenen.
+  fuss: null,
 };
 try {
   if (localStorage.getItem(SPEICHER) === 'rambam') mikdash.kammern = 'rambam';
@@ -291,6 +295,12 @@ export function rendereMikdash(dt) {
   fliege(dt);
   gehe(dt);
   if (c.orbit && !scene3d.drag && !offen) c.yaw += dt * 0.1;
+  if (mikdash.fuss) {
+    // Zu Fuß führt niemand die Kamera, und das Haus bleibt geschlossen.
+    mikdash.flug = mikdash.gang = null;
+    mikdash.schnitt = c.bird = c.orbit = false;
+    mikdash.fuss.bild(dt);
+  }
   camera3Matrices();
   scene3d.time = elapsed;
   const ev = events[mikdash.szene] || events[0],
@@ -298,7 +308,7 @@ export function rendereMikdash(dt) {
     nacht = sim.h < sonne.rise - 0.4 || sim.h > sonne.set + 0.3,
     simcha = plan.fest.code.includes('sukkot') || /Simchat/.test(ev.title),
     // Türen: abends geschlossen, morgens geöffnet; an Jom Kippur und bei jedem Dienst im Heichal offen (Tamid 3:7)
-    torOffen = !nacht,
+    torOffen = (mikdash.torOffen = !nacht),
     key = ['mikdash', mikdash.schnitt, mikdash.kammern, simcha, torOffen].join('|');
   if (key !== scene3d.key) {
     scene3d.mesh = baueMikdash({
@@ -311,6 +321,7 @@ export function rendereMikdash(dt) {
     scene3d.upload = true;
   }
   scene3d.dynamic = baueDienst(elapsed, ev, events, mikdash.kammern, dienstUhr());
+  mikdash.fuss?.figuren(scene3d.dynamic);
   if (mikdash.gang?.ort && DREI.renderer) {
     const [x, y, z, d] = mikdash.gang.ort;
     scene3d.dynamic.fuege('agenten', {

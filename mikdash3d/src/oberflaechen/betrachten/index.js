@@ -22,12 +22,16 @@ import { sekunden, stufe, tageFliegen, zeitmenue } from './zeit.js';
 
 const TAKT = 250; // ms; geschrieben wird nur, was sich geändert hat
 const AN = 'bt-an'; // Klasse an <html>, an der alle Regeln hängen, die das Bestehende betreffen
-const HINWEIS = 'minhal_3d_hinweis';
 const HOCHKANT = matchMedia('(max-width: 700px) and (orientation: portrait)');
 const KNAPP = matchMedia('(orientation: landscape) and (max-width: 860px)'); // kein Platz für den Namen des Schritts
 const GROB = matchMedia('(pointer: coarse)');
 
 let teile = null; // alles, was start() angelegt hat
+/**
+ * Was eine Ansicht von »Betrachten« unterscheidet:
+ * { id, name, hinweis: { speicher, maus, finger }, ortsmenue?, ortsname?, anleitung?, beginne?(el), takt?(), ende?() }
+ */
+let eigen = null;
 
 function knopf(klasse, name, ...inhalt) {
   const k = neu('button', `ob-knopf ${klasse}`, ...inhalt);
@@ -36,7 +40,7 @@ function knopf(klasse, name, ...inhalt) {
 }
 function baueLeiste() {
   const siegel = neu('span', 'bt-siegel', 'מ'),
-    ansicht = knopf('ob-pfeil', '', 'Betrachten'),
+    ansicht = knopf('ob-pfeil', '', eigen.name),
     ort = knopf('ob-pfeil bt-ort', '', neu('span', 'bt-wort')),
     dienst = knopf('ob-pfeil bt-dienst', '', neu('span', 'bt-wort')),
     zeit = knopf('ob-pfeil bt-zeit', 'Zeit'),
@@ -73,32 +77,32 @@ function baueLeiste() {
 /** Einmal beim ersten Besuch; verschwindet mit dem ersten Griff ins Bild. */
 function baueHinweis(eltern) {
   try {
-    if (localStorage.getItem(HINWEIS)) return null;
+    if (localStorage.getItem(eigen.hinweis.speicher)) return null;
   } catch {
     return null; // Ohne Speicher käme der Hinweis bei jedem Öffnen wieder.
   }
-  const h = neu(
-      'button',
-      'bt-hinweis',
-      GROB.matches ? 'Ziehen dreht · zwei Finger zoomen' : 'Ziehen dreht · Mausrad zoomt',
-    ),
-    bild = document.getElementById('world');
+  const { speicher, maus, finger } = eigen.hinweis,
+    h = neu('button', 'bt-hinweis', GROB.matches ? finger : maus),
+    // Über dem Bild kann eine Grifffläche liegen; darum wird überall gehorcht, was nicht zur Bedienung gehört.
+    griff = (e) => !e.target.closest('.bt, .bt-fuss, .ob-menue') && weg();
   const weg = () => {
     h.remove();
-    for (const art of ['pointerdown', 'wheel']) bild.removeEventListener(art, weg);
+    abmelden();
     try {
-      localStorage.setItem(HINWEIS, 'gesehen');
+      localStorage.setItem(speicher, 'gesehen');
     } catch {
       // Speicher voll oder gesperrt: Der Hinweis kommt höchstens noch einmal.
     }
   };
+  const ARTEN = ['pointerdown', 'wheel', 'keydown'],
+    abmelden = () => ARTEN.forEach((art) => removeEventListener(art, griff, true));
   h.title = 'Ausblenden';
   h.onclick = weg;
-  for (const art of ['pointerdown', 'wheel']) bild.addEventListener(art, weg, { passive: true });
+  for (const art of ARTEN) addEventListener(art, griff, { capture: true, passive: true });
   eltern.append(h);
   return () => {
     h.remove();
-    for (const art of ['pointerdown', 'wheel']) bild.removeEventListener(art, weg);
+    abmelden();
   };
 }
 
@@ -122,6 +126,7 @@ function stelleZweites() {
   teile.menues[2].entferne();
   teile.menues[2] = ZWEITES[art](teile.leiste.dienst);
 }
+const hierZuFuss = () => !roomView && country.scope === 'mikdash';
 let ort = '';
 function zeige() {
   if (!teile || document.hidden) return;
@@ -130,7 +135,8 @@ function zeige() {
   folgeDienst();
   folgeFahrt();
   stelleZweites();
-  const o = ortsname(),
+  eigen.takt?.();
+  const o = (hierZuFuss() && eigen.ortsname?.()) || ortsname(),
     ablauf = hatAblauf(),
     land = !roomView && country.scope === 'land',
     s2 = ablauf && schritt(),
@@ -181,8 +187,9 @@ const rollstaende = () =>
     .filter((e) => e.scrollTop || e.scrollLeft)
     .map((e) => [e, e.scrollTop, e.scrollLeft]);
 
-function start() {
+function start(ansicht) {
   if (teile) return;
+  eigen = ansicht;
   const wurzel = document.documentElement,
     schirm = document.querySelector('meta[name="viewport"]'),
     vorher = {
@@ -200,16 +207,17 @@ function start() {
   const musik = musikmenue(leiste.musik),
     menues = [
       ansichtmenue(leiste.ansicht),
-      ortmenue(leiste.ort),
+      (eigen.ortsmenue ?? ortmenue)(leiste.ort),
       dienstmenue(leiste.dienst), // wechselt mit dem Thema, siehe stelleZweites()
       zeitmenue(leiste.zeit),
       musik.menue,
-      hauptmenue(leiste.mehr),
+      hauptmenue(leiste.mehr, eigen.anleitung),
     ];
   teile = { zweites: 'dienst', el, leiste, menues, musik, vorher, wurzel, schirm };
   teile.karte = baueKarte(el);
   teile.hinweis = baueHinweis(el);
   view.randtexte = false;
+  eigen.beginne?.(el);
   // Die Messseite fährt überall dieselbe Strecke.
   if (!new URLSearchParams(location.search).has('messen')) view.passung = passung;
 
@@ -243,6 +251,7 @@ function stopp() {
   HOCHKANT.removeEventListener('change', ordne);
   setzeFolge(false);
   loeseFahrt();
+  eigen.ende?.();
   schliesseTafel({ fokus: false });
   musik.hole();
   for (const m of menues) m.entferne();
@@ -261,4 +270,19 @@ function stopp() {
   }
 }
 
-export const betrachten = { id: 'betrachten', name: 'Betrachten', start, stopp };
+/** Eine Ansicht mit dieser Leiste, diesen Menüs und dieser Karte; Unterschiede siehe `eigen`. */
+export const erzeugeAnsicht = (ansicht) => ({
+  id: ansicht.id,
+  name: ansicht.name,
+  start: () => start(ansicht),
+  stopp,
+});
+export const betrachten = erzeugeAnsicht({
+  id: 'betrachten',
+  name: 'Betrachten',
+  hinweis: {
+    speicher: 'minhal_3d_hinweis',
+    maus: 'Ziehen dreht · Mausrad zoomt',
+    finger: 'Ziehen dreht · zwei Finger zoomen',
+  },
+});
