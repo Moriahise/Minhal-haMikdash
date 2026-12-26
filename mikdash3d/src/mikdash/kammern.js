@@ -464,15 +464,17 @@ function tuer(s, [x, w, h], name) {
     for (const u of [0.12, 0.8]) s.kiste(a + 0.1, VORN + 0.24, Z + h * u, w / 2 - 0.2, 0.05, 0.4, F.bronze, BRONZE);
   }
 }
-/** Hängende Öllampe */
-function lampe(b, x, y, z, oben, licht = 0.5) {
+/** Hängende Öllampe; raum [x0, x1, y0, y1]: Ihr Licht bleibt zwischen den Wänden und unter der Decke. */
+function lampe(b, x, y, z, oben, raum, licht = 0.5) {
   b.zeichne((m) => {
     for (const w of [0, 2.1, 4.2]) m.beam([x + cos(w) * 0.42, z + 0.2, y + sin(w) * 0.42], [x, z + 1.6, y], 0.03, F.bronze, 4, BRONZE); // prettier-ignore
     m.beam([x, z + 1.6, y], [x, oben, y], 0.04, F.bronze, 4, BRONZE);
     m.cylinder(x, y, z, 0.2, 0.28, F.bronze, 10, 0.5, BRONZE);
-    m.fuege('flammen', { x, y, z: z + 0.26, breite: 0.4, hoehe: 0.6, licht });
+    m.fuege('flammen', { x, y, z: z + 0.26, breite: 0.4, hoehe: 0.6, licht, raum: [...raum, oben] });
   });
 }
+/** Lichter Raum einer Kammer an der Mauer der Asara, für ihre Lampe */
+const lichtraum = (s, [x0, x1], T = REIHE.tief) => [x0, x1, ...[s.Y(VORN), s.Y(T - AUSSEN)].sort((p, q) => p - q)];
 /** Offene Decke aus Zedernbalken */
 function balkendecke(b, x0, x1, y0, y1, z) {
   const n = Math.round((x1 - x0) / 3.2);
@@ -590,7 +592,7 @@ const EINRICHTUNG = {
         for (const v of [-0.3, 0.3]) z.balken([x + v, u, Z + 2.5], [x, u, Z + 3.4], 0.02, F.bronze, 3, BRONZE);
       }
     });
-    lampe(b, mitte([x0, x1]), s.Y(10), Z + 7.6, dach);
+    lampe(b, mitte([x0, x1]), s.Y(10), Z + 7.6, dach, lichtraum(s, [x0, x1]));
   },
   // Häute, gesalzen auf dem Stapel und aufgehängt
   parwa(b, s, [x0, x1], dach) {
@@ -637,7 +639,7 @@ const EINRICHTUNG = {
     s.zeichne((m, z) => z.kugel(x1 - 2, 10.3, Z + 1.95, 0.6, 0.7, 0.4, '#f7f5f0', 9, 6, KALK));
     s.rund(x1 - 1.4, 13.4, Z, 1.2, 1.7, F.zeder, HOLZ, 'Bottich mit Salz', { n: 14, oben: 1.3 });
     s.zeichne((m, z) => z.kugel(x1 - 1.4, 13.4, Z + 1.6, 1.1, 1.1, 0.5, '#f7f5f0', 12, 6, KALK));
-    lampe(b, mitte([x0, x1]), s.Y(9), Z + 7.6, dach);
+    lampe(b, mitte([x0, x1]), s.Y(9), Z + 7.6, dach, lichtraum(s, [x0, x1]));
     // Auf dem Dach: das Tauchbad des Kohen Gadol (Middot 5:3; Joma 3:3)
     const x = mitte([x0, x1]);
     s.kiste(x - 4.5, 7, dach + 1, 9, 6.4, 0.9, F.marmor, MARMOR);
@@ -693,7 +695,7 @@ const EINRICHTUNG = {
       m.box(mx - 1.8, my - 1.8, Z + 6.1, 3.6, 3.6, 0.05, '#8f8264', QUADER);
     });
     b.rund(mx, my, Z, r, h0(dach), null, 0, 'Mesiba auf das Dach der Parwa');
-    lampe(b, 174.6, s.Y(4.8), Z + 7.6, dach);
+    lampe(b, 174.6, s.Y(4.8), Z + 7.6, dach, lichtraum(s, [x0, x1]));
   },
   // Ein fester Brunnen und das Rad darüber (Middot 5:4)
   gola(b, s, [x0, x1], dach) {
@@ -740,7 +742,7 @@ const EINRICHTUNG = {
     s.kiste(x0, 14.4, Z, 1.6, 3.2, 1.3, F.marmor, MARMOR, 'Trog');
     s.kiste(x0 + 0.25, 14.65, Z + 1.31, 1.1, 2.7, 0.03, '#5d99a8', WASSER);
     for (const [i, u] of [15, 16.8, 13.2].entries()) krug(b, x1 - 0.85, s.Y(u), Z, 0.75, 1.9 + (i % 2) * 0.3, '#b07850', 'Krug mit Wasser'); // prettier-ignore
-    lampe(b, x, s.Y(5.4), Z + 8.4, dach);
+    lampe(b, x, s.Y(5.4), Z + 8.4, dach, lichtraum(s, [x0, x1]));
   },
   // Sitze im halben Rund, zwei Schreiber, dazwischen die Grenze zum Heiligen
   gasit(b, s, [x0], dach, offen) {
@@ -792,8 +794,8 @@ const EINRICHTUNG = {
     }
     if (offen) return;
     s.kiste(GASIT.grenze - 0.6, VORN, dach - 1.6, 1.2, wand1 - VORN, 0.95, F.sims, MARMOR);
-    lampe(b, 161.6, s.Y(ct), Z + 9.2, dach, 0.9);
-    lampe(b, 175, s.Y(ct), Z + 8.4, dach, 0.9);
+    lampe(b, 161.6, s.Y(ct), Z + 9.2, dach, lichtraum(s, RAUM.gasit.x), 0.9);
+    lampe(b, 175, s.Y(ct), Z + 8.4, dach, lichtraum(s, RAUM.gasit.x), 0.9);
   },
   // Lager, Tisch und Rollen des Kohen Gadol (Joma 1:1–6). »Bett und Leuchter« nach II Melachim 4:10; Einrichtung: Annahme
   ez(b, s, [x0, x1], dach) {
@@ -818,7 +820,7 @@ const EINRICHTUNG = {
     s.kiste(x0 + 3.4, 11.4, Z - 0.01, 3.4, 4.4, 0.04, F.argaman, STOFF);
     s.kiste(x0 + 3.7, 11.7, Z + 0.032, 2.8, 3.8, 0.01, '#a4477f', STOFF);
     krug(b, x1 - 0.8, s.Y(12), Z, 0.65, 1.7, '#b8794c');
-    lampe(b, mitte([x0, x1]), s.Y(9.4), Z + 7, dach);
+    lampe(b, mitte([x0, x1]), s.Y(9.4), Z + 7, dach, lichtraum(s, [x0, x1]));
   },
 };
 /** Sitzreihen der Gasit: innerster Halbmesser, Tiefe und Höhe einer Reihe; vier Reihen fassen einundsiebzig */
@@ -873,7 +875,7 @@ function kelim(b) {
   s.kiste(i0, hinten - 1, Z, i1 - i0, 1, 5.2, null, 0, 'Bord mit Geräten');
   for (const x of [i0, i1 - 1]) s.kiste(x, 3.8, Z, 1, hinten - 4.8, 5.2, null, 0, 'Bord mit Geräten');
   tisch(b, 'Tisch für die Geräte', 98, s.Y(8, 2), Z, 4, 2, 1.8);
-  lampe(b, 100, s.Y(5.8), Z + 7, dach);
+  lampe(b, 100, s.Y(5.8), Z + 7, dach, lichtraum(s, [i0, i1], KELIM.tief));
 }
 /** Kammer des Korban und Kammer der Parochet: Nur die Wache an ihnen ist überliefert (Middot 1:1). Sie bleiben zu. */
 function verschlossen(b, nord) {
@@ -907,8 +909,8 @@ function neben(b) {
     b.kasten(x0 - 0.4, y0 - 0.4, z + h, x1 - x0 + 0.4, y1 - y0 + 0.8, 0.7, F.sims, MARMOR);
     for (const v of [y - 1.4 - 0.4, y + 1.4]) b.kasten(x0 - 0.12, v, z, 0.12, 0.4, 6.8, F.zeder, HOLZ, name + ' · Türrahmen'); // prettier-ignore
     b.kasten(x0 - 0.12, y - 1.4, z + 6.4, 0.12, 2.8, 0.4, F.zeder, HOLZ);
-    lampe(b, 184.2, y, z + 6, z + h, 0.5);
     const [a, e] = [y0 + d, y1 - d];
+    lampe(b, 184.2, y, z + 6, z + h, [x0 + d, x1, a, e]);
     if (id === 'pinchas') {
       // Borde mit gefalteten Kutonot, Gürteln und Kopfbedeckungen
       for (const k of [0, 1, 2, 3]) {
@@ -941,7 +943,15 @@ function neben(b) {
           [0, -0.3],
         ])
           m.cylinder(x1 - 0.95 + u, a + 1.15 + v, z + 1.76, 0.22, 0.1, '#c99a55', 8, 0.2);
-        m.fuege('flammen', { x: x1 - 1.75, y: a + 1.15, z: z + 0.35, breite: 0.5, hoehe: 0.55, licht: 0.35 });
+        m.fuege('flammen', {
+          x: x1 - 1.75,
+          y: a + 1.15,
+          z: z + 0.35,
+          breite: 0.5,
+          hoehe: 0.55,
+          licht: 0.35,
+          raum: [x0 + d, x1, a, e, z + h],
+        });
       });
       tisch(b, 'Tisch der Osei Chawitin', x1 - 1.6, a + 3.4, z, 1.5, 3.4, 1.8);
       b.zeichne((m) => {
@@ -1009,7 +1019,7 @@ function schir(b) {
         for (let i = 0; i < 4; i++) saiten(180.8, y - 2.7 + i * 1.8, z + 0.84, 1, 7, i % 2 ? '#8d6238' : '#b57a48');
       }
     });
-    lampe(b, 189, y, z + 4.3, z + h, 0.5);
+    lampe(b, 189, y, z + 4.3, z + h, [SCHIR.x, 192, y - SCHIR.breite / 2, y + SCHIR.breite / 2]);
   }
 }
 /** Holzstoß, die Lagen abwechselnd längs und quer */
@@ -1068,7 +1078,15 @@ function naschim(b) {
         const w = k * 1.3;
         m.beam([x - cos(w) * 1.3, z + 0.14, y - sin(w) * 1.3], [x + cos(w) * 1.1, z + 0.36, y + sin(w) * 1.1], 0.14, '#4d3526', 5, HOLZ); // prettier-ignore
       }
-      m.fuege('flammen', { x, y, z: z + 0.2, breite: 1.8, hoehe: 1.1, licht: 0.7 });
+      m.fuege('flammen', {
+        x,
+        y,
+        z: z + 0.2,
+        breite: 1.8,
+        hoehe: 1.1,
+        licht: 0.7,
+        raum: [NASHIM.x1 - 38.6, NASHIM.x1, NASHIM.y1 - 38.6, NASHIM.y1, z + 40],
+      });
       m.fuege('rauch', { x, y, z: z + 2.8, breite: 1.4, hoehe: 9, staerke: 0.25, tempo: 0.4 });
     });
     b.rund(x, y, z, r, 2.85, null, 0, 'Kessel der Nesirim');
@@ -1144,7 +1162,7 @@ function moked(b) {
     for (const k of [1.2, 2.4, 3.6]) for (let i = 0; i < 3; i++) m.box(50.45, -11.2 + i * 0.95, z + k + 0.13, 0.5, 0.7, 0.32, (i + k) % 2 > 1 ? '#c9954f' : F.gold, 0); // prettier-ignore
     m.ellipsoid(49.4, -6.7, z + 1.85, 1, 1, 0.7, '#a5714d', 12, 6);
     m.box(47.98, -7.2, z + 0.4, 0.12, 1, 0.9, DUNKEL, 0);
-    m.fuege('flammen', { x: 48.15, y: -6.7, z: z + 0.45, breite: 0.5, hoehe: 0.5, licht: 0.4 });
+    m.fuege('flammen', { x: 48.15, y: -6.7, z: z + 0.45, breite: 0.5, hoehe: 0.5, licht: 0.4, raum: MOKED.innen });
   });
   krug(b, 46, -5.9, z, 0.6, 1.6, '#b8794c', 'Krug mit Wasser');
   // Hürden für die Lämmer

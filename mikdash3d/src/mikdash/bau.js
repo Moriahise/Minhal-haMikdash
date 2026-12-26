@@ -625,7 +625,7 @@ function moked(m, { torOffen }) {
       HOLZ,
     );
   }
-  m.fuege('flammen', { x: feuer[0], y: feuer[1], z: z + 0.6, breite: 1.9, hoehe: 1.9, licht: 1 });
+  m.fuege('flammen', { x: feuer[0], y: feuer[1], z: z + 0.6, breite: 1.9, hoehe: 1.9, licht: 1, raum: MOKED.innen });
   // »Ein Ort war dort, eine Elle auf eine Elle, eine Marmortafel, und ein Ring war daran befestigt und eine Kette, an der
   // die Schlüssel hingen« (Middot 1:9). Die Kette mit den Schlüsseln hängt unter der Platte und ist deshalb nicht zu sehen.
   m.box(tafel[0] - 0.7, tafel[1] - 0.7, z, 1.4, 1.4, 0.015, '#5b5348', PFLASTER);
@@ -671,13 +671,21 @@ function moked(m, { torOffen }) {
   for (let i = 1; i < a.n; i++)
     m.box(a.x1 - i * tritt, a.y0, tief, tritt, a.y1 - a.y0, (a.n - i) * 0.5, F.sims, PFLASTER);
   m.box(a.x0 - 0.02, a.y0 + 0.3, tief, 0.12, 1.8, 3.4, '#171310', 0);
-  m.fuege('flammen', { x: a.x0 + 0.5, y: a.y1 + 0.35, z: z + 1.9, breite: 0.3, hoehe: 0.5, licht: 0.35 });
+  m.fuege('flammen', {
+    x: a.x0 + 0.5,
+    y: a.y1 + 0.35,
+    z: z + 1.9,
+    breite: 0.3,
+    hoehe: 0.5,
+    licht: 0.35,
+    raum: MOKED.innen,
+  });
   m.cylinder(a.x0 + 0.5, a.y1 + 0.35, z, 0.09, 1.9, F.bronze, 8, 0.2, BRONZE);
   // »und ein Feuer war dort«, an dem man sich nach dem Tauchbad wärmt (Tamid 1:1; Kammer nach Bartenura zu Middot 1:6)
   const [wx, wy] = MOKED.waerme;
   m.cylinder(wx, wy, z, 1, 0.5, F.stein2, 12, 0.95, QUADER);
   m.cylinder(wx, wy, z + 0.5, 0.75, 0.05, '#2c211b', 12, 0.75);
-  m.fuege('flammen', { x: wx, y: wy, z: z + 0.5, breite: 1.1, hoehe: 1.1, licht: 0.7 });
+  m.fuege('flammen', { x: wx, y: wy, z: z + 0.5, breite: 1.1, hoehe: 1.1, licht: 0.7, raum: MOKED.innen });
 }
 function kuppel(m, x, y, z, r, farbe, mat) {
   const n = 28,

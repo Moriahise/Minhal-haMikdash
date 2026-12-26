@@ -39,7 +39,21 @@ const feld = ({ n }) => {
   t.userData = { n };
   return t;
 };
+/** Kasten je Lampe, außerhalb dessen sie nichts beleuchtet; feuer.js setzt ihn. Ab der Wandfläche fällt ihr Licht in 0,9 Ellen auf null. */
+export const LAMPENRAUM = {
+  ab: Array.from({ length: 4 }, () => new THREE.Vector3(-1e6, -1e6, -1e6)),
+  bis: Array.from({ length: 4 }, () => new THREE.Vector3(1e6, 1e6, 1e6)),
+};
+const PUNKTLICHT = 'getPointLightInfo( pointLight, geometryPosition, directLight );',
+  LICHTER = THREE.ShaderChunk.lights_fragment_begin.replace(
+    PUNKTLICHT,
+    PUNKTLICHT +
+      `
+		{vec3 r=min(vLichtort-uLampeAb[ i ],uLampeBis[ i ]-vLichtort);directLight.color*=smoothstep(-.9,0.,min(r.x,min(r.y,r.z)));}`,
+  );
 const werte = {
+  uLampeAb: { value: LAMPENRAUM.ab },
+  uLampeBis: { value: LAMPENRAUM.bis },
   uLichtGrob: { value: feld(NETZE[0]) },
   uLichtFein: { value: feld(NETZE[1]) },
   uLichtAn: { value: 0 },
@@ -48,7 +62,7 @@ const werte = {
 const vec = (l) => `vec3(${l.map((v) => v.toFixed(3)).join()})`;
 const [G, H] = NETZE;
 const FRAGMENT = `
-varying vec3 vLichtort;uniform highp sampler3D uLichtGrob,uLichtFein;uniform float uLichtAn,uFeuer;
+varying vec3 vLichtort;uniform highp sampler3D uLichtGrob,uLichtFein;uniform float uLichtAn,uFeuer;uniform vec3 uLampeAb[4],uLampeBis[4];
 const vec3 FEUERFARBE=vec3(1.,.55,.22);
 vec4 lichtBei(vec3 p,vec3 n){
  vec3 g=(p+n*${(G.z * 0.8).toFixed(1)}-${vec(G.ab)})/${vec(G.mass)},f=(p+n*${(H.z * 0.8).toFixed(1)}-${vec(H.ab)})/${vec(H.mass)};
@@ -76,9 +90,12 @@ export function mitLichtraum(m) {
         #endif
         vLichtort=(modelMatrix*lichtort).xyz;`,
     );
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FRAGMENT).replace(
-      '#include <lights_fragment_end>',
-      `vec3 weltnormale=inverseTransformDirection(normal,viewMatrix);
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\n' + FRAGMENT)
+      .replace('#include <lights_fragment_begin>', LICHTER)
+      .replace(
+        '#include <lights_fragment_end>',
+        `vec3 weltnormale=inverseTransformDirection(normal,viewMatrix);
       vec4 raumlicht=lichtBei(vLichtort,inverseTransformDirection(nonPerturbedNormal,viewMatrix));
       float anteil=lichtAnteil(raumlicht,weltnormale);
       vec4 feuer=uLichtAn<.5?vec4(0.):feuerschein(vLichtort);feuer.w*=1.-min(1.,raumlicht.w*1.4);
@@ -89,7 +106,7 @@ export function mitLichtraum(m) {
       radiance+=FEUERFARBE*feuer.w*(.1+.75*pow(max(0.,.5+.5*dot(feuer.xyz,spiegel)),5.));
       #endif
       #include <lights_fragment_end>`,
-    );
+      );
   };
   m.customProgramCacheKey = () => 'lichtraum|' + (schluessel ? schluessel() : '');
   return m;

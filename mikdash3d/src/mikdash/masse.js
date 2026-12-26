@@ -127,6 +127,7 @@ export const ALTAR = {
  * einem Saal öffnen, zwei im Heiligen und zwei im Profanen«. Die Quellen nennen keine Maße: alle Zahlen sind Annahme.
  */
 export const MOKED = {
+  innen: [19, 51, -25, -5, HOEHE.kohanim + 28], // x, y und Höhe des Raums samt Gewölbe: So weit reicht sein Feuerschein
   x0: 17,
   x1: 53,
   y0: -27,

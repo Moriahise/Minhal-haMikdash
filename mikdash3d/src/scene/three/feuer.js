@@ -1,5 +1,6 @@
 // Flammen, Glut, Rauchsäule und Lichterpool.
 import * as THREE from 'three';
+import { LAMPENRAUM } from './lichtraum.js';
 import { uhr } from './materialien.js';
 
 const STAERKE = 11, // Leuchtkraft einer Fackel (licht 1) bei Nacht
@@ -85,6 +86,7 @@ class Karten {
     this.ort.needsUpdate = this.mass.needsUpdate = this.keim.needsUpdate = true;
   }
 }
+const OFFEN = [-1e6, 1e6, -1e6, 1e6, 1e6];
 export class Feuer {
   constructor(gruppe) {
     this.nacht = { value: 0 };
@@ -95,7 +97,7 @@ export class Feuer {
     this.schein = new Karten(gruppe, SCHEIN, gemeinsam, 'schein');
     this.rauch = new Karten(gruppe, RAUCH, gemeinsam, 'rauch', 12);
     // Feste Anzahl: ein Wechsel der Lichterzahl würde alle Shader neu übersetzen.
-    this.lichter = Array.from({ length: 4 }, () => {
+    this.lichter = Array.from({ length: LAMPENRAUM.ab.length }, () => {
       const l = new THREE.PointLight('#ff9d4a', 0, 60, ABNAHME);
       gruppe.add(l);
       return l;
@@ -146,6 +148,10 @@ export class Feuer {
       // Das Licht zittert mit der Flamme ein wenig hin und her, dadurch leben auch die beleuchteten Flächen.
       l.position.set(f.x + Math.sin(t * 7) * 0.05, f.z + f.hoehe * 1.3, f.y + Math.sin(t * 6.1 + 2) * 0.05);
       l.distance = 45 * einheit * Math.sqrt(f.licht || 1);
+      // In einer Kammer bleibt das Licht drinnen: Ein Punktlicht kennt sonst keine Wände.
+      const [x0, x1, y0, y1, h] = f.raum ?? OFFEN;
+      LAMPENRAUM.ab[i].set(x0, -1e6, y0);
+      LAMPENRAUM.bis[i].set(x1, h, y1);
     });
   }
 }
