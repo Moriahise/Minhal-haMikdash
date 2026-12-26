@@ -27,7 +27,7 @@ export const MODEL_CONFIG = {
   esel: { datei: 'esel.glb', hoehe: 2.75 },
 };
 const TIERE = new Set(['schaf', 'ziege', 'rind', 'rind_bikkurim', 'para', 'esel']);
-/** Wer an jedem Tag im Bild ist, kommt zuerst; die anderen folgen, sobald diese stehen. */
+/** Wer an jedem Tag im Bild ist, wird gleich geladen; die anderen erst, wenn sie auftreten. */
 const ZUERST = ['kohen', 'levi', 'pilger', 'pilgerin', 'schaf'];
 /** Ersatznamen, damit auch Fremdmodelle (z. B. Mixamo) ohne Umbenennen laufen. */
 const CLIP_ERSATZ = {
@@ -535,33 +535,27 @@ export class Figuren {
   constructor(gruppe) {
     this.gruppe = gruppe;
     this.modelle = {};
+    this.geholt = {}; // Name → Ladevorgang
     this.spuren = new Map();
     this.farbcache = new Map();
   }
-  async lade() {
-    const lader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
-      namen = Object.keys(MODEL_CONFIG);
-    await this.ladeGruppe(lader, ZUERST);
-    await this.ladeGruppe(
-      lader,
-      namen.filter((n) => !ZUERST.includes(n)),
-    );
+  /** Lädt, wer an jedem Tag im Bild ist. Alle anderen kommen, sobald sie zum ersten Mal auftreten. */
+  lade() {
+    return Promise.all(ZUERST.map((name) => this.hole(name)));
   }
-  async ladeGruppe(lader, namen) {
-    await Promise.all(
-      namen.map(async (name) => {
-        const k = MODEL_CONFIG[name];
-        try {
-          this.modelle[name] = new Modell(
-            name,
-            await lader.loadAsync(`${import.meta.env.BASE_URL}models/${k.datei}`),
-            this.gruppe,
-          );
-        } catch (e) {
-          console.info('Modell nicht geladen, schematische Figur bleibt aktiv:', k.datei, e.message);
-        }
-      }),
-    );
+  /** Lädt ein Modell; wer es noch einmal verlangt, bekommt denselben Vorgang */
+  hole(name) {
+    return (this.geholt[name] ??= this.ladeModell(name));
+  }
+  async ladeModell(name) {
+    const { datei } = MODEL_CONFIG[name];
+    try {
+      const lader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
+        inhalt = await lader.loadAsync(`${import.meta.env.BASE_URL}models/${datei}`);
+      this.modelle[name] = new Modell(name, inhalt, this.gruppe);
+    } catch (e) {
+      console.info('Modell nicht geladen, schematische Figur bleibt aktiv:', datei, e.message);
+    }
   }
   farbe(hex) {
     if (!this.farbcache.has(hex)) this.farbcache.set(hex, new THREE.Color(hex));
@@ -683,7 +677,10 @@ export class Figuren {
     let nummer = 0;
     for (const a of liste) {
       const m = this.modelle[a.modell];
-      if (!m) continue;
+      if (!m) {
+        this.hole(a.modell);
+        continue;
+      }
       const basis = `${a.modell}|${a.id}`,
         n = (zahl.get(basis) || 0) + 1;
       zahl.set(basis, n);

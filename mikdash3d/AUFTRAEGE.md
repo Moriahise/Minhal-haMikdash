@@ -208,7 +208,7 @@ const ton = erzeugeTon({ an, laut, musik }); // berechnete Geräusche, keine Auf
 | 4.3 | Tore der Höfe nachts geschlossen, Augen im Schlaf geschlossen, Klang von Tor und Hahn, Hall je Hof                                                                      | `bau.js`, `gelaende.js`, `src/ton/`                                                       | Bild, Begehbarkeit und Rundgang der Wache stimmen überein                       |
 | 4.4 | Menschen und Tiere: Gesichter, Hände, Stoffe, Priestergewänder (Schemot 28; Joma 7:5), Kleidung der Pilger, Schaf, Ziege, Rind, einzelne Bewegungen, Rauch der Maaracha | `werkzeuge/figuren.mjs`, `figuren.js`, `feuer.js`                                         | jedes Gewand hat eine Stelle oder steht als Annahme                             |
 | 4.5 | Kammern einzeln einrichten (Middot 1:6–9; 2:5; 5:3–4), Treppen, Türen, Riegel, Schlafende im Beit HaMoked (Middot 1:8; Tamid 1:1)                                       | `bau.js`, `gelaende.js`                                                                   | jede Kammer der Mischna ist betretbar oder nennt den Grund                      |
-| 4.6 | Leistungsrunde: kleinere Dateien, Nachladen je Bereich                                                                                                                  | –                                                                                         | Telefon ab 30 Bilder je Sekunde, sparsame Stufe bleibt kühl                     |
+| 4.6 | Leistungsrunde: kleinere Dateien, Nachladen je Bereich                                                                                                                  | `umsetzung.js`, `figuren.js`, `verdeckung.js`, `tests/leistung.mjs`                       | Telefon ab 30 Bilder je Sekunde, sparsame Stufe bleibt kühl                     |
 
 **4.1 ist erledigt.** Der Lichtraum gilt nur im Mikdash; in Jerusalem, im Land und in den Räumen von 13.1 bleibt offener
 Himmel. Er wird bei jedem Umbau (offenes Heichal, Kammern nach Rambam, Tore zu) im Hintergrund neu gerechnet, rund zwei
@@ -239,6 +239,12 @@ prüft beide Anordnungen (Mischna, Rambam). `kammerleben.js` setzt Schlafende, S
 den, der zu Fuß in der Nähe ist. Alle Lose und das Schma finden jetzt in der Gasit statt; von oben gesehen hat sie dabei
 kein Dach. Belege, Meinungen und Annahmen: `QUELLEN.md`, Abschnitt »Kammern«. Offen: Obergemächer (Awtinas, Nizoz) und die
 Mesibot, weil das Gelände an jeder Stelle nur einen Boden kennt; Schüler vor dem Sanhedrin (Sanhedrin 4:4).
+
+**4.6 ist gebaut, das Ziel aber noch nicht auf Geräten nachgemessen.** Verdeckte Menschen, ferne Einrichtung und
+überdeckte Flächen werden nicht mehr gezeichnet, Figuren kommen in vier Fassungen und erst bei Bedarf. Mit dem
+Softwarezeichner (640 × 360, »mittel«) braucht ein Bild ungefähr halb so lange wie vorher; bis zum ersten Rundgang
+werden 3,2 statt 4,0 MB geladen. Ob das Telefon 30 Bilder hält und die sparsame Stufe kühl bleibt, zeigt erst `?messen`
+auf Telefon und Surface. Die Erklärkarte nennt zu Fuß die Kammer, in der man steht.
 
 ## Etappe 5 bis 8 · noch zu zerlegen
 

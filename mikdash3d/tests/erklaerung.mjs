@@ -23,7 +23,7 @@ await page.goto(adresse.href);
 await page.waitForFunction(() => window.countryReady || document.readyState === 'complete');
 
 const erg = await page.evaluate(async () => {
-  const [erk, e, orte, m, raeume, panel, land, riten, bik, landschaft, mo, gel, kal, stellen, recht] =
+  const [erk, e, orte, m, raeume, panel, land, riten, bik, landschaft, mo, gel, kal, stellen, recht, kammern] =
     await Promise.all(
       [
         '/src/oberflaechen/erklaerung.js',
@@ -41,6 +41,7 @@ const erg = await page.evaluate(async () => {
         '/src/simulation/kalender.js',
         '/src/daten/stellen.js',
         '/src/data/recht.js',
+        '/src/mikdash/kammern.js',
       ].map((p) => import(p)),
     );
   const maengel = [],
@@ -180,6 +181,47 @@ const erg = await page.evaluate(async () => {
   m.mikdash.dienst = wache;
   pruefe('Vorrang', 'Ort, wenn der Dienst anderswo ist', 'Goldener Altar');
   m.mikdash.dienst = null;
+
+  // ---- Zu Fuß in jeder Kammer: Wohin man auch schaut, die Karte nennt den Raum, in dem man steht ----
+  m.waehleBlick('asara', true);
+  m.mikdash.flug = null;
+  m.mikdash.ort = null;
+  const lage = m.mikdash.kammern;
+  const stelle = (x, y, d) => {
+    m.mikdash.camera.ich = { auge: [x, 19, y], d, neige: 0, weite: 1 };
+    m.mikdash.camera.target = [x + Math.sin(d) * 13, 17, y + Math.cos(d) * 13];
+    m.mikdash.camera.distance = 52;
+  };
+  for (const w of ['mischna', 'rambam']) {
+    m.mikdash.kammern = w;
+    m.mikdash.dienst = wache;
+    const liste = kammern.kammerliste(w);
+    for (const k of liste)
+      for (const [a, b, c, d] of k.fl ?? []) {
+        const x = (a + b) / 2,
+          y = (c + d) / 2;
+        for (const r of [0, 1.57, 3.14, -1.57]) {
+          stelle(x, y, r);
+          pruefe('Kammer', `${w} ${k.id} ${r}`, kammern.kammerBei(liste, x, y).name);
+        }
+      }
+    stelle(35, -20, 3.14);
+    pruefe('Kammer', w + ' Saal des Beit HaMoked', 'Beit HaMoked');
+    // Der Sanhedrin tagt nebenan: in der Gasit sein Dienst, in der Lischkat HaGola die Kammer selbst
+    const rat = e.events.findIndex((x) => x.site === 'gazit');
+    if (rat < 0) melde('Kammer', 'kein Dienst in der Gasit an diesem Tag');
+    m.mikdash.dienst = rat;
+    for (const [id, titel] of [
+      ['gola', 'Lischkat HaGola'],
+      ['gasit-chol', e.events[rat]?.title],
+    ]) {
+      const [a, b, c, d] = liste.find((k) => k.id === id).fl[0];
+      stelle((a + b) / 2, (c + d) / 2, 1.57);
+      pruefe('Kammer', `${w} ${id} während der Rat tagt`, titel);
+    }
+  }
+  Object.assign(m.mikdash, { kammern: lage, dienst: null });
+  delete m.mikdash.camera.ich;
 
   // ---- Räume und Einrichtungen ----
   land.setCountryScope('jerusalem');

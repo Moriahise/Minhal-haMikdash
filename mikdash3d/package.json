@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test:masse": "node tests/masse.mjs",
+    "test:leistung": "node tests/leistung.mjs",
     "test:licht": "node tests/licht.mjs",
     "test:gelaende": "node tests/gelaende.mjs",
     "test:kammern": "node tests/kammern.mjs",

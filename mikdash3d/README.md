@@ -122,7 +122,13 @@ dort abgespielt – erst nach dem Einschalten und immer nur das laufende Lied.
 
 ## Grafikleistung
 
-- `blick.js` entscheidet je Figur und Baum: im Bild? wie groß? Schatten nötig? Drei Fassungen je Figur, zwei je Baum.
+- `blick.js` entscheidet je Figur und Baum: im Bild? wie groß? hinter einer Mauer? Schatten nötig? Vier Fassungen je
+  Figur, zwei je Baum. Den Blick durch Tore und Türen rechnet das `Sichtnetz` in `src/mikdash/verdeckung.js`.
+- Der Bau (`Bauwerk` in `umsetzung.js`) liegt in Stücken nach Stoff und Ort: Gezeichnet wird nur, was im Bild ist, von vorn
+  nach hinten. Ein farbloser Vorlauf der großen Flächen verhindert, dass Verdecktes ausgemalt wird.
+- Was zwischen den Wänden einer Kammer steht (`innenraeume` in `bau.js`), erscheint erst in ihrer Nähe.
+- Die letzten drei Bauzustände bleiben liegen, damit das Bild beim Wechsel der Tore nicht stockt.
+- Geladen werden zuerst nur die täglichen Figuren (`ZUERST` in `figuren.js`), jede andere bei ihrem ersten Auftritt.
 - Schatten werfen nur die leichten Fassungen; die Schattenkarte wird rund 20-mal je Sekunde erneuert.
 - `automatik.js` senkt bei weniger als 40 Bildern je Sekunde zuerst die Auflösung, dann die Detailstufe, und merkt sich
   die passende Sprosse. Die Auswahl „Grafik“ schaltet die Automatik ab.
@@ -130,6 +136,8 @@ dort abgespielt – erst nach dem Einschalten und immer nur das laufende Lied.
 - Rechner mit eingebauter Grafik bekommen von selbst die Sparstufe: 30 Bilder je Sekunde und höchstens »mittel«. Sonst
   laufen sie dauernd unter Volllast und werden heiß. Von Hand: Grafik »sparsam«; »hoch«, »mittel« und »schnell« heben sie auf.
 - Außerhalb des Fensters wird nicht gezeichnet, Bildschirme über 100 Hz bekommen jedes zweite Bild.
+
+`node tests/leistung.mjs` prüft, dass das Weglassen keinen Bildpunkt ändert. `?messen` misst auf dem eigenen Gerät.
 
 ## Eigene 3D-Figuren einsetzen
 

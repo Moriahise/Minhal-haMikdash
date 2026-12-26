@@ -66,9 +66,11 @@ function schreibe(v, i, s, n, P, Q, C, U) {
     U[n * 2 + 1] = (achse === 1 ? w : y) * s;
   }
 }
+/** Wirft dieser Stoff Schatten? */
+const wirft = (k) => k !== MAT.LEUCHT && k !== MAT.WASSER && k !== MAT.GELAENDE;
 function netzstueck(geometrie, k) {
   const mesh = new THREE.Mesh(geometrie, material(k));
-  mesh.castShadow = k !== MAT.LEUCHT && k !== MAT.WASSER && k !== MAT.GELAENDE;
+  mesh.castShadow = wirft(k);
   mesh.receiveShadow = k !== MAT.LEUCHT;
   mesh.renderOrder = k === MAT.GELAENDE ? 1 : 0; // verdeckten Boden nicht erst berechnen
   mesh.matrixAutoUpdate = false;
@@ -240,29 +242,38 @@ export class Bauwerk {
     g.computeBoundingBox();
     g.computeBoundingSphere();
     const mesh = netzstueck(g, k);
+    mesh.castShadow = false; // das übernimmt die Vorlage für alle Stücke
     this.gruppe.add(mesh);
     this.stuecke.push({ mesh, k, raum, box: g.boundingBox });
   }
   /**
-   * Alle großen Flächen auf einmal, ohne Farbe, vor allem anderen: Danach weiß die Grafikkarte überall, was vorn steht,
-   * und malt nichts mehr aus, was gleich verdeckt würde. Um ein Winziges nach hinten gerückt, damit die Fläche selbst
-   * nicht mit ihrer Vorlage streitet.
+   * Der ganze Bau noch einmal als ein einziges Netz ohne Farbe, die großen Flächen voran. Es dient zweimal:
+   * - Die großen Flächen werden vor allem anderen gezeichnet. Danach weiß die Grafikkarte überall, was vorn steht, und
+   *   malt nichts mehr aus, was gleich verdeckt würde. Sie sind um ein Winziges nach hinten gerückt, damit die Fläche
+   *   selbst nicht mit ihrer Vorlage streitet.
+   * - Das ganze Netz wirft den Schatten: ein Aufruf statt einem je Stück.
    */
   vorlage(v, klasse) {
-    const orte = [];
+    const gross = [],
+      klein = [];
     for (let i = 0; i < klasse.length; i++) {
-      if (klasse[i] === MAT.WASSER || klasse[i] === MAT.LEUCHT || klasse[i] === MAT.GELAENDE) continue;
       const o = i * 30;
-      if (flaeche(v, o) > GROSS)
-        orte.push(v[o], v[o + 1], v[o + 2], v[o + 10], v[o + 11], v[o + 12], v[o + 20], v[o + 21], v[o + 22]);
+      if (wirft(klasse[i])) (flaeche(v, o) > GROSS ? gross : klein).push(o);
     }
-    if (!orte.length) return;
-    const g = new THREE.BufferGeometry().setAttribute(
-        'position',
-        new THREE.BufferAttribute(Float32Array.from(orte), 3),
-      ),
+    const alle = [...gross, ...klein],
+      orte = new Float32Array(alle.length * 9);
+    alle.forEach((o, i) => {
+      for (let e = 0; e < 3; e++) for (let j = 0; j < 3; j++) orte[i * 9 + e * 3 + j] = v[o + e * 10 + j];
+    });
+    if (!alle.length) return;
+    const g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(orte, 3)),
       mesh = new THREE.Mesh(g, TIEFE);
+    g.setDrawRange(0, gross.length * 3);
+    mesh.castShadow = true;
+    mesh.onBeforeShadow = () => g.setDrawRange(0, alle.length * 3);
+    mesh.onAfterShadow = () => g.setDrawRange(0, gross.length * 3);
     mesh.renderOrder = -1;
+    mesh.frustumCulled = false;
     mesh.matrixAutoUpdate = false;
     this.gruppe.add(mesh);
   }

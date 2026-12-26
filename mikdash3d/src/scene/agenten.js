@@ -38,9 +38,12 @@ const TRAGEN = {
   pan: 'machta',
   lantern: 'fackel',
 };
-/** Ist für diese Rolle ein GLB-Modell geladen? Sonst bleibt die schematische Figur. */
+/** Ist für diese Rolle ein GLB-Modell geladen? Sonst wird es geholt, und solange steht die schematische Figur da. */
 function modellBereit(name) {
-  return DREI.renderer?.figuren?.modelle[name];
+  const f = DREI.renderer?.figuren;
+  if (!f || f.modelle[name]) return !!f;
+  f.hole(name);
+  return false;
 }
 /** @returns true, wenn die Figur als GLB gezeichnet wird */
 function figur3(m, a, x, y, z, state, size, seated) {

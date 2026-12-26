@@ -10,7 +10,8 @@ import { PARA_STAGES } from '../data/para.js';
 import { ROOM_BY_ID } from '../data/raeume.js';
 import { RITUAL_SCOPES, ritual, ritualPhase, ritualStepData } from '../data/riten.js';
 import { mikdash } from '../mikdash/ansicht.js';
-import { stufe } from '../mikdash/kedusha.js';
+import { kammerBei, kammerliste } from '../mikdash/kammern.js';
+import { imMoked, stufe } from '../mikdash/kedusha.js';
 import { BLICKE, ORT, ORTE } from '../mikdash/orte.js';
 import { bikPhase } from '../scene/bikkurim3d.js';
 import { GEO_BY_ID } from '../scene/gelaende.js';
@@ -202,6 +203,18 @@ function ortVorAugen({ auge: [x, , y], d }) {
   }
   return bester ?? ORT.get('altar'); // Asara, Blick auf eine leere Mauer
 }
+/** Zu Fuß in einer Kammer oder im Beit HaMoked: Wände trennen, also gilt der Raum, in dem man steht. */
+let kammern = null;
+function raumUmMich() {
+  const ich = mikdash.camera.ich;
+  if (!ich || mikdash.flug) return null;
+  const [x, , y] = ich.auge,
+    lage = mikdash.kammern;
+  if (kammern?.lage !== lage) kammern = { lage, liste: kammerliste(lage) };
+  return kammerBei(kammern.liste, x, y) ?? (imMoked(x, y) ? ORT.get('moked') : null);
+}
+// Dienste, die man in einer Kammer selbst sieht; was in anderen geschieht, bleibt hinter der Wand
+const DIENST_IN = { gazit: /^gasit/, moked: /^moked/, animals: /^moked/, wood: /^ezim/ };
 function ortImBild(m) {
   if (mikdash.camera.ich) return ortVorAugen(mikdash.camera.ich);
   const b = BLICKE.find((v) => v.id === mikdash.blick);
@@ -261,6 +274,16 @@ function zuOrt(o) {
     annahme: eintrag?.annahme,
   };
 }
+/** Kammer aus der Liste des Rundgangs; wo man nicht hineinkommt, steht der Grund dabei */
+const zuKammer = (k) => ({
+  art: 'ort',
+  dach: k.gruppe,
+  titel: k.name,
+  he: k.he,
+  text: k.grund ? `${k.text} ${k.grund}` : k.text,
+  quellen: quellen(k.stelle),
+  meinung: k.gruppe === KAMMERN ? meinungen(KAMMERN) : [],
+});
 function zuRaum(r, einrichtung) {
   const eintrag = STELLEN.raum[r.id],
     f = r.fixtures[einrichtung];
@@ -419,6 +442,11 @@ function zuMikdasch(e) {
     // Am gewählten Ort geschieht gerade der Dienst: Dienst vor Ort. Sonst gilt die Wahl.
     if (orte.includes(wahl.id)) return { ...zuDienst(e), zusatz: [['Der Ort', zuOrt(wahl)]] };
     return { ...zuOrt(wahl), ...(dienstSichtbar && { zusatz: [['Hier geschieht gerade', zuDienst(e)]] }) };
+  }
+  const raum = raumUmMich();
+  if (raum && begleitung.dienst !== e) {
+    const hier = raum.fl ? zuKammer(raum) : zuOrt(raum);
+    return DIENST_IN[e.site]?.test(raum.id) ? { ...zuDienst(e), zusatz: [['Der Ort', hier]] } : hier;
   }
   const o = ortImBild(m);
   if (dienstSichtbar) return { ...zuDienst(e), ...(m.weit < 200 && o && { zusatz: [['Der Ort', zuOrt(o)]] }) };
