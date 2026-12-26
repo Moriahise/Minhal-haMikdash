@@ -73,6 +73,7 @@ import { GASIT } from './kammern.js';
 import { PUNKT } from './kedusha.js';
 import { ALTAR, HOEHE } from './masse.js';
 import {
+  amBoden,
   ECKEN,
   GLIEDER,
   HAKEN,
@@ -888,6 +889,22 @@ function amRingLiegend(art, id, ring, da, bis, groesse = 1) {
   w.tier(art, id, l.x, l.y, l.dreh, false, l.z, { k: l.k * groesse, clip: l.clip, roll: l.roll });
   if (T > da + 3) schnittblut(m, hals, (T - da - 3) / 6, T < da + 11);
 }
+/** Zwei tragen das Tier zwischen sich zu den Haken. */
+function getragen(art, id, traeger, k) {
+  const [a, b] = traeger.map((p) => stelle(p, T));
+  if (a && b)
+    w.tier(art, id, (a.x + b.x) / 2 - 0.55, (a.y + b.y) / 2, SUED, false, M_BODEN + 1.45, { k, clip: 'Still', roll: -Math.PI / 2 }); // prettier-ignore
+}
+/** Am Haken: im Fell, dann enthäutet, dann sind Kopf und Keulen abgenommen; u von 0 bis 1 */
+function amHakenZerlegt(art, id, haken, u) {
+  if (u < 0.32) {
+    const h = amHaken(haken);
+    w.tier(art, id, h.x, h.y, h.dreh, false, h.z, { k: h.k, clip: h.clip, neige: h.neige });
+    return;
+  }
+  fell(m, haken);
+  if (u < 0.9) rumpf(m, haken, u > 0.55);
+}
 /**
  * Der Weg des Tamid: aus der Lischkat HaTla’im im Beit HaMoked, getränkt aus goldenem Becher, geprüft bei Fackellicht
  * (Tamid 3:3–5); Schechita am Ring, Empfangen, Sprengen an zwei Ecken, »zwei, die vier sind«, der Rest auf den südlichen
@@ -985,22 +1002,12 @@ function tamid(hin, da, teil, heim, seite, fackeln, holt) {
   const hebt = neun[0].zeit.hebt,
     haengt = neun[0].zeit.haengt + 1.5;
   amRingLiegend('sheep', 1, ring, da, hebt);
-  if (T >= hebt && T < haengt) {
-    const [a, b] = neun.slice(0, 2).map((p) => stelle(p, T));
-    if (a && b)
-      w.tier('sheep', 1, (a.x + b.x) / 2 - 0.55, (a.y + b.y) / 2, SUED, false, M_BODEN + 1.45, { k: 0.86, clip: 'Still', roll: -Math.PI / 2 }); // prettier-ignore
-  }
+  if (T >= hebt && T < haengt) getragen('sheep', 1, neun.slice(0, 2), 0.86);
   if (T >= haengt && T < teil - 9) {
     // Enthäutet wird erst, wenn das Blut gesprengt ist.
     const ab = min(traeger.zeit.rest + 4, teil - 30),
       u = (T - ab) / (teil - 9 - ab);
-    if (u < 0.32) {
-      const h = amHaken(haken);
-      w.tier('sheep', 1, h.x, h.y, h.dreh, false, h.z, { k: h.k, clip: h.clip, neige: h.neige });
-    } else {
-      fell(m, haken);
-      if (u < 0.9) rumpf(m, haken, u > 0.55);
-    }
+    amHakenZerlegt('sheep', 1, haken, u);
     for (let i = 0; i < 9; i++)
       if (u > 0.5 + i * 0.05) {
         const [x] = tischplatz(i);
@@ -1656,7 +1663,7 @@ function gaenge(ab, bis, takt = 55) {
  */
 function korbanJachid(ab, bis) {
   const takt = 185;
-  strom(ab, bis, takt, 330, (j, t0) => {
+  strom(ab, bis, takt, 400, (j, t0) => {
     const id = 3700 + (j % 3) * 10,
       art = ['sheep', 'cattle', 'goat'][j % 3],
       gross = art === 'cattle' ? 1.35 : 1.05,
@@ -1670,12 +1677,15 @@ function korbanJachid(ab, bis) {
         [126.4, 28 + (j % 2)],
         [rx - 5, 28 + (j % 2)],
       ],
-      zu = t0 + 82;
+      zu = t0 + 82,
+      klein = art !== 'cattle', // Schaf und Ziege kommen an die Haken; das Rind wird am Ring zerlegt (Annahme)
+      haken = HAKEN(3 + (j % 2)),
+      offen = zu + 96, // erst nach dem Sprengen (Rambam, Maase HaKorbanot 5:18)
+      fort = zu + 146;
     zeigeTier(art, 10 + (j % 3), t0, zu - 5, KORBANTOR, [
       { w: [...hin, [rx, lager.lamm.y]], v: 2.3 },
       { b: zu - 5, d: SUED },
     ]);
-    amRingLiegend(art, 10 + (j % 3), ring, zu, zu + 40, gross);
     zeige(
       id,
       t0 + 1.3,
@@ -1723,31 +1733,65 @@ function korbanJachid(ab, bis) {
     );
     male(id + 1, stelle(blut, T));
     if (T < blut.ende) blutAmMisbeach(blut.zeit, 3 + (j % 3), 240);
-    // Zwei halten; später bringen sie die Teile zum Feuer.
-    for (const i of [0, 2]) {
-      const [x, y, d] = lager.haelt[i];
-      zeige(id + 3 + i, t0 + 3 + i * 1.5, bis, KAMMER, [
-        her(2 + i),
-        { b: zu - 14, d: SUED },
-        { w: i ? [[rx, 32], [x, y]] : [[rx - 4.4, 30], [x, y]], v: 1.8 }, // prettier-ignore
-        { b: zu - 5, d },
-        { b: zu + 14, d, clip: 'Hold' },
-        { b: zu + 40, d },
-        {
-          w: [
-            [rx + 2, 28],
-            [143.5 + i * 9, 26.3],
+    // Zwei halten, tragen das Tier zu den Haken und bringen nach dem Zerlegen die Teile zum Feuer.
+    const zwei = [0, 1].map((i) => {
+      const [x, y, d] = lager.haelt[i * 2],
+        feuer = [152.2, 81 - i * 2];
+      return behalte(['jachid', t0, i].join(), () =>
+        planen(
+          KAMMER,
+          [
+            her(2 + i * 2),
+            { b: zu - 14, d: SUED },
+            { w: i ? [[rx, 32], [x, y]] : [[rx - 4.4, 30], [x, y]], v: 1.8 }, // prettier-ignore
+            { b: zu - 5, d },
+            { b: zu + 14, d, clip: 'Hold' },
+            ...(klein
+              ? [
+                  { w: zumHaken(haken, ry, i ? 1.1 : -1.1), v: 1.9, clip: 'CarryIdle', n: 'hebt' },
+                  { w: [[haken.x + (i ? 1.3 : -1.1), 12.2]], v: 1.9, n: 'haengt' },
+                  { b: offen, d: NORD },
+                  { b: fort + i * 2, d: i ? -2.6 : 2.6, clip: 'Work' },
+                  { w: [[haken.x + 1.3, 17], [haken.x + 1.3, 27.6]] }, // prettier-ignore
+                ]
+              : [{ b: offen, d }, { b: fort + i * 2, d, clip: 'Work' }, { w: [[rx - (i ? 0 : 4.4), 28]] }]),
+            {
+              w: [[166, 28], [170.4, 31], [170.4, 124], [160, 126.4], ...HINAUF, [152.6, 88], feuer],
+              prop: i ? 'glied_beine' : 'glied_brust',
+            },
+            { h: 1.7, min: 1.5, d: OST, ...WURF, n: 'wirft' },
+            { h: 2, d: OST, prop: undefined },
+            { w: [[147, 90.4], ...HINAB, ...HEIM] },
           ],
-        },
-        { h: 40 + i * 3, d: NORD, clip: 'Work' },
-        {
-          w: [[166, 28], [170.4, 31], [170.4, 124], [160, 126.4], ...HINAUF, [152.6, 88], [152.2, 81 - i * 2]],
-          prop: i ? 'glied_beine' : 'glied_brust',
-        },
-        { h: 1.7, min: 1.5, d: OST, ...WURF },
-        { h: 2, d: OST, prop: undefined },
-        { w: [[147, 90.4], ...HINAB, ...HEIM] },
-      ]);
+          t0 + 3 + i * 3,
+          bis,
+        ),
+      );
+    });
+    zwei.forEach((p, i) => {
+      male(id + 3 + i * 2, stelle(p, T));
+      const liegt = T - p.zeit.wirft - 1.3; // im Feuer
+      if (liegt > 0 && T < t0 + 400)
+        glied(
+          m,
+          i ? 'glied_beine' : 'glied_brust',
+          155.4,
+          80 - i * 2,
+          M_BODEN + ALTAR.maaracha + 3.1,
+          max(0.2, 1 - liegt / 300),
+          false,
+        );
+    });
+    const nummer = 10 + (j % 3);
+    if (!klein) {
+      amRingLiegend(art, nummer, ring, zu, offen + 24, gross);
+      if (T >= offen + 24 && T < fort + 6) amBoden(m, lager.lamm.x, lager.lamm.y);
+    } else {
+      const { hebt, haengt: an } = zwei[0].zeit,
+        haengt = an + 1.5;
+      amRingLiegend(art, nummer, ring, zu, hebt, gross);
+      if (T >= hebt && T < haengt) getragen(art, nummer, zwei, 0.86);
+      else if (T >= haengt && T < fort) amHakenZerlegt(art, nummer, haken, (T - offen) / (fort - offen));
     }
   });
 }

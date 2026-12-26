@@ -261,6 +261,15 @@ export function fell(m, { x, y }) {
   m.ellipsoid(x + 1.1, y + 1.5, z, 0.62, 0.5, 0.17, '#e9dfcc', 12, 5);
   m.ellipsoid(x + 1.15, y + 1.45, z + 0.13, 0.44, 0.36, 0.13, '#f2ebdd', 11, 5);
 }
+/** Haut und Teile eines großen Tiers, das am Ring zerlegt wurde */
+export function amBoden(m, x, y) {
+  const z = HOEHE.kohanim;
+  m.ellipsoid(x + 0.9, y - 1.4, z, 1.1, 0.8, 0.2, '#6d4a30', 14, 5);
+  m.ellipsoid(x + 1.0, y - 1.3, z + 0.14, 0.75, 0.55, 0.15, '#d9c7ae', 12, 5);
+  ['glied_kopf', 'glied_huefte', 'glied_seiten'].forEach((a, i) =>
+    glied(m, a, x - 1 + i * 0.95, y + 0.1, z + 0.02, 1.5),
+  );
+}
 /** Ein Teil des Tiers, liegend: auf dem Marmortisch, der Rampe oder dem Feuer (dort ohne Gefäß). art = Name des Gegenstands (figuren.mjs) */
 export function glied(m, art, x, y, z, k = 1, gefaess = true) {
   const keule = (dx) => {

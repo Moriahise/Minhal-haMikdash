@@ -294,8 +294,10 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
             stein = a.x > 75.5 && a.x < 80.5 && a.y > 73 && a.y < 77; // Stein vor der Menora
           if (!oben) {
             if (a.z < boden - 0.3) melde('im Boden', ev, a, h);
-            if (a.z > boden + (tisch ? 2.1 : stein ? 1 : 0.3)) melde('in der Luft', ev, a, h);
-            if (!tisch && !stein && belegt(a.x, a.y) && !in_(ZUGANG, a.x, a.y, 0.5))
+            // Ein liegendes Tier dreht sich um seine Fußlinie, ein getragenes oder hängendes ist wirklich über dem Boden.
+            const tier = /schaf|ziege|rind/.test(a.modell) && { Held: 1.6, Still: 1.8, Hang: 4 }[a.clip];
+            if (a.z > boden + (tier || (tisch ? 2.1 : stein ? 1 : 0.3))) melde('in der Luft', ev, a, h);
+            if (!tisch && !stein && a.clip !== 'Hang' && belegt(a.x, a.y) && !in_(ZUGANG, a.x, a.y, 0.5))
               melde('in Mauer oder Gerät', ev, a, h);
           }
           if (a.x > 28 && a.x < 50 && a.y > 57 && a.y < 78 && !oben) melde('im Kodesch HaKodaschim', ev, a, h);
@@ -337,12 +339,12 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
               !(v.z > 40 || (v.z > 26 && v.y < -4) || (v.x > 230 && v.z > 18)) &&
               !in_(ZUGANG, v.x, v.y, 3)
             ) {
-              // Ein Tier darf im Kreis der Umstehenden verschwinden (Schechita wird nicht gezeigt).
+              // Das Tier wird am Haken oder am Ring enthäutet und zerlegt; von da an ist es keine Figur mehr.
               const tier = /schaf|ziege|rind/.test(v.modell),
                 um = ag.filter(
                   (a) => a !== v && !/schaf|ziege|rind/.test(a.modell) && Math.hypot(a.x - v.x, a.y - v.y) < 3.4,
                 ).length;
-              if (!(tier && um >= 3)) melde('verschwindet im Freien', ev, v, h);
+              if (!(tier && (v.clip === 'Hang' || um >= 2))) melde('verschwindet im Freien', ev, v, h);
             }
         if (paar) for (const [k, v] of vor) if (!jetzt.has(k)) merke('weg ' + v.modell, k, h);
         // Während des Ketoret ist niemand zwischen Ulam und Altar (Tamid 6:3; Kelim 1:9)
@@ -391,6 +393,16 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
 }
 
 // ---------- Einmaliges ----------
+const GLIEDER = [
+  'glied_kopf',
+  'glied_beine',
+  'glied_huefte',
+  'glied_brust',
+  'glied_seiten',
+  'basach',
+  'solet',
+  'chawitin',
+];
 /** Zählt Ereignisse eines Tages und vergleicht sie mit dem, was die Quelle nennt. */
 function einmaliges(name, r) {
   const fehler = [],
@@ -433,22 +445,26 @@ function einmaliges(name, r) {
   zahl('Kohlen für das Ketoret am Abend', liste('auf den Altar: machta', [3481], nach).length, 1);
   zahl('Magrefa am Morgen', liste('gibt ab: magrefa', [3485], 0, nach).length, 1);
   je('Birkat Kohanim', liste('Bless kohen'), von(3490, 3513));
-  je('Glieder auf den Altar am Morgen', liste('auf den Altar: gefaess', null, 0, lied), von(3580, 3588));
+  je('Glieder, Mehl und Chawitin auf den Altar am Morgen', GLIEDER.flatMap((g) => liste('auf den Altar: ' + g, null, 0, lied)), von(3580, 3587)); // prettier-ignore
+  zahl('Sprengen an zwei Ecken', liste('Throw kohen', [3541], 0, lied).length, 2);
+  zahl('Schechita', liste('Slaughter kohen', [3540], 0, lied).length, 1);
   zahl('Tekiot beim Gesang', liste('Trumpet kohen', [3600], 0, danach + 5).length, 4);
   zahl('Tuch des Segan am Morgen', liste('Wave kohen', [3604], 0, danach + 5).length, 1);
-  zahl('Weinguss am Morgen', liste('auf den Altar: gefaess', [3605], 0, danach + 5).length, 1);
+  zahl('Weinguss am Morgen', liste('auf den Altar: wein', [3605], 0, danach + 5).length, 1);
   zahl('Verneigungen des Volkes', wellen(liste('Prostrate pilger', null, 0, danach + 5)), 3);
   // Reihenfolge der Mischna
   const folge = [
     ['Terumat HaDeschen', liste('auf den Altar: machta', [3500])],
     ['Holz', liste('auf den Altar: holz', [3520])],
     ['Becher beim Tamid', liste('gibt ab: gefaess', [3541])],
+    ['Schechita', liste('Slaughter kohen', [3540])],
+    ['Sprengen', liste('Throw kohen', [3541])],
     ['Kohlen', liste('auf den Altar: machta', [3481])],
     ['Magrefa', liste('gibt ab: magrefa', [3485])],
     ['Räuchernder verneigt sich', liste('Prostrate kohen', [3480])],
     ['Brüder verneigen sich', liste('Prostrate kohen', [3495])],
     ['Segen', liste('Bless kohen')],
-    ['Glieder', liste('auf den Altar: gefaess', [3580])],
+    ['Glieder', liste('auf den Altar: glied_kopf', [3580])],
     ['Tekia', liste('Trumpet kohen', [3600])],
     ['Tuch', liste('Wave kohen', [3604])],
     ['Volk verneigt sich', liste('Prostrate pilger')],
