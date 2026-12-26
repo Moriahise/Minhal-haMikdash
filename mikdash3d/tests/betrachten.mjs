@@ -40,6 +40,7 @@ const [STUECK, VON] = (process.env.STUECK || '1/1').split('/').map(Number);
 let nummer = 0;
 /** Neue Seite. Ohne bild wird nichts gezeichnet, nur gerechnet: So prüft es sich auch ohne Grafikkarte flott. */
 async function teil(name, optionen, ablauf, { ansicht = 'betrachten', bild = false, hinweis = false } = {}) {
+  if (process.env.NUR && !new RegExp(process.env.NUR).test(name)) return; // NUR=Muster: nur diese Teile
   if (nummer++ % VON !== STUECK - 1) return;
   const t0 = Date.now();
   const kontext = await browser.newContext(optionen),
@@ -713,21 +714,22 @@ for (const g of ['PC', 'Telefon', 'Telefon quer'])
         };
         imFlug();
       });
-      for (const [name, titel, von, bis, mindestens] of [
+      for (const [name, titel, von, bis, mindestens, sekunden = [20, 60]] of [
         ['Terumat HaDeschen', 'Terumat HaDeshen', 3500, 3500, 1],
-        ['Schechitat HaTamid', '^Shechitat HaTamid', 3540, 3550, 4],
+        ['Schechitat HaTamid', '^Shechitat HaTamid', 3540, 3550, 4, [20, 110]],
+        ['Wurf Nordost und Südwest', '^Shechitat HaTamid', 3541, 3541, 1, [51, 83]],
         ['Haktarat Ketoret', '^Haktarat Ketoret', 3481, 3486, 1],
         ['Birkat Kohanim', '^Birkat Kohanim', 3460, 3499, 6],
         ['Schir schel Jom', 'Shir shel Yom', 3000, 3031, 8],
       ])
-        for (const sek of [20, 60]) {
+        for (const sek of sekunden) {
           await s.evaluate(
-            ([titel, sek]) => {
-              if (sek === 20) P.s.zeigeDienst(P.e.events.findIndex((e) => new RegExp(titel).test(e.title)));
+            ([titel, sek, erste]) => {
+              if (sek === erste) P.s.zeigeDienst(P.e.events.findIndex((e) => new RegExp(titel).test(e.title)));
               P.e.sim.h = P.e.events.find((e) => new RegExp(titel).test(e.title)).h + sek / 3600;
               P.z.setzeLauf(false); // genau diesen Augenblick ansehen, auch wenn das Zeichnen lange dauert
             },
-            [titel, sek],
+            [titel, sek, sekunden[0]],
           );
           await angekommen(s);
           const r = await s.evaluate(

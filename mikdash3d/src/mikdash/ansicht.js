@@ -163,6 +163,12 @@ function fliege(dt) {
   c.distance = Math.exp(mix(Math.log(f.von.distance), Math.log(f.nach.abstand)));
   c.yaw = f.von.yaw + d * e;
   c.pitch = mix(f.von.pitch, f.nach.pitch);
+  if (f.nach.bogen) {
+    // Mitten im Flug höher und weiter weg: über den Altar hinweg statt hindurch
+    const b = f.nach.bogen * Math.sin(Math.PI * e);
+    c.distance *= 1 + b;
+    c.pitch += (1.3 - c.pitch) * Math.min(1, b * 1.4);
+  }
   if (f.u >= 1) mikdash.flug = null;
 }
 function gehe(dt) {

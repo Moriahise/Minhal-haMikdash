@@ -20,6 +20,13 @@ const KIJOR = {
     pitch: 0.5,
     hoch: { ziel: [142, 17, 32], abstand: 48, yaw: 0.2 },
   }, // Ringe, Pfeiler und Tische
+  // danach zu den Haken und Tischen; aufrecht schaut man die Reihe der Träger entlang
+  ZURUECK = { ...NORDEN, bogen: 1, hoch: { ziel: [141, 17, 21], abstand: 46, yaw: 0.13 } },
+  RING_FRUEH = { ziel: [138, 17, 35], abstand: 27, yaw: 0.75, pitch: 0.42, hoch: { ziel: [135.6, 17, 37.5] } },
+  RING_ABEND = { ziel: [160, 17, 35], abstand: 27, yaw: 0.9, pitch: 0.42, hoch: { ziel: [158, 17, 37] } },
+  // Über Eck, damit man sieht, wie ein Wurf beide Wände trifft; der Flug dorthin geht im Bogen über den Misbeach.
+  ECKE_NO = { ziel: [164, 19.5, 61.5], abstand: 23, yaw: -0.7, pitch: 0.34, bogen: 0.5 },
+  ECKE_SW = { ziel: [134, 19.5, 91.5], abstand: 23, yaw: 2.3, pitch: 0.4, bogen: 1.3 },
   // Zwischen Misbeach und Ulam. Die Kamera dreht immer den kürzeren Weg: Mit yaw unter 1.19 führt er vom Kijor über
   // Osten hierher, sonst durch die Mauer des Ulam.
   TOR = { ziel: [118, 21, 70], abstand: 46, yaw: 1.12, pitch: 0.52, hoch: { ziel: [118, 22, 69], abstand: 48 } },
@@ -37,7 +44,9 @@ const BLICKE = [
   [/^(Payis|Kriat Shma)/, KREIS],
   [/^Bringen des Tamid/, KIJOR],
   [/^Dishun/, TOR, [38, INNEN]],
-  [/^(Shechitat HaTamid|Hatavat 2|Tamid · Nachmittag)/, NORDEN],
+  [/^Shechitat HaTamid/, RING_FRUEH, [42, ECKE_NO], [62, ECKE_SW], [97, ZURUECK]],
+  [/^Tamid · Nachmittag/, RING_ABEND, [28, ECKE_NO], [47, ECKE_SW], [82, ZURUECK]],
+  [/^Hatavat 2/, NORDEN],
   [/^Haktarat Ketoret/, KIJOR, [52, TOR], [69, INNEN]],
   [/^Ketoret (?!lifnai)/, FEUER, [36, KIJOR], [66, TOR], [86, INNEN]],
   [/^Birkat Kohanim/, STUFEN],

@@ -152,24 +152,33 @@ export function weinguss(m) {
 }
 
 /** Schaut von außen über Eck auf eine Ecke, damit beide Wände zugleich zu sehen sind */
-const ueberEck = (ab, e, hoch, abstand, pitch, seite = 0) => ({
+const ueberEck = (ab, e, hoch, abstand, pitch, seite = 0, bogen = 0) => ({
   ab,
   ziel: [ECKEN[e].x, A.z + hoch, ECKEN[e].y],
   abstand,
   yaw: Math.atan2(ECKEN[e].sy, ECKEN[e].sx) + seite,
   pitch,
+  bogen,
 });
 const ANFLUG = 1.8; // Sekunden, bis die Kamera da ist
 /** id des Ortes: [Dauer des Umlaufs in Sekunden, zeichnen, Blicke der Reihe nach] */
 const LEHREN = {
-  'gaben-zwei': [24, zwei, [ueberEck(0, 'nordost', 4, 19, 0.3), ueberEck(6.2, 'suedwest', 3.5, 19, 0.35)]],
+  'gaben-zwei': [
+    24,
+    zwei,
+    [ueberEck(0, 'nordost', 4, 19, 0.3, 0, 1.3), ueberEck(6.2, 'suedwest', 3.5, 19, 0.35, 0, 1.3)],
+  ],
   'gaben-vier': [
     36,
     vier,
     [...HORNFOLGE.map((e, i) => ueberEck(Math.max(0, i * 7 - 0.8), e, 9, 8.5, 0.28, -0.7)), ueberEck(27.4, 'suedwest', 3, 17, 0.4)], // prettier-ignore
   ],
   'gaben-eine': [14, eine, [ueberEck(0, 'nordwest', 3.5, 19, 0.35)]],
-  'gaben-vogel': [20, vogel, [ueberEck(0, 'suedwest', 3.5, 17, 0.35), ueberEck(7.2, 'suedost', 8, 13, 0.3, -0.35)]],
+  'gaben-vogel': [
+    20,
+    vogel,
+    [ueberEck(0, 'suedwest', 3.5, 17, 0.35, 0, 0.9), ueberEck(7.2, 'suedost', 8, 13, 0.3, -0.35, 0.9)],
+  ],
   'gaben-innen': [12, innen],
   tenufa: [8, tenufa],
   mincha: [8, mincha],
