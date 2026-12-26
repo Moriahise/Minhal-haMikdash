@@ -330,16 +330,24 @@ async function wege(g) {
           if (i) await s.waitForTimeout(120);
           await geh(s, schritt);
         }
+      // Ein langsamer Rechner braucht nach dem Tippen länger als ein Bild; spätestens nach zwei Sekunden muss es wirken.
+      const wirksam = async () => {
+        const nachher = await kamera(s);
+        return z.wirkt
+          ? s.evaluate(
+              ([bedingung, vorher, nachher]) =>
+                // eslint-disable-next-line no-new-func
+                !!new Function('vorher', 'nachher', `return (${bedingung})`)(vorher, nachher),
+              [z.wirkt, vorher, nachher],
+            )
+          : (await s.evaluate(() => window.TREFFER)).includes(k);
+      };
       await s.waitForTimeout(80);
-      const nachher = await kamera(s);
-      const wirkt = z.wirkt
-        ? await s.evaluate(
-            ([bedingung, vorher, nachher]) =>
-              // eslint-disable-next-line no-new-func
-              !!new Function('vorher', 'nachher', `return (${bedingung})`)(vorher, nachher),
-            [z.wirkt, vorher, nachher],
-          )
-        : (await s.evaluate(() => window.TREFFER)).includes(k);
+      let wirkt = await wirksam();
+      for (const bis = Date.now() + 2000; !wirkt && Date.now() < bis;) {
+        await s.waitForTimeout(100);
+        wirkt = await wirksam();
+      }
       pruefe(`${g} · ${k} · ${n} · ${wegname}`, wirkt && n <= HOECHSTENS, {
         wirkt,
         n,

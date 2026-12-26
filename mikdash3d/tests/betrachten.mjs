@@ -606,7 +606,9 @@ for (const [g, thema] of [
         }
       }
       // Gegenprobe: Auch wenn man die Seite ohne Wechsel nur aus- und wieder einblendet, zeichnet der Browser einzelne
-      // Punkte an runden Ecken neu, um höchstens zehn von 256 Stufen anders. Erst darüber zählt ein Punkt als verändert.
+      // Punkte an runden Ecken neu, meist um höchstens zehn von 256 Stufen anders, einzelne Eckpunkte
+      // auch stärker (gesehen: 23, nur im Blau). Verändert heißt: mehr als zwölf Stufen, und ein Nachbarpunkt ist es auch.
+      // Was nach dem Wechsel wirklich übrig bliebe, ein Rand, ein Wort, eine Farbe, trifft immer auch Nachbarn.
       const anders = await s.evaluate(
         async (bilder) => {
           const [a, b] = await Promise.all(
@@ -623,8 +625,12 @@ for (const [g, thema] of [
             const p = i >> 2;
             if (Math.abs(v - b[i]) > 12) wo.push([p % innerWidth, Math.floor(p / innerWidth), i % 4, v, b[i]]);
           });
-          const unter = (([x, y] = []) => (x === undefined ? '' : document.elementFromPoint(x, y)?.outerHTML.slice(0, 120)))(wo[0]); // prettier-ignore
-          return wo.length ? { zahl: wo.length, unter, wo: wo.slice(0, 12) } : 0;
+          const weit = new Set(wo.map(([x, y]) => `${x}|${y}`)),
+            echt = wo.filter(([x, y]) =>
+              [-1, 0, 1].some((u) => [-1, 0, 1].some((v) => (u || v) && weit.has(`${x + u}|${y + v}`))),
+            );
+          const unter = (([x, y] = []) => (x === undefined ? '' : document.elementFromPoint(x, y)?.outerHTML.slice(0, 120)))(echt[0]); // prettier-ignore
+          return echt.length ? { zahl: echt.length, unter, wo: echt.slice(0, 12) } : 0;
         },
         [bildVorher, await bild()],
       );
