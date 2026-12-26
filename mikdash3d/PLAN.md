@@ -263,20 +263,37 @@ Gezeigt werden Weg, Becken, Wasser, Stufen, Tuch und Gewänder. Das Untertauchen
 
 ### Ketoret: die Zubereitung
 
-Grundlage ist deine Ausarbeitung (Karte I-3 »Ketoret HaSamim«) und die Datei, die du noch lieferst. Schritt für Schritt nach
-Keritot 6a–b und Rambam, Klei HaMikdasch 2:1–8:
+Grundlage sind deine Seiten »Die Ketoret des Beit HaMikdasch« (`ketoret.html`) und »Quellen« (`quellen.html`), geliefert am 26. Dezember 2026, dazu Karte I-3 »Ketoret HaSamim«. Herstellung und täglicher Dienst sind am Urtext nachgelesen und stimmen:
+Keritot 6a–b, Jeruschalmi Joma 4:5, Rambam, Klei HaMikdasch 2 und Temidin 3. Die Szene folgt den zehn Schritten der Seite:
 
-1. **Elf Gewürze wiegen, 368 Mane:** Zori, Ziporen, Chelbena, Lewona je 70; Mor, Kezia, Schibolet Nerd, Karkom je 16;
-   Koscht 12, Kilufa 3, Kinamon 9. Dazu Salz aus Sedom, Kipat HaJarden und das Kraut, das den Rauch aufsteigen lässt.
-2. **Ziporen** mit Borit Karschina abreiben und in Wein aus Kafrisin einweichen.
-3. **Jedes Gewürz für sich stoßen;** dabei der Ruf »hadek hejtew, hejtew hadek«. Dann alles mischen.
-4. **Zweimal im Jahr zurück in den Mörser;** im Sommer ausgebreitet, im Winter gehäuft.
-5. **Vor Jom Kippur** drei Mane noch einmal, »fein vom Feinen«. Täglich ein Mane, halb am Morgen, halb am Nachmittag.
+| Schritt | Was man sieht                                                                                                                                                     | Quelle                 |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 1       | Zutaten und Geräte gehören dem Heiligtum; gearbeitet wird in der Asara                                                                                            | Rambam 2:6             |
+| 2       | **Wiegen, zusammen 368 Mane:** Zori, Ziporen, Chelbena, Lewona je 70; Mor, Kezia, Schibolet Nerd, Karkom je 16; Koscht 12, Kilufa 3, Kinamon 9                    | Keritot 6a; Rambam 2:3 |
+| 3       | Ziporen mit neun Kab Borit Karschina abreiben, »damit sie schön wird«                                                                                             | Keritot 6a; Rambam 2:5 |
+| 4       | Ziporen in 21 Kab Wein aus Kafrisin einlegen, »damit sie kräftig wird«; sonst alter, starker Weißwein                                                             | Keritot 6a; Rambam 2:5 |
+| 5       | Jedes Gewürz für sich sehr fein stoßen, dabei der Ruf »hadek hejtew, hejtew hadek«: Die Stimme tut den Gewürzen gut                                               | Keritot 6b; Rambam 2:5 |
+| 6       | Alle elf mischen                                                                                                                                                  | Rambam 2:5             |
+| 7       | Ein Viertel Kab Salz aus Sedom, etwas Kipat HaJarden und Maale Aschan; **kein Honig**. Dass dies nach dem Mischen kommt, ist Folgerung und wird so gekennzeichnet | Rambam 2:2–3, 2:8      |
+| 8       | 365 Mane für die Tage, drei für Jom Kippur beiseite                                                                                                               | Keritot 6a; Rambam 2:3 |
+| 9       | Zweimal im Jahr zurück in den Mörser; im Sommer ausgebreitet, in der Regenzeit gehäuft                                                                            | Keritot 6b; Rambam 2:7 |
+| 10      | Am Tag vor Jom Kippur die drei Mane noch einmal, »fein vom Feinen«                                                                                                | Keritot 6b; Rambam 2:3 |
 
-Alles geschieht im Heiligen (Rambam 2:6), durch das Haus Awtinas (Schekalim 5:1). Honig macht sie untauglich, und eine
-fehlende Zutat auch. Welches Kraut den Rauch
-aufsteigen ließ, wussten nur wenige (Rambam 2:2), und das Haus Awtinas lehrte es nicht (Joma 3:11); das sagt die Karte offen. Ein Hinweis steht immer
-dabei: Wer die Mischung nachmacht, um daran zu riechen, übertritt ein Verbot der Tora (Schemot 30:37–38).
+- **Ort:** Die Arbeit geschieht im Heiligen (Rambam 2:6). Das Beit Awtinas war aber ein Obergemach am Tor (Tamid 1:1; Rambam,
+  Beit HaBechira 8:5), und Obergemächer sind nicht geheiligt (Pessachim 85b; Rambam, Beit HaBechira 6:7). Deshalb stehen Waage
+  und Mörser auf dem Boden der Asara; die genaue Stelle ist Annahme. Der heutige Kartentext zum Beit Awtinas wird angepasst.
+- **Haus Awtinas:** Es hielt geheim, wie der Rauch gerade aufsteigt, »wie ein Stab«. Meister aus Alexandria konnten mischen,
+  aber das nicht. Den Grund erklärte das Haus selbst: damit niemand es für Götzendienst nutzt (Joma 38a). Welches Kraut es war,
+  sagt die Karte offen: Das weiß man nicht.
+- **Bild der 368 Felder:** Das Schaubild deiner Seite wird zur Lehrtafel, ein Feld je Mane. Antippen zeigt das Gewürz, »Nach
+  Tagen« zeigt das Jahr.
+- **Verbot:** Wer sie in diesem Verhältnis herstellt, um daran zu riechen, dem droht Karet, auch bei einem Teil der Menge
+  (Schemot 30:37–38; Rambam 2:9). Wer sie zum Lernen macht, ist straffrei (Rambam 2:10); ob es erlaubt ist, fragt man einen Rav.
+  Die Rolle ist deshalb Zusehen und Helfen im Bild, ohne Umrechnung auf heutige Mengen. Der Hinweis steht immer dabei.
+- **Der tägliche Dienst** (Los der Neuen, Kaf und Basach, Glut in Silber und dann in Gold, Magrefa, »Hakter!«, alle ziehen sich
+  zurück) gehört in 5.3 c. Das Streuen geschieht sanft, »wie einer, der feines Mehl siebt« (Rambam, Temidin 3:8).
+- **Künftiger Tempel:** Rezeptur und Dienst bleiben gleich. Offen sind Pflanzen, Gewicht, das Kraut und die Gestalt des Altars
+  (Etappe 8); sie werden als offen gezeigt.
 
 ### Geräte an ihrem Platz
 
@@ -312,6 +329,7 @@ Quellenprüfung eine Stelle als unbelegt führt, übernehmen wir sie nicht.
 
 | Thema                    | Ausarbeitung                                                                                                                                                                |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ketoret: Herstellung     | deine Seiten `ketoret.html` und `quellen.html`; verlinkt wird, sobald ihre Adresse feststeht                                                                                |
 | Ketoret                  | [Nigunei HaMo'adim](https://moriahise.github.io/Nigunei-HaMo-adim-veSeder-Ha-Avodot/): Rosch HaSchana I-3, Jom Kippur II-1                                                  |
 | Mikwen und Kammern       | dieselbe Sammlung: Mischmarot 17 (Beit HaMoked) und 19 (sechs Kammern); [Ge'ulla Mikdasch](https://moriahise.github.io/Ge-ulla-Mikdasch/): Mikwaot, Para Aduma, Tumat Kelim |
 | Kijor, Asche, Blut, Wein | [Korbanot baMikdash](https://moriahise.github.io/korbanot-bamikdash/): Schacharit I–XVI und Haschlamot                                                                      |
