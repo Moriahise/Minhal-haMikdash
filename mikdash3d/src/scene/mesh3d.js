@@ -80,10 +80,16 @@ const M4 = {
     1,
   ],
 };
+const farben3 = new Map();
 function rgb3(c) {
   if (Array.isArray(c)) return c;
-  const h = c.replace('#', '').slice(0, 6);
-  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  let f = farben3.get(c);
+  if (!f) {
+    const h = c.replace('#', '').slice(0, 6);
+    f = Object.freeze([0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255));
+    farben3.set(c, f);
+  }
+  return f;
 }
 // Schalter der Darstellung: ?rueckfall=1 erzwingt den eigenen Renderer aus 13.1.
 // Zusätzliche Ansichten melden sich hier an (siehe src/mikdash/ansicht.js).
@@ -104,8 +110,12 @@ class Mesh3D {
   }
   tri(a, b, c, color, material = 0, n = null) {
     n = n || V3.norm(V3.cross(V3.sub(b, a), V3.sub(c, a)));
-    const co = rgb3(color);
-    for (const p of [a, b, c]) this.data.push(...p, ...n, ...co, material);
+    // Ohne Umwege geschrieben: Ein Bau hat über hunderttausend Dreiecke.
+    const [r, g, u] = rgb3(color),
+      [i, j, k] = n;
+    this.data.push(a[0], a[1], a[2], i, j, k, r, g, u, material);
+    this.data.push(b[0], b[1], b[2], i, j, k, r, g, u, material);
+    this.data.push(c[0], c[1], c[2], i, j, k, r, g, u, material);
   }
   quad(a, b, c, d, color, mat = 0, n = null) {
     this.tri(a, b, c, color, mat, n);
@@ -220,11 +230,28 @@ class Mesh3D {
         v[i + 9],
       );
   }
+  /** Hängt fertige Ecken an (zehn Zahlen je Ecke). Nur für die bewegte Schicht: Alle teilen sich einen Puffer. */
+  haenge(ecken) {
+    (this.stuecke ||= []).push(ecken);
+  }
   finish() {
-    this.vertices = new Float32Array(this.data);
+    if (this.stuecke) this.vertices = zusammen(this.data, this.stuecke);
+    else this.vertices = new Float32Array(this.data);
     this.count = this.vertices.length / 10;
     return this;
   }
+}
+let puffer3 = new Float32Array(0);
+function zusammen(data, stuecke) {
+  const laenge = stuecke.reduce((s, e) => s + e.length, data.length);
+  if (puffer3.length < laenge) puffer3 = new Float32Array(laenge);
+  puffer3.set(data);
+  let o = data.length;
+  for (const e of stuecke) {
+    puffer3.set(e, o);
+    o += e.length;
+  }
+  return puffer3.subarray(0, laenge);
 }
 const scene3d = {
   enabled: typeof HTMLCanvasElement !== 'undefined',

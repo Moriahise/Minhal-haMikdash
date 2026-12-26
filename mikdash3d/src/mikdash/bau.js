@@ -7,8 +7,10 @@ import {
   BERG,
   HEICHAL,
   HOEHE,
+  KELIM,
   MOKED,
   NASHIM,
+  REIHE,
   SCHOFAROT,
   TOR,
   TORE_NORD,
@@ -18,7 +20,7 @@ import {
   bergboden,
 } from './masse.js';
 import { ORTE } from './orte.js';
-import { BAD, SCHIR, baueKammern, kammeroeffnungen, schiroeffnungen } from './kammern.js';
+import { BAD, SCHIR, baueKammern, imNorden, kammeroeffnungen, schiroeffnungen } from './kammern.js';
 import {
   BODEN,
   BRONZE,
@@ -1189,6 +1191,28 @@ function schulchan(m, x, y, b) {
   }
 }
 
+/**
+ * Geschlossene Räume [x, y, z je von/bis]: Was darin steht, ist von draußen höchstens durch eine Tür zu sehen und wird
+ * erst gezeichnet, wenn man auf »weit« Ellen heran ist. Gemeint ist der Raum zwischen den Wänden: Türen, Rahmen und
+ * Bänder an der Mauer gehören zur Außenseite und bleiben immer stehen. Offen stehende Räume (Schnitt, Gasit ohne Dach) fehlen hier.
+ */
+const WANDSTAERKE = 2.1;
+function innenraeume({ schnitt, offen, kammern }) {
+  const Z = HOEHE.kohanim,
+    z = [Z - 5, Z + 14.5],
+    x = [REIHE.x0, REIHE.x1],
+    H = HEICHAL,
+    aus = [
+      { x: [MOKED.x0, MOKED.x1], y: [MOKED.y0, MOKED.y1], z: [Z - 5, Z + MOKED.h], weit: 80 },
+      { x: [KELIM.x0, KELIM.x1], y: [ASARA.y1, ASARA.y1 + KELIM.tief], z: [Z - 1, Z + 11.5], weit: 70 },
+    ];
+  for (const nord of [true, false])
+    if (!offen || imNorden('gasit', kammern) !== nord)
+      aus.push({ x: [...x], y: nord ? [-REIHE.tief, 0] : [ASARA.y1, ASARA.y1 + REIHE.tief], z, weit: 70 });
+  for (const r of aus) for (const a of [r.x, r.y]) a.splice(0, 2, a[0] + WANDSTAERKE, a[1] - WANDSTAERKE);
+  if (!schnitt) aus.push({ x: [H.kodaschim[0], H.torwand[0]], y: H.innen, z: [H.boden, H.boden + 38], weit: 330 });
+  return aus;
+}
 /** @param o {schnitt, torOffen, kammern, simcha} */
 export function baueMikdash(o) {
   const m = new Mesh3D();
@@ -1256,5 +1280,6 @@ export function baueMikdash(o) {
   m.schattenradius = 330;
   m.sicht = 1500;
   m.lichteinheit = 1.3;
+  m.innenraeume = innenraeume(o);
   return m.finish();
 }

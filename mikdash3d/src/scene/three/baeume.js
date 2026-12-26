@@ -274,6 +274,7 @@ export class Baeume {
       const i = new THREE.InstancedMesh(g, m, f.platz);
       i.castShadow = f.fern;
       i.receiveShadow = true;
+      i.renderOrder = 0.6; // nach Mauern und Menschen
       i.frustumCulled = false;
       i.onBeforeShadow = () => (i.count = f.schatten);
       i.onAfterShadow = () => (i.count = f.bild);

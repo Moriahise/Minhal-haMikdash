@@ -37,6 +37,16 @@ const RAUM = {
   gasit: 'gazit',
   parwa: 'parvah',
 };
+// Der Bau wechselt mit jedem Zustand der Tore. Die letzten bleiben liegen, damit es dabei nicht jedes Mal stockt;
+// ebenso viele behält der Renderer auf der Grafikkarte.
+const bauten = new Map();
+function bau(key, o) {
+  const m = bauten.get(key) ?? baueMikdash(o);
+  bauten.delete(key);
+  bauten.set(key, m);
+  if (bauten.size > 3) bauten.delete(bauten.keys().next().value);
+  return m;
+}
 let zeiten = null;
 /** Wann in den Kammern geschlafen, gesessen und gearbeitet wird; einmal je Tag aus der Tagesordnung */
 function kammerzeiten() {
@@ -346,7 +356,7 @@ export function rendereMikdash(dt) {
     ohneDach = !mikdash.fuss && /^Payis|Kriat Shma/.test(ev.title), // von oben sieht man in die Gasit hinein
     key = ['mikdash', mikdash.schnitt, mikdash.kammern, simcha, tore, ohneDach].join('|');
   if (key !== scene3d.key) {
-    scene3d.mesh = baueMikdash({
+    scene3d.mesh = bau(key, {
       schnitt: mikdash.schnitt,
       kammern: mikdash.kammern,
       simcha,

@@ -60,63 +60,15 @@ export function kammerleben(m, [x, y], o) {
     liegt(7620, [tx - 1.6, ty, 0.08, OST], 1, false);
   }
   function liegt(id, [a, b, hub, kopf], nr, alt) {
-    const z = Z + hub,
-      s = sin(kopf); // Kopf nach Osten (+1) oder Westen (−1)
-    if (!alt && hub < 0.05) {
-      m.box(
-        Math.min(a - 0.3 * s, a + 3.9 * s),
-        b - 0.62,
-        z,
-        4.2,
-        1.24,
-        0.14,
-        ['#b9a47e', '#a99572', '#c4b08a'][nr % 3],
-        10,
-      );
-    }
     // Er liegt auf der Seite: nicht auf dem Rücken und nicht auf dem Gesicht (Berachot 13b; Nidda 14a).
-    figur(alt ? 'gelehrter' : 'pilger', id, a, b, z + 0.5, s > 0 ? NORD : SUED, 'Idle', {
+    figur(alt ? 'gelehrter' : 'pilger', id, a, b, Z + hub + 0.5, sin(kopf) > 0 ? NORD : SUED, 'Idle', {
       roll: PI / 2,
       schlaeft: true,
       takt: 0,
       phase: 0,
       gleich: true,
     });
-    decke(a, b, z, s, nr, alt);
-    // »Sie ziehen die heiligen Gewänder aus, falten sie und legen sie unter ihre Köpfe« (Tamid 1:1), nach der Gemara
-    // (Joma 69a; Bartenura) neben den Kopf: Im Gürtel ist Wolle mit Leinen.
-    const [gx, gy] = alt ? [a + 3.15 * s, b + 0.42 * s] : [a + 4.15 * s, b],
-      [w, d] = alt ? [0.62, 0.44] : [0.7, 0.8];
-    for (let i = 0; i < 3; i++)
-      m.box(gx - w / 2, gy - d / 2 + i * 0.03, z + i * 0.13, w, d, 0.12, i % 2 ? '#efeadc' : '#faf8f1', 10);
-    m.box(gx - w / 2 - 0.01, gy - 0.1, z + 0.39, w + 0.02, 0.2, 0.03, '#7c2a5e', 10);
-  }
-  /** Decke von den Füßen bis über die Schulter; sie hebt und senkt sich mit dem Atem. Auf den Stufen (alt) ist sie schmal. */
-  function decke(a, b, z, s, nr, alt) {
-    const atem = sin((zeit / 5 + nr * 0.37) * 2 * PI) * 0.025,
-      farbe = WOLLE[nr % WOLLE.length],
-      laengs = [-0.4, -0.3, 0, 0.5, 1, 1.45, 1.85, 2.15, 2.36, 2.48],
-      hoch = [0.02, 0.62, 0.88, 0.96, 1.16, 1.36 + atem, 1.36 + atem * 1.6, 1.26 + atem, 1.12, 0.94],
-      breit = [0.8, 0.95, 1, 0.98, 0.98, 0.96, 0.92, 0.84, 0.66, 0.42],
-      n = 16,
-      punkt = (i, j) => {
-        const w = (j / n) * PI,
-          c = cos(w),
-          falte = 1 + 0.03 * sin(j * 1.9 + i * 1.7 + nr);
-        // Er blickt nach −s (Süden +): Dort liegen die Arme und Füße, dort ist die Decke weiter.
-        const weite = (c > 0 ? 0.58 : alt ? 0.7 : 0.9) * breit[i] * falte;
-        return [a + laengs[i] * s, z + sin(w) ** 0.5 * hoch[i] * falte, b + Math.sign(c) * abs(c) ** 0.7 * s * weite];
-      };
-    for (let i = 0; i + 1 < laengs.length; i++)
-      for (let j = 0; j < n; j++) {
-        const w = ((j + 0.5) / n) * PI,
-          zu = i === 0 ? -1 : i > laengs.length - 4 ? 0.8 : 0;
-        m.quad(punkt(i, j), punkt(i + 1, j), punkt(i + 1, j + 1), punkt(i, j + 1), farbe, 10, [
-          zu * s,
-          sin(w),
-          cos(w) * s,
-        ]);
-      }
+    m.haenge(bettzeug(m, id, [a, b, hub, kopf], nr, alt, sin((zeit / 5 + nr * 0.37) * 2 * PI)));
   }
 
   // ---- Kammern der Asara ----
@@ -205,4 +157,76 @@ export function kammerleben(m, [x, y], o) {
       figur('gelehrter', id++, cx + 2.2, g.y(t), Z, g.d(-1, 0), 'Work', { props: [] });
     figur('gelehrter', id++, cx + 1, g.y(ct), Z, g.d(-1, 0), 'Idle');
   }
+}
+
+const lager = new Map();
+/**
+ * Decke, Matte und Gewänder eines Schlafenden als fertige Ecken. Gebaut wird einmal, ein- und ausgeatmet; danach rücken
+ * nur noch die Ecken dazwischen, die der Atem (−1 … 1) bewegt.
+ */
+function bettzeug(m, id, ort, nr, alt, atem) {
+  let l = lager.get(id);
+  if (!l) {
+    const [aus, ein] = [-1, 1].map((w) => {
+      const n = new m.constructor();
+      bette(n, ort, nr, alt, w);
+      return Float32Array.from(n.data);
+    });
+    l = { aus, ein, ecken: aus.slice(), wo: [] };
+    aus.forEach((v, i) => v !== ein[i] && l.wo.push(i));
+    lager.set(id, l);
+  }
+  const u = (atem + 1) / 2;
+  for (const i of l.wo) l.ecken[i] = l.aus[i] + (l.ein[i] - l.aus[i]) * u;
+  return l.ecken;
+}
+function bette(m, [a, b, hub, kopf], nr, alt, atem) {
+  const z = Z + hub,
+    s = sin(kopf); // Kopf nach Osten (+1) oder Westen (−1)
+  if (!alt && hub < 0.05) {
+    m.box(
+      Math.min(a - 0.3 * s, a + 3.9 * s),
+      b - 0.62,
+      z,
+      4.2,
+      1.24,
+      0.14,
+      ['#b9a47e', '#a99572', '#c4b08a'][nr % 3],
+      10,
+    );
+  }
+  decke(m, a, b, z, s, nr, alt, atem * 0.025);
+  // »Sie ziehen die heiligen Gewänder aus, falten sie und legen sie unter ihre Köpfe« (Tamid 1:1), nach der Gemara
+  // (Joma 69a; Bartenura) neben den Kopf: Im Gürtel ist Wolle mit Leinen.
+  const [gx, gy] = alt ? [a + 3.15 * s, b + 0.42 * s] : [a + 4.15 * s, b],
+    [w, d] = alt ? [0.62, 0.44] : [0.7, 0.8];
+  for (let i = 0; i < 3; i++)
+    m.box(gx - w / 2, gy - d / 2 + i * 0.03, z + i * 0.13, w, d, 0.12, i % 2 ? '#efeadc' : '#faf8f1', 10);
+  m.box(gx - w / 2 - 0.01, gy - 0.1, z + 0.39, w + 0.02, 0.2, 0.03, '#7c2a5e', 10);
+}
+/** Decke von den Füßen bis über die Schulter; sie hebt und senkt sich mit dem Atem. Auf den Stufen (alt) ist sie schmal. */
+function decke(m, a, b, z, s, nr, alt, atem) {
+  const farbe = WOLLE[nr % WOLLE.length],
+    laengs = [-0.4, -0.3, 0, 0.5, 1, 1.45, 1.85, 2.15, 2.36, 2.48],
+    hoch = [0.02, 0.62, 0.88, 0.96, 1.16, 1.36 + atem, 1.36 + atem * 1.6, 1.26 + atem, 1.12, 0.94],
+    breit = [0.8, 0.95, 1, 0.98, 0.98, 0.96, 0.92, 0.84, 0.66, 0.42],
+    n = 16,
+    punkt = (i, j) => {
+      const w = (j / n) * PI,
+        c = cos(w),
+        falte = 1 + 0.03 * sin(j * 1.9 + i * 1.7 + nr);
+      // Er blickt nach −s (Süden +): Dort liegen die Arme und Füße, dort ist die Decke weiter.
+      const weite = (c > 0 ? 0.58 : alt ? 0.7 : 0.9) * breit[i] * falte;
+      return [a + laengs[i] * s, z + sin(w) ** 0.5 * hoch[i] * falte, b + Math.sign(c) * abs(c) ** 0.7 * s * weite];
+    };
+  for (let i = 0; i + 1 < laengs.length; i++)
+    for (let j = 0; j < n; j++) {
+      const w = ((j + 0.5) / n) * PI,
+        zu = i === 0 ? -1 : i > laengs.length - 4 ? 0.8 : 0;
+      m.quad(punkt(i, j), punkt(i + 1, j), punkt(i + 1, j + 1), punkt(i, j + 1), farbe, 10, [
+        zu * s,
+        sin(w),
+        cos(w) * s,
+      ]);
+    }
 }

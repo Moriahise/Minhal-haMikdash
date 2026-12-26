@@ -68,7 +68,11 @@ attribute vec4 aClip;attribute vec3 aPhase;
 mat4 knochen(int bild,float nr){int i=(bild*uBreite)+int(nr+.5)*3;ivec2 g=textureSize(uKnochen,0);
  vec4 a=texelFetch(uKnochen,ivec2(i%g.x,i/g.x),0),b=texelFetch(uKnochen,ivec2((i+1)%g.x,(i+1)/g.x),0),c=texelFetch(uKnochen,ivec2((i+2)%g.x,(i+2)/g.x),0);
  return mat4(a.x,b.x,c.x,0.,a.y,b.y,c.y,0.,a.z,b.z,c.z,0.,a.w,b.w,c.w,1.);}
+#ifdef FERN
+mat4 haltung(int bild){return knochen(bild,skinIndex.x)*skinWeight.x+knochen(bild,skinIndex.y)*skinWeight.y;}
+#else
 mat4 haltung(int bild){return knochen(bild,skinIndex.x)*skinWeight.x+knochen(bild,skinIndex.y)*skinWeight.y+knochen(bild,skinIndex.z)*skinWeight.z+knochen(bild,skinIndex.w)*skinWeight.w;}
+#endif
 #ifdef MIT_AUGEN
 attribute vec4 aLid;
 #define LAGE mix(position,aLid.xyz,aLid.w*aClip.w)
@@ -81,10 +85,21 @@ attribute vec4 aZug;attribute vec4 aPerson;
 #else
 #define ORT LAGE
 #endif
-mat4 bewegung(){float f=fract(aPhase.x+uUhrF*aClip.z)*(aClip.y-1.);int b=int(floor(f));float t=fract(f);mat4 m=haltung(int(aClip.x)+b)*(1.-t)+haltung(int(aClip.x)+min(b+1,int(aClip.y)-1))*t;
+mat4 bewegung(){float f=fract(aPhase.x+uUhrF*aClip.z)*(aClip.y-1.);
+#ifdef STARR
+ return haltung(aPhase.z>.5?int(aPhase.y+.5):int(aClip.x+f+.5));
+#else
+ int b=int(floor(f));float t=fract(f);mat4 m=haltung(int(aClip.x)+b)*(1.-t)+haltung(int(aClip.x)+min(b+1,int(aClip.y)-1))*t;
  if(aPhase.z>0.){int c=int(floor(aPhase.y));t=fract(aPhase.y);m=m*(1.-aPhase.z)+(haltung(c)*(1.-t)+haltung(c+1)*t)*aPhase.z;}
- return m;}`;
-function belebe(material, tex, breite) {
+ return m;
+#endif
+}`;
+/**
+ * Je weiter weg, desto weniger rechnet die Grafikkarte je Ecke. FERN: die zwei stärksten Knochen statt vier; STARR: das
+ * nächste der zwanzig Bilder je Sekunde statt einer Mischung aus zweien, für Figuren unter 36 Pixeln und alle Schatten.
+ */
+function belebe(material, tex, breite, fern = 0) {
+  if (fern) material.defines = { ...material.defines, FERN: 1, ...(fern > 1 ? { STARR: 1 } : {}) };
   const eintrag = (s) => {
     s.uniforms.uKnochen = { value: tex };
     s.uniforms.uBreite = { value: breite };
@@ -172,8 +187,12 @@ function zuege(netz, name) {
   });
   return zug;
 }
+// Vier Fassungen je Figur: 0 ganz nah, 0,5 nah, 1 mittel, 2 fern. Die Datei enthält 0 und 1; die anderen beiden entstehen
+// daraus, die halbe erst, wenn jemand sie braucht. Zelle: Körperhöhe geteilt durch diese Zahl.
+const HALB = 80,
+  FERN = 20;
 /**
- * Fassung für Figuren von wenigen Pixeln: Ecken einer Rasterzelle fallen zusammen, entartete Dreiecke
+ * Fassung für kleinere Figuren: Ecken einer Rasterzelle fallen zusammen, entartete Dreiecke
  * entfallen. Nur die Indexliste ist neu, alle Eckdaten werden mit der mittleren Fassung geteilt.
  */
 function vergroebert(g, zelle) {
@@ -200,6 +219,17 @@ function vergroebert(g, zelle) {
   Object.assign(fertig.attributes, g.attributes);
   fertig.setIndex(neu);
   return fertig;
+}
+
+/** Ordnet die Knochen jeder Ecke: vorn die beiden stärksten, zusammen mit dem vollen Gewicht */
+function staerkste(si, sw) {
+  for (let o = 0; o < sw.length; o += 4) {
+    const [a, b] = [0, 1, 2, 3].sort((p, q) => sw[o + q] - sw[o + p]),
+      s = sw[o + a] + sw[o + b] || 1,
+      neu = [si[o + a], si[o + b], sw[o + a] / s, sw[o + b] / s];
+    si.set([neu[0], neu[1], 0, 0], o);
+    sw.set([neu[2], neu[3], 0, 0], o);
+  }
 }
 
 class Modell {
@@ -293,9 +323,15 @@ class Modell {
     this.teile = netze.map((n) => this.teil(n));
     if (this.hatFern)
       for (const t of this.teile.filter((t) => t.stufe === 1)) {
-        const g = vergroebert(t.g, MODEL_CONFIG[name].hoehe / this.masstab / this.einheit / 20);
-        if (g.index.count) this.teile.push({ ...t, g, stufe: 2 });
+        const g = vergroebert(t.g, this.zelle(FERN));
+        if (g.index.count) this.teile.push({ ...t, g, m: this.belebt(t.roh.clone(), 2), stufe: 2 });
       }
+    if (this.hatFern)
+      for (const t of this.teile.filter((t) => t.stufe === 0))
+        this.teile.push({ ...t, g: null, voll: t.g, stufe: 0.5 });
+  }
+  zelle(teiler) {
+    return MODEL_CONFIG[this.name].hoehe / this.masstab / this.einheit / teiler;
   }
   teil(n) {
     const quelle = n.geometry,
@@ -315,10 +351,11 @@ class Modell {
         si[i * 4 + k] = n.basis + (n.isSkinnedMesh ? quelle.attributes.skinIndex.getComponent(i, k) : 0);
         sw[i * 4 + k] = n.isSkinnedMesh ? quelle.attributes.skinWeight.getComponent(i, k) : k ? 0 : 1;
       }
+    const fern = n.name.endsWith('_LOD1');
+    if (fern) staerkste(si, sw);
     g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4));
     g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
-    const fern = n.name.endsWith('_LOD1'),
-      name = n.name.replace(/_LOD1$/, ''),
+    const name = n.name.replace(/_LOD1$/, ''),
       m = n.material.clone(),
       stoff = n.material.name;
     if (['gewand', 'mantel', 'fest'].includes(name) && g.attributes.uv && !fern) {
@@ -339,12 +376,14 @@ class Modell {
       g.setAttribute('aZug', new THREE.BufferAttribute(aZug, 4));
       m.defines = { ...m.defines, MIT_ZUEGEN: 1 };
     }
-    mitLichtraum(belebe(m, this.tex, this.breite));
+    const roh = m.clone(); // Vorlage für die Fassung in der Ferne
+    this.belebt(m, fern ? 1 : 0);
     return {
       augen: !!aLid,
       zuege: !!aZug,
       g,
       m,
+      roh,
       stufe: fern ? 1 : 0, // 0 nah, 1 mittel, 2 fern
       name,
       prop: name.startsWith('prop_') ? name.slice(5).split('__')[0] : null,
@@ -352,6 +391,9 @@ class Modell {
       mesh: null,
       platz: 0,
     };
+  }
+  belebt(m, fern) {
+    return mitLichtraum(belebe(m, this.tex, this.breite, fern));
   }
   clip(name) {
     if (this.clips[name]) return this.clips[name];
@@ -363,6 +405,7 @@ class Modell {
   }
   mesh(t, n) {
     if (t.platz >= n) return t.mesh;
+    t.g ??= vergroebert(t.voll, this.zelle(HALB));
     if (t.mesh) {
       this.gruppe.remove(t.mesh);
       t.mesh.dispose();
@@ -394,10 +437,16 @@ class Modell {
     t.mesh.receiveShadow = true;
     // Schatten wirft nur die leichte Fassung: Ihre Instanzen sind so geordnet, dass vorn die im Bild
     // gezeichneten stehen und dahinter jene, die nur einen Schatten werfen.
-    t.mesh.castShadow = t.stufe > 0 || !this.hatFern;
+    t.mesh.castShadow = t.stufe >= 1 || !this.hatFern;
     t.mesh.onBeforeShadow = () => (t.mesh.count = t.schatten);
     t.mesh.onAfterShadow = () => (t.mesh.count = t.bild);
-    t.mesh.customDepthMaterial = belebe(new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }), this.tex, this.breite);
+    t.mesh.renderOrder = 0.5; // nach den Mauern, die sie verdecken könnten
+    t.mesh.customDepthMaterial = belebe(
+      new THREE.MeshDepthMaterial({ side: THREE.DoubleSide }),
+      this.tex,
+      this.breite,
+      t.stufe >= 1 ? 2 : 0,
+    );
     this.gruppe.add(t.mesh);
     return t.mesh;
   }
@@ -406,7 +455,7 @@ class Modell {
       const hat = (a) => !t.prop || a.geraet.includes(t.prop),
         l = liste.filter((a) => a.imBild && (!this.hatFern || a.stufe === t.stufe) && hat(a));
       t.bild = l.length;
-      if (t.stufe || !this.hatFern)
+      if (t.stufe >= 1 || !this.hatFern)
         for (const a of liste) {
           const passt = !this.hatFern || Math.max(1, a.stufe) === t.stufe,
             schonDrin = a.imBild && (!this.hatFern || a.stufe === t.stufe);
@@ -616,15 +665,22 @@ export class Figuren {
       anteil: rest,
     };
   }
-  /** @param blick {sichtbar(x,y,z,r), groesse(x,y,z,h), wirft(x,z)} – siehe Blick in blick.js; ab: Bildhöhe der leichten Fassung */
-  setze(liste, zeit, blick, ab = 50) {
+  /**
+   * @param blick {sichtbar(x,y,z,r), groesse(x,y,z,h), wirft(x,z), frei(sp,x,y,z,h)} – siehe Blick in blick.js
+   * @param nah Bildhöhe, ab der die feinste Fassung nötig ist; ab: ab der noch die halbe gilt; genau: höchstens so viele
+   *   stehen zugleich in der feinsten Fassung da
+   */
+  setze(liste, zeit, blick, { nah = 160, ab = 50, genau = Infinity } = {}) {
     const nach = {},
       M = THREE.Matrix4,
       p = new THREE.Vector3(),
       q = new THREE.Quaternion(),
       e = new THREE.Euler(0, 0, 0, 'YXZ'),
       s = new THREE.Vector3(),
-      zahl = new Map();
+      zahl = new Map(),
+      feine = [],
+      runde = (this.runde = (this.runde ?? 0) + 1);
+    let nummer = 0;
     for (const a of liste) {
       const m = this.modelle[a.modell];
       if (!m) continue;
@@ -653,9 +709,17 @@ export class Figuren {
       const takt = a.takt ?? (laeuft ? Math.max(0.75, Math.min(1.7, 0.62 + sp.tempo / (6 * a.k))) : 1);
       a.gerundet = Math.round(takt * 5) / 5;
       const hoehe = 3.1 * a.k;
-      a.imBild = blick.sichtbar(a.x, a.z + hoehe * 0.5, a.y, hoehe * 1.1);
       const px = blick.groesse(a.x, a.z + hoehe * 0.5, a.y, hoehe);
-      a.stufe = px >= ab ? 0 : px >= ab * 0.36 ? 1 : 2;
+      a.imBild = blick.sichtbar(a.x, a.z + hoehe * 0.5, a.y, hoehe * 1.1);
+      // Steht er hinter einer Mauer? In der Ferne genügt es, das reihum jedes vierte Bild zu fragen.
+      if (a.imBild && blick.frei) {
+        if (sp.offen === undefined || px > 40 || (runde + nummer) % 4 === 0)
+          sp.offen = blick.frei(sp, a.x, a.z, a.y, hoehe);
+        a.imBild = sp.offen;
+      }
+      nummer++;
+      a.stufe = px >= nah ? 0 : px >= ab ? 0.5 : px >= ab * 0.36 ? 1 : 2;
+      if (!a.stufe && a.imBild) feine.push([px, a]);
       a.wirft = blick.wirft(a.x, a.y);
       a.farben = a.farben || this.farben(a);
       (nach[a.modell] ||= []).push(
@@ -685,6 +749,8 @@ export class Figuren {
       sp.takt = a.takt;
       sp.phase = a.phase;
     }
+    // In einer Menge bekommen die Nächsten die feinste Fassung, die Übrigen die halbe.
+    if (feine.length > genau) for (const [, a] of feine.sort((p, q) => q[0] - p[0]).slice(genau)) a.stufe = 0.5;
     for (const [name, m] of Object.entries(this.modelle))
       if (nach[name] || m.aktiv) {
         m.zeichne(nach[name] || []);

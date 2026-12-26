@@ -45,12 +45,16 @@ export const LAMPENRAUM = {
   bis: Array.from({ length: 4 }, () => new THREE.Vector3(1e6, 1e6, 1e6)),
 };
 const PUNKTLICHT = 'getPointLightInfo( pointLight, geometryPosition, directLight );',
-  LICHTER = THREE.ShaderChunk.lights_fragment_begin.replace(
-    PUNKTLICHT,
-    PUNKTLICHT +
-      `
+  WIRKUNG = 'RE_Direct( directLight,',
+  LICHTER = THREE.ShaderChunk.lights_fragment_begin
+    .replace(
+      PUNKTLICHT,
+      PUNKTLICHT +
+        `
 		{vec3 r=min(vLichtort-uLampeAb[ i ],uLampeBis[ i ]-vLichtort);directLight.color*=smoothstep(-.9,0.,min(r.x,min(r.y,r.z)));}`,
-  );
+    )
+    // Die erste Stelle gehört zu den Lampen: Wohin kein Licht fällt, am Tag also fast überall, wird nichts gerechnet.
+    .replace(WIRKUNG, 'if(directLight.color.r>0.)' + WIRKUNG);
 const werte = {
   uLampeAb: { value: LAMPENRAUM.ab },
   uLampeBis: { value: LAMPENRAUM.bis },

@@ -11,7 +11,7 @@ import { roomView } from '../../ui/raumpanel.js';
 import { country } from '../../data/orte.js';
 import { Himmel, mondrichtung, sonnenrichtung } from './himmel.js';
 import { MAT, geladen, material, uhr } from './materialien.js';
-import { Netz } from './umsetzung.js';
+import { Bauwerk, Netz } from './umsetzung.js';
 import { Baeume } from './baeume.js';
 import { Figuren } from './figuren.js';
 import { Feuer } from './feuer.js';
@@ -21,15 +21,24 @@ import { fein } from './stein.js';
 import { Automatik, LEITER, SPARSTART } from './automatik.js';
 import { chipname, eingebaut, Grafikuhr } from './grafikchip.js';
 
-// figur, baum: Bildhöhe in Pixeln, unter der die leichte Fassung genügt; takt: ms zwischen zwei Schattenkarten
+// nah, ab: Bildhöhe einer Figur in Pixeln, ab der die feinste und die halbe Fassung gilt; genau: höchstens so viele in der
+// feinsten; baum: Bildhöhe, unter der die leichte Fassung genügt; takt: ms zwischen zwei Schattenkarten
 const STUFEN = {
-  hoch: { pixel: 2, schatten: 4096, figur: 50, baum: 120, takt: 45 },
-  mittel: { pixel: 1.5, schatten: 2048, figur: 100, baum: 180, takt: 60 },
-  schnell: { pixel: 1, schatten: 1024, figur: 190, baum: 320, takt: 110 },
+  hoch: { pixel: 2, schatten: 4096, nah: 150, ab: 50, genau: 30, baum: 120, takt: 45 },
+  mittel: { pixel: 1.5, schatten: 2048, nah: 190, ab: 75, genau: 14, baum: 180, takt: 60 },
+  schnell: { pixel: 1, schatten: 1024, nah: 260, ab: 120, genau: 6, baum: 320, takt: 110 },
 };
 const SPEICHER = 'minhal_3d_grafik',
   SPROSSE = 'minhal_3d_sprosse',
   TELEFON = matchMedia('(pointer: coarse)').matches;
+
+/** Undurchsichtiges von vorn nach hinten: Was verdeckt ist, wird nicht erst ausgemalt. */
+const vonVorn = (a, b) =>
+  a.groupOrder - b.groupOrder ||
+  a.renderOrder - b.renderOrder ||
+  (a.object.userData.weit ?? 0) - (b.object.userData.weit ?? 0) ||
+  a.material.id - b.material.id ||
+  a.id - b.id;
 
 class Renderer {
   constructor(flaeche) {
@@ -40,6 +49,7 @@ class Renderer {
     }));
     r.toneMapping = THREE.ACESFilmicToneMapping;
     r.toneMappingExposure = 0.92;
+    r.setOpaqueSort(vonVorn);
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
     r.shadowMap.autoUpdate = false; // eigener Takt, siehe schattentakt()
@@ -51,7 +61,6 @@ class Renderer {
     this.cache = [];
     this.fest = null;
     this.bewegt = new Netz(this.gruppe());
-    this.bewegt.dynamisch = true;
     // Umland bis zum Horizont, damit das Modell nicht im Leeren schwebt
     const scheibe = new THREE.CircleGeometry(4200, 64).rotateX(-Math.PI / 2),
       p = scheibe.attributes.position,
@@ -134,11 +143,9 @@ class Renderer {
     let e = this.cache.find((c) => c.mesh === mesh);
     if (!e) {
       e = { mesh, gruppe: this.gruppe() };
-      e.netz = new Netz(e.gruppe);
-      e.netz.setze(mesh.vertices, einheit);
-      const boden = e.netz.teile[MAT.GELAENDE];
-      if (boden) {
-        const b = new THREE.Box3().setFromBufferAttribute(boden.pos);
+      e.bau = new Bauwerk(e.gruppe, mesh, einheit);
+      const b = e.bau.kasten(MAT.GELAENDE);
+      if (b) {
         e.boden = b.min.y - 0.6;
         e.mitte = b.getCenter(new THREE.Vector3());
       }
@@ -213,6 +220,7 @@ class Renderer {
     this.bewegt.setze(scene3d.dynamic.vertices, einheit);
     const k = this.kamera,
       auge = scene3d.eye;
+    this.fest.bau.ordne(auge);
     k.matrixWorldInverse.fromArray(scene3d.viewMatrix);
     k.matrixWorld.copy(k.matrixWorldInverse).invert();
     k.matrix.copy(k.matrixWorld);
@@ -242,9 +250,11 @@ class Renderer {
       dyn = scene3d.dynamic,
       alle = (n) => [...(fest[n] || []), ...(dyn[n] || [])];
     this.blick.setze(k, c.target, radius, H);
+    // Nur im Mikdash: Dort stehen viele Menschen hinter Mauern. Von oben (Karte) verdeckt keine.
+    this.blick.mauern(fest.innenraeume && !c.bird ? fest : null);
     this.baeume.setze(alle('baeume'), this.blick, st.baum);
     const agenten = alle('agenten');
-    this.figuren.setze(agenten, elapsed, this.blick, st.figur);
+    this.figuren.setze(agenten, elapsed, this.blick, st);
     this.feuer.setze(
       folgeTraegern(alle('flammen'), agenten),
       alle('rauch'),
