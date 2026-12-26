@@ -242,8 +242,9 @@ Mesibot, weil das Gelände an jeder Stelle nur einen Boden kennt; Schüler vor d
 
 **4.6 ist gebaut, das Ziel aber noch nicht auf Geräten nachgemessen.** Verdeckte Menschen, ferne Einrichtung und
 überdeckte Flächen werden nicht mehr gezeichnet, Figuren kommen in vier Fassungen und erst bei Bedarf. Mit dem
-Softwarezeichner (640 × 360, »mittel«) braucht ein Bild ungefähr halb so lange wie vorher; bis zum ersten Rundgang
-werden 3,2 statt 4,0 MB geladen. Ob das Telefon 30 Bilder hält und die sparsame Stufe kühl bleibt, zeigt erst `?messen`
+Softwarezeichner, ohne Grafikkarte, kostet ein Bild im Telefonformat (390 × 780, »schnell«) in der Asara und im Beit
+HaMoked nur noch rund die Hälfte, in der Ezrat Naschim und der Lischkat HaGola rund ein Zehntel weniger; im Format 640 × 360
+(»mittel«) spart die Gesamtansicht ein Viertel. Bis zum Rundgang werden 3,2 statt 4,0 MB geladen. Ob das Telefon 30 Bilder hält und die sparsame Stufe kühl bleibt, zeigt erst `?messen`
 auf Telefon und Surface. Die Erklärkarte nennt zu Fuß die Kammer, in der man steht.
 
 ## Etappe 5 bis 8 · noch zu zerlegen

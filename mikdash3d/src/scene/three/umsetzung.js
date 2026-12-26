@@ -130,12 +130,8 @@ export class Netz {
 }
 
 const VOLL = 3000, // Dreiecke: Mehr sollen nicht in einem Stück stehen …
-  // … und weiter als so viele Ellen soll keines reichen: Mauern und Pflaster verdecken viel und füllen das Bild, bei
-  // ihnen lohnt die genaue Reihenfolge. Jedes Stück kostet aber einen Aufruf, deshalb das Übrige gröber.
-  WEIT = 170,
-  WEIT_STEIN = 70,
-  STEINE = new Set([MAT.QUADER, MAT.PFLASTER, MAT.MARMOR, MAT.MARMORLAGEN]),
-  WENIG = 60, // es sei denn, es sind nur noch so wenige Dreiecke
+  WEIT = 170, // … und weiter als so viele Ellen soll keines reichen, außer
+  WENIG = 60, // … es sind nur noch so wenige Dreiecke. Jedes Stück kostet einen Aufruf.
   ENG = 10; // kleiner als das wird nicht geteilt
 
 /**
@@ -166,13 +162,10 @@ export class Bauwerk {
       const k = s % N,
         raum = raeume[Math.floor(s / N) - 1];
       if (k === MAT.GELAENDE) this.stueck(v, liste, k, einheit);
-      else
-        this.teile(liste, mitte, raum || !STEINE.has(k) ? WEIT : WEIT_STEIN, (l) =>
-          this.stueck(v, l, k, einheit, raum),
-        );
+      else this.teile(liste, mitte, (l) => this.stueck(v, l, k, einheit, raum));
     }
   }
-  teile(liste, mitte, weit, fertig) {
+  teile(liste, mitte, fertig) {
     const ab = [Infinity, Infinity],
       bis = [-Infinity, -Infinity];
     for (const i of liste)
@@ -184,14 +177,14 @@ export class Bauwerk {
     const [a, b] = [bis[0] - ab[0], bis[1] - ab[1]],
       j = a > b ? 0 : 1,
       lang = Math.max(a, b);
-    if (lang < ENG || (liste.length <= VOLL && (lang <= weit || liste.length <= WENIG))) return fertig(liste);
+    if (lang < ENG || (liste.length <= VOLL && (lang <= WEIT || liste.length <= WENIG))) return fertig(liste);
     const schnitt = (ab[j] + bis[j]) / 2,
       links = [],
       rechts = [];
     for (const i of liste) (mitte[i * 2 + j] < schnitt ? links : rechts).push(i);
     if (!links.length || !rechts.length) return fertig(liste);
-    this.teile(links, mitte, weit, fertig);
-    this.teile(rechts, mitte, weit, fertig);
+    this.teile(links, mitte, fertig);
+    this.teile(rechts, mitte, fertig);
   }
   stueck(v, liste, k, einheit, raum) {
     const ecken = liste.length * 3,
