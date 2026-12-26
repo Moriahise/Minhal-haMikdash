@@ -250,20 +250,27 @@ auf Telefon und Surface. Die Erklärkarte nennt zu Fuß die Kammer, in der man s
 
 Jedes Paket endet mit der Freigabe für `main`.
 
-| Nr. | Paket                     | Inhalt                                                                                                                                                                                                                                                                           |
-| --- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 5.1 | Zugang und Pilger         | Wer wohin darf (Kelim 1:6–9) als Regel im Kern; der Weg des Pilgers vom Chulda-Tor bis vor den Altar und hinaus, zehn Personen                                                                                                                                                   |
-| 5.2 | Kohen: Lose und Asche     | vier Lose (Joma 2), Terumat HaDeschen (Tamid 1:4)                                                                                                                                                                                                                                |
-| 5.3 | Tamid am Morgen           | Schritt für Schritt (Tamid 2–7) mit Ketoret; Schechita, Empfangen, Sprengen, Rest auf den Jesod, Enthäuten, Glieder, Mehl und Wein wirklich gezeigt; Lehrtafeln am Altar                                                                                                         |
-| 5.4 | Sänger, Torhüter, Segen   | Duchan, Tore öffnen und schließen, Birkat Kohanim, Kohen auf Wache                                                                                                                                                                                                               |
-| 5.5 | Je Korban ein Dienstblatt | Ola, Chatat (Finger an die vier Hörner), Ascham, Schelamim und Toda mit Tenufa, Mincha mit Hagascha und Kemiza, Nesachim, Geflügel mit Melika; Blut im Haus an Jom Kippur (Kodesch HaKodaschim bleibt verhüllt) (Sewachim 5–6; Menachot; Joma 5); Marken und Kasse (Schekalim 5) |
-| 5.6 | Ein ganzer Tag je Rolle   | Testlauf über den Tag, Leistungsrunde                                                                                                                                                                                                                                            |
+| Nr.   | Paket                     | Inhalt                                                                                                                                                                                                                                                                                    |
+| ----- | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 5.1   | Zugang und Pilger         | Wer wohin darf (Kelim 1:6–9) als Regel im Kern; der Weg des Pilgers vom Chulda-Tor bis vor den Altar und hinaus, zehn Personen                                                                                                                                                            |
+| 5.2   | Kohen: Lose und Asche     | vier Lose (Joma 2), Terumat HaDeschen (Tamid 1:4)                                                                                                                                                                                                                                         |
+| 5.3 a | Schechita und Blutdienst  | Schechita, Empfangen, Sprengen, Rest auf den Jesod, Enthäuten, Glieder und Wein wirklich gezeigt; Lehrtafeln am Altar                                                                                                                                                                     |
+| 5.3 b | Geräte, Kijor, Rinnen     | Schaufel im Winkel der Rampe; Geräte auf dem Silbertisch, am Altar und im Heichal, je mit Karte; genommen heißt Platz leer, zurückgelegt heißt wieder da (eigene Prüfung); Kijor mit rinnendem Wasser und Ablauf; Löcher am Jesod, Amma und Ausfluss zum Kidron mit Blick unter den Boden |
+| 5.3 c | Tamid am Morgen           | Rolle zum Mitspielen, Schritt für Schritt (Tamid 2–7) mit Darbringen des Ketoret; benutzt die Geräte aus 5.3 b                                                                                                                                                                            |
+| 5.3 d | Alle Mikwen               | Parwa-Dach mit eigenem Blick und Leinentuch, über dem Wassertor, unter dem Beit HaMoked mit Gang, Mezoraim, Ölberg, Stadt; Handtücher, Gewänder, Feuer; eigener Eintrag »Mikwen« unter »Ort«                                                                                              |
+| 5.4   | Sänger, Torhüter, Segen   | Duchan, Tore öffnen und schließen, Birkat Kohanim, Kohen auf Wache                                                                                                                                                                                                                        |
+| 5.5   | Je Korban ein Dienstblatt | Ola, Chatat (Finger an die vier Hörner), Ascham, Schelamim und Toda mit Tenufa, Mincha mit Hagascha und Kemiza, Nesachim, Geflügel mit Melika; Blut im Haus an Jom Kippur (Kodesch HaKodaschim bleibt verhüllt) (Sewachim 5–6; Menachot; Joma 5); Marken und Kasse (Schekalim 5)          |
+| 5.5 b | Ketoret herstellen        | Haus Awtinas: wiegen, Ziporen reinigen und einweichen, einzeln stoßen mit Ruf, mischen, zweimal im Jahr nachstoßen, vor Jom Kippur »fein vom Feinen« (Keritot 6a–b; Rambam, Klei HaMikdasch 2); wartet auf die Datei des Auftraggebers                                                    |
+| 5.6   | Ein ganzer Tag je Rolle   | Testlauf über den Tag, Leistungsrunde                                                                                                                                                                                                                                                     |
 
-**Stand 26. Dezember 2026:** 5.1 und 5.2 sind fertig und live.
+**Stand 26. Dezember 2026:** 5.1, 5.2 und 5.3 a sind fertig und live. Neu dazu: 5.3 b, 5.3 d und 5.5 b nach dem
+Auftrag vom selben Tag; Einzelheiten und Quellen in [`PLAN.md`](PLAN.md), »Geräte, Wasser, Mikwen und Ketoret«. 5.3 b kommt vor
+5.3 c, weil man beim Mitspielen die Geräte an ihrem Platz braucht.
 
-**Grundlagen für 5.4 bis 5.6 und Etappe 8:** die drei Sammlungen des Auftraggebers, `korbanot-bamikdash` (Korbanot),
+**Grundlagen für 5.4 bis 5.6 und Etappe 8:** die Sammlungen des Auftraggebers, `korbanot-bamikdash` (Korbanot),
 `Nigunei-HaMo-adim-veSeder-Ha-Avodot` (Feste und Awodot) und `Ge-ulla-Mikdasch` (künftiger Tempel nach »Mischkenei Eljon«).
-Zitiert wird daraus nur, was dort als bestätigt gilt und im Urtext nachgelesen ist.
+Dazu `Beit-haMikdash-haShlishi` mit 42 Baukarten (Etappe 8). Einstieg zu allen ist shekhina.org; Karten im Modell verlinken
+auf die passende Seite. Zitiert wird daraus nur, was dort als bestätigt gilt und im Urtext nachgelesen ist.
 
 ### Aus Etappe 5 mitzunehmen
 

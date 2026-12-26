@@ -226,6 +226,97 @@ vorgeführt**; Zahl, Schätzung und Sinn stehen im Text. Kein Spieler straft ein
 und Heimkehr, kein Töten. Hochzeit und Kinder: würdig und bekleidet. Zu strittigen Fragen von heute nennen wir die Meinungen
 und nehmen keine Partei.
 
+## Geräte, Wasser, Mikwen und Ketoret
+
+Auftrag vom 26. Dezember 2026. Grundsatz: **Alles hat seinen Platz, und man sieht es dort.** Wer ein Gerät nimmt, dessen
+Platz ist leer; wer es zurückbringt, bei dem liegt es wieder da. Wasser, Blut und Wein fließen sichtbar ab.
+
+### Alle Mikwen
+
+Maß für alle: eine Elle im Geviert, drei Ellen Wasser, vierzig Sea (Joma 31a).
+
+| Mikwe                      | Wer und wann                                                                                                    | Quelle                       | Heute im Modell                              |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------------- |
+| **Auf dem Dach der Parwa** | der Kohen Gadol an Jom Kippur, vier der fünf Tewilot; ein Leinentuch schirmt ihn ab, danach trocknet er sich ab | Middot 5:3; Joma 3:3–6       | Becken ist da, aber von unten nicht zu sehen |
+| **Über dem Wassertor**     | der Kohen Gadol, die erste Tewila des Tages; nicht geheiligter Ort, neben seiner Kammer                         | Joma 31a; 19a                | fehlt als Becken                             |
+| **Unter dem Beit HaMoked** | Kohanim in der Nacht und vor dem Dienst; Gang mit Lichtern, Feuer zum Aufwärmen; die Tür verschlossen: besetzt  | Tamid 1:1–2; Middot 1:6, 1:9 | Stufen und Feuer; Gang und Becken fehlen     |
+| **Lischkat HaMezoraim**    | wer von Zaraat rein wird, am achten Tag, vor dem Tor Nikanor                                                    | Negaim 14:8; Middot 2:5      | gebaut, begehbar                             |
+| **Auf dem Ölberg**         | der Kohen, der die Para Aduma verbrennt                                                                         | Para 3:7                     | nur im Thema Para                            |
+| **In der Stadt**           | alle, die hinaufgehen; auch Geräte, mit getrenntem Weg hinab und hinauf; die unrein gewordene Parochet          | Joma 3:3; Schekalim 8:2, 8:4 | fehlt; genaue Lage ist Annahme               |
+
+Gezeigt werden Weg, Becken, Wasser, Stufen, Tuch und Gewänder. Das Untertauchen selbst bleibt verhüllt.
+
+### Der Kijor
+
+- **Wasser rinnt** aus den zwölf Hähnen, sobald ein Kohen sich heiligt, und läuft am Boden ab; zwölf können zugleich waschen
+  (Joma 3:10; 37a). Mit dem Rad des Ben Katin senkt man den Kijor zur Nacht ins Wasser und
+  hebt ihn am Morgen, damit das Wasser nicht über Nacht untauglich wird (Joma 37a; Rambam, Biat HaMikdasch 5:14).
+- **Haltung:** rechte Hand auf dem rechten Fuß, linke auf dem linken, gebückt. Nach einer Meinung hilft ihm
+  ein Bruder dabei (Sewachim 19b).
+- **Sitzgelegenheiten:** Hier sagen die Quellen Nein. Der Talmud fragt genau das, »er soll sich doch setzen und
+  heiligen«, und antwortet: Der Dienst geschieht im Stehen (Sewachim 19b; Rambam, Biat HaMikdasch 5:16). In der Asara sitzt
+  niemand außer den Königen aus dem Haus Davids (Joma 25a; Rambam, Beit HaBechira 7:6). Vorschlag: Sitzplätze dort, wo sie
+  belegt sind, also auf den Steinabsätzen im Beit HaMoked, wo der Kohen nach der Tewila bei seinen Brüdern sitzt (Tamid 1:1),
+  und in der nicht geheiligten Hälfte der Lischkat HaGasit (Joma 25a).
+- **Handtücher:** Nach der Tewila sind sie belegt (Tamid 1:1; Joma 3:4), also liegen sie an jeder Mikwe. Am Kijor habe ich
+  noch keine Stelle gefunden; dort kommen sie nur als gekennzeichnete Annahme.
+
+### Ketoret: die Zubereitung
+
+Grundlage ist deine Ausarbeitung (Karte I-3 »Ketoret HaSamim«) und die Datei, die du noch lieferst. Schritt für Schritt nach
+Keritot 6a–b und Rambam, Klei HaMikdasch 2:1–8:
+
+1. **Elf Gewürze wiegen, 368 Mane:** Zori, Ziporen, Chelbena, Lewona je 70; Mor, Kezia, Schibolet Nerd, Karkom je 16;
+   Koscht 12, Kilufa 3, Kinamon 9. Dazu Salz aus Sedom, Kipat HaJarden und das Kraut, das den Rauch aufsteigen lässt.
+2. **Ziporen** mit Borit Karschina abreiben und in Wein aus Kafrisin einweichen.
+3. **Jedes Gewürz für sich stoßen;** dabei der Ruf »hadek hejtew, hejtew hadek«. Dann alles mischen.
+4. **Zweimal im Jahr zurück in den Mörser;** im Sommer ausgebreitet, im Winter gehäuft.
+5. **Vor Jom Kippur** drei Mane noch einmal, »fein vom Feinen«. Täglich ein Mane, halb am Morgen, halb am Nachmittag.
+
+Alles geschieht im Heiligen (Rambam 2:6), durch das Haus Awtinas (Schekalim 5:1). Honig macht sie untauglich, und eine
+fehlende Zutat auch. Welches Kraut den Rauch
+aufsteigen ließ, wussten nur wenige (Rambam 2:2), und das Haus Awtinas lehrte es nicht (Joma 3:11); das sagt die Karte offen. Ein Hinweis steht immer
+dabei: Wer die Mischung nachmacht, um daran zu riechen, übertritt ein Verbot der Tora (Schemot 30:37–38).
+
+### Geräte an ihrem Platz
+
+| Platz                           | Was dort liegt                                                                                   | Quelle                   | Heute im Modell                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------ | ---------------------------------------------------------- |
+| **Winkel westlich der Rampe**   | die silberne Schaufel (Machta) für die Asche                                                     | Tamid 1:4                | **fehlt am Platz**, erst in der Hand und dort klein        |
+| **Silbertisch neben der Rampe** | die Geräte des Dienstes: Misrakim, Krüge für Wein und Öl, Schalen, goldener Becher für das Tamid | Schekalim 6:4; Tamid 3:4 | Tisch ist da, aber leer                                    |
+| **Marmortisch neben der Rampe** | die Glieder                                                                                      | Schekalim 6:4            | Tisch ist da                                               |
+| **Lischkat HaKelim**            | 93 Geräte aus Silber und Gold; am Morgen herausgetragen                                          | Tamid 3:4                | 93 da, aber nicht herausgetragen und nicht einzeln benannt |
+| **Altar**                       | Schaufeln, Haken, Pfannen, Töpfe für die Asche; der große Pesachter                              | Schemot 27:3; Tamid 5:5  | nur in der Hand                                            |
+| **Heichal**                     | Teni und Kus für Asche und Lampen; Kaf mit Basach für das Ketoret; goldene Machta                | Tamid 3:6; 5:4–5         | nur in der Hand                                            |
+| **Schlachthaus**                | acht Marmortische, Säulen und Haken; Messer                                                      | Schekalim 6:4; Tamid 3:5 | Tische und Haken da                                        |
+| **Kammer der Chawitin**         | Pfannen und Mehl                                                                                 | Tamid 1:3                | Herd und Tisch da, Pfannen zu prüfen                       |
+
+Zu jedem Gerät kommt eine Karte: Name, Stoff, Maß, wofür, Quelle. Form und Größe, die keine Quelle nennt, stehen als Annahme.
+
+### Rinnen und Abfluss
+
+- **Blut und Wein:** vom Jesod durch zwei Löcher an der Südwestecke in die Amma, den Kanal, und hinaus zum Nachal Kidron
+  (Middot 3:2; Joma 5:6). Die Löcher sind gebaut, aber winzig; Kanal und Ausfluss fehlen.
+- **Wasser und Wein an Sukkot:** zwei silberne Schalen mit je einem Loch, das für Wein weiter, damit beide zugleich leer werden
+  (Sukka 4:9).
+- **Kijor und Lischkat HaMadichin:** Das Wasser läuft in einer Rinne ab. In der Kammer gibt es sie, am Kijor noch nicht.
+- **Erew Pessach:** Die Kohanim spülen den Boden der Asara (Pessachim 5:8). Solange geschlachtet wird, ist der Abfluss
+  verstopft (Pessachim 65b).
+- **Blick unter den Boden:** Ein Schalter zeigt den Kanal bis zum Kidron. Seinen Verlauf nennt keine Quelle, deshalb gekennzeichnet.
+  Der Straßenkanal im Tyropoion-Tal ist eine andere Anlage; das hält auch deine Baukarte 32 fest.
+
+### Deine Ausarbeitungen als Grundlage
+
+Einstieg ist [shekhina.org](https://shekhina.org). Karten im Modell verlinken auf die passende Seite dort. Wo deine
+Quellenprüfung eine Stelle als unbelegt führt, übernehmen wir sie nicht.
+
+| Thema                    | Ausarbeitung                                                                                                                                                                |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ketoret                  | [Nigunei HaMo'adim](https://moriahise.github.io/Nigunei-HaMo-adim-veSeder-Ha-Avodot/): Rosch HaSchana I-3, Jom Kippur II-1                                                  |
+| Mikwen und Kammern       | dieselbe Sammlung: Mischmarot 17 (Beit HaMoked) und 19 (sechs Kammern); [Ge'ulla Mikdasch](https://moriahise.github.io/Ge-ulla-Mikdasch/): Mikwaot, Para Aduma, Tumat Kelim |
+| Kijor, Asche, Blut, Wein | [Korbanot baMikdash](https://moriahise.github.io/korbanot-bamikdash/): Schacharit I–XVI und Haschlamot                                                                      |
+| Künftiger Tempel, Wasser | [Beit haMikdash haShlishi](https://moriahise.github.io/Beit-haMikdash-haShlishi/): 42 Baukarten mit offenen Punkten; Karten 25–32 für Gichon, Schiloach und Abfluss         |
+
 ## Realismus: was möglich ist und was nicht
 
 Möglich sind deutlich bessere Menschen, weiches Licht, Fackeln, die Mauern erhellen, Stoffe, Rauch, Schritte, Hall und
@@ -268,14 +359,15 @@ einer einzigen Ortstabelle (`src/mikdash/kedusha.js`). Herleitung und Rechenprob
 
 Für den Start von Etappe 1 brauche ich davon noch keine. Ohne andere Antwort gilt der Vorschlag.
 
-| Frage                                                 | Vorschlag                                                                                                                                                                          | Nötig vor |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| Wie genau zeigen wir Schechita und Blutdienst?        | **Entschieden am 26. Dezember 2026:** wirklicher Ablauf, auch Schnitt, Sprengen an beide Seiten der Ecke, Bestreichen der Hörner, Schwingen, Mehl und Wein; würdig, ohne Schaulust | Etappe 5  |
-| Soll der Kohen Gadol an Jom Kippur spielbar sein?     | Nein, nur begleiten. Kodesch HaKodaschim bleibt verhüllt, der Name wird nie gesprochen                                                                                             | Etappe 5  |
-| Darf jeder jede Rolle wählen?                         | Ja, als Lernrolle; was die Rolle durfte, richtet sich nach der Halacha                                                                                                             | Etappe 5  |
-| Welche Meinung gilt, wenn Quellen sich widersprechen? | Mischna mit Rambam; andere umschaltbar und benannt                                                                                                                                 | Etappe 5  |
-| Erst Volk und Recht (7) oder erst Online (6)?         | Erst 7, dann 6                                                                                                                                                                     | Etappe 6  |
-| Strafen und Krieg zeigen?                             | Gericht ganz, Schläge, Hinrichtung und Töten nur als Text                                                                                                                          | Etappe 7  |
-| Server: Anbieter, Budget, wer darf mitspielen?        | Einladungslink ohne Konto                                                                                                                                                          | Etappe 6  |
-| Künftiger Tempel: Aron, Jachin und Boas zeigen?       | Nur nennen und erklären; der Aron bleibt hinter der Parochet                                                                                                                       | Etappe 8  |
-| Welche Aufnahmen und Porträts aus Azara dürfen mit?   | Nur mit geklärten Rechten; sonst Verweis auf Azara                                                                                                                                 | Etappe 8  |
+| Frage                                                 | Vorschlag                                                                                                                                                                          | Nötig vor   |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Wie genau zeigen wir Schechita und Blutdienst?        | **Entschieden am 26. Dezember 2026:** wirklicher Ablauf, auch Schnitt, Sprengen an beide Seiten der Ecke, Bestreichen der Hörner, Schwingen, Mehl und Wein; würdig, ohne Schaulust | Etappe 5    |
+| Sitzgelegenheiten am Kijor?                           | Nein, weil man dort im Stehen heiligt (Sewachim 19b) und in der Asara nicht sitzt (Joma 25a); dafür im Beit HaMoked. Nennst du eine Quelle für Sitze am Kijor, prüfen wir sie      | Paket 5.3 b |
+| Soll der Kohen Gadol an Jom Kippur spielbar sein?     | Nein, nur begleiten. Kodesch HaKodaschim bleibt verhüllt, der Name wird nie gesprochen                                                                                             | Etappe 5    |
+| Darf jeder jede Rolle wählen?                         | Ja, als Lernrolle; was die Rolle durfte, richtet sich nach der Halacha                                                                                                             | Etappe 5    |
+| Welche Meinung gilt, wenn Quellen sich widersprechen? | Mischna mit Rambam; andere umschaltbar und benannt                                                                                                                                 | Etappe 5    |
+| Erst Volk und Recht (7) oder erst Online (6)?         | Erst 7, dann 6                                                                                                                                                                     | Etappe 6    |
+| Strafen und Krieg zeigen?                             | Gericht ganz, Schläge, Hinrichtung und Töten nur als Text                                                                                                                          | Etappe 7    |
+| Server: Anbieter, Budget, wer darf mitspielen?        | Einladungslink ohne Konto                                                                                                                                                          | Etappe 6    |
+| Künftiger Tempel: Aron, Jachin und Boas zeigen?       | Nur nennen und erklären; der Aron bleibt hinter der Parochet                                                                                                                       | Etappe 8    |
+| Welche Aufnahmen und Porträts aus Azara dürfen mit?   | Nur mit geklärten Rechten; sonst Verweis auf Azara                                                                                                                                 | Etappe 8    |
