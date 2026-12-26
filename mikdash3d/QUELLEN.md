@@ -256,10 +256,37 @@ teils unbedeckt (Nedarim 30b); kurzes Hemd der Arbeiter; Rasse, Fell und Hörner
 - An den Wallfahrtsfesten beginnt das Entaschen in der Nacht: nach der Mischna ab der ersten Nachtwache (Joma 1:8), nach Rambam
   ab dem mittleren Drittel (Temidin 2:11). Gezeigt ist es gleich nach Mitternacht, weil der Tag hier dann beginnt.
 - Uhrzeiten der Dienste, Zahl der Pilger
+- Am Altar: Umriss und Größe der Blutspuren, wie weit einer beim Sprengen steht, Dauer der Handgriffe, Form der Haken und
+  Gefäße
+
+## Schechita, Blut, Schwingen, Mehl und Wein
+
+Was am Altar geschieht, folgt dem hebräischen Text der Mischna, der Gemara und Rambams. Unter »Ort« stehen dazu acht
+Lehrtafeln, die den Vorgang an seiner Stelle zeigen (`src/mikdash/blutlehre.js`).
+
+| Was                          | Regel                                                                                                                                                        | Quelle                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Tamid am Ring                | Vorder- und Hinterfuß zusammengefasst, Kopf nach Süden, Gesicht nach Westen; morgens an der Nordwestecke, abends an der Nordostecke, jeweils am zweiten Ring | Tamid 4:1                                                     |
+| Vier Handlungen              | Schechita, Empfangen mit der Rechten in einem Dienstgefäß, Hintragen zu Fuß, Sprengen                                                                        | Sewachim 2:1; 13a; 14b–15b                                    |
+| Ola, Schelamim, Toda, Ascham | zwei Würfe, die vier sind: Nordost, dann Südwest; jeder trifft beide Wände der Ecke, unterhalb des Fadens; an der Südostecke ist kein Jesod                  | Sewachim 5:4–7; 53b; Rambam, Maase HaKorbanot 5:6             |
+| Chatat                       | vier Gaben mit dem Finger an die Hörner: Südost, Nordost, Nordwest, Südwest; der Finger wird jedes Mal neu eingetaucht                                       | Sewachim 5:3; Rambam, Maase HaKorbanot 5:7–10                 |
+| Bechor, Maaser, Pessach      | eine Gabe, gegossen, an einer der drei Ecken mit Jesod                                                                                                       | Sewachim 5:8; Rambam, Maase HaKorbanot 5:17                   |
+| Vogel                        | Chatat unten im Südwesten, der Rest am Jesod ausgedrückt; Ola oben im Südosten                                                                               | Sewachim 6:2–5; Kinnim 1:1                                    |
+| Innere Chatot                | der Rest auf den westlichen Jesod des äußeren Altars                                                                                                         | Sewachim 5:1–2; Rambam, Maase HaKorbanot 5:11                 |
+| Rest der äußeren Gaben       | südlicher Jesod, durch zwei Löcher zum Kidron                                                                                                                | Sewachim 5:3; Middot 3:2; Joma 5:6                            |
+| Enthäuten                    | erst nach dem Sprengen, am Haken hängend; danach auf die Marmortische                                                                                        | Tamid 4:2; Middot 3:5; Rambam, Maase HaKorbanot 5:18          |
+| Tenufa                       | im Osten, die Hände darunter, hin und her, hinauf und hinab                                                                                                  | Menachot 5:5–6; 61a–62a; Rambam, Maase HaKorbanot 9:6–8       |
+| Mincha                       | Hagascha an die Südwestecke, Kemiza; das Mehl zu Ola und Schelamim ohne beides und ganz aufs Feuer                                                           | Sota 14b; Sewachim 6:1–2; Rambam, Maase HaKorbanot 2:1; 13:12 |
+| Wein                         | oben im Südwesten mit erhobener Hand auf den Jesod gegossen; an Sukkot in zwei silberne Schalen, westlich Wasser, östlich Wein                               | Sewachim 6:2; Sukka 4:9; Rambam, Maase HaKorbanot 2:1         |
+
+**Zum Vergleich gelesen:** die drei ausgearbeiteten Sammlungen des Projekts, `korbanot-bamikdash`,
+`Nigunei-HaMo-adim-veSeder-Ha-Avodot` und `Ge-ulla-Mikdasch`. Übernommen wird daraus nur, was dort als bestätigt
+gekennzeichnet und im hebräischen Text nachgelesen ist.
 
 ## Bewusst nicht gezeigt
 
-- Schechita und Blutdienst sind nur angedeutet.
+- Das Blut an der Parochet und am goldenen Altar steht bisher nur im Text; zu sehen ist, was davon draußen auf den westlichen
+  Jesod kommt. Die Szenen von Jom Kippur folgen (Paket 5.5).
 - Das Innere des Kodesch HaKodaschim bleibt im maßstäblichen Modell verhüllt.
 
 ## Änderungen gegenüber Version 13.1

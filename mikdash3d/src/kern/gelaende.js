@@ -20,6 +20,7 @@ import {
   WAND,
   bergboden,
   standhoehe,
+  SCHALEN,
 } from '../mikdash/masse.js';
 import { baueKammern, kammeroeffnungen, schiroeffnungen } from '../mikdash/kammern.js';
 import { PFORTE, istOffen } from '../mikdash/tore.js';
@@ -391,6 +392,8 @@ function baue({ torOffen, kammern, simcha }) {
     for (const x of [A.x0 + 2 * e, A.x1 - 2 * e - 1])
       for (const y of [A.y0 + 2 * e, yo - 1])
         kiste('Horn des Altars', x, y, top, 1, 1, A.hoerner - A.maaracha, { niedrig: true });
+    for (const { x, y } of [SCHALEN.wasser, SCHALEN.wein])
+      rund('Silberne Schale', x, y, 0.31, top, top + 0.36, { niedrig: true });
     rund('Tapuach', 147, 76.5, 4, top, top + 1.8); // bau.js, ebenso die folgenden
     holzstoss('Große Maaracha', 153, 70, top, 9, 9, 4);
     holzstoss('Zweite Maaracha', 139.5, 84, top, 4, 4, 3);

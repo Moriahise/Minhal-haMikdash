@@ -5,7 +5,7 @@
 //      und niemand geht durch ein geschlossenes Tor (Zeiten: torzeiten.js).
 //   4. Einmaliges geschieht genau einmal, in der Reihenfolge der Mischna.
 //   5. Schnelle Stufen: dieselben Szenen wie festgehalten (20b68aa mit den Berichtigungen aus Paket 1.10
-//      und den Posten und Fackeln der Nachtwache aus Etappe 3; ablauf-stand.json).
+//      und den Posten und Fackeln der Nachtwache aus Etappe 3, der Schechita und dem Blut aus Paket 5.3; ablauf-stand.json).
 //   6. Ansicht: Wer an der Uhr stellt, sieht sofort den richtigen Dienst; im Zeitraffer bleibt jede Szene acht Sekunden.
 // Aufruf: npm run dev in einem Fenster, dann: node tests/ablauf.mjs
 // Adresse: URL_NEU, sonst http://127.0.0.1:5199/. NUR=Datum,… prüft einzelne Tage in beiden Stufen, NUR=stufen nur Punkt 5 und 6; AUSFUEHRLICH=1 nennt jede Stelle.
@@ -478,7 +478,7 @@ function einmaliges(name, r) {
     je('Schalen auf den Altar', liste('auf den Altar: kaf'), [3802, 3803]);
   }
   if (beginnt(/Nisuch HaMayim/) !== undefined)
-    je('Wasser und Wein', liste('auf den Altar: gefaess', [3860, 3861]), [3860, 3861]);
+    je('Wasser und Wein', liste('auf den Altar: wein', [3860, 3861]), [3860, 3861]);
   if (beginnt(/^Arava/) !== undefined) {
     const runden = name === 'Hoschana Rabba' ? 7 : 1,
       a = beginnt(/^Arava/),
@@ -488,10 +488,10 @@ function einmaliges(name, r) {
     if (ist.some((n) => n !== runden + 1 && n !== runden)) fehler.push(`Umgänge: ${ist.join(' ')} statt ${runden}`);
   }
   if (name === 'Omer') {
-    zahl('Tenufa des Omer', liste('Wave kohen', [3950]).length, 1);
+    zahl('Tenufa des Omer', liste('Tenufa kohen', [3950]).length, 1);
     zahl('Kemiza auf den Altar', liste('auf den Altar: kaf', [3950]).length, 1);
   }
-  if (name === 'Schawuot') je('Tenufa der zwei Brote', liste('Wave kohen'), [3870, 3871]);
+  if (name === 'Schawuot') je('Tenufa der zwei Brote', liste('Tenufa kohen'), [3870, 3871]);
   if (name === 'Erev Pessach') zahl('Tekiot der drei Gruppen', liste('Trumpet kohen', [3866]).length, 3);
   return fehler;
 }
@@ -528,7 +528,7 @@ if (!process.env.NUR || /stufen/.test(process.env.NUR))
     await p.close();
     schlecht += anders.length;
     console.log(`Schnelle Stufen: ${Object.keys(alt).length} Dienste wie festgehalten, ${anders.length} abweichend`);
-    for (const k of anders.slice(0, 8)) console.log('  MANGEL', k);
+    for (const k of anders.slice(0, process.env.AUSFUEHRLICH ? 99 : 8)) console.log('  MANGEL', k);
     const q = await seite(),
       f = await ansicht(q);
     await q.close();

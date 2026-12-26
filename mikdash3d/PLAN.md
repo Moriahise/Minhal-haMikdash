@@ -268,14 +268,14 @@ einer einzigen Ortstabelle (`src/mikdash/kedusha.js`). Herleitung und Rechenprob
 
 Für den Start von Etappe 1 brauche ich davon noch keine. Ohne andere Antwort gilt der Vorschlag.
 
-| Frage                                                                 | Vorschlag                                                                                              | Nötig vor |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------- |
-| Wie genau zeigen wir Schechita und Blutdienst? Bisher nur angedeutet. | Alle Schritte, Orte, Geräte und Handgriffe vollständig; der Schnitt und das Blut selbst nur angedeutet | Etappe 5  |
-| Soll der Kohen Gadol an Jom Kippur spielbar sein?                     | Nein, nur begleiten. Kodesch HaKodaschim bleibt verhüllt, der Name wird nie gesprochen                 | Etappe 5  |
-| Darf jeder jede Rolle wählen?                                         | Ja, als Lernrolle; was die Rolle durfte, richtet sich nach der Halacha                                 | Etappe 5  |
-| Welche Meinung gilt, wenn Quellen sich widersprechen?                 | Mischna mit Rambam; andere umschaltbar und benannt                                                     | Etappe 5  |
-| Erst Volk und Recht (7) oder erst Online (6)?                         | Erst 7, dann 6                                                                                         | Etappe 6  |
-| Strafen und Krieg zeigen?                                             | Gericht ganz, Schläge, Hinrichtung und Töten nur als Text                                              | Etappe 7  |
-| Server: Anbieter, Budget, wer darf mitspielen?                        | Einladungslink ohne Konto                                                                              | Etappe 6  |
-| Künftiger Tempel: Aron, Jachin und Boas zeigen?                       | Nur nennen und erklären; der Aron bleibt hinter der Parochet                                           | Etappe 8  |
-| Welche Aufnahmen und Porträts aus Azara dürfen mit?                   | Nur mit geklärten Rechten; sonst Verweis auf Azara                                                     | Etappe 8  |
+| Frage                                                 | Vorschlag                                                                                                                                                                          | Nötig vor |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| Wie genau zeigen wir Schechita und Blutdienst?        | **Entschieden am 26. Dezember 2026:** wirklicher Ablauf, auch Schnitt, Sprengen an beide Seiten der Ecke, Bestreichen der Hörner, Schwingen, Mehl und Wein; würdig, ohne Schaulust | Etappe 5  |
+| Soll der Kohen Gadol an Jom Kippur spielbar sein?     | Nein, nur begleiten. Kodesch HaKodaschim bleibt verhüllt, der Name wird nie gesprochen                                                                                             | Etappe 5  |
+| Darf jeder jede Rolle wählen?                         | Ja, als Lernrolle; was die Rolle durfte, richtet sich nach der Halacha                                                                                                             | Etappe 5  |
+| Welche Meinung gilt, wenn Quellen sich widersprechen? | Mischna mit Rambam; andere umschaltbar und benannt                                                                                                                                 | Etappe 5  |
+| Erst Volk und Recht (7) oder erst Online (6)?         | Erst 7, dann 6                                                                                                                                                                     | Etappe 6  |
+| Strafen und Krieg zeigen?                             | Gericht ganz, Schläge, Hinrichtung und Töten nur als Text                                                                                                                          | Etappe 7  |
+| Server: Anbieter, Budget, wer darf mitspielen?        | Einladungslink ohne Konto                                                                                                                                                          | Etappe 6  |
+| Künftiger Tempel: Aron, Jachin und Boas zeigen?       | Nur nennen und erklären; der Aron bleibt hinter der Parochet                                                                                                                       | Etappe 8  |
+| Welche Aufnahmen und Porträts aus Azara dürfen mit?   | Nur mit geklärten Rechten; sonst Verweis auf Azara                                                                                                                                 | Etappe 8  |

@@ -100,6 +100,11 @@ async function lauf(url, neu) {
         'Levitenstädte: Jehoschua 21; Divrei HaYamim I 6:63–64 · Landschaften: Lernmodell ohne Quellenangabe',
       ],
       ['Tamid 6; Rambam Temidin uMusafin 3', 'Yoma 3:5; Rambam Temidin uMusafin 3:1'],
+      // Der Blutdienst wird jetzt gezeigt (Paket 5.3).
+      [
+        'Der Aufgang liegt schematisch südlich. Darstellung ohne Blut oder Schlachtszenen.',
+        'Der Aufgang liegt im Süden. Das Blut kommt an die Ecken und Hörner, jede Opferart nach ihrer Regel (Sewachim 5).',
+      ],
     ];
     const berichtigt = (text) => (neu ? text : TEXTE.reduce((s, [a, b]) => s.replaceAll(a, b), text));
     const urspruenglich = N('schedule');

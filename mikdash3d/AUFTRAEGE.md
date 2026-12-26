@@ -250,16 +250,20 @@ auf Telefon und Surface. Die Erklärkarte nennt zu Fuß die Kammer, in der man s
 
 Jedes Paket endet mit der Freigabe für `main`.
 
-| Nr. | Paket                     | Inhalt                                                                                                                         |
-| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| 5.1 | Zugang und Pilger         | Wer wohin darf (Kelim 1:6–9) als Regel im Kern; der Weg des Pilgers vom Chulda-Tor bis vor den Altar und hinaus, zehn Personen |
-| 5.2 | Kohen: Lose und Asche     | vier Lose (Joma 2), Terumat HaDeschen (Tamid 1:4)                                                                              |
-| 5.3 | Tamid am Morgen           | Schritt für Schritt (Tamid 2–7) mit Ketoret                                                                                    |
-| 5.4 | Sänger, Torhüter, Segen   | Duchan, Tore öffnen und schließen, Birkat Kohanim, Kohen auf Wache                                                             |
-| 5.5 | Je Korban ein Dienstblatt | Ola, Chatat, Ascham, Schelamim, Toda, Mincha, Geflügel (Sewachim 5–6; Menachot); Marken und Kasse (Schekalim 5)                |
-| 5.6 | Ein ganzer Tag je Rolle   | Testlauf über den Tag, Leistungsrunde                                                                                          |
+| Nr. | Paket                     | Inhalt                                                                                                                                                                                                                                                                           |
+| --- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 5.1 | Zugang und Pilger         | Wer wohin darf (Kelim 1:6–9) als Regel im Kern; der Weg des Pilgers vom Chulda-Tor bis vor den Altar und hinaus, zehn Personen                                                                                                                                                   |
+| 5.2 | Kohen: Lose und Asche     | vier Lose (Joma 2), Terumat HaDeschen (Tamid 1:4)                                                                                                                                                                                                                                |
+| 5.3 | Tamid am Morgen           | Schritt für Schritt (Tamid 2–7) mit Ketoret; Schechita, Empfangen, Sprengen, Rest auf den Jesod, Enthäuten, Glieder, Mehl und Wein wirklich gezeigt; Lehrtafeln am Altar                                                                                                         |
+| 5.4 | Sänger, Torhüter, Segen   | Duchan, Tore öffnen und schließen, Birkat Kohanim, Kohen auf Wache                                                                                                                                                                                                               |
+| 5.5 | Je Korban ein Dienstblatt | Ola, Chatat (Finger an die vier Hörner), Ascham, Schelamim und Toda mit Tenufa, Mincha mit Hagascha und Kemiza, Nesachim, Geflügel mit Melika; Blut im Haus an Jom Kippur (Kodesch HaKodaschim bleibt verhüllt) (Sewachim 5–6; Menachot; Joma 5); Marken und Kasse (Schekalim 5) |
+| 5.6 | Ein ganzer Tag je Rolle   | Testlauf über den Tag, Leistungsrunde                                                                                                                                                                                                                                            |
 
 **Stand 26. Dezember 2026:** 5.1 und 5.2 sind fertig und live.
+
+**Grundlagen für 5.4 bis 5.6 und Etappe 8:** die drei Sammlungen des Auftraggebers, `korbanot-bamikdash` (Korbanot),
+`Nigunei-HaMo-adim-veSeder-Ha-Avodot` (Feste und Awodot) und `Ge-ulla-Mikdasch` (künftiger Tempel nach »Mischkenei Eljon«).
+Zitiert wird daraus nur, was dort als bestätigt gilt und im Urtext nachgelesen ist.
 
 ### Aus Etappe 5 mitzunehmen
 

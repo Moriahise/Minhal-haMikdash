@@ -234,3 +234,13 @@ export function standhoehe(x, y) {
       }
   return bergboden(x);
 }
+
+/**
+ * Zwei silberne Schalen neben dem südwestlichen Horn, durchbohrt »wie zwei feine Nasenlöcher«: westlich für das Wasser,
+ * östlich für den Wein (Sukka 4:9). Der tägliche Wein wird dort über den Rand auf den Jesod gegossen.
+ */
+export const SCHALEN = {
+  wasser: { x: 136.15, y: 90.35, stand: [136.0, 89.1] },
+  wein: { x: 136.95, y: 90.35, stand: [137.5, 89.1] },
+  z: ALTAR.z + ALTAR.maaracha,
+};

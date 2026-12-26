@@ -113,7 +113,8 @@ const BODEN_ANDERS = [
   { was: 'Asche neben der Rampe', x: [159, 162], y: [120.5, 123.5], hoechstens: 0.4 },
 ];
 // Laub und Trauben des goldenen Weinstocks hängen lückenhaft; das Hindernis ist ihr Umriss.
-const LUECKENHAFT = new Set(['Goldener Weinstock']);
+// Die silbernen Schalen (36 Hundertstel hoch) enden unter der ersten Rasterschicht, die hier zählt.
+const LUECKENHAFT = new Set(['Goldener Weinstock', 'Silberne Schale']);
 const amDuchan = (x) => x > 174.8 && x < 175.3;
 
 function vergleiche(name, bild, gelaende) {

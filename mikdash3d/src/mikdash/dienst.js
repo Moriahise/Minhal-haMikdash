@@ -1,5 +1,5 @@
 // Der Tagesdienst als bewegte Szene im maßstäblichen Modell. Grundlage der Abläufe:
-// Mischna Tamid 1–7, Joma 1–7, Sukka 4–5, Arachin 2, Middot 1–2. Schechita und Blut werden nicht gezeigt.
+// Mischna Tamid 1–7, Joma 1–7, Sukka 4–5, Arachin 2, Middot 1–2. Schechita und Blutdienst: blutdienst.js.
 import { Mesh3D } from '../scene/mesh3d.js';
 import { human3 } from '../scene/figuren3d.js';
 import { animal3 } from '../scene/stadt3d.js';
@@ -10,7 +10,8 @@ import { GASIT } from './kammern.js';
 import { ALTAR, ASARA, HOEHE, standhoehe } from './masse.js';
 import { fackelflamme } from '../scene/fackel.js';
 import { aufWeg, laenge } from './handlung.js';
-import { WACHT, baueTageslauf } from './tageslauf.js';
+import { WACHT, baueTageslauf, zeigeTamid } from './tageslauf.js';
+import { zeigeLehre } from './blutlehre.js';
 import { POSTEN } from '../dienste/nachtwache.js';
 import { ORTE } from '../dienste/schema.js';
 
@@ -458,25 +459,8 @@ const SZENEN = [
   ],
   [
     /Shechitat HaTamid|Tamid · Nachmittag/,
-    () => {
-      // Nur das Auffangen und Tragen im goldenen Gefäß: Nordost- und Südwestecke, »zwei, die vier sind«
-      geh(
-        3400,
-        [
-          [141, 50],
-          [152, 57],
-          [167.5, 57],
-          [167.5, 58.5],
-          [152, 56.5],
-          [130, 57],
-          [129.5, 80],
-          [130, 95],
-          [131, 96],
-        ],
-        0,
-        { tempo: 3, prop: 'gefaess' },
-      );
-      reihe(3402, 12, (id, i) => steh(id, 134 + i * 2.7, 27, { dreh: SUED }));
+    (ev) => {
+      zeigeTamid({ m, steh, tier, kammern }, t, /Nachmittag/.test(ev.title));
       altardienst(2);
     },
   ],
@@ -951,7 +935,7 @@ export const WIRKLICH = 8640;
  * uhr: { iso, h, speed }. In den schnellen Stufen zeigt sie den Dienst gerafft in Bildzeit (die Szenen oben), in Echtzeit
  * und Ruhig geschieht alles einmal zu seiner Uhrzeit (tageslauf.js).
  */
-export function baueDienst(zeit, ev, liste, lage = 'mischna', uhr = sim) {
+export function baueDienst(zeit, ev, liste, lage = 'mischna', uhr = sim, lehre = null) {
   kammern = lage;
   m = new Mesh3D();
   t = zeit;
@@ -967,6 +951,7 @@ export function baueDienst(zeit, ev, liste, lage = 'mischna', uhr = sim) {
       /sukkot|pesach|yk|rh/.test(String(plan.fest.code)),
     jk = plan.fest.code.includes('yk') && ev.type === 'gadol';
   altarfeuer(tag ? 1 : 0.85);
+  zeigeLehre({ m, steh }, lehre, t);
   if (wirklich) {
     baueTageslauf(
       { m, steh, tier, instrumente: LEVI_INSTRUMENTE, chalil: chalilTag(), kammern, feier },

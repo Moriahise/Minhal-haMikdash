@@ -79,6 +79,7 @@ import {
   HAKEN,
   RESTORT,
   STAND,
+  WEINORT,
   amHaken,
   amRing,
   aufDerRampe,
@@ -94,6 +95,7 @@ import {
   wurfspur,
   wurfstrahl,
 } from './blutdienst.js';
+import { weinguss } from './blutlehre.js';
 import { aufWeg, hoehe, laenge, planen, schau, stelle, versetzt, zufall } from './handlung.js';
 
 // ---------- Tag und Nacht ----------
@@ -1377,21 +1379,19 @@ function gesang(g) {
   ]);
   // Er nimmt den Wein von der Rampe, ein Viertel Hin für das Lamm (Bamidbar 28:7), und gießt ihn an der Ecke auf den Jesod;
   // von dort fließt er in die Schitin (Rambam, Maase HaKorbanot 2:1; Sukka 4:9).
-  const amHorn = [136.2, 90.5],
-    [zx, zy] = [133.55, 92.1],
-    dw = Math.atan2(zx - amHorn[0], zy - amHorn[1]);
-  const p = zeige(3605, g.singen - 48, Infinity, KAMMER, [
-    { w: [VOR_KAMMER, [146, 126], [145.4, 114.4]], v: 3.4 },
-    { b: g.singen - WEIN_VOR, d: WEST, clip: 'Work' },
-    { w: [[143.4, 112], [143, 96], [139, 90.4], amHorn], prop: 'wein', v: 3 },
-    { b: g.singen, d: dw },
-    { h: 14, min: 9, d: dw, ...GUSS, n: 'giesst' },
-    { h: 8, min: 3, d: dw },
-    { w: [[139, 90.4], [143, 96], [143, 126], ...HEIM] },
-  ]);
-  const u = p?.s.n === 'giesst' ? p.vor / p.dauer : 0;
-  if (u > 0.36 && u < 0.78)
-    guss(m, [amHorn[0] + Math.sin(dw) * 1.15, amHorn[1] + Math.cos(dw) * 1.15, M_BODEN + ALTAR.maaracha + 1.7], [zx, zy, M_BODEN + ALTAR.jesod], '#5b1230', 0.045); // prettier-ignore
+  const dw = blickZu(WEINORT.stand, WEINORT),
+    zum = [143, 96],
+    p = zeige(3605, g.singen - 48, Infinity, KAMMER, [
+      { w: [VOR_KAMMER, [146, 126], [145.4, 114.4]], v: 3.4 },
+      { b: g.singen - WEIN_VOR, d: WEST, clip: 'Work' },
+      { w: [[143.4, 112], zum, [139, 89], WEINORT.stand], prop: 'wein', v: 3 },
+      { b: g.singen, d: dw },
+      { h: 14, min: 9, d: dw, ...GUSS, n: 'giesst' },
+      { h: 8, min: 3, d: dw },
+      { w: [[139, 89], zum, [143, 126], ...HEIM] },
+    ]),
+    u = p?.s.n === 'giesst' ? p.vor / p.dauer : 0;
+  if (u > 0.36 && u < 0.78) weinguss(m);
   for (const [, e] of g.teile) if (T > e + 1 && T < e + 11) verneige(max(0.001, min(0.999, (T - e - 1) / 10)));
 }
 const LEVITUER = [192.4, 89.6], // Kammern unter Esrat Jisrael, zur Esrat Naschim offen: dort liegen die Instrumente (Middot 2:6)
@@ -2042,6 +2042,15 @@ function regulaererTag(t, feier) {
 }
 
 /** Zeichnet alles, was zu dieser Uhrzeit geschieht. zeug: Zeichenwerkzeuge aus dienst.js; uhr: { iso, h, speed }. */
+/**
+ * Die Schechita, Schritt für Schritt für die schnellen Stufen: dasselbe Geschehen wie im wirklichen Ablauf, vom
+ * Niederlegen bis zum Zerlegen, in wirklicher Bewegung und danach von vorn.
+ */
+export function zeigeTamid(zeug, zeit, abend) {
+  const RUNDE_T = 176;
+  beginne(zeug, { h: (1e5 + (zeit % RUNDE_T)) / 3600, speed: 86400 });
+  tamid(1e5 - 90, 1e5 + 5, 1e5 + 160, 1e5 + 300, abend ? 'no' : 'nw', false, () => Infinity);
+}
 export function baueTageslauf(zeug, uhr, liste) {
   beginne(zeug, uhr);
   kammern = zeug.kammern;

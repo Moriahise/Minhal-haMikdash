@@ -19,6 +19,7 @@ import {
   WAND,
   bergboden,
 } from './masse.js';
+import { SCHALEN } from './blutdienst.js';
 import { ORTE } from './orte.js';
 import { BAD, SCHIR, baueKammern, imNorden, kammeroeffnungen, schiroeffnungen } from './kammern.js';
 import {
@@ -773,6 +774,13 @@ function altar(m) {
   // vier Hörner, hohl gegossen, 1 × 1 (Middot 3:1)
   for (const x of [A.x0 + 2 * e, A.x1 - 2 * e - 1])
     for (const y of [A.y0 + 2 * e, A.y1 - 2 * e - 1]) horn(m, x, y, z + A.maaracha, A.hoerner - A.maaracha);
+  // Zwei silberne Schalen am südwestlichen Horn: westlich Wasser, östlich Wein (Sukka 4:9)
+  for (const { x, y } of [SCHALEN.wasser, SCHALEN.wein]) {
+    m.cylinder(x, y, SCHALEN.z, 0.16, 0.12, F.silber, 14, 0.12, SILBER);
+    m.cylinder(x, y, SCHALEN.z + 0.12, 0.14, 0.24, F.silber, 18, 0.31, SILBER);
+    m.ellipsoid(x, y, SCHALEN.z + 0.345, 0.25, 0.25, 0.012, '#6f7478', 14, 3);
+    m.box(x - 0.05, y + 0.26, SCHALEN.z + 0.1, 0.1, 0.12, 0.07, F.silber, SILBER); // die »Nase«
+  }
   // Rampe und die beiden kleinen Rampen (Middot 3:3; Rambam 2:13–14)
   const R = A.rampe,
     yo = A.y1 - 2 * e;
@@ -1314,6 +1322,7 @@ export function baueMikdash(o) {
   }
   for (const ort of ORTE) {
     if (o.schnitt ? false : ['menora', 'schulchan', 'ketoret', 'parochet'].includes(ort.id)) continue;
+    if (ort.lehre) continue; // Lehrtafeln stehen nur im Menü
     let [x, y, z] = ort.pos;
     if (o.kammern === 'rambam' && ort.id === 'gasit') [x, y] = [168, -10];
     if (o.kammern === 'rambam' && ort.id === 'parwa') [x, y] = [156, 144];

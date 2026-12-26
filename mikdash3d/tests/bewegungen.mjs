@@ -38,6 +38,16 @@ const NACHT = {
   StaffIdle: [4, null, ['StaffIdle', 0]],
   StaffTap: [1.2, ['StaffIdle', 0], ['StaffIdle', 0]],
 };
+/** Nur die Kohanim: am Ring und am Altar */
+const DIENST = {
+  Slaughter: [5, null, null],
+  Receive: [4, null, ['Receive', 0]],
+  Hold: [4, null, ['Hold', 0]],
+  Throw: [2.6, null, ['Throw', 0]],
+  Pour: [5, ['Throw', 0], ['Throw', 0]],
+  Tenufa: [8, ['Throw', 0], ['Throw', 0]],
+  Smear: [7, null, ['Smear', 0]],
+};
 const GROB = { kohen_gadol: 5200, pilger: 3400, gelehrter: 3400 }; // Dreiecke der fernen Fassung, sonst 2800
 const MENSCHEN = ['kohen', 'kohen_gadol', 'kohen_gadol_weiss', 'levi', 'pilger', 'pilgerin', 'arbeiter', 'gelehrter'];
 
@@ -178,7 +188,7 @@ for (const name of ['kohen', 'levi']) {
   const boden = (stelle('Idle', 0), Math.min(tiefste('haut'), 0)),
     fuss = (h) => h.filter((k) => /^foot/.test(k.n)),
     ruhe = fuss(haltung('SitDown', 0));
-  for (const [clip, [dauer, anfang, ende]] of Object.entries(NACHT)) {
+  for (const [clip, [dauer, anfang, ende]] of Object.entries(name === 'kohen' ? { ...NACHT, ...DIENST } : NACHT)) {
     const wer = `${name} ${clip}`;
     if (!clips[clip]) {
       pruefe(`${wer}: vorhanden`, false);
@@ -220,7 +230,11 @@ for (const name of ['kohen', 'levi']) {
         stab.push(tiefste('prop_stab'));
       }
     }
-    pruefe(`${wer}: kein Ruck zwischen zwei Bildern`, schnell[0] < 15, schnell);
+    pruefe(
+      `${wer}: kein Ruck zwischen zwei Bildern`,
+      schnell[0] < (/^(Throw|Slaughter)$/.test(clip) ? 18 : 15),
+      schnell,
+    ); // Wurf und Schnitt sind zügig
     pruefe(`${wer}: Füße gleiten nicht`, gleiten[1] < ORT, gleiten);
     if (!/Walk$/.test(clip)) pruefe(`${wer}: nichts sinkt in den Boden`, tief > -0.04, tief);
     if (/^Torch|^Staff/.test(clip)) pruefe(`${wer}: Gerät bleibt aufrecht`, schief < 15, schief);

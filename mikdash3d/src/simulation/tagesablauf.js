@@ -68,7 +68,7 @@ const places = [
     h: 7,
     color: '#c0b299',
     dept: 'Avoda',
-    desc: 'Öffentlicher Opferdienst, Ma’aracha, Nesachim und Terumat HaDeshen. Der Aufgang liegt schematisch südlich. Darstellung ohne Blut oder Schlachtszenen.',
+    desc: 'Öffentlicher Opferdienst, Ma’aracha, Nesachim und Terumat HaDeshen. Der Aufgang liegt im Süden. Das Blut kommt an die Ecken und Hörner, jede Opferart nach ihrer Regel (Sewachim 5).',
     source: 'Middot 3:1–4; Tamid 1–7',
   },
   {

@@ -10,6 +10,7 @@ import { kammerleben } from './kammerleben.js';
 import { PFORTE, TORSTAND } from './tore.js';
 import { torstand, torzeiten } from './torzeiten.js';
 import { WACHT } from './tageslauf.js';
+import { lehrblick } from './blutlehre.js';
 import { WIRKLICH, aufWeg, baueDienst, laenge } from './dienst.js';
 import { BLICKE, ORT, ORTE } from './orte.js';
 import { TAKT } from '../ui/musiktakt.js';
@@ -84,6 +85,7 @@ export const mikdash = {
   tourSeit: 0,
   gang: null,
   ort: null,
+  lehrblick: undefined, // zuletzt angeflogener Blick einer Lehrtafel; null = man schaut selbst
   szene: -1,
   szeneSeit: -99,
   stunde: NaN, // zuletzt gezeigte Uhrzeit in Stunden, um einen Griff an die Uhr zu erkennen
@@ -143,6 +145,10 @@ export function waehleBlick(id, sofort) {
   if (sofort) fliege(1);
   mikdash.ort = null;
   zeichneTafel();
+}
+function fliegeNach(nach) {
+  const { target, distance, yaw, pitch } = mikdash.camera;
+  mikdash.flug = { u: 0, von: { target: [...target], distance, yaw, pitch }, nach };
 }
 function fliege(dt) {
   const f = mikdash.flug,
@@ -204,6 +210,7 @@ function bewegePforte(dt) {
   zeichnePforte(scene3d.dynamic, mikdash.pforte);
 }
 export function mikdashLoslassen() {
+  mikdash.lehrblick = null;
   mikdash.flug = null;
 }
 // Reihum werden je Bild wenige Schilder geprüft; das bleibt auch auf dem Telefon unmerklich.
@@ -335,7 +342,11 @@ export function rendereMikdash(dt) {
     zeichneTafel();
   }
   $('mikdashdienst').value = mikdash.dienst === null ? '' : String(mikdash.dienst);
-  if (scene3d.drag?.moved) mikdash.flug = null;
+  if (scene3d.drag?.moved) mikdash.flug = mikdash.lehrblick = null;
+  if (mikdash.lehrblick !== null) {
+    const b = lehrblick(mikdash.ort, elapsed);
+    if (b && b !== mikdash.lehrblick) fliegeNach((mikdash.lehrblick = b));
+  }
   fliege(dt);
   gehe(dt);
   if (c.orbit && !scene3d.drag && !offen) c.yaw += dt * 0.1;
@@ -367,7 +378,7 @@ export function rendereMikdash(dt) {
     scene3d.key = key;
     scene3d.upload = true;
   }
-  scene3d.dynamic = baueDienst(elapsed, ev, events, mikdash.kammern, dienstUhr());
+  scene3d.dynamic = baueDienst(elapsed, ev, events, mikdash.kammern, dienstUhr(), mikdash.fuss ? null : mikdash.ort);
   if (mikdash.fuss) {
     const [x, y] = mikdash.fuss.ort();
     kammerleben(scene3d.dynamic, [x, y], {
@@ -429,6 +440,7 @@ export function mikdashQuellen() {
   <li><b>Ringe:</b> sechs Reihen zu vier oder vier zu sechs (Middot 3:5).</li>
   <li><b>Stufen des Ulam:</b> Auftritte nach Bartenura zu Middot 3:6; Rambam (6:4) liest anders.</li></ul>
   <h3>Modellannahmen, weil Middot schweigt</h3><ul>
+  <li>Umriss und Größe der Blutspuren am Altar; Ort, Zahl und Reihenfolge der Gaben sind belegt (Sewachim 5–6; Tamid 4; Joma 5)</li>
   <li>Dicke (5) und Höhe der Hofmauern (innen 25, nach Josephus), Höhe der Hallen und der Empore</li>
   <li>Höhe der seitlichen Kammerreihen des Heichal (60, nach Josephus)</li>
   <li>genaue Lage der Tore und Kammern entlang der Mauern, Lage der Höfe auf dem Berg nach Tosafot Jom Tow zu Middot 2:1</li>
@@ -436,7 +448,7 @@ export function mikdashQuellen() {
   <li>Gelände, Bewuchs, Steinmuster und Farbtöne</li>
   <li>Kleidung der Levi’im: Der Talmud kennt keine vorgeschriebenen Dienstkleider für sie; schlichtes Weiß ist eine Annahme</li></ul>
   <h3>Bewusst nicht gezeigt</h3>
-  <p>Schechita und Blutdienst werden nur angedeutet. Das Innere des Kodesch HaKodaschim bleibt verhüllt. Diese Darstellung ist ein Lernmodell; sie ersetzt weder das Studium der Quellen noch eine halachische Auskunft.</p>
+  <p>Das Innere des Kodesch HaKodaschim bleibt verhüllt. Diese Darstellung ist ein Lernmodell; sie ersetzt weder das Studium der Quellen noch eine halachische Auskunft.</p>
   <p class="small muted">Das Haus der Zukunft: Jechezkel 40–48 ist nach Rambam (Beit HaBechira 1:4) »nicht ausgeführt und nicht erklärt«; darum folgt dieses Modell dem Zweiten Haus nach Middot. Jechezkels Tormodell bleibt in »Jerusalem &amp; Tempel« wählbar.</p>`;
 }
 function bedienung() {
@@ -456,21 +468,14 @@ function bedienung() {
     mikdash.gang = null;
     mikdash.schnitt = innen;
     const c = mikdash.camera;
-    mikdash.flug = {
-      u: 0,
-      von: {
-        target: [...c.target],
-        distance: c.distance,
-        yaw: c.yaw,
-        pitch: c.pitch,
-      },
-      nach: {
-        ziel: [x, z - (innen ? 1 : 6), y],
-        abstand: innen ? 18 : 95,
-        yaw: innen ? 1.0 : c.yaw,
-        pitch: innen ? 0.3 : 0.5,
-      },
-    };
+    fliegeNach({
+      ziel: [x, z - (innen ? 1 : 6), y],
+      abstand: innen ? 18 : 95,
+      yaw: innen ? 1.0 : c.yaw,
+      pitch: innen ? 0.3 : 0.5,
+      ...o.blick,
+    });
+    mikdash.lehrblick = undefined;
     mikdash.blick = '';
     zeigeOrt(o.id);
   };

@@ -1038,6 +1038,53 @@ const DIENSTCLIPS = {
       ),
     26,
   ],
+  // Tenufa: die Hände darunter, hin und her, hinauf und hinab (Menachot 5:6; 62a)
+  Tenufa: [
+    8,
+    (t) =>
+      verlauf(
+        [
+          [0, RUHIG],
+          [0.1, traegt([0, 1.12, 0.36], 0)],
+          [0.23, traegt([0, 1.14, 0.62], 0, { beugt: 0.14 })],
+          [0.36, traegt([0, 1.12, 0.32], 0)],
+          [0.48, traegt([0, 1.12, 0.36], 0)],
+          [0.63, traegt([0, 1.5, 0.4], 0, { kopf: -0.12 })],
+          [0.8, traegt([0, 0.96, 0.4], 0, { beugt: 0.06, kopf: 0.16 })],
+          [1, RUHIG],
+        ],
+        t,
+      ),
+    32,
+  ],
+  // Chatat: Der Zeigefinger der Rechten taucht ein, streicht das Blut am Horn hinab und wird am Rand abgewischt; das Gefäß
+  // ruht in der Linken (Rambam, Maase HaKorbanot 5:7–8).
+  Smear: [
+    7,
+    (t) => {
+      const links = haendeAm([0.1, 1.12, 0.36]).L,
+        rechts = (x, y, z, lage, kopf) =>
+          haltung({
+            _fuesse: 0.08,
+            head: [kopf, 0, 0],
+            _hand: { L: links, R: { ort: V(x, y, z), lage: dreh(...lage), pol: V(-0.8, -0.8, -0.3) } },
+          }),
+        ein = rechts(-0.02, 1.3, 0.33, [-0.35, 0, 0.5], 0.24);
+      return verlauf(
+        [
+          [0, rechts(-0.14, 1.32, 0.3, [-0.6, 0, 0.4], 0.12)],
+          [0.16, ein],
+          [0.22, ein],
+          [0.4, rechts(-0.05, 1.86, 0.4, [-2.4, 0, 0.05], -0.3)],
+          [0.66, rechts(-0.05, 1.64, 0.43, [-2.2, 0, 0.05], -0.14)],
+          [0.82, rechts(0.0, 1.31, 0.34, [-0.45, 0, 0.5], 0.22)],
+          [1, rechts(-0.14, 1.32, 0.3, [-0.6, 0, 0.4], 0.12)],
+        ],
+        t,
+      );
+    },
+    30,
+  ],
   // Ausgießen: das übrige Blut auf den Jesod, der Wein an der Ecke
   Pour: [
     5,
@@ -1493,6 +1540,18 @@ function gegenstaende(b, sk, liste) {
       'handR',
       (o) => o.kugel('p', [0, 0.066, 0], [0.108, 0.012, 0.108], 0, '#7d1114', 20, 5),
       GEFAESS,
+      [0, 0, 0],
+    ],
+    // Beim Chatat hält ihn die Linke, die Rechte taucht den Finger ein.
+    misrak_links: [
+      'Smear',
+      'handL',
+      (o) => {
+        o.flaeche('m', drehkoerper([0.012, 0.06, 0.098, 0.122, 0.134, 0.13], 0.12), 24, 10, fest(0), 'silber');
+        o.flaeche('m', drehkoerper([0.12, 0.112, 0.088, 0.05, 0.008], -0.1, 0.118), 24, 8, fest(0), 'silber');
+        o.kugel('p', [0, 0.066, 0], [0.108, 0.012, 0.108], 0, '#7d1114', 20, 5);
+      },
+      [0.1, 1.12, 0.36],
       [0, 0, 0],
     ],
     messer: [
@@ -2164,6 +2223,7 @@ const PROPS = {
     'stab:wache',
     'misrak',
     'blut',
+    'misrak_links',
     'messer',
     'glied_kopf',
     'glied_beine',

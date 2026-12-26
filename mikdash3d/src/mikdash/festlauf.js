@@ -1,5 +1,6 @@
 // Schabbat, Feste und besondere Tage in wirklicher Zeit; Werkzeuge und Wege aus szene.js. Auch hier gilt: Ort,
 // Reihenfolge und Zahl stehen in der Mischna (Stelle am Abschnitt), Dauer, Wege und Kammern sind ANNAHME.
+import { SCHALEN, WEINROT, blickZu, guss } from './blutdienst.js';
 import { ALTAR, HOEHE } from './masse.js';
 import { aufWeg, hoehe, laenge, planen, stelle } from './handlung.js';
 import {
@@ -185,31 +186,35 @@ export function nisuchHaMajim({ a, D }) {
       { h: 5, d: OST },
       { w: [VOR_GERAETE, GERAETE] },
     ]);
-  zeige(3860, ruf - 4, Infinity, MAJIM, [
-    { w: [[122, 131.6]], prop: 'gefaess', v: 2.4 },
+  const wasser = zeige(3860, ruf - 4, Infinity, MAJIM, [
+    { w: [[122, 131.6]], prop: 'wein', v: 2.4 }, // goldener Krug von drei Log
     { b: ruf + 9, d: NORD, n: 'wassertor' },
     {
-      w: [
-        [131, 128],
-        [145, 126],
-        [145, 92],
-        [141, 90.3],
-        [137.2, 90.2],
-      ],
+      w: [[131, 128], [145, 126], [145, 92], [141, 90.3], [139, 88.4], SCHALEN.wasser.stand],
       v: 2.8,
     }, // hinauf und nach links
-    { h: 3, min: 1, d: WEST },
-    { h: 14, min: 9, d: WEST, clip: 'Work', n: 'wasser' }, // »Hebe deine Hand!«
-    { h: 4, min: 1, d: WEST, prop: undefined },
-    { w: [[141, 90.3], [145, 92], [145, 126], ...HEIM] },
+    { b: ruf + 9 + 31, d: SUED },
+    { h: 12, min: 8, d: SUED, clip: 'Pour', einmal: 5, n: 'wasser' }, // »Hebe deine Hand!«
+    { h: 4, min: 1, d: SUED, prop: undefined },
+    { w: [[139, 88.4], [141, 90.3], [145, 92], [145, 126], ...HEIM] },
   ]);
   // Der Wein in die östliche Schale, zugleich mit dem Wasser
-  zeige(3861, ruf + 2, Infinity, KAMMER, [
-    { w: [VOR_KAMMER, [146.4, 126], [146.4, 93], [142, 91], [139.6, 90.4]], prop: 'gefaess', v: 2.8 },
-    { b: ruf + 9 + 28, d: WEST },
-    { h: 14, min: 9, d: WEST, clip: 'Work', n: 'wein' },
-    { w: [[145, 92], [145, 126], ...HEIM], prop: undefined },
+  const wein = zeige(3861, ruf + 2, Infinity, KAMMER, [
+    { w: [VOR_KAMMER, [146.4, 126], [146.4, 93], [142, 91], SCHALEN.wein.stand], prop: 'wein', v: 2.8 },
+    { b: ruf + 9 + 31, d: SUED },
+    { h: 12, min: 8, d: SUED - 0.4, clip: 'Pour', einmal: 5, n: 'wein' },
+    { w: [[142, 91], [145, 92], [145, 126], ...HEIM], prop: undefined },
   ]);
+  for (const [p, schale, farbe] of [
+    [wasser, SCHALEN.wasser, '#a9cfe0'],
+    [wein, SCHALEN.wein, WEINROT],
+  ]) {
+    const u = /^(wasser|wein)$/.test(p?.s.n) ? p.vor / p.dauer : 0,
+      [x, y] = schale.stand,
+      d = blickZu(schale.stand, schale);
+    if (u > 0.36 && u < 0.78)
+      guss(m, [x + Math.sin(d) * 1.0, y + Math.cos(d) * 1.0, SCHALEN.z + 1.7], [schale.x, schale.y, SCHALEN.z + 0.35], farbe); // prettier-ignore
+  }
 }
 /** Zweige an den Seiten des Altars, die Spitzen über ihn geneigt; Umgang einmal, am siebten Tag siebenmal (Sukka 4:5). */
 export function arawa({ a, D }, runden) {
@@ -475,12 +480,11 @@ export function simchaNacht({ a }, morgen) {
 }
 
 // ---------- Omer und Schawuot ----------
-/** Tenufa: hin und zurück, auf und ab, im Osten (Menachot 5:6). Angedeutet durch einen Schritt vor und zurück. */
+/** Tenufa: hin und zurück, auf und ab, im Osten (Menachot 5:6). */
 const tenufa = (x, y, prop) => [
-  { w: [[x - 1.3, y]], v: 0.9, prop },
+  { w: [[x, y]], v: 1.6, prop },
   { h: 1.5, min: 1, d: WEST },
-  { w: [[x, y]], v: 0.9 },
-  { h: 3, min: 2, d: WEST, clip: 'Wave', n: 'tenufa' },
+  { h: 8, min: 8, d: WEST, clip: 'Tenufa', einmal: 8, n: 'tenufa' },
 ];
 export function omer({ a, D }) {
   if (T < a || T > a + max(D, 240) + 100) return;

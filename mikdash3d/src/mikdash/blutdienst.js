@@ -5,6 +5,7 @@
 // Belegt: Ort und Art der Gaben (Sewachim 5; Tamid 4:1–3; Middot 3:1–2; Rambam, Maase HaKorbanot 5). ANNAHME sind Umriss
 // und Größe der Flecken. Zeichnen heißt hier immer: in ein Netz mit quad, beam, ellipsoid … (scene/mesh3d.js).
 import { ALTAR, HOEHE } from './masse.js';
+export { SCHALEN } from './masse.js';
 import { WASSER } from './stoffe.js';
 
 const { sin, cos, min, max, floor } = Math,
@@ -50,6 +51,10 @@ export const HORNFOLGE = ['suedost', 'nordost', 'nordwest', 'suedwest'];
 /** Der südliche Jesod; dort sind die zwei Löcher »wie feine Nasenlöcher« (Middot 3:2; Joma 5:6). */
 export const RESTORT = { x: A.x0 + 0.5, y: A.y1 - 0.45, stand: [133.5, 94.6] };
 
+/** »Er hebt die Hand und gießt auf den Jesod, und es fließt in die Schitin« (Rambam, Maase HaKorbanot 2:1) */
+export const WEINORT = { stand: [135.5, 88.7], x: A.x0 + 0.4, y: 89.4 };
+export const WEINROT = '#5b1230';
+
 /** Punkt auf einer der beiden Wände an der Ecke e: wand 0 = die Wand mit Blick nach Osten/Westen, 1 = Norden/Süden */
 const anWand = (e, wand, weit, hoch, ab = 0.02) =>
   wand ? [e.x - e.sx * weit, A.z + hoch, e.y + e.sy * ab] : [e.x + e.sx * ab, A.z + hoch, e.y - e.sy * weit];
@@ -63,10 +68,10 @@ const MITTE = 2.95, // Höhe über dem Hof: deutlich unter dem Faden, der bei 29
  * @param u 0 … 1: wie weit es sich ausgebreitet hat und herabgelaufen ist
  * @param alt 0 … 1: trocknet
  */
-export function wurfspur(m, name, u = 1, alt = 0, saat = 0) {
-  const e = ECKEN[name],
+export function wurfspur(m, name, u = 1, alt = 0, saat = 0, klein = 1) {
+  const e = typeof name === 'string' ? ECKEN[name] : name,
     farbe = ton(alt),
-    auf = klemme(u * 2.4),
+    auf = klemme(u * 2.4) * klein,
     N = 16,
     kante = -0.02; // bis über die Ecke, damit beide Wände lückenlos zusammenhängen
   /** Unregelmäßiger, rundlicher Fleck aus sechs Ecken, in Wurfrichtung gestreckt */
@@ -77,7 +82,7 @@ export function wurfspur(m, name, u = 1, alt = 0, saat = 0) {
     });
     for (const [i, j] of [[0, 1], [3, 4]]) m.quad(p[i], p[j], p[(j + 1) % 6], p[(j + 2) % 6], farbe, 0, n); // prettier-ignore
   };
-  for (const wand of [0, 1]) {
+  for (const wand of e.waende || [0, 1]) {
     const n = normale(e, wand),
       s = saat * 40 + wand * 17 + e.sx * 3 + e.sy * 5,
       rand = (a, oben) => {
@@ -108,7 +113,7 @@ export function wurfspur(m, name, u = 1, alt = 0, saat = 0) {
         lang = klemme(u * 1.3 - 0.3 - wuerfel(s + 130 + i) * 0.35),
         oben = rand(a, 0) + 0.12,
         unten = oben - (oben - A.jesod) * lang * (0.2 + 0.8 * wuerfel(s + 140 + i) ** 1.4),
-        w = a * BREIT,
+        w = a * BREIT * klein,
         g = 0.012 + wuerfel(s + 150 + i) * 0.026;
       if (!lang) continue;
       m.quad(anWand(e, wand, w - g * 0.7, unten, 0.022), anWand(e, wand, w + g * 0.7, unten, 0.022), anWand(e, wand, w + g * 1.7, oben, 0.022), anWand(e, wand, w - g * 1.7, oben, 0.022), farbe, 0, n); // prettier-ignore
@@ -131,6 +136,10 @@ export function wurfstrahl(m, name, [vx, vy, vz], u) {
       if (b - a > 0.005) m.beam(ort(a), ort(b), 0.045 + 0.025 * wuerfel(i + k), FRISCH, 5);
     }
   }
+}
+/** Eine Gabe mitten an der Nordwand, dem Jesod gegenüber: zwei gespiegelte Hälften */
+export function wandspur(m, x, u, alt = 0.2) {
+  for (const sx of [-1, 1]) wurfspur(m, { x, y: ECKEN.nordost.y, sx, sy: -1, waende: [1] }, u, alt, 9);
 }
 /** Ein dünner Strahl nach unten, vom Rand eines Gefäßes bis (x, y, unten) */
 export function guss(m, [vx, vy, vz], [x, y, unten], farbe = FRISCH, dick = 0.05) {

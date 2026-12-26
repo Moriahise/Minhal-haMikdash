@@ -1,4 +1,4 @@
-// Orte im maßstäblichen Modell mit Erklärung und Beleg. pos: [x, y, z], blick: Kameraeinstellung.
+// Orte im maßstäblichen Modell mit Erklärung und Beleg. pos: [x, y, z], blick (wahlweise): Kameraeinstellung.
 import { ASARA, HOEHE } from './masse.js';
 const M = ASARA.mitte;
 export const ORTE = [
@@ -65,6 +65,105 @@ export const ORTE = [
     [149, 74, 30],
     '32 × 32 Ellen am Boden, aus unbehauenen Steinen, weiß gekalkt. Jesod, Sowew, vier Hörner; der rote Faden trennt oben und unten. Oben die große Maaracha, eine zweite für das Ketoret und eine für das ständige Feuer.',
     'Middot 3:1–4; Rambam, Beit HaBechira 2; Tamid 2',
+  ],
+  [
+    'hoerner',
+    'Hörner des Altars',
+    'קרנות המזבח',
+    [162.8, 62.7, 30],
+    'Auf jeder Ecke ein Horn: eine Elle im Geviert, fünf Tefachim hoch, aus Steinen gegossen und innen hohl. Fehlt eines, ist der Altar ungültig. An die Hörner kommt das Blut des Chatat, mit dem Finger gestrichen; unterhalb des roten Fadens wird das übrige Blut gesprengt.',
+    'Middot 3:1; Sewachim 62a; Rambam, Beit HaBechira 2:8; 2:16–17',
+    { abstand: 26, yaw: 0.8, pitch: 0.35 },
+  ],
+  [
+    'faden',
+    'Roter Faden (Chut HaSikra)',
+    'חוט הסיקרא',
+    [165.2, 76, 21.5],
+    'Eine rote Linie läuft in halber Höhe um den Altar. Sie trennt das obere vom unteren Blut: Chatat vom Vieh und Ola vom Vogel gehören darüber, alles andere darunter.',
+    'Middot 3:1; Sewachim 10b; Kinnim 1:1',
+    { abstand: 40, yaw: 0.6, pitch: 0.25 },
+  ],
+  [
+    'jesod',
+    'Jesod und Schitin',
+    'יסוד ושיתין',
+    [133.4, 91, 18],
+    'Der Grundabsatz läuft ganz im Norden und Westen entlang, im Süden und Osten nur eine Elle; an der Südostecke fehlt er. Im Südwesten sind zwei Löcher »wie zwei feine Nasenlöcher«: Durch sie fließen Blut und Wein hinab, vermischen sich im Kanal und laufen zum Bach Kidron hinaus.',
+    'Middot 3:1–2; Joma 5:6; Rambam, Beit HaBechira 2:10–11',
+    { abstand: 26, yaw: 2.35, pitch: 0.4 },
+  ],
+  [
+    'gaben-zwei',
+    'Blut: Ola, Schelamim, Ascham',
+    'שתי מתנות שהן ארבע',
+    [149, 76, 24],
+    '»Zwei Gaben, die vier sind«: Der Kohen wirft das Blut aus dem Misrak zweimal, an die Nordostecke und an die Südwestecke, unterhalb des roten Fadens. Jeder Wurf trifft die Kante und liegt wie ein Winkel auf zwei Wänden zugleich; so kommt das Blut auf alle vier Seiten. Der Rest wird auf den südlichen Jesod gegossen. Ebenso beim Tamid und bei der Toda.',
+    'Wajikra 1:5; Sewachim 5:4–7; 53b; Tamid 4:1; Rambam, Maase HaKorbanot 5:6',
+    { abstand: 78, yaw: 0.8, pitch: 0.75 },
+  ],
+  [
+    'gaben-vier',
+    'Blut: Chatat, an vier Hörnern',
+    'ארבע מתנות על ארבע קרנות',
+    [149, 76, 26],
+    'Der Kohen steigt die Rampe hinauf, wendet sich auf den Umgang (Sowew) und geht zu allen vier Hörnern: Südost, Nordost, Nordwest, Südwest. An jedem taucht er den rechten Zeigefinger neu ein und streicht das Blut an der Kante des Horns herab; danach wischt er den Finger am Rand des Gefäßes ab. Der Rest kommt auf den südlichen Jesod.',
+    'Wajikra 4:25; 4:30; Sewachim 5:3; Rambam, Maase HaKorbanot 5:7–10',
+    { abstand: 66, yaw: 0.8, pitch: 0.7 },
+  ],
+  [
+    'gaben-eine',
+    'Blut: Bechor, Maaser, Pessach',
+    'מתנה אחת',
+    [137, 60, 20],
+    'Eine einzige Gabe, gegossen, an einer der drei Ecken, unter denen ein Jesod ist. Bei Pessach reichen Reihen von Kohanim die Gefäße weiter; der Kohen am Altar gibt das Blut in einem Guss.',
+    'Sewachim 5:8; Pessachim 5:6; Rambam, Maase HaKorbanot 5:17',
+    { abstand: 46, yaw: -1.2, pitch: 0.35 },
+  ],
+  [
+    'gaben-vogel',
+    'Blut: Vogelopfer',
+    'חטאת העוף ועולת העוף',
+    [149, 92, 22],
+    'Beim Vogel gibt es keine Schechita und kein Gefäß, der Kohen kneift mit dem Nagel (Melika). Chatat: unten im Südwesten sprengt er vom Vogel selbst an die Wand, der Rest wird am Jesod ausgedrückt. Ola: Er steigt auf den Umgang zur Südostecke und drückt das Blut oben an der Wand aus.',
+    'Wajikra 1:14–17; 5:8–9; Sewachim 6:4–5',
+    { abstand: 66, yaw: 1.57, pitch: 0.45 },
+  ],
+  [
+    'gaben-innen',
+    'Blut: die inneren Chatot',
+    'חטאות הפנימיות',
+    [133, 74, 20],
+    'Das Blut des Stiers und des Bocks von Jom Kippur und der Stiere, die verbrannt werden, kommt ins Haus: gegen die Parochet und an die Hörner des goldenen Altars. Was übrig bleibt, gießt der Kohen auf den westlichen Jesod des äußeren Altars, denn dorthin kommt er zuerst, wenn er heraustritt. Gezeigt ist nur dieser Rest.',
+    'Wajikra 4:5–7; 16:14–19; Sewachim 5:1–2; Joma 5:3–6; Rambam, Maase HaKorbanot 5:11–14',
+    { abstand: 46, yaw: 3.5, pitch: 0.4 },
+  ],
+  [
+    'tenufa',
+    'Tenufa · Schwingen',
+    'תנופה',
+    [169.6, 74, 23.6],
+    'Im Osten des Altars: die Hände darunter, hin und her, hinauf und hinab. Geschwungen werden Brust und Schenkel der Schelamim, der Omer, die zwei Brote mit den Lämmern, der Ascham des Mezora mit dem Log Öl. Der Besitzer hat die Hände am Opfer, der Kohen legt seine darunter. Hagascha und Tenufa sind zweierlei; die Tenufa geht voran.',
+    'Schemot 29:24; Wajikra 7:30; Menachot 5:5–6; 61a–62a; Rambam, Maase HaKorbanot 9:6–8',
+    { abstand: 13, yaw: 1.4, pitch: 0.28 },
+  ],
+  [
+    'mincha',
+    'Mincha · Mehlopfer',
+    'מנחה',
+    [132.6, 93, 23.8],
+    'Feinmehl mit Öl und Weihrauch in einem Dienstgefäß. Der Kohen bringt es an die südwestliche Ecke (Hagascha), nimmt eine Handvoll (Kemiza) und den Weihrauch, heiligt sie in einem Gefäß, salzt und verbrennt sie; den Rest essen die Kohanim. Das Mehl, das zu Ola und Schelamim gehört, wird dagegen ganz verbrannt, ohne Hagascha und ohne Weihrauch.',
+    'Wajikra 2:1–10; Menachot 5:3–6; Sota 14b; Sewachim 6:1–2; Rambam, Maase HaKorbanot 2:1; 13:12',
+    { abstand: 12, yaw: 1.75, pitch: 0.4 },
+  ],
+  [
+    'nesachim',
+    'Nesachim · Weinopfer',
+    'נסכים',
+    [135, 89.5, 25],
+    'Zu jeder Ola und zu Schelamim vom Vieh gehören Wein und Mehl: ein viertel Hin zum Lamm, ein drittel zum Widder, ein halbes zum Stier. Der Wein kommt nicht aufs Feuer: Der Kohen steht oben am südwestlichen Horn, hebt die Hand und gießt ihn auf den Jesod; von dort fließt er in die Schitin. Dazu singen die Levi’im. An Sukkot wird in die beiden silbernen Schalen gegossen, westlich Wasser, östlich Wein.',
+    'Bamidbar 15:1–12; Tamid 7:3; Sewachim 6:2; Sukka 4:9; Rambam, Maase HaKorbanot 2:1; 2:4',
+    { abstand: 28, yaw: 2.6, pitch: 0.45 },
   ],
   [
     'kewesch',
@@ -251,13 +350,14 @@ export const ORTE = [
     'Mit dem Bild der Burg Schuschan. Hier zog der Kohen aus, der die Para Aduma bereitete. Die Ostmauer ist niedriger, damit er vom Ölberg über das Tor hinweg auf die Öffnung des Heichal blicken konnte.',
     'Middot 1:3; 2:4; Para 3:6–9',
   ],
-].map(([id, name, he, pos, text, quelle]) => ({
+].map(([id, name, he, pos, text, quelle, blick]) => ({
   id,
   name,
   he,
   pos,
   text,
   quelle,
+  ...(blick && { blick, lehre: !['hoerner', 'faden', 'jesod'].includes(id) }), // lehre: wird am Altar vorgeführt (blutlehre.js)
 }));
 export const ORT = new Map(ORTE.map((o) => [o.id, o]));
 /** Kamerastandpunkte: ziel [x, z, y] wie orbit3; schnitt öffnet Dach und Südwand des Heichal. */
