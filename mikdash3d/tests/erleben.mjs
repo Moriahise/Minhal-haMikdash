@@ -824,6 +824,17 @@ async function kohen(s, pruefe) {
   await pilgere(s, ['tewila']);
   a = await aufgabe(s);
   pruefe('vor dem Dienst taucht er unter', a.lage === 'tewila' && /Joma 3:3/.test(a.quelle), a);
+  // Wer ungeduldig weitertippt, während das Bild dunkel wird, darf es nicht immer wieder von vorn beginnen lassen.
+  const getaucht = await s.evaluate(async () => {
+    const t0 = performance.now();
+    while (performance.now() - t0 < 6000) {
+      if (P.a.mikdash.fuss.kern.zustand.kohen.getaucht) return Math.round(performance.now() - t0);
+      document.querySelector('.er-tat:not(.er-zweite)').click();
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    return null;
+  });
+  pruefe('ungeduldiges Tippen hält ihn nicht im Dunkeln fest', getaucht !== null, getaucht);
   await pilgere(s, ['schluessel']);
   a = await aufgabe(s);
   z = await zustandDesKohen(s);

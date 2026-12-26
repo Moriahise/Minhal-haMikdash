@@ -27,11 +27,13 @@ export function erzeugeAufgabe({ eltern, tue }) {
   const schleier = erzeugeSchleier(eltern);
   let kommando = null,
     zweites = null,
-    gewechselt = 0; // wann der Knopf zuletzt etwas anderes wurde
+    gewechselt = 0, // wann der Knopf zuletzt etwas anderes wurde
+    ruhtBis = 0; // so lange ist das Bild dunkel, und kein Druck zählt
+  const ruht = () => performance.now() < ruhtBis;
 
   function druecke(was) {
     // Wer im selben Augenblick tippt, in dem der Knopf wechselt, meinte den alten.
-    if (!was || performance.now() - gewechselt < 250) return;
+    if (!was || ruht() || performance.now() - gewechselt < 250) return;
     tue(was);
   }
   tat.onclick = () => druecke(kommando);
@@ -54,11 +56,18 @@ export function erzeugeAufgabe({ eltern, tue }) {
 
   return {
     schleier,
-    /** Der Knopf ruht, bis zeige() das nächste Mal kommt, etwa während das Bild dunkel ist */
-    ruhe() {
-      kommando = zweites = null;
+    /**
+     * Dunkel, dann tu(), dann wieder hell. Solange ruht der Knopf, auch wenn zeige() dazwischenkommt: Sonst finge mit
+     * jedem ungeduldigen Druck das Abdunkeln von vorn an. Bricht etwas anderes den Schleier ab, endet die Ruhe von selbst.
+     */
+    blende(tu, sekunden = 0.45) {
+      ruhtBis = performance.now() + sekunden * 1000 + 400;
       setze(tat, 'disabled', '');
       setze(zweite, 'disabled', '');
+      schleier.blende(() => {
+        ruhtBis = 0;
+        tu();
+      }, sekunden);
     },
     /**
      * @param o.lage Kennung der Lage, für Gestaltung und Prüfungen
@@ -81,11 +90,11 @@ export function erzeugeAufgabe({ eltern, tue }) {
         gewechselt = performance.now();
       }
       tat.hidden = !o.knopf;
-      setze(tat, 'disabled', null);
+      setze(tat, 'disabled', ruht() ? '' : null);
       if (o.knopf) schreibe(tat, o.aufschrift);
       tat.classList.toggle('er-leise', !!o.leise);
       zweite.hidden = !zweites;
-      setze(zweite, 'disabled', null);
+      setze(zweite, 'disabled', ruht() ? '' : null);
       if (zweites) schreibe(zweite, o.zweiteAufschrift);
       zweite.classList.toggle('er-leise', !!o.zweiterLeise);
       setze(feld, 'data-lage', o.lage);

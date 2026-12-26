@@ -208,10 +208,7 @@ export function erzeugePilgerspiel({ eltern, gang, person, jomKippur, zumGesang,
     aufgabe = erzeugeAufgabe({ eltern, tue });
   function tue(was) {
     if (was === 'beenden') return beende();
-    if (was === 'voraus') {
-      aufgabe.ruhe();
-      return aufgabe.schleier.blende(() => (gang.pilger(was), zeige()));
-    }
+    if (was === 'voraus') return aufgabe.blende(() => (gang.pilger(was), zeige()));
     gang.pilger(was);
     zeige();
   }

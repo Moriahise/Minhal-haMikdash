@@ -397,8 +397,7 @@ export function erzeugeKohenspiel({ eltern, gang, kammern, jomKippur, fackeln, u
         zeige();
       };
     if (!DUNKEL.has(was) || zaehlt) return los();
-    aufgabe.ruhe();
-    aufgabe.schleier.blende(los, was === 'tauchen' || was === 'gewand' ? 0.9 : 0.4);
+    aufgabe.blende(los, was === 'tauchen' || was === 'gewand' ? 0.9 : 0.4);
   }
   function zeige() {
     const z = gang.zustand,

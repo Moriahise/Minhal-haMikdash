@@ -130,8 +130,7 @@ export function erzeugeWachspiel({ eltern, gang, rolle, ruhe, uhr, beende }) {
       const p = POSTEN[gang.zustand.wache.posten];
       gang.geheZu([p.x, p.y]);
     } else if (was === 'weiter' || was === 'zur-naechsten') {
-      aufgabe.ruhe();
-      return schleier.blende(los);
+      return aufgabe.blende(los);
     } else los();
     zeige();
   }
