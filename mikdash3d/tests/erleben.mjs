@@ -94,10 +94,18 @@ const auge = (s) =>
   });
 const weg = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
 const eintrag = (s, text) => s.locator('.ob-menue:not([inert]) .ob-eintrag', { hasText: text }).first();
+/**
+ * Wartet, bis die Ansicht so viele Millisekunden gerechnet hat. Ihre Uhr geht nie vor; fallen auf einem langsamen Rechner
+ * Bilder aus, bleibt sie zurück, und eine feste Wartezeit käme zu früh.
+ */
+async function warte(s, ms) {
+  const ab = await s.evaluate(() => P.e.elapsed);
+  await s.waitForFunction((soll) => P.e.elapsed >= soll, ab + ms / 1000, { polling: 'raf', timeout: 60000 });
+}
 async function stelle(s, ort) {
   await s.click('.bt-ort');
   await eintrag(s, ort).click();
-  await s.waitForTimeout(300);
+  await warte(s, 300);
 }
 /** Wartet, bis die Figur ausgelaufen ist; wahr, wenn das binnen 60 Bildern geschieht. Bilder, nicht Zeit: Ein stockender Rechner steht nicht still. */
 const steht = (s) =>
@@ -113,7 +121,7 @@ const steht = (s) =>
   });
 async function halte(s, taste, ms) {
   await s.keyboard.down(taste);
-  await s.waitForTimeout(ms);
+  await warte(s, ms);
   await s.keyboard.up(taste);
   if (await s.evaluate(() => !!P.a.mikdash.camera.ich)) await steht(s);
 }
@@ -208,14 +216,14 @@ async function pc(s, pruefe) {
   await s.mouse.down();
   await s.mouse.move(800, 440, { steps: 4 });
   await s.mouse.up();
-  await s.waitForTimeout(80);
+  await warte(s, 80);
   b = await auge(s);
   pruefe('Ziehen dreht das Bild mit der Hand', b.d > a.d + 0.05 && b.neige > a.neige + 0.02, [a, b]);
   pruefe('Ziehen bewegt niemanden', weg(a, b) < 0.1);
   await s.mouse.down();
   await s.mouse.move(800, 100000, { steps: 2 });
   await s.mouse.up();
-  await s.waitForTimeout(80);
+  await warte(s, 80);
   pruefe('man schaut nicht über Kopf', Math.abs((await auge(s)).neige) <= 1.36);
 
   // Antippen: hingehen
@@ -236,11 +244,11 @@ async function pc(s, pruefe) {
   await s.keyboard.press('Escape');
   // Verlässt man das Fenster mit gedrückter Taste, bleibt die Figur stehen.
   await s.keyboard.down('KeyW');
-  await s.waitForTimeout(100);
+  await warte(s, 100);
   await s.evaluate(() => dispatchEvent(new Event('blur')));
-  await s.waitForTimeout(250);
+  await warte(s, 250);
   a = await auge(s);
-  await s.waitForTimeout(300);
+  await warte(s, 300);
   pruefe('kein Weiterlaufen nach dem Verlassen des Fensters', weg(a, await auge(s)) < 0.05);
   await s.keyboard.up('KeyW');
 }
@@ -258,10 +266,10 @@ async function mauern(s, pruefe) {
       new Promise((fertig) => {
         const h = [];
         for (const code of ['ShiftLeft', 'KeyW']) dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
-        const t0 = performance.now();
-        requestAnimationFrame(function bild(t) {
-          h.push([t, P.a.mikdash.camera.ich.auge[1]]);
-          if (performance.now() - t0 < 6500) return requestAnimationFrame(bild);
+        const t0 = P.e.elapsed;
+        requestAnimationFrame(function bild() {
+          h.push([P.e.elapsed * 1000, P.a.mikdash.camera.ich.auge[1]]);
+          if (P.e.elapsed - t0 < 6.5) return requestAnimationFrame(bild);
           for (const code of ['ShiftLeft', 'KeyW']) dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
           fertig(h);
         });
@@ -275,7 +283,7 @@ async function mauern(s, pruefe) {
 
   // Grenzen der Heiligkeit
   await stelle(s, 'Ezrat Jisrael');
-  await s.waitForTimeout(400);
+  await warte(s, 400);
   const tafel = await s.evaluate(() => {
     const t = document.querySelector('.er-tafel');
     return { da: t.classList.contains('er-da'), text: t.textContent };
@@ -344,7 +352,7 @@ async function haus(s, pruefe) {
   // Die Tore der Asara: von der Ezrat Naschim nicht hinein, vom Beit HaMoked durch das Pförtchen, das dabei aufgeht.
   const gehe = async (ort, ms) => {
     await s.evaluate((ort) => P.a.mikdash.fuss.stelle(ort), ort);
-    await s.waitForTimeout(400);
+    await warte(s, 400);
     await s.keyboard.down('ShiftLeft');
     await halte(s, 'KeyW', ms);
     await s.keyboard.up('ShiftLeft');
@@ -355,7 +363,7 @@ async function haus(s, pruefe) {
   pruefe('und warum, steht da', /Middot 1:9/.test(await s.locator('#toast').textContent()));
   const pforte = s.evaluate(async () => {
     let weit = 0;
-    for (const t0 = performance.now(); performance.now() - t0 < 5000;) {
+    for (const t0 = P.e.elapsed; P.e.elapsed - t0 < 5;) {
       weit = Math.max(weit, P.a.mikdash.pforte);
       await new Promise((r) => setTimeout(r, 50));
     }
@@ -433,7 +441,7 @@ async function dienst(s, pruefe) {
   const vorher = await auge(s);
   await uhr(13);
   await s.waitForFunction(() => /Lishkot/.test(P.e.events[P.a.mikdash.szene]?.title));
-  await s.waitForTimeout(700);
+  await warte(s, 700);
   const nachher = await auge(s);
   pruefe('ausgeschaltet bleibt man stehen', Math.hypot(vorher.x - nachher.x, vorher.y - nachher.y) < 0.5, nachher);
   await s.evaluate(() => P.e.setDay('2026-06-10', 10));
@@ -480,15 +488,15 @@ const bis = (s, lagen, sekunden = 200) =>
   );
 /** Drückt den Knopf der Aufgabe, sobald er bereit ist */
 async function druecke(s) {
-  await s.waitForTimeout(300);
+  await warte(s, 300);
   await s.locator('.er-tat').click();
-  await s.waitForTimeout(350);
+  await warte(s, 350);
 }
 async function waehleRolle(s, ...texte) {
   await s.click('.bt-ort');
   for (const t of texte) {
     await eintrag(s, t).click();
-    await s.waitForTimeout(250);
+    await warte(s, 250);
   }
   await s.waitForFunction(() => document.querySelector('.er-aufgabe')?.dataset.lage);
 }
@@ -501,7 +509,7 @@ async function wache(s, pruefe) {
   pruefe('die Leiste nennt Rolle und Posten', /Levi · Tor Nikanor/.test(await s.locator('.bt-ort').textContent()));
   pruefe('höchstens neun Bedienelemente', (await elemente(s)) <= 9, await elemente(s));
   // Der Rechenkern zeichnet die Wächter, das alte Bild hält sich zurück: keiner steht doppelt.
-  await s.waitForTimeout(500);
+  await warte(s, 500);
   const doppelt = await s.evaluate(() => {
     const l = P.m.scene3d.dynamic.agenten ?? [];
     return l.filter((a, i) => l.some((b, j) => j > i && Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) < 0.4)).length;
@@ -509,7 +517,7 @@ async function wache(s, pruefe) {
   pruefe('keiner steht doppelt', doppelt === 0, doppelt);
   const oben = (await auge(s)).h;
   await druecke(s);
-  await s.waitForTimeout(1500);
+  await warte(s, 1500);
   pruefe('im Sitzen liegt das Auge tiefer', oben - (await auge(s)).h > 1, oben - (await auge(s)).h);
   pruefe('sitzend: aufstehen', (await aufgabe(s)).knopf === 'Aufstehen', await aufgabe(s));
   pruefe('er kommt', (await bis(s, ['kommt'])) === 'kommt');
@@ -517,7 +525,7 @@ async function wache(s, pruefe) {
   a = await aufgabe(s);
   pruefe('ein Knopf zum Aufstehen und Grüßen', /Aufstehen und »Schalom« sagen/.test(a.knopf), a.knopf);
   // Mit der Tastatur
-  await s.waitForTimeout(300);
+  await warte(s, 300);
   await s.keyboard.press('Enter');
   await bis(s, ['gegruesst'], 6);
   a = await aufgabe(s);
@@ -525,32 +533,32 @@ async function wache(s, pruefe) {
   pruefe('danach geht er weiter', (await bis(s, ['vorbei'])) === 'vorbei');
   const uhr = await s.evaluate(() => P.e.sim.h);
   await druecke(s);
-  await s.waitForTimeout(900);
+  await warte(s, 900);
   pruefe('die Nacht vergeht', (await s.evaluate(() => P.e.sim.h)) > uhr + 0.5);
   // Zweiter Gang: nichts tun, stehen bleiben
   pruefe('wer steht und schweigt, wird nicht geschlagen', (await bis(s, ['geht-weiter'])) === 'geht-weiter');
   pruefe('und er erfährt, warum', /aufgestanden/.test((await aufgabe(s)).text), (await aufgabe(s)).text);
   await bis(s, ['vorbei']);
   await druecke(s);
-  await s.waitForTimeout(900);
+  await warte(s, 900);
   // Dritter Gang: Die Augen werden schwer; wer nichts tut, schläft ein.
   pruefe('müde', (await bis(s, ['muede'])) === 'muede');
   pruefe('ein Knopf hilft', (await aufgabe(s)).knopf === 'Auf und ab gehen');
   pruefe('eingeschlafen', (await bis(s, ['schlaeft'])) === 'schlaeft');
-  await s.waitForTimeout(2500);
+  await warte(s, 2500);
   const dunkel = () => s.evaluate(() => +getComputedStyle(document.querySelector('.er-schleier')).opacity);
   pruefe('es wird dunkel', (await dunkel()) > 0.8, await dunkel());
   pruefe('überspringen ist möglich', (await aufgabe(s)).knopf === 'Überspringen');
   pruefe('geweckt', (await bis(s, ['geweckt'])) === 'geweckt');
   a = await aufgabe(s);
-  await s.waitForTimeout(1000);
+  await warte(s, 1000);
   pruefe('ein Schlag mit dem Stab, mit Quelle', /Stab/.test(a.text) && /Middot 1:2/.test(a.quelle), a);
   pruefe('es ist wieder hell', (await dunkel()) < 0.1, await dunkel());
   await druecke(s);
   pruefe('danach geht die Wache weiter', /weiter/.test((await aufgabe(s)).text), (await aufgabe(s)).text);
   await bis(s, ['vorbei']);
   await druecke(s);
-  await s.waitForTimeout(900);
+  await warte(s, 900);
   a = await aufgabe(s);
   pruefe('der Morgen graut', a.lage === 'morgen' && a.knopf === 'Wache beenden', a);
   await druecke(s);
@@ -575,11 +583,11 @@ async function wache(s, pruefe) {
 
   // Tag stellen beendet die Wache; Verlassen lässt nichts zurück.
   await s.evaluate(() => P.e.setDay('2026-06-10', 11));
-  await s.waitForTimeout(600);
+  await warte(s, 600);
   pruefe('am Tag endet die Wache', !(await aufgabe(s)) && /Tag/.test(await s.locator('#toast').textContent()));
   await waehleRolle(s, 'Isch Har HaBajit');
   await s.evaluate(() => P.r.wechsle('betrachten'));
-  await s.waitForTimeout(400);
+  await warte(s, 400);
   pruefe(
     'nichts bleibt zurück',
     !(await s.evaluate(() => document.querySelector('.er-aufgabe, .er-schleier, .er-griff, .er-rolle'))),
@@ -587,9 +595,9 @@ async function wache(s, pruefe) {
 
   // Schabbat: niemand trägt eine Fackel, es leuchtet, was schon brennt.
   await s.evaluate(() => (P.r.wechsle('erleben'), P.e.setDay('2026-06-13', 10)));
-  await s.waitForTimeout(400);
+  await warte(s, 400);
   await waehleRolle(s, 'Levi auf Wache', 'Tor Tadi');
-  await s.waitForTimeout(400);
+  await warte(s, 400);
   const f = await s.evaluate(
     () => Object.values(P.a.mikdash.fuss.kern.zustand.figuren).filter((f) => f.prop === 'fackel').length,
   );
@@ -615,7 +623,7 @@ async function wacheTelefon(s, pruefe) {
   await pruefeMasse('Beginn');
   await bis(s, ['vor-dir']);
   await pruefeMasse('vor dir');
-  await s.waitForTimeout(300);
+  await warte(s, 300);
   await s.locator('.er-tat').tap();
   await bis(s, ['gegruesst'], 5);
   await pruefeMasse('Gruß');
@@ -630,11 +638,11 @@ async function verlassen(s, pruefe) {
       () =>
         new Promise((fertig) => {
           const h = [],
-            t0 = performance.now();
+            t0 = P.e.elapsed;
           dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyW', bubbles: true }));
           requestAnimationFrame(function bild() {
             h.push(P.a.mikdash.camera.ich.auge[1]);
-            if (performance.now() - t0 < 2500) return requestAnimationFrame(bild);
+            if (P.e.elapsed - t0 < 2.5) return requestAnimationFrame(bild);
             dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW', bubbles: true }));
             fertig(Math.max(...h) - Math.min(...h));
           });
@@ -651,7 +659,7 @@ async function verlassen(s, pruefe) {
   // Hin und zurück
   const a = await auge(s);
   await s.evaluate(() => P.r.wechsle('betrachten'));
-  await s.waitForTimeout(400);
+  await warte(s, 400);
   const rest = await s.evaluate(() => ({
     teile: document.querySelectorAll('[class^="er-"]').length,
     ich: P.a.mikdash.camera.ich,
@@ -665,7 +673,7 @@ async function verlassen(s, pruefe) {
     JSON.stringify(await s.evaluate(() => P.a.mikdash.camera.target)) === JSON.stringify(t0),
   );
   await s.evaluate(() => P.r.wechsle('erleben'));
-  await s.waitForTimeout(300);
+  await warte(s, 300);
   pruefe('wieder da, wo man war', weg(a, await auge(s)) < 0.5, [a, await auge(s)]);
 }
 
@@ -682,7 +690,7 @@ async function telefon(s, pruefe) {
   let a = await auge(s);
   await f('touchStart', [[1, 90, 600]]);
   await f('touchMove', [[1, 90, 560]]);
-  await s.waitForTimeout(900);
+  await warte(s, 900);
   let b = await auge(s);
   pruefe('Daumen hoch: vorwärts', a.x - b.x > 1.2 && Math.abs(a.d - b.d) < 0.01, [a, b]);
   const feld = await s.locator('.er-daumen').boundingBox();
@@ -701,18 +709,18 @@ async function telefon(s, pruefe) {
       [1, 90, 560],
       [2, x, 400],
     ]);
-  await s.waitForTimeout(400);
+  await warte(s, 400);
   a = await auge(s);
   pruefe('rechts umsehen, während man geht', a.d < b.d - 0.1 && weg(a, b) > 0.5, [b, a]);
   await f('touchEnd', []);
-  await s.waitForTimeout(300);
+  await warte(s, 300);
   a = await auge(s);
-  await s.waitForTimeout(400);
+  await warte(s, 400);
   pruefe('losgelassen: man steht', weg(a, await auge(s)) < 0.05);
   await stelle(s, 'Ezrat Naschim');
   a = await auge(s);
   await s.touchscreen.tap(195, 520);
-  await s.waitForTimeout(1500);
+  await warte(s, 1500);
   b = await auge(s);
   pruefe('Antippen geht hin', weg(a, b) > 1.2, [a, b]);
 }
@@ -720,7 +728,7 @@ async function telefon(s, pruefe) {
 async function platz(s, pruefe) {
   await s.evaluate(() => document.querySelector('.bt-hinweis')?.click());
   await stelle(s, 'Ezrat Jisrael');
-  await s.waitForTimeout(500);
+  await warte(s, 500);
   const lage = await s.evaluate(() =>
     ['.er-daumen', '.er-tafel', '.bt-karte', '.bt-leiste', '.bt-fuss'].flatMap((w) => {
       const e = document.querySelector(w);
