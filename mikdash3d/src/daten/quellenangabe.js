@@ -39,6 +39,7 @@ const TANACH = {
   Deuteronomy: ['Devarim'],
   Joshua: ['Jehoschua'],
   Judges: ['Schoftim', 'Shoftim'],
+  'I Samuel': ['I Schmuel'],
   'II Samuel': ['II Schmuel'],
   'I Kings': ['I Melachim'],
   Ezekiel: ['Jecheskel'],
@@ -77,6 +78,7 @@ const RAMBAM = {
 // Abschnitt 15).
 const KOMMENTAR = {
   Bartenura: ['Bartenura'],
+  Tosafot: ['Tosafot'],
   'Tosafot Yom Tov': ['Tosafot Jom Tow', 'Tosafot Jom Tov'],
   "R' Shemaiah": ['Rabbi Schemaja'],
   Yachin: ['Jachin'],

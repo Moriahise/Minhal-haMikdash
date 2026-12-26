@@ -190,6 +190,12 @@
   transform-origin: left;
   transition: transform 0.25s linear;
 }
+.er-taten {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
 .er-tat,
 .er-tat:hover {
   box-sizing: border-box;
@@ -243,6 +249,14 @@
     width: auto;
     max-width: none;
     transform: none;
+  }
+  .er-taten {
+    gap: 8px;
+  }
+  .er-taten .er-tat {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 12px;
   }
   .er-kasten {
     padding: 10px 14px;

@@ -167,6 +167,37 @@ export function stab(rate, zufall) {
   stoss(d, rate, 0, { von: 120, bis: 1300, an: 0.0025, abkling: 0.009, staerke: 1.1 }, zufall);
   return fertig(d, rate, 1, { aus: 0.1 });
 }
+/**
+ * Das Rad des Ben Katin am Kijor: »Sie hörten den Klang des Holzes« (Tamid 1:4). Ein hölzernes Rad dreht sich langsam unter
+ * Last; der Zapfen knarrt, und bei jedem Zahn schlägt Holz auf Holz.
+ */
+export function rad(rate, zufall) {
+  const dauer = 5.2,
+    d = leer(rate, dauer),
+    w = (a, b) => zwischen(zufall, a, b),
+    zapfen = leer(rate, dauer);
+  for (let t = 0.05; t < dauer - 0.7;) {
+    const u = t / (dauer - 0.7);
+    zapfen[Math.round(t * rate)] += Math.sin(Math.PI * Math.min(1, u * 1.05)) ** 0.5 * w(0.4, 1);
+    t += w(0.7, 1.35) / (30 + 16 * Math.sin(2 * Math.PI * u * 3.2));
+  }
+  for (const [f, q, staerke] of [
+    [205, 8, 2.2],
+    [430, 11, 1.7],
+    [790, 13, 0.7],
+  ]) {
+    const teil = filtere(zapfen.slice(), rate, 'band', f * w(0.96, 1.04), q);
+    for (let i = 0; i < d.length; i++) d[i] += teil[i] * staerke;
+  }
+  const laut = d.reduce((m, x) => Math.max(m, Math.abs(x)), 0);
+  for (let i = 0; i < d.length; i++) d[i] *= 0.4 / laut;
+  for (let t = 0.3; t < dauer - 0.8; t += w(0.46, 0.56)) {
+    toene(d, rate, t, w(170, 190), 0.035, 0.34, 0.5);
+    toene(d, rate, t, w(405, 440), 0.02, 0.2, 0.3);
+    stoss(d, rate, t, { von: 200, bis: 1500, an: 0.002, abkling: 0.008, staerke: 0.35 }, zufall);
+  }
+  return fertig(d, rate, 1, { aus: 0.4 });
+}
 /** Ein großes Tor schließt: Die Angel ächzt, dann schlagen die Flügel kurz nacheinander an; Holz tief, Beschläge leise. */
 export const TOR_SCHLAG = 1.75; // Sekunden vom Anfang bis zum Anschlag
 export const tor = (rate, zufall) => torklang(rate, zufall, { schlag: TOR_SCHLAG, dauer: 4.6 });

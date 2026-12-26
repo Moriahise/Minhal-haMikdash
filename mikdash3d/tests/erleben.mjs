@@ -32,6 +32,9 @@ const TEILE = {
   'Wache Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: wacheTelefon },
   Pilger: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: pilger },
   'Pilger Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: pilgerTelefon },
+  Kohen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: kohen },
+  'Kohen Asche': { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: kohenAsche },
+  'Kohen Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: kohenTelefon },
   Tekia: { optionen: { viewport: { width: 640, height: 480 } }, ablauf: tekia },
   'Telefon quer': { optionen: { viewport: { width: 844, height: 390 }, ...TELEFON }, ablauf: platz },
   'kleines Telefon': { optionen: { viewport: { width: 320, height: 568 }, ...TELEFON }, ablauf: platz },
@@ -531,9 +534,9 @@ const bis = (s, lagen, sekunden = 200) =>
     [lagen, sekunden],
   );
 /** Drückt den Knopf der Aufgabe, sobald er bereit ist */
-async function druecke(s) {
+async function druecke(s, zweiter = false) {
   await warte(s, 300);
-  await s.locator('.er-tat').click();
+  await s.locator(zweiter ? '.er-zweite' : '.er-tat:not(.er-zweite)').click();
   await warte(s, 350);
 }
 async function waehleRolle(s, ...texte) {
@@ -650,14 +653,14 @@ async function wache(s, pruefe) {
   pruefe('und es wird erklärt', /Schabbat/.test((await aufgabe(s)).text), (await aufgabe(s)).text);
 }
 /** Drückt immer den einen Knopf und lässt den Kern laufen, bis eine der Lagen erreicht ist; gibt alle Lagen zurück. */
-async function pilgere(s, ziele, hoechstens = 40) {
+async function pilgere(s, ziele, hoechstens = 40, zweite = []) {
   const lagen = [];
   for (let i = 0; i < hoechstens; i++) {
     await warte(s, 300);
     const a = await aufgabe(s);
     if (lagen.at(-1) !== a.lage) lagen.push(a.lage);
     if (ziele.includes(a.lage)) return lagen;
-    if (a.knopf) await druecke(s);
+    if (a.knopf) await druecke(s, zweite.includes(a.lage));
     // Rasch weiter, solange nichts zu tun ist; bei »springen« zeigt sich der Knopf, sobald es sich lohnt
     if (!(await aufgabe(s)).knopf || /gehen|voraus/.test((await aufgabe(s)).lage))
       await s.evaluate(() => {
@@ -785,6 +788,153 @@ async function pilgerTelefon(s, pruefe) {
   const ende = await pilgere(s, ['ende']);
   pruefe('hinaus durch das andere Tor', ende.at(-1) === 'ende' && Math.abs((await kernlage(s)).x - 190) < 6, ende);
 }
+// ---- Der Kohen: Los und Asche (die Regeln selbst prüft tests/kohen.mjs) ----
+const zustandDesKohen = (s) =>
+  s.evaluate(async () => {
+    const { WACHT } = await import('/src/mikdash/tageslauf.js'),
+      z = P.a.mikdash.fuss.kern.zustand,
+      w = z.kohen;
+    return {
+      los: WACHT.kohen,
+      phase: w?.phase,
+      ring: w?.ring.length,
+      gewinner: w?.gewinner,
+      glut: w?.glut,
+      haufen: w?.haufen,
+      schaufel: z.figuren.ich.prop === 'machta',
+      h: P.e.sim.h,
+      zweiter: document.querySelector('.er-zweite')?.checkVisibility()
+        ? document.querySelector('.er-zweite').textContent
+        : null,
+      // Wer zugleich mit dem Kern vom Tageslauf gezeichnet würde, stünde doppelt da.
+      lauf: P.a.scene3d?.dynamic.agenten?.length,
+    };
+  });
+const zeitVon = (s, muster) =>
+  s.evaluate((m) => P.e.events.find((e) => new RegExp(m).test(e.title))?.h ?? null, muster);
+async function kohen(s, pruefe) {
+  await waehleRolle(s, 'Kohen', 'Erstes Los');
+  await warte(s, 700);
+  let a = await aufgabe(s),
+    z = await zustandDesKohen(s);
+  pruefe('er liegt im Beit HaMoked', a.lage === 'liegt' && /Tamid 1:1/.test(a.quelle), a);
+  pruefe('die Leiste nennt die Rolle', /Kohen · Erstes Los/.test(await s.locator('.bt-ort').textContent()));
+  pruefe('die Uhr steht beim ersten Los', Math.abs(z.h - (await zeitVon(s, 'Payis 1'))) < 0.05, z.h);
+  pruefe('ein Knopf genügt', a.knopf === 'Aufstehen' && !z.zweiter, [a.knopf, z.zweiter]);
+  await pilgere(s, ['tewila']);
+  a = await aufgabe(s);
+  pruefe('vor dem Dienst taucht er unter', a.lage === 'tewila' && /Joma 3:3/.test(a.quelle), a);
+  await pilgere(s, ['schluessel']);
+  a = await aufgabe(s);
+  z = await zustandDesKohen(s);
+  pruefe('er wählt die Gruppe', a.knopf === 'Nach Osten' && z.zweiter === 'Nach Westen', [a.knopf, z.zweiter]);
+  await druecke(s, true);
+  pruefe('der zweite Knopf gilt', (await s.evaluate(() => P.a.mikdash.fuss.kern.zustand.kohen.gruppe)) === 'west');
+  await pilgere(s, ['zahl'], 60);
+  a = await aufgabe(s);
+  z = await zustandDesKohen(s);
+  pruefe('im Kreis wird eine Zahl vereinbart', a.lage === 'zahl' && z.ring === 22 && z.zweiter === 'Hundert', [
+    a.lage,
+    z,
+  ]);
+  await druecke(s);
+  await pilgere(s, ['gewonnen', 'verloren']);
+  a = await aufgabe(s);
+  pruefe('das Ergebnis lässt sich nachrechnen', /22 Kohanim, \d+ Finger, vereinbart war 80/.test(a.text), a.text);
+  // Wer die Uhr verstellt, beendet den Dienst.
+  await s.evaluate(() => P.e.setDay('2026-06-10', 10));
+  await s.waitForFunction(() => !document.querySelector('.er-aufgabe'));
+  pruefe('nach dem Verstellen der Uhr ist die Rolle zu Ende', (await zustandDesKohen(s)).los === 0);
+}
+async function kohenAsche(s, pruefe) {
+  await waehleRolle(s, 'Kohen', 'Erstes Los');
+  // Bis zum Ergebnis rechnet der Kern allein; ab da wird gedrückt wie beim Spielen.
+  await s.evaluate(async () => {
+    const { lageDesKohen } = await import('/src/kern/rollen/kohen.js'),
+      k = P.a.mikdash.fuss.kern;
+    for (let i = 0; i < 12000; i++) {
+      const l = lageDesKohen(k.zustand);
+      if (/gewonnen|verloren/.test(l.lage)) return;
+      if (l.knopf && i % 4 === 0) k.befehl({ art: 'kohen', wer: 'ich', was: l.knopf });
+      k.schritt();
+    }
+  });
+  await warte(s, 600);
+  let lagen = await pilgere(s, ['gewarnt']);
+  let a = await aufgabe(s),
+    z = await zustandDesKohen(s);
+  pruefe('gewonnen oder mit seinen Augen: man wird gewarnt', a.lage === 'gewarnt' && /הִזָּהֵר/.test(a.text), a);
+  pruefe('die Uhr steht beim Heben der Asche', Math.abs(z.h - (await zeitVon(s, 'Terumat HaDeshen$'))) < 0.05, z.h);
+  lagen = await pilgere(s, ['gehen'], 30);
+  lagen = await pilgere(s, ['vor-schaufel-nehmen'], 30);
+  pruefe('erst das Rad, dann Hände und Füße', lagen.includes('vor-rad') && lagen.includes('vor-heiligen'), lagen);
+  await pilgere(s, ['vor-raeumen'], 30);
+  z = await zustandDesKohen(s);
+  pruefe('er steht mit der Schaufel auf dem Altar', z.schaufel && !z.glut && (await kernlage(s)).y < 90, z);
+  const hell = await s.evaluate(() => {
+    // Die Schaufel ist wirklich im gezeichneten Netz, nicht nur im Zustand.
+    const [x, h, y] = P.a.mikdash.camera.ich.auge,
+      v = P.m.scene3d.dynamic.vertices;
+    let n = 0;
+    for (let i = 0; i < P.m.scene3d.dynamic.count * 10; i += 10)
+      if (Math.hypot(v[i] - x, v[i + 1] - h, v[i + 2] - y) < 3.2) n++;
+    return n;
+  });
+  pruefe('und sieht sie in seiner Hand', hell > 40, hell);
+  lagen = await pilgere(s, ['vor-ablegen'], 40);
+  pruefe('mit der Glut hinab', (await zustandDesKohen(s)).glut, lagen);
+  await pilgere(s, ['fertig'], 40);
+  z = await zustandDesKohen(s);
+  pruefe('die Asche liegt neben der Rampe', z.phase === 'fertig' && z.haufen && !z.schaufel, z);
+  await druecke(s);
+  await warte(s, 1200);
+  z = await zustandDesKohen(s);
+  pruefe(
+    'weiter zum zweiten Los, die Uhr geht mit',
+    z.los === 2 && Math.abs(z.h - (await zeitVon(s, 'Payis 2'))) < 0.05,
+    z,
+  );
+  await pilgere(s, ['gewonnen', 'verloren'], 40);
+  a = await aufgabe(s);
+  pruefe('beim zweiten Los geht es um dreizehn Dienste', /Dein Dienst|Dreizehn/.test(a.text), a.text);
+  await druecke(s, true);
+  await warte(s, 300);
+  pruefe('»Beenden« beendet', !(await aufgabe(s)) && (await zustandDesKohen(s)).los === 0);
+}
+async function kohenTelefon(s, pruefe) {
+  await waehleRolle(s, 'Kohen', 'Drittes Los');
+  await masseDerAufgabe(s, pruefe, 'beim Ruf der Neuen');
+  let z = await zustandDesKohen(s);
+  pruefe('zwei Knöpfe nebeneinander, beide im Bild', await s.evaluate(() => {
+    const [a, b] = [...document.querySelectorAll('.er-tat')].map((e) => e.getBoundingClientRect());
+    return a.height >= 44 && b.height >= 44 && Math.abs(a.top - b.top) < 2 && a.right <= b.left && b.right <= innerWidth;
+  }), z); // prettier-ignore
+  await druecke(s, true); // schon getan
+  await warte(s, 900);
+  await pilgere(s, ['verloren'], 30);
+  z = await zustandDesKohen(s);
+  pruefe('wer schon Ketoret dargebracht hat, sieht zu', z.ring === 9 && z.gewinner !== 'ich', z);
+  await masseDerAufgabe(s, pruefe, 'nach dem dritten Los');
+  await waehleRolle(s, 'Kohen', 'Viertes Los');
+  await pilgere(s, ['zahl'], 30);
+  await masseDerAufgabe(s, pruefe, 'bei der Zahl');
+  await pilgere(s, ['gewonnen', 'verloren'], 30);
+  await masseDerAufgabe(s, pruefe, 'beim Ergebnis');
+  pruefe('nach dem vierten Los ist Schluss', (await aufgabe(s)).knopf === 'Beenden', (await aufgabe(s)).knopf);
+  // Jom Kippur: nur das erste Los
+  await s.evaluate(() => P.e.setDay('2026-09-21', 10));
+  await warte(s, 500);
+  await s.click('.bt-ort');
+  await eintrag(s, 'Kohen').click();
+  await warte(s, 300);
+  const zu = await s.evaluate(() =>
+    [...document.querySelectorAll('.ob-menue:not([inert]) .ob-eintrag')].filter((e) => /Los/.test(e.textContent)).map((e) => e.getAttribute('aria-disabled') === 'true' || e.disabled)); // prettier-ignore
+  pruefe('Jom Kippur: nur das erste Los', zu.length === 4 && zu.join() === 'false,true,true,true', zu);
+  await eintrag(s, 'Erstes Los').click();
+  await warte(s, 700);
+  pruefe('Jom Kippur: um Mitternacht', (await zustandDesKohen(s)).h < 1.2, (await zustandDesKohen(s)).h);
+  await masseDerAufgabe(s, pruefe, 'im Liegen');
+}
 /** An jedem Tag des Jahres weiß die Uhr, wann geblasen oder bekannt wird, und das Volk wirft sich dann wirklich nieder. */
 async function tekia(s, pruefe) {
   for (const iso of [
@@ -830,7 +980,7 @@ async function wacheTelefon(s, pruefe) {
   await bis(s, ['vor-dir']);
   await pruefeMasse('vor dir');
   await warte(s, 300);
-  await s.locator('.er-tat').tap();
+  await s.locator('.er-tat:not(.er-zweite)').tap();
   await bis(s, ['gegruesst'], 5);
   await pruefeMasse('Gruß');
   pruefe('gegrüßt mit einem Tippen', /שָׁלוֹם/.test((await aufgabe(s)).text), (await aufgabe(s)).text);

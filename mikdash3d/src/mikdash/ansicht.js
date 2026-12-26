@@ -9,6 +9,7 @@ import { baueMikdash, zeichnePforte } from './bau.js';
 import { kammerleben } from './kammerleben.js';
 import { PFORTE, TORSTAND } from './tore.js';
 import { torstand, torzeiten } from './torzeiten.js';
+import { WACHT } from './tageslauf.js';
 import { WIRKLICH, aufWeg, baueDienst, laenge } from './dienst.js';
 import { BLICKE, ORT, ORTE } from './orte.js';
 import { TAKT } from '../ui/musiktakt.js';
@@ -56,7 +57,7 @@ function kammerzeiten() {
     { rise, set } = sunlight(sim.iso);
   return (zeiten = {
     iso: sim.iso,
-    auf: wann(/^Payis/, rise - 1.6),
+    auf: wann(/Payis 1/, rise - 1.6),
     morgen: wann(/Shechitat HaTamid|Evarim/, rise),
     abend: wann(/Tamid · Nachmittag/, set - 3),
     nacht: torzeiten(sim.iso).hofZu + 0.6,
@@ -369,9 +370,15 @@ export function rendereMikdash(dt) {
   scene3d.dynamic = baueDienst(elapsed, ev, events, mikdash.kammern, dienstUhr());
   if (mikdash.fuss) {
     const [x, y] = mikdash.fuss.ort();
-    kammerleben(scene3d.dynamic, [x, y], { zeit: elapsed, h: sim.h, kammern: mikdash.kammern, ...kammerzeiten() });
-    scene3d.dynamic.finish(); // Decken und Bettzeug
+    kammerleben(scene3d.dynamic, [x, y], {
+      zeit: elapsed,
+      h: sim.h,
+      wach: WACHT.kohen === 1,
+      kammern: mikdash.kammern,
+      ...kammerzeiten(),
+    });
     mikdash.fuss.figuren(scene3d.dynamic);
+    scene3d.dynamic.finish(); // erst jetzt sind Bettzeug, Schaufel, Leuchter und Abgelegtes dabei
   }
   bewegePforte(dt);
   if (mikdash.gang?.ort && DREI.renderer) {

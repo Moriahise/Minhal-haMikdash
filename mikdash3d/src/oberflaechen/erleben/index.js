@@ -9,6 +9,8 @@ import { STUFEN, imMoked, stufe } from '../../mikdash/kedusha.js';
 import { verneige } from '../../mikdash/szene.js';
 import { WACHT, tekiaZeit } from '../../mikdash/tageslauf.js';
 import { torstand } from '../../mikdash/torzeiten.js';
+import { LOSE } from '../../dienste/vier-lose.js';
+import { erzeugeKohen } from '../../kern/rollen/kohen.js';
 import { PERSON, PERSONEN, erzeugePilger } from '../../kern/rollen/pilger.js';
 import { POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
 import { ECHTZEIT, events, modal, plan, refresh, save, sim, toast } from '../../simulation/engine.js';
@@ -23,6 +25,7 @@ import { neu, schreibe, seitenmenue, unterseite } from '../betrachten/hilfen.js'
 import { dienstname, gezeigt, inDenMikdash, setzeBegleiter, setzeFolge, stelleUhr } from '../betrachten/szene.js';
 import { wechsle } from '../rahmen.js';
 import { erzeugeGang } from './gehen.js';
+import { erzeugeKohenspiel, zeichneAsche } from './kohen.js';
 import { ORTE_ZU_FUSS, platzZum } from './orte.js';
 import { erzeugePilgerspiel, zeichneAbgelegtes } from './pilger.js';
 import { erzeugeTorklang } from './torklang.js';
@@ -63,7 +66,7 @@ function eintrag(id) {
 }
 
 let gang = null,
-  spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }; rolle = 'levi' | 'isch' | 'pilger', posten = Nummer oder Person
+  spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }; rolle = 'levi' | 'isch' | 'pilger' | 'kohen', posten = Nummer, Person oder Los
   ton = null,
   torklang = null,
   huelle = null,
@@ -150,6 +153,7 @@ function beginneRolle(rolle, posten) {
   setzeFolge(false); // auf der Wache bleibt man
   inDenMikdash();
   spiel?.tafel.entferne();
+  WACHT.kohen = 0;
   const ruhe = ohneFeuer(),
     regeln = erzeugeWache({ rolle, posten, fackeln: !ruhe });
   stelleNacht(0);
@@ -187,6 +191,7 @@ function beginnePilger(person) {
   inDenMikdash();
   spiel?.tafel.entferne();
   WACHT.spiel = false;
+  WACHT.kohen = 0;
   // Zwölf Minuten vor der Tekia: So lange dauert der Weg ungefähr, und die Tore stehen offen.
   stelleStunde(zeitDesGesangs() - 0.2);
   mikdash.tore = torstand(sim.iso, sim.h);
@@ -216,21 +221,76 @@ const personen = () =>
     wahl: () => beginnePilger(p.id),
   }));
 
+// ---- Rolle: ein Morgen als Kohen ----
+
+/** Wann die Tagesordnung etwas ansetzt; ohne Treffer null (an Jom Kippur gibt es nur das erste Los) */
+const zeitVon = (muster) => events.find((e) => muster.test(e.title))?.h ?? null;
+const ZEIT_DES_LOSES = [null, /Payis 1/, /Payis 2/, /Payis 3/, /Payis 3/];
+function stelleKohenzeit(wozu) {
+  const h = zeitVon(wozu === 'asche' ? /Terumat HaDeshen$/ : ZEIT_DES_LOSES[wozu]) + (wozu === 4 ? 0.05 : 0);
+  if (typeof wozu === 'number') WACHT.kohen = wozu;
+  stelleStunde(h);
+  spiel.h = sim.h;
+}
+function beginneKohen(los) {
+  setzeFolge(false);
+  inDenMikdash();
+  spiel?.tafel.entferne();
+  WACHT.spiel = false;
+  view.ohneSchilder = true;
+  spiel = { rolle: 'kohen', posten: los, tafel: null, h: 0, iso: sim.iso };
+  stelleKohenzeit(los);
+  mikdash.tore = torstand(sim.iso, sim.h);
+  const art = { los, kammern: mikdash.kammern, fackeln: !ohneFeuer(), jomKippur: istJomKippur() };
+  let g = null;
+  richteGang(null, {
+    ...erzeugeKohen(art),
+    startwert: (Date.now() / 1000) | 0,
+    zeichne(netz, auge) {
+      if (g) zeichneAsche(netz, g.zustand, art.kammern, auge);
+      if (ohneFeuer()) zeichneLichter(netz);
+    },
+  });
+  g = gang;
+  spiel.tafel = erzeugeKohenspiel({
+    eltern: huelle.eltern,
+    gang,
+    ...art,
+    uhr: stelleKohenzeit,
+    beende: () => beendeRolle(),
+  });
+}
+const lose = () =>
+  LOSE.map((l, i) => {
+    const zu = zeitVon(ZEIT_DES_LOSES[i + 1]) === null;
+    return {
+      text: l.name,
+      unterzeile: zu ? 'heute dient der Kohen Gadol allein' : l.dienst,
+      gruppe: i ? 'In der Lischkat HaGasit' : 'Ab dem Beit HaMoked',
+      gesperrt: zu,
+      aktiv: spiel?.rolle === 'kohen' && WACHT.kohen === i + 1,
+      wahl: () => beginneKohen(i + 1),
+    };
+  });
+
 /** Zurück zum freien Gehen, dort, wo man steht */
 function beendeRolle() {
   if (!spiel) return;
   spiel.tafel.entferne();
   spiel = null;
   WACHT.spiel = view.ohneSchilder = false;
+  WACHT.kohen = 0;
   richteGang(gang.ort);
 }
 const rollenname = () =>
   spiel &&
   (spiel.rolle === 'pilger'
     ? `Pilger · ${PERSON.get(spiel.posten).name}`
-    : spiel.rolle === 'levi'
-      ? `Levi · ${POSTEN[spiel.posten].name}`
-      : 'Isch Har HaBajit · Runde');
+    : spiel.rolle === 'kohen'
+      ? `Kohen · ${LOSE[WACHT.kohen - 1].name}`
+      : spiel.rolle === 'levi'
+        ? `Levi · ${POSTEN[spiel.posten].name}`
+        : 'Isch Har HaBajit · Runde');
 const GRUPPEN = [
   ['Tore des Tempelbergs', /^(chulda|schuschan|tadi|kiponos)/],
   ['Ecken des Tempelbergs', /^berg-/],
@@ -299,7 +359,7 @@ const ortsmenue = (knopf) =>
           ...(spiel
             ? [
                 {
-                  text: spiel.rolle === 'pilger' ? 'Weg beenden' : 'Wache beenden',
+                  text: { pilger: 'Weg beenden', kohen: 'Dienst beenden' }[spiel.rolle] ?? 'Wache beenden',
                   unterzeile: 'frei umhergehen',
                   gruppe: 'Rolle',
                   handlung: true,
@@ -310,6 +370,10 @@ const ortsmenue = (knopf) =>
           {
             ...unterseite('Pilger', '', gehe, 'personen', 'Rolle'),
             unterzeile: 'durch das Tor bis vor den Altar, je nachdem, wer du bist',
+          },
+          {
+            ...unterseite('Kohen', '', gehe, 'lose', 'Rolle'),
+            unterzeile: 'untertauchen, losen und die Asche heben',
           },
           {
             ...unterseite('Levi auf Wache', '', gehe, 'posten', 'Rolle'),
@@ -360,6 +424,7 @@ const ortsmenue = (knopf) =>
         ],
       },
       personen: { titel: () => 'Als wer kommst du?', inhalt: personen },
+      lose: { titel: () => 'Welches Los?', inhalt: lose },
       posten: { titel: () => 'Wo hältst du Wache?', inhalt: wachtposten },
       kammern: { titel: () => 'Kammern', inhalt: kammermenue },
     },
@@ -455,6 +520,15 @@ function takt() {
       beendeRolle();
       toast('Es ist Nacht, die Tore sind geschlossen: Der Pilgerweg ist zu Ende.');
     } else spiel.tafel.zeige();
+  } else if (spiel?.rolle === 'kohen') {
+    // Wer selbst an der Uhr stellt, beendet damit den Dienst.
+    if (spiel.iso !== sim.iso || Math.abs(sim.h - spiel.h) > 0.4) {
+      beendeRolle();
+      toast('Du hast die Zeit verstellt: Dein Dienst als Kohen ist zu Ende.');
+    } else {
+      spiel.h = sim.h;
+      spiel.tafel.zeige();
+    }
   } else if (spiel) {
     // Wer die Uhr auf den Tag stellt, beendet damit die Wache.
     const h = sim.h;
@@ -483,6 +557,7 @@ function ende() {
   beimDienst = null;
   spiel?.tafel.entferne();
   WACHT.spiel = view.ohneSchilder = false;
+  WACHT.kohen = 0;
   zuletzt = gang.ort;
   gang.ende();
   torklang.ende();
@@ -513,6 +588,10 @@ function anleitung() {
     [
       'Pilger',
       'Unter »Ort« wählst du, als wer du kommst. Davon hängt ab, wie herum du gehst und wie weit du hineindarfst (Middot 2:2; Kelim 1:8).',
+    ],
+    [
+      'Kohen',
+      'Unter »Ort« wählst du eines der vier Lose. Beim ersten beginnst du nachts im Beit HaMoked, tauchst unter und prüfst mit den anderen den Hof. Wen das Los trifft, der hebt die Asche (Joma 2; Tamid 1).',
     ],
     ['Ort', 'Stellt dich an ein Tor, in einen Hof oder zu dem Dienst, der gerade geschieht.'],
     [

@@ -13,6 +13,7 @@ import { imMoked, rang, stufe } from '../mikdash/kedusha.js';
  *           dienst: ein Kohen oder Levi bei seiner Arbeit
  * @property {boolean} [makel] mit einem Makel oder mit wildem Haar
  * @property {boolean} [geheiligt] Hände und Füße aus dem Kijor geheiligt
+ * @property {boolean} [getaucht] false: Er kommt zum Dienst und ist heute noch nicht untergetaucht
  * @property {boolean} [jomKippur] zur Stunde des Dienstes an Jom Kippur
  */
 
@@ -70,6 +71,14 @@ export const REGELN = [
     grund: 'Ihm fehlt noch das Sühnopfer: Er steht im Tor und geht nicht in den Hof.',
     dann: 'Bringt der Kohen heute sein Korban dar, ist er ganz rein und darf hinein.',
     quelle: 'Kelim 1:8; Keritot 2:1; Rambam, Biat HaMikdasch 3:7; Rambam, Mechussrei Kappara 1:1',
+  },
+  {
+    id: 'ungetaucht',
+    ab: 'jisrael',
+    gilt: (m) => m.getaucht === false,
+    grund: 'Zum Dienst geht niemand in den Hof, auch wer rein ist, ehe er untergetaucht ist.',
+    dann: 'Das Tauchbad liegt unter dem Beit HaMoked; der Abstieg ist in der nordwestlichen Kammer.',
+    quelle: 'Joma 3:3; Tamid 1:1–2; Rambam, Biat HaMikdasch 5:4',
   },
   {
     id: 'frau',

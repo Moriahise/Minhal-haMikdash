@@ -104,7 +104,10 @@ function tagVon(iso, liste, v) {
 let kammern = 'mischna'; // Lage der Kammern im Bild, das gerade gezeichnet wird
 const CHEL_S = 162.5; // zwischen den Stufen der Kammern und dem Soreg
 /** Spielt jemand die Nachtwache (oberflaechen/erleben), zeichnet sie der Rechenkern; hier bleiben die Kohanim innen. */
-export const WACHT = { spiel: false };
+export const WACHT = {
+  spiel: false,
+  kohen: 0, // Nummer des Loses, das jemand als Kohen mitspielt; dann zeichnet der Kern alle, die losen und die Asche heben
+};
 const WACHEN = [
   { p: [122, 138], z: 45.6, d: NORD, k: 1, weit: 3, weg: [] }, // Beit Awtinas, Obergemach
   { p: [122, -6], z: 45.6, d: SUED, k: 1, weit: 3, weg: [] }, // Beit HaNizoz, Obergemach
@@ -530,6 +533,7 @@ function nachtwache(ab, bis) {
 // ---------- Feuer auf dem Altar ----------
 /** Zwei Kohanim schüren; nach je etwa 25 Minuten lösen zwei andere sie ab (Tamid 2:1; Ablösung: Annahme). */
 function feuerdienst(ab, bis, nummer = 3100) {
+  if (WACHT.kohen === 1) return; // auf dem Altar ist nur, wer die Asche hebt (Tamid 1:4)
   if (T < ab || T > bis + 60 || bis - ab < 90) return;
   const n = max(1, round((bis - ab) / 1500)),
     lang = (bis - ab) / n;
@@ -578,7 +582,7 @@ function gasit() {
 /** Los im Kreis: kommen, Finger strecken, zählen, gehen (Joma 2:1; 22b; 25a; Rambam, Temidin 4:3). */
 function payis(ab, los, auf, bis, titel, n = 22, gewinner = [], nachts = false) {
   if (nachts) bis += 90; // bis der Letzte wieder im Beit HaMoked ist
-  if (T < ab - 70 || T > bis + 30) return;
+  if (WACHT.kohen || T < ab - 70 || T > bis + 30) return;
   // Nachts kommen sie vom Beit HaMoked, wo sie geschlafen haben, durch das Pförtchen und die Halle; am Tag aus dem Hof.
   const { x: mx, mitte: my, tuer } = gasit(),
     nord = tuer[0][1] < M,
@@ -1690,6 +1694,7 @@ function torschluss({ a, D }) {
 // ---------- Der ganze Tag ----------
 /** Los, Terumat HaDeschen und Holz; höchstens so viele Sekunden für das Holz */
 function morgendienst(t, laengstens = Infinity) {
+  if (WACHT.kohen) return;
   ersterPayis(t.such(/Payis 1/));
   const { a, D } = t.such(/Sidur Ma.aracha/),
     e = a + min(D, laengstens),
@@ -1723,7 +1728,9 @@ function regulaererTag(t, feier) {
     { shabbat, yomTov } = tagesplan(t.iso).fest;
 
   // Morgen
-  morgendienst(t);
+  // An den Wallfahrtsfesten liegt das Entaschen Stunden vor dem Morgen; das Holz ist dann längst geordnet, und einer schürt.
+  const frueh = t.such(/Sidur Ma.aracha/).D > f;
+  morgendienst(t, frueh ? 0.4 * f : undefined);
   payis(
     S.payis2.a,
     S.payis2.a + min(34, S.payis2.D * 0.2),
@@ -1827,7 +1834,7 @@ function regulaererTag(t, feier) {
   tu(/Terumat HaLishka/, (d) => terumatHaLischka(d.a, S.nachm.a - 25));
 
   // Feuer: die ganze Zeit außer beim Entaschen und während des Ketoret
-  feuerdienst(S.payis2.a + 5, K.brennt - 45);
+  feuerdienst(frueh ? t.such(/Sidur Ma.aracha/).a + 0.4 * f + 5 : S.payis2.a + 5, K.brennt - 45);
   feuerdienst(segenBis, K2.brennt - 45);
   pilger(t.licht, t.nacht, feier ? 120 : 64);
   volk(t.licht, t.nacht, feier || yomTov);

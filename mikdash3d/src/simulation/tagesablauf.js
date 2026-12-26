@@ -310,10 +310,11 @@ function schedule(p) {
     });
   } else {
     const steps = DATA.checklisten.tamid.schritte;
+    // An den Wallfahrtsfesten kommt so viel auf den Altar, dass man schon in der Nacht entascht: nach der Mischna ab der
+    // ersten Nachtwache, nach Rambam ab dem mittleren Drittel. Gezeigt gleich nach Mitternacht, weil der Tag hier dann beginnt.
+    const frueh = c.some((x) => /^(pesach|shavuot|sukkot|sa)$/.test(x));
     const hours = [
-      sr - 1.7,
-      sr - 1.45,
-      sr - 1.2,
+      ...(frueh ? [0.1, 0.35, 0.6] : [sr - 1.7, sr - 1.45, sr - 1.2]),
       sr - 0.9,
       sr - 0.45,
       sr - 0.25,
@@ -356,7 +357,7 @@ function schedule(p) {
         text.split(' – ')[0],
         sites[i],
         text,
-        i === 14 ? 'Tamid 7:3–4' : 'Tamid 1–7; Yoma 33a',
+        i === 14 ? 'Tamid 7:3–4' : frueh && i < 3 ? 'Yoma 1:8; Rambam Temidin 2:11' : 'Tamid 1–7; Yoma 33a',
         i === 14 ? 'levi' : 'priest',
       );
     });

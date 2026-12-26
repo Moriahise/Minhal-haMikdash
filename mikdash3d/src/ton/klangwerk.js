@@ -12,7 +12,7 @@ export const DAUERND = 10, // Fackeln und Feuer zugleich hörbar
   EINMALIG = 5; // Schritte, Stoß, Tor … zugleich, dazu eines, das gerade verdrängt wird; zusammen höchstens 16
 const SEITE = 0.75, // auch das abgewandte Ohr hört noch etwas
   RATE = 24000, // für lange Klänge: 12 kHz genügen, halber Speicher
-  GROB = new Set(['fackel', 'feuer', 'wind', 'tor', 'torauf', 'hahn']),
+  GROB = new Set(['fackel', 'feuer', 'wind', 'tor', 'torauf', 'rad', 'hahn']),
   FASSUNGEN = 7; // verschiedene Schritte je Untergrund und Gangart
 
 /** pegel: Spitze (Einmalgeräusche) oder RMS × 10 (Schleifen) in der Entfernung »nah«; hall: Anteil im Raum */
@@ -21,6 +21,7 @@ const ARTEN = {
   feuer: { pegel: 0.42, nah: 9, reich: 280, hall: 0.4 },
   schritt: { pegel: 0.17, nah: 3.5, reich: 55, hall: 0.55 },
   stab: { pegel: 0.42, nah: 4, reich: 170, hall: 0.6 },
+  rad: { pegel: 0.42, nah: 6, reich: 320, hall: 0.55 },
   tor: { pegel: 0.6, nah: 12, reich: 600, hall: 0.6 },
   torauf: { pegel: 0.5, nah: 12, reich: 600, hall: 0.6 },
   hahn: { pegel: 0.2, nah: 60, reich: 1500, hall: 0.9 },
@@ -110,7 +111,7 @@ export function erzeugeKlangwerk(
   /** Was plötzlich gebraucht wird, liegt vorher bereit. */
   function bereite() {
     schrittpuffer();
-    for (const art of ['stab', 'tor', 'torauf', 'grille', 'hahn']) puffer(art, art);
+    for (const art of ['stab', 'rad', 'tor', 'torauf', 'grille', 'hahn']) puffer(art, art);
   }
 
   // ---- Hall: ein Faltungsknoten; nur beim Wechsel des Ortes laufen kurz zwei ----

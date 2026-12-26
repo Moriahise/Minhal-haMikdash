@@ -89,7 +89,7 @@ export function erzeugeTon({ an = true, laut = 0.8, musik = () => {} } = {}) {
       werk?.quelle(id, was);
     },
     /**
-     * Ein Geräusch: 'schritt' | 'stab' | 'tor' | 'torauf' | 'hahn' mit { x, y, z, laut? }; Schritte kennen dazu tempo (Ellen je
+     * Ein Geräusch: 'schritt' | 'stab' | 'rad' | 'tor' | 'torauf' | 'hahn' mit { x, y, z, laut? }; Schritte kennen dazu tempo (Ellen je
      * Sekunde) und grund ('stein' | 'marmor' | 'erde'). Schritte kommen vom Boden, z ist also die Höhe der Füße.
      */
     einmal(art, wo) {

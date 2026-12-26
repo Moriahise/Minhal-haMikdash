@@ -42,7 +42,7 @@ export function kammerleben(m, [x, y], o) {
     werktag = !o.ruhetag;
 
   // ---- Beit HaMoked ----
-  if (nah(35, -16) && (h < o.auf || h > o.nacht)) schlafende();
+  if (nah(35, -16) && (o.wach || h < o.auf || h > o.nacht)) schlafende();
   if (nah(48, -10) && o.erev && h > o.morgen && h < o.abend) {
     // Haus Garmu; gebacken wird am Vorabend des Schabbat (Menachot 11:2; 11:9)
     figur('arbeiter', 7701, 48.2, -11.4, Z, NORD, 'Work', { barfuss: true });
@@ -52,6 +52,7 @@ export function kammerleben(m, [x, y], o) {
   /** »Die Ältesten des Beit Aw schlafen dort, und die Schlüssel der Asara sind in ihrer Hand« (Middot 1:8) */
   function schlafende() {
     AELTESTE.forEach((p, i) => liegt(7600 + i, p, i, true));
+    if (o.wach) return; // Die Jungen sind schon aufgestanden (Tamid 1:2)
     // »und die jungen Kohanim, jeder sein Bettzeug auf der Erde«
     JUNGE.forEach((p, i) => liegt(7610 + i, p, i + 2, false));
     // »Er legte sein Gewand auf die Tafel und schlief darauf« (Middot 1:9)

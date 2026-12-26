@@ -1,5 +1,5 @@
-// Der Aufgabenkasten einer Rolle: ein Satz, ein Spruch auf Hebräisch und Deutsch, die Quelle und der eine Knopf, der
-// weiterführt. Was darin steht, sagen die Rollen (wache.js, pilger.js).
+// Der Aufgabenkasten einer Rolle: ein Satz, ein Spruch auf Hebräisch und Deutsch, die Quelle und der Knopf, der
+// weiterführt; wo man wirklich wählen kann, stehen zwei. Was darin steht, sagen die Rollen (wache.js, pilger.js, kohen.js).
 import { neu, schreibe, setze } from '../betrachten/hilfen.js';
 import { erzeugeSchleier } from './folgen.js';
 
@@ -15,7 +15,9 @@ export function erzeugeAufgabe({ eltern, tue }) {
     frist = neu('i', 'er-frist'),
     kasten = neu('div', 'er-kasten', text, he, de, quelle, frist),
     tat = neu('button', 'er-tat'),
-    feld = neu('div', 'er-aufgabe', kasten, tat);
+    zweite = neu('button', 'er-tat er-zweite'),
+    taten = neu('div', 'er-taten', tat, zweite),
+    feld = neu('div', 'er-aufgabe', kasten, taten);
   he.lang = 'he';
   he.dir = 'rtl';
   kasten.setAttribute('role', 'status');
@@ -24,14 +26,17 @@ export function erzeugeAufgabe({ eltern, tue }) {
   eltern.classList.add('er-rolle');
   const schleier = erzeugeSchleier(eltern);
   let kommando = null,
+    zweites = null,
     gewechselt = 0; // wann der Knopf zuletzt etwas anderes wurde
 
-  function druecke() {
+  function druecke(was) {
     // Wer im selben Augenblick tippt, in dem der Knopf wechselt, meinte den alten.
-    if (!kommando || performance.now() - gewechselt < 250) return;
-    tue(kommando);
+    if (!was || performance.now() - gewechselt < 250) return;
+    tue(was);
   }
-  tat.onclick = druecke;
+  tat.onclick = () => druecke(kommando);
+  zweite.onclick = () => druecke(zweites);
+  zweite.hidden = true;
   const taste = (e) => {
     if (e.code !== 'Enter' && e.code !== 'Space') return;
     if (
@@ -43,7 +48,7 @@ export function erzeugeAufgabe({ eltern, tue }) {
     )
       return;
     e.preventDefault();
-    druecke();
+    druecke(kommando);
   };
   window.addEventListener('keydown', taste, true);
 
@@ -51,12 +56,14 @@ export function erzeugeAufgabe({ eltern, tue }) {
     schleier,
     /** Der Knopf ruht, bis zeige() das nächste Mal kommt, etwa während das Bild dunkel ist */
     ruhe() {
-      kommando = null;
+      kommando = zweites = null;
       setze(tat, 'disabled', '');
+      setze(zweite, 'disabled', '');
     },
     /**
      * @param o.lage Kennung der Lage, für Gestaltung und Prüfungen
      * @param o.knopf Kommando oder null; aufschrift = was darauf steht; leise = man darf, muss aber nicht
+     * @param o.zweiter zweites Kommando, wenn man wählen kann, mit zweiteAufschrift und zweiterLeise; Tasten gelten dem ersten
      * @param o.frist Anteil der Zeit, die noch bleibt, oder null
      */
     zeige(o) {
@@ -68,14 +75,19 @@ export function erzeugeAufgabe({ eltern, tue }) {
       de.hidden = !o.de;
       frist.hidden = o.frist == null;
       if (o.frist != null) frist.style.transform = `scaleX(${o.frist.toFixed(3)})`;
-      if (o.knopf !== kommando) {
+      if (o.knopf !== kommando || (o.zweiter ?? null) !== zweites) {
         kommando = o.knopf;
+        zweites = o.zweiter ?? null;
         gewechselt = performance.now();
       }
       tat.hidden = !o.knopf;
       setze(tat, 'disabled', null);
       if (o.knopf) schreibe(tat, o.aufschrift);
       tat.classList.toggle('er-leise', !!o.leise);
+      zweite.hidden = !zweites;
+      setze(zweite, 'disabled', null);
+      if (zweites) schreibe(zweite, o.zweiteAufschrift);
+      zweite.classList.toggle('er-leise', !!o.zweiterLeise);
       setze(feld, 'data-lage', o.lage);
       setze(eltern, 'style', `--bt-karte:${feld.offsetHeight}px`);
     },

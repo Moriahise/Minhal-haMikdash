@@ -26,8 +26,29 @@ const AUGE = 3.25, // Augenhöhe eines Menschen von 3½ Ellen
     dank: 2.55,
     ablegen: 0.7,
     abwischen: 0.9,
+    liegen: 2.6,
+    aufstehen: 0.2,
+    heiligen: 1.2,
+    'schaufel-nehmen': 0.8,
+    'asche-heben': 0.35,
+    'schaufel-zurueck': 0.8,
   },
-  SENKT = { schlafen: -0.7, niederwerfen: -1.15, dank: -1.15, ablegen: -0.9, abwischen: -1.1 };
+  // Beim Dienst senkt er sich auf das, was die Hände tun; im Liegen schaut man hinauf.
+  SENKT = {
+    schlafen: -0.7,
+    niederwerfen: -1.15,
+    dank: -1.15,
+    ablegen: -0.9,
+    abwischen: -1.1,
+    liegen: 0.45,
+    aufstehen: -0.02,
+    rad: -0.35,
+    heiligen: -0.95,
+    'schaufel-nehmen': -0.8,
+    raeumen: -0.45,
+    'asche-heben': -0.55,
+    'schaufel-zurueck': -0.8,
+  };
 
 const TASTEN = {
   KeyW: 'vor',
@@ -331,6 +352,7 @@ export function erzeugeGang(
         if (e.art === 'hinaus' && e.wer === ICH) hinaus();
         if (e.art === 'keinWeg' && e.wer === ICH) versperrt();
         if (e.art === 'beginnt' && e.was === 'stab') klopfe(e.wer);
+        if (e.art === 'klang') ton?.einmal(e.klang, { x: e.x, y: e.y, z: e.z });
         ereignis(e);
       }
       if (ton) schritte();
@@ -436,9 +458,10 @@ export function erzeugeGang(
     get zustand() {
       return kern.zustand;
     },
-    /** Befehl an die Regeln der Wache oder des Pilgers */
+    /** Befehl an die Regeln der Wache, des Pilgers oder des Kohen */
     wache: (was) => void kern.befehl({ art: 'wache', wer: ICH, was }),
     pilger: (was) => void kern.befehl({ art: 'pilger', wer: ICH, was }),
+    kohen: (was) => void kern.befehl({ art: 'kohen', wer: ICH, was }),
     /** Wendet den Blick ruhig zu jemandem oder in eine Richtung, bis man selbst schaut */
     blicke(ziel) {
       const f = ich();
@@ -467,10 +490,11 @@ export function erzeugeGang(
     kern,
     ort: () => gang.ort,
     stelle: gang.stelle,
+    blicke: gang.blicke,
     bild,
     figuren(netz) {
       figuren.zeichne(netz, zeit / SCHRITT, elapsed, ICH);
-      spiel?.zeichne?.(netz);
+      spiel?.zeichne?.(netz, camera.ich);
       if (gewand) zeichneGewand(netz, gewand);
       const f = ich();
       leute = [];

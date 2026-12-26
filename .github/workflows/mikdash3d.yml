@@ -44,6 +44,7 @@ jobs:
           npm run test:bewegungen
           npm run test:wache
           npm run test:pilger
+          npm run test:kohen
       - name: Grafikautomatik prüfen
         run: npm run test:automatik
       - name: Browser für die Prüfungen
