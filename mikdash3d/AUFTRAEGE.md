@@ -230,6 +230,12 @@ geschlossenes Tor geht. Die Augen schließen sich in `figuren.js` ohne neue Mode
 Lidschlag. `src/ton/raum.js` hat sieben Räume mit eigenem Hall; `torklang.js` spielt Tore und Kriat HaGever, aber nur, wenn die
 Zeit in Echtzeit oder ruhig von selbst vergeht. Offen für Etappe 5: Flügel, die sich sichtbar drehen, und wer sie bewegt.
 
+**4.4 ist erledigt.** Köpfe, Kleidung und Tiere entstehen neu aus `werkzeuge/kopf.mjs`, `kleidung.mjs` und `tiere.mjs`; jede
+Figur und jedes Tier hat eine leichtere ferne Fassung. `figuren.js` gibt jeder Person eigene Züge (Breite, Nase, Bart, Kinn)
+und eine eigene Art zu stehen und zu gehen; `augen.js` schließt echte Lider. `feuer.js` hat eine Rauchsäule nach Awot 5:5 und
+Joma 21b. Belege und Annahmen: `QUELLEN.md`, Abschnitt »Gewänder, Menschen und Tiere«. Offen: Kinder; der Awnet über der
+Schulter beim Dienst (Josephus), sobald Etappe 5 die Handgriffe einzeln zeigt.
+
 ## Etappe 5 bis 8 · noch zu zerlegen
 
 **5 Rollen, Zugang, Opfer.** Zugangsregeln aus `src/mikdash/kedusha.js` (Kelim 1:6–9) · Pilgerweg · vier Lose (Joma 2) · Terumat HaDeschen (Tamid 1:4) ·

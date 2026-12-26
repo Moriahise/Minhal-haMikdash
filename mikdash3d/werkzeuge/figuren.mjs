@@ -1,19 +1,21 @@
 // Erzeugt die Figuren und Tiere als GLB mit Skelett und Animationen:  node werkzeuge/figuren.mjs
 // Maße in Metern, Füße auf y = 0, Blick nach +z. Zu jedem Netz gibt es eine einfache Fernfassung (_LOD1).
 // Kleidung nach Schemot 28 und Rambam, Hilchot Klei HaMikdash 8–10.
-// Nur die Bewegungen der Nachtwache und ihren Stab nachtragen, alles andere bleibt Byte für Byte:
-//   node werkzeuge/figuren.mjs --nachtrag
+// Kopf: kopf.mjs, Kleidung: kleidung.mjs, Tiere: tiere.mjs. Danach verkleinern: node werkzeuge/verdichten.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import * as THREE from 'three';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
+import { kopf } from './kopf.mjs';
+import { armGewicht, aermel, awnet, guertel, hohepriester, kutte, umhang, untertuch, wickel } from './kleidung.mjs';
+import { TIERE, tier } from './tiere.mjs';
 
 globalThis.FileReader = class {
   readAsArrayBuffer(b) {
     b.arrayBuffer().then((r) => ((this.result = r), this.onloadend?.()));
   }
 };
-const ZIEL = path.resolve(import.meta.dirname, '../public/models');
+const ZIEL = process.env.ZIEL || path.resolve(import.meta.dirname, '../public/models');
 const { sin, cos, PI, abs, max, min, sqrt, exp } = Math;
 const stufe = (a, b, x) => {
   const t = max(0, min(1, (x - a) / (b - a)));
@@ -65,7 +67,17 @@ class Bau {
     }
   }
   /** Parametrische Fläche f(u,v)→[x,y,z]; u läuft um (geschlossen), v längs. */
-  flaeche(name, f, nu, nv, gewicht, col, { zu = true, mu = 1, mv = 1, umkehr = false, hart = false } = {}) {
+  flaeche(
+    name,
+    f,
+    nu,
+    nv,
+    gewicht,
+    col,
+    { zu = true, mu = 1, mv = 1, umkehr = false, hart = false, fern = null } = {},
+  ) {
+    // fern: eigene Teilung für die leichte Fassung, wo die feine Teilung nur Falten zeigt
+    if (fern && this.detail < 1) [nu, nv] = [fern[0] / this.detail, fern[1] / (this.detail * 1.3)];
     nu = max(zu ? 5 : 1, Math.round(nu * this.detail));
     nv = max(1, Math.round(nv * (this.detail < 1 ? this.detail * 1.3 : 1)));
     const z = this.netz(name),
@@ -161,7 +173,7 @@ class Bau {
       col,
     );
   }
-  rohr(name, punkte, radien, gewicht, col, nu = 8, nv = null, { flach = 1, ...o } = {}) {
+  rohr(name, punkte, radien, gewicht, col, nu = 8, nv = null, { flach = 1, bezug = null, ...o } = {}) {
     const kurve =
         punkte.length > 2
           ? new THREE.CatmullRomCurve3(punkte.map((p) => new THREE.Vector3(...p)))
@@ -181,7 +193,11 @@ class Bau {
           zu = max(0.001, min(1, j, nv + 2 - j)),
           p = kurve.getPoint(v),
           t = kurve.getTangent(v),
-          x = new THREE.Vector3(abs(t.y) > 0.9 ? 1 : 0, abs(t.y) > 0.9 ? 0 : 1, 0).cross(t).normalize(),
+          x = (
+            bezug ? new THREE.Vector3(...bezug) : new THREE.Vector3(abs(t.y) > 0.9 ? 1 : 0, abs(t.y) > 0.9 ? 0 : 1, 0)
+          )
+            .cross(t)
+            .normalize(),
           y = t.clone().cross(x),
           a = u * 2 * PI;
         return p
@@ -310,6 +326,45 @@ const CLIPS = {
       };
       arm(o, 'L', [-0.05 + 0.02 * S(t), 0, 0.1], [-0.28, 0, 0]);
       arm(o, 'R', [-0.05 + 0.02 * S(t, 1, 0.2), 0, 0.1], [-0.28, 0, 0]);
+      return o;
+    },
+  ],
+  // Andere Arten zu stehen und zu gehen; figuren.js teilt sie nach der Person zu
+  Idle2: [
+    7,
+    (t) => {
+      const o = {
+        hips: [0, 0.03 * S(t), 0.02 + 0.008 * S(t)],
+        chest: [0.03 + 0.012 * S(t, 2), -0.03 * S(t), -0.015],
+        head: [0.05, 0.28 * S(t) + 0.1 * S(t, 2), 0.02],
+      };
+      // die Hände vor dem Leib ineinandergelegt
+      arm(o, 'L', [-0.3 + 0.01 * S(t, 2), 0, 0.1], [-1.0, 0, -0.76], [0, 0, -0.1]);
+      arm(o, 'R', [-0.36 + 0.01 * S(t, 2), 0, 0.1], [-1.0, 0, -0.76], [0, 0, -0.1]);
+      return o;
+    },
+  ],
+  Idle3: [
+    6,
+    (t) => {
+      const o = {
+        hips: [0, -0.02 * S(t), -0.022 + 0.006 * S(t)],
+        chest: [0.01 + 0.012 * S(t, 2), 0.05 + 0.03 * S(t), 0.015],
+        head: [0.02 + 0.03 * S(t, 2), -0.05 - 0.2 * S(t), -0.03],
+      };
+      // die Rechte auf der Brust, die Linke hängt
+      arm(o, 'L', [-0.03 + 0.02 * S(t), 0, 0.09], [-0.24, 0, 0]);
+      arm(o, 'R', [-0.3 + 0.02 * S(t, 2), 0, 0.14], [-1.75 + 0.02 * S(t, 2), 0, -0.72], [0, 0, -0.1]);
+      return o;
+    },
+  ],
+  Walk2: [
+    1.05,
+    (t) => {
+      const o = gang(t);
+      o.head = [0.05, 0.04 * S(t), 0];
+      arm(o, 'L', [-0.32 + 0.03 * S(t, 2), 0, 0.13], [-1.68, 0, -0.7], [0, 0, -0.1]);
+      arm(o, 'R', [-0.24 * S(t), 0, 0.09], [-0.28 - 0.1 * S(t), 0, 0]);
       return o;
     },
   ],
@@ -876,168 +931,8 @@ function clips(sk, def, auswahl) {
 }
 
 // ---------- Mensch ----------
-const rockGewicht = (p) => {
-  const [x, y] = p,
-    links = stufe(-0.1, 0.1, x),
-    b = stufe(0.98, 0.62, y),
-    s = stufe(0.62, 0.32, y) * 0.85;
-  if (y > 0.98) {
-    const c = stufe(1.08, 1.26, y),
-      d = stufe(0.98, 1.1, y);
-    return [
-      ['hips', 1 - d],
-      ['spine', d * (1 - c)],
-      ['chest', d * c],
-    ];
-  }
-  const w = [['hips', 1 - 0.86 * b]];
-  w.push(['thighL', 0.86 * b * links * (1 - s)], ['thighR', 0.86 * b * (1 - links) * (1 - s)]);
-  w.push(['shinL', 0.86 * b * links * s], ['shinR', 0.86 * b * (1 - links) * s]);
-  return w;
-};
-const rumpfGewicht = (p) => {
-  const w = rockGewicht(p),
-    a = stufe(0.12, 0.2, abs(p[0])) * stufe(1.24, 1.36, p[1]) * 0.55,
-    n = stufe(1.45, 1.52, p[1]);
-  return [...w.map(([k, g]) => [k, g * (1 - a) * (1 - n)]), [p[0] > 0 ? 'upperArmL' : 'upperArmR', a], ['neck', n]];
-};
-const armGewicht = (s) => (p) => {
-  const e = stufe(1.2, 1.06, p[1]),
-    h = stufe(0.9, 0.85, p[1]) * 0.5,
-    c = stufe(1.36, 1.45, p[1]) * 0.45;
-  return [
-    ['upperArm' + s, (1 - e) * (1 - c)],
-    ['chest', c],
-    ['foreArm' + s, e * (1 - h)],
-    ['hand' + s, e * h],
-  ];
-};
-function kopf(b, { bart, frau }) {
-  const K = fest('head'),
-    m = [0, 1.635, 0.012];
-  b.kugel('haut', m, [0.077, 0.112, 0.094], K, 'haut', 26, 20, ([x, y, z]) => {
-    const vorn = max(0, z),
-      nase = exp(-((x / 0.17) ** 2) - ((y + 0.1) / 0.2) ** 2) * 0.24 * stufe(0.5, 0.95, vorn),
-      brau = exp(-(((y - 0.17) / 0.12) ** 2)) * 0.05 * stufe(0.4, 0.9, vorn),
-      auge = exp(-(((abs(x) - 0.36) / 0.17) ** 2) - ((y - 0.03) / 0.12) ** 2) * 0.11 * stufe(0.5, 0.9, vorn),
-      kinn = y < -0.35 ? 1 - 0.32 * stufe(-0.35, -1, y) : 1;
-    return [x * kinn, y * (y < 0 ? 1.04 : 1), z * (y < -0.3 ? 1 + 0.05 * vorn : 1) + nase + brau - auge];
-  });
-  b.ringe(
-    'haut',
-    [
-      [1.44, 0.056, 0.058],
-      [1.5, 0.05, 0.054],
-      [1.57, 0.05, 0.056, 0.004],
-    ],
-    14,
-    (p) => [
-      ['neck', 1 - stufe(1.5, 1.57, p[1])],
-      ['head', stufe(1.5, 1.57, p[1])],
-    ],
-    'haut',
-  );
-  if (b.detail === 1)
-    for (const x of [-1, 1]) {
-      b.kugel('fest', [x * 0.028, 1.638, 0.0858], [0.0128, 0.0078, 0.0105], K, '#efe9df', 8, 6);
-      b.kugel('fest', [x * 0.0275, 1.6385, 0.0935], [0.0058, 0.0064, 0.0045], K, 'augen', 8, 5);
-      b.rohr(
-        'haar',
-        [
-          [x * 0.012, 1.655, 0.1],
-          [x * 0.03, 1.66, 0.0985],
-          [x * 0.047, 1.652, 0.086],
-        ],
-        [0.0028, 0.0045, 0.002],
-        K,
-        '#e8e0d8',
-        5,
-        4,
-      );
-      b.kugel('haut', [x * 0.078, 1.628, 0.004], [0.011, 0.028, 0.017], K, 'haut', 8, 6);
-    }
-  b.rohr(
-    'fest',
-    [
-      [-0.021, 1.583, 0.094],
-      [0, 1.5835, 0.0995],
-      [0.021, 1.583, 0.094],
-    ],
-    [0.002, 0.0055, 0.002],
-    K,
-    '#a8604f',
-    6,
-    4,
-  );
-  if (bart) {
-    // Vollbart mit Schläfenhaar; die Pejot bleiben sichtbar
-    b.flaeche(
-      'haar',
-      (u, v) => {
-        const a = (u - 0.5) * 2 * 1.75,
-          rand = stufe(0.55, 1, abs(a) / 1.75),
-          oben = 1.577 + 0.072 * rand,
-          unten = 1.532 - bart * cos(a * 0.8) * 0.072 + 0.05 * rand,
-          y = oben + (unten - oben) * v,
-          r = 1.045 + 0.13 * sin(v * PI * 0.8) * (1 - rand * 0.7) + 0.015 * sin(a * 23 + v * 9),
-          e = sqrt(max(0.12, 1 - ((y - 1.635) / 0.135) ** 2));
-        return [sin(a) * 0.076 * r * max(e, 0.74), y, 0.012 + cos(a) * 0.095 * r * max(e, 0.8) + 0.012 * v * cos(a)];
-      },
-      24,
-      10,
-      K,
-      (p, u, v) => (v > 0.8 ? '#cfc6bc' : '#e6ded4'),
-      { zu: false, umkehr: true },
-    );
-    b.rohr(
-      'haar',
-      [
-        [-0.034, 1.588, 0.092],
-        [0, 1.597, 0.106],
-        [0.034, 1.588, 0.092],
-      ],
-      [0.004, 0.008, 0.004],
-      K,
-      '#ded5ca',
-      6,
-      6,
-    );
-    for (const x of [-1, 1])
-      b.rohr(
-        'haar',
-        [
-          [x * 0.076, 1.668, 0.026],
-          [x * 0.0765, 1.62, 0.036],
-          [x * 0.071, 1.565, 0.044],
-        ],
-        [0.005, 0.0065, 0.004],
-        K,
-        '#dcd3c8',
-        6,
-        4,
-      );
-  }
-  if (!frau)
-    b.flaeche(
-      'haar',
-      (u, v) => {
-        const a = -u * 2 * PI,
-          h = v * PI * 0.62,
-          r = 1.05;
-        return [
-          cos(a) * sin(h) * 0.077 * r,
-          1.64 + cos(h) * 0.112 * r,
-          0.004 + sin(a) * sin(h) * 0.09 * r * (sin(a) > 0 ? 0.9 : 1.03),
-        ];
-      },
-      18,
-      8,
-      K,
-      '#e2dace',
-      { umkehr: true },
-    );
-}
-function haende(b, barfuss = true) {
+/** Hände, Unterarme, Füße, Beine; das Knie nur, wo der Rock es freilässt, sonst träte es im Sitzen durch den Stoff */
+function haende(b, knie = false) {
   for (const s of ['L', 'R']) {
     const x = s === 'L' ? 1 : -1,
       H = fest('hand' + s);
@@ -1077,7 +972,9 @@ function haende(b, barfuss = true) {
     b.ringe(
       'haut',
       [
-        [0.85, 0.024, 0.029, 0.012, 0.233 * x],
+        [0.795, 0.011, 0.034, 0.012, 0.2365 * x],
+        [0.825, 0.0165, 0.035, 0.012, 0.235 * x],
+        [0.855, 0.021, 0.0285, 0.012, 0.233 * x],
         [0.92, 0.027, 0.03, 0.008, 0.23 * x],
         [1.05, 0.038, 0.041, 0, 0.221 * x],
         [1.16, 0.04, 0.044, -0.004, 0.213 * x],
@@ -1095,7 +992,7 @@ function haende(b, barfuss = true) {
         [0.33, 0.052, 0.056, -0.006, 0.096 * x],
         [0.5, 0.05, 0.053, 0.004, 0.095 * x],
         [0.72, 0.066, 0.07, 0, 0.092 * x],
-      ],
+      ].filter(([y]) => knie || y < 0.4),
       10,
       (p) => [
         ['foot' + s, stufe(0.13, 0.07, p[1])],
@@ -1104,11 +1001,44 @@ function haende(b, barfuss = true) {
       ],
       'haut',
     );
-    b.kugel('haut', [0.1 * x, 0.038, 0.045], [0.043, 0.042, 0.115], fest('foot' + s), 'haut', 12, 8, ([a, c, d]) => [
-      a * (d > 0 ? 1 : 0.8),
-      c * (d > 0 ? 1 - 0.45 * d : 1.15) - (d > 0 ? 0.28 * d : 0),
-      d,
-    ]);
+    // Fuß: Ferse, Spann, Ballen; vorn die fünf Zehen
+    b.flaeche(
+      'haut',
+      (u, v) => {
+        const a = -u * 2 * PI,
+          F = [
+            [-0.064, 0.002, 0.002, 0.03],
+            [-0.058, 0.026, 0.028, 0.03],
+            [-0.03, 0.034, 0.05, 0.046],
+            [0.0, 0.034, 0.055, 0.054],
+            [0.04, 0.036, 0.042, 0.042],
+            [0.08, 0.042, 0.03, 0.03],
+            [0.115, 0.046, 0.021, 0.021],
+            [0.135, 0.044, 0.016, 0.017],
+            [0.142, 0.03, 0.006, 0.012],
+          ],
+          t = v * (F.length - 1),
+          i = min(F.length - 2, Math.floor(t)),
+          q = F[i].map((w, k) => w + (F[i + 1][k] - w) * (t - i));
+        return [0.1 * x + cos(a) * q[1] + 0.004 * x * stufe(0.03, 0.13, q[0]), max(0.002, q[3] + sin(a) * q[2]), q[0]];
+      },
+      14,
+      16,
+      fest('foot' + s),
+      'haut',
+      { umkehr: true },
+    );
+    if (b.detail === 1)
+      for (let i = 0; i < 5; i++)
+        b.kugel(
+          'haut',
+          [(0.1 + 0.004 - 0.034 + i * 0.0172 + (i ? 0.004 : 0)) * x, 0.0125 - i * 0.0007, 0.148 - i * i * 0.0019],
+          [i ? 0.0088 : 0.013, i ? 0.0095 : 0.0125, i ? 0.016 : 0.021],
+          fest('foot' + s),
+          (p) => (p[2] > 0.154 - i * i * 0.0019 && p[1] > 0.013 ? '#fbeee6' : 'haut'),
+          7,
+          6,
+        );
     b.quader('prop_sandalen', [0.1 * x, 0.004, 0.045], [0.088, 0.016, 0.24], fest('foot' + s), 'leder');
     b.rohr(
       'prop_sandalen',
@@ -1124,318 +1054,6 @@ function haende(b, barfuss = true) {
       8,
     );
   }
-}
-const falten =
-  (n, st, ph = 0) =>
-  (a, y) =>
-    stufe(1.08, 0.2, y) * st * (cos(a * n + ph) + 0.45 * cos(a * (n * 2 + 1) + y * 5 + ph * 2));
-function kutte(b, name, { saum = 0.07, col = 'leinen', weite = 1, st = 0.055, webart = false }) {
-  const r = [
-    [saum, 0.215, 0.18],
-    [0.25, 0.2, 0.168],
-    [0.5, 0.182, 0.15],
-    [0.78, 0.172, 0.138],
-    [0.98, 0.165, 0.126],
-    [1.1, 0.152, 0.114],
-    [1.2, 0.163, 0.118],
-    [1.3, 0.184, 0.12],
-    [1.38, 0.19, 0.108],
-    [1.435, 0.142, 0.086],
-    [1.47, 0.078, 0.07],
-    [1.5, 0.06, 0.062],
-  ];
-  b.ringe(
-    name,
-    r.filter((x) => x[0] >= saum).map(([y, x, z]) => [y, x * weite, z * weite]),
-    48,
-    rumpfGewicht,
-    webart ? (p, u) => ((Math.floor(u * 60) + Math.floor(p[1] * 45)) % 2 ? '#f6f1e6' : '#ece5d6') : col,
-    { falten: falten(9, st), unterteil: 3, mu: 5, mv: 7 },
-  );
-}
-function aermel(b, name, { ende = 0.865, col = 'leinen', weit = 1 }) {
-  for (const s of ['L', 'R']) {
-    const x = s === 'L' ? 1 : -1,
-      l = [
-        [1.452, 0.012, 0.03, 0, 0.13],
-        [1.435, 0.045, 0.058, 0, 0.152],
-        [1.39, 0.062, 0.068, 0, 0.183],
-        [1.28, 0.057, 0.063, 0, 0.2],
-        [1.13, 0.054, 0.058, -0.005, 0.215],
-        [1.0, 0.055, 0.058, 0.002, 0.224],
-        [0.865, 0.06, 0.064, 0.01, 0.232],
-      ].filter((r) => r[0] >= ende - 0.01);
-    b.ringe(
-      name,
-      l.reverse().map(([y, a, c, z, m], i) => [y, a * (i < 2 ? weit : 1), c * (i < 2 ? weit : 1), z, m * x]),
-      18,
-      armGewicht(s),
-      col,
-      {
-        falten: (a, y) => 0.05 * cos(a * 5 + y * 22),
-        unterteil: 3,
-        mu: 2,
-        mv: 5,
-      },
-    );
-  }
-}
-/** Gürtel in Höhe der Ellenbogen (Rambam 10:2; Sewachim 18b), drei Finger breit, Enden bis zu den Füßen. */
-function awnet(b, bunt) {
-  const M = ['#f1ece0', 'techelet', 'argaman', 'schani'],
-    muster = (p, u) => (bunt ? M[Math.floor(u * 56) % 4] : '#efe8d8');
-  b.ringe(
-    'fest',
-    [
-      [1.095, 0.158, 0.12],
-      [1.105, 0.171, 0.133],
-      [1.15, 0.174, 0.135],
-      [1.162, 0.162, 0.124],
-    ],
-    56,
-    rumpfGewicht,
-    muster,
-    { unterteil: 1, hart: true },
-  );
-  b.kugel('fest', [0.02, 1.125, 0.135], [0.034, 0.03, 0.022], fest('spine'), bunt ? 'argaman' : '#e9e1d0', 10, 7);
-  for (const x of [-0.005, 0.05])
-    b.flaeche(
-      'fest',
-      (u, v) => [x + (u - 0.5) * 0.056 + v * 0.012, 1.12 - v * 0.98, 0.142 + 0.045 * v + 0.008 * sin(v * 9 + x * 40)],
-      4,
-      26,
-      rockGewicht,
-      (p, u, v) => (bunt ? M[(Math.floor(v * 30) + Math.floor(u * 3.9)) % 4] : '#efe8d8'),
-      { zu: false, hart: true },
-    );
-}
-/** Gewickelte Kopfbedeckung */
-function wickel(b, name, { hoch, breit = 1, col = 'leinen', spitz = 0 }) {
-  b.flaeche(
-    name,
-    (u, v) => {
-      const a = -u * 2 * PI,
-        h = v * PI * 0.5,
-        w = 1 + 0.035 * sin(v * 26 + a * 2) * (1 - v * 0.6),
-        r = cos(h) ** (0.55 + spitz * 0.6);
-      return [
-        cos(a) * 0.089 * breit * w * max(0.001, r) * (v < 0.03 ? 0.93 : 1),
-        1.676 + sin(h) * hoch + 0.012 * sin(a) * (1 - v),
-        0.006 + sin(a) * 0.107 * breit * w * max(0.001, r) * (v < 0.03 ? 0.93 : 1),
-      ];
-    },
-    28,
-    16,
-    fest('head'),
-    (p, u, v) => (sin(v * 26 + u * 12) > 0.75 ? '#ddd5c4' : col),
-  );
-}
-function umhang(b, name, { col, streifen, kopfbedeckt = false, lang = 0.42, zizit = true }) {
-  const f = (u, v) => {
-    const a = (u - 0.5) * 2 * 2.55 + PI, // offen nach vorn
-      y = 1.455 - (1.455 - lang) * v,
-      sch = stufe(0, 0.16, v),
-      rx = 0.085 + 0.155 * sch + 0.03 * v,
-      rz = 0.085 + 0.075 * sch + 0.055 * v,
-      fl = 1 + 0.05 * v * sin(a * 7);
-    return [sin(a) * rx * fl, y + 0.02 * cos(a) * sch, cos(a) * rz * fl];
-  };
-  b.flaeche(
-    name,
-    f,
-    40,
-    20,
-    (p, u, v) => {
-      const w = rumpfGewicht([p[0] * 0.75, max(p[1], 0.75), p[2]]);
-      return w;
-    },
-    (p, u, v) =>
-      streifen && (abs(v - 0.9) < 0.02 || abs(v - 0.84) < 0.012 || abs(u - 0.04) < 0.018 || abs(u - 0.96) < 0.018)
-        ? streifen
-        : col,
-    { zu: false, mu: 5, mv: 5, hart: !!streifen },
-  );
-  if (zizit)
-    for (const [u, v] of [
-      [0.02, 0.98],
-      [0.98, 0.98],
-      [0.3, 0.98],
-      [0.7, 0.98],
-    ]) {
-      const [x, y, z] = f(u, v);
-      for (let i = 0; i < 4; i++)
-        b.rohr(
-          'fest',
-          [
-            [x, y, z],
-            [x + (i - 1.5) * 0.006, y - 0.13, z + 0.004],
-          ],
-          [0.0022],
-          (p) => rumpfGewicht([p[0] * 0.75, 0.75, p[2]]),
-          i ? '#f3eee2' : 'techelet',
-          4,
-          1,
-        );
-    }
-  if (kopfbedeckt)
-    b.flaeche(
-      name,
-      (u, v) => {
-        const a = (u - 0.5) * 2 * 2.35 + PI,
-          h = v * PI * 0.5;
-        return v < 0.62
-          ? [sin(a) * (0.115 + 0.03 * (0.62 - v)), 1.46 + v * 0.33, cos(a) * 0.128 - 0.004]
-          : [
-              sin(a) * 0.115 * cos((v - 0.62) * 4.13),
-              1.664 + 0.098 * sin((v - 0.62) * 4.13),
-              cos(a) * 0.128 * cos((v - 0.62) * 4.13) - 0.004,
-            ];
-      },
-      26,
-      14,
-      (p) => [
-        ['head', stufe(1.47, 1.58, p[1])],
-        ['chest', 1 - stufe(1.47, 1.58, p[1])],
-      ],
-      col,
-      { zu: false, umkehr: true },
-    );
-}
-function hohepriester(b) {
-  const T = 'techelet',
-    E = ['gold', 'techelet', 'gold', 'argaman', 'gold', 'schani', 'gold', '#efe9da'];
-  // Meil: ganz techelet, ohne Ärmel; am Saum 72 Schellen und Granatäpfel (Rambam 9:3–4)
-  const mr = [
-    [0.3, 0.232, 0.196],
-    [0.5, 0.207, 0.174],
-    [0.78, 0.19, 0.155],
-    [0.98, 0.178, 0.14],
-    [1.1, 0.164, 0.127],
-    [1.2, 0.174, 0.13],
-    [1.3, 0.196, 0.132],
-    [1.385, 0.203, 0.12],
-    [1.44, 0.15, 0.095],
-    [1.468, 0.09, 0.08],
-  ];
-  b.ringe('fest', mr, 48, rumpfGewicht, T, {
-    falten: falten(9, 0.045),
-    unterteil: 3,
-  });
-  const n = 72;
-  for (let i = 0; i < n * 2; i++) {
-    if (b.detail < 1 && i % 6) continue;
-    const a = (i / (n * 2)) * 2 * PI,
-      f = 1 + falten(9, 0.045)(a, 0.3),
-      p = [cos(a) * 0.234 * f, 0.292, sin(a) * 0.198 * f];
-    i % 2
-      ? b.kugel('gold', p, [0.0062, 0.0085, 0.0062], rockGewicht, 'gold', 6, 4)
-      : b.kugel('fest', p, [0.0068, 0.0085, 0.0068], rockGewicht, [T, 'argaman', 'schani'][(i / 2) % 3], 6, 4);
-  }
-  // Ephod: hinten von den Ellenbogen bis zu den Füßen, mit Cheschew und zwei Schulterstücken (Rambam 9:9)
-  b.flaeche(
-    'fest',
-    (u, v) => {
-      const a = PI + (u - 0.5) * 2 * 1.75,
-        y = 1.15 - v * 0.98,
-        g = 1.045 + falten(9, 0.04)(PI / 2 - a, y) + 0.02;
-      return [sin(a) * (0.166 + 0.075 * v) * g, y, cos(a) * (0.13 + 0.072 * v) * g];
-    },
-    30,
-    40,
-    rockGewicht,
-    (p, u, v) => E[Math.floor(v * 40) % 8],
-    { zu: false, hart: true },
-  );
-  b.ringe(
-    'fest',
-    [
-      [1.1, 0.176, 0.139],
-      [1.11, 0.181, 0.144],
-      [1.155, 0.184, 0.146],
-      [1.165, 0.178, 0.14],
-    ],
-    48,
-    rumpfGewicht,
-    (p, u) => E[Math.floor(u * 48) % 8],
-    { unterteil: 1, hart: true },
-  );
-  for (const x of [-1, 1]) {
-    b.flaeche(
-      'fest',
-      (u, v) => {
-        const s = v * 2 - 1; // Rücken → Schulter → Brust
-        return [x * (0.108 + (u - 0.5) * 0.05), 1.155 + 0.292 * sqrt(max(0, 1 - s * s)) ** 0.8, s * 0.15 + 0.0 * u];
-      },
-      3,
-      20,
-      rumpfGewicht,
-      (p, u, v) => E[Math.floor(v * 20) % 8],
-      { zu: false, umkehr: x > 0, hart: true },
-    );
-    b.kugel('gold', [x * 0.108, 1.452, 0.0], [0.03, 0.012, 0.03], fest('chest'), 'gold', 12, 6);
-    b.kugel('stein', [x * 0.108, 1.461, 0.0], [0.021, 0.01, 0.021], fest('chest'), '#3d6b59', 10, 6);
-    b.rohr(
-      'gold',
-      [
-        [x * 0.105, 1.44, 0.06],
-        [x * 0.09, 1.38, 0.132],
-        [x * 0.072, 1.342, 0.152],
-      ],
-      [0.0042],
-      fest('chest'),
-      'gold',
-      5,
-      8,
-    );
-  }
-  // Choschen: Spanne im Quadrat, vier Reihen zu drei Steinen (Schemot 28:15–20)
-  b.quader('fest', [0, 1.255, 0.15], [0.17, 0.17, 0.014], fest('chest'), 'gold');
-  const STEINE = [
-    '#a3232c',
-    '#5e8f3f',
-    '#2f9e63',
-    '#6a2f77',
-    '#2c4f9f',
-    '#dcdcd4',
-    '#d98a2b',
-    '#8a7f77',
-    '#8b5fb0',
-    '#7fb8b0',
-    '#3c5b52',
-    '#7a9a63',
-  ];
-  if (b.detail === 1)
-    STEINE.forEach((c, i) => {
-      // Lesefolge der Reihen von rechts (vom Träger aus gesehen links) nach links
-      const p = [0.05 - (i % 3) * 0.05, 1.316 - Math.floor(i / 3) * 0.041, 0.158];
-      b.quader('gold', p, [0.041, 0.034, 0.006], fest('chest'), 'gold');
-      b.kugel('stein', [p[0], p[1], 0.161], [0.0155, 0.0125, 0.006], fest('chest'), c, 10, 6);
-    });
-  // Ziz: Goldplatte zwei Finger breit von Ohr zu Ohr, darüber die Miznefet; dazwischen Haar sichtbar (Sewachim 19a)
-  b.flaeche(
-    'gold',
-    (u, v) => {
-      const a = (u - 0.5) * 2 * 1.5;
-      return [sin(a) * 0.083, 1.663 + v * 0.032, 0.012 + cos(a) * 0.101];
-    },
-    24,
-    2,
-    fest('head'),
-    'gold',
-    { zu: false },
-  );
-  b.flaeche(
-    'fest',
-    (u, v) => {
-      const a = PI + (u - 0.5) * 2 * 1.66;
-      return [sin(a) * 0.09, 1.676 + v * 0.008, cos(a) * 0.1];
-    },
-    14,
-    1,
-    fest('head'),
-    T,
-    { zu: false, umkehr: false },
-  );
 }
 /** Gegenstände: im Endzustand der genannten Bewegung modelliert und an die Hand gebunden. */
 function gegenstaende(b, sk, liste) {
@@ -2092,7 +1710,7 @@ const ROLLEN = {
     kutte(b, 'gewand', { webart: true });
     aermel(b, 'gewand', {});
     awnet(b, true);
-    wickel(b, 'fest', { hoch: 0.128, spitz: 0.5 });
+    wickel(b, 'fest', { hoch: 0.128, spitz: 0.5, lagen: 7 });
   },
   kohen_gadol(b) {
     kopf(b, { bart: 1.25 });
@@ -2100,7 +1718,7 @@ const ROLLEN = {
     kutte(b, 'fest', { webart: true, weite: 0.97, st: 0.045 });
     aermel(b, 'fest', {});
     hohepriester(b);
-    wickel(b, 'fest', { hoch: 0.1, breit: 1.16, col: '#f7f3ea' });
+    wickel(b, 'fest', { hoch: 0.086, breit: 1.12, col: '#f7f3ea', kreuz: true, ab: 1.699 });
   },
   kohen_gadol_weiss(b) {
     kopf(b, { bart: 1.25 });
@@ -2108,26 +1726,14 @@ const ROLLEN = {
     kutte(b, 'fest', { col: '#fbf9f3' });
     aermel(b, 'fest', { col: '#fbf9f3' });
     awnet(b, false);
-    wickel(b, 'fest', { hoch: 0.1, breit: 1.16, col: '#fbf9f3' });
+    wickel(b, 'fest', { hoch: 0.1, breit: 1.16, col: '#fbf9f3', kreuz: true });
   },
   levi(b) {
     kopf(b, { bart: 0.9 });
     haende(b);
     kutte(b, 'gewand', {});
     aermel(b, 'gewand', {});
-    b.ringe(
-      'fest',
-      [
-        [1.03, 0.166, 0.128],
-        [1.04, 0.177, 0.139],
-        [1.075, 0.176, 0.138],
-        [1.085, 0.162, 0.125],
-      ],
-      40,
-      rumpfGewicht,
-      '#8d7a5c',
-      { unterteil: 1 },
-    );
+    guertel(b, '#8d7a5c');
     wickel(b, 'fest', { hoch: 0.1, breit: 1.03, col: '#efe8d8' });
   },
   pilger(b) {
@@ -2135,19 +1741,7 @@ const ROLLEN = {
     haende(b);
     kutte(b, 'gewand', { saum: 0.2 });
     aermel(b, 'gewand', { ende: 1.0 });
-    b.ringe(
-      'fest',
-      [
-        [1.03, 0.166, 0.128],
-        [1.04, 0.176, 0.138],
-        [1.07, 0.176, 0.138],
-        [1.08, 0.162, 0.125],
-      ],
-      40,
-      rumpfGewicht,
-      '#8a5f3d',
-      { unterteil: 1 },
-    );
+    guertel(b, '#8a5f3d');
     umhang(b, 'mantel', { col: '#f0e8d6', streifen: '#5b4a3a' });
     wickel(b, 'fest', { hoch: 0.09, breit: 1.02, col: '#e6dcc6' });
   },
@@ -2156,38 +1750,7 @@ const ROLLEN = {
     haende(b);
     kutte(b, 'gewand', { saum: 0.045, weite: 1.05, st: 0.065 });
     aermel(b, 'gewand', { weit: 1.15 });
-    // Haar vollständig bedeckt: enges Untertuch, darüber der Schleier
-    b.flaeche(
-      'fest',
-      (u, v) => {
-        const a = -u * 2 * PI,
-          h = v * PI * 0.5,
-          vorn = max(0, sin(a));
-        return [
-          cos(a) * 0.084 * cos(h) ** 0.7,
-          1.6 + 0.085 * vorn ** 0.6 + sin(h) * (0.165 - 0.085 * vorn ** 0.6),
-          0.006 + sin(a) * 0.102 * cos(h) ** 0.7,
-        ];
-      },
-      24,
-      10,
-      fest('head'),
-      '#e9dfce',
-    );
-    b.ringe(
-      'fest',
-      [
-        [1.44, 0.085, 0.085],
-        [1.5, 0.064, 0.068, 0.002],
-        [1.555, 0.07, 0.075, 0.004],
-      ],
-      18,
-      (p) => [
-        ['neck', 1 - stufe(1.5, 1.57, p[1])],
-        ['head', stufe(1.5, 1.57, p[1])],
-      ],
-      '#e9dfce',
-    );
+    untertuch(b, '#e9dfce');
     umhang(b, 'mantel', {
       col: '#efe6d6',
       streifen: '#8a6b7a',
@@ -2198,22 +1761,10 @@ const ROLLEN = {
   },
   arbeiter(b) {
     kopf(b, { bart: 0.7 });
-    haende(b);
+    haende(b, true);
     kutte(b, 'gewand', { saum: 0.42, st: 0.04 });
     aermel(b, 'gewand', { ende: 1.13 });
-    b.ringe(
-      'fest',
-      [
-        [1.02, 0.168, 0.13],
-        [1.03, 0.178, 0.14],
-        [1.075, 0.178, 0.14],
-        [1.085, 0.163, 0.126],
-      ],
-      40,
-      rumpfGewicht,
-      '#7a5638',
-      { unterteil: 1 },
-    );
+    guertel(b, '#7a5638');
     wickel(b, 'fest', { hoch: 0.075, breit: 1, col: '#d9ccb2' });
   },
   gelehrter(b) {
@@ -2254,282 +1805,14 @@ const PROPS = {
   gelehrter: ['rolle', 'schofar', 'stab', 'fackel'],
 };
 
-// ---------- Tiere ----------
-const TIERE = {
-  schaf: { L: 1.0, H: 0.85, k: 0.2, wolle: 0.05, kopf: '#d8cbb4' },
-  ziege: {
-    L: 0.95,
-    H: 0.88,
-    k: 0.155,
-    kopf: '#ffffff',
-    hoerner: 'ziege',
-    bart: true,
-  },
-  rind: { L: 1.85, H: 1.4, k: 0.33, kopf: '#ffffff', hoerner: 'rind' },
-  rind_bikkurim: {
-    L: 1.85,
-    H: 1.4,
-    k: 0.33,
-    kopf: '#ffffff',
-    hoerner: 'rind',
-    schmuck: true,
-  },
-  para: {
-    L: 1.8,
-    H: 1.36,
-    k: 0.31,
-    kopf: '#ffffff',
-    hoerner: 'rind',
-    rot: true,
-  },
-  esel: {
-    L: 1.35,
-    H: 1.15,
-    k: 0.225,
-    kopf: '#ffffff',
-    ohren: 2.6,
-    maehne: true,
-  },
-};
-function tier(b, { L, H, k, wolle = 0, kopf: kf, hoerner, bart, ohren = 1, maehne, schmuck, rot }) {
-  const g = (p) => {
-      const v = stufe(-L * 0.2, L * 0.25, p[2]),
-        n = stufe(L * 0.4, L * 0.56, p[2]);
-      return [
-        ['hips', (1 - v) * (1 - n)],
-        ['chest', v * (1 - n)],
-        ['neck', n],
-      ];
-    },
-    mitte = H * 0.72,
-    w = (a, z) => (wolle ? 1 + wolle * (sin(a * 9 + z * 31) + sin(a * 5 - z * 47 + 2)) * 0.6 : 1);
-  b.flaeche(
-    'gewand',
-    (u, v) => {
-      const z = -L * 0.52 + v * L * 1.0,
-        a = -u * 2 * PI,
-        r = k * sqrt(max(0, 1 - (2 * v - 1) ** 6)) * (1 - 0.12 * v) * (1 + 0.12 * sin(v * PI)),
-        q = w(a, z / L);
-      return [cos(a) * r * 0.86 * q, mitte + sin(a) * r * 1.08 * q + (v > 0.7 ? (v - 0.7) * 0.18 * H : 0), z];
-    },
-    30,
-    26,
-    g,
-    '#ffffff',
-    { umkehr: true },
-  );
-  b.rohr(
-    'gewand',
-    [
-      [0, H * 0.7, L * 0.22],
-      [0, H * 0.8, L * 0.38],
-      [0, H * 0.92, L * 0.52],
-      [0, H * 1.03, L * 0.61],
-    ],
-    [k * 0.7, k * 0.74, k * 0.54, k * 0.44],
-    (p) => [
-      ['chest', 1 - stufe(L * 0.36, L * 0.5, p[2])],
-      ['neck', stufe(L * 0.36, L * 0.5, p[2]) * (1 - stufe(L * 0.56, L * 0.64, p[2]))],
-      ['head', stufe(L * 0.56, L * 0.64, p[2])],
-    ],
-    '#ffffff',
-    16,
-    8,
-  );
-  const h = fest('head'),
-    kl = L * (0.2 + (maehne ? 0.05 : 0));
-  b.rohr(
-    'gewand',
-    [
-      [0, H * 1.05, L * 0.58],
-      [0, H * 1.03, L * 0.58 + kl * 0.5],
-      [0, H * 0.96, L * 0.58 + kl],
-    ],
-    [k * 0.44, k * 0.4, k * 0.24],
-    h,
-    (p, u, v) => (v > 0.82 ? '#b7a899' : kf),
-    14,
-    8,
-  );
-  b.kugel(
-    'gewand',
-    [0, H * 0.957, L * 0.58 + kl],
-    [k * 0.245, k * 0.235, k * 0.17],
-    h,
-    maehne ? '#e9e4da' : '#a59688',
-    12,
-    8,
-  );
-  b.kugel('gewand', [0, H * 1.05, L * 0.575], [k * 0.42, k * 0.43, k * 0.34], h, wolle ? '#ffffff' : kf, 12, 8);
-  for (const x of [-1, 1]) {
-    b.kugel('fest', [x * k * 0.36, H * 1.055, L * 0.58 + kl * 0.32], [k * 0.05, k * 0.07, k * 0.07], h, 'augen', 8, 6);
-    b.kugel(
-      'fest',
-      [x * k * 0.12, H * 0.965, L * 0.58 + kl + k * 0.14],
-      [k * 0.035, k * 0.045, k * 0.03],
-      h,
-      rot ? '#7c3524' : '#4b3c35',
-      6,
-      5,
-    );
-    b.kugel(
-      'gewand',
-      ohren > 2 ? [x * k * 0.3, H * 1.05 + k * 0.85, L * 0.565] : [x * k * 0.62, H * 1.07, L * 0.565],
-      ohren > 2 ? [k * 0.13, k * 0.62, k * 0.1] : [k * 0.32, k * 0.1, k * 0.16],
-      h,
-      '#d9cfc4',
-      9,
-      7,
-    );
-    if (hoerner === 'ziege')
-      b.rohr(
-        'fest',
-        [
-          [x * k * 0.18, H * 1.05 + k * 0.34, L * 0.575],
-          [x * k * 0.3, H * 1.05 + k * 1.0, L * 0.53],
-          [x * k * 0.52, H * 1.05 + k * 1.35, L * 0.42],
-        ],
-        [k * 0.12, k * 0.09, k * 0.02],
-        h,
-        '#6f604d',
-        8,
-        8,
-      );
-    if (hoerner === 'rind')
-      b.rohr(
-        schmuck ? 'gold' : 'fest',
-        [
-          [x * k * 0.3, H * 1.05 + k * 0.28, L * 0.57],
-          [x * k * 0.78, H * 1.05 + k * 0.42, L * 0.585],
-          [x * k * 0.9, H * 1.05 + k * 0.85, L * 0.6],
-        ],
-        [k * 0.095, k * 0.075, k * 0.02],
-        h,
-        schmuck ? 'gold' : rot ? '#a8553a' : '#d8cbb0',
-        8,
-        8,
-      );
-    for (const [v, kx] of [
-      ['fl', L * 0.34],
-      ['hl', -L * 0.36],
-    ]) {
-      const s = x > 0 ? 'L' : 'R',
-        X = x * L * 0.13 * (hoerner === 'rind' ? 0.95 : 0.85),
-        kn = v === 'fl' ? L * 0.35 : -L * 0.41,
-        o = v === 'fl' ? 0.27 : 0.3;
-      b.rohr(
-        wolle ? 'fest' : 'gewand',
-        [
-          [X * 0.62, H * 0.78, kx],
-          [X, H * 0.6, kx],
-          [X, H * o, kn],
-          [X, H * 0.09, v === 'fl' ? L * 0.35 : -L * 0.37],
-          [X, H * 0.05, v === 'fl' ? L * 0.355 : -L * 0.365],
-        ],
-        [k * 0.3, k * (v === 'fl' ? 0.36 : 0.44), k * 0.2, k * 0.13, k * 0.15],
-        (p) => [
-          [v === 'fl' ? 'chest' : 'hips', stufe(H * 0.55, H * 0.66, p[1])],
-          [v + '1' + s, (1 - stufe(H * 0.55, H * 0.66, p[1])) * stufe(H * (o - 0.05), H * (o + 0.05), p[1])],
-          [v + '2' + s, 1 - stufe(H * (o - 0.05), H * (o + 0.05), p[1])],
-        ],
-        wolle ? '#cdbfa8' : '#eee6dc',
-        10,
-        12,
-      );
-      b.kugel(
-        'fest',
-        [X, H * 0.032, v === 'fl' ? L * 0.36 : -L * 0.36],
-        [k * 0.17, H * 0.034, k * 0.22],
-        fest(v + '2' + s),
-        rot ? '#8a3f2a' : '#3f362e',
-        9,
-        6,
-      );
-      if (hoerner && b.detail === 1)
-        b.quader(
-          'fest',
-          [X, H * 0.032, (v === 'fl' ? L * 0.36 : -L * 0.36) + k * 0.13],
-          [k * 0.02, H * 0.05, k * 0.2],
-          fest(v + '2' + s),
-          rot ? '#6d2f1f' : '#1f1a16',
-        );
-    }
-  }
-  b.rohr(
-    'gewand',
-    [
-      [0, H * 0.84, -L * 0.5],
-      [0, H * 0.74, -L * 0.57],
-      [0, H * (hoerner === 'rind' || maehne ? 0.36 : 0.62), -L * 0.565],
-    ],
-    [k * 0.11, k * 0.09, k * (wolle ? 0.14 : 0.05)],
-    fest('tail'),
-    '#ffffff',
-    8,
-    8,
-  );
-  if (hoerner === 'rind' || maehne)
-    b.kugel(
-      'fest',
-      [0, H * 0.33, -L * 0.565],
-      [k * 0.1, H * 0.07, k * 0.1],
-      fest('tail'),
-      rot ? '#a8452a' : '#5a4b3d',
-      8,
-      6,
-    );
-  if (schmuck)
-    for (let i = 0; i < 22; i++) {
-      const a = (i / 22) * 2 * PI;
-      b.kugel(
-        'fest',
-        [cos(a) * k * 0.5, H * 1.05 + k * 0.33 + 0.02 * sin(i * 2.7), L * 0.575 + sin(a) * k * 0.42],
-        [k * 0.16, k * 0.06, k * 0.08],
-        h,
-        i % 2 ? '#7f8f62' : '#9aa67c',
-        6,
-        4,
-      );
-    }
-  if (bart)
-    b.rohr(
-      'gewand',
-      [
-        [0, H * 0.94, L * 0.58 + kl * 0.7],
-        [0, H * 0.82, L * 0.58 + kl * 0.62],
-      ],
-      [k * 0.12, k * 0.02],
-      h,
-      '#e6ded2',
-      7,
-      3,
-    );
-  if (maehne)
-    b.rohr(
-      'fest',
-      [
-        [0, H * 1.05 + k * 0.42, L * 0.56],
-        [0, H * 0.98 + k * 0.32, L * 0.5],
-        [0, H * 0.82 + k * 0.5, L * 0.36],
-      ],
-      [k * 0.1, k * 0.15, k * 0.05],
-      (p) => [
-        ['neck', 0.6],
-        ['chest', stufe(L * 0.5, L * 0.36, p[2])],
-        ['head', stufe(L * 0.52, L * 0.57, p[2])],
-      ],
-      '#5f574d',
-      7,
-      8,
-    );
-}
-
 // ---------- Ausgabe ----------
 const STOFFE = {
   haut: { roughness: 0.62 },
-  haar: { roughness: 0.95 },
+  haar: { roughness: 0.78 },
+  lid: { roughness: 0.62 },
+  auge: { roughness: 0.32 },
   gewand: { roughness: 0.92 },
-  mantel: { roughness: 0.92 },
+  mantel: { roughness: 0.9 }, // nicht gleich »gewand«, sonst legt verdichten.mjs beide zusammen und der Umhang verliert seine Farbe
   fest: { roughness: 0.88 },
   gold: { roughness: 0.28, metalness: 1 },
   silber: { roughness: 0.25, metalness: 1 },
@@ -2554,7 +1837,8 @@ function netze(gruppe, sk, b, suffix) {
         true,
       ),
     );
-    if (['gewand', 'mantel', 'fest'].includes(name)) g.setAttribute('uv', new THREE.Float32BufferAttribute(z.u, 2));
+    if (['gewand', 'mantel', 'fest', 'haar'].includes(name))
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(z.u, 2));
     g.setAttribute('skinIndex', new THREE.Uint8BufferAttribute(z.ji, 4));
     g.setAttribute('skinWeight', new THREE.Uint8BufferAttribute(runde(z.jw), 4, true));
     g.setIndex(z.i);
@@ -2619,198 +1903,12 @@ async function schreibe(name, def, bau, clipdef, auswahl) {
     animations.length,
   );
 }
-/**
- * Hängt die Bewegungen der Nachtwache samt NACHTGERAET an eine fertige, schon verdichtete Datei an. Alles Bisherige bleibt
- * Byte für Byte; ein zweiter Lauf ersetzt nur das Angehängte (Merkzettel in extras.nachtrag).
- */
-async function nachtrag(name) {
-  const datei = path.join(ZIEL, name + '.glb'),
-    roh = fs.readFileSync(datei),
-    lang = roh.readUInt32LE(12),
-    j = JSON.parse(roh.subarray(20, 20 + lang)),
-    LISTEN = ['accessors', 'bufferViews', 'meshes', 'nodes', 'animations'];
-  let daten = roh.subarray(28 + lang, 28 + lang + j.buffers[0].byteLength);
-  const wurzel = j.nodes[j.scenes[j.scene ?? 0].nodes[0]],
-    alt = j.extras?.nachtrag;
-  if (alt) {
-    for (const k of LISTEN) j[k].length = alt[k];
-    wurzel.children.length = alt.kinder;
-    daten = daten.subarray(0, alt.bytes);
-  }
-  j.extras = {
-    nachtrag: {
-      ...Object.fromEntries(LISTEN.map((k) => [k, j[k].length])),
-      kinder: wurzel.children.length,
-      bytes: daten.length,
-    },
-  };
-  const teile = [daten];
-  let ort = daten.length;
-  /** Legt Zahlen ab und liefert die Nummer ihrer Ansicht (bufferView). */
-  const ablage = (feld, mehr) => {
-    const luecke = -ort & 3;
-    teile.push(Buffer.alloc(luecke), Buffer.from(feld.buffer, feld.byteOffset, feld.byteLength));
-    ort += luecke;
-    j.bufferViews.push({ buffer: 0, byteOffset: ort, byteLength: feld.byteLength, ...mehr });
-    ort += feld.byteLength;
-    return j.bufferViews.length - 1;
-  };
-  const zugriff = (o) => j.accessors.push(o) - 1,
-    knoten = (n) => j.nodes.findIndex((k) => k.name === n);
-
-  // Fackel und Stab: dieselben Einheiten wie die übrigen Netze, damit alle ein Skelett teilen
-  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js'),
-    { MeshoptDecoder } = await import('three/examples/jsm/libs/meshopt_decoder.module.js'),
-    gltf = await new GLTFLoader()
-      .setMeshoptDecoder(MeshoptDecoder)
-      .parseAsync(roh.buffer.slice(roh.byteOffset, roh.byteOffset + roh.length), '');
-  gltf.scene.updateMatrixWorld(true);
-  const muster = gltf.scene.getObjectByName('prop_fackel'),
-    { bones, boneInverses } = muster.skeleton,
-    inEinheiten = bones[0].matrixWorld.clone().multiply(boneInverses[0]).invert(),
-    hand = j.skins[0].joints.indexOf(knoten('handR'));
-  // Das Gerät ist so einfach, dass nah und fern dasselbe Netz genügt.
-  {
-    const sk = skelett(SKELETT),
-      b = new Bau(sk.nr, 1);
-    gegenstaende(b, sk, NACHTGERAET);
-    for (const [netzname, z] of Object.entries(b.netze)) {
-      const netz = netzname.replace('~', '__'),
-        n = z.p.length / 3,
-        p = new Float32Array(n * 3), // im Ruhestand ragt der Stab über den gerundeten Raum hinaus
-        no = new Int8Array(n * 4),
-        c = new Uint8Array(n * 4),
-        ji = new Uint8Array(n * 4),
-        jw = new Uint8Array(n * 4),
-        lo = [9, 9, 9],
-        hi = [-9, -9, -9];
-      for (let i = 0; i < n; i++) {
-        const q = V(...z.p.slice(i * 3, i * 3 + 3))
-          .applyMatrix4(inEinheiten)
-          .toArray();
-        for (let k = 0; k < 3; k++) {
-          const w = (p[i * 3 + k] = Math.fround(q[k]));
-          lo[k] = min(lo[k], w);
-          hi[k] = max(hi[k], w);
-          no[i * 4 + k] = Math.round(z.n[i * 3 + k] * 127);
-          c[i * 4 + k] = Math.round(max(0, min(1, z.c[i * 3 + k])) * 255);
-        }
-        ji[i * 4] = hand;
-        jw[i * 4] = 255;
-      }
-      const ecken = { target: 34962 },
-        a = (feld, componentType, type, mehr) =>
-          zugriff({
-            bufferView: ablage(feld, { ...ecken, byteStride: feld.byteLength / n }),
-            componentType,
-            type,
-            count: n,
-            ...mehr,
-          });
-      j.meshes.push({
-        name: netz,
-        primitives: [
-          {
-            attributes: {
-              POSITION: a(p, 5126, 'VEC3', { min: lo, max: hi }),
-              NORMAL: a(no, 5120, 'VEC3', { normalized: true }),
-              COLOR_0: a(c, 5121, 'VEC3', { normalized: true }),
-              JOINTS_0: a(ji, 5121, 'VEC4'),
-              WEIGHTS_0: a(jw, 5121, 'VEC4', { normalized: true }),
-            },
-            indices: zugriff({
-              bufferView: ablage(new Uint16Array(z.i), { target: 34963 }),
-              componentType: 5123,
-              type: 'SCALAR',
-              count: z.i.length,
-            }),
-            material: j.materials.findIndex((m) => m.name === (netzname.split('~')[1] ?? 'prop')),
-            mode: 4,
-          },
-        ],
-      });
-      for (const suffix of ['', '_LOD1']) {
-        j.nodes.push({ name: netz + suffix, mesh: j.meshes.length - 1, skin: 0 });
-        wurzel.children.push(j.nodes.length - 1);
-      }
-    }
-  }
-
-  // Bewegungen: Drehungen als 16-Bit-Zahlen. Wer ruht, bekommt nur ein Bild; gleiche Folgen stehen nur einmal da.
-  const ART = {
-      SCALAR: { feld: [], g: 1, bytes: 4, componentType: 5126 },
-      VEC3: { feld: [], g: 3, bytes: 4, componentType: 5126 },
-      VEC4: { feld: [], g: 4, bytes: 2, componentType: 5122, normalized: true },
-    },
-    schonDa = new Map();
-  const folge = (type, w) => {
-    const k = type + w.join();
-    if (!schonDa.has(k)) {
-      const { feld, g, bytes, ...art } = ART[type],
-        grenzen = g === 1 ? { min: [w[0]], max: [w.at(-1)] } : {};
-      schonDa.set(
-        k,
-        zugriff({ bufferView: 0, byteOffset: feld.length * bytes, ...art, type, count: w.length / g, ...grenzen }),
-      );
-      feld.push(...w);
-    }
-    return schonDa.get(k);
-  };
-  for (const clip of clips(skelett(SKELETT), NACHTCLIPS)) {
-    const samplers = [],
-      channels = [];
-    for (const spur of clip.tracks) {
-      const [ziel, art] = spur.name.split('.'),
-        istOrt = art === 'position',
-        type = istOrt ? 'VEC3' : 'VEC4',
-        { g } = ART[type],
-        w = Array.from(spur.values, (x) => (istOrt ? Math.fround(x) : Math.round(x * 32767))),
-        ruht = w.every((x, i) => abs(x - w[i % g]) <= (istOrt ? 1e-6 : 1));
-      samplers.push({
-        input: folge('SCALAR', ruht ? [0] : Array.from(spur.times, Math.fround)),
-        output: folge(type, ruht ? w.slice(0, g) : w),
-      });
-      channels.push({
-        sampler: samplers.length - 1,
-        target: { node: knoten(ziel), path: istOrt ? 'translation' : 'rotation' },
-      });
-    }
-    j.animations.push({ name: clip.name, samplers, channels });
-  }
-  const ansicht = Object.fromEntries(
-    Object.entries(ART).map(([k, { feld, bytes }]) => [k, ablage(new (bytes === 4 ? Float32Array : Int16Array)(feld))]),
+fs.mkdirSync(ZIEL, { recursive: true });
+for (const [name, bau] of Object.entries(ROLLEN))
+  await schreibe(
+    name,
+    SKELETT,
+    (b, sk) => (bau(b), gegenstaende(b, sk, PROPS[name])),
+    NACHTROLLEN.includes(name) ? { ...CLIPS, ...NACHTCLIPS } : CLIPS,
   );
-  for (const a of j.accessors.slice(j.extras.nachtrag.accessors)) a.bufferView ||= ansicht[a.type];
-
-  j.buffers[0].byteLength = ort;
-  teile.push(Buffer.alloc(-ort & 3));
-  let text = Buffer.from(JSON.stringify(j));
-  text = Buffer.concat([text, Buffer.alloc(-text.length & 3, 0x20)]);
-  const bin = Buffer.concat(teile),
-    kopfteil = Buffer.alloc(20),
-    mitte = Buffer.alloc(8);
-  kopfteil.write('glTF');
-  kopfteil.writeUInt32LE(2, 4);
-  kopfteil.writeUInt32LE(28 + text.length + bin.length, 8);
-  kopfteil.writeUInt32LE(text.length, 12);
-  kopfteil.write('JSON', 16);
-  mitte.writeUInt32LE(bin.length, 0);
-  mitte.write('BIN\0', 4);
-  const neu = Buffer.concat([kopfteil, text, mitte, bin]);
-  fs.writeFileSync(datei, neu);
-  console.log(name.padEnd(18), roh.length >> 10, '→', neu.length >> 10, 'KB  Clips', j.animations.length);
-}
-
-if (process.argv.includes('--nachtrag')) for (const name of NACHTROLLEN) await nachtrag(name);
-else {
-  fs.mkdirSync(ZIEL, { recursive: true });
-  for (const [name, bau] of Object.entries(ROLLEN))
-    await schreibe(
-      name,
-      SKELETT,
-      (b, sk) => (bau(b), gegenstaende(b, sk, PROPS[name])),
-      NACHTROLLEN.includes(name) ? { ...CLIPS, ...NACHTCLIPS } : CLIPS,
-    );
-  for (const [name, t] of Object.entries(TIERE))
-    await schreibe(name, VIERBEINER(t.L, t.H), (b) => tier(b, t), TIERCLIPS);
-}
+for (const [name, t] of Object.entries(TIERE)) await schreibe(name, VIERBEINER(t.L, t.H), (b) => tier(b, t), TIERCLIPS);

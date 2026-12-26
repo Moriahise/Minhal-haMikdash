@@ -61,7 +61,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:wege`       | Wege vom Chulda-Tor zu jedem erreichbaren Ort, Ausweichen im Gegenverkehr             |
 | `npm run test:testpilger` | läuft alle Böden ab: Mauern, Löcher, Hänger, Erreichbarkeit; findet eingebaute Fehler |
 | `npm run test:wache`      | Nachtwache: beide Rollen, hundert Nächte, einschlafen, wecken, überspringen           |
-| `npm run test:bewegungen` | Bewegungen der Figuren: Schleifen ohne Sprung, keine gleitenden Füße                  |
+| `npm run test:bewegungen` | alle Figuren und Tiere: Lider, Aufwand; Schleifen ohne Sprung, keine gleitenden Füße  |
 | `npm run test:ton`        | berechnete Geräusche: Pegel, Richtung, Nachhall, Stille beim Ausschalten              |
 | `npm run test:erleben`    | zu Fuß mit Tasten, Maus und Finger; Mauern, Stufen, Grenzen, Verlassen ohne Rest      |
 | `npm run test:themen`     | jedes Bedienelement der klassischen Seite ist auch in Betrachten erreichbar           |
@@ -72,7 +72,6 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 
 Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
 Dafür `PRUEFUNG=1 npx vite --port 5199` nehmen und nach Änderungen neu starten.
-`node werkzeuge/figuren.mjs --nachtrag` erneuert nur die Bewegungen der Nachtwache in `levi.glb` und `kohen.glb`.
 
 Ohne Grafikkarte höchstens zwei Browserprüfungen zugleich laufen lassen, `test:zeit` allein.
 
@@ -139,13 +138,14 @@ Datei in `public/models/` unter demselben Namen ersetzen, zum Beispiel `kohen.gl
 - **Bewegungen:** `Idle`, `Walk`, `Carry`, `PlayInstrument`; weitere Namen in `CLIP_ERSATZ`
   (`src/scene/three/figuren.js`). Übliche Mixamo-Namen werden erkannt, Fehlendes wird ersetzt.
 - **Geräte:** Netze mit dem Namen `prop_…` erscheinen nur, wenn der Dienst sie braucht (`prop_gefaess`, `prop_kinor`).
-- **Farbe je Person:** Materialien namens `gewand`, `mantel`, `haut`, `haar`.
+- **Farbe je Person:** Materialien namens `gewand`, `mantel`, `haut`, `haar`; `lid` nimmt die Farbe der Haut an.
 - **Ferne:** Netze mit der Endung `_LOD1` werden ab größerer Entfernung gezeigt.
 - **Umfang:** unter 5 MB je Datei. Meshopt-Kompression geht, Draco nicht.
 - **Fehlt eine Datei**, zeichnet die Ansicht die schematische Figur aus Version 13.1.
 
 Andere Dateinamen und Größen stehen in `MODEL_CONFIG` in derselben Datei. Die mitgelieferten Figuren erzeugt
-`node werkzeuge/figuren.mjs`; danach verkleinert sie `node werkzeuge/verdichten.mjs`.
+`node werkzeuge/figuren.mjs` (Köpfe `kopf.mjs`, Kleidung `kleidung.mjs`, Tiere `tiere.mjs`); danach verkleinert sie
+`node werkzeuge/verdichten.mjs`. Mit `ZIEL=<Ordner>` schreiben beide woandershin. Belege je Gewand: `QUELLEN.md`.
 
 ## Adresszusätze
 

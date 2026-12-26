@@ -4,8 +4,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { lidschluss } from './augen.js';
 import { textur, uhr } from './materialien.js';
 import { mitLichtraum } from './lichtraum.js';
+import { haarkleid, wolle } from './wolle.js';
 
 /** Hier werden Modelle ausgetauscht. hoehe: Körpergröße im Modellmaß von 13.1 (3,1 je Größe 1). */
 export const MODEL_CONFIG = {
@@ -24,6 +26,7 @@ export const MODEL_CONFIG = {
   para: { datei: 'para.glb', hoehe: 2.9 }, // vollständig rot, auch Hörner und Hufe (vgl. Para 2:2)
   esel: { datei: 'esel.glb', hoehe: 2.75 },
 };
+const TIERE = new Set(['schaf', 'ziege', 'rind', 'rind_bikkurim', 'para', 'esel']);
 /** Wer an jedem Tag im Bild ist, kommt zuerst; die anderen folgen, sobald diese stehen. */
 const ZUERST = ['kohen', 'levi', 'pilger', 'pilgerin', 'schaf'];
 /** Ersatznamen, damit auch Fremdmodelle (z. B. Mixamo) ohne Umbenennen laufen. */
@@ -68,9 +71,15 @@ mat4 knochen(int bild,float nr){int i=(bild*uBreite)+int(nr+.5)*3;ivec2 g=textur
 mat4 haltung(int bild){return knochen(bild,skinIndex.x)*skinWeight.x+knochen(bild,skinIndex.y)*skinWeight.y+knochen(bild,skinIndex.z)*skinWeight.z+knochen(bild,skinIndex.w)*skinWeight.w;}
 #ifdef MIT_AUGEN
 attribute vec4 aLid;
-#define ORT mix(position,aLid.xyz,aLid.w*aClip.w)
+#define LAGE mix(position,aLid.xyz,aLid.w*aClip.w)
 #else
-#define ORT position
+#define LAGE position
+#endif
+#ifdef MIT_ZUEGEN
+attribute vec4 aZug;attribute vec4 aPerson;
+#define ORT (LAGE+vec3(aZug.x*aPerson.x,-(aZug.z*aPerson.z+aZug.w*aPerson.w),aZug.y*aPerson.y))
+#else
+#define ORT LAGE
 #endif
 mat4 bewegung(){float f=fract(aPhase.x+uUhrF*aClip.z)*(aClip.y-1.);int b=int(floor(f));float t=fract(f);mat4 m=haltung(int(aClip.x)+b)*(1.-t)+haltung(int(aClip.x)+min(b+1,int(aClip.y)-1))*t;
  if(aPhase.z>0.){int c=int(floor(aPhase.y));t=fract(aPhase.y);m=m*(1.-aPhase.z)+(haltung(c)*(1.-t)+haltung(c+1)*t)*aPhase.z;}
@@ -98,7 +107,7 @@ function belebe(material, tex, breite) {
       );
   };
   material.onBeforeCompile = eintrag;
-  material.customProgramCacheKey = () => 'figur' + material.type + (material.defines?.MIT_AUGEN ? 'a' : '');
+  material.customProgramCacheKey = () => 'figur' + material.type + Object.keys(material.defines ?? {}).join();
   return material;
 }
 
@@ -110,63 +119,59 @@ const blinzelt = (nr, zeit) => {
     t = (zeit + nr * 1.7) % takt;
   return t < 0.18 ? Math.sin((Math.PI * t) / 0.18) : 0;
 };
-/** Wo die Haut in Augenhöhe liegt: Abstand von der Mitte des Gesichts → nach vorn; an den Modellen gemessen, in Metern */
-const GESICHT = [
-  [0.018, 0.1038],
-  [0.022, 0.0984],
-  [0.0275, 0.092],
-  [0.033, 0.0908],
-  [0.038, 0.09],
-];
-function hautBei(x) {
-  const k = Math.max(
-      1,
-      GESICHT.findIndex(([w]) => w >= x),
-    ),
-    [a, za] = GESICHT[k - 1],
-    [b, zb] = GESICHT[k];
-  return za + ((zb - za) * (x - a)) / (b - a);
-}
-/**
- * Die Modelle haben keine Lider. Schließen sich die Augen, sinkt deshalb der Augapfel hinter die Haut, und die Iris wird
- * zum Strich der Wimpern. Hier steht zu jeder Ecke beider Augen, wohin sie dann rückt; w = 1 bei den Augen, sonst 0.
- * Maße der Augen wie in werkzeuge/figuren.mjs, in Metern; einheit und null führen auf das verdichtete Netz.
- */
-function lider(netz) {
-  const g = netz.geometry,
-    n = g.attributes.position.count,
-    lid = new Float32Array(n * 4),
+/** Orte aller Ecken eines ruhenden Netzes in Metern und die Streckung bis zu seinen eigenen (verdichteten) Einheiten */
+function ruhe(netz) {
+  const g = netz.geometry.attributes.position,
     p = new THREE.Vector3(),
-    q = new THREE.Vector3();
-  let zahl = 0;
-  // Das Netz steht in Ruhe: Der Kopf ist gegen das Modell nur verschoben und gestreckt.
-  const paare = [];
-  for (let i = 0; i < n; i++) {
+    q = new THREE.Vector3(),
+    orte = [];
+  let tief = [Infinity],
+    hoch = [-Infinity];
+  for (let i = 0; i < g.count; i++) {
     netz.getVertexPosition(i, p);
-    const x = Math.abs(p.x);
-    if (x < 0.013 || x > 0.043 || Math.abs(p.y - 1.638) > 0.0095 || p.z < 0.07) continue;
-    q.fromBufferAttribute(g.attributes.position, i);
-    paare.push([i, p.clone(), q.clone()]);
+    q.fromBufferAttribute(g, i);
+    orte.push(p.toArray());
+    if (p.y < tief[0]) tief = [p.y, q.y];
+    if (p.y > hoch[0]) hoch = [p.y, q.y];
   }
-  if (paare.length < 40) return null;
-  const spanne = (k, w) => Math.max(...paare.map((a) => a[k][w])) - Math.min(...paare.map((a) => a[k][w])),
-    streck = spanne(2, 'x') / spanne(1, 'x'),
-    [, m0, e0] = paare[0];
-  for (const [i, m] of paare) {
-    const s = Math.sign(m.x),
-      iris =
-        Math.abs(Math.hypot((m.x - s * 0.0275) / 0.0058, (m.y - 1.6385) / 0.0064, (m.z - 0.0935) / 0.0045) - 1) < 0.12,
-      // Strich der Wimpern: breiter als die Iris, flach, außen leicht gehoben, dicht auf der Haut
-      quer = Math.min(0.038, Math.max(0.018, 0.028 + (Math.abs(m.x) - 0.0275) * 2)),
-      ziel = iris
-        ? [s * quer, 1.634 + (m.y - 1.6385) * 0.14 + 0.0016 * ((quer - 0.028) / 0.01) ** 2, hautBei(quer) + 0.0012]
-        : [m.x, m.y, m.z - 0.022];
-    lid.set([...['x', 'y', 'z'].map((w, k) => e0[w] + (ziel[k] - m0[w]) * streck), 1], i * 4);
-    zahl++;
-  }
-  return zahl && lid;
+  return { orte, streck: (hoch[1] - tief[1]) / (hoch[0] - tief[0]) };
 }
-
+/** Zu jeder Ecke der Lider, wohin sie beim Schließen rückt (vor den Bewegungen zu rechnen, solange der Kopf ruht) */
+function lider(netz) {
+  const { orte, streck } = ruhe(netz),
+    g = netz.geometry.attributes.position,
+    lid = new Float32Array(orte.length * 4);
+  orte.forEach((m, i) => {
+    const z = lidschluss(m);
+    lid.set([g.getX(i), g.getY(i), g.getZ(i)].map((w, k) => w + (z[k] - m[k]) * streck).concat(1), i * 4);
+  });
+  return lid;
+}
+const stufe = (a, b, x) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+/**
+ * Gesichtszüge: Jeder hat dasselbe Netz, aber sein eigenes Gesicht. Je Ecke steht hier, wie stark vier Züge sie bewegen,
+ * je Person (züge) wie weit: Breite des Gesichts, Nase, Länge des Barts, Länge des Kinns.
+ */
+function zuege(netz, name) {
+  const { orte, streck } = ruhe(netz),
+    zug = new Float32Array(orte.length * 4);
+  orte.forEach(([x, y, z], i) => {
+    const h = y - 1.635,
+      kopf = stufe(-0.2, -0.1, h),
+      vorn = stufe(0.05, 0.09, z),
+      // nur das Gesicht unter der Kopfbedeckung wird breiter, an Hals und Haaransatz bleibt alles, wie es ist
+      breit = kopf * stufe(0.055, 0.02, h) * (name === 'haut' ? stufe(-0.145, -0.115, h) : 1),
+      nase =
+        name === 'haut' ? vorn * Math.exp(-((x / 0.016) ** 2)) * stufe(0.012, -0.03, h) * stufe(-0.05, -0.04, h) : 0,
+      bart = name === 'haar' ? stufe(-0.095, -0.17, h) : 0,
+      kinn = name === 'haut' || name === 'haar' ? stufe(-0.04, -0.1, h) * vorn * kopf : 0;
+    zug.set([x * breit * streck, nase * streck, bart * streck, kinn * streck], i * 4);
+  });
+  return zug;
+}
 /**
  * Fassung für Figuren von wenigen Pixeln: Ecken einer Rasterzelle fallen zusammen, entartete Dreiecke
  * entfallen. Nur die Indexliste ist neu, alle Eckdaten werden mit der mittleren Fassung geteilt.
@@ -248,8 +253,13 @@ class Modell {
     this.masstab = MODEL_CONFIG[name].hoehe / Math.max(1e-6, box.max.y - box.min.y);
     this.fuss = box.min.y;
     // Vor den Bewegungen: Danach steht der Kopf nicht mehr in Ruhe.
-    const augen = MODEL_CONFIG[name].hoehe > 2.94 && netze.find((n) => n.name === 'fest' && n.isSkinnedMesh);
-    this.lider = augen ? lider(augen) : null;
+    const mensch = netze.some((n) => n.name === 'lid');
+    this.eigen = new Map();
+    for (const n of netze) {
+      const art = n.name.replace('_LOD1', '');
+      if (mensch && ['haut', 'haar', 'lid', 'auge'].includes(art))
+        this.eigen.set(n, { aZug: zuege(n, art), ...(art === 'lid' ? { aLid: lider(n) } : {}) });
+    }
     for (const clip of gltf.animations) {
       const n = Math.max(2, Math.round(clip.duration * Math.min(BILDER, 120 / clip.duration)) + 1),
         a = mixer.clipAction(clip);
@@ -312,23 +322,33 @@ class Modell {
       m = n.material.clone(),
       stoff = n.material.name;
     if (['gewand', 'mantel', 'fest'].includes(name) && g.attributes.uv && !fern) {
-      m.normalMap = textur('stoff_normal');
-      m.normalScale.setScalar(0.35);
+      const tier = TIERE.has(this.name) && name === 'gewand';
+      m.normalMap = !tier ? textur('stoff_normal') : this.name === 'schaf' ? wolle() : haarkleid();
+      m.normalScale.setScalar(!tier ? 0.35 : this.name === 'schaf' ? 0.75 : 0.28);
     }
-    const lid = !fern && name === 'fest' ? this.lider : null;
-    if (lid) {
-      g.setAttribute('aLid', new THREE.BufferAttribute(lid, 4));
+    if (name === 'haar' && !fern) {
+      m.normalMap = haarkleid();
+      m.normalScale.setScalar(0.6);
+    }
+    const { aZug, aLid } = this.eigen.get(n) ?? {};
+    if (aLid) {
+      g.setAttribute('aLid', new THREE.BufferAttribute(aLid, 4));
       m.defines = { ...m.defines, MIT_AUGEN: 1 };
+    }
+    if (aZug) {
+      g.setAttribute('aZug', new THREE.BufferAttribute(aZug, 4));
+      m.defines = { ...m.defines, MIT_ZUEGEN: 1 };
     }
     mitLichtraum(belebe(m, this.tex, this.breite));
     return {
-      augen: !!lid,
+      augen: !!aLid,
+      zuege: !!aZug,
       g,
       m,
       stufe: fern ? 1 : 0, // 0 nah, 1 mittel, 2 fern
       name,
       prop: name.startsWith('prop_') ? name.slice(5).split('__')[0] : null,
-      ton: { gewand: 'gewand', mantel: 'mantel', haut: 'haut', haar: 'haar' }[stoff] || null,
+      ton: { gewand: 'gewand', mantel: 'mantel', haut: 'haut', lid: 'haut', haar: 'haar' }[stoff] || null,
       mesh: null,
       platz: 0,
     };
@@ -362,6 +382,11 @@ class Modell {
       'aPhase',
       new THREE.InstancedBufferAttribute(new Float32Array(t.platz * 3), 3).setUsage(THREE.DynamicDrawUsage),
     );
+    if (t.zuege)
+      g.setAttribute(
+        'aPerson',
+        new THREE.InstancedBufferAttribute(new Float32Array(t.platz * 4), 4).setUsage(THREE.DynamicDrawUsage),
+      );
     t.mesh = new THREE.InstancedMesh(g, t.m, t.platz);
     t.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     if (t.ton) t.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(t.platz * 3).fill(1), 3);
@@ -409,13 +434,37 @@ class Modell {
           p.setXYZ(i, a.phase, 0, 0);
         }
         if (t.ton) m.setColorAt(i, a.farben[t.ton]);
+        if (t.zuege) m.geometry.attributes.aPerson.setXYZW(i, a.zuege[0], a.zuege[1], a.zuege[2], a.zuege[3]);
       });
       c.needsUpdate = p.needsUpdate = m.instanceMatrix.needsUpdate = true;
       if (t.ton) m.instanceColor.needsUpdate = true;
+      if (t.zuege) m.geometry.attributes.aPerson.needsUpdate = true;
     }
   }
 }
 
+/** Jede Person hat ihr eigenes Gesicht und ihre eigene Gestalt, immer dieselben: [Breite, Nase, Bart, Kinn, Leibesfülle] */
+const zufall = (nr, k) => {
+    const x = Math.sin((nr + 1) * 12.9898 + k * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  },
+  personen = new Map(),
+  zuegeVon = (id) => {
+    const nr = Math.abs(Math.round(id)) || 0;
+    if (!personen.has(nr)) {
+      const w = (k, a, b) => a + (b - a) * zufall(nr, k);
+      personen.set(nr, [
+        w(1, -0.07, 0.09),
+        w(2, -0.0045, 0.0045),
+        w(3, -0.05, 0.055),
+        w(4, -0.004, 0.008),
+        w(5, -0.05, 0.08),
+      ]);
+    }
+    return personen.get(nr);
+  };
+/** Drei Arten zu stehen, zwei zu gehen: Wer nichts zu tun hat, steht und geht auf seine Weise. */
+const EIGENART = { Idle: ['Idle', 'Idle2', 'Idle3', 'Idle2'], Walk: ['Walk', 'Walk', 'Walk2'] };
 const HAUT = ['#d8ac84', '#c5926a', '#e2bb96', '#cda07a', '#b98660'].map((c) => new THREE.Color(c)),
   HAAR = ['#3b2a1f', '#5a4030', '#2a211c', '#76604c', '#b9b1a6', '#4a3527', '#8d8378'].map((c) => new THREE.Color(c)),
   WEISS = new THREE.Color('#ffffff'),
@@ -591,7 +640,9 @@ export class Figuren {
       if (!einmal && STEHT[clip] && sp.tempo < 0.12 * a.k) clip = STEHT[clip];
       if (!einmal && GEHT[clip] && sp.tempo > 0.35 * a.k) clip = GEHT[clip];
       e.set(a.neige || 0, sp.dreh, a.roll || 0);
-      s.setScalar(k);
+      const eigen = (a.zuege ??= zuegeVon(a.id)),
+        breit = TIERE.has(a.modell) || a.gleich ? 1 : 1 + eigen[4];
+      s.set(k * breit, k, k * breit);
       p.set(a.x, a.z - m.fuss * k, a.y);
       a.matrix = new M().compose(p, q.setFromEuler(e), s);
       a.wirklich = clip;
@@ -624,6 +675,11 @@ export class Figuren {
       sp.lid += ((LID[clip] ?? 0) - sp.lid) * Math.min(1, Math.max(0, zeit - (sp.lidzeit ?? zeit)) * 2.5);
       sp.lidzeit = zeit;
       a.lid = sp.lid;
+      const art = !a.lauf && EIGENART[clip];
+      if (art && !a.geraet.length) {
+        const wahl = art[Math.floor(zufall(Math.abs(Math.round(a.id)) || 0, 6) * art.length)];
+        if (m.clips[wahl]) a.clip = wahl;
+      }
       sp.clip = clip;
       sp.takt = a.takt;
       sp.phase = a.phase;

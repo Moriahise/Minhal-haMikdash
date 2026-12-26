@@ -9,7 +9,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { dedup, prune, quantize, reorder, resample, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 
-const ORT = path.resolve(import.meta.dirname, '../public/models');
+const ORT = process.env.ZIEL || path.resolve(import.meta.dirname, '../public/models');
 await MeshoptEncoder.ready;
 await MeshoptDecoder.ready;
 const io = new NodeIO()

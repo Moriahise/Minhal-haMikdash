@@ -1240,7 +1240,7 @@ export function baueMikdash(o) {
           z: z + 50.1,
           breite: 2.6,
           hoehe: 4.6,
-          licht: i ? 0 : 42,
+          licht: i ? 0 : 13,
         });
         for (const q of [-0.5, 0.5])
           m.beam(

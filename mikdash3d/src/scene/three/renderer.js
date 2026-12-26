@@ -24,8 +24,8 @@ import { chipname, eingebaut, Grafikuhr } from './grafikchip.js';
 // figur, baum: Bildhöhe in Pixeln, unter der die leichte Fassung genügt; takt: ms zwischen zwei Schattenkarten
 const STUFEN = {
   hoch: { pixel: 2, schatten: 4096, figur: 50, baum: 120, takt: 45 },
-  mittel: { pixel: 1.5, schatten: 2048, figur: 80, baum: 180, takt: 60 },
-  schnell: { pixel: 1, schatten: 1024, figur: 170, baum: 320, takt: 110 },
+  mittel: { pixel: 1.5, schatten: 2048, figur: 100, baum: 180, takt: 60 },
+  schnell: { pixel: 1, schatten: 1024, figur: 190, baum: 320, takt: 110 },
 };
 const SPEICHER = 'minhal_3d_grafik',
   SPROSSE = 'minhal_3d_sprosse',
@@ -253,6 +253,7 @@ class Renderer {
       elapsed,
       fest.lichteinheit || 1,
       (f) => Math.max(roomView ? 0.6 : this.himmel.nacht, 1 - this.lichtraum.bei(f.x, f.z + f.hoehe, f.y) * 1.3),
+      lage.sonne,
     );
     this.schattentakt(ms, st);
     this.chipuhr.beginne();

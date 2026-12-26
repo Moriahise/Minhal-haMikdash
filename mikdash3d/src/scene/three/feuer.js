@@ -5,18 +5,25 @@ import { uhr } from './materialien.js';
 const STAERKE = 11, // Leuchtkraft einer Fackel (licht 1) bei Nacht
   ABNAHME = 1.05; // sanfter als in Wirklichkeit (2), denn auch das Auge gewöhnt sich: nah nicht grell, fern noch zu sehen
 const RAUSCHEN = `float hh(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453);}float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+vec2(1,1)),f.x),f.y);}float ff(vec2 p){return nn(p)*.55+nn(p*2.1+3.)*.3+nn(p*4.3+7.)*.15;}`;
-const VS = `attribute vec4 aOrt;attribute vec2 aMass;attribute float aKeim;varying vec2 vUv;varying float vKeim;
-void main(){vUv=uv;vKeim=aKeim;vec3 rechts=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));vec3 p=aOrt.xyz+rechts*position.x*aMass.x+vec3(0.,(position.y+.5)*aMass.y,0.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
-const FLAMME = `precision highp float;varying vec2 vUv;varying float vKeim;uniform float uUhr;${RAUSCHEN}
+const VS = `attribute vec4 aOrt;attribute vec2 aMass;attribute float aKeim;uniform vec3 uSonne;varying vec2 vUv;varying float vKeim,vSeite;
+void main(){vUv=uv;vKeim=aKeim;vec3 rechts=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));vSeite=dot(rechts,uSonne);vec3 p=aOrt.xyz+rechts*position.x*aMass.x+vec3(0.,(position.y+.5)*aMass.y,0.);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`;
+// Am Tag deckt die Flamme, was hinter ihr liegt, sonst wäre sie vor hellem Stein nur weiß; nachts leuchtet sie allein.
+const FLAMME = `precision highp float;varying vec2 vUv;varying float vKeim;uniform float uUhr,uNacht;${RAUSCHEN}
 void main(){vec2 p=vUv;float t=uUhr*1.7+vKeim*17.;float w=ff(vec2(p.x*3.+vKeim*9.,p.y*2.4-t))-.5;p.x+=w*.42*p.y;float b=mix(.36,.04,pow(p.y,.75));float f=smoothstep(b,b*.25,abs(p.x-.5))*smoothstep(1.,.45,p.y+w*.7)*smoothstep(0.,.05,p.y);
- float kern=smoothstep(b*.7,0.,abs(p.x-.5))*(1.-p.y);vec3 c=mix(vec3(2.6,.55,.06),vec3(3.6,2.1,.62),clamp(kern*1.6,0.,1.));gl_FragColor=vec4(c,f*.92);if(gl_FragColor.a<.01)discard;
+ float kern=smoothstep(b*.7,0.,abs(p.x-.5))*(1.-p.y);vec3 c=mix(vec3(2.6,.55,.06),vec3(3.6,2.1,.62),clamp(kern*1.6,0.,1.));float a=f*.92;if(a<.01)discard;gl_FragColor=vec4(c*mix(.5,1.,uNacht),1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
+ gl_FragColor=vec4(gl_FragColor.rgb*a,a*.9*(1.-uNacht));
 }`;
-// Die Rauchsäule steigt senkrecht: »Kein Wind bezwang die Rauchsäule« (Avot 5:5).
-const RAUCH = `precision highp float;varying vec2 vUv;varying float vKeim;uniform float uUhr;uniform float uHell;${RAUSCHEN}
-void main(){vec2 p=vUv;float t=uUhr*.16;float b=mix(.10,.34,pow(p.y,.6));float w=(ff(vec2(p.x*3.5,p.y*5.5-t*3.))-.5);float x=abs(p.x-.5+w*.13*p.y);float d=ff(vec2(p.x*7.+vKeim*5.,p.y*15.-t*8.));float a=smoothstep(b,b*.15,x)*smoothstep(.1,.75,d)*smoothstep(0.,.03,p.y)*pow(1.-p.y,1.35);
- vec3 c=mix(vec3(.42),vec3(.86),d)*uHell;gl_FragColor=vec4(c,a*.62);if(gl_FragColor.a<.004)discard;
+// »Der Wind bezwang die Rauchsäule nicht« (Awot 5:5): Sie bleibt beisammen und wiegt sich nur wie eine Palme, »kommt und
+// geht, aber zerstreut sich nicht« (Joma 21b). In ihr wandern Ballen aufwärts; die Sonne beleuchtet sie von einer Seite.
+const RAUCH = `precision highp float;varying vec2 vUv;varying float vKeim,vSeite;uniform float uUhr,uHell;${RAUSCHEN}
+float ballen(vec2 q){float a=ff(q),b=ff(q*1.9+vec2(5.,2.)+a);return a*.62+b*.38;}
+void main(){vec2 p=vUv;float t=uUhr*.05,s=(p.x-.5)*2.+p.y*p.y*(.26*sin(uUhr*.21)+.12*sin(uUhr*.37+p.y*2.));float b=mix(.13,.4,pow(p.y,.7));vec2 q=vec2(s*3.2/(.55+b)+vKeim*9.,p.y*17.-t*17.);
+ float d=ballen(q);float r=abs(s)/b,kern=1.-smoothstep(.45,1.35,r+(d-.5)*1.5);
+ float fein=smoothstep(.22,.62,d+(1.-r)*.22);float a=kern*mix(.55,1.,fein)*smoothstep(0.,.035,p.y)*pow(1.-p.y,.85);
+ float h=ballen(q+vec2(.35*sign(vSeite+.001),.3));float licht=.62+.3*(s/b)*vSeite+(d-h)*1.5*(.4+abs(vSeite));
+ vec3 c=mix(vec3(.36,.35,.35),vec3(.93,.92,.9),clamp(licht,0.,1.))*uHell;gl_FragColor=vec4(c,a*.74);if(gl_FragColor.a<.004)discard;
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`;
@@ -28,7 +35,7 @@ void main(){float r=length(vUv-.5)*2.;float a=pow(max(0.,1.-r),2.6);float t=uUhr
  #include <colorspace_fragment>
 }`;
 class Karten {
-  constructor(gruppe, fragment, uniforms, additiv, max = 220) {
+  constructor(gruppe, fragment, uniforms, art, max = 220) {
     const g = new THREE.InstancedBufferGeometry(),
       p = new THREE.PlaneGeometry(1, 1);
     g.index = p.index;
@@ -48,7 +55,9 @@ class Karten {
         transparent: true,
         depthWrite: false,
         side: THREE.DoubleSide,
-        blending: additiv ? THREE.AdditiveBlending : THREE.NormalBlending,
+        blending: { flamme: THREE.CustomBlending, schein: THREE.AdditiveBlending, rauch: THREE.NormalBlending }[art],
+        blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor,
       }),
     );
     this.mesh.frustumCulled = false;
@@ -78,11 +87,13 @@ class Karten {
 }
 export class Feuer {
   constructor(gruppe) {
-    this.flammen = new Karten(gruppe, FLAMME, { uUhr: uhr }, true);
     this.nacht = { value: 0 };
-    this.schein = new Karten(gruppe, SCHEIN, { uUhr: uhr, uNacht: this.nacht }, true);
+    this.sonne = { value: new THREE.Vector3(0, 1, 0) };
     this.hell = { value: 1 };
-    this.rauch = new Karten(gruppe, RAUCH, { uUhr: uhr, uHell: this.hell }, false, 12);
+    const gemeinsam = { uUhr: uhr, uNacht: this.nacht, uSonne: this.sonne, uHell: this.hell };
+    this.flammen = new Karten(gruppe, FLAMME, gemeinsam, 'flamme');
+    this.schein = new Karten(gruppe, SCHEIN, gemeinsam, 'schein');
+    this.rauch = new Karten(gruppe, RAUCH, gemeinsam, 'rauch', 12);
     // Feste Anzahl: ein Wechsel der Lichterzahl würde alle Shader neu übersetzen.
     this.lichter = Array.from({ length: 4 }, () => {
       const l = new THREE.PointLight('#ff9d4a', 0, 60, ABNAHME);
@@ -93,8 +104,9 @@ export class Feuer {
     this.plaetze = this.lichter.map(() => ({ wer: null, kraft: 0, f: null }));
     this.zuletzt = 0;
   }
-  /** @param dunkel (Flamme) → 0 … 1: so dunkel ist es an ihrem Ort */
-  setze(flammen, rauch, nacht, auge, zeit, einheit = 1, dunkel = () => nacht) {
+  /** @param dunkel (Flamme) → 0 … 1: so dunkel ist es an ihrem Ort; sonne: Richtung zu ihr */
+  setze(flammen, rauch, nacht, auge, zeit, einheit = 1, dunkel = () => nacht, sonne = null) {
+    if (sonne) this.sonne.value.copy(sonne);
     this.flammen.setze(flammen);
     this.nacht.value = nacht;
     this.schein.setze(nacht > 0.05 ? flammen.filter((f) => f.licht !== 0) : [], 6.5);

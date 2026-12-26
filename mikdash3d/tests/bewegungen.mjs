@@ -1,11 +1,11 @@
-// Prüft die Bewegungen der Nachtwache in kohen.glb und levi.glb und ihre Wiedergabe. Läuft ohne Browser und Server.
+// Prüft alle Modelle (Netze, Lider, Aufwand) sowie die Bewegungen der Nachtwache in kohen.glb und levi.glb und ihre Wiedergabe. Läuft ohne Browser und Server.
 //   npm run test:bewegungen
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { erzeugeKern } from '../src/kern/kern.js';
+import { AUGE, lidschluss } from '../src/scene/three/augen.js';
 import { Figuren } from '../src/scene/three/figuren.js';
 
 // kernfiguren.js hängt über human3 an der Seite; für die reine Auswahl der Bewegung genügt ein Platzhalter.
@@ -38,32 +38,77 @@ const NACHT = {
   StaffIdle: [4, null, ['StaffIdle', 0]],
   StaffTap: [1.2, ['StaffIdle', 0], ['StaffIdle', 0]],
 };
-// Netze und frühere Bewegungen: Prüfsummen der Dateien vor dem Nachtrag (Stand 037db4d)
-const VORHER = {
-  kohen: '447a2587ec18b7491b8ee89523ee018c',
-  levi: 'afc6c2cf0696e27fd1f5f2f5191ccee0',
-};
-const summe = (j, daten) => createHash('sha256').update(JSON.stringify(j)).update(daten).digest('hex').slice(0, 32);
-/** Datei ohne alles, was werkzeuge/figuren.mjs --nachtrag angehängt hat */
-function ohneNachtrag(roh) {
-  const lang = roh.readUInt32LE(12),
-    j = JSON.parse(roh.subarray(20, 20 + lang)),
-    n = j.extras?.nachtrag;
-  if (n) {
-    for (const k of ['accessors', 'bufferViews', 'meshes', 'nodes', 'animations']) j[k].length = n[k];
-    j.nodes[j.scenes[j.scene ?? 0].nodes[0]].children.length = n.kinder;
-    j.buffers[0].byteLength = n.bytes;
-    delete j.extras;
+const GROB = { kohen_gadol: 5200, pilger: 3400, gelehrter: 3400 }; // Dreiecke der fernen Fassung, sonst 2800
+const MENSCHEN = ['kohen', 'kohen_gadol', 'kohen_gadol_weiss', 'levi', 'pilger', 'pilgerin', 'arbeiter', 'gelehrter'];
+
+// Alle Modelle: Netze, Lider, Aufwand der fernen Fassung, eigene Farbe des Umhangs
+let summe = 0;
+for (const name of [...MENSCHEN, 'schaf', 'ziege', 'rind', 'rind_bikkurim', 'para', 'esel']) {
+  const roh = readFileSync(new URL(`../public/models/${name}.glb`, import.meta.url)),
+    gltf = await new GLTFLoader()
+      .setMeshoptDecoder(MeshoptDecoder)
+      .parseAsync(roh.buffer.slice(roh.byteOffset, roh.byteOffset + roh.length), ''),
+    netze = {};
+  summe += roh.length;
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((n) => n.isMesh && (netze[n.name] = n));
+  const zahl = (fern) =>
+    Object.entries(netze)
+      .filter(([n]) => !n.startsWith('prop_') && n.endsWith('_LOD1') === fern)
+      .reduce((a, [, n]) => a + n.geometry.index.count / 3, 0);
+  pruefe(`${name}: ferne Fassung leicht`, zahl(true) <= (GROB[name] ?? 2800), zahl(true));
+  pruefe(`${name}: nahe Fassung unter 40 000`, zahl(false) < 40000, zahl(false));
+  if (!MENSCHEN.includes(name)) continue;
+  for (const n of ['haut', 'lid', 'auge', 'haar']) pruefe(`${name}: Netz ${n}`, !!netze[n]);
+  if (netze.mantel) pruefe(`${name}: Umhang hat eigenen Stoff`, netze.mantel.material.name === 'mantel');
+  for (const c of ['Idle2', 'Idle3', 'Walk2'])
+    pruefe(`${name}: Bewegung ${c}`, gltf.animations.some((a) => a.name === c)); // prettier-ignore
+  // Offen liegt das Auge frei, geschlossen treffen sich die Lider vor ihm.
+  const p = new THREE.Vector3(),
+    rand = [1e9, -1e9],
+    spalt = [1e9, -1e9];
+  let vorn = 1e9;
+  for (let i = 0; i < netze.lid.geometry.attributes.position.count; i++) {
+    netze.lid.getVertexPosition(i, p);
+    const oben = p.y > AUGE.y,
+      zu = lidschluss(p.toArray());
+    if (Math.abs(p.x - AUGE.x) > 0.003 || p.z < AUGE.z + AUGE.r * 0.85) continue;
+    rand[+oben] = oben ? Math.min(rand[1] < 0 ? 1e9 : rand[1], p.y) : Math.max(rand[0] > 1e8 ? -1e9 : rand[0], p.y);
+    spalt[+oben] = oben
+      ? Math.min(spalt[1] < 0 ? 1e9 : spalt[1], zu[1])
+      : Math.max(spalt[0] > 1e8 ? -1e9 : spalt[0], zu[1]);
+    vorn = Math.min(vorn, Math.hypot(zu[0] - AUGE.x, zu[1] - AUGE.y, zu[2] - AUGE.z));
   }
-  return [j, roh.subarray(28 + lang, 28 + lang + j.buffers[0].byteLength)];
+  pruefe(`${name}: Augen offen`, rand[1] - rand[0] > 0.006, rand);
+  pruefe(`${name}: Augen schließen sich`, Math.abs(spalt[1] - spalt[0]) < 0.0012, spalt);
+  pruefe(`${name}: Lid liegt vor dem Auge`, vorn > AUGE.r * 1.03, vorn);
+  // Zwei Flügel mit je 36 Schellen (Rambam, Klei HaMikdasch 9:4): je Schelle ein eigenes Stück am Saum
+  if (name === 'kohen_gadol') {
+    const g = netze.gold.geometry,
+      eltern = Array.from({ length: g.attributes.position.count }, (_, i) => i),
+      wurzel = (i) => (eltern[i] === i ? i : (eltern[i] = wurzel(eltern[i]))),
+      orte = new Map();
+    for (let i = 0; i < g.attributes.position.count; i++) {
+      netze.gold.getVertexPosition(i, p);
+      const k = p.toArray().map((w) => Math.round(w * 2e4)).join(); // prettier-ignore
+      orte.has(k) ? (eltern[wurzel(i)] = wurzel(orte.get(k))) : orte.set(k, i);
+    }
+    for (let i = 0; i < g.index.count; i += 3)
+      for (const k of [1, 2]) eltern[wurzel(g.index.getX(i + k))] = wurzel(g.index.getX(i));
+    const schellen = new Map();
+    for (let i = 0; i < g.attributes.position.count; i++) {
+      netze.gold.getVertexPosition(i, p);
+      if (p.y < 0.4) schellen.set(wurzel(i), p.z > 0);
+    }
+    const vorne = [...schellen.values()].filter(Boolean).length;
+    pruefe('Meil: 72 Schellen, 36 je Flügel', schellen.size === 72 && vorne === 36, [schellen.size, vorne]);
+  }
 }
+pruefe('alle Modelle zusammen unter 4,2 MB', summe < 4.2e6, summe);
 
 for (const name of ['kohen', 'levi']) {
   const roh = readFileSync(new URL(`../public/models/${name}.glb`, import.meta.url)),
-    alt = summe(...ohneNachtrag(roh));
-  pruefe(`${name}: Netze und frühere Bewegungen unverändert`, alt === VORHER[name], alt);
-
-  const gltf = await new GLTFLoader()
+    gltf = await new GLTFLoader()
       .setMeshoptDecoder(MeshoptDecoder)
       .parseAsync(roh.buffer.slice(roh.byteOffset, roh.byteOffset + roh.length), ''),
     szene = gltf.scene,

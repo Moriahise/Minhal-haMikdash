@@ -110,6 +110,48 @@ Eine Reihenfolge ist strittig: Die Mischna nennt das Los vor der Untersuchung de
 - Die Paraschalieder dauern rund 15 bis 75 Minuten. Wo nur einige Verse zur Handlung gehören, beginnt und endet das Lied an
   diesen Versen; die Leiste nennt sie.
 
+## Gewänder, Menschen und Tiere
+
+»Rambam« meint hier Hilchot Klei HaMikdasch. Was keine Stelle hat, steht als Annahme darunter.
+
+| Gewand            | Gezeigt                                                                                                                                             | Quelle                                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Zahl der Gewänder | Kohen vier, Kohen Gadol acht, an Jom Kippur im Inneren vier weiße                                                                                   | Joma 7:5; Wajikra 16:4; Rambam 8:1–3                   |
+| Kutonet           | weiß, bis über die Ferse; das Kästchengewebe (Taschbez) ist nur angedeutet; Ärmel eigens gewebt, angenäht, bis zur Handwurzel, so weit wie die Hand | Schemot 28:39–40; Rambam 8:16–17                       |
+| Michnasajim       | bis zum Knie; von der Kutonet verdeckt, deshalb nicht modelliert                                                                                    | Schemot 28:42; Rambam 8:18                             |
+| Awnet             | drei Finger breit, Windung über Windung, in Höhe der Ellenbogen                                                                                     | Rambam 8:19; 10:1–2; Jecheskel 44:18; Sewachim 18b–19a |
+| Enden des Awnet   | hängen bis zu den Knöcheln                                                                                                                          | Josephus, Altertümer 3,7,2                             |
+| Migbaat           | 16 Ellen, wie ein Hut gewickelt                                                                                                                     | Schemot 28:40; Rambam 8:2; 8:19                        |
+| Miznefet          | 16 Ellen, gewickelt wie ein Verband                                                                                                                 | Schemot 28:39; Rambam 8:2; 8:19                        |
+| Meil              | ganz Techelet, ohne Ärmel, zwei Flügel, nur am Hals verbunden                                                                                       | Schemot 28:31–32; Rambam 9:3                           |
+| Saum des Meil     | 72 Schellen, 36 je Flügel, dazwischen geschlossene Granatäpfel                                                                                      | Schemot 28:33–34; Rambam 9:4; Sewachim 88b             |
+| Ephod             | auf dem Rücken von den Ellenbogen bis zu den Füßen, Cheschew, zwei Schulterstücke mit viereckigem Schoham in Gold                                   | Schemot 28:6–12; Rambam 9:9                            |
+| Choschen          | vier Reihen zu drei Steinen, goldene Schnüre oben, Schnur aus Techelet unten                                                                        | Schemot 28:15–28; Rambam 9:10                          |
+| Farben der Steine | nach den Fahnen der Stämme                                                                                                                          | Bamidbar Rabba 2:7                                     |
+| Ziz               | zwei Finger breit, von Ohr zu Ohr, Schnur aus Techelet; darüber Haar, dann die Miznefet                                                             | Rambam 9:1–2; 10:3; Sewachim 19a                       |
+| Barfuß            | nichts trennt den Fuß vom Boden                                                                                                                     | Rambam, Biat HaMikdasch 5:17                           |
+| Levi’im           | weißes Leinen                                                                                                                                       | Diwrei HaJamim II 5:12                                 |
+| Pilger            | viereckiger Umhang mit Zizit und einem Faden Techelet; ohne Stock, Schuhe und Geldgürtel                                                            | Bamidbar 15:38; Dewarim 22:12; Berachot 9:5            |
+| Kopf der Frauen   | bedeckt                                                                                                                                             | Ketubot 72a; Nedarim 30b                               |
+
+| Tiere und Rauch    | Gezeigt                                                                     | Quelle             |
+| ------------------ | --------------------------------------------------------------------------- | ------------------ |
+| Schaf              | breiter Fettschwanz (Alja)                                                  | Wajikra 3:9        |
+| Rind der Bikkurim  | vergoldete Hörner, Kranz aus Ölzweig                                        | Bikkurim 3:3       |
+| Para Aduma         | rot; auch Hörner und Klauen nicht schwarz                                   | Para 2:2; 2:5      |
+| Rauch der Maaracha | bleibt als Säule beisammen, wiegt sich wie eine Palme, zerstreut sich nicht | Awot 5:5; Joma 21b |
+
+**Meinungen.** Der Awnet des gewöhnlichen Kohen ist nach Rabbi aus Leinen und gefärbter Wolle, nach Rabbi Elasar b’Rabbi
+Schimon ganz aus Leinen (Joma 12b); gezeigt ist die erste, wie Rambam 8:1. Raschi (zu Schemot 28:4) versteht den Meil als eine
+Art Hemd und das Ephod als Schürze am Rücken; der Meil folgt Rambam 9:3. Rabbi Dossa zählt 36 Schellen statt 72 (Sewachim 88b).
+Josephus gibt dem Awnet vier Finger statt drei und sagt, dass der Kohen die Enden beim Dienst über die linke Schulter wirft;
+gezeigt hängen sie immer. Den Awnet des Kohen Gadol verdeckt an den übrigen Tagen der Meil (Rambam 10:3).
+
+**Annahmen.** Alle Gesichter, Bärte und Haarfarben sind erfunden und stellen niemanden dar. Ebenso angenommen: die Muster und
+genauen Farbtöne von Awnet und Ephod; Form der Steine; der Name auf dem Ziz ist nicht ausgeschrieben; Gürtel und Kopfbedeckung
+der Levi’im; Schnitt, Farben und Streifen der Pilgerkleidung; die Kopfbedeckung der Männer, denn Männer gingen teils bedeckt,
+teils unbedeckt (Nedarim 30b); kurzes Hemd der Arbeiter; Rasse, Fell und Hörner der Tiere.
+
 ## Unterschiedliche Meinungen
 
 - **Kammern der Asara.** Der gedruckte Text (Middot 5:3–4) nennt Melach, Parwa, Madichin im Norden und Ez, Gola, Gasit im Süden. Rambam (5:17) hat es umgekehrt. Umschaltbar.
@@ -144,8 +186,7 @@ Eine Reihenfolge ist strittig: Die Mischna nennt das Los vor der Untersuchung de
 - Lage der Tore und Kammern entlang der Mauern, Tiefe der Hallen, Höhe der Empore
 - Anstieg des Berges um 10 Ellen nach Westen, Gelände und Bewuchs
 - An den Wallfahrtsfesten beginnt das Entaschen schon mit der ersten Nachtwache (Joma 1:8); gezeigt ist die gewöhnliche Zeit.
-- Uhrzeiten der Dienste, Zahl der Pilger, Gesichter und Farbtöne
-- Kleidung der Levi’im: schlichtes Weiß
+- Uhrzeiten der Dienste, Zahl der Pilger
 
 ## Bewusst nicht gezeigt
 
