@@ -530,11 +530,14 @@ async function zuschauen(s, pruefe) {
   /** Stellt die Uhr auf eine Sekunde des Dienstes und wartet auf den Platz, der dann gilt */
   const bei = (sek, nr) =>
     s
-      .evaluate((sek) => {
-        const e = P.e.events[P.a.mikdash.szene];
-        P.e.sim.running = false;
-        P.e.sim.h = e.h + sek / 3600;
-      }, sek)
+      .waitForFunction(() => P.e.events[P.a.mikdash.szene]) // gleich nach der Wahl steht der Dienst noch nicht fest
+      .then(() =>
+        s.evaluate((sek) => {
+          const e = P.e.events[P.a.mikdash.szene];
+          P.e.sim.running = false;
+          P.e.sim.h = e.h + sek / 3600;
+        }, sek),
+      )
       .then(() =>
         s.waitForFunction(
           (nr) => {
