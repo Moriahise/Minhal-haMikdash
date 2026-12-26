@@ -5,7 +5,7 @@ import asche from '../../dienste/terumat-hadeschen.js';
 import blatt, { DIENSTE, LOSE, SAETZE } from '../../dienste/vier-lose.js';
 import { HAUFEN, ICH, MEMUNE, fingerreihe, gasit, lageDesKohen } from '../../kern/rollen/kohen.js';
 import { ALTAR } from '../../mikdash/masse.js';
-import { LEUCHT, SILBER } from '../../mikdash/stoffe.js';
+import { LEUCHT } from '../../mikdash/stoffe.js';
 import { H, W } from '../../ui/karte.js';
 import { erzeugeAufgabe } from './aufgabe.js';
 
@@ -349,20 +349,20 @@ export function zeichneAsche(netz, z, kammern, { auge, d, neige, weite }) {
   const [s, c] = [Math.sin(d), Math.cos(d)],
     hochkant = W < H,
     // Rechts vorn, wo der Aufgabenkasten sie nicht verdeckt
-    seite = Math.min(1, 1.15 * Math.tan(weite / 2) * (W / H)),
-    unten = hochkant ? 0.5 : 0.82,
+    seite = Math.min(1.35, 1.5 * Math.tan(weite / 2) * (W / H)),
+    unten = hochkant ? 0.36 : 0.85,
     tief = Math.min(0, neige) * 0.5,
     // Das Blatt steigt nach vorn etwas an, damit man die Kohlen darauf sieht.
     // v = nach vorn, r = nach rechts, h = unter dem Auge
     p = (v, r, h) => [auge[0] + s * v - c * (seite + r), auge[1] - unten - h + tief, auge[2] + c * v + s * (seite + r)],
-    silber = '#c9ccd1',
+    silber = '#c3c9d2',
     hoch = ([x, h, y], um) => [x, h + um, y];
-  netz.beam(p(0.7, 0.18, 0.3), p(1.92, 0, 0), 0.045, silber, 8, SILBER);
+  netz.beam(p(0.7, 0.18, 0.3), p(1.92, 0, 0), 0.045, silber, 8);
   const [l, r, L, R] = [p(1.9, -0.28, 0), p(1.9, 0.28, 0), p(2.6, -0.34, -0.06), p(2.6, 0.34, -0.06)];
-  netz.quad(l, r, R, L, silber, SILBER, [0, 1, 0]);
-  netz.quad(l, L, hoch(L, 0.06), hoch(l, 0.07), silber, SILBER);
-  netz.quad(r, R, hoch(R, 0.06), hoch(r, 0.07), silber, SILBER);
-  netz.quad(l, r, hoch(r, 0.07), hoch(l, 0.07), silber, SILBER);
+  netz.quad(l, r, R, L, silber, [0, 1, 0]);
+  netz.quad(l, L, hoch(L, 0.06), hoch(l, 0.07), silber);
+  netz.quad(r, R, hoch(R, 0.06), hoch(r, 0.07), silber);
+  netz.quad(l, r, hoch(r, 0.07), hoch(l, 0.07), silber);
   if (!w.glut) return;
   for (const [v, q, g, farbe, stoff] of [
     [2.14, 0, 0.19, '#6e655c'],
