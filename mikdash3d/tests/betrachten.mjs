@@ -617,7 +617,14 @@ for (const [g, thema] of [
               return c.getImageData(0, 0, b.width, b.height).data;
             }),
           );
-          return a.length === b.length ? a.reduce((n, v, i) => n + (Math.abs(v - b[i]) > 12), 0) : -1;
+          if (a.length !== b.length) return 'andere Größe';
+          const wo = []; // [x, y, Kanal, vorher, nachher], damit im Protokoll steht, was sich geändert hat
+          a.forEach((v, i) => {
+            const p = i >> 2;
+            if (Math.abs(v - b[i]) > 12) wo.push([p % innerWidth, Math.floor(p / innerWidth), i % 4, v, b[i]]);
+          });
+          const unter = (([x, y] = []) => (x === undefined ? '' : document.elementFromPoint(x, y)?.outerHTML.slice(0, 120)))(wo[0]); // prettier-ignore
+          return wo.length ? { zahl: wo.length, unter, wo: wo.slice(0, 12) } : 0;
         },
         [bildVorher, await bild()],
       );
