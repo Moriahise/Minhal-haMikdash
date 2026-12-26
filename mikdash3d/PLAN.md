@@ -279,9 +279,30 @@ Keritot 6a–b, Jeruschalmi Joma 4:5, Rambam, Klei HaMikdasch 2 und Temidin 3. D
 | 9       | Zweimal im Jahr zurück in den Mörser; im Sommer ausgebreitet, in der Regenzeit gehäuft                                                                            | Keritot 6b; Rambam 2:7 |
 | 10      | Am Tag vor Jom Kippur die drei Mane noch einmal, »fein vom Feinen«                                                                                                | Keritot 6b; Rambam 2:3 |
 
-- **Ort:** Die Arbeit geschieht im Heiligen (Rambam 2:6). Das Beit Awtinas war aber ein Obergemach am Tor (Tamid 1:1; Rambam,
+- **Ort:** Die Arbeit geschieht im Heiligen (Rambam 2:6); »in der Asara mischten sie« (Raschi zu Keritot 6a). Das Beit Awtinas war aber ein Obergemach am Tor (Tamid 1:1; Rambam,
   Beit HaBechira 8:5), und Obergemächer sind nicht geheiligt (Pessachim 85b; Rambam, Beit HaBechira 6:7). Deshalb stehen Waage
   und Mörser auf dem Boden der Asara; die genaue Stelle ist Annahme. Der heutige Kartentext zum Beit Awtinas wird angepasst.
+- **Welche Pflanze?** Grundlage ist deine Seite `gewuerze.html` mit ihrer Einteilung einig, meist einig, strittig. In den
+  Schalen liegt die verbreitete Deutung, als solche gekennzeichnet; die Karte nennt die Meinungen. Die folgende Tabelle gibt nur
+  wieder, was ich am Urtext nachgelesen habe:
+
+| Gewürz         | Meinungen, am Urtext geprüft                                                                                                                                               |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Zori           | Harz vom Kataf (Rabban Schimon ben Gamliel, Keritot 6a; Raschi; Ramban zu Schemot 30:34); das Holz des Balsambaums (Rambam 2:4)                                            |
+| Ziporen        | was man zum Räuchern nimmt (Rambam 2:4); »eine Klaue, die aus dem Meer kommt« (Ramban zu 30:34); der Talmud zählt sie zu dem, was aus dem Boden wächst (Keritot 6b)        |
+| Chelbena       | Galbanum (Raschi); wie schwarzer Honig, von Bäumen in griechischen Städten (Rambam 2:4). Sie riecht schlecht und gehört dazu, wie die Übertreter zur Gemeinde (Keritot 6b) |
+| Mor            | Moschus (Rambam 1:3; Rav Saadia nach Ibn Esra zu 30:23); Raawad lehnt das ab; Myrrhe, ein Harz (Ramban zu 30:23)                                                           |
+| Schibolet Nerd | Sunbul (Rambam 2:4); sieht aus wie eine Ähre (Raschi zu 30:34)                                                                                                             |
+| Karkom         | Safran (Rambam 2:4)                                                                                                                                                        |
+| Kinamon        | Rinde (Raschi); Adlerholz (Rambam 2:4); ein duftendes Gras (Ramban zu 30:23)                                                                                               |
+| Kilufa         | eine Zimtart (Rambam 2:4); ein Gewürz mit Namen Kinamon (Raschi zu Keritot 6a)                                                                                             |
+| Kipat HaJarden | Ambra (Rambam 2:4); ein Kraut am Ufer des Jarden (Raschi zu Keritot 6a)                                                                                                    |
+
+- **Noch nicht am Urtext geprüft** und deshalb vorerst nicht im Modell: Rav Hai Gaon zu Kinamon, Rav Saadia zu Nataf und Narde,
+  Septuaginta und Josephus zu Kezia, die heutigen Vorschläge zu Ziporen, Koscht und Maale Aschan.
+- **Damals · Heute · Künftig** nach deiner Startseite: damals Herstellung und Dienst; heute lernen und die Worte sagen
+  (»Mein Gebet stehe vor Dir wie Ketoret«, Tehillim 141:2); künftig die elf Gewürze verbindlich bestimmen und wieder darbringen.
+- **Nicht übernommen** werden Räuchermischungen und Parfums deiner Seite; sie sind eigene Kompositionen und kein Teil des Dienstes.
 - **Haus Awtinas:** Es hielt geheim, wie der Rauch gerade aufsteigt, »wie ein Stab«. Meister aus Alexandria konnten mischen,
   aber das nicht. Den Grund erklärte das Haus selbst: damit niemand es für Götzendienst nutzt (Joma 38a). Welches Kraut es war,
   sagt die Karte offen: Das weiß man nicht.
@@ -329,7 +350,7 @@ Quellenprüfung eine Stelle als unbelegt führt, übernehmen wir sie nicht.
 
 | Thema                    | Ausarbeitung                                                                                                                                                                |
 | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ketoret: Herstellung     | deine Seiten `ketoret.html` und `quellen.html`; verlinkt wird, sobald ihre Adresse feststeht                                                                                |
+| Ketoret: Herstellung     | deine Seiten `index.html`, `ketoret.html`, `quellen.html` und `gewuerze.html`; verlinkt wird, sobald ihre Adresse feststeht                                                 |
 | Ketoret                  | [Nigunei HaMo'adim](https://moriahise.github.io/Nigunei-HaMo-adim-veSeder-Ha-Avodot/): Rosch HaSchana I-3, Jom Kippur II-1                                                  |
 | Mikwen und Kammern       | dieselbe Sammlung: Mischmarot 17 (Beit HaMoked) und 19 (sechs Kammern); [Ge'ulla Mikdasch](https://moriahise.github.io/Ge-ulla-Mikdasch/): Mikwaot, Para Aduma, Tumat Kelim |
 | Kijor, Asche, Blut, Wein | [Korbanot baMikdash](https://moriahise.github.io/korbanot-bamikdash/): Schacharit I–XVI und Haschlamot                                                                      |
