@@ -436,8 +436,8 @@ export function erzeugeGang(
       const f = ich();
       return [f.x, f.y, d];
     },
-    /** Versetzt die eigene Figur, etwa an einen Ort aus dem Menü */
-    stelle([x, y, blick]) {
+    /** Versetzt die eigene Figur, etwa an einen Ort aus dem Menü: [x, y, Blickrichtung, Neigung] */
+    stelle([x, y, blick, neigung = 0]) {
       los();
       kern.befehl({ wer: ICH, art: 'fort' });
       kern.befehl({ art: 'dazu', figur: { id: ICH, art: 'spieler', steuert: 'spieler', x, y, d: blick } });
@@ -446,7 +446,7 @@ export function erzeugeGang(
       figuren.nach();
       gesendet = '';
       d = blick;
-      neige = 0;
+      neige = neigung;
       hoehe = ich().z;
     },
     geheZu(ziel) {

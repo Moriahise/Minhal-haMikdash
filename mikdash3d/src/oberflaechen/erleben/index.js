@@ -13,23 +13,25 @@ import { LOSE } from '../../dienste/vier-lose.js';
 import { erzeugeKohen } from '../../kern/rollen/kohen.js';
 import { PERSON, PERSONEN, erzeugePilger } from '../../kern/rollen/pilger.js';
 import { POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
-import { ECHTZEIT, events, modal, plan, refresh, save, sim, toast } from '../../simulation/engine.js';
+import { ECHTZEIT, NACH_UHR, events, modal, plan, refresh, save, sim, toast } from '../../simulation/engine.js';
 import { sunlight } from '../../simulation/tagesablauf.js';
 import { erzeugeTon } from '../../ton/index.js';
 import { klangraum } from '../../ton/raum.js';
 import { view } from '../../ui/karte.js';
 import { daempfe } from '../../ui/musik.js';
 import { roomView } from '../../ui/raumpanel.js';
+import { begleitung } from '../erklaerung.js';
 import { erzeugeAnsicht } from '../betrachten/index.js';
 import { neu, schreibe, seitenmenue, unterseite } from '../betrachten/hilfen.js';
 import { dienstname, gezeigt, inDenMikdash, setzeBegleiter, setzeFolge, stelleUhr } from '../betrachten/szene.js';
 import { wechsle } from '../rahmen.js';
 import { erzeugeGang } from './gehen.js';
 import { erzeugeKohenspiel, zeichneAsche } from './kohen.js';
-import { ORTE_ZU_FUSS, platzZum } from './orte.js';
+import { ORTE_ZU_FUSS } from './orte.js';
 import { erzeugePilgerspiel, zeichneAbgelegtes } from './pilger.js';
 import { erzeugeTorklang } from './torklang.js';
 import { erzeugeWachspiel } from './wache.js';
+import { plaetze } from './zuschauer.js';
 
 const WIPPEN = 'minhal_3d_wippen';
 const GERAEUSCHE = 'minhal_3d_geraeusche';
@@ -72,7 +74,7 @@ let gang = null,
   huelle = null,
   letzte = null, // Stufe, auf der man zuletzt stand
   zuletzt = null, // wo man die Ansicht verlassen hat
-  beimDienst = null, // Platz, an den der letzte Dienst einen gebracht hat
+  zuschauer = null, // sieht man einem Dienst zu: { e, liste, nr, ort }; ort = wo man dafür hingestellt wurde
   gefragt = null, // wo man stand, als man ein Ortsschild antippte
   uhr = 0;
 
@@ -319,15 +321,50 @@ const offenerPlatz = (ort) =>
   mikdash.tore !== 'offen' && heilig(ort[0], ort[1]) === 'heichal'
     ? ORTE_ZU_FUSS.find((o) => o.id === 'ulam').ort
     : ort;
-/** Bringt einen dorthin, wo ein Dienst zu sehen ist; wer schon in der Nähe steht, bleibt stehen. */
+/** Welcher Platz gerade gilt. Im Zeitraffer wechselt er nicht, sonst ginge es im Sekundentakt hin und her. */
+const platzNr = (liste, e) =>
+  sim.speed < NACH_UHR
+    ? 0
+    : Math.max(
+        0,
+        liste.findLastIndex((p) => p.ab <= (sim.h - e.h) * 3600 + 0.5),
+      );
+function stelleZuschauer() {
+  gang.stelle(offenerPlatz(zuschauer.liste[zuschauer.nr].platz));
+  zuschauer.ort = gang.ort;
+  letzte = wo(...gang.ort); // keine Tafel über dem, was man gerade sehen will
+  huelle.tafel.classList.remove('er-da');
+}
+function loeseZuschauer() {
+  zuschauer = begleitung.dienst = null;
+}
+/** Stellt einen sofort dorthin, wo ein Dienst zu sehen ist, mit dem Blick auf die Handelnden. */
 function geheZumDienst(e = gezeigt() ?? events[0]) {
   if (!gang) return;
   beendeRolle();
-  const platz = offenerPlatz(platzZum(e)),
-    [x, y] = gang.ort;
-  if (platz === beimDienst && Math.hypot(platz[0] - x, platz[1] - y) < 12) return;
-  beimDienst = platz;
-  gang.stelle(platz);
+  mikdash.tore = torstand(sim.iso, sim.h); // sonst gälte noch das Tor von vor dem Sprung
+  const liste = plaetze(e);
+  zuschauer = { e, liste, nr: platzNr(liste, e), ort: null };
+  begleitung.dienst = e; // Die Karte erklärt den Dienst, nicht den nächsten Ort.
+  stelleZuschauer();
+}
+/** Zieht der Dienst weiter, geht man mit, solange man nicht selbst losgegangen ist. */
+function folgeAlsZuschauer() {
+  if (!zuschauer) return;
+  const [x, y] = gang.ort;
+  if (spiel || gezeigt() !== zuschauer.e || Math.hypot(x - zuschauer.ort[0], y - zuschauer.ort[1]) > 1.5)
+    return loeseZuschauer();
+  const nr = platzNr(zuschauer.liste, zuschauer.e);
+  if (nr <= zuschauer.nr) return;
+  zuschauer.nr = nr;
+  // Kurz abblenden: Ein harter Sprung sähe aus wie ein Fehler.
+  const { blende } = huelle,
+    wer = zuschauer;
+  blende.classList.add('er-zu');
+  setTimeout(() => {
+    if (gang && zuschauer === wer) stelleZuschauer();
+    blende.classList.remove('er-zu');
+  }, 260);
 }
 /** Jede Kammer der Mischna: Man geht hinein, oder es steht da, warum nicht. */
 const kammermenue = () =>
@@ -391,7 +428,7 @@ const ortsmenue = (knopf) =>
             unterzeile: dienstname(gezeigt()),
             gruppe: 'Jetzt',
             handlung: true,
-            wahl: () => ((beimDienst = null), geheZumDienst()),
+            wahl: () => geheZumDienst(),
           },
           {
             ...unterseite('Kammern', '', gehe, 'kammern', 'Jetzt'),
@@ -450,14 +487,16 @@ function beginne(eltern) {
     [name, he, regel, quelle] = ['b', 'span', 'span', 'small'].map((art, i) =>
       neu(art, ['er-name', 'er-he', 'er-regel', 'er-quelle'][i]),
     ),
-    tafel = neu('div', 'er-tafel', name, he, regel, quelle);
+    tafel = neu('div', 'er-tafel', name, he, regel, quelle),
+    blende = neu('div', 'er-blende');
   he.lang = 'he';
   he.dir = 'rtl';
   tafel.setAttribute('role', 'status');
   griff.setAttribute('aria-hidden', 'true');
-  document.body.prepend(griff);
+  blende.setAttribute('aria-hidden', 'true');
+  document.body.prepend(griff, blende);
   eltern.append(feld, tafel);
-  huelle = { eltern, griff, feld, tafel, name, he, regel, quelle };
+  huelle = { eltern, griff, feld, tafel, blende, name, he, regel, quelle };
   ton = erzeugeTon({ an: hoert(), musik: daempfe });
   torklang = erzeugeTorklang({
     ton,
@@ -478,7 +517,7 @@ function richteGang(start, regeln = null) {
     ton,
     torklang,
     ereignis: (e) => {
-      if (e.art === 'tore' && /zu|feier/.test(e.stand) && !spiel && RANG_HOF.has(heilig(...gang.ort)))
+      if (e.art === 'tore' && /zu|feier/.test(e.stand) && !spiel && !zuschauer && RANG_HOF.has(heilig(...gang.ort)))
         toast('Die Tore der Asara sind jetzt geschlossen (Middot 1:9). Unter »Ort« kommst du überallhin.');
       spiel?.tafel?.ereignis(e);
     },
@@ -537,6 +576,7 @@ function takt() {
       toast('Es ist Tag: Die Nachtwache ist zu Ende.');
     } else spiel.tafel.zeige();
   }
+  folgeAlsZuschauer();
   const [x, y] = gang.ort,
     s = wo(x, y),
     { rise, set } = sunlight(sim.iso);
@@ -554,7 +594,7 @@ function takt() {
 function ende() {
   clearTimeout(uhr);
   setzeBegleiter(null);
-  beimDienst = null;
+  loeseZuschauer();
   spiel?.tafel.entferne();
   WACHT.spiel = view.ohneSchilder = false;
   WACHT.kohen = 0;
@@ -563,6 +603,7 @@ function ende() {
   torklang.ende();
   ton.ende();
   huelle.griff.remove();
+  huelle.blende.remove();
   gang = huelle = spiel = ton = torklang = null;
   mikdash.blick = '';
   if (roomView || country.scope !== 'mikdash') waehleBlick('asara', true);

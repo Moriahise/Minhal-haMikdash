@@ -5,7 +5,8 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { erzeugeGelaende } from '../src/kern/gelaende.js';
 import { kammerliste } from '../src/mikdash/kammern.js';
-import { ORTE_ZU_FUSS, platzZum } from '../src/oberflaechen/erleben/orte.js';
+import { ORTE_ZU_FUSS } from '../src/oberflaechen/erleben/orte.js';
+import { ALLE_PLAETZE, plaetze } from '../src/oberflaechen/erleben/zuschauer.js';
 const require = createRequire(import.meta.url);
 let pw;
 try {
@@ -15,7 +16,6 @@ try {
 }
 let anzahl = 0,
   fehler = 0;
-const SITES = 'altar heichal inner levi water gazit moked animals women wood roofbath watch'.split(' ');
 const url = new URL(process.env.URL_NEU || 'http://127.0.0.1:5199/');
 url.searchParams.set('ansicht', 'erleben');
 const TELEFON = { hasTouch: true, isMobile: true };
@@ -26,6 +26,8 @@ const TEILE = {
   Verlassen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: verlassen },
   Telefon: { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: telefon },
   Dienst: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: dienst },
+  Zuschauen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: zuschauen },
+  'Zuschauen Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: zuschauen },
   Kammern: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: kammern },
   'Kammern Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: kammern },
   Wache: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: wache },
@@ -41,12 +43,14 @@ const TEILE = {
 };
 {
   // Jeder Ausgangspunkt ist frei, und von jedem kommt man weiter.
-  const G = erzeugeGelaende({}),
-    punkte = [...ORTE_ZU_FUSS.map((o) => [o.id, ...o.ort]), ...SITES.map((site) => [site, ...platzZum({ site })])];
-  for (const [id, x, y] of punkte) {
-    const an = G.stoesst(x, y, G.boden(x, y));
-    if (an) (console.log(`FEHLT ${id}: Ausgangspunkt steht in »${an.was}«`), fehler++);
-    anzahl++;
+  const punkte = [...ORTE_ZU_FUSS.map((o) => [o.id, ...o.ort]), ...ALLE_PLAETZE];
+  for (const kammern of ['mischna', 'rambam']) {
+    const G = erzeugeGelaende({ kammern, torOffen: true });
+    for (const [id, x, y] of punkte) {
+      const an = G.stoesst(x, y, G.boden(x, y));
+      if (an) (console.log(`FEHLT ${id} (${kammern}): Man steht in »${an.was}«`), fehler++);
+      anzahl++;
+    }
   }
 }
 const browser = await pw.chromium.launch({
@@ -452,7 +456,6 @@ async function haus(s, pruefe) {
 }
 /** Zu Fuß bringt einen jeder Weg über das Dienstmenü zum Dienst, nicht nur die Uhr dorthin. */
 async function dienst(s, pruefe) {
-  const { platzZum } = await import('../src/oberflaechen/erleben/orte.js');
   const waehle = async (text) => {
     if (!(await eintrag(s, text).count())) await s.click('.bt-dienst');
     await eintrag(s, text).click();
@@ -462,7 +465,7 @@ async function dienst(s, pruefe) {
     const e = await s
       .waitForFunction((t) => t.test(P.e.events[P.a.mikdash.szene]?.title ?? ''), titel, { timeout: 15000 })
       .then(() => s.evaluate(() => (({ title, site }) => ({ title, site }))(P.e.events[P.a.mikdash.szene])));
-    const [x, y] = platzZum(e);
+    const [x, y] = plaetze(e)[0].platz;
     return s
       .waitForFunction(
         ([x, y]) => Math.hypot(P.a.mikdash.camera.ich.auge[0] - x, P.a.mikdash.camera.ich.auge[2] - y) < 1.5,
@@ -499,6 +502,76 @@ async function dienst(s, pruefe) {
   pruefe('ein gewählter Dienst bringt einen hin', await beimDienst(/Nachtwachen/));
   await waehle('Dienst für Dienst');
   pruefe('»Dienst für Dienst« nimmt einen mit', await beimDienst(/./));
+}
+/** Ein gewählter Dienst ist sofort zu sehen, und man geht mit ihm von Ort zu Ort, bis man selbst losgeht. */
+async function zuschauen(s, pruefe) {
+  await s.evaluate(async () => {
+    const [z, h] = await Promise.all(
+      ['oberflaechen/erleben/zuschauer.js', 'oberflaechen/betrachten/szene.js'].map((n) => import(`/src/${n}`)),
+    );
+    Object.assign(P, { hatPlatz: z.hatPlatz, plaetze: z.plaetze, zeigeDienst: h.zeigeDienst });
+  });
+  const ohne = await s.evaluate(() => {
+    const e = P.e,
+      fehlt = new Set();
+    for (const tag of e.Y.days) {
+      e.setDay(tag.iso, 5);
+      for (const x of e.events) if (!P.hatPlatz(x)) fehlt.add(x.title);
+    }
+    return [...fehlt];
+  });
+  pruefe('jeder Dienst des Jahres hat seinen Platz', ohne.length === 0, ohne);
+  await s.evaluate(() => P.e.setDay('2026-06-10', 20));
+  await stelle(s, 'Osttor');
+  const waehle = async (text) => {
+    if (!(await eintrag(s, text).count())) await s.click('.bt-dienst');
+    await eintrag(s, text).click();
+  };
+  /** Stellt die Uhr auf eine Sekunde des Dienstes und wartet auf den Platz, der dann gilt */
+  const bei = (sek, nr) =>
+    s
+      .evaluate((sek) => {
+        const e = P.e.events[P.a.mikdash.szene];
+        P.e.sim.running = false;
+        P.e.sim.h = e.h + sek / 3600;
+      }, sek)
+      .then(() =>
+        s.waitForFunction(
+          (nr) => {
+            const [x, y] = P.plaetze(P.e.events[P.a.mikdash.szene])[nr].platz,
+              { auge } = P.a.mikdash.camera.ich;
+            return Math.hypot(auge[0] - x, auge[2] - y) < 0.5;
+          },
+          nr,
+          { timeout: 15000 },
+        ),
+      )
+      .then(
+        () => true,
+        () => false,
+      );
+  await waehle('Schechita und Blutdienst ansehen');
+  await s.waitForFunction(() => /^Shechitat HaTamid/.test(P.e.events[P.a.mikdash.szene]?.title));
+  const seit = await s.evaluate(() => (P.e.sim.h - P.e.events[P.a.mikdash.szene].h) * 3600);
+  pruefe('mitten am Abend beginnt die Schechita von vorn', seit >= 0 && seit < 30, seit);
+  pruefe('man steht gleich am Ring', await bei(6, 0));
+  const karte = () => s.locator('.bt-karte').innerText();
+  pruefe('die Karte erklärt den Dienst', /Shechitat HaTamid/.test(await karte()), await karte());
+  pruefe('mit dem Blut geht man zur Nordostecke', await bei(50, 1));
+  pruefe('dann zur Südwestecke', await bei(80, 2));
+  pruefe('und zurück zu den Tischen', await bei(120, 3));
+  // Wer selbst losgeht, bleibt, wo er ist.
+  await bei(6, 0);
+  await s.evaluate(() => P.zeigeDienst(P.a.mikdash.szene));
+  await bei(6, 0);
+  await stelle(s, 'Ezrat Naschim');
+  const vorher = await auge(s);
+  await s.evaluate(() => (P.e.sim.h = P.e.events[P.a.mikdash.szene].h + 50 / 3600));
+  await warte(s, 900);
+  const nachher = await auge(s);
+  pruefe('wer weggegangen ist, wird nicht zurückgeholt', Math.hypot(vorher.x - nachher.x, vorher.y - nachher.y) < 0.5);
+  await s.evaluate(() => P.zeigeDienst(P.e.events.findIndex((e) => /^Dishun/.test(e.title))));
+  pruefe('beim Dischun steht man im Heichal', (await bei(80, 2)) && (await auge(s)).x < 100, await auge(s));
 }
 // ---- Die Nachtwache mitspielen (die Regeln selbst prüft tests/wache.mjs) ----
 const aufgabe = (s) =>

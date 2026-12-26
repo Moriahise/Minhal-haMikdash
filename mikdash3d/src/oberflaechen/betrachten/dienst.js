@@ -41,6 +41,21 @@ function dienste(von = 0, bis = events.length) {
     };
   });
 }
+/** Die Schechita dauert keine zwei Minuten: Von hier aus sieht man sie zu jeder Uhrzeit, ohne sie im Tag zu suchen. */
+function vorfuehrung() {
+  const i = events.findIndex((e) => /^Shechitat HaTamid/.test(e.title)); // an Jom Kippur heißt der Dienst anders
+  return i < 0
+    ? []
+    : [
+        {
+          text: 'Schechita und Blutdienst ansehen',
+          unterzeile: 'von Anfang an, zu jeder Uhrzeit',
+          gruppe: null,
+          handlung: true,
+          wahl: () => zeigeDienst(i),
+        },
+      ];
+}
 function festtage() {
   const heute = plan.fest.code,
     tage = FESTE.map(([code, name]) => ({ code, name, d: Y.days.find((d) => d.fest.code.includes(code)) }));
@@ -83,6 +98,7 @@ export const dienstmenue = (knopf) =>
           const von = Math.max(0, Math.min(laufender() - 2, events.length - AUSSCHNITT));
           return [
             ...dienste(von, von + AUSSCHNITT),
+            ...vorfuehrung(),
             unterseite('Alle Dienste des Tages', String(events.length), gehe, 'alle', ''),
             unterseite('Festtage, anderer Tag', '', gehe, 'tage', ''),
             {

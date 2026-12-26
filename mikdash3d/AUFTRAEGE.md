@@ -266,6 +266,8 @@ Jedes Paket endet mit der Freigabe für `main`.
 **Stand 26. Dezember 2026:** 5.1, 5.2 und 5.3 a sind fertig und live. Neu dazu: 5.3 b, 5.3 d und 5.5 b nach dem
 Auftrag vom selben Tag; Einzelheiten und Quellen in [`PLAN.md`](PLAN.md), »Geräte, Wasser, Mikwen und Ketoret«. 5.3 b kommt vor
 5.3 c, weil man beim Mitspielen die Geräte an ihrem Platz braucht.
+Zwischendurch, auf Wunsch: Wer in »Erleben« einen Dienst wählt, steht sofort mit Blick auf die Handelnden und geht mit dem
+Dienst von Ort zu Ort, bis er selbst losgeht (`erleben/zuschauer.js`).
 
 **Grundlagen für 5.4 bis 5.6 und Etappe 8:** die Sammlungen des Auftraggebers, `korbanot-bamikdash` (Korbanot),
 `Nigunei-HaMo-adim-veSeder-Ha-Avodot` (Feste und Awodot) und `Ge-ulla-Mikdasch` (künftiger Tempel nach »Mischkenei Eljon«).

@@ -35,21 +35,3 @@ export const ORTE_ZU_FUSS = [
     ort: [HEICHAL.kodesch[1] - 3, M, WEST],
   },
 ];
-
-// Von wo aus man einem Dienst zusieht; ziel ist seine Stelle. Die Zuordnung folgt event.site wie in erklaerung.js.
-const ZUSEHEN = {
-  altar: zu(170.5, 112, 149, 76),
-  heichal: zu(HEICHAL.kodesch[1] - 3, M, 60, M),
-  inner: [131.3, M, WEST],
-  levi: zu(181, 88, 174, M),
-  water: zu(131, 118, 121, 104),
-  gazit: zu(170.2, 137.6, 176, 146),
-  moked: zu(35, -7, 35, -19),
-  animals: zu(35, 14, 35, 0),
-  women: [285, M, WEST],
-  wood: zu(285, 40, 307, 20),
-  roofbath: zu(158, 27.4, 156, 0),
-  watch: [366, M + 6, WEST],
-};
-export const platzZum = (e) =>
-  /Birkat Kohanim|Ketoret/.test(e?.title ?? '') ? [131.3, 82, WEST] : (ZUSEHEN[e?.site] ?? ZUSEHEN.altar);

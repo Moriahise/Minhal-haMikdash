@@ -17,6 +17,19 @@
 .er-griff[hidden] {
   display: none;
 }
+/* Zieht der Dienst weiter, wechselt der Platz hinter einer kurzen Abblende. */
+.er-blende {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  background: #07110e;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s;
+}
+.er-blende.er-zu {
+  opacity: 1;
+}
 
 /* Das Daumenfeld wartet links unten und springt unter den Finger. */
 .er-daumen {

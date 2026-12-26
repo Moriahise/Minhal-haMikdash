@@ -1,0 +1,118 @@
+// Von wo aus man zu Fuß einem Dienst zusieht: so nah, dass man die Handelnden erkennt, und nie mit dem Misbeach oder
+// einer Mauer dazwischen. Wechselt der Dienst den Ort, wechselt auch der Platz. Die Zeiten folgen den Handlungen in
+// mikdash/tageslauf.js und festlauf.js; das Gegenstück für die freie Kamera ist betrachten/dienstblicke.js.
+/** Platz [x, y, Blickrichtung, Neigung]: von [x, y] nach [zx, zy] */
+const zu = (x, y, zx, zy, neige = 0) => [x, y, Math.atan2(zx - x, zy - y), neige];
+
+const KOMMEN = zu(131, 125, 160, 130), // die Kohanim kommen aus ihrer Kammer im Südosten
+  KIJOR = zu(136, 119, 125, 106),
+  VORUEBER = zu(139, 119, 131.5, 100), // zwischen Kijor und Rampe: wer dort sammelt oder vorbeigeht
+  RAMPE = zu(171, 118, 149, 97, 0.16), // Rampe und Feuer
+  RING_FRUEH = zu(148, 46, 137, 37, -0.08),
+  RING_ABEND = zu(148, 46, 160, 37, -0.08),
+  // An den Ecken seitlich, sonst steht der Kohen vor seinem eigenen Wurf.
+  ECKE_NO = zu(159, 45, 165.5, 59.5),
+  ECKE_SW = zu(120, 84, 131.5, 95, -0.3),
+  NORDEN = zu(152, 45, 147, 22), // Haken, Tische und die Reihe der Träger
+  TOR = zu(123, 50, 130, 78), // zwischen Ulam und Misbeach
+  INNEN = zu(92, 64, 78, 71),
+  SCHULCHAN = zu(88, 70, 77, 61),
+  PAR = zu(142, 45, 132, 57), // Jom Kippur: der Stier zwischen Ulam und Misbeach
+  SEIRIM = zu(150, 38, 164, 48), // Jom Kippur: die zwei Böcke
+  DACHBAD = zu(157, 31, 165, 3),
+  PARWA = zu(166, 41, 157, 6, 0.24), // hinauf zum Dach der Lischkat HaParwa
+  ZUR_GASIT = zu(170, 124, 148, 130),
+  HOLZ = zu(290, 33, 300, 20),
+  GASIT = zu(170.2, 137.6, 176, 146),
+  WAND = zu(181, 368, 190, 381);
+
+/** [Titelanfang, Platz, danach…]; »danach« ist [Sekunden nach Beginn, Platz]. */
+const PLAETZE = [
+  [/^Nachtwache/, zu(138, -92, 113, -101), [12, zu(138, -96, 150, -108)]],
+  [
+    /^Vor Tagesanbruch/,
+    zu(38, -10, 26, -8),
+    [10, zu(66, 15, 44, 6)],
+    [32, zu(141, 15, 105, 6)],
+    [66, zu(157, 20, 170, 35)],
+    [90, zu(155, 52, 170, 48)],
+    [186, GASIT],
+  ],
+  [/Terumat HaDeshen/, KOMMEN, [18, KIJOR], [42, VORUEBER], [64, RAMPE]],
+  [/^Sidur Ma'aracha/, RAMPE],
+  [/^(Ha'ala'at|Darbringung|Musafim)/, KOMMEN, [18, RAMPE]],
+  [/^(Payis|Kriat Shma)/, ZUR_GASIT, [11, GASIT]],
+  [/^'Barkai'/, zu(81, 26, 81, 0, 0.3)],
+  [/^Bringen des Tamid/, zu(142, 124, 118, 122)],
+  [/^Dishun/, KOMMEN, [16, TOR], [50, INNEN]],
+  [/^Shechitat HaTamid/, RING_FRUEH, [41, ECKE_NO], [62, ECKE_SW], [97, NORDEN]],
+  [/^Tamid · Nachmittag/, RING_ABEND, [28, ECKE_NO], [47, ECKE_SW], [82, NORDEN]],
+  [/^Hatavat 2/, NORDEN, [58, INNEN], [106, NORDEN]],
+  [/^Haktarat Ketoret/, KOMMEN, [18, VORUEBER], [48, TOR], [67, INNEN]],
+  [/^Ketoret (?!lifnai)/, KOMMEN, [18, RAMPE], [42, KOMMEN], [56, VORUEBER], [70, TOR], [90, INNEN]],
+  [/^Birkat Kohanim/, zu(131, 98, 115, 70, 0.08)],
+  [/Shir shel Yom/, zu(181, 88, 174, 67.5)],
+  [/^Korbanot Yachid/, zu(131, 31, 106, 9), [32, zu(152, 45, 139, 34)]],
+  [/^Lechem HaPanim/, KOMMEN, [22, VORUEBER], [33, TOR], [58, SCHULCHAN], [112, TOR]],
+  [/^Mishmar/, zu(133, 31, 117, 14), [70, zu(127, 113, 112, 126)]],
+  [/^Nisuch HaMayim/, zu(128, 117, 114, 128), [30, zu(124, 112, 138, 90, 0.2)]],
+  [/^Arava/, zu(139, 119, 126, 130), [16, zu(125, 109, 131, 85)], [42, zu(179, 46, 165, 63)]],
+  [/^Simchat/, zu(285, 67.5, 200, 67.5)],
+  [/^Lishkot/, zu(268, 60, 225, 62), [42, HOLZ]],
+  [/^Kurban Etzim/, zu(268, 60, 225, 62), [42, HOLZ], [205, zu(284, 54, 299, 45)]],
+  [/^Minchat HaOmer/, zu(169, 104, 170, 132), [14, zu(171, 98, 169, 78)], [58, KOMMEN], [72, VORUEBER], [108, RAMPE]],
+  [/^Shtei HaLechem/, zu(171, 86, 169, 62), [58, NORDEN], [90, zu(171, 80, 170, 45)], [120, RAMPE]],
+  [/^Korban Pesach/, zu(168, 45, 142, 32)],
+  [/^Mizbe'ach · Kalk/, zu(175, 86, 166, 68)],
+  [/^Terumat HaLishka/, KOMMEN, [18, zu(115, 118, 101, 126)]],
+  // Die Spender gehen vom Chulda-Tor bis zu den Schofarot; man geht mit den ersten mit.
+  [/^Shekalim/, WAND, [100, zu(372, 160, 364, 200)], [215, zu(292, 60, 325, 67)], [300, zu(209, 56, 197, 44)]],
+  [
+    /^Kelim · Tevila/,
+    zu(118, 124, 100, 134),
+    [20, zu(16, 112, 30, 129)],
+    [36, zu(14, 22, 6, 60)],
+    [76, zu(38, -10, 30, -6)],
+  ],
+  [/^Tore & Nachtwachen/, WAND],
+  // Jom Kippur. Hinter die Parochet führt kein Platz; man bleibt im Heichal, bis der Kohen Gadol herauskommt.
+  [/^Nacht: Wachbleiben/, zu(123, 111, 114, 122)],
+  [
+    /^Tevila 1/,
+    zu(131, 119, 118, 128),
+    [62, VORUEBER],
+    [84, RING_FRUEH],
+    [117, ECKE_NO],
+    [144, ECKE_SW],
+    [172, INNEN],
+    [262, VORUEBER],
+    [283, RAMPE],
+  ],
+  [/^Tevila 2/, DACHBAD, [8, PARWA], [62, DACHBAD], [86, PAR]],
+  [/^Goral/, SEIRIM],
+  [/^Vidui 2/, PAR, [90, KIJOR]],
+  [/^Ketoret lifnai/, RAMPE, [60, VORUEBER], [77, TOR], [94, INNEN], [206, TOR], [224, KIJOR]],
+  [/^Haza'at Dam HaPar/, KIJOR, [9, TOR], [30, INNEN], [130, TOR]],
+  [/^Shechitat Se'ir/, SEIRIM, [35, TOR], [52, INNEN]],
+  [/^Haza'ot auf die Parochet/, INNEN, [92, TOR]],
+  [/^Vidui 3/, SEIRIM, [118, RAMPE]],
+  [/^Kriat HaTorah/, zu(246, 75, 228, 66)],
+  [/^Tevila 3/, DACHBAD, [8, PARWA], [60, DACHBAD], [86, RING_FRUEH], [114, VORUEBER], [142, RAMPE], [192, VORUEBER]],
+  [/^Tevila 4/, DACHBAD, [8, PARWA], [60, DACHBAD], [90, TOR], [112, INNEN], [214, TOR], [226, VORUEBER]],
+  [/^Tevila 5/, DACHBAD, [8, PARWA], [60, DACHBAD], [88, RING_ABEND], [116, ECKE_NO], [139, ECKE_SW], [172, INNEN]],
+];
+const zeile = (e) => {
+  const titel = (e?.title ?? '').replace(/[’‘`]/g, "'");
+  return PLAETZE.find(([muster]) => muster.test(titel));
+};
+/** Plätze eines Dienstes: [{ ab: Sekunden, platz }] */
+export function plaetze(e) {
+  const [, erster = RAMPE, ...danach] = zeile(e) ?? [];
+  return [{ ab: 0, platz: erster }, ...danach.map(([ab, platz]) => ({ ab, platz }))];
+}
+/** Hat dieser Dienst einen eigenen Platz? (für die Prüfung) */
+export const hatPlatz = (e) => !!zeile(e);
+/** Alle Plätze (für die Prüfung) */
+export const ALLE_PLAETZE = PLAETZE.flatMap(([muster, erster, ...danach]) =>
+  [erster, ...danach.map(([, platz]) => platz)].map((platz) => [String(muster), ...platz]),
+);
