@@ -71,6 +71,8 @@ function male(id, p, o = {}) {
     clip: p.geht ? (prop ? 'Carry' : 'Walk') : s.clip || (prop ? 'CarryIdle' : 'Idle'),
     ...(s.instrument ? { instrument: s.instrument, clip: undefined } : {}),
     ...(s.phase !== undefined ? { phase: s.phase, takt: 0 } : {}),
+    // einmal = Länge der Bewegung: Sie läuft in der Zeit des Schritts genau einmal ab.
+    ...(s.einmal && !p.geht ? { seit: (p.vor * s.einmal) / p.dauer } : {}),
     prop,
     bewegt: p.geht,
     dreh: d,
@@ -96,9 +98,9 @@ function zeige(id, ab, bis, start, schritte, o) {
   schritte = durchMoked(start, schritte);
   return male(id, stelle(planen(start, schritte, ab, bis), T), o);
 }
-function zeigeTier(art, id, ab, bis, start, schritte) {
+function zeigeTier(art, id, ab, bis, start, schritte, k = 1) {
   const p = T < ab ? null : stelle(planen(start, durchMoked(start, schritte), ab, bis), T);
-  if (p) w.tier(art, id, p.x, p.y, p.d, p.geht, hoehe(p.x, p.y));
+  if (p) w.tier(art, id, p.x, p.y, p.d, p.geht, hoehe(p.x, p.y), { k });
   return p;
 }
 const reihe = (n, fn) => {
@@ -179,6 +181,7 @@ export {
   WEST,
   ZUR_KAMMER,
   beginne,
+  durchMoked,
   f,
   floor,
   m,

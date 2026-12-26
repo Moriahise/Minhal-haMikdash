@@ -3,7 +3,7 @@
 //
 // Belegt sind Ort, Reihenfolge und Zahl der Dienenden (Stelle jeweils am Abschnitt). ANNAHME sind überall: die Dauer der
 // einzelnen Handlungen, die genauen Wege, aus welcher Kammer jemand kommt und wohin er danach geht. Schechita und
-// Blutdienst bleiben angedeutet: Das Tier verschwindet im Kreis der Umstehenden, danach wird das Gefäß getragen.
+// Blutdienst geschehen wirklich, wie die Mischna sie beschreibt; Orte und Zeichnung stehen in blutdienst.js.
 import { addDays, tagesplan } from '../simulation/kalender.js';
 import { schedule, sunlight } from '../simulation/tagesablauf.js';
 import {
@@ -53,6 +53,7 @@ import {
   WEST,
   ZUR_KAMMER,
   beginne,
+  durchMoked,
   f,
   floor,
   m,
@@ -70,6 +71,28 @@ import {
 } from './szene.js';
 import { GASIT } from './kammern.js';
 import { PUNKT } from './kedusha.js';
+import { ALTAR, HOEHE } from './masse.js';
+import {
+  ECKEN,
+  GLIEDER,
+  HAKEN,
+  RESTORT,
+  STAND,
+  amHaken,
+  amRing,
+  aufDerRampe,
+  blickZu,
+  fell,
+  glied,
+  guss,
+  liegend,
+  rampenglieder,
+  rest,
+  rumpf,
+  schnittblut,
+  wurfspur,
+  wurfstrahl,
+} from './blutdienst.js';
 import { aufWeg, hoehe, laenge, planen, schau, stelle, versetzt, zufall } from './handlung.js';
 
 // ---------- Tag und Nacht ----------
@@ -785,102 +808,234 @@ function geraete({ a, D }) {
     ]),
   );
 }
+const M_BODEN = HOEHE.kohanim;
+/** Vor den acht Marmortischen; der neunte steht daneben */
+const tischplatz = (i) => [i < 8 ? 130.5 + i * 5.2 : 169.4, 26.2];
+/** Vom Ring zwischen zwei Tischen hindurch zu den Haken */
+const zumHaken = (h, ry, dy) => [[h.x + 1.3, 31 + dy], [h.x + 1.3, 15 + dy], [h.x + 0.9, 12.4 + dy * 0.5]]; // prettier-ignore
 const RING = { nw: [137.5, 37.5], no: [160.5, 37.5] }; // zweiter Ring (Tamid 4:1): morgens Nordwest, abends Nordost
+/** Pläne, die auch außerhalb ihrer Zeit gebraucht werden (Blut an den Ecken, Glieder auf der Rampe); je Aufruf einer */
+const plaene = new Map();
+function behalte(schluessel, bau) {
+  if (!plaene.has(schluessel)) {
+    if (plaene.size > 60) plaene.clear();
+    plaene.set(schluessel, bau());
+  }
+  return plaene.get(schluessel);
+}
+/** Einmal ablaufende Bewegungen des Dienstes: Clip und seine Länge in Sekunden (werkzeuge/figuren.mjs) */
+const WURF = { clip: 'Throw', einmal: 2.6 },
+  GUSS = { clip: 'Pour', einmal: 5 },
+  /** Anteil der Bewegung, bei dem das Blut das Gefäß verlässt, und so lange fliegt es */
+  WURF_AB = 0.34,
+  FLUG = 0.42;
+/** Vom Ring aus empfangen, an zwei Ecken sprengen, den Rest auf den südlichen Jesod gießen: Schritte des Trägers */
+const blutgang = (rx, ry, ab, bis) => {
+  const [ex, ey, ed] = amRing([rx, ry]).empfaengt,
+    ne = STAND.nordost,
+    sw = STAND.suedwest;
+  return [
+    { w: [[ex, ey]], v: 1.8, prop: 'misrak' },
+    { b: ab + 1.5, d: ed },
+    { b: ab + 6, d: ed, clip: 'Receive' },
+    { b: bis, d: ed, clip: 'Receive', prop: ['misrak', 'blut'] },
+    { h: 1.5, min: 0.3, d: ed },
+    {
+      w:
+        rx > 150
+          ? [[166.8, 50], ne]
+          : [[ex, 46], [152, 56.8], [165.5, 57], ne], // prettier-ignore
+      n: 'traegt',
+    },
+    { h: 1.2, min: 0.4, d: blickZu(ne, ECKEN.nordost) },
+    { h: 2.6, min: 2.6, d: blickZu(ne, ECKEN.nordost), ...WURF, n: 'nordost' },
+    { h: 1.5, min: 0.3, d: blickZu(ne, ECKEN.nordost) },
+    { w: [[152, 56.8], [131.2, 56.8], [130.4, 90], sw] }, // prettier-ignore
+    { h: 1.2, min: 0.4, d: blickZu(sw, ECKEN.suedwest) },
+    { h: 2.6, min: 2.6, d: blickZu(sw, ECKEN.suedwest), ...WURF, n: 'suedwest' },
+    { h: 1.2, min: 0.3, d: blickZu(sw, ECKEN.suedwest) },
+    { w: [RESTORT.stand], v: 2 },
+    { h: 5, min: 4, d: NORD, ...GUSS, n: 'rest' },
+    { h: 1, min: 0.3, d: NORD, prop: 'misrak' },
+  ];
+};
+/** Wann ein Wurf des Plans das Gefäß verlässt und wann er trifft */
+const flug = (t0) => [t0 + WURF_AB * 2.6, t0 + WURF_AB * 2.6 + FLUG];
+/**
+ * Das Blut am Mizbeach nach einem Plan mit blutgang(): der Wurf in der Luft, die Winkel an beiden Ecken, der Rest auf dem
+ * Jesod. Es trocknet und bleibt; »jeden Vorabend des Schabbat wischt man es mit einem Tuch ab, wegen des Blutes« (Middot 3:4).
+ */
+function blutAmMisbeach(zeit, saat, trocken = 5400) {
+  for (const e of ['nordost', 'suedwest']) {
+    const [los, da] = flug(zeit[e]);
+    if (T < los) return;
+    const [x, y] = STAND[e],
+      d = blickZu([x, y], ECKEN[e]);
+    wurfstrahl(m, e, [x + Math.sin(d) * 1.15, y + Math.cos(d) * 1.15, M_BODEN + 2.45], (T - los) / FLUG);
+    if (T > da) wurfspur(m, e, (T - da) / 1.6, (T - da) / trocken, saat);
+  }
+  const { stand, x, y } = RESTORT,
+    s = T - zeit.rest;
+  if (s > 2 && s < 3.8)
+    guss(m, [stand[0] - 0.1, stand[1] - 1.05, M_BODEN + 1.75], [x + 0.15, y + 0.1, M_BODEN + ALTAR.jesod]);
+  if (s > 2.3) rest(m, (s - 2.3) / 3, (s - 5) / trocken);
+}
+/** Der Hals liegt im Ring, zwei bis vier halten, einer schächtet. Zeichnet Tier und Blut vom Niederlegen bis zum Forttragen. */
+function amRingLiegend(art, id, ring, da, bis, groesse = 1) {
+  if (T < da - 5 || T >= bis) return;
+  const { lamm, hals } = amRing(ring),
+    l = liegend(lamm, (T - da + 5) / 1.8, T > da + 9);
+  w.tier(art, id, l.x, l.y, l.dreh, false, l.z, { k: l.k * groesse, clip: l.clip, roll: l.roll });
+  if (T > da + 3) schnittblut(m, hals, (T - da - 3) / 6, T < da + 11);
+}
 /**
  * Der Weg des Tamid: aus der Lischkat HaTla’im im Beit HaMoked, getränkt aus goldenem Becher, geprüft bei Fackellicht
- * (Tamid 3:3–5); Empfangen und Tragen (4:1); Zerlegen an den Tischen (4:2); neun in einer Reihe legen die Glieder auf die
- * untere Hälfte der Rampe im Westen, salzen und gehen zum Schma (4:3). Zeiten: hin = Abholen, da = Schechita,
- * teil = die Reihe geht zur Rampe, heim = alle in der Kammer.
+ * (Tamid 3:3–5); Schechita am Ring, Empfangen, Sprengen an zwei Ecken, »zwei, die vier sind«, der Rest auf den südlichen
+ * Jesod (4:1; Sewachim 5:4). Erst danach wird enthäutet (4:2; Rambam, Maase HaKorbanot 5:18), am Haken, und an den Tischen
+ * zerlegt; neun in einer Reihe legen die Glieder auf die untere Hälfte der Rampe im Westen, salzen sie und gehen zum Schma
+ * (4:3). Zeiten: hin = Abholen, da = Schechita, teil = die Reihe geht zur Rampe, heim = alle in der Kammer; holt(i) = wann
+ * das Glied i von der Rampe genommen wird.
  */
-function tamid(hin, da, teil, heim, seite, fackeln) {
-  if (T < hin - 5 || T > heim + 60) return;
-  const [rx, ry] = RING[seite],
+function tamid(hin, da, teil, heim, seite, fackeln, holt) {
+  const ring = RING[seite],
+    [rx, ry] = ring,
+    lager = amRing(ring),
+    ost = rx > 150,
+    haken = HAKEN(ost ? 6 : 1),
     zug = [
       [35, 7],
       [57, 8],
     ],
-    weiter = [
-      [112, 8],
-      [126.5, 16],
-      [126.5, 27.6],
-      ...(rx > 150 ? [[rx - 6, 27.6]] : []),
-      [rx - (rx > 150 ? 0 : 4), 34],
-    ];
-  // Das Tier; nach dem Beginn der Schechita ist es von den Umstehenden verdeckt und wird nicht mehr gezeigt.
-  zeigeTier('sheep', 1, hin, da + 7, MOKED, [
+    weiter = [[112, 8], [126.5, 16], [126.5, 27.6], ...(ost ? [[rx - 6, 27.6]] : []), [rx - (ost ? 0 : 4), 34]];
+  const traeger = behalte(['blut', hin, da, heim, seite].join(), () =>
+      planen(
+        MOKED,
+        durchMoked(MOKED, [
+          { w: [[35, 6], [59.6, 6.4]], v: 2.2, prop: 'gefaess' }, // prettier-ignore
+          { h: 20, min: 4, d: SUED - 0.9 },
+          { w: [...weiter, [rx - 2.6, ry + 3]], v: 2.2 },
+          { b: da - 8, d: OST },
+          ...blutgang(rx, ry, da + 0.5, da + 12),
+          { w: [[133, 112], [133, 118], [137.5, 116.6]] }, // prettier-ignore
+          { h: 3, min: 1, d: NORD, clip: 'Work', prop: undefined },
+          { w: [[134, 122], ...HEIM] },
+        ]),
+        hin - 2.4,
+        heim,
+      ),
+    ),
+    // Die neun für Glieder, Mehl, Chawitin und Wein gehen hinterher (Tamid 3:5; 4:3).
+    neun = behalte(['neun', hin, da, teil, heim, seite].join(), () =>
+      GLIEDER.map((prop, i) => {
+        const tisch = tischplatz(i),
+          haelt = lager.haelt[i],
+          hebt = i < 2, // sie tragen das Tier zu den Haken
+          [lx, ly] = aufDerRampe(i);
+        return planen(
+          MOKED,
+          durchMoked(MOKED, [
+            { w: [[35, 7], [48 - (i % 4) * 2.2, 12 - (i % 3) * 2.4]], v: 2.2 }, // prettier-ignore
+            { h: 17, min: 3, d: OST },
+            { w: [...weiter.slice(0, 3).map(([x, y]) => [x - 0.8, y]), [131.6 + i * 2.9, 28]], v: 2.4 },
+            { b: da - 14, d: SUED },
+            ...(haelt
+              ? [
+                  { w: [[haelt[0], haelt[1]]], v: 2 },
+                  { b: da - 5, d: haelt[2] },
+                  { b: da + 12, d: haelt[2], clip: 'Hold' },
+                ]
+              : [{ b: da + 12 + i * 0.5, d: SUED }]),
+            ...(hebt
+              ? [
+                  { b: da + 14.5, d: haelt[2] },
+                  { w: zumHaken(haken, ry, i ? 1.1 : -1.1), v: 1.9, clip: 'CarryIdle', n: 'hebt' },
+                  { w: [[haken.x + (i ? 1.3 : -1.1), 12.2]], v: 1.9, n: 'haengt' },
+                  { b: teil - 34, d: i ? -2.6 : 2.6, clip: 'Work' },
+                  { w: [[haken.x + 1.3, 17], [haken.x + 1.3, 26.2]] }, // prettier-ignore
+                ]
+              : []),
+            { w: [tisch] },
+            { b: teil - 9, d: NORD, clip: i > 5 ? undefined : 'Work' },
+            { w: [[133 + i * 2.4, 29]], prop }, // »alle standen in einer Reihe, die Glieder in ihren Händen«
+            { b: teil + i * 0.7, d: WEST, starr: true },
+            { w: [[131.5, 31], [131.5, 100], [134, 123], [146, 126], [lx + 1.35, ly]] }, // prettier-ignore
+            { h: 4, min: 2, d: WEST, clip: 'Work', prop: undefined, n: 'legt' }, // legt es hin und salzt es
+            { w: [[145.6, 124], ...HEIM] },
+          ]),
+          hin + 3 + i * 1.1,
+          heim,
+        );
+      }),
+    );
+  // Blut und Glieder sind auch zu sehen, wenn die Dienenden schon gegangen sind.
+  blutAmMisbeach(traeger.zeit, ost ? 2 : 1);
+  if (T > teil && T < holt(0) + 200) {
+    const da2 = neun.map((p, i) => i).filter((i) => T > neun[i].zeit.legt + 1.2 && T < holt(i));
+    rampenglieder(m, da2, hoehe);
+  }
+  if (T < hin - 5 || T > heim + 60) return;
+
+  // Das Lamm: gehend, dann am Ring, zum Haken getragen, enthäutet und zerlegt
+  zeigeTier('sheep', 1, hin, da - 5, MOKED, [
     { w: zug, v: 2.2 },
     { h: 20, min: 4, d: OST },
-    { w: [...weiter, [rx, ry]], v: 2.2 },
-    { b: da + 7, d: SUED },
-  ]);
+    { w: [...weiter, [rx, lager.lamm.y]], v: 2.2 },
+    { b: da - 5, d: SUED },
+  ], 0.86); // prettier-ignore
+  const hebt = neun[0].zeit.hebt,
+    haengt = neun[0].zeit.haengt + 1.5;
+  amRingLiegend('sheep', 1, ring, da, hebt);
+  if (T >= hebt && T < haengt) {
+    const [a, b] = neun.slice(0, 2).map((p) => stelle(p, T));
+    if (a && b)
+      w.tier('sheep', 1, (a.x + b.x) / 2 - 0.55, (a.y + b.y) / 2, SUED, false, M_BODEN + 1.45, { k: 0.86, clip: 'Still', roll: -Math.PI / 2 }); // prettier-ignore
+  }
+  if (T >= haengt && T < teil - 9) {
+    // Enthäutet wird erst, wenn das Blut gesprengt ist.
+    const ab = min(traeger.zeit.rest + 4, teil - 30),
+      u = (T - ab) / (teil - 9 - ab);
+    if (u < 0.32) {
+      const h = amHaken(haken);
+      w.tier('sheep', 1, h.x, h.y, h.dreh, false, h.z, { k: h.k, clip: h.clip, neige: h.neige });
+    } else {
+      fell(m, haken);
+      if (u < 0.9) rumpf(m, haken, u > 0.55);
+    }
+    for (let i = 0; i < 9; i++)
+      if (u > 0.5 + i * 0.05) {
+        const [x] = tischplatz(i);
+        glied(m, GLIEDER[i], x + (i === 8 ? 1 : 0), 23.8, M_BODEN + 1.82);
+      }
+  }
+
   // Der den Tamid gewonnen hat, zieht ihn; steht danach im Osten, Blick nach Westen.
+  const [sx, sy, sd] = lager.schochet;
   zeige(3540, hin - 1.1, heim, MOKED, [
     { w: versetzt(zug, 1.6, 0), v: 2.2 },
     { h: 20, min: 4, d: WEST },
-    { w: [...weiter.map(([x, y]) => [x + 0.8, y]), [rx + 2, ry]], v: 2.2 },
-    { b: da + 9, d: WEST },
-    { h: 4, d: WEST, clip: 'Work' },
+    { w: [...weiter.map(([x, y]) => [x + 0.8, y]), [sx + 0.6, sy]], v: 2.2 },
+    { b: da - 3, d: WEST, prop: 'messer' },
+    { w: [[sx, sy]], v: 1.4 },
+    { b: da, d: sd },
+    { h: 6, min: 5, d: sd, clip: 'Slaughter', einmal: 5, n: 'schechita' },
+    { h: 6, min: 2, d: sd },
     {
       w: [
-        [rx + 1, 28.6],
+        [rx + 2.4, 28.6],
         [166.5, 26.2],
       ],
     },
-    { b: teil, d: NORD, clip: 'Work' },
+    { b: teil, d: NORD, clip: 'Work', prop: undefined },
     { w: [[170.4, 28], [170.4, 124], VOR_KAMMER, KAMMER] },
   ]);
-  // Einer reicht den goldenen Becher, später empfängt er und trägt an zwei Ecken, »zwei, die vier sind«.
-  zeige(3541, hin - 2.4, heim, MOKED, [
-    {
-      w: [
-        [35, 6],
-        [59.6, 6.4],
-      ],
-      v: 2.2,
-      prop: 'gefaess',
-    },
-    { h: 20, min: 4, d: SUED - 0.9 },
-    { w: [...weiter, [rx, ry + 1.8]], v: 2.2 },
-    { b: da + 10, d: NORD },
-    {
-      w:
-        rx > 150
-          ? [
-              [166.8, 50],
-              [167, 57.6],
-            ]
-          : [
-              [141, 50],
-              [152, 56.8],
-              [167, 57.6],
-            ],
-      n: 'traegt',
-    },
-    { h: 5, min: 2, d: -0.8, n: 'nordost' },
-    {
-      w: [
-        [152, 56.8],
-        [131.6, 56.8],
-        [131.4, 95],
-      ],
-    },
-    { h: 5, min: 2, d: OST - 0.6, n: 'suedwest' },
-    {
-      w: [
-        [132, 112],
-        [133, 118],
-        [137.5, 116.6],
-      ],
-    },
-    { h: 3, min: 1, d: NORD, clip: 'Work', prop: undefined },
-    { w: [[134, 122], ...HEIM] },
-  ]);
+  // Einer reicht den goldenen Becher; danach nimmt er den Misrak, empfängt und trägt das Blut an zwei Ecken.
+  male(3541, stelle(traeger, T));
   if (fackeln)
     for (const i of [0, 1])
       zeige(
         3538 + i,
         hin - 2 + i * 3,
-        da,
+        da + 14,
         MOKED,
         [
           {
@@ -892,48 +1047,13 @@ function tamid(hin, da, teil, heim, seite, fackeln) {
             prop: 'fackel',
           },
           { h: 22, min: 5, d: i ? -2.2 : 2.2 },
-          { w: [...weiter.slice(0, -1).map(([x, y]) => [x - 1.4, y]), [rx - 3 + i * 6, ry - 3.2]], v: 2.2 },
+          { w: [...weiter.slice(0, -1).map(([x, y]) => [x - 1.4, y]), [rx - 4 + i * 8, ry - 3.6]], v: 2.2 },
           { h: 25, min: 3, d: i ? -0.8 : 0.8 },
           { w: [[124.5, 27], [124.5, 14], [38, 9], MOKED] },
         ],
         { licht: i ? 0 : 1 },
       );
-  // Die neun für Glieder, Mehl, Chawitin und Wein gehen hinterher (Tamid 3:5; 4:3).
-  reihe(9, (i) => {
-    const halten = i < 4, // sie halten das Tier (Tamid 4:1)
-      a = [0.75, 1.45, -0.75, -1.45][i] * 1.05,
-      wart = [131.6 + i * 2.9, 28],
-      tisch = [130.8 + i * 4.5, 26.2];
-    zeige(3542 + i, hin + 3 + i * 1.1, heim, MOKED, [
-      {
-        w: [
-          [35, 7],
-          [48 - (i % 4) * 2.2, 12 - (i % 3) * 2.4],
-        ],
-        v: 2.2,
-      },
-      { h: 17, min: 3, d: OST },
-      { w: [...weiter.slice(0, 3).map(([x, y]) => [x - 0.8, y]), wart], v: 2.4 },
-      { b: da - 14, d: SUED },
-      ...(halten ? [{ w: [[rx + Math.cos(a + 2.2) * 2.1, ry + Math.sin(a + 2.2) * 2.1]], v: 2 }] : []),
-      { b: da + 12 + i * 0.5, d: halten ? Math.atan2(-Math.cos(a + 2.2), -Math.sin(a + 2.2)) : SUED },
-      { w: [tisch] },
-      { b: teil - 9, d: NORD, clip: i > 5 ? 'CarryIdle' : 'Work' },
-      { w: [[133 + i * 2.4, 29]], prop: 'gefaess' }, // »alle standen in einer Reihe, die Glieder in ihren Händen«
-      { b: teil + i * 0.7, d: WEST, starr: true },
-      {
-        w: [
-          [131.5, 31],
-          [131.5, 100],
-          [134, 123],
-          [146, 126],
-          [i % 2 ? 145.4 : 143, 120.5 - i * 1.5],
-        ],
-      },
-      { h: 4, min: 2, d: WEST, clip: 'Work', prop: undefined, n: 'legt' },
-      { w: [[145, 124], ...HEIM] },
-    ]);
-  });
+  neun.forEach((p, i) => male(3542 + i, stelle(p, T)));
 }
 /** Ausschau nach dem ersten Licht: »Leuchtet der ganze Osten? Bis nach Chewron?« (Joma 3:1; Tamid 3:2) */
 function barkai({ a, D }) {
@@ -1211,6 +1331,7 @@ export function tekiaZeit(iso) {
   const a = liste[k].h * 3600;
   return morgenlied({ a, D: (liste[k + 1]?.h ?? 24) * 3600 - a }).teile[0][1] / 3600;
 }
+const WEIN_VOR = 27; // so lange vor dem Lied wird der Wein von der Rampe genommen
 function gesang(g) {
   if (T < g.blasen - 45 || T > g.ende + 45) return;
   const pausen = g.teile.flatMap(([, e]) => [
@@ -1247,13 +1368,23 @@ function gesang(g) {
     { b: g.teile[0][1], d: OST },
     { w: [[145, 92], [145, 126], ...HEIM] },
   ]);
-  zeige(3605, g.singen - 41, Infinity, KAMMER, [
-    { w: [VOR_KAMMER, [143, 126], [143, 96], [139, 90.4], [136.6, 90.2]], prop: 'gefaess', v: 3 },
-    { b: g.singen, d: WEST },
-    { h: 14, min: 9, d: WEST, clip: 'Work', n: 'giesst' },
-    { h: 8, min: 3, d: WEST },
+  // Er nimmt den Wein von der Rampe, ein Viertel Hin für das Lamm (Bamidbar 28:7), und gießt ihn an der Ecke auf den Jesod;
+  // von dort fließt er in die Schitin (Rambam, Maase HaKorbanot 2:1; Sukka 4:9).
+  const amHorn = [136.2, 90.5],
+    [zx, zy] = [133.55, 92.1],
+    dw = Math.atan2(zx - amHorn[0], zy - amHorn[1]);
+  const p = zeige(3605, g.singen - 48, Infinity, KAMMER, [
+    { w: [VOR_KAMMER, [146, 126], [145.4, 114.4]], v: 3.4 },
+    { b: g.singen - WEIN_VOR, d: WEST, clip: 'Work' },
+    { w: [[143.4, 112], [143, 96], [139, 90.4], amHorn], prop: 'wein', v: 3 },
+    { b: g.singen, d: dw },
+    { h: 14, min: 9, d: dw, ...GUSS, n: 'giesst' },
+    { h: 8, min: 3, d: dw },
     { w: [[139, 90.4], [143, 96], [143, 126], ...HEIM] },
   ]);
+  const u = p?.s.n === 'giesst' ? p.vor / p.dauer : 0;
+  if (u > 0.36 && u < 0.78)
+    guss(m, [amHorn[0] + Math.sin(dw) * 1.15, amHorn[1] + Math.cos(dw) * 1.15, M_BODEN + ALTAR.maaracha + 1.7], [zx, zy, M_BODEN + ALTAR.jesod], '#5b1230', 0.045); // prettier-ignore
   for (const [, e] of g.teile) if (T > e + 1 && T < e + 11) verneige(max(0.001, min(0.999, (T - e - 1) / 10)));
 }
 const LEVITUER = [192.4, 89.6], // Kammern unter Esrat Jisrael, zur Esrat Naschim offen: dort liegen die Instrumente (Middot 2:6)
@@ -1295,25 +1426,46 @@ function leviim(ab, bis, lieder, chalil) {
 }
 
 // ---------- Glieder auf den Altar ----------
-/** Neun nehmen die Glieder von der Rampe, steigen rechts hinauf und legen sie ins Feuer (Tamid 7:3; Joma 2:4–5). */
-function glieder(a, bis, n = 9, id = 3580, takt = 1.6) {
-  if (T < a || T > bis + 60) return;
-  reihe(n, (i) =>
-    zeige(id + i, a + i * takt, bis, KAMMER, [
-      { w: [VOR_KAMMER, [146.4, 126.5], [146.4, 119 - (i % 9) * 1.2]] },
-      { h: 2, min: 1, d: WEST, clip: 'Work' },
-      {
-        w: [
-          [152.8, 106],
-          [152.8, 88],
-          [i % 2 ? 151.4 : 152.4, i % 2 ? 74 : 81.6],
-        ],
-        prop: 'gefaess',
-      },
-      { h: 4, min: 2, d: i % 2 ? OST : OST + 0.6, clip: 'Work', prop: undefined, n: 'feuer' },
-      { w: [[151.6, 83], [146.5, 90.4], ...HINAB, ...HEIM] },
-    ]),
-  );
+/**
+ * Acht nehmen Glieder, Mehl und Chawitin von der Rampe, steigen rechts hinauf und werfen sie ins Feuer (Tamid 7:3; Joma
+ * 2:4–5; Rambam, Temidin 6:5); den Wein gießt danach einer an der Ecke (gesang). Beim Musaf gehen elf.
+ */
+const gliedplan = (a, bis, i, takt) =>
+  behalte(['glied', a, bis, i, takt].join(), () => {
+    const [lx, ly] = aufDerRampe(i % 9),
+      [x, y] = [i % 2 ? 151.4 : 152.4, i % 2 ? 74 : 81.6];
+    return planen(
+      KAMMER,
+      [
+        { w: [VOR_KAMMER, [146.6, 126.5], [lx + 1.35, ly]] },
+        { h: 2, min: 1, d: WEST, clip: 'Work', n: 'nimmt' },
+        {
+          w: [
+            [152.8, 106],
+            [152.8, 88],
+            [x, y],
+          ],
+          prop: GLIEDER[i < 8 ? i : i % 6],
+        },
+        { h: 1, min: 0.3, d: i % 2 ? OST : OST + 0.6 },
+        { h: 1.7, min: 1.5, d: i % 2 ? OST : OST + 0.6, ...WURF, n: 'feuer' },
+        { h: 3, min: 1, d: i % 2 ? OST : OST + 0.6, clip: 'Work', prop: undefined },
+        { w: [[151.6, 83], [146.5, 90.4], ...HINAB, ...HEIM] },
+      ],
+      a + i * takt,
+      bis,
+    );
+  });
+function glieder(a, bis, n = 8, id = 3580, takt = 1.6) {
+  if (T < a || T > bis + 400) return;
+  reihe(n, (i) => {
+    const p = gliedplan(a, bis, i, takt),
+      liegt = T - p.zeit.feuer - 1.7;
+    male(id + i, stelle(p, T));
+    // Es verbrennt, und der Rauch steigt auf (Wajikra 1:9).
+    if (liegt > 0 && liegt < 330)
+      glied(m, GLIEDER[i < 8 ? i : i % 6], 155 + (i % 3) * 1.6, 72.5 + floor(i / 3) * 1.7, M_BODEN + ALTAR.maaracha + 3.1, 1 - liegt / 700, false); // prettier-ignore
+  });
 }
 
 // ---------- Der Tag über ----------
@@ -1498,16 +1650,19 @@ function gaenge(ab, bis, takt = 55) {
 }
 /**
  * Private Korbanot (Pesachim 5; Kelim 1:8; Sewachim 5): Der Besitzer bringt sein Tier durch das Nordtor, legt die Hände auf
- * und tritt zurück – zur Semicha, Schechita und Tenufa darf er in den Hof der Kohanim. Kohanim umstehen das Tier; einer
- * trägt das Gefäß zu zwei Ecken, die anderen bringen die Teile zum Feuer. Alle paar Minuten eines, Abstand: Annahme.
+ * und tritt zurück – zur Semicha, Schechita und Tenufa darf er in den Hof der Kohanim. Einer schächtet, einer empfängt und
+ * sprengt an zwei Ecken, »zwei, die vier sind« (5:4–5), die anderen bringen die Teile zum Feuer. Alle paar Minuten eines,
+ * Abstand: Annahme. Je Korban ein eigenes Dienstblatt kommt mit Paket 5.5.
  */
 function korbanJachid(ab, bis) {
   const takt = 185;
   strom(ab, bis, takt, 330, (j, t0) => {
     const id = 3700 + (j % 3) * 10,
       art = ['sheep', 'cattle', 'goat'][j % 3],
-      rx = 142.1 + ((j * 2) % 3) * 4.6,
-      ry = 37.5 + ((j * 5) % 3) * 6,
+      gross = art === 'cattle' ? 1.35 : 1.05,
+      ring = [142.1 + ((j * 2) % 3) * 4.6, 37.5 + ((j * 5) % 3) * 6],
+      [rx, ry] = ring,
+      lager = amRing(ring),
       hin = [
         [80, 7],
         [118, 8],
@@ -1516,10 +1671,11 @@ function korbanJachid(ab, bis) {
         [rx - 5, 28 + (j % 2)],
       ],
       zu = t0 + 82;
-    zeigeTier(art, 10 + (j % 3), t0, zu + 7, KORBANTOR, [
-      { w: [...hin, [rx, ry]], v: 2.3 },
-      { b: zu + 7, d: SUED },
+    zeigeTier(art, 10 + (j % 3), t0, zu - 5, KORBANTOR, [
+      { w: [...hin, [rx, lager.lamm.y]], v: 2.3 },
+      { b: zu - 5, d: SUED },
     ]);
+    amRingLiegend(art, 10 + (j % 3), ring, zu, zu + 40, gross);
     zeige(
       id,
       t0 + 1.3,
@@ -1527,77 +1683,72 @@ function korbanJachid(ab, bis) {
       KORBANTOR,
       [
         { w: [...hin, [rx - 2.2, ry - 1.2]], v: 2.3 },
-        { b: t0 + 60, d: OST },
+        { b: t0 + 56, d: OST },
         { h: 14, d: OST + 0.4, clip: 'Work', n: 'semicha' },
         { w: [[rx - 5, ry - 3]], v: 1.8 },
         { h: 26, d: OST + 0.5 },
-        { w: [...hin.reverse(), KORBANTOR] },
+        { w: [...hin.toReversed(), KORBANTOR] },
       ],
       { role: 'visitor', frau: false },
     );
-    [
-      [1.9, 0, WEST],
-      [0.2, 2, NORD],
-      [0.3, -2, SUED],
-      [-1.9, 0.5, OST],
-    ].forEach(([dx, dy, d], i) => {
-      const da = {
-          w: [VOR_KAMMER, [170.4, 124], [170.4, 27.6], [rx + 4 + i, 28], [rx + dx * 1.9, ry + dy * 1.9]],
-          prop: i === 1 ? 'gefaess' : undefined,
-        },
-        nah = [
-          { b: zu - 3, d },
-          { w: [[rx + dx, ry + dy]], v: 1.6 },
-          { b: zu + 9 + i, d },
-        ];
-      if (i === 1)
-        zeige(id + 1, t0 + 2, bis, KAMMER, [
-          da,
-          ...nah,
-          {
-            w: [
-              [rx, 55],
-              [167, 57.6],
-            ],
-          },
-          { h: 5, d: -0.8 },
-          {
-            w: [
-              [152, 56.8],
-              [131.6, 56.8],
-              [131.4, 95],
-            ],
-          },
-          { h: 5, d: OST - 0.6 },
-          {
-            w: [
-              [132, 112],
-              [133, 118],
-              [137.5, 116.6],
-            ],
-          },
+    const her = (i) => ({ w: [VOR_KAMMER, [170.4, 124], [170.4, 27.6], [rx + 4 + i, 28]] });
+    // Der Schochet
+    zeige(id + 2, t0 + 2, bis, KAMMER, [
+      her(0),
+      { b: zu - 6, d: WEST },
+      { w: [lager.schochet.slice(0, 2)], v: 1.8, prop: 'messer' },
+      { b: zu, d: WEST },
+      { h: 6, min: 5, d: WEST, clip: 'Slaughter', einmal: 5 },
+      { h: 6, d: WEST },
+      { w: [[rx + 3, 28], [140, 26.3]] }, // prettier-ignore
+      { h: 30, d: NORD, clip: 'Work', prop: undefined },
+      { w: [[166, 28], [170.4, 31], [170.4, 124], VOR_KAMMER, KAMMER] }, // prettier-ignore
+    ]);
+    // Er empfängt das Blut und trägt es an die Ecken.
+    const blut = behalte(['jachid', t0].join(), () =>
+      planen(
+        KAMMER,
+        [
+          { ...her(1), prop: 'misrak' },
+          { b: zu - 9, d: SUED },
+          { w: [[rx - 3.4, 30], [rx - 3.4, ry + 1.4]] }, // prettier-ignore
+          ...blutgang(rx, ry, zu + 0.5, zu + 12),
+          { w: [[133, 112], [133, 118], [137.5, 116.6]] }, // prettier-ignore
           { h: 3, d: NORD, clip: 'Work', prop: undefined },
           { w: [[134, 122], ...HEIM] },
-        ]);
-      else
-        zeige(id + 2 + i, t0 + 2 + i * 1.5, bis, KAMMER, [
-          da,
-          ...nah,
-          {
-            w: [
-              [rx + 2, 28],
-              [134.5 + i * 9, 26.3],
-            ],
-          },
-          { h: 34 + i * 6, d: NORD, clip: 'Work' },
-          {
-            w: [[166, 28], [170.4, 31], [170.4, 124], [160, 126.4], ...HINAUF, [152.6, 88], [152.2, 81 - i * 2]],
-            prop: 'gefaess',
-          },
-          { h: 4, d: OST, clip: 'Work', prop: undefined },
-          { w: [[147, 90.4], ...HINAB, ...HEIM] },
-        ]);
-    });
+        ],
+        t0 + 2,
+        bis,
+      ),
+    );
+    male(id + 1, stelle(blut, T));
+    if (T < blut.ende) blutAmMisbeach(blut.zeit, 3 + (j % 3), 240);
+    // Zwei halten; später bringen sie die Teile zum Feuer.
+    for (const i of [0, 2]) {
+      const [x, y, d] = lager.haelt[i];
+      zeige(id + 3 + i, t0 + 3 + i * 1.5, bis, KAMMER, [
+        her(2 + i),
+        { b: zu - 14, d: SUED },
+        { w: i ? [[rx, 32], [x, y]] : [[rx - 4.4, 30], [x, y]], v: 1.8 }, // prettier-ignore
+        { b: zu - 5, d },
+        { b: zu + 14, d, clip: 'Hold' },
+        { b: zu + 40, d },
+        {
+          w: [
+            [rx + 2, 28],
+            [143.5 + i * 9, 26.3],
+          ],
+        },
+        { h: 40 + i * 3, d: NORD, clip: 'Work' },
+        {
+          w: [[166, 28], [170.4, 31], [170.4, 124], [160, 126.4], ...HINAUF, [152.6, 88], [152.2, 81 - i * 2]],
+          prop: i ? 'glied_beine' : 'glied_brust',
+        },
+        { h: 1.7, min: 1.5, d: OST, ...WURF },
+        { h: 2, d: OST, prop: undefined },
+        { w: [[147, 90.4], ...HINAB, ...HEIM] },
+      ]);
+    }
   });
 }
 /** Holz aus der Lischkat HaEzim in der Esrat Naschim (Middot 2:5) zur Kammer neben Nikanor; Modellablauf. */
@@ -1741,6 +1892,13 @@ function regulaererTag(t, feier) {
     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
   );
   geraete(S.bringen);
+  const K = ketoretZeiten(S.ketoret.a, S.ketoret.D, min(85, 50 + S.ketoret.D * 0.05)),
+    weiter = max(K.fertig + 4, S.segen.a - 70),
+    segenAb = max(S.segen.a + 12, weiter + (S.segen.D > 200 ? 100 : 46)),
+    segenBis = segenAb + min(60, max(14, S.segen.D * 0.2)),
+    evarimAb = max(S.evarim.a, segenBis + 8),
+    evarimBis = evarimAb + max(60, min(240, S.evarim.D * 0.8)),
+    lied = morgenlied(S.schir);
   const teil = S.lampen.a + max(S.lampen.D * 0.6, S.lampen.D - 330);
   tamid(
     S.bringen.a + S.bringen.D * 0.45,
@@ -1749,6 +1907,7 @@ function regulaererTag(t, feier) {
     S.schma.a + 8,
     'nw',
     !shabbat,
+    (i) => (i < 8 ? gliedplan(evarimAb, evarimBis, i, 1.6).zeit.nimmt + 1 : lied.singen - WEIN_VOR),
   );
   barkai(S.barkai);
   dischun(S.dischun.a, S.dischun.D);
@@ -1763,15 +1922,9 @@ function regulaererTag(t, feier) {
   );
 
   // Ketoret, Segen, Glieder, Gesang
-  const K = ketoretZeiten(S.ketoret.a, S.ketoret.D, min(85, 50 + S.ketoret.D * 0.05)),
-    weiter = max(K.fertig + 4, S.segen.a - 70),
-    segenAb = max(S.segen.a + 12, weiter + (S.segen.D > 200 ? 100 : 46)),
-    segenBis = segenAb + min(60, max(14, S.segen.D * 0.2));
   ketoret(K, { weiter, segenAb, segenBis });
-  const evarimAb = max(S.evarim.a, segenBis + 8);
-  glieder(evarimAb, evarimAb + max(60, min(240, S.evarim.D * 0.8)));
-  const lied = morgenlied(S.schir),
-    lieder = [lied];
+  glieder(evarimAb, evarimBis);
+  const lieder = [lied];
   let frei = lied.ende; // ab hier ist der Hof für anderes frei
   if (S.musaf) {
     // Glieder des Musaf (Rambam, Temidin 6:3), danach Weinguss mit Gesang (Rosch HaSchana 31a)
@@ -1796,16 +1949,19 @@ function regulaererTag(t, feier) {
   // Nachmittag: wie am Morgen, ohne Lose, Entaschen und Holzordnung (Rambam, Temidin 6:11)
   const holen = S.nachm.a - min(260, 60 + S.nachm.D * 0.06),
     teil2 = S.nachm.a + max(S.nachm.D * 0.5, S.nachm.D - 420);
-  tamid(holen, S.nachm.a + 12, teil2, S.darbringung.a - 4, 'no', false);
-  const zug2 = S.darbringung.a + 1;
-  glieder(zug2, zug2 + max(56, S.darbringung.D * 0.9));
   // Ketoret zwischen Gliedern und Weinguss (Joma 3:5), dazu die Lampen (Schemot 30:8)
   const DA = min(S.abend.D, 900),
     K2 = ketoretZeiten(S.abend.a + (DA > 300 ? 20 : 34), DA > 300 ? min(720, DA - 40) : 90, 60);
+  const zug2 = S.darbringung.a + 1,
+    zug2Bis = zug2 + max(56, S.darbringung.D * 0.9);
   ketoret(K2, { weiter: K2.fertig });
   lampen(K2.fertig + 18, 150, 3486);
   const platz = S.abend.D - (K2.fertig - S.abend.a),
     lied2 = platz > 150 ? gesangZeiten(K2.fertig + (platz > 700 ? 130 : 40), min(420, platz - 40)) : null;
+  tamid(holen, S.nachm.a + 12, teil2, S.darbringung.a - 4, 'no', false, (i) =>
+    i < 8 ? gliedplan(zug2, zug2Bis, i, 1.6).zeit.nimmt + 1 : lied2 ? lied2.singen - WEIN_VOR : zug2Bis,
+  );
+  glieder(zug2, zug2Bis);
   if (lied2) {
     gesang(lied2);
     if (!pessach.length) leviim(K2.zug - 2, lied2.ende + 3, [lied2], chalil);

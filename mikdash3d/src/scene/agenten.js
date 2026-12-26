@@ -116,7 +116,7 @@ function tier3(
   y,
   z,
   k,
-  { dreh = Math.PI / 2, gewand = '#ffffff', clip = 'Walk', liegt = false, id = 0 } = {},
+  { dreh = Math.PI / 2, gewand = '#ffffff', clip = 'Walk', liegt = false, id = 0, roll, neige = 0 } = {},
 ) {
   if (!modellBereit(modell)) return false;
   m.fuege('agenten', {
@@ -129,7 +129,8 @@ function tier3(
     clip: liegt ? 'Idle' : clip,
     takt: liegt ? 0 : undefined,
     dreh,
-    roll: liegt ? Math.PI / 2 : 0,
+    roll: roll ?? (liegt ? Math.PI / 2 : 0),
+    neige,
     props: [],
     gewand,
     gleich: true,

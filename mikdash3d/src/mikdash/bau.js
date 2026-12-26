@@ -709,6 +709,50 @@ function holzstoss(m, x, y, z, l, b, lagen, farbe = '#9a7550') {
     }
 }
 
+/**
+ * Ein Horn: eine Elle im Geviert, fünf Tefachim hoch, innen hohl (Rambam, Beit HaBechira 2:8). Weiß auf Weiß sähe man es
+ * nicht; darum hat es einen Fuß, scharfe Kanten in einem Ton dunkler und oben die Höhlung.
+ */
+function horn(m, x, y, z, h) {
+  const w = 0.2, // Wandstärke
+    kante = '#cfc5ae';
+  m.box(x - 0.05, y - 0.05, z, 1.1, 1.1, 0.07, kante, KALK);
+  for (const [dx, dy, b, l] of [
+    [0, 0, 1, w],
+    [0, 1 - w, 1, w],
+    [0, w, w, 1 - 2 * w],
+    [1 - w, w, w, 1 - 2 * w],
+  ])
+    m.box(x + dx, y + dy, z + 0.07, b, l, h - 0.07, F.kalk, KALK);
+  m.box(x + w, y + w, z + h * 0.45, 1 - 2 * w, 1 - 2 * w, 0.02, '#8f8672', 0);
+  for (const [dx, dy] of [
+    [0, 0],
+    [1, 0],
+    [0, 1],
+    [1, 1],
+  ])
+    m.beam([x + dx, z + 0.05, y + dy], [x + dx, z + h, y + dy], 0.028, kante, 5);
+  for (const [a, b] of [
+    [
+      [0, 0],
+      [1, 0],
+    ],
+    [
+      [1, 0],
+      [1, 1],
+    ],
+    [
+      [1, 1],
+      [0, 1],
+    ],
+    [
+      [0, 1],
+      [0, 0],
+    ],
+  ])
+    // prettier-ignore
+    m.beam([x + a[0], z + h, y + a[1]], [x + b[0], z + h, y + b[1]], 0.028, kante, 5);
+}
 function altar(m) {
   const A = ALTAR,
     z = A.z,
@@ -728,8 +772,7 @@ function altar(m) {
   q(2 * e, A.sowew, A.maaracha);
   // vier Hörner, hohl gegossen, 1 × 1 (Middot 3:1)
   for (const x of [A.x0 + 2 * e, A.x1 - 2 * e - 1])
-    for (const y of [A.y0 + 2 * e, A.y1 - 2 * e - 1])
-      m.box(x, y, z + A.maaracha, 1, 1, A.hoerner - A.maaracha, k, KALK);
+    for (const y of [A.y0 + 2 * e, A.y1 - 2 * e - 1]) horn(m, x, y, z + A.maaracha, A.hoerner - A.maaracha);
   // Rampe und die beiden kleinen Rampen (Middot 3:3; Rambam 2:13–14)
   const R = A.rampe,
     yo = A.y1 - 2 * e;

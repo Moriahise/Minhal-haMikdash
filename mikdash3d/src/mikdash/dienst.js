@@ -318,11 +318,12 @@ function kreis(id, n, x, y, r, o) {
     });
   });
 }
-function tier(art, id, x, y, dreh, geht = false, z = standhoehe(x, y)) {
+/** lage = { k, clip, roll, neige }: liegend oder am Haken, siehe blutdienst.js */
+function tier(art, id, x, y, dreh, geht = false, z = standhoehe(x, y), { k = 1, ...lage } = {}) {
   const [modell, gewand] = { cattle: ['rind', '#9a7650'], goat: ['ziege', '#7d6a52'], sheep: ['schaf', '#efe6d2'] }[
     art
   ];
-  if (!tier3(m, modell, x, y, z, 1, { gewand, id: 200 + id, dreh, clip: geht ? 'Walk' : 'Idle' }))
+  if (!tier3(m, modell, x, y, z, k, { gewand, id: 200 + id, dreh, clip: geht ? 'Walk' : 'Idle', ...lage }))
     animal3(m, art, x, y, z, t, 1.05);
 }
 function lamm(id, weg, versatz, o = {}) {

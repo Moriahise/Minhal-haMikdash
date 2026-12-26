@@ -8,7 +8,8 @@
     display: block;
   }
 </style>
-<!-- Entwicklungshilfe: npm run dev → /werkzeuge/figurenschau.html?zeige=kohen:Idle,levi:PlayInstrument:kinor:0.3  (Modell:Clip:Gegenstand:Phase) -->
+<!-- Entwicklungshilfe: npm run dev → /werkzeuge/figurenschau.html?zeige=kohen:Idle,levi:PlayInstrument:kinor:0.3  (Modell:Clip:Gegenstand:Phase:Lage);
+     mehrere Gegenstände mit +; Lage = x/hoch/z/Drehung/Rolle in Metern und Bogenmaß -->
 <script type="module">
   import * as THREE from 'three';
   import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -50,7 +51,7 @@
     ab = +(q.get('ab') || 0.95);
   await Promise.all(
     liste.map(async (e, i) => {
-      const [m, clip, prop, phase] = e.split(':'),
+      const [m, clip, prop, phase, lage] = e.split(':'),
         g = await lader.loadAsync(`../models/${m}.glb`),
         o = g.scene,
         x = new THREE.AnimationMixer(o),
@@ -61,7 +62,8 @@
           n.castShadow = n.receiveShadow = true;
           n.visible = !!(
             n.name.endsWith('_LOD1') === q.has('lod') &&
-            (!n.name.startsWith('prop_') || (prop && n.name.replace('_LOD1', '').split('__')[0] === 'prop_' + prop))
+            (!n.name.startsWith('prop_') ||
+              prop?.split('+').includes(n.name.replace('_LOD1', '').split('__')[0].slice(5)))
           );
         }
       });
@@ -82,6 +84,11 @@
       }
       o.position.x = (i - (liste.length - 1) / 2) * ab;
       o.rotation.y = dreh;
+      if (lage) {
+        const [px, py, pz, d = 0, roll = 0] = lage.split('/').map(Number);
+        o.position.add(new THREE.Vector3(px, py, pz));
+        o.rotation.set(0, dreh + d, roll, 'YXZ');
+      }
       s.add(o);
     }),
   );

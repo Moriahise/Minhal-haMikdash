@@ -605,7 +605,34 @@ const TIERCLIPS = {
       tail: [0.1, 0, 0.35 * S(t, 2)],
     }),
   ],
+  // Liegend (die Darstellung dreht das Tier auf die Seite): Vorder- und Hinterfuß werden zusammengehalten, »sie banden
+  // das Lamm nicht, sondern hielten Hand und Fuß zusammen« (Tamid 4:1); der Hals ist gestreckt.
+  Held: [
+    3,
+    (t) => ({
+      ...beine([0.95, 0.35], [-0.95, 0.4]),
+      chest: [0.012 * S(t)],
+      neck: [-0.5 + 0.015 * S(t)],
+      head: [-0.35],
+      tail: [0.1, 0, 0.1 * S(t)],
+    }),
+  ],
+  // Still: nach der Schechita, liegend
+  Still: [2, () => ({ ...beine([0.25, 0.25], [-0.3, 0.3]), neck: [-0.35], head: [-0.2], tail: [0.05] })],
+  // An den Haken: Die Hinterfüße hängen oben, Kopf und Vorderfüße nach unten.
+  Hang: [2, () => ({ ...beine([-1.15, 0.2], [1.3, -0.15]), neck: [0.35], head: [0.5], tail: [0.9] })],
 };
+/** Vorder- und Hinterbeine auf beiden Seiten gleich: [oben, unten]; negativ = nach vorn */
+function beine(vorn, hinten) {
+  return Object.fromEntries(
+    ['L', 'R'].flatMap((s) => [
+      ['fl1' + s, [vorn[0]]],
+      ['fl2' + s, [vorn[1]]],
+      ['hl1' + s, [hinten[0]]],
+      ['hl2' + s, [hinten[1]]],
+    ]),
+  );
+}
 // ---------- Bewegungen der Nachtwache (nur ROLLEN in NACHTROLLEN) ----------
 // Hände und Füße haben feste Ziele; Ober- und Unterarm, Ober- und Unterschenkel werden daraus berechnet. So gleitet kein
 // Fuß, und Fackel und Stab bleiben aufrecht. Eine fertige Haltung trägt ihre Drehungen in _q.
@@ -898,6 +925,136 @@ const NACHTCLIPS = {
     20,
   ],
 };
+// ---------- Bewegungen des Opferdienstes (nur kohen) ----------
+// Ein Gefäß zwischen beiden Händen: Der Ort und die Neigung des Gefäßes bestimmen, wo die Hände sind. So kippt es beim
+// Sprengen und Ausgießen mit ihnen. Die Gegenstände liegen in der Haltung CarryIdle bei GEFAESS zwischen den Händen.
+const GEFAESS = [0, 1.09, 0.38];
+let anGefaess = null;
+function haendeAm(ort, neige = 0, wende = 0) {
+  if (!anGefaess) {
+    setzePose(PROBE, CLIPS.CarryIdle[1](0));
+    const zurueck = new THREE.Matrix4().makeTranslation(...GEFAESS).invert();
+    anGefaess = Object.fromEntries(
+      ['L', 'R'].map((s) => [s, zurueck.clone().multiply(PROBE.b['hand' + s].matrixWorld)]),
+    );
+  }
+  const M = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(neige, wende, 0, 'YXZ')).setPosition(...ort);
+  return Object.fromEntries(
+    ['L', 'R'].map((s) => {
+      const H = M.clone().multiply(anGefaess[s]);
+      return [
+        s,
+        {
+          ort: V().setFromMatrixPosition(H),
+          lage: new THREE.Quaternion().setFromRotationMatrix(H),
+          pol: V(s === 'L' ? 0.8 : -0.8, -1, -0.35),
+        },
+      ];
+    }),
+  );
+}
+/** Aufrecht, ein Gefäß in den Händen; beugt = wie weit sich der Rücken neigt */
+const traegt = (ort, neige = 0, { beugt = 0, wende = 0, kopf = 0.1 } = {}) =>
+  haltung({
+    _fuesse: 0.08,
+    _hoehe: -0.16 * beugt,
+    _vor: -0.16 * beugt,
+    hips: [-0.2 * beugt],
+    spine: [0.95 * beugt, wende * 0.5],
+    chest: [0.25 * beugt, wende * 0.5],
+    head: [kopf - 0.2 * beugt, 0, 0],
+    _hand: haendeAm(ort, neige, wende),
+  });
+/** Tief gebückt neben dem liegenden Tier; hand = Ziele der Hände */
+const gebueckt = (hand, a = 0) =>
+  haltung({
+    _hoehe: -0.46,
+    _vor: -0.3,
+    _fuesse: 0.2,
+    hips: [-0.5],
+    spine: [1.5 + a],
+    chest: [0.44],
+    neck: [0.02],
+    head: [-0.2],
+    _hand: hand,
+  });
+const griffAn = (x, y, z, lage) => ({ ort: V(x, y, z), lage: dreh(...lage), pol: V(x < 0 ? -0.9 : 0.9, 0.2, -0.6) }),
+  RUHIG = traegt(GEFAESS);
+/** Das Messer in der rechten Hand; schub = vor und zurück quer vor dem Körper */
+const schnitt = (schub, tief = 0) =>
+  gebueckt(
+    {
+      R: griffAn(-0.13 + schub, 0.36 - tief, 0.44, [-0.95, 0, -0.25]),
+      L: griffAn(0.2, 0.3, 0.5, [-0.75, 0, 0.35]),
+    },
+    0.02,
+  );
+const DIENSTCLIPS = {
+  // Vor und zurück, ohne Druck und ohne abzusetzen (Chullin 1:1; 2:3)
+  Slaughter: [
+    5,
+    (t) =>
+      verlauf(
+        [
+          [0, schnitt(0.02)],
+          [0.3, schnitt(-0.02)],
+          [0.46, schnitt(0.17, 0.01)],
+          [0.62, schnitt(-0.13, 0.03)],
+          [0.78, schnitt(0.12, 0.045)],
+          [1, schnitt(-0.02)],
+        ],
+        t,
+      ),
+    20,
+  ],
+  // Empfangen: Das Gefäß wird unter den Hals gehalten.
+  Receive: [4, (t) => gebueckt(haendeAm([0, 0.17 + 0.006 * S(t), 0.52], 0.1), 0.12), 8],
+  // Sie halten Vorder- und Hinterfuß zusammen.
+  Hold: [
+    4,
+    (t) =>
+      gebueckt(
+        {
+          L: griffAn(0.12, 0.3 + 0.006 * S(t), 0.5, [-0.85, 0, 0.25]),
+          R: griffAn(-0.12, 0.3 + 0.006 * S(t), 0.5, [-0.85, 0, -0.25]),
+        },
+        0.05,
+      ),
+    8,
+  ],
+  // Zerika: aus dem Gefäß, schräg nach oben gegen die Ecke
+  Throw: [
+    2.6,
+    (t) =>
+      verlauf(
+        [
+          [0, RUHIG],
+          [0.3, traegt([-0.1, 0.86, 0.3], -0.25, { beugt: 0.22, wende: -0.3 })],
+          [0.46, traegt([0.02, 1.14, 0.56], 1.15, { beugt: 0.2, wende: 0.08, kopf: 0.02 })],
+          [0.6, traegt([0.05, 1.22, 0.55], 1.3, { beugt: 0.14, wende: 0.14, kopf: 0 })],
+          [1, RUHIG],
+        ],
+        t,
+      ),
+    26,
+  ],
+  // Ausgießen: das übrige Blut auf den Jesod, der Wein an der Ecke
+  Pour: [
+    5,
+    (t) =>
+      verlauf(
+        [
+          [0, RUHIG],
+          [0.24, traegt([0, 0.86, 0.5], 0.7, { beugt: 0.4 })],
+          [0.42, traegt([0, 0.82, 0.52], 1.75, { beugt: 0.45 })],
+          [0.74, traegt([0, 0.82, 0.52], 2.0, { beugt: 0.45 })],
+          [1, RUHIG],
+        ],
+        t,
+      ),
+    26,
+  ],
+};
 function setzePose(sk, pose) {
   for (const k of sk.liste) {
     const r = pose[k.name];
@@ -1056,6 +1213,22 @@ function haende(b, knie = false) {
   }
 }
 /** Gegenstände: im Endzustand der genannten Bewegung modelliert und an die Hand gebunden. */
+/** Drehkörper um die Hochachse: Halbmesser von unten nach oben, Höhe, Beginn */
+const drehkoerper =
+  (r, hoehe, ab = 0) =>
+  (u, v) => {
+    const a = -u * 2 * PI,
+      i = min(r.length - 2, Math.floor(v * (r.length - 1))),
+      t = v * (r.length - 1) - i,
+      w = r[i] * (1 - t) + r[i + 1] * t;
+    return [cos(a) * w, ab + v * hoehe, sin(a) * w];
+  };
+/** Eine Keule, schräg nach vorn gehalten */
+function keule(o, x, k = 1) {
+  o.kugel('p', [x, 0.05, -0.03], [0.068 * k, 0.06 * k, 0.1 * k], 0, '#a8584c', 14, 9);
+  o.kugel('p', [x, 0.075, -0.05], [0.05 * k, 0.04 * k, 0.07 * k], 0, '#e8d5b4', 10, 6);
+  o.rohr('p', [[x, 0.05, 0.04 * k], [x, 0.06, 0.14 * k], [x, 0.055, 0.24 * k]], [0.036 * k, 0.022 * k, 0.017 * k], 0, '#d9c2a6', 9, 5); // prettier-ignore
+}
 function gegenstaende(b, sk, liste) {
   const G = {
     kinor: [
@@ -1300,6 +1473,200 @@ function gegenstaende(b, sk, liste) {
         );
       },
       [0, 1.09, 0.38],
+      [0, 0, 0],
+    ],
+    // Misrak: Das Blut wird darin empfangen, getragen und gesprengt. Unten rund, damit ihn niemand abstellt und das Blut
+    // nicht gerinnt (so von den Gefäßen an Pessach, Pesachim 5:5).
+    misrak: [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        o.flaeche('m', drehkoerper([0.012, 0.06, 0.098, 0.122, 0.134, 0.13], 0.12), 24, 10, fest(0), 'silber');
+        o.flaeche('m', drehkoerper([0.12, 0.112, 0.088, 0.05, 0.008], -0.1, 0.118), 24, 8, fest(0), 'silber');
+      },
+      GEFAESS,
+      [0, 0, 0],
+    ],
+    // Was darin ist; eigener Gegenstand, damit es nach dem Ausgießen fehlt
+    blut: [
+      'CarryIdle',
+      'handR',
+      (o) => o.kugel('p', [0, 0.066, 0], [0.108, 0.012, 0.108], 0, '#7d1114', 20, 5),
+      GEFAESS,
+      [0, 0, 0],
+    ],
+    messer: [
+      'Slaughter',
+      'handR',
+      (o) => {
+        o.quader('m', [0.15, 0, 0], [0.26, 0.036, 0.005], 0, 'silber');
+        o.rohr(
+          'p',
+          [
+            [-0.09, 0, 0],
+            [0.03, 0, 0],
+          ],
+          [0.014, 0.012],
+          0,
+          'holz',
+          8,
+          1,
+        );
+      },
+      'hand',
+    ],
+    // Die Glieder, je nach dem Dienst, der jedem zugefallen ist (Joma 2:3; Tamid 4:3)
+    glied_kopf: [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        o.kugel('p', [-0.13, 0.05, 0.02], [0.062, 0.066, 0.1], 0, '#e2d6c2', 14, 9); // Kopf, die Nase nach vorn
+        o.kugel('p', [-0.13, 0.03, 0.11], [0.036, 0.036, 0.055], 0, '#d8c9b4', 12, 8);
+        for (const x of [-1, 1])
+          o.kugel('p', [-0.13 + x * 0.075, 0.07, -0.02], [0.034, 0.012, 0.02], 0, '#cfc0aa', 8, 5);
+        o.kugel('p', [-0.13, 0.115, 0.0], [0.06, 0.018, 0.075], 0, '#efe3c4', 12, 6); // das Fett auf dem Schnitt (Tamid 4:2)
+        keule(o, 0.12);
+      },
+      GEFAESS,
+      [0, 0, 0],
+    ],
+    glied_beine: [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        for (const x of [-0.12, 0.12]) keule(o, x, 0.8);
+      },
+      GEFAESS,
+      [0, 0, 0],
+    ],
+    glied_huefte: [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        o.kugel('p', [-0.12, 0.03, 0.02], [0.075, 0.055, 0.1], 0, '#ecdcbb', 12, 8); // Oketz mit dem Fettschwanz
+        o.kugel('p', [-0.12, 0.05, 0.13], [0.05, 0.035, 0.06], 0, '#f0e4c8', 10, 7);
+        keule(o, 0.12);
+      },
+      GEFAESS,
+      [0, 0, 0],
+    ],
+    glied_brust: [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        o.kugel('p', [0, 0.04, 0.03], [0.1, 0.05, 0.13], 0, '#b0655a', 14, 8);
+        o.kugel('p', [0, 0.062, 0.06], [0.07, 0.036, 0.08], 0, '#ecdcbb', 12, 6);
+        o.rohr(
+          'p',
+          [
+            [-0.12, 0.05, -0.02],
+            [-0.2, 0.06, 0.03],
+          ],
+          [0.035, 0.03],
+          0,
+          '#a8584c',
+          9,
+          2,
+        );
+      },
+      GEFAESS,
+      [0, 0, 0],
+    ],
+    glied_seiten: [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        for (const x of [-1, 1]) {
+          o.kugel('p', [x * 0.12, 0.04, 0.03], [0.1, 0.028, 0.15], 0, '#a8584c', 14, 7);
+          for (let i = 0; i < 5; i++)
+            o.rohr(
+              'p',
+              [
+                [x * 0.05, 0.066, -0.07 + i * 0.05],
+                [x * 0.19, 0.06, -0.06 + i * 0.05],
+              ],
+              [0.008],
+              0,
+              '#eadfca',
+              6,
+              2,
+            );
+        }
+      },
+      GEFAESS,
+      [0, 0, 0],
+    ],
+    // Die Innereien im Basach, die Unterschenkel obenauf (Tamid 4:3)
+    basach: [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        o.flaeche('g', drehkoerper([0.09, 0.15, 0.185, 0.2], 0.09), 24, 7, fest(0), 'gold');
+        for (let i = 0; i < 9; i++)
+          o.kugel(
+            'p',
+            [cos(i * 2.4) * 0.1 * sqrt(i / 9), 0.07 + (i % 3) * 0.008, sin(i * 2.4) * 0.1 * sqrt(i / 9)],
+            [0.05, 0.03, 0.05],
+            0,
+            ['#c9a08c', '#d8b7a2', '#b98474'][i % 3],
+            9,
+            6,
+          );
+        for (const x of [-0.06, 0, 0.06])
+          o.rohr(
+            'p',
+            [
+              [x, 0.115, -0.11],
+              [x * 1.2, 0.115, 0.11],
+            ],
+            [0.017, 0.013],
+            0,
+            '#e2d6c2',
+            7,
+            2,
+          );
+      },
+      GEFAESS,
+      [0, 0, 0],
+    ],
+    solet: [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        o.flaeche('g', drehkoerper([0.07, 0.115, 0.135, 0.145], 0.09), 24, 7, fest(0), 'gold');
+        o.kugel('p', [0, 0.07, 0], [0.13, 0.045, 0.13], 0, '#f2e6c4', 18, 7);
+      },
+      GEFAESS,
+      [0, 0, 0],
+    ],
+    // Zwölf Chawitin, von denen morgens und abends je zwölf Hälften dargebracht werden (Menachot 4:5; Rambam, Maase HaKorbanot 13:2–4)
+    chawitin: [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        o.quader('g', [0, 0.012, 0.04], [0.4, 0.016, 0.26], 0, 'gold');
+        for (let i = 0; i < 12; i++)
+          o.kugel(
+            'p',
+            [((i % 4) - 1.5) * 0.092, 0.036, 0.04 + (Math.floor(i / 4) - 1) * 0.08],
+            [0.042, 0.018, 0.036],
+            0,
+            i % 2 ? '#b47a3c' : '#c08a49',
+            10,
+            6,
+          );
+      },
+      GEFAESS,
+      [0, 0, 0],
+    ],
+    wein: [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        o.flaeche('g', drehkoerper([0.05, 0.075, 0.09, 0.082, 0.056, 0.05, 0.062], 0.21), 24, 14, fest(0), 'gold');
+        o.kugel('p', [0, 0.192, 0], [0.05, 0.008, 0.05], 0, '#5b1230', 14, 4);
+      },
+      GEFAESS,
       [0, 0, 0],
     ],
     korb: [
@@ -1646,7 +2013,7 @@ function gegenstaende(b, sk, liste) {
   for (const n of liste) {
     const [clip, hand, bau, ort, dreh] = G[n],
       netzname = 'prop_' + n.split(':')[0];
-    setzePose(sk, CLIPS[clip][1](0));
+    setzePose(sk, (CLIPS[clip] ?? DIENSTCLIPS[clip])[1](0));
     for (const [h, s] of hand === 'beide'
       ? [
           ['handL', 1],
@@ -1795,6 +2162,18 @@ const PROPS = {
     'brot',
     'fackelhand',
     'stab:wache',
+    'misrak',
+    'blut',
+    'messer',
+    'glied_kopf',
+    'glied_beine',
+    'glied_huefte',
+    'glied_brust',
+    'glied_seiten',
+    'basach',
+    'solet',
+    'chawitin',
+    'wein',
   ],
   kohen_gadol: ['kaf', 'gefaess', 'machta'],
   kohen_gadol_weiss: ['kaf', 'gefaess', 'machta', 'rolle'],
@@ -1905,10 +2284,9 @@ async function schreibe(name, def, bau, clipdef, auswahl) {
 }
 fs.mkdirSync(ZIEL, { recursive: true });
 for (const [name, bau] of Object.entries(ROLLEN))
-  await schreibe(
-    name,
-    SKELETT,
-    (b, sk) => (bau(b), gegenstaende(b, sk, PROPS[name])),
-    NACHTROLLEN.includes(name) ? { ...CLIPS, ...NACHTCLIPS } : CLIPS,
-  );
+  await schreibe(name, SKELETT, (b, sk) => (bau(b), gegenstaende(b, sk, PROPS[name])), {
+    ...CLIPS,
+    ...(NACHTROLLEN.includes(name) && NACHTCLIPS),
+    ...(name === 'kohen' && DIENSTCLIPS),
+  });
 for (const [name, t] of Object.entries(TIERE)) await schreibe(name, VIERBEINER(t.L, t.H), (b) => tier(b, t), TIERCLIPS);
