@@ -1,7 +1,10 @@
 // Welche Tore wann offen stehen, als Tabelle: für Bild (bau.js), Begehbarkeit (kern/gelaende.js) und Prüfungen dieselbe.
 // Die Uhrzeiten dazu stehen in torzeiten.js.
 const BERG = ['chulda-ost', 'chulda-west', 'kiponos', 'schuschan'],
-  ASARA = ['moked', 'moked-chel', 'korban', 'nizoz', 'delek', 'bechorot', 'majim', 'nikanor-nord', 'nikanor-sued'],
+  ASARA = [
+    ...['moked', 'moked-chel', 'korban', 'nizoz', 'delek', 'bechorot', 'majim', 'nikanor-nord', 'nikanor-sued'],
+    ...['gasit-chel', 'ez-chel'], // Türen der Kammern zum Chel (Joma 25a); durch die Gasit käme man sonst in den Hof
+  ],
   zu = (...l) => Object.fromEntries(l.flat().map((id) => [id, false]));
 /**
  * Vier Zustände; was nicht genannt ist, steht offen (Tadi ist »ohne gewöhnlichen Gebrauch« immer geschlossen, Middot 1:3).

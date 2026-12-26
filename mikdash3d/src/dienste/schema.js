@@ -184,7 +184,7 @@ const ORTSLISTE = {
   tewila: ['im Tauchbad unter dem Beit HaMoked', ...MOKED, 'berg'], // die Gänge sind nicht geheiligt, Rambam 8:7
   'moked-chel': ['vor dem Beit HaMoked, am Tor zum Chel', MOKED[0], -36, 'chel'], // Middot 1:7
   'moked-hof': ['an der kleinen Pforte vom Beit HaMoked in den Hof', MOKED[0], 6], // Middot 1:7
-  gasit: ['in der Lischkat HaGasit, im geheiligten Teil', 150, 146, 'kohanim'], // Middot 5:4; Joma 25a; Rambam: im Norden
+  gasit: ['in der Lischkat HaGasit, im geheiligten Teil', 172, 145, 'kohanim'], // Middot 5:4; Joma 25a; Rambam: im Norden
   // »Dächer und Obergemächer sind nicht geheiligt« (Rambam, Beit HaBechira 6:7)
   awtinas: ['im Obergemach des Beit Awtinas', 122, 138, 'chel'],
   nizoz: ['im Obergemach des Beit HaNizoz', 122, -6, 'chel'],

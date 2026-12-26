@@ -12,6 +12,7 @@
 import { ALTAR, ASARA, BERG, HEICHAL, HOEHE, TOR, TORE_NORD, TORE_SUED } from '../src/mikdash/masse.js';
 import { PFORTE, TORSTAND } from '../src/mikdash/tore.js';
 import { ORTE } from '../src/dienste/schema.js';
+import { kammerliste } from '../src/mikdash/kammern.js';
 import { erzeugeGelaende } from '../src/kern/gelaende.js';
 import { GEHEN, LAUFEN, SCHRITT, erzeugeKern, voran } from '../src/kern/kern.js';
 import { erzeugeWege } from '../src/kern/wege.js';
@@ -45,6 +46,14 @@ function zufallAb(s) {
 // ---------- Was gelten muss: Mauern ----------
 const tor = (mitte, id, b = TOR.b) => [mitte - b / 2, mitte + b / 2, id]; // zehn Ellen breit, Middot 2:3
 /** Mauern als Rechtecke [Name, x0, x1, y0, y1, Öffnungen]; Öffnung = [von, bis, id] entlang der langen Seite */
+// Räume der Kammern reichen durch die Mauer der Asara bis an die Hofwand (Middot 5:3–4; Tamid 3:4) oder liegen unter dem
+// Hof Jisraels (2:6). Ohne id: immer offen.
+const REIHE = [135.9, 181.8],
+  KELIM = [92.2, 107.8],
+  SCHIR = [
+    [43, 51],
+    [84, 92],
+  ];
 const MAUERN = [
   // Tempelberg: zwei Tore im Süden, je eines im Westen, Norden und Osten (Middot 1:3)
   ['Umfassungsmauer Nord', -106, 406, -121, -115, [tor(150, 'tadi')]],
@@ -52,11 +61,11 @@ const MAUERN = [
   ['Umfassungsmauer West', -106, -100, -121, 391, [tor(M, 'kiponos')]],
   ['Umfassungsmauer Ost', 400, 406, -121, 391, [tor(M, 'schuschan')]],
   // Asara (Middot 1:4–5)
-  ['Nordmauer der Asara', -5, 192, -5, 0, TORE_NORD.map(([id, , x]) => tor(x, id))],
-  ['Südmauer der Asara', -5, 192, 135, 140, TORE_SUED.map(([id, , x]) => tor(x, id))],
+  ['Nordmauer der Asara', -5, 192, -5, 0, [...TORE_NORD.map(([id, , x]) => tor(x, id)), REIHE]],
+  ['Südmauer der Asara', -5, 192, 135, 140, [...TORE_SUED.map(([id, , x]) => tor(x, id)), REIHE, KELIM]],
   ['Westmauer der Asara', -5, 0, -5, 140, []], // »zwei im Westen, sie hatten keinen Namen« (Middot 2:6) fehlen im Modell
   // Zwei Pförtchen neben Nikanor (Middot 2:6)
-  ['Ostmauer der Asara', 187, 192, -5, 140, [tor(M - 13, 'nikanor-nord', 3), tor(M, 'nikanor'), tor(M + 13, 'nikanor-sued', 3)]], // prettier-ignore
+  ['Ostmauer der Asara', 187, 192, -5, 140, [tor(M - 13, 'nikanor-nord', 3), tor(M, 'nikanor'), tor(M + 13, 'nikanor-sued', 3), ...SCHIR]], // prettier-ignore
   // Ezrat Naschim (Middot 2:5)
   ['Nordmauer der Ezrat Naschim', 192, 332, -5, 0, []],
   ['Südmauer der Ezrat Naschim', 192, 332, 135, 140, []],
@@ -82,6 +91,7 @@ function inMauer(x, y, offen) {
     const s = w.quer ? y : x,
       t = w.durch.find(([a, b]) => s > a && s < b);
     if (!t) return w.name;
+    if (!t[2]) return null;
     // Im geschlossenen Tor zum Beit HaMoked ist ein Pförtchen (Middot 1:7).
     if (t[2] === 'moked' && s > PFORTE.x0 && s < PFORTE.x1) return null;
     // Ist das Tor zu, darf man in der Laibung davor stehen, aber nicht in der Mitte der Mauer, wo die Flügel sind. Das
@@ -118,8 +128,8 @@ const MUSS = [
   ['Durchgang Chulda Ost', 190, 388, 'Middot 1:3'],
   ['Durchgang Kiponos', -103, M, 'Middot 1:3'],
   ['Durchgang Schuschan', 403, M, 'Middot 1:3'],
-  ['Chel im Norden', 170, -12, 'Middot 2:3'],
-  ['Chel im Süden', 170, 148, 'Middot 2:3'],
+  ['Chel im Norden', 100, -12, 'Middot 2:3'],
+  ['Chel im Süden', 185.5, 147, 'Middot 2:3'],
   ['Chel im Westen', -10, 30, 'Middot 2:3'],
   ['Chel im Osten, vor den Stufen', 341, 100, 'Middot 2:3'],
   ['Chel im Osten, auf den Stufen', 335, 100, 'Middot 2:3'],
@@ -169,26 +179,18 @@ const MUSS = [
   ['Beit HaMoked, Kammer der Altarsteine', 48, -19, 'Middot 1:6'],
   ['Beit HaMoked, Abstieg zum Tauchbad', 20, -23.8, 'Middot 1:6'],
 ];
-// Orte aus dem Verzeichnis der Dienstblätter, die das Modell nur als massiven Bau kennt: Dorthin gibt es mit Absicht
-// keinen Weg. Wird einer geöffnet, schlägt die Prüfung an; dann gehört er hier heraus und nach MUSS.
+// Orte aus dem Verzeichnis der Dienstblätter, an die es mit Absicht keinen Weg gibt. Wird einer geöffnet, schlägt die Prüfung an; dann gehört er hier heraus und nach MUSS.
 const GESCHLOSSEN = {
-  gasit: 'Lischkat HaGasit ist im Modell massiv (Middot 5:4)',
   kodaschim: 'Kodesch HaKodaschim bleibt verschlossen',
 };
-// Dasselbe für die übrigen Kammern, nach ihrem Namen in G.hindernisse
-const MASSIV = [
-  'Kammer des Pinchas HaMalbisch', // neben Nikanor, Middot 1:4
-  'Kammer der Osei Chawitin', // neben Nikanor, Middot 1:4
-  'Lischkat HaMelach', // Middot 5:3
-  'Lischkat HaParwa', // Middot 5:3
-  'Lischkat HaMadichin', // Middot 5:3
-  'Lischkat HaEz', // Middot 5:4
-  'Lischkat HaGola', // Middot 5:4
-  'Lischkat HaGasit', // Middot 5:4
-];
+// Diese beiden Kammern bleiben zu: Überliefert ist nur die Wache an ihnen (Middot 1:1).
+const MASSIV = ['Kammer des Korban', 'Kammer der Parochet'];
 const imHaus = (x, y) => x > HEICHAL.kodesch[0] && x < HEICHAL.torwand[1] && abs(y - M) < 10;
 /** Alles, was erreichbar sein muss: [Name, x, y, nur bei offenem Heichal] */
-const ZIELE = [
+const ZIELE = (kammern) => [
+  ...kammerliste(kammern)
+    .filter((k) => k.ort)
+    .map((k) => [k.name, k.ort[0], k.ort[1], false]),
   ...MUSS.map(([name, x, y, , wo]) => [name, x, y, wo === 'haus']),
   ...ORTE_ZU_FUSS.map((o) => ['Erleben: ' + o.name, o.ort[0], o.ort[1], imHaus(...o.ort)]),
   ...Object.entries(ORTE)
@@ -411,7 +413,10 @@ const gezaehlt = { stellen: 0, schritte: 0, stoesse: 0, laeufe: 0, wege: 0 };
  * @param o.ganz auch jeden Stufenrand der Karte
  * @param o.zuFuss auch die Zielläufe durch den Kern
  */
-function erkunde(G, { torOffen = true, F = 0.5, menge = 1, zuFuss = true, ganz = false, startwert = STARTWERT }) {
+function erkunde(
+  G,
+  { torOffen = true, kammern = 'mischna', F = 0.5, menge = 1, zuFuss = true, ganz = false, startwert = STARTWERT },
+) {
   const S = sammler(),
     E = mass(G),
     L = karte(G, E, F),
@@ -456,7 +461,7 @@ function erkunde(G, { torOffen = true, F = 0.5, menge = 1, zuFuss = true, ganz =
           S.melde('Loch', `Bei geschlossenen Toren führt ein Weg von »${a}« nach »${b}«`, a + b);
     }
   } else {
-    for (const [name, x, y, haus] of ZIELE) {
+    for (const [name, x, y, haus] of ZIELE(kammern)) {
       if (haus && !hausOffen) continue;
       const g = L.wo(x, y);
       if (g !== haupt) S.melde('Unerreichbar', `${name} ${ort(x, y)}: ${g ? 'abgeschnitten' : `kein Platz, »${E.steckt(x, y, G.boden(x, y))?.was}«`}`, name); // prettier-ignore
@@ -662,7 +667,8 @@ function erkunde(G, { torOffen = true, F = 0.5, menge = 1, zuFuss = true, ganz =
     const von = [262, 100],
       k = erzeugeKern({ gelaende: G, wege, startwert, figuren: [{ id: 'pilger', x: von[0], y: von[1] }] }),
       f = () => k.zustand.figuren.pilger;
-    const ziele = ZIELE.filter(([, x, y, haus]) => (hausOffen || !haus) && L.wo(x, y) === haupt)
+    const ziele = ZIELE(kammern)
+      .filter(([, x, y, haus]) => (hausOffen || !haus) && L.wo(x, y) === haupt)
       .filter((_, i) => menge >= 1 || (i + startwert) % ceil(1 / menge) === 0)
       .map(([name, x, y]) => [name, ...(E.frei(x, y) ? [x, y] : L.xy(L.naechste(x, y)))])
       .flatMap((q) => (menge >= 1 ? [q, ['zurück von ' + q[0], ...von]] : [q]));
@@ -685,7 +691,7 @@ function erkunde(G, { torOffen = true, F = 0.5, menge = 1, zuFuss = true, ganz =
     }
   }
   if (zuFuss && !alleZu) laufeZiele(eigeneWege(E, L), 'eigene Wegsuche');
-  return { G, S, E, L, haupt, laufeZiele, menge, aus, freie, rand };
+  return { kammern, G, S, E, L, haupt, laufeZiele, menge, aus, freie, rand };
 }
 
 // ---------- Tore, die zugehen ----------
@@ -710,8 +716,8 @@ function pruefeTorschluss(S, art) {
 
 // ---------- Wegsuche aus src ----------
 /** Vergleicht wege.js mit der Karte und lässt den Kern damit laufen. */
-function pruefeWege(W, { G, S, E, L, haupt, laufeZiele, menge, aus, freie, rand }) {
-  const benannt = ZIELE.filter(([, x, y]) => L.wo(x, y)),
+function pruefeWege(W, { kammern, G, S, E, L, haupt, laufeZiele, menge, aus, freie, rand }) {
+  const benannt = ZIELE(kammern).filter(([, x, y]) => L.wo(x, y)),
     stelle = (reihe) => ['', ...L.xy(aus(reihe))];
   for (let i = floor(400 * menge); i > 0; i--) {
     const [an, ax, ay] = i % 4 ? aus(benannt) : stelle(i % 8 ? rand : freie),
@@ -969,7 +975,7 @@ const WELTEN = [
 for (const { name, F, menge, ...art } of WELTEN) {
   const t = performance.now(),
     G = erzeugeGelaende(art),
-    e = erkunde(G, { torOffen: art.torOffen, F, menge: menge * MENGE, ganz: F < 0.5 });
+    e = erkunde(G, { torOffen: art.torOffen, kammern: art.kammern, F, menge: menge * MENGE, ganz: F < 0.5 });
   if (art.torOffen !== false) pruefeWege(erzeugeWege(G), e);
   if (F < 0.5) {
     pruefeTorschluss(e.S, art);

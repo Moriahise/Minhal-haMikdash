@@ -282,7 +282,7 @@ function geheZu(G, von, ziel, schritt = 0.14, o) {
 const SCHRITTE = [0.02, 0.14, 0.29, 7];
 
 // Tore: offen von beiden Seiten zu durchschreiten, geschlossen von keiner
-pruefe('17 Tore in beiden Zuständen', G.tore.length === 17 && ZU.tore.length === 17);
+pruefe('19 Tore in beiden Zuständen', G.tore.length === 19 && ZU.tore.length === 19);
 pruefe('alle Tore offen', G.tore.every((q) => q.offen)); // prettier-ignore
 pruefe('alle Tore geschlossen', ZU.tore.every((q) => !q.offen)); // prettier-ignore
 pruefe('Tadi ist gewöhnlich geschlossen', erzeugeGelaende().tore.filter((q) => !q.offen).map((q) => q.id).join() === 'tadi'); // prettier-ignore
@@ -324,8 +324,8 @@ pruefe('Soreg hält auf', !geheZu(G, [360, 100], [345, 100]).angekommen);
 pruefe('Abstand zur Südmauer', nah(G.platz(110, 130, 16, 8), 5, 1e-9) && G.platz(110, 130, 16, 2) === 2);
 // Schließt die Kammerlage nach Rambam andere Stellen?
 const RAMBAM = erzeugeGelaende({ kammern: 'rambam' });
-pruefe('Gasit nach der Mischna im Süden', G.stoesst(150, 146, 16)?.was === 'Lischkat HaGasit');
-pruefe('Gasit nach Rambam im Norden', RAMBAM.stoesst(150, -9, 16)?.was === 'Lischkat HaGasit');
+pruefe('Gasit nach der Mischna im Süden', G.stoesst(158, 144.6, 16)?.was === 'Sitze des Sanhedrin' && !RAMBAM.stoesst(158, 144.6, 16)); // prettier-ignore
+pruefe('Gasit nach Rambam im Norden', RAMBAM.stoesst(158, -9.6, 16)?.was === 'Sitze des Sanhedrin' && !G.stoesst(158, -9.6, 16)); // prettier-ignore
 
 // Jede Fläche jedes Quaders: Wer senkrecht dagegen geht, bleibt mit seinem Halbmesser davor stehen.
 t = performance.now();
@@ -474,8 +474,8 @@ for (let x = 22; x < 49; x += 0.9)
 
 // ---------- Start im Hindernis ----------
 for (const [x, y, weit, name] of [
-  [149, 137, 3, 'Kammertür'],
-  [100, -10, 11, 'mitten in einer Kammer'],
+  [152.6, 135.7, 3, 'in der Wand einer Kammer'],
+  [60, -10, 12, 'mitten in einer verschlossenen Kammer'],
   [78, M, 1.3, 'im goldenen Altar'],
   [500, 60, 100, 'weit draußen'],
   [-300, -300, 300, 'jenseits der Ecke'],
@@ -548,12 +548,19 @@ for (const [i, start] of [
 }
 // Bei geschlossenen Toren bleibt jeder in seinem Hof, auch mit Schritten von 100 Ellen: Es gibt kein Durchtunneln.
 const in4 = (a, b, c, d) => (p) => p.x > a && p.x < b && p.y > c && p.y < d;
+const kammer = (p) => p.x > 91.6 && p.x < 182.4 && p.y > -18.7 && p.y < 153.7 && !(p.x > 108.4 && p.x < 135.3), // hinter der Mauer der Asara
+  hof = (p) => in4(0, 189.5, -2.5, 137.5)(p) || kammer(p),
+  schir = (p) => p.x > 186 && p.x < 193 && Math.min(Math.abs(p.y - 47), Math.abs(p.y - 88)) < 4 && p.z === 6;
 for (const [name, start, gebiet] of [
-  ['Ezrat Naschim', [260, M], in4(192, 329.5, 0, 135)],
-  ['Asara', [160, 40], in4(0, 189.5, -2.5, 137.5)],
+  ['Ezrat Naschim', [260, M], (p) => in4(192, 329.5, 0, 135)(p) || schir(p)],
+  ['Asara', [160, 40], (p) => hof(p) && !schir(p)],
   ['Heichal', [70, 66], in4(49, 89, 57.5, 77.5)],
-  ['Ulam und Hof', [100, M], (p) => in4(0, 189.5, -2.5, 137.5)(p) && !in4(11, 94.9, 32.5, 102.5)(p)],
-  ['Tempelberg', [200, 300], (p) => !in4(-2.5, 329.4, -2.4, 137.4)(p) && in4(-103, 403, -118, 389)(p)],
+  ['Ulam und Hof', [100, M], (p) => hof(p) && !in4(11, 94.9, 32.5, 102.5)(p)],
+  [
+    'Tempelberg',
+    [200, 300],
+    (p) => !in4(-2.5, 329.4, -2.4, 137.4)(p) && (!kammer(p) || p.z < 16) && in4(-103, 403, -118, 389)(p),
+  ],
 ])
   for (let k = 0; k < 4; k++) {
     const a = irre(ZU, start, 77 + k, 5000, gebiet);

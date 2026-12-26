@@ -32,7 +32,6 @@ import {
   HERUM,
   HINAB,
   HINAUF,
-  HOLZ,
   INS_HAUS,
   INS_OSTTOR,
   KAMMER,
@@ -69,6 +68,8 @@ import {
   zeige,
   zeigeTier,
 } from './szene.js';
+import { GASIT } from './kammern.js';
+import { PUNKT } from './kedusha.js';
 import { aufWeg, hoehe, laenge, planen, schau, stelle, versetzt, zufall } from './handlung.js';
 
 // ---------- Tag und Nacht ----------
@@ -100,7 +101,8 @@ function tagVon(iso, liste, v) {
 
 // ---------- Nacht (Middot 1:1–2; Tamid 1:1; Rambam, Beit HaBechira 8) ----------
 // Stelle, Blick, Weg vom Tor zum Posten. weit = Ellen, die ein Wächter auf und ab geht; Kohanim innen, Levi’im außen.
-const CHEL_S = 157;
+let kammern = 'mischna'; // Lage der Kammern im Bild, das gerade gezeichnet wird
+const CHEL_S = 162.5; // zwischen den Stufen der Kammern und dem Soreg
 /** Spielt jemand die Nachtwache (oberflaechen/erleben), zeichnet sie der Rechenkern; hier bleiben die Kohanim innen. */
 export const WACHT = { spiel: false };
 const WACHEN = [
@@ -201,8 +203,8 @@ const WACHEN = [
     weit: 3,
     von: NIZOZ,
     weg: [
-      [122, -23],
-      [187, -23],
+      [122, -28],
+      [187, -28],
     ],
   },
   {
@@ -295,8 +297,8 @@ const RUNDE = [
   {
     w: [
       [348, M],
-      [348, -23],
-      [187, -23],
+      [348, -28],
+      [187, -28],
       [187, -15],
     ],
   },
@@ -558,32 +560,57 @@ function feuerdienst(ab, bis, nummer = 3100) {
 }
 
 // ---------- Morgen ----------
+/** Lischkat HaGasit im Heiligen: Mitte des Loses, Tür und Zugang; nach Rambam im Norden (Beit HaBechira 5:17). */
+function gasit() {
+  const nord = kammern === 'rambam',
+    [x, t] = GASIT.los,
+    y = (v) => (nord ? -v : 135 + v);
+  return {
+    x,
+    y,
+    mitte: y(t),
+    tuer: [
+      [169.8, y(-4.5)],
+      [170.1, y(2.6)],
+    ],
+  };
+}
 /** Los im Kreis: kommen, Finger strecken, zählen, gehen (Joma 2:1; 22b; 25a; Rambam, Temidin 4:3). */
-function payis(ab, los, auf, bis, titel, n = 22, gewinner = []) {
-  if (T < ab || T > bis + 30) return;
+function payis(ab, los, auf, bis, titel, n = 22, gewinner = [], nachts = false) {
+  if (nachts) bis += 90; // bis der Letzte wieder im Beit HaMoked ist
+  if (T < ab - 70 || T > bis + 30) return;
+  // Nachts kommen sie vom Beit HaMoked, wo sie geschlafen haben, durch das Pförtchen und die Halle; am Tag aus dem Hof.
+  const { x: mx, mitte: my, tuer } = gasit(),
+    nord = tuer[0][1] < M,
+    [von, hin, vor] = nachts
+      ? [MOKED, [VOR_MOKED, ...(nord ? [] : [[166, 6], [170.4, 10], [170.4, 124]])], 62] // prettier-ignore
+      : nord
+        ? [NIZOZ, [[122, 5.6]], 12]
+        : [GERAETE, [VOR_GERAETE], 14];
   for (let i = 0; i < n; i++) {
     const a = (i / n) * 2 * Math.PI,
-      x = 118 + Math.cos(a) * 6.4,
-      y = 122 + Math.sin(a) * 6.4,
-      d = Math.atan2(-Math.cos(a), -Math.sin(a));
-    zeige(3440 + i, ab + i * 0.45, bis, KAMMER, [
-      { w: [VOR_KAMMER, [126, 129.5], ...(a > 3.3 && a < 6 ? [[126, 119]] : []), [x, y]] },
+      x = mx + Math.cos(a) * 5.4,
+      y = my + Math.sin(a) * 5.4,
+      d = Math.atan2(-Math.cos(a), -Math.sin(a)),
+      innen = [mx - 3.4, my + (nord ? 3.4 : -3.4)];
+    zeige(3440 + i, ab - vor + i * 0.45, bis, von, [
+      { w: [...hin, ...tuer, innen, [x, y]], v: nachts ? 4.4 : 4 },
       { b: los, d, min: 0 },
       { b: auf, d, clip: 'Point' },
       { h: 1 + (i % 6) * 0.8 + (gewinner.includes(i) ? 0 : 2), d },
-      { w: [...(a > 3.3 && a < 6 ? [[126, 119]] : []), [126, 129.5], VOR_KAMMER, KAMMER] },
+      { w: [innen, ...[...tuer].reverse(), ...[...hin].reverse(), von] },
     ]);
   }
   // Der Memune beginnt bei dem, dessen Kopfbedeckung er anhebt, und zählt reihum die Finger, bis die Zahl voll ist.
   const zaehlt = T > los && T < auf ? ((T - los) / 1.1) * ((2 * Math.PI) / n) : 0;
-  zeige(3470, ab, bis, KAMMER, [
-    { w: [VOR_KAMMER, [126, 128.5], [118, 122]] },
+  zeige(3470, ab - vor, bis, von, [
+    { w: [...hin, ...tuer, [mx, my]], v: nachts ? 4.4 : 4 },
     { b: los, d: OST },
     { b: auf, d: Math.PI / 2 - zaehlt, clip: 'Point', starr: true },
     { h: 6, d: OST },
-    { w: [[126, 128.5], VOR_KAMMER, KAMMER] },
+    { w: [...[...tuer].reverse(), ...[...hin].reverse(), von] },
   ]);
-  if (T > ab + 8 && T < auf + 6) m.label('payis', titel, 118, 122, 23, 'mikdash', 'gasit');
+  if (T > ab + 8 && T < auf + 6) m.label('payis', titel, mx, my, 23, 'mikdash', 'gasit');
 }
 /** Untersuchung des Hofs mit zwei Fackeln, danach das erste Los (Tamid 1:2–3). Nach Rambam (Temidin 6:1) kommt die
  *  Untersuchung vor dem Los in der Lischkat HaGasit; die Mischna nennt das Los zuerst. Gezeigt ist Rambams Folge. */
@@ -606,14 +633,14 @@ function ersterPayis({ a, D }) {
           { w: [...weg.slice(0, -1), platz], v: g ? 3 : 2, prop: i ? undefined : 'fackel' },
           { b: treffen, min: 0, d: g ? NORD : SUED },
           { h: 7, d: g ? NORD : SUED }, // »Friede? Alles in Frieden!«
-          { w: [[168, 100], [166, 129], [150.5, 129.5], KAMMER], v: 3 },
+          { w: [[168, 100], [167.6, 126], VOR_KAMMER, KAMMER], v: 3 },
         ],
         { licht: g ? 0 : 1 },
       );
     }),
   );
   const ab = a + min(treffen - a + 12, D * 0.42);
-  payis(ab, ab + min(70, D * 0.17), ab + min(230, D * 0.4), a + D, 'Payis · Los der Dienste');
+  payis(ab, ab + min(70, D * 0.17), ab + min(230, D * 0.4), a + D, 'Payis · Los der Dienste', 22, [], true);
 }
 /** Terumat HaDeschen (Tamid 1:4; Joma 1:8). Liefert den Augenblick, in dem die Asche liegt. */
 function terumatHaDeschen({ a, D }) {
@@ -621,7 +648,7 @@ function terumatHaDeschen({ a, D }) {
     KAMMER,
     [
       { w: [VOR_KAMMER, [129, 123], [125.2, 105.5]] },
-      { h: 22, min: 5, d: WEST, clip: 'Work' }, // heiligt Hände und Füße aus dem Kijor
+      { h: 14, min: 5, d: WEST, clip: 'Work' }, // heiligt Hände und Füße aus dem Kijor
       {
         w: [
           [131, 103],
@@ -731,8 +758,10 @@ function holz({ a, D }) {
     [144.4, 87.4, WEST],
   ];
   ziel.forEach(([x, y, d], i) =>
-    zeige(3520 + i, a + 2 + i * min(9, D / 60), a + D * 0.96, HOLZ, [
-      { w: [VOR_HOLZ, [140, 128.5], ...HINAUF, [x < 150 ? 148 : 152.6, 88], [x, y]], prop: 'holz' },
+    zeige(3520 + i, a + 2 + i * min(9, D / 60), a + D * 0.96, KAMMER, [
+      { w: [VOR_KAMMER, VOR_HOLZ], v: 4 },
+      { h: 2, min: 1, d: SUED, clip: 'Work' },
+      { w: [[140, 128.5], ...HINAUF, [x < 150 ? 148 : 152.6, 88], [x, y]], prop: 'holz' },
       { h: 7, min: 3, d, clip: 'Work', prop: undefined },
       { h: 6, min: 0, d },
       { w: [[146.5, 90.4], ...HINAB, ...HEIM] },
@@ -794,7 +823,7 @@ function tamid(hin, da, teil, heim, seite, fackeln) {
       ],
     },
     { b: teil, d: NORD, clip: 'Work' },
-    { w: [[170.4, 28], [170.4, 124], [160, 128.5], VOR_KAMMER, KAMMER] },
+    { w: [[170.4, 28], [170.4, 124], VOR_KAMMER, KAMMER] },
   ]);
   // Einer reicht den goldenen Becher, später empfängt er und trägt an zwei Ecken, »zwei, die vier sind«.
   zeige(3541, hin - 2.4, heim, MOKED, [
@@ -962,16 +991,22 @@ function lampen(a, D, wer = 3483) {
     { w: [...AUS_DEM_HAUS, ...ZUR_KAMMER] },
   ]);
 }
-/** Schma und Segen; der Ort ist die Lischkat HaGasit, hier wie das Los offen gezeigt (Tamid 4:3; 5:1). */
+/** Schma und Segen in der Lischkat HaGasit (Tamid 4:3; 5:1), das Herz zum Kodesch HaKodaschim gewandt (Berachot 4:5). */
 function schma({ a, D }) {
-  reihe(26, (i) =>
-    zeige(3640 + i, a + i * 0.35, a + D + 6, KAMMER, [
-      { w: [VOR_KAMMER, [137, 126 + (i % 3)], [113 + (i % 9) * 2.6, 121.5 + floor(i / 9) * 3.2]] },
-      { r: 1, h: 6, d: WEST, starr: true },
-      { b: a + D - 6, d: WEST, clip: 'Pray' },
-      { w: [[137, 126 + (i % 3)], VOR_KAMMER, KAMMER] },
-    ]),
-  );
+  const { y, tuer } = gasit(),
+    nord = tuer[0][1] < M,
+    [von, hin] = nord ? [NIZOZ, [122, 5.6]] : [GERAETE, VOR_GERAETE];
+  reihe(26, (i) => {
+    const p = [172 + (i % 5) * 2.2, y(3.6 + floor(i / 5) * 2.3)],
+      d = Math.atan2(PUNKT.x - p[0], PUNKT.y - p[1]),
+      gang = [170.4, p[1]];
+    zeige(3640 + i, a - 8 + i * 0.35, a + D + 6, von, [
+      { w: [hin, ...tuer, gang, p], v: 4 },
+      { r: 1, h: 6, d, starr: true },
+      { b: a + D - 6, d, clip: 'Pray' },
+      { w: [gang, ...[...tuer].reverse(), hin, von] },
+    ]);
+  });
 }
 
 // ---------- Ketoret und Birkat Kohanim ----------
@@ -1094,7 +1129,7 @@ function ketoret(z, { weiter, segenAb, segenBis }) {
       innen = [81.6 + (k % 3) * 2.4, [59.8, 65, 70, 75][floor(k / 3)]],
       steht = [113.2 + (i < 12 ? 0 : 2.6), M - 21 + (i % 12) * 2.9],
       ab = z.zug - 14 + i * 0.4;
-    const hin = [VOR_KAMMER, [160, 128.5], [170.6, 124 - (i % 3)], [170.6, ost[1]], ost];
+    const hin = [VOR_KAMMER, [170.6, 124 - (i % 3)], [170.6, ost[1]], ost];
     if (!segenBis) {
       zeige(3490 + i, ab, Infinity, KAMMER, [
         { w: hin, v: 3.6 },
@@ -1182,7 +1217,7 @@ function gesang(g) {
       },
       ...pausen,
       { h: 6, d: WEST },
-      { w: [[170.8, 76], [170.8, 125], [160, 128], VOR_KAMMER, KAMMER] },
+      { w: [[170.8, 76], [170.8, 125], VOR_KAMMER, KAMMER] },
     ]);
   // Der Segan auf dem Umgang am Horn mit den Tüchern, der Gießende am südwestlichen Horn (links hinauf und auf demselben
   // Weg zurück, Sewachim 6:3)
@@ -1411,9 +1446,11 @@ function gaenge(ab, bis, takt = 55) {
       ],
     ],
     [
-      HOLZ,
+      KAMMER,
       [
-        { w: [VOR_HOLZ, [140, 128.5], ...HINAUF, [152.6, 88], [152.4, 80.6]], prop: 'holz' },
+        { w: [VOR_KAMMER, VOR_HOLZ] },
+        { h: 3, d: SUED, clip: 'Work' },
+        { w: [[140, 128.5], ...HINAUF, [152.6, 88], [152.4, 80.6]], prop: 'holz' },
         { h: 6, d: OST, clip: 'Work', prop: undefined },
         { w: [[147, 90.4], ...HINAB, ...HEIM] },
       ],
@@ -1423,7 +1460,7 @@ function gaenge(ab, bis, takt = 55) {
       [
         { w: [VOR_MOKED, [110, 7], [126.4, 15], [126.4, 28], [139, 28]], prop: 'gefaess' },
         { h: 22, d: NORD, clip: 'Work' },
-        { w: [[166, 28], [170.4, 31], [170.4, 124], [160, 128.5], VOR_KAMMER, KAMMER] },
+        { w: [[166, 28], [170.4, 31], [170.4, 124], VOR_KAMMER, KAMMER] },
       ],
     ],
     [
@@ -1486,7 +1523,7 @@ function korbanJachid(ab, bis) {
       [-1.9, 0.5, OST],
     ].forEach(([dx, dy, d], i) => {
       const da = {
-          w: [VOR_KAMMER, [160, 128.5], [170.4, 124], [170.4, 27.6], [rx + 4 + i, 28], [rx + dx * 1.9, ry + dy * 1.9]],
+          w: [VOR_KAMMER, [170.4, 124], [170.4, 27.6], [rx + 4 + i, 28], [rx + dx * 1.9, ry + dy * 1.9]],
           prop: i === 1 ? 'gefaess' : undefined,
         },
         nah = [
@@ -1785,6 +1822,7 @@ function regulaererTag(t, feier) {
 /** Zeichnet alles, was zu dieser Uhrzeit geschieht. zeug: Zeichenwerkzeuge aus dienst.js; uhr: { iso, h, speed }. */
 export function baueTageslauf(zeug, uhr, liste) {
   beginne(zeug, uhr);
+  kammern = zeug.kammern;
   const heute = tagVon(uhr.iso, liste, 0),
     gestern = tagVon(addDays(uhr.iso, -1), dienste(addDays(uhr.iso, -1)), -24 * f),
     morgen = tagVon(addDays(uhr.iso, 1), dienste(addDays(uhr.iso, 1)), 24 * f);

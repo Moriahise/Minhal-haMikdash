@@ -21,6 +21,7 @@ import {
   bergboden,
   standhoehe,
 } from '../mikdash/masse.js';
+import { baueKammern, kammeroeffnungen, schiroeffnungen } from '../mikdash/kammern.js';
 import { PFORTE, istOffen } from '../mikdash/tore.js';
 
 export const MENSCH = { r: 0.6, h: 3.5, stufe: 1 }; // Halbmesser, Größe, höchste Stufe (Middot 2:6)
@@ -127,11 +128,11 @@ function baue({ torOffen, kammern, simcha }) {
 
   berg();
   hoefe();
-  kammernDerAsara();
   nashim();
   nordseite();
   altar();
   haus();
+  baueKammern(helfer(), { kammern });
   if (simcha) leuchter();
   return { hindernisse, platten, tore };
 
@@ -215,13 +216,14 @@ function baue({ torOffen, kammern, simcha }) {
       oben = zK + 25; // bau.js nach Josephus
     const w = 'Mauer der Asara',
       auf = (liste) => liste.map(([, , x]) => [x, TOR.b, zK, zK + TOR.h]);
-    mauer(w, false, -W, ASARA.x1 + W, -W, W, 4, oben, auf(TORE_NORD));
-    mauer(w, false, -W, ASARA.x1 + W, ASARA.y1, W, 4, oben, auf(TORE_SUED));
+    mauer(w, false, -W, ASARA.x1 + W, -W, W, 4, oben, [...auf(TORE_NORD), ...kammeroeffnungen(kammern, true)]);
+    mauer(w, false, -W, ASARA.x1 + W, ASARA.y1, W, 4, oben, [...auf(TORE_SUED), ...kammeroeffnungen(kammern, false)]);
     mauer(w, true, 0, ASARA.y1, -W, W, 4, oben);
     mauer(w, true, 0, ASARA.y1, ASARA.x1, W, 4, oben, [
       [M, TOR.b, zJ, zJ + 20],
       [M - 13, 3, zJ, zJ + 7],
       [M + 13, 3, zJ, zJ + 7],
+      ...schiroeffnungen(),
     ]);
     tor('nikanor', 'Schaar Nikanor', true, M, ASARA.x1, W, zJ, -1);
     // Die Schwellen der beiden Pförtchen (Middot 2:6) enden zwei bis drei Ellen über den halbrunden Stufen: blind = nur
@@ -245,39 +247,18 @@ function baue({ torOffen, kammern, simcha }) {
     // Zwölf Stufen im Chel (Middot 2:3)
     treppe('Stufen im Chel', NASHIM.x1 + W, NASHIM.x1 + W + 6, 0, ASARA.y1, 0, HOEHE.nashim, 'w');
     moked();
-    // Pinchas HaMalbisch und Osei Chawitin neben Nikanor (Middot 1:4), massiv; bau.js
-    for (const [name, y] of [
-      ['Kammer des Pinchas HaMalbisch', M - 28],
-      ['Kammer der Osei Chawitin', M + 20],
-    ]) {
-      kiste(name, 182, y, zJ, 5, 8, 9);
-      kiste(name + ' · Tür', 181.85, y + 2.6, zJ, 0.2, 2.8, 6);
-    }
   }
-  function kammernDerAsara() {
-    // Middot 5:3–4, nach Rambam 5:17 vertauscht. Im Modell massiv, die Türen nur gezeichnet; Lage und Größe aus bau.js
-    const NAME = {
-      melach: 'Lischkat HaMelach',
-      parwa: 'Lischkat HaParwa',
-      madichin: 'Lischkat HaMadichin',
-      ez: 'Lischkat HaEz',
-      gola: 'Lischkat HaGola',
-      gasit: 'Lischkat HaGasit',
+  /** Bauhelfer für mikdash/kammern.js: Was dort einen Namen trägt, wird ein Hindernis. */
+  function helfer() {
+    return {
+      kasten: (x, y, z, w, d, h, farbe, stoff, was, merk) => was && kiste(was, x, y, z, w, d, h, merk),
+      rund: (x, y, z, r, h, farbe, stoff, was, { n, oben, ...merk } = {}) => was && rund(was, x, y, r, z, z + h, merk),
+      mauer: (was, quer, a, b, fest, dicke, z0, z1, oeffnungen) => mauer(was, quer, a, b, fest, dicke, z0, z1, oeffnungen), // prettier-ignore
+      tor,
+      treppe,
+      platte,
+      zeichne: () => {},
     };
-    const a = ['melach', 'parwa', 'madichin'],
-      b = ['ez', 'gola', 'gasit'],
-      [nord, sued] = kammern === 'rambam' ? [b, a] : [a, b],
-      tief = WAND + 11,
-      z = HOEHE.kohanim;
-    const kammer = (id, x, imNorden) => {
-      const [w, h] = id === 'gasit' ? [26, 24] : [16, 15],
-        y = imNorden ? -tief : ASARA.y1;
-      quader(NAME[id], x - w / 2, x + w / 2, y, y + tief, bergboden(x) - 1, z + h);
-      const t = imNorden ? 0 : ASARA.y1 - 0.3;
-      quader(NAME[id] + ' · Tür', x - 3.2, x + 3.2, t, t + 0.3, z, z + 10.8);
-    };
-    nord.forEach((id, i) => kammer(id, [58, 100, 150][i], true));
-    sued.forEach((id, i) => kammer(id, [60, 100, 150][i], false));
   }
   function nashim() {
     const N = NASHIM,
@@ -300,12 +281,6 @@ function baue({ torOffen, kammern, simcha }) {
       kiste(name, x, y ? y : y + 38.6, z, 40, 1.4, h);
       mauer(name, true, y, y + 40, x === N.x0 ? x + 38.6 : x, 1.4, z, z + h, [[y ? 104 : 31, 4, z, z + 8]]);
     }
-    // Einrichtung, bau.js. Die Holzstöße sind so weit wie ihre Balken.
-    holzstoss('Holz für den Altar', 300, 8, z, 12, 6, 5);
-    holzstoss('Holz für den Altar', 300, 19, z, 12, 6, 4);
-    kiste('Mikwe der Mezoraim', 203, 10, z, 12, 10, 0.9, { niedrig: true });
-    for (let i = 0; i < 12; i++) rund('Krug mit Wein oder Öl', 200 + (i % 4) * 5, 118 + Math.floor(i / 4) * 5, 1.2, z, z + 3.3); // prettier-ignore
-    for (let i = 0; i < 3; i++) rund('Kessel der Nesirim', 298 + i * 9, 122, 2.2, z, z + 1.8);
     // Stützen der Empore (Middot 2:5; Sukka 51b)
     for (const [x, y, w1, d] of [
       [232, 0, 55, 9],
@@ -323,8 +298,6 @@ function baue({ torOffen, kammern, simcha }) {
     }
     // Dreizehn Schofarot (Schekalim 6:5)
     for (const [x, y] of SCHOFAROT) kiste('Schofar für Spenden', x - 0.6, y - 0.6, z, 1.2, 1.2, 2.3, { niedrig: true });
-    // Kammern der Instrumente unter Ezrat Jisrael (Middot 2:6): Türen geschlossen
-    for (const y of [47, 88]) kiste('Tür zur Kammer der Instrumente', 191.95, y - 2, z, 0.2, 4, 6);
   }
   /** Beit HaMoked (Middot 1:6–9) wie moked() in bau.js */
   function moked() {

@@ -151,9 +151,7 @@ mikdash.fuss; // { kern, bild(dt), figuren(netz) }, solange jemand zu Fuß geht;
 - **Nächtliche Tore (3.1, 5).** Erledigt mit 4.3.
 - **Fünfter Torposten der Asara (3.1).** Das Bild stellt ihn vor das Osttor der Ezrat Naschim, das Ortsverzeichnis im
   Dienstblatt vor Nikanor (Middot 1:1; 1:4). Der Quellen-Agent entscheidet.
-- **Massive Kammern (4).** Beit HaMoked ist begehbar (Middot 1:6–9). Die sechs Kammern der Asara und die zwei neben
-  Nikanor haben noch keinen Innenraum, Awtinas und Nizoz sind Obergemächer ohne Treppe. Der Testpilger schlägt an, sobald
-  eine Kammer offen ist, dann dort eintragen.
+- **Massive Kammern (4).** Erledigt mit 4.5.
 - **Pförtchen neben Nikanor (4).** Ihre Schwellen liegen zwei bis drei Ellen über den halbrunden Stufen; kein Durchgang.
 - **Treppe vor den Chulda-Toren (4).** 24 Stufen zu je 1,08 Ellen, zu hoch zum Gehen; draußen endet das Modell dort.
 - **Schluss des Heichal.** Der Kern meldet `hinaus` und stellt, wer noch darin steht, in den Ulam.
@@ -195,8 +193,7 @@ const ton = erzeugeTon({ an, laut, musik }); // berechnete Geräusche, keine Auf
 ### Aus Etappe 3 mitzunehmen
 
 - **Tore der Höfe nachts (4).** Erledigt mit 4.3.
-- **Schlafende (4).** Augen im Schlaf geschlossen: erledigt mit 4.3. Die Ältesten des Beit Aw und die
-  jungen Kohanim im Beit HaMoked (Middot 1:8; Tamid 1:1) sind noch nicht dargestellt.
+- **Schlafende (4).** Erledigt mit 4.3 und 4.5.
 - **Kohen auf Wache (5).** Seine drei Posten stehen im Dienstblatt und im Bild, sind aber noch keine Rolle. Ob ihn beim
   Einschlafen dasselbe trifft wie einen Levi, ist umstritten; das Dienstblatt nennt die Meinungen.
 - **Geräusche von Tor und Hahn (4).** Eingebaut mit 4.3.
@@ -235,6 +232,13 @@ Figur und jedes Tier hat eine leichtere ferne Fassung. `figuren.js` gibt jeder P
 und eine eigene Art zu stehen und zu gehen; `augen.js` schließt echte Lider. `feuer.js` hat eine Rauchsäule nach Awot 5:5 und
 Joma 21b. Belege und Annahmen: `QUELLEN.md`, Abschnitt »Gewänder, Menschen und Tiere«. Offen: Kinder; der Awnet über der
 Schulter beim Dienst (Josephus), sobald Etappe 5 die Handgriffe einzeln zeigt.
+
+**4.5 ist erledigt.** `src/mikdash/kammern.js` beschreibt jede Kammer nur einmal; `bau.js` zeichnet daraus das Bild,
+`gelaende.js` macht daraus Hindernisse. `kammerliste()` nennt 21 betretbare Räume und zehn mit Grund; `npm run test:kammern`
+prüft beide Anordnungen (Mischna, Rambam). `kammerleben.js` setzt Schlafende, Sanhedrin und Arbeitende hinein, aber nur für
+den, der zu Fuß in der Nähe ist. Alle Lose und das Schma finden jetzt in der Gasit statt; von oben gesehen hat sie dabei
+kein Dach. Belege, Meinungen und Annahmen: `QUELLEN.md`, Abschnitt »Kammern«. Offen: Obergemächer (Awtinas, Nizoz) und die
+Mesibot, weil das Gelände an jeder Stelle nur einen Boden kennt; Schüler vor dem Sanhedrin (Sanhedrin 4:4).
 
 ## Etappe 5 bis 8 · noch zu zerlegen
 

@@ -1,13 +1,14 @@
 // Ansicht »Mikdash · maßstäblich«: Kamera, Dienstfolge, Pilgerweg und Erklärtafel.
-import { dayNum, esc } from '../simulation/kalender.js';
+import { addDays, dayNum, esc, festInfo } from '../simulation/kalender.js';
 import { $, sunlight } from '../simulation/tagesablauf.js';
 import { activeIndex, elapsed, events, plan, sim } from '../simulation/engine.js';
 import { ANSICHT, DREI, V3, camera3Matrices, drawSoftware3, drawWebGL3, orbit3, scene3d } from '../scene/mesh3d.js';
 import { DPR, H, W, ctx } from '../ui/karte.js';
 import { setCountryScope } from '../ui/land.js';
 import { baueMikdash, zeichnePforte } from './bau.js';
+import { kammerleben } from './kammerleben.js';
 import { PFORTE, TORSTAND } from './tore.js';
-import { torstand } from './torzeiten.js';
+import { torstand, torzeiten } from './torzeiten.js';
 import { WIRKLICH, aufWeg, baueDienst, laenge } from './dienst.js';
 import { BLICKE, ORT, ORTE } from './orte.js';
 import { TAKT } from '../ui/musiktakt.js';
@@ -36,6 +37,24 @@ const RAUM = {
   gasit: 'gazit',
   parwa: 'parvah',
 };
+let zeiten = null;
+/** Wann in den Kammern geschlafen, gesessen und gearbeitet wird; einmal je Tag aus der Tagesordnung */
+function kammerzeiten() {
+  if (zeiten?.iso === sim.iso) return zeiten;
+  const wann = (r, sonst) => events.find((e) => r.test(e.title))?.h ?? sonst,
+    { fest } = plan,
+    { rise, set } = sunlight(sim.iso);
+  return (zeiten = {
+    iso: sim.iso,
+    auf: wann(/^Payis/, rise - 1.6),
+    morgen: wann(/Shechitat HaTamid|Evarim/, rise),
+    abend: wann(/Tamid · Nachmittag/, set - 3),
+    nacht: torzeiten(sim.iso).hofZu + 0.6,
+    ruhetag: !!(fest.shabbat || fest.yomTov || fest.code.includes('yk')),
+    erev: new Date(sim.iso + 'T12:00Z').getUTCDay() === 5 && !fest.yomTov,
+    absonderung: [1, 2, 3, 4, 5, 6, 7].some((n) => festInfo(addDays(sim.iso, n)).code.includes('yk')),
+  });
+}
 export const mikdash = {
   camera: {
     yaw: 0.72,
@@ -324,19 +343,26 @@ export function rendereMikdash(dt) {
     stand = torstand(sim.iso, sim.h),
     // Der gezeigte Gang eines Pilgers führt immer durch offene Tore.
     tore = (mikdash.tore = mikdash.gang && stand !== 'offen' ? 'hof' : stand),
-    key = ['mikdash', mikdash.schnitt, mikdash.kammern, simcha, tore].join('|');
+    ohneDach = !mikdash.fuss && /^Payis|Kriat Shma/.test(ev.title), // von oben sieht man in die Gasit hinein
+    key = ['mikdash', mikdash.schnitt, mikdash.kammern, simcha, tore, ohneDach].join('|');
   if (key !== scene3d.key) {
     scene3d.mesh = baueMikdash({
       schnitt: mikdash.schnitt,
       kammern: mikdash.kammern,
       simcha,
+      offen: ohneDach,
       torOffen: TORSTAND[tore],
     });
     scene3d.key = key;
     scene3d.upload = true;
   }
   scene3d.dynamic = baueDienst(elapsed, ev, events, mikdash.kammern, dienstUhr());
-  mikdash.fuss?.figuren(scene3d.dynamic);
+  if (mikdash.fuss) {
+    const [x, y] = mikdash.fuss.ort();
+    kammerleben(scene3d.dynamic, [x, y], { zeit: elapsed, h: sim.h, kammern: mikdash.kammern, ...kammerzeiten() });
+    scene3d.dynamic.finish(); // Decken und Bettzeug
+    mikdash.fuss.figuren(scene3d.dynamic);
+  }
   bewegePforte(dt);
   if (mikdash.gang?.ort && DREI.renderer) {
     const [x, y, z, d] = mikdash.gang.ort;

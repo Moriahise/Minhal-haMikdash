@@ -6,6 +6,7 @@ import { animal3 } from '../scene/stadt3d.js';
 import { sunlight } from '../simulation/tagesablauf.js';
 import { gewandJomKippur, tier3 } from '../scene/agenten.js';
 import { plan, sim } from '../simulation/engine.js';
+import { GASIT } from './kammern.js';
 import { ALTAR, ASARA, HOEHE, standhoehe } from './masse.js';
 import { fackelflamme } from '../scene/fackel.js';
 import { aufWeg, laenge } from './handlung.js';
@@ -696,10 +697,12 @@ const SZENEN = [
   ],
 ];
 function payis(titel) {
-  // Aufstellung im Kreis, jeder streckt einen Finger; der Memune zählt (Joma 2:1; 22b; 25a). Ort: Lischkat HaGasit; hier offen gezeigt.
-  kreis(3440, 22, 118, 122, 6.4, () => ({ clip: 'Point' }));
-  steh(3470, 118, 122, { dreh: t * 0.5, clip: 'Idle' });
-  m.label('payis', titel, 118, 122, HOEHE.kohanim + 7, 'mikdash', 'gasit');
+  // Aufstellung im Kreis, jeder streckt einen Finger; der Memune zählt (Joma 2:1; 22b; 25a). Ort: Lischkat HaGasit; ihr Dach ist dabei abgenommen.
+  const [x, tief] = GASIT.los,
+    y = kammern === 'rambam' ? -tief : 135 + tief;
+  kreis(3440, 22, x, y, 5.4, () => ({ clip: 'Point' }));
+  steh(3470, x, y, { dreh: t * 0.5, clip: 'Idle' });
+  m.label('payis', titel, x, y, HOEHE.kohanim + 7, 'mikdash', 'gasit');
 }
 function ketoret() {
   // Während des Ketoret verlassen alle den Raum zwischen Ulam und Altar (Kelim 1:9; Tamid 6:3)
@@ -860,23 +863,23 @@ function jomKippur(ev, liste) {
     // Dach der Parwa, beim ersten Mal über dem Wassertor (Joma 3:3; 19a). Ein Leinentuch zwischen ihm und dem Volk (3:4, 3:6)
     const erste = /^Tevila 1$/.test(ev.title),
       z = erste ? 57.4 : HOEHE.kohanim + 16,
-      dx = erste ? 22 : 0,
+      dx = erste ? -34 : 0,
       sued = erste || kammern === 'rambam',
       y = (v) => (sued ? 135 - v : v);
     for (let i = 0; i < 9; i++) {
       const falte = 0.12 + (i % 2) * 0.08;
-      m.box(dx + 94.6 + i * 1.2, y(-5.7), z, 1.2, falte, 5, '#fbf9f3', 10);
+      m.box(dx + 150.6 + i * 1.2, y(-5.7), z, 1.2, falte, 5, '#fbf9f3', 10);
       if (i < 6)
-        for (const x of [94.4, 105.4])
+        for (const x of [150.4, 161.4])
           m.box(dx + x, Math.min(y(-5.7 - i * 1.4), y(-7.1 - i * 1.4)), z, falte, 1.4, 5, '#fbf9f3', 10);
     }
-    for (const x of [94.4, 105.4])
+    for (const x of [150.4, 161.4])
       for (const v of [-5.7, -14.1]) m.cylinder(dx + x, y(v), z, 0.14, 5.5, '#a8693f', 8, 0.14, 9);
-    for (const i of [0, 1]) steh(3902 + i, dx + 93.4 + i * 13.2, y(-9), { z, dreh: i ? WEST : OST });
+    for (const i of [0, 1]) steh(3902 + i, dx + 149.4 + i * 13.2, y(-9), { z, dreh: i ? WEST : OST });
     m.label(
       'tewila',
       'Tewila & Kiddusch Jadajim weRaglajim',
-      dx + 100,
+      dx + 156,
       y(-9),
       z + 8,
       'mikdash',

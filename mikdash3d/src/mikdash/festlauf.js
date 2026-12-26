@@ -11,7 +11,6 @@ import {
   HERUM,
   HINAB,
   HINAUF,
-  HOLZ,
   INS_HAUS,
   INS_OSTTOR,
   KAMMER,
@@ -27,7 +26,6 @@ import {
   SUED,
   T,
   VOR_GERAETE,
-  VOR_HOLZ,
   VOR_KAMMER,
   VOR_MOKED,
   WEST,
@@ -166,7 +164,7 @@ export function mischmarWechsel({ a, D }) {
     ],
     (i) => [113.4 + (i % 6) * 2.3, 12 + floor(i / 6) * 3.4],
     SUED,
-    [[126.4, 26.6], [166, 27.4], [170.4, 31], [170.4, 124], [160, 128.5], VOR_KAMMER, KAMMER],
+    [[126.4, 26.6], [166, 27.4], [170.4, 31], [170.4, 124], VOR_KAMMER, KAMMER],
   );
   gruppe(3840, KAMMER, [VOR_KAMMER, [128, 128]], (i) => [105 + (i % 6) * 2.6, 121.5 + floor(i / 6) * 2.8], NORD, [
     [122, 131],
@@ -488,7 +486,7 @@ export function omer({ a, D }) {
   if (T < a || T > a + max(D, 240) + 100) return;
   // Öl und Weihrauch, Tenufa im Osten, Hagascha im Westen, Kemiza, aufs Feuer (Menachot 10:4; 5:6)
   zeige(3950, a + 2, a + max(D, 200), KAMMER, [
-    { w: [VOR_KAMMER, [160, 128.5], [168.6, 122], [168.6, 76]], prop: 'gefaess' },
+    { w: [VOR_KAMMER, [168.6, 122], [168.6, 76]], prop: 'gefaess' },
     { h: 12, min: 5, d: WEST, clip: 'Work', n: 'mischt' },
     ...tenufa(168.6, 76, 'gefaess'),
     {
@@ -506,9 +504,9 @@ export function omer({ a, D }) {
     { w: [[151.6, 83], [147, 90.4], ...HINAB, ...HEIM] },
   ]);
   zeige(3951, a + 4, a + max(D, 200), KAMMER, [
-    { w: [VOR_KAMMER, [160, 129.5], [170.2, 122], [170.2, 78.4]], prop: 'gefaess' },
+    { w: [VOR_KAMMER, [170.2, 122], [170.2, 78.4]], prop: 'gefaess' },
     { h: 34, min: 12, d: WEST - 0.8 },
-    { w: [[170.2, 122], [160, 128.5], VOR_KAMMER, KAMMER] },
+    { w: [[170.2, 122], VOR_KAMMER, KAMMER] },
   ]);
 }
 /** Zwei Brote über den zwei Lämmern, Tenufa im Osten (Menachot 5:6); danach die Lämmer im Norden, die Brote den Kohanim. */
@@ -540,18 +538,12 @@ export function schteiHaLechem({ a, D }) {
         v: 2.4,
       },
       { b: fort + 32, d: WEST - 0.4 },
-      { w: [[nord[i][0] + 3, 28], [166, 26.6], [170.4, 31], [170.4, 124], [160, 128.5], VOR_KAMMER, KAMMER] },
+      { w: [[nord[i][0] + 3, 28], [166, 26.6], [170.4, 31], [170.4, 124], VOR_KAMMER, KAMMER] },
     ]);
     for (const k of [0, 1])
       zeige(3864 + i * 2 + k, fort - 30 + k, a + D + 200, KAMMER, [
         {
-          w: [
-            VOR_KAMMER,
-            [160, 128.5],
-            [171, 124],
-            [171.4, 40],
-            [nord[i][0] - 1.4 + k * 1.6, nord[i][1] - 2.4 + k * 4.8],
-          ],
+          w: [VOR_KAMMER, [171, 124], [171.4, 40], [nord[i][0] - 1.4 + k * 1.6, nord[i][1] - 2.4 + k * 4.8]],
           v: 4,
         },
         { b: fort + 34, d: k ? NORD : SUED },
@@ -564,14 +556,14 @@ export function schteiHaLechem({ a, D }) {
       ]);
     zeige(3870 + i, a + 2 + i, a + D + 200, KAMMER, [
       {
-        w: [VOR_KAMMER, [160, 128.5], [169.6 + i, 124], [169.6 + i, 70], [168.6, y + 2.2 - i * 0.6]],
+        w: [VOR_KAMMER, [169.6 + i, 124], [169.6 + i, 70], [168.6, y + 2.2 - i * 0.6]],
         prop: 'brot',
         v: 3,
       },
       { b: da, d: NORD },
       ...tenufa(168.6, y + 2.2 - i * 0.6, 'brot'),
       { b: fort + 4, d: NORD },
-      { w: [[170.8, 74], [170.8, 124], [160, 128.5], VOR_KAMMER, KAMMER] },
+      { w: [[170.8, 74], [170.8, 124], VOR_KAMMER, KAMMER] },
     ]);
   });
 }
@@ -597,7 +589,7 @@ export function korbanPessach(gruppen, bis) {
         letzter = j === 8 && hat;
       zeige(3900 + r * 9 + j, anfang - 40 + (8 - j) * 0.9 + r * 0.3, schluss + 100, KAMMER, [
         {
-          w: [VOR_KAMMER, [160, 128.5], [170.4, 124], [170.4, 57.6 - r * 0.5], [x, 57.6], [x, y]].filter(
+          w: [VOR_KAMMER, [170.4, 124], [170.4, 57.6 - r * 0.5], [x, 57.6], [x, y]].filter(
             (p, k, l) => !(k === l.length - 1 && j === 8),
           ),
           v: 3.6,
@@ -609,7 +601,7 @@ export function korbanPessach(gruppen, bis) {
           prop: hat ? 'gefaess' : undefined,
           clip: letzter ? 'Work' : undefined,
         },
-        { w: [[x, 57.6], [170.4, 57.6], [170.4, 124], [160, 128.5], VOR_KAMMER, KAMMER], prop: undefined },
+        { w: [[x, 57.6], [170.4, 57.6], [170.4, 124], VOR_KAMMER, KAMMER], prop: undefined },
       ]);
     }),
   );
@@ -681,9 +673,9 @@ export function korbanPessach(gruppen, bis) {
     reihe(6, (i) => {
       const x = REIHEN[floor(i / 2)] + (i % 2 ? 1.9 : -0.2);
       zeige(3930 + (nr % 2) * 6 + i, zu - 24 + i * 0.4, e + 60, KAMMER, [
-        { w: [VOR_KAMMER, [160, 128.5], [171.2, 124], [171.2, 27], [x + 1, 26.6], [x, i % 2 ? 30.8 : 26.9]], v: 4.4 },
+        { w: [VOR_KAMMER, [171.2, 124], [171.2, 27], [x + 1, 26.6], [x, i % 2 ? 30.8 : 26.9]], v: 4.4 },
         { b: aus + 4 + i * 0.5, d: i % 2 ? -1.9 : SUED },
-        { w: [[x + 1.4, 26.6], [171.2, 27], [171.2, 124], [160, 128.5], VOR_KAMMER, KAMMER], v: 3.4 },
+        { w: [[x + 1.4, 26.6], [171.2, 27], [171.2, 124], VOR_KAMMER, KAMMER], v: 3.4 },
       ]);
     });
   });
@@ -720,10 +712,10 @@ export function kalkpflege(ab, bis) {
       v = i % 2 ? 2.6 : 0,
       stein = (x) => (seite === 2 ? [x[0] + v, x[1]] : [x[0], x[1] - (seite === 3 ? v * 0.9 : v)]),
       hin = [
-        [VOR_HOLZ, [128, 128], [131.4, 100]],
-        [VOR_HOLZ, [140, 128.5], [160, 128.5], [168, 122], [168, 95]],
-        [VOR_HOLZ, [128, 128], [131.4, 100], [131.4, 57.4]],
-        [VOR_HOLZ, [140, 128.5], [160, 127]],
+        [VOR_KAMMER, [131.4, 122], [131.4, 100]],
+        [VOR_KAMMER, [168, 122], [168, 95]],
+        [VOR_KAMMER, [131.4, 122], [131.4, 100], [131.4, 57.4]],
+        [VOR_KAMMER, [160, 127]],
       ][seite],
       streicht = { r: 1, h: 20, min: 8, d, clip: 'Work' },
       schaut = { h: 5, d: d + 0.4 };
@@ -731,7 +723,7 @@ export function kalkpflege(ab, bis) {
       3950 + i,
       ab + i * 1.4,
       bis,
-      HOLZ,
+      KAMMER,
       [
         { w: [...hin, stein(p)], prop: i % 2 ? 'sudar' : 'gefaess' },
         { ...streicht, prop: undefined },
@@ -742,7 +734,7 @@ export function kalkpflege(ab, bis) {
         { w: [stein(r)], v: 1.4 },
         streicht,
         schaut,
-        { w: [...[...hin].reverse(), HOLZ], prop: 'gefaess' },
+        { w: [...[...hin].reverse(), KAMMER], prop: 'gefaess' },
       ],
       { role: 'priest' },
     );
@@ -856,13 +848,13 @@ export function jomKippur(t, mischna) {
     ],
     parwa = mischna
       ? [
-          [100, 6],
-          [100, -2.5],
+          [169.8, 6],
+          [168.4, -10.6],
         ]
       : [
-          [100, 129],
-          [100, 137.5],
-        ];
+          [169.8, 129],
+          [168.4, 145.6],
+        ]; // in der Lischkat HaMadichin, vor der Mesiba auf das Dach der Parwa (Middot 5:3)
   const bad = (n, d = 1) => [
     { w: parwa, v: 3 },
     { h: 50, min: 26, fern: true, n: 'bad' + n },
@@ -878,13 +870,13 @@ export function jomKippur(t, mischna) {
     ],
     vomParwa = mischna
       ? [
-          [112, 9],
+          [128, 6.4],
           [126.4, 16],
           [126.4, 27.6],
           [130.8, 31],
         ]
       : [
-          [126, 126],
+          [133, 124],
           [131.6, 112],
         ];
   const bekennt = (n, d) => [
@@ -947,7 +939,7 @@ export function jomKippur(t, mischna) {
       {
         w: [[149, 92], [149, 125], [133, 123], [131.6, 112], [131.6, 56.4], ...[...vomParwa].reverse(), parwa[0]].slice(
           0,
-          mischna ? 99 : 4,
+          mischna ? 99 : 2,
         ),
         v: 3,
       },
@@ -1130,13 +1122,10 @@ export function jomKippur(t, mischna) {
           [206, M],
           [189, M],
           [179, M],
-          [169.2, 64],
-          [169.2, 31],
-          [166, 27],
-          [126.6, 26.6],
-          ...[...vomParwa].reverse().slice(1),
+          [169.4, 64],
+          ...(mischna ? [[169.8, 31], [170, 12]] : []), // prettier-ignore
           parwa[0],
-        ].filter((p) => mischna || p[0] > 127),
+        ],
         v: 2.9,
       },
       { b: A[11], d: SUED, min: 0 },
@@ -1162,7 +1151,7 @@ export function jomKippur(t, mischna) {
       {
         w: [[149, 92], [149, 125], [133, 123], [131.6, 112], [131.6, 56.4], ...[...vomParwa].reverse(), parwa[0]].slice(
           0,
-          mischna ? 99 : 4,
+          mischna ? 99 : 2,
         ),
         v: 2.8,
       },
@@ -1182,7 +1171,7 @@ export function jomKippur(t, mischna) {
       },
       { h: 3, min: 2, d: NORD, clip: 'Work', prop: undefined, n: 'abgelegt' },
       {
-        w: [[133, 121], [131.6, 112], [131.6, 56.8], ...[...vomParwa].reverse(), parwa[0]].slice(0, mischna ? 99 : 2),
+        w: [[133, 121], [131.6, 112], [131.6, 56.8], ...[...vomParwa].reverse(), parwa[0]].slice(0, mischna ? 99 : 1),
         v: 2.8,
       },
       { b: A[13], d: SUED, min: 0 },
@@ -1346,7 +1335,7 @@ export function jomKippur(t, mischna) {
       );
     }
     zeige(3941, Z.widui3 - 50, Infinity, KAMMER, [
-      { w: [VOR_KAMMER, [160, 128.5], [169.2, 124], [169.2, 60], [164.6, 53.6]] },
+      { w: [VOR_KAMMER, [169.2, 124], [169.2, 60], [164.6, 53.6]] },
       { b: fort + 1, d: WEST - 0.5 },
       { w: hinaus.map(([x, y]) => [x, y + 1.8]), v: 2.4 },
     ]);
@@ -1371,12 +1360,12 @@ export function jomKippur(t, mischna) {
   for (const i of [0, 1])
     zeige(3950 + i, Z.goral - 60 + i, Z.widui2 + 60, KAMMER, [
       {
-        w: [VOR_KAMMER, [160, 128.5], [169.2, 124], [169.2, 51], [167.2, i ? 51.2 : 45.6]],
+        w: [VOR_KAMMER, [169.2, 124], [169.2, 51], [167.2, i ? 51.2 : 45.6]],
         prop: i ? undefined : 'gefaess',
       },
       { h: 2, d: WEST, clip: i ? undefined : 'Work', prop: undefined },
       { b: A[4] + 6, d: WEST },
-      { w: [[169.2, 50], [169.2, 124], [160, 128.5], VOR_KAMMER, KAMMER] },
+      { w: [[169.2, 50], [169.2, 124], VOR_KAMMER, KAMMER] },
     ]);
   if (T > Z.goral - 14 && T < A[4] + 6) m.box(164.4, 47.9, HOEHE.kohanim, 1, 1.2, 1.9, '#d9a531', 5);
   // 5 · der das Blut rührt, damit es nicht gerinnt (4:3). Während des Ketoret ist niemand zwischen Ulam und Altar: Er steht südlich davon.
@@ -1450,7 +1439,7 @@ export function jomKippur(t, mischna) {
   const nieder = verneige();
   reihe(20, (i) => {
     const platz = [171.8 + (i % 2) * 1.3, 74 + floor(i / 2) * 4.7],
-      hin = [VOR_KAMMER, [160, 128.5], [168.6, 125], [168.6, platz[1]], platz];
+      hin = [VOR_KAMMER, [168.6, 125], [168.6, platz[1]], platz];
     zeige(3964 + i, A[1] + 40 + i * 0.8, Infinity, KAMMER, [
       { w: hin },
       {

@@ -31,6 +31,27 @@ Modell gibt nur Middot. Das Tormodell nach Jechezkel 40 bleibt in »Jerusalem & 
 
 `npm run test:masse` prüft diese Zahlen bei jeder Änderung.
 
+### Kammern
+
+Im Erleben führt ☰ Ort → Kammern in jede Kammer, die man betreten kann; bei den übrigen steht der Grund. `npm run
+test:kammern` prüft das für beide Anordnungen, Mischna und Rambam.
+
+| Kammer                         | Gezeigt                                                                                               | Quelle                                    |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Beit HaMoked                   | vier Kammern, Steinstufen an den Wänden, in der Mitte die Feuerstelle, Marmortafel mit Ring und Kette | Middot 1:6–9; Tamid 1:1; 3:3              |
+| Schlafende                     | Älteste auf den Stufen, junge Kohanim mit Bettzeug auf der Erde; Gewänder gefaltet neben dem Kopf     | Middot 1:8–9; Tamid 1:1; Joma 69a         |
+| Beit Kisse schel Kawod         | kleine Tür; verschlossen heißt, es ist jemand darin                                                   | Tamid 1:1                                 |
+| Melach, Parwa, Madichin        | Salz; Häute, darüber das Tauchbad des Kohen Gadol; Wasser und Tische, Mesiba auf das Dach der Parwa   | Middot 5:3; Joma 3:3                      |
+| Ez, Gola, Gasit                | Kammer des Kohen Gadol (Abba Schaul); Brunnen mit Rad; Sanhedrin und Los                              | Middot 5:4; Joma 25a; Sanhedrin 4:3       |
+| Pinchas, Osei Chawitin         | Gewänder in Fächern; Backplatten                                                                      | Middot 1:4; Tamid 1:3; 5:3; Schekalim 5:1 |
+| Vier Kammern der Ezrat Naschim | ohne Dach: Kessel der Nesirim, Holz, Tauchbad der Mezoraim, Wein und Öl                               | Middot 2:5; Negaim 14:8                   |
+| Kammern unter dem Hof Jisraels | zur Ezrat Naschim offen, Instrumente der Levi’im                                                      | Middot 2:6; Arachin 2:3–6                 |
+| Beit HaChalifot                | Messer in Fächern an beiden Enden des Ulam                                                            | Middot 4:7                                |
+| Lischkat HaKelim               | dreiundneunzig Geräte                                                                                 | Tamid 3:4                                 |
+
+Nicht zu betreten, mit Grund: die beiden Mesibot, Awtinas, Nizoz, die Kammern des Korban und der Parochet, die 38 Ta’im, die
+Alija, Lischkat Chaschaim, Lischkat Terumat HaLischka.
+
 ## Dienste
 
 | Szene                                                                                     | Quelle                                     |
@@ -155,6 +176,12 @@ teils unbedeckt (Nedarim 30b); kurzes Hemd der Arbeiter; Rasse, Fell und Hörner
 ## Unterschiedliche Meinungen
 
 - **Kammern der Asara.** Der gedruckte Text (Middot 5:3–4) nennt Melach, Parwa, Madichin im Norden und Ez, Gola, Gasit im Süden. Rambam (5:17) hat es umgekehrt. Umschaltbar.
+- **Lage der Ez-Kammer.** »Hinter beiden, und das Dach aller drei ist gleich« (Middot 5:4): Raschi (Joma 19a) versteht hinter
+  Gola und Gasit, Tosafot Jom Tow westlich von ihnen, Bartenura ein Dach für alle drei. Gezeigt: drei Räume in einer Reihe
+  unter einem Dach, Ez im Westen.
+- **Ecke der Lämmer im Beit HaMoked.** Middot 1:6 nennt die südwestliche, Tamid 3:3 die nordwestliche.
+- **Gewänder der Schlafenden.** »Unter ihren Köpfen« (Tamid 1:1); nach der Gemara (Joma 69a) neben den Köpfen. So gezeigt.
+- **Mesiba zum Tauchbad.** Unter der Bira (Tamid 1:1), nach Rabbi Elieser ben Jaakow unter dem Chel (Middot 1:9).
 - **Tore der Asara.** Sieben (Middot 1:4) oder dreizehn (Abba Jossei ben Chanan, Middot 2:6). Gezeigt sind sieben.
 - **Menora, Form.** Gerade Arme nach der Zeichnung Rambams. Runde Arme sind bildlich verbreitet, auch auf dem Titusbogen.
 - **Menora, Stellung.** Nord–Süd nach Rambam 3:12; nach anderer Ansicht Ost–West (Menachot 98b).
@@ -183,7 +210,16 @@ teils unbedeckt (Nedarim 30b); kurzes Hemd der Arbeiter; Rasse, Fell und Hörner
 - Dicke der Hofmauern (5) und ihre innere Höhe (25, nach Josephus, Jüdischer Krieg 5,5,2)
 - Höhe der seitlichen Kammern des Hauses (60, nach Josephus 5,5,5)
 - Lage der Höfe auf dem Berg: Middot gibt nur die Rangfolge der Freiräume; die Zahlen folgen Tosafot Jom Tow
-- Lage der Tore und Kammern entlang der Mauern, Tiefe der Hallen, Höhe der Empore
+- Kammern der Asara: Middot gibt kein Maß und nur einzelne Nachbarn. Angenommen sind Ort (östlich des Wassertors und ihm
+  gegenüber), Breite, Höhe, Dicke der Wände, Fenster, Türen zum Hof und das Gewölbe der Mesiba. Wände und Möbel sind schlicht.
+- Türen zum Chel haben nur Gasit und Ez: Gasit ist nach Joma 25a in beide Bereiche offen, Ez steht neben ihr. Damit gelten Ez
+  und die westliche Hälfte der Gasit als profan (Maaser Scheni 3:8).
+- Sitze des Sanhedrin: vier steigende Reihen im halben Kreis, 13, 16, 20 und 22. Zu sehen sind 36 der 71 und die zwei
+  Schreiber, vom Tamid des Morgens bis zum Tamid des Nachmittags, nicht an Schabbat und Jom Tow (Sanhedrin 88b).
+- Ort der Lischkat HaKelim im Süden; der Holzvorrat für das Entzünden im Hof; Lage der Kammern des Korban und der Parochet;
+  welches Gerät wo steht; wer zu welcher Stunde in einer Kammer arbeitet
+- Zahl und Plätze der Schlafenden, ihr Bettzeug und die Decken; sie liegen auf der Seite (vgl. Berachot 13b)
+- Lage der Tore entlang der Mauern, Tiefe der Hallen, Höhe der Empore
 - Anstieg des Berges um 10 Ellen nach Westen, Gelände und Bewuchs
 - An den Wallfahrtsfesten beginnt das Entaschen schon mit der ersten Nachtwache (Joma 1:8); gezeigt ist die gewöhnliche Zeit.
 - Uhrzeiten der Dienste, Zahl der Pilger

@@ -12,12 +12,11 @@ const M = ASARA.mitte,
   { min, max, floor, round } = Math;
 
 // Zugänge: Hier kommen Figuren herein und hier gehen sie hinaus. Der erste Punkt liegt in Tor oder Kammertür.
-const KAMMER = [150, 136.5], // südliche Kammer am Hof: Lischkat HaGasit nach dem gedruckten Text (Middot 5:4)
-  VOR_KAMMER = [150, 130.5],
-  GERAETE = [100, 136.5], // Lischkat HaKelim: Lage nicht überliefert (Tamid 3:4), hier die mittlere südliche Kammer
+const KAMMER = [172.2, 142.4], // östliche Kammer im Süden: Lischkat HaGasit, im Heiligen (Middot 5:4; Joma 25a), nach Rambam Madichin
+  VOR_KAMMER = [169.8, 130.5],
+  GERAETE = [98.6, 141.4], // Lischkat HaKelim: Lage nicht überliefert (Tamid 3:4)
   VOR_GERAETE = [100, 129],
-  HOLZ = [60, 136.5],
-  VOR_HOLZ = [60, 129],
+  VOR_HOLZ = [131.6, 130.8], // Vorrat an der Südmauer, siehe kammern.js
   MOKED = [22.5, -9], // Kammer der Lämmer, im Südwesten des Beit HaMoked (Middot 1:6)
   AUS_MOKED = [
     [28.5, -9],
@@ -158,7 +157,6 @@ export {
   HERUM,
   HINAB,
   HINAUF,
-  HOLZ,
   INS_HAUS,
   INS_OSTTOR,
   KAMMER,

@@ -4,6 +4,7 @@
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { erzeugeGelaende } from '../src/kern/gelaende.js';
+import { kammerliste } from '../src/mikdash/kammern.js';
 import { ORTE_ZU_FUSS, platzZum } from '../src/oberflaechen/erleben/orte.js';
 const require = createRequire(import.meta.url);
 let pw;
@@ -25,6 +26,8 @@ const TEILE = {
   Verlassen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: verlassen },
   Telefon: { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: telefon },
   Dienst: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: dienst },
+  Kammern: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: kammern },
+  'Kammern Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: kammern },
   Wache: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: wache },
   'Wache Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: wacheTelefon },
   'Telefon quer': { optionen: { viewport: { width: 844, height: 390 }, ...TELEFON }, ablauf: platz },
@@ -251,6 +254,44 @@ async function pc(s, pruefe) {
   await warte(s, 300);
   pruefe('kein Weiterlaufen nach dem Verlassen des Fensters', weg(a, await auge(s)) < 0.05);
   await s.keyboard.up('KeyW');
+}
+/** Jede Kammer der Mischna: hineingehen oder den Grund lesen */
+async function kammern(s, pruefe) {
+  const oeffne = async () => {
+      await s.click('.bt-ort');
+      await eintrag(s, 'Kammern').click();
+      await warte(s, 300);
+    },
+    tafel = () =>
+      s.evaluate(() => {
+        const t = document.querySelector('.er-tafel'),
+          k = t.getBoundingClientRect();
+        return { da: t.classList.contains('er-da'), text: t.textContent, passt: k.left >= 0 && k.right <= innerWidth && k.top >= 0 && k.bottom <= innerHeight }; // prettier-ignore
+      });
+  for (const lage of ['mischna', 'rambam']) {
+    await s.evaluate((lage) => (P.a.mikdash.kammern = lage), lage);
+    const liste = kammerliste(lage);
+    await oeffne();
+    const zahl = (await s.locator('.ob-menue:not([inert]) .ob-eintrag').count()) - 1; // ohne »Zurück«
+    pruefe(`${lage}: alle Kammern stehen im Menü`, zahl === liste.length, `${zahl} statt ${liste.length}`);
+    await s.keyboard.press('Escape');
+    await s.keyboard.press('Escape');
+    // Reihum über das Menü: je eine aus jeder Gegend, dazu zwei, die ihren Grund nennen
+    for (const id of ['gasit-chol', 'madichin', 'kelim', 'schir-nord', 'mezoraim', 'awtinas', 'chaschaim']) {
+      const k = liste.find((e) => e.id === id),
+        vor = await auge(s);
+      await oeffne();
+      await eintrag(s, k.name).click();
+      await warte(s, 700);
+      const a = await auge(s),
+        t = await tafel();
+      pruefe(`${lage}, ${k.name}: Tafel mit Text und Stelle`, t.da && t.text.includes(k.name) && t.text.includes(k.stelle), t); // prettier-ignore
+      pruefe(`${lage}, ${k.name}: Tafel passt ins Bild`, t.passt);
+      if (k.ort) pruefe(`${lage}, ${k.name}: Man steht darin`, Math.hypot(a.x - k.ort[0], a.y - k.ort[1]) < 0.6, a);
+      else pruefe(`${lage}, ${k.name}: Man bleibt und liest den Grund`, weg(vor, a) < 0.05 && t.text.includes(k.grund)); // prettier-ignore
+    }
+  }
+  await s.evaluate(() => (P.a.mikdash.kammern = 'mischna'));
 }
 async function mauern(s, pruefe) {
   await stelle(s, 'Am Kijor');

@@ -219,10 +219,9 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
         [35, 45, 136, 143], // Schaar HaDelek
         [75, 85, 136, 143], // Schaar HaBechorot
         [117, 127, 136, 143], // Schaar HaMajim
-        [57, 63, 134.5, 150], // Kammertüren im Süden und Norden
-        [97, 103, 134.5, 150],
-        [147, 153, 134.5, 150],
-        [97, 103, -16, 0.5],
+        [96, 103, 134.5, 143], // Lischkat HaKelim
+        [168, 174, 134.5, 147], // Gasit im Süden, nach Rambam Madichin
+        [166, 173, -12, 0.5], // Madichin im Norden: Mesiba auf das Dach der Parwa
         [181.8, 187, 42, 45], // Kammern neben Nikanor
         [181.8, 187, 90, 93],
         [191.5, 193, 44, 50], // Kammern unter Esrat Jisrael

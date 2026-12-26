@@ -18,28 +18,25 @@ import {
   bergboden,
 } from './masse.js';
 import { ORTE } from './orte.js';
+import { BAD, SCHIR, baueKammern, kammeroeffnungen, schiroeffnungen } from './kammern.js';
+import {
+  BODEN,
+  BRONZE,
+  F,
+  GOLDM,
+  HOLZ,
+  KALK,
+  LAGEN,
+  LEUCHT,
+  MARMOR,
+  PFLASTER,
+  QUADER,
+  SILBER,
+  STOFF,
+  WASSER,
+} from './stoffe.js';
 import { PFORTE, istOffen } from './tore.js';
 
-const [QUADER, PFLASTER, WASSER, LEUCHT, GOLDM, BODEN, MARMOR, LAGEN, HOLZ, STOFF, BRONZE, SILBER, KALK, FELS] = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14,
-];
-const F = {
-  stein: '#e6d9bd',
-  stein2: '#dccdac',
-  sims: '#eee4cc',
-  boden: '#e4d9c1',
-  marmor: '#f3f0e8',
-  gold: '#e8b84a',
-  bronze: '#d79a52',
-  silber: '#d8dade',
-  zeder: '#a8693f',
-  eiche: '#8d6238',
-  kalk: '#f4f1e8',
-  rot: '#b3262b',
-  techelet: '#2a4f9e',
-  argaman: '#7c2a5e',
-  schesch: '#efe9da',
-};
 const M = ASARA.mitte;
 
 /** Mauer entlang x (oder y, wenn quer) mit Öffnungen [mitte, breite, unterkante, oberkante]. */
@@ -385,18 +382,37 @@ function hoefe(m, o) {
   // Eine Stufe von einer Elle und der Duchan mit drei Stufen zu je einer halben Elle (Middot 2:6)
   m.box(175, 0, 2, 1, 135, 12.5, F.sims, PFLASTER);
   m.box(173.6, 0, 2, 1.4, 135, 13, F.sims, PFLASTER);
-  m.box(176, 0, 2, 11, 135, HOEHE.jisrael - 2, '#ddd0b5', PFLASTER);
+  m.box(176, 0, 2, SCHIR.x - 176, 135, HOEHE.jisrael - 2, '#ddd0b5', PFLASTER);
+  // Darunter liegen die Kammern der Instrumente, »offen zur Ezrat Naschim« (Middot 2:6).
+  let ab = 0;
+  for (const [y, b, unten, oben] of [...schiroeffnungen(), [135 + SCHIR.breite / 2, SCHIR.breite, 0, 0]]) {
+    m.box(SCHIR.x, ab, 2, 187 - SCHIR.x, y - b / 2 - ab, HOEHE.jisrael - 2, '#ddd0b5', PFLASTER);
+    ab = y + b / 2;
+    if (!oben) continue;
+    m.box(SCHIR.x, y - b / 2, 2, 187 - SCHIR.x, b, unten - 2, F.boden, PFLASTER);
+    m.box(SCHIR.x, y - b / 2, oben, 187 - SCHIR.x, b, HOEHE.jisrael - oben, '#ddd0b5', PFLASTER);
+  }
   m.box(172.2, 0, 2, 1.4, 135, 13.5, F.sims, PFLASTER);
-  m.box(NASHIM.x0 - W, 0, 0, 135 + 2 * W, 135, HOEHE.nashim, F.boden, PFLASTER);
+  // Pflaster der Ezrat Naschim, ausgespart für das Tauchbad der Mezoraim
+  const [nx0, nx1, nz] = [NASHIM.x0 - W, NASHIM.x1 + W, HOEHE.nashim];
+  for (const [x0, x1, y0, y1, h] of [
+    [nx0, nx1, 0, BAD.y0, nz],
+    [nx0, nx1, BAD.y1, 135, nz],
+    [nx0, BAD.x0, BAD.y0, BAD.y1, nz],
+    [BAD.x1, nx1, BAD.y0, BAD.y1, nz],
+    [BAD.x0, BAD.x1, BAD.y0, BAD.y1, nz - BAD.tief],
+  ])
+    m.box(x0, y0, 0, x1 - x0, y1 - y0, h, F.boden, PFLASTER);
   const auf = (l) => l.map(([, , x]) => [x, TOR.b, zK, zK + TOR.h]);
-  mauer(m, false, -W, 187 + W, -W, W, 4, oben, auf(TORE_NORD));
-  mauer(m, false, -W, 187 + W, 135, W, 4, oben, auf(TORE_SUED));
+  mauer(m, false, -W, 187 + W, -W, W, 4, oben, [...auf(TORE_NORD), ...kammeroeffnungen(o.kammern, true)]);
+  mauer(m, false, -W, 187 + W, 135, W, 4, oben, [...auf(TORE_SUED), ...kammeroeffnungen(o.kammern, false)]);
   mauer(m, true, 0, 135, -W, W, 4, oben);
   // Ostmauer der Asara mit Nikanor und zwei Pförtchen (Middot 2:6)
   mauer(m, true, 0, 135, 187, W, 4, oben, [
     [M, 10, HOEHE.jisrael, HOEHE.jisrael + 20],
     [M - 13, 3, HOEHE.jisrael, HOEHE.jisrael + 7],
     [M + 13, 3, HOEHE.jisrael, HOEHE.jisrael + 7],
+    ...schiroeffnungen(),
   ]);
   tor(m, true, M, 187, W, HOEHE.jisrael, -1, { mat: BRONZE, farbe: F.bronze, offen: offen('nikanor') });
   for (const s of [-13, 13])
@@ -435,43 +451,8 @@ function hoefe(m, o) {
           m.box(fx - 0.9, innen > 0 ? 0.02 : 134.98 - 0.1, h0 + 4, 1.8, 0.12, 4, '#4b4236', 0);
       } else m.box(x - 11, y - 1.2, oben + 3, 22, W + 2.4, 1, F.sims, MARMOR);
     }
-  // Kammern der Asara (Middot 5:3–4). Sie öffnen sich nach innen; Lage zwischen den Toren: Modell.
-  const kammer = (x, nord, w, h, name) => {
-    const y = nord ? -W - 11 : 135,
-      yy = nord ? y : y;
-    m.box(x - w / 2, yy, bergboden(x) - 1, w, W + 11, zK + h - bergboden(x) + 1, F.stein2, QUADER);
-    m.box(x - w / 2 - 0.5, yy - 0.5, zK + h, w + 1, W + 12, 1, F.sims, MARMOR);
-    for (const [a, b, c, d] of [
-      [x - w / 2, yy, w, 0.8],
-      [x - w / 2, yy + W + 10.2, w, 0.8],
-      [x - w / 2, yy, 0.8, W + 11],
-      [x + w / 2 - 0.8, yy, 0.8, W + 11],
-    ])
-      m.box(a, b, zK + h + 1, c, d, 2, F.stein, QUADER);
-    // Tür zum Heiligen
-    m.box(x - 2.5, nord ? 0 : 134.7, zK, 5, 0.3, 10, F.zeder, HOLZ);
-    m.box(x - 3.2, nord ? 0 : 134.8, zK, 6.4, 0.2, 10.8, F.sims, MARMOR);
-    if (name === 'parwa') {
-      // Mikwe auf dem Dach (Middot 5:3)
-      const ym = nord ? -W - 8 : 135 + W + 1.6;
-      m.box(x - 4.5, ym, zK + h + 1, 9, 6.4, 0.9, F.marmor, MARMOR);
-      m.box(x - 3.8, ym + 0.6, zK + h + 1.92, 7.6, 5.2, 0.05, '#5d99a8', WASSER);
-    }
-  };
-  const nord = o.kammern === 'rambam' ? ['ez', 'gola', 'gasit'] : ['melach', 'parwa', 'madichin'],
-    sued = o.kammern === 'rambam' ? ['melach', 'parwa', 'madichin'] : ['ez', 'gola', 'gasit'];
-  const BR = { gasit: [26, 24], default: [16, 15] };
-  nord.forEach((n, i) => {
-    const p = [58, 100, 150][i],
-      [w, h] = BR[n] || BR.default;
-    kammer(p, true, w, h, n);
-  });
-  sued.forEach((n, i) => {
-    const p = [60, 100, 150][i],
-      [w, h] = BR[n] || BR.default;
-    kammer(p, false, w, h, n);
-  });
   moked(m, o);
+  baueKammern(bauhelfer(m, offen), o);
   // Ezrat Naschim
   const N = NASHIM,
     zn = HOEHE.nashim,
@@ -497,23 +478,6 @@ function hoefe(m, o) {
     mauer(m, true, y, y + 40, innenX, 1.4, zn, zn + h, [[y ? 104 : 31, 4, zn, zn + 8]], F.stein2, QUADER, false);
     m.box(x, innenY - 0.3, zn + h, 40, 2, 0.6, F.sims, MARMOR);
     m.box(innenX - 0.3, y, zn + h, 2, 40, 0.6, F.sims, MARMOR);
-  }
-  holzstoss(m, 300, 8, zn, 12, 6, 5);
-  holzstoss(m, 300, 19, zn, 12, 6, 4);
-  m.box(203, 10, zn, 12, 10, 0.9, F.marmor, MARMOR);
-  m.box(204, 11, zn + 0.92, 10, 8, 0.05, '#5d99a8', WASSER);
-  for (let i = 0; i < 12; i++)
-    m.ellipsoid(200 + (i % 4) * 5, 118 + Math.floor(i / 4) * 5, zn + 1.6, 1.2, 1.2, 1.7, '#b8794c', 10, 7);
-  for (let i = 0; i < 3; i++) {
-    m.cylinder(298 + i * 9, 122, zn, 1.8, 1.8, '#6c5b4a', 12, 2.2, BRONZE);
-    m.fuege('flammen', {
-      x: 298 + i * 9,
-      y: 122,
-      z: zn - 0.2,
-      breite: 2,
-      hoehe: 1.6,
-      licht: 0.7,
-    });
   }
   // Empore (Gesustra) für die Frauen (Middot 2:5; Sukka 51b): Höhe Modell
   const ez = zn + 12.5;
@@ -545,14 +509,21 @@ function hoefe(m, o) {
     m.box(x - 0.6, y - 0.6, zn, 1.2, 1.2, 1.2, F.zeder, HOLZ);
     m.cylinder(x, y, zn + 1.2, 0.5, 1.1, F.bronze, 10, 0.16, BRONZE);
   }
-  // Kammern unter Ezrat Jisrael für die Instrumente (Middot 2:6), Türen zur Ezrat Naschim
-  for (const y of [47, 88]) m.box(191.95, y - 2, zn, 0.2, 4, 6, F.zeder, HOLZ);
-  // Pinchas HaMalbisch und Osei Chawitin neben Nikanor (Middot 1:4)
-  for (const y of [M - 28, M + 20]) {
-    m.box(182, y, HOEHE.jisrael, 5, 8, 9, F.stein2, QUADER);
-    m.box(181.6, y - 0.4, HOEHE.jisrael + 9, 5.4, 8.8, 0.7, F.sims, MARMOR);
-    m.box(181.85, y + 2.6, HOEHE.jisrael, 0.2, 2.8, 6, F.zeder, HOLZ);
-  }
+}
+/** Bauhelfer für kammern.js: zeichnet; was keine Farbe hat, ist dort nur ein Hindernis. */
+function bauhelfer(m, offen) {
+  return {
+    kasten: (x, y, z, w, d, h, farbe, stoff) => farbe && m.box(x, y, z, w, d, h, farbe, stoff),
+    rund: (x, y, z, r, h, farbe, stoff, name, { n = 12, oben = r } = {}) =>
+      farbe && m.cylinder(x, y, z, r, h, farbe, n, oben, stoff),
+    mauer: (name, quer, a, b, fest, dicke, z0, z1, oeffnungen, farbe, stoff) =>
+      mauer(m, quer, a, b, fest, dicke, z0, z1, oeffnungen, farbe, stoff, false),
+    tor: (id, name, quer, mitte, fest, dicke, z, innen, { b, h }) =>
+      tor(m, quer, mitte, fest, dicke, z, innen, { b, h, mat: HOLZ, farbe: F.zeder, offen: offen(id) }),
+    treppe: (name, ...r) => treppe(m, ...r),
+    platte: () => {},
+    zeichne: (fn) => fn(m),
+  };
 }
 const SCHATTENFUGE = '#a89c84';
 function halbrund(m, x, y, r, z, h) {
@@ -1269,8 +1240,8 @@ export function baueMikdash(o) {
   for (const ort of ORTE) {
     if (o.schnitt ? false : ['menora', 'schulchan', 'ketoret', 'parochet'].includes(ort.id)) continue;
     let [x, y, z] = ort.pos;
-    if (o.kammern === 'rambam' && ort.id === 'gasit') [x, y] = [150, -9];
-    if (o.kammern === 'rambam' && ort.id === 'parwa') [x, y] = [100, 144];
+    if (o.kammern === 'rambam' && ort.id === 'gasit') [x, y] = [168, -10];
+    if (o.kammern === 'rambam' && ort.id === 'parwa') [x, y] = [156, 144];
     m.label('mikdash_' + ort.id, ort.name, x, y, z, 'mikdash', ort.id);
   }
   m.einheit = 1.9; // Steinlagen von gut zwei Ellen

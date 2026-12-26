@@ -17,7 +17,13 @@ const gleich = (name, ist, soll) => pruefe(name, JSON.stringify(ist) === JSON.st
 
 // 1. Reine Rechnung: kein Zugriff auf Seite, Uhr oder fremden Zufall; Einfuhren nur, was die Schnittstelle erlaubt
 const ordner = new URL('../src/kern/', import.meta.url);
-for (const datei of readdirSync(ordner, { recursive: true }).filter((d) => d.endsWith('.js'))) {
+// dazu die beiden Dateien, aus denen Bild und Gelände dieselben Kammern bauen
+const dateien = [
+  ...readdirSync(ordner, { recursive: true }).filter((d) => d.endsWith('.js')),
+  '../mikdash/kammern.js',
+  '../mikdash/stoffe.js',
+];
+for (const datei of dateien) {
   const text = readFileSync(new URL(datei, ordner), 'utf8')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/.*$/gm, '$1');
@@ -27,7 +33,9 @@ for (const datei of readdirSync(ordner, { recursive: true }).filter((d) => d.end
   gleich(`${datei}: nichts vom Browser, keine Geräteuhr, kein fremder Zufall`, verboten, null);
   const fremd = [...text.matchAll(/from\s+'([^']+)'/g)]
     .map((m) => new URL(m[1], new URL(datei, ordner)).pathname.split('/src/')[1] ?? m[1])
-    .filter((p) => !/^(kern|dienste)\/|^mikdash\/(masse|kedusha|tore)\.js$|^daten\/quellenangabe\.js$/.test(p));
+    .filter(
+      (p) => !/^(kern|dienste)\/|^mikdash\/(masse|kedusha|tore|kammern|stoffe)\.js$|^daten\/quellenangabe\.js$/.test(p),
+    );
   gleich(`${datei}: nur erlaubte Einfuhren`, fremd, []);
 }
 

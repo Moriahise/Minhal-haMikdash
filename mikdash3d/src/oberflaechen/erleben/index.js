@@ -3,6 +3,7 @@
 import './erleben.css';
 import { country } from '../../data/orte.js';
 import { mikdash, waehleBlick, zeigeMikdashOrt } from '../../mikdash/ansicht.js';
+import { kammerBei, kammerliste } from '../../mikdash/kammern.js';
 import { ALTAR } from '../../mikdash/masse.js';
 import { STUFEN, imMoked, stufe } from '../../mikdash/kedusha.js';
 import { WACHT } from '../../mikdash/tageslauf.js';
@@ -43,8 +44,20 @@ STUFE.set('moked-heilig', {
   stelle: 'Middot 1:6',
 });
 const RANG_HOF = new Set(['jisrael', 'kohanim', 'ulam-altar']);
-/** Stufe der Heiligkeit; im Beit HaMoked genauer, weil die Grenze durch den Raum läuft */
-const wo = (x, y) => (imMoked(x, y) ? `moked-${imMoked(x, y)}` : stufe(x, y));
+let liste = null;
+/** Alle Kammern der Mischna in der gewählten Lage (Middot 5:3–4 oder Rambam 5:17) */
+function kammern() {
+  if (liste?.lage !== mikdash.kammern) liste = Object.assign(kammerliste(mikdash.kammern), { lage: mikdash.kammern });
+  return liste;
+}
+const heilig = (x, y) => stufe(x, y, mikdash.kammern);
+/** Kammer oder Stufe der Heiligkeit; im Beit HaMoked genauer, weil die Grenze durch den Raum läuft */
+const wo = (x, y) => kammerBei(kammern(), x, y)?.id ?? (imMoked(x, y) ? `moked-${imMoked(x, y)}` : heilig(x, y));
+/** Name, Text und Quelle für die Tafel; wo man nicht hineinkommt, steht der Grund dabei. */
+function eintrag(id) {
+  const k = kammern().find((e) => e.id === id);
+  return k ? { ...k, regel: k.grund ? `${k.text} ${k.grund}` : k.text } : STUFE.get(id);
+}
 
 let gang = null,
   spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }
@@ -189,7 +202,9 @@ const wachtposten = () =>
 
 /** Nachts ist der Heichal geschlossen; wer dorthin will, steht vor dem Ulam. */
 const offenerPlatz = (ort) =>
-  mikdash.tore !== 'offen' && stufe(...ort) === 'heichal' ? ORTE_ZU_FUSS.find((o) => o.id === 'ulam').ort : ort;
+  mikdash.tore !== 'offen' && heilig(ort[0], ort[1]) === 'heichal'
+    ? ORTE_ZU_FUSS.find((o) => o.id === 'ulam').ort
+    : ort;
 /** Bringt einen dorthin, wo ein Dienst zu sehen ist; wer schon in der Nähe steht, bleibt stehen. */
 function geheZumDienst(e = gezeigt() ?? events[0]) {
   if (!gang) return;
@@ -200,6 +215,25 @@ function geheZumDienst(e = gezeigt() ?? events[0]) {
   beimDienst = platz;
   gang.stelle(platz);
 }
+/** Jede Kammer der Mischna: Man geht hinein, oder es steht da, warum nicht. */
+const kammermenue = () =>
+  [...kammern()]
+    .sort((a, b) => !!a.grund - !!b.grund)
+    .map((k) => {
+      const zu = k.ort && offenerPlatz(k.ort) !== k.ort;
+      return {
+        text: k.name,
+        unterzeile: k.grund ?? (zu ? 'nachts geschlossen' : k.stelle),
+        gruppe: k.gruppe,
+        gesperrt: zu,
+        handlung: true,
+        wahl: () => {
+          if (!k.ort) return zeigeStufe(k.id);
+          beendeRolle();
+          gang?.stelle(k.ort);
+        },
+      };
+    });
 const ortsmenue = (knopf) =>
   seitenmenue({
     knopf,
@@ -237,6 +271,10 @@ const ortsmenue = (knopf) =>
             handlung: true,
             wahl: () => ((beimDienst = null), geheZumDienst()),
           },
+          {
+            ...unterseite('Kammern', '', gehe, 'kammern', 'Jetzt'),
+            unterzeile: 'hineingehen, oder warum es nicht geht',
+          },
           ...ORTE_ZU_FUSS.map((o) => ({
             text: o.name,
             unterzeile: offenerPlatz(o.ort) === o.ort ? o.zusatz : 'nachts geschlossen',
@@ -264,12 +302,13 @@ const ortsmenue = (knopf) =>
         ],
       },
       posten: { titel: () => 'Wo hältst du Wache?', inhalt: wachtposten },
+      kammern: { titel: () => 'Kammern', inhalt: kammermenue },
     },
   });
 
 /** Beim Übertreten einer Grenze: Name der Stufe, wer sie nicht überschreitet, Quelle */
 function zeigeStufe(id) {
-  const s = STUFE.get(id);
+  const s = eintrag(id);
   if (!s || !huelle) return;
   schreibe(huelle.name, s.name);
   schreibe(huelle.he, s.he);
@@ -277,7 +316,7 @@ function zeigeStufe(id) {
   schreibe(huelle.quelle, s.stelle);
   huelle.tafel.classList.add('er-da');
   clearTimeout(uhr);
-  uhr = setTimeout(() => huelle?.tafel.classList.remove('er-da'), 7000);
+  uhr = setTimeout(() => huelle?.tafel.classList.remove('er-da'), Math.max(7000, s.regel.length * 45));
 }
 
 function beginne(eltern) {
@@ -315,7 +354,7 @@ function richteGang(start, regeln = null) {
     ton,
     torklang,
     ereignis: (e) => {
-      if (e.art === 'tore' && /zu|feier/.test(e.stand) && !spiel && RANG_HOF.has(stufe(...gang.ort)))
+      if (e.art === 'tore' && /zu|feier/.test(e.stand) && !spiel && RANG_HOF.has(heilig(...gang.ort)))
         toast('Die Tore der Asara sind jetzt geschlossen (Middot 1:9). Unter »Ort« kommst du überallhin.');
       spiel?.tafel?.ereignis(e);
     },
@@ -431,7 +470,7 @@ export const erleben = erzeugeAnsicht({
     maus: 'W A S D gehen · Ziehen schaut',
     finger: 'Links gehen · rechts umsehen',
   },
-  ortsname: () => rollenname() || (gang && letzte ? STUFE.get(letzte).name : 'Ort'),
+  ortsname: () => rollenname() || (gang && letzte ? eintrag(letzte).name : 'Ort'),
   beginne,
   takt,
   ende,

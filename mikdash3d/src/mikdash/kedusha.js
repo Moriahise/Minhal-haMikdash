@@ -1,6 +1,7 @@
 // Die Stufen der Heiligkeit als Orte: »Zehn Heiligkeiten sind es« (Kelim 1:6–9; Rambam, Beit HaBechira 7:12–22).
 // Reine Rechnung ohne Seite und Grafik. Dieselbe Tabelle trägt die Ansicht »Ort der Welt« und später die Frage, wer wo
 // stehen darf (Etappe 5): Der Ort bestimmt den Menschen, nicht der Mensch den Ort.
+import { kammerstufe } from './kammern.js';
 import { ALTAR, ASARA, BERG, HEICHAL, MOKED, NASHIM } from './masse.js';
 
 const CHEL = 10; // Ellen breit, Middot 2:3
@@ -88,8 +89,8 @@ export const PUNKT = {
 };
 const in2 = (x, y, x0, x1, y0, y1) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
 
-/** Innerste Stufe an einem Ort des Modells (Ellen); außerhalb des Bergs ist man in Jerusalem. */
-export function stufe(x, y) {
+/** Innerste Stufe an einem Ort des Modells (Ellen; kammern: nach welcher Meinung die Kammern der Asara liegen); außerhalb des Bergs ist man in Jerusalem. */
+export function stufe(x, y, kammern = 'mischna') {
   const { kodaschim, innen, x0, ulamwand, hinten, vorn, ulam } = HEICHAL;
   if (in2(x, y, ...kodaschim, ...innen)) return 'kodaschim';
   if (in2(x, y, x0, ulam[0], ...hinten) || in2(x, y, ulam[0], ulamwand[1], ...vorn)) return 'heichal';
@@ -100,6 +101,8 @@ export function stufe(x, y) {
     return 'kohanim';
   }
   if (in2(x, y, NASHIM.x0, NASHIM.x1, NASHIM.y0, NASHIM.y1)) return 'nashim';
+  const kammer = kammerstufe(x, y, kammern);
+  if (kammer) return kammer;
   // Beit HaMoked reicht bis in den Chel; seine südliche Hälfte zählt zum Heiligen (Middot 1:6), siehe imMoked().
   if (imMoked(x, y)) return 'chel';
   if (in2(x, y, ASARA.x0 - CHEL, NASHIM.x1 + CHEL, ASARA.y0 - CHEL, ASARA.y1 + CHEL)) return 'chel';

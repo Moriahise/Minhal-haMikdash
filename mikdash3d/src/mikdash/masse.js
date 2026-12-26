@@ -156,6 +156,13 @@ export const MOKED = {
   // Abstieg zum Tauchbad in der nordwestlichen Kammer: Stufen von einer halben Elle nach Westen hinab, dann der Gang
   abstieg: { x0: 19, x1: 24, y0: -25, y1: -22.6, n: 7 },
 };
+/**
+ * Die sechs Kammern der Asara (Middot 5:3–4) stehen auf jeder Seite zu dritt unter einem Dach, östlich von Wassertor und Tor
+ * HaNizoz. Tiefe von der inneren Mauerflucht nach außen; die Quellen nennen keine Maße. Gründe für die Lage: kammern.js.
+ */
+export const REIHE = { x0: 134.7, x1: 183, tief: 19 };
+/** Lischkat HaKelim (Tamid 3:4) zwischen Erstlings- und Wassertor: Lage und Maß sind Annahme. */
+export const KELIM = { x0: 91, x1: 109, tief: 16 };
 // Tore: 20 hoch, 10 breit (Middot 2:3)
 export const TOR = { b: 10, h: 20 };
 export const TORE_SUED = [
@@ -177,7 +184,10 @@ export function bergboden(x) {
 /** Standhöhe an jedem Ort des Modells, für Figuren und Wege. */
 export function standhoehe(x, y) {
   if (x > MOKED.x0 && x < MOKED.x1 && y > MOKED.y0 && y < 0) return MOKED.z;
-  const inY = y >= ASARA.y0 && y <= ASARA.y1;
+  const inY = y >= ASARA.y0 && y <= ASARA.y1,
+    aussen = Math.max(ASARA.y0 - y, y - ASARA.y1); // so weit jenseits der inneren Mauerflucht
+  if (aussen > 0 && x > REIHE.x0 && x < REIHE.x1 && aussen < REIHE.tief) return HOEHE.kohanim;
+  if (aussen > 0 && y > 0 && x > KELIM.x0 && x < KELIM.x1 && aussen < KELIM.tief) return HOEHE.kohanim;
   if (inY && x >= 0 && x <= 187) {
     const A = ALTAR,
       R = A.rampe;

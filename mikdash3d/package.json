@@ -11,6 +11,7 @@
     "test:masse": "node tests/masse.mjs",
     "test:licht": "node tests/licht.mjs",
     "test:gelaende": "node tests/gelaende.mjs",
+    "test:kammern": "node tests/kammern.mjs",
     "test:tore": "node tests/tore.mjs",
     "test:wege": "node tests/wege.mjs",
     "test:testpilger": "node tests/testpilger.mjs",

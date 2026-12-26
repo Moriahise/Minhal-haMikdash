@@ -131,13 +131,13 @@ const STAETTEN = {
   inner: [50, 67, 'heichal', 'parochet'],
   levi: [174, 67, 'duchan'],
   water: [121, 104, 'kijor'],
-  gazit: [150, 146, 'gasit'],
+  gazit: [168, 145, 'gasit'],
   moked: [35, -13, 'moked'],
   animals: [35, -13, 'moked'],
   women: [262, 67, 'nashim', 'stufen'],
   wood: [307, 20, 'ezim'],
   stock: [122, 139],
-  roofbath: [100, -9, 'parwa'],
+  roofbath: [156, -9, 'parwa'],
   watch: [122, -6, 'nizoz', 'moked'],
 };
 // Was ein fester Blick zeigt; sonst gilt der Ort, der dem Mittelpunkt des Bildes am nächsten liegt

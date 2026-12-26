@@ -671,11 +671,12 @@ export class Figuren {
         a.geraet = a.props.map((g) => (g === 'fackel' ? 'fackelhand' : g));
       a.lauf = einmal || a.weich !== undefined || sp.ablauf ? this.ablauf(a, sp, m, zeit) : null;
       // Die Lider folgen der Bewegung, beim Einschlafen langsam.
-      sp.lid ??= LID[clip] ?? 0;
-      sp.lid += ((LID[clip] ?? 0) - sp.lid) * Math.min(1, Math.max(0, zeit - (sp.lidzeit ?? zeit)) * 2.5);
+      const zu = a.schlaeft ? 1 : (LID[clip] ?? 0);
+      sp.lid ??= zu;
+      sp.lid += (zu - sp.lid) * Math.min(1, Math.max(0, zeit - (sp.lidzeit ?? zeit)) * 2.5);
       sp.lidzeit = zeit;
       a.lid = sp.lid;
-      const art = !a.lauf && EIGENART[clip];
+      const art = !a.lauf && !a.schlaeft && EIGENART[clip];
       if (art && !a.geraet.length) {
         const wahl = art[Math.floor(zufall(Math.abs(Math.round(a.id)) || 0, 6) * art.length)];
         if (m.clips[wahl]) a.clip = wahl;

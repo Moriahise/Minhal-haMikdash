@@ -80,8 +80,6 @@ function gehe(name, a, b, { G: g = G, W: w = W, schritte = [0.03, 0.14, 0.29] } 
 }
 
 // ---------- Vom Chulda-Tor zu allen Orten ----------
-// Diese Orte liegen mitten in Bauten, die im Modell massiv sind
-const MASSIV = { mischna: ['gasit', 'parwa'], rambam: ['gasit', 'parwa'] };
 const RAMBAM = erzeugeGelaende({ kammern: 'rambam' }),
   WR = erzeugeWege(RAMBAM);
 for (const [lage, g, w] of [
@@ -90,15 +88,8 @@ for (const [lage, g, w] of [
 ])
   for (const { id, name, pos } of ORTE) {
     let ziel = pos.slice(0, 2);
-    if (lage === 'rambam' && id === 'gasit') ziel = [150, -9]; // wie die Schilder in bau.js
-    if (lage === 'rambam' && id === 'parwa') ziel = [100, 144];
-    if (MASSIV[lage].includes(id)) {
-      pruefe(
-        `${name} (${lage}) ist massiv: kein Weg`,
-        w.weg(Z.CHULDA_O, ziel) === null && !w.erreichbar(Z.CHULDA_O, ziel),
-      );
-      continue;
-    }
+    if (lage === 'rambam' && id === 'gasit') ziel = [168, -10]; // wie die Schilder in bau.js
+    if (lage === 'rambam' && id === 'parwa') ziel = [156, 144];
     const hin = gehe(`Chulda → ${name} (${lage})`, Z.CHULDA_O, ziel, { G: g, W: w });
     if (hin) pruefe(`${name}: Ende am Ort`, Math.hypot(hin.at(-1)[0] - ziel[0], hin.at(-1)[1] - ziel[1]) < 3.5);
   }
@@ -110,7 +101,6 @@ for (const ziel of [[38, 67.5], [30, 60], [45, 75]]) pruefe('kein Weg ins Kodesc
 const ZUGANG = Object.entries({
   KAMMER: Z.KAMMER,
   GERAETE: Z.GERAETE,
-  HOLZ: Z.HOLZ,
   MOKED: Z.MOKED,
   KORBANTOR: Z.KORBANTOR,
   NIZOZ: Z.NIZOZ,
