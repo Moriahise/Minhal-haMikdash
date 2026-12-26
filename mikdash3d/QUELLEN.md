@@ -213,8 +213,26 @@ teils unbedeckt (Nedarim 30b); kurzes Hemd der Arbeiter; Rasse, Fell und Hörner
 - Bis wohin: nach Kelim 1:8–9 und Rambam, Beit HaBechira 7 und Biat HaMikdasch 3. Besucher aus den Völkern bis vor den Soreg:
   Kelim nennt den Chel, und dieser beginnt gleich hinter dem Gitter (Middot 2:3). Ihre Ola nimmt man an (Schekalim 1:5).
 
+## Der Morgen des Kohen: vier Lose und Terumat HaDeschen
+
+- Niemand betritt den Hof zum Dienst, ehe er untergetaucht ist (Joma 3:3; Rambam, Biat HaMikdasch 5:4). Man schläft nicht in
+  den Priesterkleidern (Tamid 1:1); wer die Asche heben will, taucht unter, ehe der Memune klopft (Tamid 1:2).
+- Zwei Gruppen prüfen den Hof, nach Osten und nach Westen, und sagen: »Schalom, hakol schalom« (Tamid 1:3). Das erste Los
+  folgt hier danach, in der Lischkat HaGasit, wie bei Rambam, Temidin 6:1; die Mischna nennt es vorher.
+- Das Los: im Kreis, der Memune hebt einem die Kopfbedeckung ab; man einigt sich auf eine Zahl, streckt einen oder zwei
+  Finger aus, nie den Daumen, und zählt die Finger, nicht die Menschen (Joma 2:1; 22b; 23a; 25a; Rambam, Temidin 4:1–4).
+- Zweites Los: der Gewinner und die zwölf neben ihm (Joma 2:3; 25b). Drittes Los: nur wer noch nie Ketoret dargebracht hat
+  (Joma 2:4; 26a). Viertes Los: alle (Joma 2:4); nach Rabbi Elieser ben Jaakow gab es dieses Los nicht (Joma 26a).
+- Der Gewinner geht allein und ohne Licht; man hört nur das Rad des Ben Katin (Tamid 1:4; Joma 3:10). Vor der Schaufel heiligt
+  er Hände und Füße (Schemot 30:19–21). Er geht rechts hinauf und links hinab (Sewachim 6:3).
+- An Jom Kippur gibt es im Spiel nur das erste Los: Allen übrigen Dienst tut der Kohen Gadol (Rambam, Awodat Jom
+  HaKippurim 1:2; 4:1). Andere Lesarten stehen im Dienstblatt `vier-lose.js`.
+
 ## Annahmen, weil die Quellen schweigen
 
+- Kohen: 22 Kohanim beim Los und neun beim dritten; wo jeder steht und schläft; dass die Fackeln während des Loses in der Gasit
+  abgestellt sind; Dauer der Handlungen; der Klang des Rades. Trifft das Los einen anderen, kann man mit dessen Augen
+  weitergehen; das ist eine Hilfe zum Lernen.
 - Pilgerweg: wer am Tor anhält; dass man Stab und Schuhe an der Schwelle lässt; wo die Fragenden einem begegnen; Dauer der
   Handlungen; an welcher Stelle im Hof man steht
 
@@ -235,7 +253,8 @@ teils unbedeckt (Nedarim 30b); kurzes Hemd der Arbeiter; Rasse, Fell und Hörner
 - Zahl und Plätze der Schlafenden, ihr Bettzeug und die Decken; sie liegen auf der Seite (vgl. Berachot 13b)
 - Lage der Tore entlang der Mauern, Tiefe der Hallen, Höhe der Empore
 - Anstieg des Berges um 10 Ellen nach Westen, Gelände und Bewuchs
-- An den Wallfahrtsfesten beginnt das Entaschen schon mit der ersten Nachtwache (Joma 1:8); gezeigt ist die gewöhnliche Zeit.
+- An den Wallfahrtsfesten beginnt das Entaschen in der Nacht: nach der Mischna ab der ersten Nachtwache (Joma 1:8), nach Rambam
+  ab dem mittleren Drittel (Temidin 2:11). Gezeigt ist es gleich nach Mitternacht, weil der Tag hier dann beginnt.
 - Uhrzeiten der Dienste, Zahl der Pilger
 
 ## Bewusst nicht gezeigt
@@ -254,6 +273,7 @@ teils unbedeckt (Nedarim 30b); kurzes Hemd der Arbeiter; Rasse, Fell und Hörner
   - Drittes und viertes Los in der Lischkat HaGasit statt im Beit HaMoked (Joma 25a).
   - Jom Kippur: Los, Terumat HaDeschen und Holz ab Mitternacht (Joma 1:8; Rambam, Awodat Jom HaKippurim 4:1); die erste
     Tewila über dem Wassertor, nicht auf der Parwa (Joma 3:3; 19a).
+  - Wallfahrtsfeste: Los, Terumat HaDeschen und Holz schon in der Nacht (Joma 1:8; Rambam, Temidin 2:11).
 - Berichtigte Quellenangaben: Ketoret am Nachmittag (Joma 3:5; Rambam, Temidin 3:1), Schekalim (1:1–3), Terumat HaLischka
   (Schekalim 3:1–4), Holzspende (Taanit 4:5), Terumat Ma’aser (Rambam, Terumot 3:12), Schemitta-Ernte (Rambam, Matnot
   Anijim 6:5; Terumot 2:11), Landschaften (keine Stelle; Jehoschua 21 nennt nur Levitenstädte).

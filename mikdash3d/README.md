@@ -63,6 +63,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:testpilger` | läuft alle Böden ab: Mauern, Löcher, Hänger, Erreichbarkeit; findet eingebaute Fehler |
 | `npm run test:wache`      | Nachtwache: beide Rollen, hundert Nächte, einschlafen, wecken, überspringen           |
 | `npm run test:pilger`     | Pilgerweg: wer wohin darf, zehn Personen, rechts und links herum, nie über die Grenze |
+| `npm run test:kohen`      | Kohen: vier Lose nachgerechnet, Asche in der Folge der Mischna, wer wann wo sein darf |
 | `npm run test:bewegungen` | alle Figuren und Tiere: Lider, Aufwand; Schleifen ohne Sprung, keine gleitenden Füße  |
 | `npm run test:ton`        | berechnete Geräusche: Pegel, Richtung, Nachhall, Stille beim Ausschalten              |
 | `npm run test:erleben`    | zu Fuß mit Tasten, Maus und Finger; Mauern, Stufen, Grenzen, Verlassen ohne Rest      |
@@ -72,7 +73,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:messen`     | Messseite, stellt danach alles zurück                                                 |
 | `npm run test:ort`        | Ort der Welt: Zahlen, Lage, zehn Heiligkeitsstufen                                    |
 
-Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `pilger`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
+Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `pilger`, `kohen`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
 Dafür `PRUEFUNG=1 npx vite --port 5199` nehmen und nach Änderungen neu starten.
 
 Ohne Grafikkarte höchstens zwei Browserprüfungen zugleich laufen lassen, `test:zeit` allein.
@@ -84,7 +85,7 @@ Es läuft immer genau eine Oberfläche; umgeschaltet wird im Ansicht-Menü, die 
 | Oberfläche                | Adresse               | Inhalt                                                                         |
 | ------------------------- | --------------------- | ------------------------------------------------------------------------------ |
 | Betrachten (Startansicht) | `?ansicht=betrachten` | Vollbild, alles in den Menüs Ort, Dienst, Zeit, Musik und ☰                   |
-| Erleben                   | `?ansicht=erleben`    | zu Fuß; Rollen unter »Ort«: Pilger, Levi auf Wache, Isch Har HaBajit           |
+| Erleben                   | `?ansicht=erleben`    | zu Fuß; Rollen unter »Ort«: Pilger, Kohen, Levi auf Wache, Isch Har HaBajit    |
 | Der Ort der Welt          | `?ansicht=ort`        | vom Himmel bis zum Even HaSchetija, siehe [`ORT_DER_WELT.md`](ORT_DER_WELT.md) |
 | Klassisch                 | `?ansicht=klassisch`  | die frühere Seite mit allen Bedienfeldern                                      |
 

@@ -259,7 +259,7 @@ Jedes Paket endet mit der Freigabe für `main`.
 | 5.5 | Je Korban ein Dienstblatt | Ola, Chatat, Ascham, Schelamim, Toda, Mincha, Geflügel (Sewachim 5–6; Menachot); Marken und Kasse (Schekalim 5)                |
 | 5.6 | Ein ganzer Tag je Rolle   | Testlauf über den Tag, Leistungsrunde                                                                                          |
 
-**Stand 26. Dezember 2026:** 5.1 ist fertig und live.
+**Stand 26. Dezember 2026:** 5.1 ist fertig und live. 5.2 ist fertig und geprüft und wartet auf die Freigabe.
 
 ### Aus Etappe 5 mitzunehmen
 

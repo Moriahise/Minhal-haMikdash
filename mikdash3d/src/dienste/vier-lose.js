@@ -226,6 +226,10 @@ export default {
       he: 'שְׁלֹשָׁה עָשָׂר כֹּהֲנִים זָכוּ בוֹ',
       dauer: 6,
       quelle: 'Joma 2:3; Joma 25b; Rambam, Temidin 4:5–8',
+      meinungen: [
+        { wer: 'Mischna und Rambam', sagt: 'Wer die Glieder von der Rampe auf den Altar trägt, wird im vierten Los bestimmt.', quelle: 'Joma 2:4; Tamid 5:2; Rambam, Temidin 4:8', gezeigt: true }, // prettier-ignore
+        { wer: 'Rabbi Elieser ben Jaakow', sagt: 'Wer sie auf die Rampe gebracht hat, trägt sie auch auf den Altar; dafür braucht es kein Los.', quelle: 'Tamid 5:2; Joma 26a' }, // prettier-ignore
+      ],
     },
     {
       id: 'auskleiden',

@@ -178,9 +178,9 @@ const LAGEN = {
           quelle: 'Joma 2:4; 26a',
         }
       : {
-          text: `${LOSE[w.los - 1].name}: ${LOSE[w.los - 1].dienst}.`,
+          text: `${LOSE[w.los - 1].name}: ${LOSE[w.los - 1].dienst}.${w.los === 4 ? ' Nach Rabbi Elieser ben Jaakow trägt sie, wer sie schon auf die Rampe brachte.' : ''}`,
           he: LOSE[w.los - 1].he,
-          quelle: LOSE[w.los - 1].quelle,
+          quelle: `${LOSE[w.los - 1].quelle}${w.los === 4 ? '; Tamid 5:2; Joma 26a' : ''}`,
         },
   kreis: () => ({
     text: 'Alle stellen sich im Kreis auf, bekleidet mit den Priesterkleidern.',

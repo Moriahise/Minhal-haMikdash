@@ -127,6 +127,11 @@ async function lauf(url, neu) {
         finde(/^'Barkai'/).h = rise - 0.45;
         finde(/^Bringen des Tamid/).h = rise - 0.25;
         finde(/^Payis 3/).site = 'gazit';
+        // An den Wallfahrtsfesten entascht man schon in der Nacht (Joma 1:8; Rambam, Temidin 2:11; Paket 5.2).
+        if (p.fest.code.some((c) => /^(pesach|shavuot|sukkot|sa)$/.test(c)))
+          [/Payis 1$/, /Terumat HaDeshen$/, /^Sidur Ma.aracha/].forEach((r, i) =>
+            Object.assign(finde(r), { h: [0.1, 0.35, 0.6][i], source: 'Yoma 1:8; Rambam Temidin 2:11' }),
+          );
         if (shabbat) e = e.filter((v) => !/^Korbanot Yachid/.test(v.title));
       }
       if (shabbat && p.heb.day !== 21) e = e.filter((v) => !/^Arava um/.test(v.title));
