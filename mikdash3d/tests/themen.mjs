@@ -375,13 +375,17 @@ async function themen(g) {
     pruefe(`${g} · ${t}: die Karte erklärt etwas`, karte.trim().length > 30, karte);
     for (const k of ['.bt-ort', '.bt-dienst', '.bt-mehr']) {
       if (g === 'PC') {
-        // Unter dem Mauszeiger darf ein Knopf seine Breite nicht ändern, sonst rutscht er weg und zittert.
-        const breite = () => s.locator(k).evaluate((e) => e.getBoundingClientRect().width);
-        await s.mouse.move(700, 500);
-        const vorher = await breite();
-        await s.hover(k);
-        if ((await breite()) !== vorher)
-          gleich(`${g} · ${t}: ${k} bleibt unter der Maus gleich breit`, await breite(), vorher);
+        // Unter dem Mauszeiger darf ein Knopf seine Breite nicht ändern, sonst rutscht er weg und zittert. Beginnt gerade
+        // ein neuer Dienst, wechselt die Aufschrift: dann noch einmal messen.
+        const mass = () => s.locator(k).evaluate((e) => [e.textContent, e.getBoundingClientRect().width]);
+        let vorher, nachher;
+        for (let n = 0; n < 4 && (!n || vorher[0] !== nachher[0]); n++) {
+          await s.mouse.move(700, 500);
+          vorher = await mass();
+          await s.hover(k);
+          nachher = await mass();
+        }
+        if (nachher[1] !== vorher[1]) gleich(`${g} · ${t}: ${k} bleibt unter der Maus gleich breit`, nachher, vorher);
       }
       await s.click(k);
       await ruhe(s);
