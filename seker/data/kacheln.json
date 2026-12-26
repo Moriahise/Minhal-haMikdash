@@ -1967,7 +1967,7 @@
    31.75
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -2026,13 +2026,13 @@
   "perzentile": [
    {
     "name": "Aseka",
-    "p": 0.963
+    "p": 0.97
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3520_3170": {
@@ -2046,7 +2046,7 @@
    31.75
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -2105,25 +2105,25 @@
   "perzentile": [
    {
     "name": "(ohne Namen)",
-    "p": 0.183
+    "p": 0.16
    },
    {
     "name": "(ohne Namen)",
-    "p": 0.253
+    "p": 0.227
    },
    {
     "name": "(ohne Namen)",
-    "p": 0.13
+    "p": 0.107
    },
    {
     "name": "אמת המים התחתונה",
-    "p": 0.883
+    "p": 0.857
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3520_3195": {
@@ -2137,7 +2137,7 @@
    32.0
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -2185,9 +2185,9 @@
     }
    ]
   },
-  "schwelle_rx": 15.79,
-  "anteil_auswertbar": 0.62,
-  "n_objekte_roh": 94,
+  "schwelle_rx": 15.93,
+  "anteil_auswertbar": 0.61,
+  "n_objekte_roh": 91,
   "n_kandidaten": 12,
   "osm_maske": true,
   "wikidata": true,
@@ -2196,25 +2196,25 @@
   "perzentile": [
    {
     "name": "(ohne Namen)",
-    "p": 0.61
+    "p": 0.617
    },
    {
     "name": "Burj Bardawil",
-    "p": 0.623
+    "p": 0.647
    },
    {
     "name": "Khirbet Tarafayn",
-    "p": 0.403
+    "p": 0.4
    },
    {
     "name": "ח'ירבת כפר ענה",
-    "p": 0.27
+    "p": 0.287
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
-  "entfallen": 0,
-  "laeufe": 2,
+  "neu": 1,
+  "wiedererkannt": 11,
+  "entfallen": 1,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3515_3150": {
@@ -2228,7 +2228,7 @@
    31.55
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -2290,10 +2290,10 @@
     "p": 0.18
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3495_3120": {
@@ -2307,7 +2307,7 @@
    31.25
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -2377,10 +2377,10 @@
     "p": 0.307
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3535_3145": {
@@ -2394,7 +2394,7 @@
    31.5
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -2452,34 +2452,34 @@
   "n_kontrollen": 300,
   "perzentile": [
    {
-    "name": "Chalkolithischer Tempel Ein Gedi",
-    "p": 0.903
+    "name": "Ein Gedi",
+    "p": 0.88
    },
    {
     "name": "Moringa Cave",
-    "p": 0.7
+    "p": 0.68
    },
    {
     "name": "Mezad `Arugot",
-    "p": 0.177
+    "p": 0.157
    },
    {
     "name": "(ohne Namen)",
-    "p": 0.963
+    "p": 0.967
    },
    {
     "name": "(ohne Namen)",
-    "p": 0.327
+    "p": 0.313
    },
    {
     "name": "Flour mill",
-    "p": 0.897
+    "p": 0.88
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3480_3085": {
@@ -2493,7 +2493,7 @@
    30.9
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -2575,10 +2575,10 @@
     "p": 0.21
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3460_3170": {
@@ -2592,7 +2592,7 @@
    31.75
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -2640,9 +2640,9 @@
     }
    ]
   },
-  "schwelle_rx": 7.78,
+  "schwelle_rx": 7.76,
   "anteil_auswertbar": 0.291,
-  "n_objekte_roh": 22,
+  "n_objekte_roh": 23,
   "n_kandidaten": 12,
   "osm_maske": true,
   "wikidata": true,
@@ -2651,13 +2651,13 @@
   "perzentile": [
    {
     "name": "Havat Eshkolot",
-    "p": 0.313
+    "p": 0.337
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
-  "entfallen": 0,
-  "laeufe": 2,
+  "neu": 1,
+  "wiedererkannt": 11,
+  "entfallen": 1,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3520_3225": {
@@ -2671,7 +2671,7 @@
    32.3
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -2719,9 +2719,9 @@
     }
    ]
   },
-  "schwelle_rx": 8.83,
-  "anteil_auswertbar": 0.76,
-  "n_objekte_roh": 94,
+  "schwelle_rx": 8.77,
+  "anteil_auswertbar": 0.757,
+  "n_objekte_roh": 92,
   "n_kandidaten": 12,
   "osm_maske": true,
   "wikidata": true,
@@ -2730,13 +2730,13 @@
   "perzentile": [
    {
     "name": "מצודת שייח שעלה",
-    "p": 0.887
+    "p": 0.9
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
-  "entfallen": 0,
-  "laeufe": 2,
+  "neu": 2,
+  "wiedererkannt": 10,
+  "entfallen": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3520_3260": {
@@ -2750,7 +2750,7 @@
    32.65
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -2812,10 +2812,10 @@
     "p": 0.977
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3540_3275": {
@@ -2829,7 +2829,7 @@
    32.8
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -2877,7 +2877,7 @@
     }
    ]
   },
-  "schwelle_rx": 23.81,
+  "schwelle_rx": 23.78,
   "anteil_auswertbar": 0.542,
   "n_objekte_roh": 51,
   "n_kandidaten": 12,
@@ -2892,13 +2892,13 @@
    },
    {
     "name": "חורבת קשרון",
-    "p": 0.697
+    "p": 0.7
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3560_3315": {
@@ -2912,7 +2912,7 @@
    33.2
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -2982,10 +2982,10 @@
     "p": 0.423
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 2,
+  "laeufe": 3,
   "ohne_osm": 0
  },
  "T3470_3195": {
@@ -4535,7 +4535,7 @@
    31.45
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -4597,10 +4597,10 @@
     "p": 0.893
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3555_3060": {
@@ -4614,7 +4614,7 @@
    30.65
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -4671,10 +4671,10 @@
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3470_3200": {
@@ -4688,7 +4688,7 @@
    32.05
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -4736,19 +4736,19 @@
     }
    ]
   },
-  "schwelle_rx": 14.72,
+  "schwelle_rx": 14.74,
   "anteil_auswertbar": 0.007,
   "n_objekte_roh": 0,
   "n_kandidaten": 0,
   "osm_maske": true,
   "wikidata": true,
   "n_fundorte": 0,
-  "n_kontrollen": 40,
+  "n_kontrollen": 41,
   "perzentile": [],
   "neu": 0,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3490_3235": {
@@ -4762,7 +4762,7 @@
    32.4
   ],
   "status": "ok",
-  "datum": "2026-11-16",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -4810,7 +4810,7 @@
     }
    ]
   },
-  "schwelle_rx": 14.1,
+  "schwelle_rx": 14.08,
   "anteil_auswertbar": 0.177,
   "n_objekte_roh": 19,
   "n_kandidaten": 12,
@@ -4819,10 +4819,10 @@
   "n_fundorte": 1,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3490_3270": {
@@ -4836,7 +4836,7 @@
    32.75
   ],
   "status": "ok",
-  "datum": "2026-11-17",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -4896,7 +4896,7 @@
   "neu": 0,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3510_3300": {
@@ -4910,7 +4910,7 @@
    33.05
   ],
   "status": "ok",
-  "datum": "2026-11-17",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -4958,19 +4958,19 @@
     }
    ]
   },
-  "schwelle_rx": 25.85,
-  "anteil_auswertbar": 0.095,
+  "schwelle_rx": 26.34,
+  "anteil_auswertbar": 0.094,
   "n_objekte_roh": 7,
   "n_kandidaten": 6,
   "osm_maske": true,
   "wikidata": true,
-  "n_fundorte": 9,
+  "n_fundorte": 8,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 6,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 6,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3560_3285": {
@@ -4984,7 +4984,7 @@
    32.9
   ],
   "status": "ok",
-  "datum": "2026-11-17",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -5041,10 +5041,10 @@
   "n_fundorte": 2,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 3,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 3,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3550_3215": {
@@ -5058,7 +5058,7 @@
    32.2
   ],
   "status": "ok",
-  "datum": "2026-11-17",
+  "datum": "2026-12-26",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -5120,10 +5120,10 @@
     "p": 0.393
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3555_3135": {
