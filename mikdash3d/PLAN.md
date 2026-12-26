@@ -1,6 +1,6 @@
 # Plan: Vom Lernmodell zum begehbaren Mikdash
 
-Stand: 25. Dezember 2026. Die Arbeitspakete für die Agenten stehen in [`AUFTRAEGE.md`](AUFTRAEGE.md).
+Stand: 26. Dezember 2026. Die Arbeitspakete für die Agenten stehen in [`AUFTRAEGE.md`](AUFTRAEGE.md).
 
 ## Ziel
 
@@ -95,16 +95,16 @@ Darstellung (Three.js)         Oberflächen (Betrachten, Erleben, Lernen …)
 
 Jede Etappe endet mit etwas, das du auf der Seite ausprobieren kannst, und mit deiner Freigabe für `main`.
 
-|     | Etappe                            | Danach kannst du                                                                              |
-| --- | --------------------------------- | --------------------------------------------------------------------------------------------- |
-| 1   | **Neue Oberfläche und Echtzeit**  | alles über Aufklappmenüs im Vollbild bedienen; in Echtzeit zusehen; auf deinen Geräten messen |
-| 2   | **Kern, Hindernisse, Testpilger** | frei zu Fuß durch das Mikdash gehen, ohne durch Mauern zu laufen                              |
-| 3   | **Erste Rolle: Nachtwache**       | als Levi Wache stehen; der Isch Har HaBajit kommt mit Fackeln                                 |
-| 4   | **Realismus**                     | sehen und hören: Fackellicht, Schatten, Gesichter, Stoffe, Tiere, eingerichtete Kammern       |
-| 5   | **Weitere Rollen, Zugang, Opfer** | Pilger, Kohen, Sänger, Torhüter; ein ganzer Tag aus einer Rolle                               |
-| 6   | **Gemeinsam online**              | mit eingeladenen Personen dieselbe Nachtwache erleben                                         |
-| 7   | **Ausbau**                        | Feste, Jerusalem und Land zu Fuß, weitere Quellenansichten                                    |
-| 8   | **Welt des künftigen Tempels**    | Haus, Stadt mit zwölf Toren, Wasser und Land nach Jecheskel begehen; neue Städte und Synagoge |
+|     | Etappe                            | Danach kannst du                                                                                                                                    |
+| --- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Neue Oberfläche und Echtzeit**  | alles über Aufklappmenüs im Vollbild bedienen; in Echtzeit zusehen; auf deinen Geräten messen                                                       |
+| 2   | **Kern, Hindernisse, Testpilger** | frei zu Fuß durch das Mikdash gehen, ohne durch Mauern zu laufen                                                                                    |
+| 3   | **Erste Rolle: Nachtwache**       | als Levi Wache stehen; der Isch Har HaBajit kommt mit Fackeln                                                                                       |
+| 4   | **Realismus**                     | sehen und hören: Fackellicht, Schatten, Gesichter, Stoffe, Tiere, eingerichtete Kammern                                                             |
+| 5   | **Weitere Rollen, Zugang, Opfer** | Pilger, Kohen, Sänger, Torhüter; ein ganzer Tag aus einer Rolle                                                                                     |
+| 6   | **Gemeinsam online**              | mit eingeladenen Personen dieselbe Nachtwache erleben                                                                                               |
+| 7   | **Volk, Recht und Land**          | Gerichte, Zufluchtsstadt, Schmita und Jowel, Hakhel mit dem König, Heer, Hochzeit, Feste; jeweils damals, heute, künftig; Jerusalem und Land zu Fuß |
+| 8   | **Welt des künftigen Tempels**    | Haus, Stadt mit zwölf Toren, Wasser und Land nach Jecheskel begehen; neue Städte und Synagoge                                                       |
 
 **Warum zuerst die Nachtwache?** Sie enthält alles, was du willst, im Kleinen: Sicherheit, Aufgabe, Fehler und Folge.
 Nachts sind wenige Figuren unterwegs, also läuft es am ehesten flüssig. Und zwei Menschen können sie später zusammen spielen.
@@ -178,6 +178,54 @@ zwischen Ulam und Altar, Heichal, Kodesch HaKodaschim. Der Kern prüft bei jedem
 
 Kein Spieler bestraft einen anderen. Folgen kommen immer vom Programm und stets mit Quelle.
 
+## Volk, Recht und Land: was dazukommt
+
+Auftrag vom 26. Dezember 2026: Gerichte und Strafen, Schmita und Jowel, Verlobung und Hochzeit, König und Würdenträger,
+Ordnungshüter und Heer mit dem Kohen für den Krieg, Zufluchtsstädte; dazu alles, was sonst noch fehlt, und jeweils, was davon
+heute wirklich gilt. Daraus wird Etappe 7; die Pakete stehen in [`AUFTRAEGE.md`](AUFTRAEGE.md).
+
+### Jedes Thema bekommt drei Zeiten: Damals · Heute · Künftig
+
+Viele dieser Gesetze galten schon im Zweiten Tempel nicht mehr oder nur zum Teil. Wer sie dort einfach hineinstellt, zeigt
+etwas Falsches. Deshalb trägt jedes Thema ein **Geltungsblatt**: wann es galt, was heute gilt, was künftig wiederkommt, jedes
+mit Quelle. Oben im Bild wählt man **Damals · Heute · Künftig**. »Heute« heißt: die Halacha in unserer Zeit und daneben, klar
+getrennt, wie es tatsächlich gehandhabt wird, mit Datum. Das Projekt lehrt; es entscheidet keine Halacha.
+
+| Thema                       | Damals                                                                                                                                                                                                                                                                               | Heute                                                                                                                                                                        | Künftig                                                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Gerichte**                | drei Richter in jedem Ort, 23 im Stadttor ab 120 Einwohnern, zwei Gerichte zu 23 an den Toren des Mikdasch, 71 in der Lischkat HaGasit (Rambam, Sanhedrin 1:3–4; Mischna Sanhedrin 1; 11:2)                                                                                          | Die Kette der Semicha ist unterbrochen. Ein Beit Din aus dreien richtet Schulden, Ketubba, Erbe und Schäden im Auftrag der Früheren (Gittin 88b; Choschen Mischpat 1:1)      | »Ich gebe dir Richter zurück wie zu Anfang« (Jeschajahu 1:26), zuerst in Tiberias (Rambam, Sanhedrin 14:12) |
+| **Schläge (Makkot)**        | höchstens **39**, vorher nach Kraft geschätzt und durch drei teilbar; danach ist er »dein Bruder« (Makkot 3:10–15)                                                                                                                                                                   | keine: Dafür braucht es drei Richter mit Semicha (Rambam, Sanhedrin 16:2)                                                                                                    | mit den Gerichten                                                                                           |
+| **Todesstrafen**            | nur nach 23 Richtern, zwei Zeugen und Warnung; ein Gericht, das einmal in sieben, nach anderen in siebzig Jahren hinrichtet, heißt verderbend (Makkot 1:10)                                                                                                                          | keine; sie endeten vierzig Jahre vor der Zerstörung (Rambam, Sanhedrin 14:11–13)                                                                                             | nur mit Mikdasch und Sanhedrin                                                                              |
+| **Zufluchtsstädte**         | sechs und dazu 42 Städte der Levi’im; Wege 32 Ellen breit, Schilder »Miklat« (Rambam, Rozeach 8). Mit dem Ersten Tempel hörten die Levitenstädte auf (Sota 48b)                                                                                                                      | keine; es urteilen staatliche Gerichte                                                                                                                                       | drei weitere, also neun (Rambam, Rozeach 8:4)                                                               |
+| **Schmita**                 | das Land ruht im siebten Jahr, die Früchte sind für alle; Schulden verfallen (Wajikra 25; Dewarim 15)                                                                                                                                                                                | gilt im Land weiter (Rambam, Schmita 4:25). Nächste: **5789**, ab 20. September 2028. Praxis: Ozar Beit Din, Heter Mechira und strengere Wege. Schulden: Prosbul nach Hillel | voll nach der Tora (Rambam, Melachim 11:1)                                                                  |
+| **Jowel**                   | das fünfzigste Jahr: Schofar an Jom Kippur, Freiheit, Felder kehren heim. Es galt nur, solange alle Stämme an ihrem Ort wohnten; im Zweiten Tempel nicht mehr (Rambam, Schmita 10:8)                                                                                                 | gilt nicht                                                                                                                                                                   | kommt wieder (Rambam, Melachim 11:1)                                                                        |
+| **Verlobung und Hochzeit**  | Kidduschin und Chuppa lagen oft weit auseinander; sieben Tage Freude; die Töchter Jerusalems tanzen in geliehenem Weiß (Rambam, Ischut 10; Taanit 4:8)                                                                                                                               | beides an einem Tag: Ring, Ketubba, Chuppa, sieben Berachot. In Israel sind Ehe und Scheidung von Juden Sache der Rabbinatsgerichte (Gesetz von 1953)                        | wie heute; die Freude in den Straßen Jerusalems (Jirmejahu 33:10–11)                                        |
+| **König und Würdenträger**  | König nach Gericht der 71 und Prophet; Nassi, Aw Beit Din, Kohen Gadol, Segan, Beauftragte (Rambam, Melachim 1–4; Schekalim 5). Königliches Hakhel (Sota 7:8)                                                                                                                        | kein König; Staat und Gemeinden. »Das Gesetz des Reichs ist Gesetz« (Gittin 10b) in seinen Grenzen                                                                           | der König aus dem Haus Davids (Rambam, Melachim 11:1)                                                       |
+| **Ordnungshüter**           | Schotrim mit Stab und Riemen vor den Richtern; sie prüfen Waagen, Maße und Preise (Rambam, Sanhedrin 1:1; Geneiwa 8:20)                                                                                                                                                              | staatliche Polizei und Eichamt; das Verbot falscher Maße gilt weiter                                                                                                         | mit den Gerichten                                                                                           |
+| **Heer**                    | Pflichtkrieg und Kriegserlaubnis der 71; erst Frieden anbieten; vier dürfen heim (Rambam, Melachim 5–7; Sota 8)                                                                                                                                                                      | staatliche Armee; Halacha zu Lebensrettung, Schabbat und Hilfe gegen Angreifer (Rambam, Melachim 5:1)                                                                        | Frieden: »kein Volk hebt das Schwert« (Jeschajahu 2:4)                                                      |
+| **Der Kohen für den Krieg** | nicht der Kohen Gadol selbst, sondern ein eigens gesalbter Kohen, der **Meschuach Milchama** (Rambam, Melachim 7:1). Der Kohen Gadol befragt Urim weTumim für den König (Joma 7:5). Im Zweiten Tempel fehlte das Salböl, und die Urim antworteten nicht (Rambam, Beit HaBechira 4:1) | keiner                                                                                                                                                                       | mit Salböl und Urim weTumim                                                                                 |
+
+### Was sonst noch fehlt
+
+Beim Durchgehen kam dazu:
+
+- **Lebensweg:** Brit Mila (Schabbat 19), Pidjon HaBen mit fünf Selaim (Bechorot 8:7), Schule ab Jehoschua ben Gamla
+  (Bawa Batra 21a), Trauer (Moed Katan 3), Aufnahme von Gerim (Keritot 9a), Get und Chaliza (Gittin; Jewamot)
+- **Arme und Arbeit:** Ecke des Feldes, Kuppa und Tamchui (Pea 1; 8:7), die stille Kammer (Schekalim 5:6), Lohn am selben Tag
+  (Bawa Mezia 9:11–12)
+- **Gaben vom Land:** Teruma, Maasrot und das Bekenntnis (Maasser Scheni 5:10); heute im Land weiter, Teruma nur in
+  winziger Menge (Jore Dea 331:19)
+- **Reinheit und Gelübde:** wer Zaraat hatte (Negaim 14), Nasir (Nasir 6), Sota nur als Text (Sota 1)
+- **Not und Gemeinschaft:** Fasttage bei Dürre (Taanit 2), Feuerzeichen und Boten zum Neumond (Rosch HaSchana 2:2–4)
+- **Völker:** Ger Toschaw und die sieben Gebote der Kinder Noachs (Rambam, Melachim 8:10–11)
+
+### Was gezeigt wird und was nicht
+
+Das Gericht zeigen wir ganz: Sitzordnung, Zeugen, Fragen, Abstimmung, Urteil. Schläge und Todesstrafen werden **nicht
+vorgeführt**; Zahl, Schätzung und Sinn stehen im Text. Kein Spieler straft einen anderen. Vom Krieg zeigen wir Aufgebot, Rede
+und Heimkehr, kein Töten. Hochzeit und Kinder: würdig und bekleidet. Zu strittigen Fragen von heute nennen wir die Meinungen
+und nehmen keine Partei.
+
 ## Realismus: was möglich ist und was nicht
 
 Möglich sind deutlich bessere Menschen, weiches Licht, Fackeln, die Mauern erhellen, Stoffe, Rauch, Schritte, Hall und
@@ -226,6 +274,8 @@ Für den Start von Etappe 1 brauche ich davon noch keine. Ohne andere Antwort gi
 | Soll der Kohen Gadol an Jom Kippur spielbar sein?                     | Nein, nur begleiten. Kodesch HaKodaschim bleibt verhüllt, der Name wird nie gesprochen                 | Etappe 5  |
 | Darf jeder jede Rolle wählen?                                         | Ja, als Lernrolle; was die Rolle durfte, richtet sich nach der Halacha                                 | Etappe 5  |
 | Welche Meinung gilt, wenn Quellen sich widersprechen?                 | Mischna mit Rambam; andere umschaltbar und benannt                                                     | Etappe 5  |
+| Erst Volk und Recht (7) oder erst Online (6)?                         | Erst 7, dann 6                                                                                         | Etappe 6  |
+| Strafen und Krieg zeigen?                                             | Gericht ganz, Schläge, Hinrichtung und Töten nur als Text                                              | Etappe 7  |
 | Server: Anbieter, Budget, wer darf mitspielen?                        | Einladungslink ohne Konto                                                                              | Etappe 6  |
 | Künftiger Tempel: Aron, Jachin und Boas zeigen?                       | Nur nennen und erklären; der Aron bleibt hinter der Parochet                                           | Etappe 8  |
 | Welche Aufnahmen und Porträts aus Azara dürfen mit?                   | Nur mit geklärten Rechten; sonst Verweis auf Azara                                                     | Etappe 8  |

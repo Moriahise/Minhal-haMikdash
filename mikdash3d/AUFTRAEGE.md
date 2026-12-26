@@ -1,7 +1,7 @@
 # Arbeitspakete für die Agenten
 
-Überblick und Begründung: [`PLAN.md`](PLAN.md). Etappe 1 bis 3 sind erledigt, 4 läuft. Etappe 5 bis 8 stehen als Liste und
-werden erst zerlegt, wenn sie an der Reihe sind – bis dahin wissen wir mehr.
+Überblick und Begründung: [`PLAN.md`](PLAN.md). Etappe 1 bis 4 sind erledigt, 5 läuft. Etappe 6 und 8 stehen als Liste und
+werden erst zerlegt, wenn sie an der Reihe sind; Etappe 7 ist schon in Pakete geteilt.
 
 ## Regeln für jeden Agenten
 
@@ -157,8 +157,7 @@ mikdash.fuss; // { kern, bild(dt), figuren(netz) }, solange jemand zu Fuß geht;
 - **Schluss des Heichal.** Der Kern meldet `hinaus` und stellt, wer noch darin steht, in den Ulam.
 - **Terumat HaDeschen (5).** Uhrzeit nach der Mischna, Reihenfolge nach Rambam: vom Quellen-Agenten zu bestätigen.
 - **Meinungen umschalten (5).** Dienstblätter nennen alle, spielen aber nur die gezeigte.
-- **Wer wohin darf (5).** Zu Fuß geht man bisher als Lernender überallhin außer ins Kodesch HaKodaschim; an jeder Grenze
-  steht die Regel mit Quelle.
+- **Wer wohin darf (5).** Erledigt mit 5.1.
 
 ## Etappe 3 · Nachtwache
 
@@ -247,19 +246,53 @@ HaMoked nur noch rund die Hälfte, in der Ezrat Naschim und der Lischkat HaGola 
 (»mittel«) spart die Gesamtansicht ein Viertel. Bis zum Rundgang werden 3,2 statt 4,0 MB geladen. Ob das Telefon 30 Bilder hält und die sparsame Stufe kühl bleibt, zeigt erst `?messen`
 auf Telefon und Surface. Die Erklärkarte nennt zu Fuß die Kammer, in der man steht.
 
-## Etappe 5 bis 8 · noch zu zerlegen
+## Etappe 5 · Rollen, Zugang, Opfer
 
-**5 Rollen, Zugang, Opfer.** Zugangsregeln aus `src/mikdash/kedusha.js` (Kelim 1:6–9) · Pilgerweg · vier Lose (Joma 2) · Terumat HaDeschen (Tamid 1:4) ·
-Tamid Schritt für Schritt (Tamid 3–7), je Kapitel ein Paket · Ketoret · Birkat Kohanim · Gesang · Tore öffnen und schließen ·
-Marken und Kasse (Schekalim 5) · je Korban ein Dienstblatt: Ola, Chatat, Ascham, Schelamim, Toda, Mincha, Geflügel
-(Sewachim 5–6; Menachot) · Folgen · Rolle für Rolle ein Testlauf über einen ganzen Tag.
+Jedes Paket endet mit der Freigabe für `main`.
+
+| Nr. | Paket                     | Inhalt                                                                                                                         |
+| --- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 5.1 | Zugang und Pilger         | Wer wohin darf (Kelim 1:6–9) als Regel im Kern; der Weg des Pilgers vom Chulda-Tor bis vor den Altar und hinaus, zehn Personen |
+| 5.2 | Kohen: Lose und Asche     | vier Lose (Joma 2), Terumat HaDeschen (Tamid 1:4)                                                                              |
+| 5.3 | Tamid am Morgen           | Schritt für Schritt (Tamid 2–7) mit Ketoret                                                                                    |
+| 5.4 | Sänger, Torhüter, Segen   | Duchan, Tore öffnen und schließen, Birkat Kohanim, Kohen auf Wache                                                             |
+| 5.5 | Je Korban ein Dienstblatt | Ola, Chatat, Ascham, Schelamim, Toda, Mincha, Geflügel (Sewachim 5–6; Menachot); Marken und Kasse (Schekalim 5)                |
+| 5.6 | Ein ganzer Tag je Rolle   | Testlauf über den Tag, Leistungsrunde                                                                                          |
+
+### Aus Etappe 5 mitzunehmen
+
+- **Wer wohin darf.** Gilt für Rollen (`src/kern/zugang.js`). Wer ohne Rolle geht, geht weiter als Lernender überallhin außer
+  ins Kodesch HaKodaschim, und an jeder Grenze steht die Regel.
+
+## Etappe 6 bis 8
 
 **6 Online.** Anbieter und Kosten vergleichen · Kern auf dem Server · Räume per Einladung · Vorhersage und Ausgleich bei
 schlechtem Netz · Abbruch: Programm übernimmt die Figur · vorgegebene Sätze · Missbrauch und Last · Datenschutztext ·
 Probe mit zwei, dann acht Personen.
 
-**7 Ausbau.** Schabbat, Rosch Chodesch, Pessach, Schawuot, Sukkot, Jom Kippur als Dienstblätter · Jerusalem und Land zu Fuß ·
-weitere Sprachen, zuerst Hebräisch · Lehrmodus für Gruppen.
+**7 Volk, Recht und Land.** Auftrag vom 26. Dezember 2026; Begründung und Geltung je Zeit in [`PLAN.md`](PLAN.md), »Volk,
+Recht und Land«. Jedes Paket liefert: Geltungsblatt (Damals · Heute · Künftig), Dienstblatt mit Quellen, begehbare Szene,
+Prüfung, Bild von PC und Telefon.
+
+| Nr.  | Paket                       | Inhalt                                                                                                                                                                                                                                                                         |
+| ---- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 7.1  | Drei Zeiten                 | Baustein `src/daten/geltung.js` und Schalter Damals · Heute · Künftig; das Prüfprogramm weist ein Thema ohne alle drei zurück; Stand und Datum bei allem Heutigen                                                                                                              |
+| 7.2  | Gerichte                    | drei im Ort, 23 im Stadttor, die Gerichte am Tor des Tempelbergs und der Asara, 71 in der Lischkat HaGasit; der Weg einer Frage von unten nach oben (Sanhedrin 11:2); Zeugen und sieben Fragen (5:1), zwei Schreiber, drei Reihen Schüler (4:3–4). Rolle: Schüler in der Reihe |
+| 7.3  | Strafen und Umkehr          | Ersatz, Kefel, Bußgeld; Makkot 39 mit Schätzung (Makkot 3:10–15); Galut; die vier Todesarten und Karet nur als Text; Warnung, Freispruch, Rückkehr in die Gemeinschaft; heute: Beit Din, Schiedsvertrag, Grenzen                                                               |
+| 7.4  | Zufluchtsstädte             | das vorhandene Verfahren (`src/data/recht.js`) zu Fuß: Flucht, Schilder, Stadttor, Gericht, zwei Begleiter, Leben in der Stadt, Lehrer und Schüler, die Mutter des Kohen Gadol (Makkot 2), Wege richten am 15. Adar; sechs und 42 Städte, künftig neun                         |
+| 7.5  | Ordnungshüter und Markt     | Schotrim auf Rundgang, Waagen, Maße, Preise; Lohn am selben Tag; Anschluss an Torhüter und Nachtwache                                                                                                                                                                          |
+| 7.6  | Schmita                     | ein Feld durch sieben Jahre; Früchte für alle, Biur, Ozar Beit Din; Verfall der Schulden und Prosbul; heute: 5789, Wege der Praxis, Meinungen; Rechner im Kalender                                                                                                             |
+| 7.7  | Jowel                       | Zählung sieben mal sieben, Schofar an Jom Kippur, Heimkehr der Felder, Häuser in ummauerten Städten (Arachin 9), Freilassung; warum es heute nicht gilt; Meinungen zur Zählung                                                                                                 |
+| 7.8  | König und Würdenträger      | Einsetzung, Sefer Tora des Königs, Ehre und Grenzen; Nassi, Aw Beit Din, Kohen Gadol, Segan, die Beauftragten (Schekalim 5); **Hakhel** als ganze Szene in der Ezrat Naschim (Sota 7:8). Rolle: im Volk beim Hakhel                                                            |
+| 7.9  | Heer und Meschuach Milchama | Pflichtkrieg und freiwilliger Krieg, Friedensangebot, Rede des gesalbten Kohen, die Schotrim, wer heimgeht, wer versorgt (Sota 8); Urim weTumim; das Lager; heute: Lebensrettung und Schabbat                                                                                  |
+| 7.10 | Verlobung und Hochzeit      | Kidduschin, Ketubba, Zeit dazwischen, Zug der Braut, Chuppa, sieben Berachot, sieben Tage; 15. Aw; wen ein Kohen heiratet; Get; heute: beides an einem Tag, Bräuche je Gemeinde. Rolle: Gast                                                                                   |
+| 7.11 | Lebensweg                   | Brit Mila, Pidjon HaBen, Schule, Aufnahme von Gerim, Trauer und Trost                                                                                                                                                                                                          |
+| 7.12 | Arme, Gaben, Gelübde        | Pea, Kuppa und Tamchui, Teruma und Maasrot, Bekenntnis; Nasir, Reinigung nach Zaraat; Fasttage; Feuerzeichen zum Neumond                                                                                                                                                       |
+| 7.13 | Feste                       | Schabbat, Rosch Chodesch, Pessach, Schawuot, Sukkot, Jom Kippur als Dienstblätter                                                                                                                                                                                              |
+| 7.14 | Zu Fuß und für Gruppen      | Jerusalem mit seinen Toren und Schiloach, Land; Hebräisch als erste weitere Sprache; Lehrmodus                                                                                                                                                                                 |
+
+Vorschlag zur Reihenfolge: Etappe 7 vor Etappe 6 (Online). Dort lohnt es sich erst, wenn es genug gemeinsam zu tun gibt, und
+nur Etappe 6 kostet laufend Geld.
 
 **8 Welt des künftigen Tempels.** Regeln und Rangfolge der Quellen: [`PLAN.md`](PLAN.md), »Zwei Welten«. Quellenblatt zu
 Jecheskel 40–48 Vers für Vers mit allen Meinungen, zuerst und von einem eigenen Quellen-Agenten geprüft · Weltenwahl, eigene
