@@ -607,9 +607,12 @@ const bis = (s, lagen, sekunden = 200) =>
     [lagen, sekunden],
   );
 /** Drückt den Knopf der Aufgabe, sobald er bereit ist */
-async function druecke(s, zweiter = false) {
+async function druecke(s, zweiter = false, wennNochDa = false) {
   await warte(s, 300);
-  await s.locator(zweiter ? '.er-zweite' : '.er-tat:not(.er-zweite)').click();
+  const druck = s
+    .locator(zweiter ? '.er-zweite' : '.er-tat:not(.er-zweite)')
+    .click(wennNochDa ? { timeout: 2000 } : {});
+  await (wennNochDa ? druck.catch(() => {}) : druck);
   await warte(s, 350);
 }
 async function waehleRolle(s, ...texte) {
@@ -733,9 +736,13 @@ async function pilgere(s, ziele, hoechstens = 40, zweite = []) {
     const a = await aufgabe(s);
     if (lagen.at(-1) !== a.lage) lagen.push(a.lage);
     if (ziele.includes(a.lage)) return lagen;
-    if (a.knopf) await druecke(s, zweite.includes(a.lage));
+    // »Weitergehen« verschwindet, sobald man ankommt; dann geht es ohne Druck weiter, und am Ende zählt nur das Ziel.
+    if (a.knopf) await druecke(s, zweite.includes(a.lage), true);
     // Rasch weiter, solange nichts zu tun ist; bei »springen« zeigt sich der Knopf, sobald es sich lohnt
-    if (!(await aufgabe(s)).knopf || /gehen|voraus/.test((await aufgabe(s)).lage))
+    // – aber nicht über das Ziel hinweg: Manche Lagen gehen nach wenigen Sekunden von selbst weiter.
+    const danach = await aufgabe(s);
+    if (ziele.includes(danach.lage)) continue;
+    if (!danach.knopf || /gehen|voraus/.test(danach.lage))
       await s.evaluate(() => {
         for (let j = 0; j < 60; j++) P.a.mikdash.fuss.bild(0.05);
       });
