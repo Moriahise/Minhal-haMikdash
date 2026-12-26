@@ -721,6 +721,7 @@ async function platz(s, pruefe) {
 
 // Je zwei Teile zugleich
 const liste = Object.entries(TEILE).filter(([n]) => !process.env.NUR || n === process.env.NUR);
+if (!liste.length) throw new Error(`NUR=${process.env.NUR}: diesen Teil gibt es nicht (${Object.keys(TEILE)})`);
 await Promise.all(
   [0, 1].map(async (k) => {
     for (const [n, t] of liste.filter((_, i) => i % 2 === k)) await teil(n, t);

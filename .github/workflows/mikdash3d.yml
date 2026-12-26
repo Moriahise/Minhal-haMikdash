@@ -73,7 +73,8 @@ jobs:
       matrix:
         pruefung: ["rahmen menue erklaerung ort", betrachten, erleben, themen, ablauf]
     env:
-      NUR: stufen
+      # nur für »ablauf«; »erleben« liest NUR auch und übersprang damit alle seine Teile
+      NUR: ${{ matrix.pruefung == 'ablauf' && 'stufen' || '' }}
     defaults:
       run:
         working-directory: mikdash3d
