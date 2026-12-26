@@ -154,6 +154,23 @@ const erg = await page.evaluate(async () => {
     m.zeigeMikdashOrt(o.id);
     pruefe('Ort', o.id, o.name);
   }
+  // Lehrtafeln: Die Kamera geht von Ecke zu Ecke, die Karte bleibt bei der Tafel. Ohne Wahl nennt nichts eine Tafel.
+  const tafeln = mo.ORTE.filter((o) => o.lehre),
+    ecken = [[164, 61], [134, 61], [134, 91], [164, 91]]; // prettier-ignore
+  if (tafeln.length !== 8) melde('Lehrtafeln', 'acht erwartet', tafeln.length);
+  for (const [x, y] of ecken) {
+    for (const o of tafeln) {
+      m.waehleBlick('asara', true);
+      m.zeigeMikdashOrt(o.id);
+      m.mikdash.camera.target = [x, 20, y];
+      m.mikdash.camera.distance = 12;
+      pruefe('Lehrtafel', `${o.id} bei ${x}, ${y}`, o.name);
+    }
+    m.waehleBlick('asara', true);
+    m.mikdash.camera.target = [x, 20, y];
+    m.mikdash.camera.distance = 12;
+    if (tafeln.some((o) => o.name === erk.kurz().titel)) melde('Lehrtafel', 'erscheint ohne Wahl', erk.kurz().titel);
+  }
   // Wahl gilt nicht mehr, wenn man das Bild wegbewegt
   m.waehleBlick('altar', true);
   m.mikdash.dienst = wache;

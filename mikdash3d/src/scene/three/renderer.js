@@ -172,6 +172,7 @@ class Renderer {
     if (astronomisch) {
       // Im Jahreslauf würde der Sonnenlauf flackern: ruhiges Vormittagslicht, Jahreszeit bleibt sichtbar.
       if (sim.running && sim.speed <= 10) h = s.rise + s.length * 0.3;
+      if (scene3d.tageslicht && country.scope === 'mikdash') h = Math.min(s.set - 1.5, Math.max(s.rise + 1.5, h));
       return {
         sonne: sonnenrichtung(n, h - mittag),
         mond: mondrichtung(n, h - mittag, plan.heb.day),

@@ -366,7 +366,9 @@ export function rendereMikdash(dt) {
   scene3d.time = elapsed;
   const ev = events[mikdash.szene] || events[0],
     sonne = sunlight(sim.iso),
-    nacht = sim.h < sonne.rise - 0.4 || sim.h > sonne.set + 0.3,
+    // Lehrtafeln am Altar zeigen Dienste des Tages, also bei Tageslicht (Megilla 2:5).
+    lehre = (scene3d.tageslicht = !mikdash.fuss && !!ORT.get(mikdash.ort)?.lehre),
+    nacht = !lehre && (sim.h < sonne.rise - 0.4 || sim.h > sonne.set + 0.3),
     simcha = (mikdash.simcha = plan.fest.code.includes('sukkot') || /Simchat/.test(ev.title)),
     stand = torstand(sim.iso, sim.h),
     // Der gezeigte Gang eines Pilgers führt immer durch offene Tore.

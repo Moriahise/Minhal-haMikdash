@@ -169,6 +169,8 @@ function gewaehlterOrt(m) {
   if (gewaehlt?.id !== mikdash.ort) gewaehlt = { id: mikdash.ort, x: m.x, y: m.y };
   const o = ORT.get(mikdash.ort);
   if (!o) return null;
+  // Eine Lehrtafel führt die Kamera um den ganzen Altar: Sie gilt, solange man in seiner Nähe bleibt.
+  if (o.lehre && Math.hypot(149 - m.x, 76 - m.y) < 45) return o;
   if (mikdash.gang || imBild(m, o.pos[0], suedlich(o.id, o.pos[1]), 0.35)) return o;
   return Math.hypot(gewaehlt.x - m.x, gewaehlt.y - m.y) < Math.max(12, m.weit * 0.3) ? o : null;
 }
@@ -190,6 +192,7 @@ function ortVorAugen({ auge: [x, , y], d }) {
   let bester = null,
     wert = Infinity;
   for (const o of ORTE) {
+    if (o.lehre) continue; // steht nur im Menü
     const oy = suedlich(o.id, o.pos[1]),
       weit = Math.hypot(o.pos[0] - x, oy - y);
     let w = Infinity;
@@ -222,6 +225,7 @@ function ortImBild(m) {
   let naechster = null,
     kuerzest = Infinity;
   for (const o of ORTE) {
+    if (o.lehre) continue;
     const d = Math.hypot(o.pos[0] - m.x, suedlich(o.id, o.pos[1]) - m.y);
     if (d < kuerzest) [naechster, kuerzest] = [o, d];
   }
@@ -261,17 +265,19 @@ function zuDienst(e) {
 }
 /** »Nacht: Wachbleiben, … (Yoma 1:6–7)«: die Quelle steht schon in der Quellenzeile */
 const titelOhneQuelle = (t) => t.replace(/\s*\((?:[A-Z]\w+ )\d[\d:–, ab]*\)$/, '');
+const VORFUEHRUNG =
+  'Eine Vorführung zum Lernen, zu jeder Uhrzeit und im Tageslicht; in Wirklichkeit geschieht dieser Dienst nur am Tag (Megilla 2:5).';
 function zuOrt(o) {
   const eintrag = STELLEN.ort[o.id];
   return {
     art: 'ort',
-    dach: 'Ort im Mikdasch',
+    dach: o.lehre ? 'Vorführung am Misbeach' : 'Ort im Mikdasch',
     titel: o.name,
     he: o.he,
     text: o.text,
     quellen: quellen(o.quelle, eintrag),
     meinung: [...(eintrag?.meinung || []), ...meinungen(ORT_MEINUNG[o.id])],
-    annahme: eintrag?.annahme,
+    annahme: o.lehre ? [VORFUEHRUNG] : eintrag?.annahme,
   };
 }
 /** Kammer aus der Liste des Rundgangs; wo man nicht hineinkommt, steht der Grund dabei */
