@@ -116,6 +116,29 @@ async function halte(s, taste, ms) {
   await s.keyboard.up(taste);
   if (await s.evaluate(() => !!P.a.mikdash.camera.ich)) await steht(s);
 }
+/** Wartet, bis die Bedingung gilt; ein langsamer Rechner braucht länger, das Ergebnis muss dasselbe sein. */
+const sobald = (s, fn, arg, ms = 8000) =>
+  s.waitForFunction(fn, arg, { timeout: ms, polling: 50 }).then(
+    () => true,
+    () => false,
+  );
+/** Hält Umschalt und W, bis man über x hinaus nach Westen kommt oder eine Sekunde lang nicht mehr vorankommt. */
+async function nachWesten(s, x) {
+  await s.keyboard.down('ShiftLeft');
+  await s.keyboard.down('KeyW');
+  await s.evaluate(async (x) => {
+    const wo = () => P.a.mikdash.camera.ich.auge[0];
+    for (let vor = wo(), ruhe = 0, n = 0; ruhe < 10 && n < 300 && wo() > x; n++) {
+      await new Promise((r) => setTimeout(r, 100));
+      ruhe = Math.abs(wo() - vor) < 0.01 ? ruhe + 1 : 0;
+      vor = wo();
+    }
+  }, x);
+  await s.keyboard.up('KeyW');
+  await s.keyboard.up('ShiftLeft');
+  await steht(s);
+  return auge(s);
+}
 const elemente = (s) =>
   s.evaluate(
     () =>
@@ -193,7 +216,7 @@ async function pc(s, pruefe) {
   await stelle(s, 'Ezrat Naschim');
   a = await auge(s);
   await s.mouse.click(640, 560);
-  await s.waitForTimeout(1500);
+  await sobald(s, (x) => x - P.a.mikdash.camera.ich.auge[0] > 1.6, a.x);
   b = await auge(s);
   pruefe('ein Klick auf den Boden geht dorthin', a.x - b.x > 1.5, a.x - b.x);
   await s.keyboard.press('KeyW');
@@ -263,12 +286,14 @@ async function mauern(s, pruefe) {
     [[86, 67.5], -Math.PI / 2, 'Goldener Altar'],
   ]) {
     const ist = await s.evaluate(
-      async ([ort, d]) => {
+      async ([ort, d, soll]) => {
         P.a.mikdash.fuss.stelle([...ort, d]);
         await new Promise((r) => setTimeout(r, 350));
-        return document.querySelector('.bt-karte .ob-karte-titel').textContent;
+        const titel = () => document.querySelector('.bt-karte .ob-karte-titel').textContent;
+        for (let n = 0; n < 40 && titel() !== soll; n++) await new Promise((r) => setTimeout(r, 50));
+        return titel();
       },
-      [ort, d],
+      [ort, d, soll],
     );
     pruefe(`Karte bei ${ort}: ${soll}`, ist === soll, ist);
   }
@@ -290,10 +315,7 @@ async function haus(s, pruefe) {
   // Bei Tag geht man durch das Tor des Heichal, nachts nicht.
   const zumHeichal = async () => {
     await stelle(s, 'Vor dem Ulam');
-    await s.keyboard.down('ShiftLeft');
-    await halte(s, 'KeyW', 7500);
-    await s.keyboard.up('ShiftLeft');
-    return auge(s);
+    return nachWesten(s, 88);
   };
   a = await zumHeichal();
   pruefe('bei Tag durch das Tor in den Heichal', a.x < 92, a);
@@ -302,7 +324,7 @@ async function haus(s, pruefe) {
     P.e.sim.running = false;
   });
   await s.waitForFunction(() => P.a.mikdash.tore === 'zu');
-  await s.waitForTimeout(400);
+  await sobald(s, () => P.a.mikdash.camera.ich.auge[0] > 96);
   // Wer drinnen steht, wenn geschlossen wird, steht danach im Ulam und kommt fort.
   b = await auge(s);
   pruefe('beim Schließen hinaus in den Ulam', b.x > 96 && b.x < 106 && Math.abs(b.y - 67.5) < 4, b);
@@ -311,7 +333,7 @@ async function haus(s, pruefe) {
   pruefe('nachts im Ortsmenü geschlossen', /nachts geschlossen/.test(await eintrag(s, 'Im Heichal').textContent()));
   await s.keyboard.press('Escape');
   b = await zumHeichal();
-  pruefe('nachts ist das Tor des Heichal zu', b.x > 93, b);
+  pruefe('nachts ist das Tor des Heichal zu', b.x > 93 && b.x < 100, b);
 
   // Die Tore der Asara: von der Ezrat Naschim nicht hinein, vom Beit HaMoked durch das Pförtchen, das dabei aufgeht.
   const gehe = async (ort, ms) => {

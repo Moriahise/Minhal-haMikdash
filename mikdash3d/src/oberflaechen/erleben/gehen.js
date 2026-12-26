@@ -3,7 +3,7 @@
 // eigene Figur zwischen zwei Schritten mit derselben Rechnung weiter (kern.js, voran).
 import { GEHEN, LAUFEN, SCHRITT, erzeugeKern, voran, winkel } from '../../kern/kern.js';
 import { erzeugeGelaende } from '../../kern/gelaende.js';
-import { erzeugeWege } from '../../kern/wege.js';
+import { ausweichen, baueWege } from '../../kern/wege.js';
 import { mikdash } from '../../mikdash/ansicht.js';
 import { TORSTAND } from '../../mikdash/tore.js';
 import { erzeugeKernfiguren } from '../../scene/kernfiguren.js';
@@ -42,11 +42,18 @@ function welt(art, tore) {
   const k = [art.kammern, art.simcha, tore].join('|');
   if (!welten.has(k)) {
     const gelaende = erzeugeGelaende({ ...art, torOffen: TORSTAND[tore] });
+    const bau = baueWege(gelaende);
     let wege;
+    const weiter = () => (wege = bau.next().value);
     welten.set(k, {
       gelaende,
       get wege() {
-        return (wege ??= erzeugeWege(gelaende)); // erst, wenn jemand einen Weg sucht
+        while (!wege) weiter(); // sofort, wenn jemand einen Weg sucht
+        return wege;
+      },
+      /** Baut höchstens so viele Millisekunden am Wegenetz weiter */
+      baue(ms) {
+        for (const bis = performance.now() + ms; !wege && performance.now() < bis;) weiter();
       },
     });
   }
@@ -97,7 +104,7 @@ export function erzeugeGang(
     gelaende: (tore) => welt(art, tore).gelaende,
     wege: (tore) => ({
       weg: (von, nach) => welt(art, tore).wege.weg(von, nach),
-      ausweichen: (f, n) => welt(art, tore).wege.ausweichen(f, n),
+      ausweichen,
     }),
     tore: mikdash.tore,
     figuren: spiel?.figuren ?? [{ id: ICH, art: 'spieler', steuert: 'spieler', x: start[0], y: start[1], d: start[2] }],
@@ -282,6 +289,7 @@ export function erzeugeGang(
     return [vx, vy];
   }
   function bild(dt) {
+    welt(art, kern.zustand.tore).baue(3); // nebenher, damit der erste Klick auf den Boden nicht stockt
     if (kern.zustand.tore !== mikdash.tore) kern.befehl({ art: 'tore', stand: mikdash.tore });
     if (art.kammern !== mikdash.kammern || art.simcha !== mikdash.simcha) {
       art = bauart();

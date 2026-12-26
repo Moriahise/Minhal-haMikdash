@@ -32,7 +32,16 @@ const RICHTUNG = [
   [1, -1],
 ];
 
+/** Das Netz in einem Zug */
 export function erzeugeWege(G) {
+  const bau = baueWege(G);
+  for (;;) {
+    const { done, value } = bau.next();
+    if (done) return value;
+  }
+}
+/** Das Netz in vielen kleinen Schritten, damit dabei kein Bild stockt; der letzte liefert die fertigen Wege. */
+export function* baueWege(G) {
   const px = new Float32Array(N), // Wegpunkt des Feldes
     py = new Float32Array(N),
     pz = new Float32Array(N),
@@ -49,7 +58,8 @@ export function erzeugeWege(G) {
   const gewicht = (d) => 1 + (SCHEU * Math.max(0, WEIT - d)) / (WEIT - MENSCH.r);
 
   // ---------- Aufbau ----------
-  for (let j = 0; j < NY; j++)
+  // Zeilen als eigene Funktionen: In einem Generator selbst rechnet der Browser langsamer.
+  const setzePunkte = (j) => {
     for (let i = 0; i < NX; i++) {
       const k = j * NX + i,
         x = X0 + (i + 0.5) * FELD,
@@ -79,6 +89,7 @@ export function erzeugeWege(G) {
       pz[k] = G.boden(bx, by);
       enge[k] = gewicht(d);
     }
+  };
 
   /** Höhe des Absatzes zwischen zwei nahen Stellen, auf ein Tausendstel eingegrenzt (auf der Rampe steigt der Rand mit) */
   function kante(ax, ay, bx, by) {
@@ -158,7 +169,7 @@ export function erzeugeWege(G) {
     return kosten;
   }
 
-  for (let j = 0; j < NY; j++)
+  const verbinde = (j) => {
     for (let i = 0; i < NX; i++) {
       const k = j * NX + i;
       if (!enge[k]) continue;
@@ -173,6 +184,12 @@ export function erzeugeWege(G) {
           kanten[l] |= 2 << a;
         }
       }
+    }
+  };
+  for (const zeile of [setzePunkte, verbinde])
+    for (let j = 0; j < NY; j++) {
+      yield;
+      zeile(j);
     }
   const NEBEN = RICHTUNG.map(([u, v]) => v * NX + u);
   const laenge = (k, l) => {
@@ -300,11 +317,13 @@ export function erzeugeWege(G) {
     }
     return letzter;
   }
+  yield;
   if (gross >= 0) {
     // Marken an den Enden des Gebiets: jede möglichst weit von den früheren
     let von = suche(gross, -1);
     const naechste = new Float64Array(N).fill(Infinity);
     for (let i = 0; i < MARKEN; i++) {
+      yield;
       suche(von, -1);
       let fern = 0;
       for (let k = 0; k < N; k++) {

@@ -1,7 +1,7 @@
 // Prüft die Wegsuche (src/kern/wege.js): Jeder Weg wird mit bewege() abgelaufen. Dazu das Ausweichen voreinander.
 // Aufruf: node tests/wege.mjs (ohne Browser)
 import { erzeugeGelaende } from '../src/kern/gelaende.js';
-import { ausweichen, erzeugeWege } from '../src/kern/wege.js';
+import { ausweichen, baueWege, erzeugeWege } from '../src/kern/wege.js';
 import { ORTE } from '../src/mikdash/orte.js';
 import * as Z from '../src/mikdash/szene.js';
 
@@ -232,6 +232,16 @@ for (const [name, weg] of Object.entries({ INS_HAUS: Z.INS_HAUS, INS_OSTTOR: Z.I
   W.weg([10, 10], [300, 300]);
   pruefe('gleiche Frage, gleiche Antwort', a === kurz(W.weg(Z.CHULDA_W, [60, 67.5])));
   pruefe('neues Netz, gleiche Antwort', a === kurz(erzeugeWege(erzeugeGelaende()).weg(Z.CHULDA_W, [60, 67.5])));
+  let schritte = 0,
+    langer = 0,
+    fertig;
+  for (const bau = baueWege(erzeugeGelaende()); !fertig; schritte++) {
+    const t = performance.now();
+    fertig = bau.next().value;
+    langer = Math.max(langer, performance.now() - t);
+  }
+  pruefe('in Häppchen gebaut, gleiche Antwort', schritte > 400 && a === kurz(fertig.weg(Z.CHULDA_W, [60, 67.5])));
+  console.log(`Netz in ${schritte} Schritten, der längste ${langer.toFixed(1)} ms`);
   // die längsten Wege, je neunmal; der beste Wert zählt, weil auf demselben Rechner andere mitrechnen
   const lang = [];
   for (const [p, q] of [
