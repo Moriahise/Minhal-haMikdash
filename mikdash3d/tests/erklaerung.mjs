@@ -410,7 +410,7 @@ const erg = await page.evaluate(async () => {
   const lang =
     'Ein sehr langer Satz ohne jede Pause der einfach immer weiter geht und gar nicht aufhören will bis zum Ende.';
   const kurzung = erk.kuerze(lang);
-  if (!lang.startsWith(kurzung.replace(/ …$/, '') + ' ')) melde('kuerze()', 'mitten im Wort gekürzt', kurzung);
+  if (!lang.startsWith(kurzung.replace(/\s…$/, '') + ' ')) melde('kuerze()', 'mitten im Wort gekürzt', kurzung);
 
   feld.remove();
   blatt.remove();

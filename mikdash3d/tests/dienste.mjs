@@ -22,6 +22,9 @@ await page.evaluate(async () => {
   const { DREI } = await import('/src/scene/mesh3d.js');
   while (!DREI.renderer?.bereit) await new Promise((r) => setTimeout(r, 100));
   await DREI.renderer.bereit;
+  // Gerechnet wird in einem Zug; Figuren, die sonst erst bei ihrem Auftritt kommen, müssen schon da sein.
+  const { MODEL_CONFIG } = await import('/src/scene/three/figuren.js');
+  await Promise.all(Object.keys(MODEL_CONFIG).map((n) => DREI.renderer.figuren.hole(n)));
 });
 console.log(
   'Modelle:',

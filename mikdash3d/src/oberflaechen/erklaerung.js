@@ -121,7 +121,7 @@ export function kuerze(text, laenge = LAENGE) {
   for (const m of s.matchAll(/[,;:] | [–·] /g))
     if (m.index > laenge * 0.45 && geschlossen(s.slice(0, m.index))) ende = m.index;
   ende ||= s.lastIndexOf(' ');
-  return s.slice(0, ende > 0 ? ende : s.length).replace(/[\s,;:–·(»„]+$/, '') + ' …';
+  return s.slice(0, ende > 0 ? ende : s.length).replace(/[\s,;:–·(»„]+$/, '') + '\u00a0…'; // nie allein in einer Zeile
 }
 
 // ---------- Was ist im Bild? ----------
