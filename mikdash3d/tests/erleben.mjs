@@ -99,14 +99,15 @@ async function stelle(s, ort) {
   await eintrag(s, ort).click();
   await s.waitForTimeout(300);
 }
-/** Wartet, bis die Figur ausgelaufen ist; wahr, wenn das binnen einer Sekunde geschieht. */
+/** Wartet, bis die Figur ausgelaufen ist; wahr, wenn das binnen 60 Bildern geschieht. Bilder, nicht Zeit: Ein stockender Rechner steht nicht still. */
 const steht = (s) =>
   s.evaluate(async () => {
     const wo = () => P.a.mikdash.camera.ich.auge.map((v) => v.toFixed(2)).join();
-    for (const t0 = performance.now(); performance.now() - t0 < 1000;) {
-      const vor = wo();
-      await new Promise((r) => setTimeout(r, 120));
-      if (vor === wo()) return true;
+    for (let vor = wo(), ruhe = 0, n = 0; n < 60; n++) {
+      await new Promise(requestAnimationFrame);
+      ruhe = vor === wo() ? ruhe + 1 : 0;
+      if (ruhe === 7) return true;
+      vor = wo();
     }
     return false;
   });
@@ -122,22 +123,27 @@ const sobald = (s, fn, arg, ms = 8000) =>
     () => true,
     () => false,
   );
-/** Hält Umschalt und W, bis man über x hinaus nach Westen kommt oder eine Sekunde lang nicht mehr vorankommt. */
+/** Hält Umschalt und W, bis man über x hinaus nach Westen kommt oder 60 Bilder lang nicht mehr vorankommt. */
 async function nachWesten(s, x) {
   await s.keyboard.down('ShiftLeft');
   await s.keyboard.down('KeyW');
-  await s.evaluate(async (x) => {
+  const gang = await s.evaluate(async (x) => {
     const wo = () => P.a.mikdash.camera.ich.auge[0];
-    for (let vor = wo(), ruhe = 0, n = 0; ruhe < 10 && n < 300 && wo() > x; n++) {
-      await new Promise((r) => setTimeout(r, 100));
-      ruhe = Math.abs(wo() - vor) < 0.01 ? ruhe + 1 : 0;
+    let pause = 0,
+      n = 0;
+    for (let vor = wo(), ruhe = 0, t = performance.now(); ruhe < 60 && n < 3000 && wo() > x; n++) {
+      await new Promise(requestAnimationFrame);
+      ruhe = Math.abs(wo() - vor) < 0.001 ? ruhe + 1 : 0;
       vor = wo();
+      pause = Math.max(pause, performance.now() - t);
+      t = performance.now();
     }
+    return { bilder: n, laengstePause: Math.round(pause) };
   }, x);
   await s.keyboard.up('KeyW');
   await s.keyboard.up('ShiftLeft');
   await steht(s);
-  return auge(s);
+  return { ...(await auge(s)), ...gang };
 }
 const elemente = (s) =>
   s.evaluate(
