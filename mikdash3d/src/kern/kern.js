@@ -183,8 +183,9 @@ export function erzeugeKern({
       const v = gedeckelt(vx, vy, LAUFEN);
       f.auftrag = { art: 'gehe', vx: rund(v[0]), vy: rund(v[1]), ...(d !== undefined && { d: rund(winkel(d)) }) };
     },
-    geheZu(f, { ziel, tempo = GEHEN }) {
-      if (!punkt(ziel) || !zahl(tempo) || tempo <= 0) return 'Ziel fehlt';
+    /** d = Blick unterwegs, etwa wenn jemand rückwärts geht; sonst schaut die Figur, wohin sie geht */
+    geheZu(f, { ziel, tempo = GEHEN, d }) {
+      if (!punkt(ziel) || !zahl(tempo) || tempo <= 0 || (d !== undefined && !zahl(d))) return 'Ziel fehlt';
       const weg = wege ? wege.weg([f.x, f.y], ziel) : [[f.x, f.y], ziel];
       if (!weg) {
         f.auftrag = null;
@@ -199,6 +200,7 @@ export function erzeugeKern({
         rest: null, // kürzeste Entfernung zum nächsten Wegpunkt bisher
         stockt: 0,
         neu: 0,
+        ...(d !== undefined && { d: rund(winkel(d)) }),
       };
     },
     halt(f) {

@@ -14,6 +14,7 @@ const MISCHNA = {
   Keritot: ['Keritot'],
   Kelim: ['Kelim'],
   Makkot: ['Makkot'],
+  Megillah: ['Megilla'],
   Menachot: ['Menachot'],
   Middot: ['Middot'],
   Negaim: ['Negaim'],
@@ -47,9 +48,16 @@ const TANACH = {
   'I Chronicles': ['Divrei HaYamim I'],
   'II Chronicles': ['Divrei HaYamim II'],
 };
+// Was neben Mischna und Talmud steht; der Titel gilt bei Sefaria so, wie er hier steht.
+const BARAITA = {
+  'Tosefta Arakhin': ['Tosefta Arachin'],
+  'Tractate Semachot': ['Semachot'],
+};
 const RAMBAM = {
   'Admission into the Sanctuary': ['Biat HaMikdasch'],
   'The Chosen Temple': ['Beit HaBechira'],
+  'Offerings for Those with Incomplete Atonement': ['Mechussrei Kappara'],
+  'Sacrificial Procedure': ['Maasse HaKorbanot'],
   'Daily Offerings and Additional Offerings': ['Temidin uMusafin', 'Temidin'],
   'Service on the Day of Atonement': ['Awodat Jom HaKippurim', 'Avodat Yom HaKippurim'],
   'Vessels of the Sanctuary and Those who Serve Therein': ['Klei HaMikdasch', 'Klei HaMikdash'],
@@ -87,7 +95,12 @@ const KOMMENTAR = {
 const schluessel = (s) => s.toLowerCase().replace(/[^a-z]/g, '');
 const verzeichnis = (tafel) =>
   new Map(Object.entries(tafel).flatMap(([titel, namen]) => namen.map((n) => [schluessel(n), [titel, namen[0]]])));
-const BUECHER = { mischna: verzeichnis(MISCHNA), tanach: verzeichnis(TANACH), rambam: verzeichnis(RAMBAM) },
+const BUECHER = {
+    mischna: verzeichnis(MISCHNA),
+    tanach: verzeichnis(TANACH),
+    rambam: verzeichnis(RAMBAM),
+    baraita: verzeichnis(BARAITA),
+  },
   KOMMENTARE = verzeichnis(KOMMENTAR);
 const DAF = /^(\d+)([ab])(?:–(\d*)([ab]))?$/;
 const VERS = /^(\d+)(?::(\d+)(?:–(?:(\d+):)?(\d+))?|–(\d+))?$/;
@@ -110,7 +123,7 @@ function findeBuch(name, vorher) {
   if (rambam) return k ? treffer('rambam') : { ...findeBuch('Rambam Beit HaBechira') };
   // »Rambam Ma’aser 3; Terumot 3:23«: das zweite Buch gehört noch zu Rambam
   if (vorher?.art === 'rambam' && !mischna && BUECHER.rambam.has(k)) return treffer('rambam');
-  return treffer('mischna') || (!mischna && treffer('tanach'));
+  return treffer('mischna') || (!mischna && (treffer('tanach') || treffer('baraita')));
 }
 const sefaria = (titel, stelle) =>
   'https://www.sefaria.org/' + encodeURI(`${titel}.${stelle}`.replace(/ /g, '_')).replace(/'/g, '%27');
@@ -122,7 +135,7 @@ function stelleIn(buch, t, stand) {
     return { adresse: sefaria(zu + buch.titel, d[1] + d[2] + (d[4] ? `-${d[3] || d[1]}${d[4]}` : '')) };
   if (!v) return {};
   if (/^Piskei/.test(zu)) return { adresse: sefaria(zu + buch.titel, t.replace(':', '.')) };
-  const titel = zu + { mischna: 'Mishnah ', rambam: 'Mishneh Torah, ', tanach: '' }[buch.art] + buch.titel;
+  const titel = zu + { mischna: 'Mishnah ', rambam: 'Mishneh Torah, ', tanach: '', baraita: '' }[buch.art] + buch.titel;
   const bis = v[4] ? `-${v[3] ? v[3] + '.' : ''}${v[4]}` : v[5] ? `-${v[5]}` : '';
   if (v[2]) {
     stand.kapitel = v[1];

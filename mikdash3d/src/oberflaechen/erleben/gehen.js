@@ -16,8 +16,18 @@ const AUGE = 3.25, // Augenhöhe eines Menschen von 3½ Ellen
   DREHEN = 1.9, // Bogenmaß je Sekunde mit den Pfeiltasten
   NEIGE = 1.35, // so weit kann man nach oben und unten schauen
   ARM = 1.15, // näher geht man an niemanden heran
-  TIEF = { sitzen: 1.55, hinsetzen: 1.55, schlafen: 1.75 }, // so viel tiefer ist das Auge im Sitzen
-  LEIB = 0.75; // wer einem näher kommt, wird nicht gezeichnet, sonst sähe man durch ihn hindurch
+  LEIB = 0.75, // wer einem näher kommt, wird nicht gezeichnet, sonst sähe man durch ihn hindurch
+  // So viel tiefer ist das Auge im Sitzen, im Bücken und beim Niederwerfen, und so weit senkt sich dabei der Blick
+  TIEF = {
+    sitzen: 1.55,
+    hinsetzen: 1.55,
+    schlafen: 1.75,
+    niederwerfen: 2.55,
+    dank: 2.55,
+    ablegen: 0.7,
+    abwischen: 0.9,
+  },
+  SENKT = { schlafen: -0.7, niederwerfen: -1.15, dank: -1.15, ablegen: -0.9, abwischen: -1.1 };
 
 const TASTEN = {
   KeyW: 'vor',
@@ -77,7 +87,7 @@ function zeichneGewand(netz, { x, y, z }) {
  * @param o.schild (ort) => void: ein Ortsschild im Bild wurde angetippt
  * @param o.hinaus () => void: Das Tor des Heichal wurde geschlossen, man steht jetzt davor
  * @param o.versperrt () => void: Man steht vor einem geschlossenen Tor und will hindurch, oder kein Weg führt zum Ziel
- * @param o.spiel Rolle zum Mitspielen: { figuren, regel, befehle, startwert } (kern/rollen/…)
+ * @param o.spiel Rolle zum Mitspielen: { figuren, regel, befehle, gelaende, startwert } (kern/rollen/…)
  * @param o.ereignis (e) => void: was im Kern geschehen ist
  * @param o.ton Geräusche (ton/index.js)
  * @param o.torklang Klang der Tore (torklang.js)
@@ -101,7 +111,7 @@ export function erzeugeGang(
   const camera = mikdash.camera;
   let art = bauart();
   const kern = erzeugeKern({
-    gelaende: (tore) => welt(art, tore).gelaende,
+    gelaende: (tore) => (spiel?.gelaende ?? ((g) => g))(welt(art, tore).gelaende),
     wege: (tore) => ({
       weg: (von, nach) => welt(art, tore).wege.weg(von, nach),
       ausweichen,
@@ -338,7 +348,7 @@ export function erzeugeGang(
     const v = Math.hypot(n.vx, n.vy);
     // Wer sein Ziel angetippt hat, schaut dorthin, wohin er geht, bis er sich selbst umsieht.
     if (auftrag && v > 0.5 && elapsed - umgesehen > 1.2) {
-      const rest = winkel(Math.atan2(n.vx, n.vy) - d);
+      const rest = winkel((f.auftrag.d ?? Math.atan2(n.vx, n.vy)) - d);
       d = winkel(d + rest * Math.min(1, dt * 2.2));
       neige += (-0.04 - neige) * Math.min(1, dt * 1.5);
     }
@@ -350,7 +360,12 @@ export function erzeugeGang(
     }
     const was = f.tut?.was;
     tief += ((TIEF[was] ?? 0) - tief) * (1 - Math.exp(-dt * 2.4));
-    if (was === 'schlafen') neige += (-0.7 - neige) * (1 - Math.exp(-dt * 0.9));
+    if (SENKT[was]) {
+      // Gegen Ende der Handlung richtet sich der Blick wieder auf.
+      const bald = f.tut.bis !== null && (f.tut.bis - kern.zustand.nr) * SCHRITT < 1.6;
+      neige += ((bald ? 0 : SENKT[was]) - neige) * (1 - Math.exp(-dt * (was === 'schlafen' ? 0.9 : 2.2)));
+      if (bald) tief += (0 - tief) * (1 - Math.exp(-dt * 3));
+    }
     hoehe = Math.abs(n.z - hoehe) > 4 ? n.z : hoehe + (n.z - hoehe) * (1 - Math.exp(-dt * 9));
     gangzeit += v * dt;
     schwung += (Math.min(1, v / GEHEN) - schwung) * Math.min(1, dt * 6);
@@ -421,12 +436,14 @@ export function erzeugeGang(
     get zustand() {
       return kern.zustand;
     },
-    /** Befehl an die Regeln der Wache */
+    /** Befehl an die Regeln der Wache oder des Pilgers */
     wache: (was) => void kern.befehl({ art: 'wache', wer: ICH, was }),
-    /** Wendet den Blick ruhig zu jemandem, bis man selbst schaut */
+    pilger: (was) => void kern.befehl({ art: 'pilger', wer: ICH, was }),
+    /** Wendet den Blick ruhig zu jemandem oder in eine Richtung, bis man selbst schaut */
     blicke(ziel) {
       const f = ich();
-      if (elapsed - umgesehen > 1.5) hinsehen = Math.atan2(ziel.x - f.x, ziel.y - f.y);
+      if (elapsed - umgesehen < 1.5) return;
+      hinsehen = typeof ziel === 'number' ? ziel : Math.atan2(ziel.x - f.x, ziel.y - f.y);
     },
     gewand(an) {
       const f = ich(),

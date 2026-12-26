@@ -43,6 +43,7 @@ jobs:
           npm run test:dienstblatt
           npm run test:bewegungen
           npm run test:wache
+          npm run test:pilger
       - name: Grafikautomatik prüfen
         run: npm run test:automatik
       - name: Browser für die Prüfungen

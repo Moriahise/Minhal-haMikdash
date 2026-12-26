@@ -2,8 +2,8 @@
 // der weiterführt. Was wann geschieht, entscheidet der Kern (kern/rollen/wache.js); hier stehen nur Worte und Bedienung.
 import blatt, { SAETZE } from '../../dienste/nachtwache.js';
 import { GAENGE, ICH, POSTEN, lageDerWache } from '../../kern/rollen/wache.js';
-import { neu, schreibe, setze } from '../betrachten/hilfen.js';
-import { TEXTE, erzeugeFolge, erzeugeSchleier } from './folgen.js';
+import { erzeugeAufgabe } from './aufgabe.js';
+import { TEXTE, erzeugeFolge } from './folgen.js';
 
 const q = (id) => blatt.ablauf.find((s) => s.id === id);
 const KNOEPFE = {
@@ -117,59 +117,24 @@ const LAGEN = {
  */
 export function erzeugeWachspiel({ eltern, gang, rolle, ruhe, uhr, beende }) {
   const levi = rolle === 'levi',
-    text = neu('span', 'er-was'),
-    he = neu('span', 'er-spruch'),
-    de = neu('span', 'er-deutsch'),
-    quelle = neu('small', 'er-quelle'),
-    frist = neu('i', 'er-frist'),
-    kasten = neu('div', 'er-kasten', text, he, de, quelle, frist),
-    tat = neu('button', 'er-tat'),
-    feld = neu('div', 'er-aufgabe', kasten, tat);
-  he.lang = 'he';
-  he.dir = 'rtl';
-  kasten.setAttribute('role', 'status');
-  frist.setAttribute('aria-hidden', 'true');
-  eltern.append(feld);
-  eltern.classList.add('er-rolle');
-  const schleier = erzeugeSchleier(eltern),
+    aufgabe = erzeugeAufgabe({ eltern, tue }),
+    { schleier } = aufgabe,
     folge = erzeugeFolge({ schleier, gewand: gang.gewand, schabbat: !!ruhe, ich: ICH });
   let wie = '', // so endete der letzte Besuch
-    spruch = null, // { satz, bis }
-    kommando = null,
-    gewechselt = 0; // wann der Knopf zuletzt etwas anderes wurde
+    spruch = null; // { satz, bis }
 
-  function tue() {
-    // Wer im selben Augenblick tippt, in dem der Knopf wechselt, meinte den alten.
-    if (!kommando || performance.now() - gewechselt < 250) return;
-    const was = kommando;
+  function tue(was) {
     if (was === 'beenden') return beende();
     const los = () => (gang.wache(was), zeige());
     if (was === 'zurueck') {
       const p = POSTEN[gang.zustand.wache.posten];
       gang.geheZu([p.x, p.y]);
     } else if (was === 'weiter' || was === 'zur-naechsten') {
-      if (kommando) schleier.blende(los);
-      kommando = null;
-      setze(tat, 'disabled', '');
-      return;
+      aufgabe.ruhe();
+      return schleier.blende(los);
     } else los();
     zeige();
   }
-  tat.onclick = tue;
-  const taste = (e) => {
-    if (e.code !== 'Enter' && e.code !== 'Space') return;
-    if (
-      e.repeat ||
-      e.ctrlKey ||
-      e.metaKey ||
-      e.altKey ||
-      e.target.closest?.('button, a, input, select, dialog, .ob-menue')
-    )
-      return;
-    e.preventDefault();
-    tue();
-  };
-  window.addEventListener('keydown', taste, true);
 
   function zeige() {
     const z = gang.zustand,
@@ -179,24 +144,17 @@ export function erzeugeWachspiel({ eltern, gang, rolle, ruhe, uhr, beende }) {
     const t = LAGEN[l.lage]({ ...l, w, levi, ruhe, wie, gang: w.gang, name: POSTEN[w.naechster].name }),
       satz = spruch && performance.now() < spruch.bis ? SAETZE[spruch.satz] : null,
       k = l.knopf ?? (t.knopf in KNOEPFE ? t.knopf : null);
-    schreibe(text, satz ? { gruss: levi && spruch.wer === ICH ? 'Du sagst:' : 'Der Wächter sagt:', frage: 'Die anderen Wächter fragen:', auskunft: 'Und man sagt:' }[spruch.satz] : t.text); // prettier-ignore
-    schreibe(he, satz ? satz.he : (t.he ?? ''));
-    schreibe(de, satz ? `»${satz.de}«` : '');
-    schreibe(quelle, satz ? satz.quelle : t.quelle);
-    he.hidden = !he.textContent;
-    de.hidden = !satz;
-    frist.hidden = l.frist == null;
-    if (l.frist != null) frist.style.transform = `scaleX(${l.frist.toFixed(3)})`;
-    if (k !== kommando) {
-      kommando = k;
-      gewechselt = performance.now();
-    }
-    tat.hidden = !k;
-    setze(tat, 'disabled', null);
-    if (k) schreibe(tat, t.knopf && !(t.knopf in KNOEPFE) ? t.knopf : KNOEPFE[k]);
-    tat.classList.toggle('er-leise', LEISE.has(k));
-    setze(feld, 'data-lage', l.lage);
-    setze(eltern, 'style', `--bt-karte:${feld.offsetHeight}px`);
+    aufgabe.zeige({
+      lage: l.lage,
+      text: satz ? { gruss: levi && spruch.wer === ICH ? 'Du sagst:' : 'Der Wächter sagt:', frage: 'Die anderen Wächter fragen:', auskunft: 'Und man sagt:' }[spruch.satz] : t.text, // prettier-ignore
+      he: satz ? satz.he : t.he,
+      de: satz?.de,
+      quelle: satz ? satz.quelle : t.quelle,
+      frist: l.frist,
+      knopf: k,
+      aufschrift: k && (t.knopf && !(t.knopf in KNOEPFE) ? t.knopf : KNOEPFE[k]),
+      leise: LEISE.has(k),
+    });
   }
 
   return {
@@ -216,12 +174,6 @@ export function erzeugeWachspiel({ eltern, gang, rolle, ruhe, uhr, beende }) {
       zeige();
     },
     zeige,
-    entferne() {
-      window.removeEventListener('keydown', taste, true);
-      schleier.entferne();
-      feld.remove();
-      eltern.classList.remove('er-rolle');
-      setze(eltern, 'style', null);
-    },
+    entferne: aufgabe.entferne,
   };
 }

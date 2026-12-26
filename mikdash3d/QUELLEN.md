@@ -202,7 +202,21 @@ teils unbedeckt (Nedarim 30b); kurzes Hemd der Arbeiter; Rasse, Fell und Hörner
 - Dass auch die Tore des Berges nachts geschlossen waren, folgt aus Josephus (Altertümer 18:2:2), der ihr Öffnen nach
   Mitternacht an Pessach als Besonderheit erwähnt.
 
+## Der Weg des Pilgers und wer wohin darf
+
+- Ohne Stab, Schuhe, Geldgürtel und Staub an den Füßen; kein Abkürzen (Berachot 9:5; Rambam, Beit HaBechira 7:2).
+- Hinein rechts herum und links hinaus; wem etwas geschah, links herum. Man fragt ihn und tröstet (Middot 2:2). Wen es trifft:
+  Trauernde und Gebannte (Middot 2:2), ein Kranker zu Hause oder ein Verlust (Semachot 6:11).
+- Gegenüber den dreizehn Breschen im Soreg wirft man sich nieder (Middot 2:3; der Grund bei Bartenura).
+- Beim Gesang drei Abschnitte, dreimal Tekia, dreimal niederwerfen (Tamid 7:3); an Jom Kippur beim Namen (Joma 6:2).
+- Hinaus geht man langsam und rückwärts (Joma 53a; Rambam 7:4).
+- Bis wohin: nach Kelim 1:8–9 und Rambam, Beit HaBechira 7 und Biat HaMikdasch 3. Besucher aus den Völkern bis vor den Soreg:
+  Kelim nennt den Chel, und dieser beginnt gleich hinter dem Gitter (Middot 2:3). Ihre Ola nimmt man an (Schekalim 1:5).
+
 ## Annahmen, weil die Quellen schweigen
+
+- Pilgerweg: wer am Tor anhält; dass man Stab und Schuhe an der Schwelle lässt; wo die Fragenden einem begegnen; Dauer der
+  Handlungen; an welcher Stelle im Hof man steht
 
 - Uhrzeiten von Schließen, Öffnen und Kriat HaGever; das Osttor der Ezrat Naschim bleibt nachts offen, weil der Isch Har
   HaBajit jede Wache erreichen muss (Middot 1:2); Lage und Maße des Pförtchens; Querhölzer und Riegel der Tore

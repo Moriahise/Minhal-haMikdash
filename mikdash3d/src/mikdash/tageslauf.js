@@ -1192,6 +1192,21 @@ function gesangZeiten(a, D, abschnitte = 3) {
   for (let i = 0; i < abschnitte; i++) teile.push([singen + i * (lang + 11), singen + i * (lang + 11) + lang]);
   return { blasen, los, singen, teile, ende: teile.at(-1)[1] + 11 };
 }
+const morgenlied = ({ a, D }) => gesangZeiten(a + (D > 300 ? 25 : 12), D);
+/**
+ * Uhrzeit in Stunden, zu der an diesem Tag beim Gesang des Morgens zum ersten Mal geblasen wird, wenn die Zeit in Echtzeit
+ * vergeht; an Jom Kippur die Zeit, zu der man beim ersten Bekenntnis zum ersten Mal den Namen hört. null, wenn der Tag keines von beiden hat
+ */
+export function tekiaZeit(iso) {
+  const liste = dienste(iso),
+    i = liste.findIndex((e) => e.type === 'gadol' && /Vidui 1/.test(e.desc)),
+    k = liste.findIndex((e) => /Shir shel Yom/.test(e.title));
+  // Vorher geht der Kohen Gadol zur zweiten Tewila, kleidet sich weiß und kommt zum Stier (festlauf.js, 3).
+  if (i >= 0) return liste[i].h + 107 / 3600;
+  if (k < 0) return null;
+  const a = liste[k].h * 3600;
+  return morgenlied({ a, D: (liste[k + 1]?.h ?? 24) * 3600 - a }).teile[0][1] / 3600;
+}
 function gesang(g) {
   if (T < g.blasen - 45 || T > g.ende + 45) return;
   const pausen = g.teile.flatMap(([, e]) => [
@@ -1748,7 +1763,7 @@ function regulaererTag(t, feier) {
   ketoret(K, { weiter, segenAb, segenBis });
   const evarimAb = max(S.evarim.a, segenBis + 8);
   glieder(evarimAb, evarimAb + max(60, min(240, S.evarim.D * 0.8)));
-  const lied = gesangZeiten(S.schir.a + (S.schir.D > 300 ? 25 : 12), S.schir.D),
+  const lied = morgenlied(S.schir),
     lieder = [lied];
   let frei = lied.ende; // ab hier ist der Hof für anderes frei
   if (S.musaf) {

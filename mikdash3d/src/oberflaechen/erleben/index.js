@@ -6,9 +6,11 @@ import { mikdash, waehleBlick, zeigeMikdashOrt } from '../../mikdash/ansicht.js'
 import { kammerBei, kammerliste } from '../../mikdash/kammern.js';
 import { ALTAR } from '../../mikdash/masse.js';
 import { STUFEN, imMoked, stufe } from '../../mikdash/kedusha.js';
-import { WACHT } from '../../mikdash/tageslauf.js';
+import { verneige } from '../../mikdash/szene.js';
+import { WACHT, tekiaZeit } from '../../mikdash/tageslauf.js';
 import { torstand } from '../../mikdash/torzeiten.js';
-import { ICH, POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
+import { PERSON, PERSONEN, erzeugePilger } from '../../kern/rollen/pilger.js';
+import { POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
 import { ECHTZEIT, events, modal, plan, refresh, save, sim, toast } from '../../simulation/engine.js';
 import { sunlight } from '../../simulation/tagesablauf.js';
 import { erzeugeTon } from '../../ton/index.js';
@@ -22,6 +24,7 @@ import { dienstname, gezeigt, inDenMikdash, setzeBegleiter, setzeFolge, stelleUh
 import { wechsle } from '../rahmen.js';
 import { erzeugeGang } from './gehen.js';
 import { ORTE_ZU_FUSS, platzZum } from './orte.js';
+import { erzeugePilgerspiel, zeichneAbgelegtes } from './pilger.js';
 import { erzeugeTorklang } from './torklang.js';
 import { erzeugeWachspiel } from './wache.js';
 
@@ -60,7 +63,7 @@ function eintrag(id) {
 }
 
 let gang = null,
-  spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }
+  spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }; rolle = 'levi' | 'isch' | 'pilger', posten = Nummer oder Person
   ton = null,
   torklang = null,
   huelle = null,
@@ -167,6 +170,52 @@ function beginneRolle(rolle, posten) {
     beende: () => beendeRolle(),
   });
 }
+// ---- Rolle: der Weg des Pilgers ----
+
+const istJomKippur = () => plan.fest.code.includes('yk');
+const zeitDesGesangs = () => tekiaZeit(sim.iso) ?? 9;
+function stelleStunde(h) {
+  stelleUhr(Math.round(h * 60));
+  sim.h = h; // der Regler kennt nur ganze Minuten
+  sim.speed = ECHTZEIT;
+  sim.running = true;
+  refresh(true);
+  save();
+}
+function beginnePilger(person) {
+  setzeFolge(false);
+  inDenMikdash();
+  spiel?.tafel.entferne();
+  WACHT.spiel = false;
+  // Zwölf Minuten vor der Tekia: So lange dauert der Weg ungefähr, und die Tore stehen offen.
+  stelleStunde(zeitDesGesangs() - 0.2);
+  mikdash.tore = torstand(sim.iso, sim.h);
+  view.ohneSchilder = true;
+  spiel = { rolle: 'pilger', posten: person, tafel: null, blaest: false };
+  let g = null;
+  richteGang(null, {
+    ...erzeugePilger({ person, kammern: mikdash.kammern }),
+    zeichne: (netz) => g && zeichneAbgelegtes(netz, g.zustand),
+  });
+  g = gang;
+  spiel.tafel = erzeugePilgerspiel({
+    eltern: huelle.eltern,
+    gang,
+    person,
+    jomKippur: istJomKippur(),
+    zumGesang: () => stelleStunde(zeitDesGesangs() - 25 / 3600),
+    beende: () => beendeRolle(),
+  });
+}
+const personen = () =>
+  PERSONEN.map((p) => ({
+    text: p.name,
+    unterzeile: p.zusatz,
+    gruppe: p.links ? 'Geht links herum' : 'Geht rechts herum',
+    aktiv: spiel?.rolle === 'pilger' && spiel.posten === p.id,
+    wahl: () => beginnePilger(p.id),
+  }));
+
 /** Zurück zum freien Gehen, dort, wo man steht */
 function beendeRolle() {
   if (!spiel) return;
@@ -176,7 +225,12 @@ function beendeRolle() {
   richteGang(gang.ort);
 }
 const rollenname = () =>
-  spiel && (spiel.rolle === 'levi' ? `Levi · ${POSTEN[spiel.posten].name}` : 'Isch Har HaBajit · Runde');
+  spiel &&
+  (spiel.rolle === 'pilger'
+    ? `Pilger · ${PERSON.get(spiel.posten).name}`
+    : spiel.rolle === 'levi'
+      ? `Levi · ${POSTEN[spiel.posten].name}`
+      : 'Isch Har HaBajit · Runde');
 const GRUPPEN = [
   ['Tore des Tempelbergs', /^(chulda|schuschan|tadi|kiponos)/],
   ['Ecken des Tempelbergs', /^berg-/],
@@ -245,7 +299,7 @@ const ortsmenue = (knopf) =>
           ...(spiel
             ? [
                 {
-                  text: 'Wache beenden',
+                  text: spiel.rolle === 'pilger' ? 'Weg beenden' : 'Wache beenden',
                   unterzeile: 'frei umhergehen',
                   gruppe: 'Rolle',
                   handlung: true,
@@ -253,6 +307,10 @@ const ortsmenue = (knopf) =>
                 },
               ]
             : []),
+          {
+            ...unterseite('Pilger', '', gehe, 'personen', 'Rolle'),
+            unterzeile: 'durch das Tor bis vor den Altar, je nachdem, wer du bist',
+          },
           {
             ...unterseite('Levi auf Wache', '', gehe, 'posten', 'Rolle'),
             unterzeile: 'eine Nacht an einem der 21 Posten',
@@ -301,6 +359,7 @@ const ortsmenue = (knopf) =>
           { text: 'Von außen betrachten', gruppe: 'Einstellung', handlung: true, wahl: () => wechsle('betrachten') },
         ],
       },
+      personen: { titel: () => 'Als wer kommst du?', inhalt: personen },
       posten: { titel: () => 'Wo hältst du Wache?', inhalt: wachtposten },
       kammern: { titel: () => 'Kammern', inhalt: kammermenue },
     },
@@ -387,7 +446,16 @@ function takt() {
     if (spiel) beendeRolle();
     return gang.los();
   }
-  if (spiel) {
+  if (spiel?.rolle === 'pilger') {
+    // Nach jedem Abschnitt des Gesangs wirft sich das Volk nieder; das Bild weiß, wann.
+    const blaest = verneige() > 0;
+    if (blaest && !spiel.blaest) gang.pilger('tekia');
+    spiel.blaest = blaest;
+    if (/zu|feier/.test(torstand(sim.iso, sim.h))) {
+      beendeRolle();
+      toast('Es ist Nacht, die Tore sind geschlossen: Der Pilgerweg ist zu Ende.');
+    } else spiel.tafel.zeige();
+  } else if (spiel) {
     // Wer die Uhr auf den Tag stellt, beendet damit die Wache.
     const h = sim.h;
     if (h > sunlight(sim.iso).rise && h < sunlight(sim.iso).set) {
@@ -441,6 +509,10 @@ function anleitung() {
     [
       'Nachtwache',
       'Unter »Ort« wählst du eine Rolle: Levi auf Wache oder Isch Har HaBajit. Unten steht immer, was gerade zu tun ist; ein Knopf genügt.',
+    ],
+    [
+      'Pilger',
+      'Unter »Ort« wählst du, als wer du kommst. Davon hängt ab, wie herum du gehst und wie weit du hineindarfst (Middot 2:2; Kelim 1:8).',
     ],
     ['Ort', 'Stellt dich an ein Tor, in einen Hof oder zu dem Dienst, der gerade geschieht.'],
     [

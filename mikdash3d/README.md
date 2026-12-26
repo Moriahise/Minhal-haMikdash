@@ -62,6 +62,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:wege`       | Wege vom Chulda-Tor zu jedem erreichbaren Ort, Ausweichen im Gegenverkehr             |
 | `npm run test:testpilger` | läuft alle Böden ab: Mauern, Löcher, Hänger, Erreichbarkeit; findet eingebaute Fehler |
 | `npm run test:wache`      | Nachtwache: beide Rollen, hundert Nächte, einschlafen, wecken, überspringen           |
+| `npm run test:pilger`     | Pilgerweg: wer wohin darf, zehn Personen, rechts und links herum, nie über die Grenze |
 | `npm run test:bewegungen` | alle Figuren und Tiere: Lider, Aufwand; Schleifen ohne Sprung, keine gleitenden Füße  |
 | `npm run test:ton`        | berechnete Geräusche: Pegel, Richtung, Nachhall, Stille beim Ausschalten              |
 | `npm run test:erleben`    | zu Fuß mit Tasten, Maus und Finger; Mauern, Stufen, Grenzen, Verlassen ohne Rest      |
@@ -71,7 +72,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:messen`     | Messseite, stellt danach alles zurück                                                 |
 | `npm run test:ort`        | Ort der Welt: Zahlen, Lage, zehn Heiligkeitsstufen                                    |
 
-Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
+Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `pilger`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
 Dafür `PRUEFUNG=1 npx vite --port 5199` nehmen und nach Änderungen neu starten.
 
 Ohne Grafikkarte höchstens zwei Browserprüfungen zugleich laufen lassen, `test:zeit` allein.
@@ -83,6 +84,7 @@ Es läuft immer genau eine Oberfläche; umgeschaltet wird im Ansicht-Menü, die 
 | Oberfläche                | Adresse               | Inhalt                                                                         |
 | ------------------------- | --------------------- | ------------------------------------------------------------------------------ |
 | Betrachten (Startansicht) | `?ansicht=betrachten` | Vollbild, alles in den Menüs Ort, Dienst, Zeit, Musik und ☰                   |
+| Erleben                   | `?ansicht=erleben`    | zu Fuß; Rollen unter »Ort«: Pilger, Levi auf Wache, Isch Har HaBajit           |
 | Der Ort der Welt          | `?ansicht=ort`        | vom Himmel bis zum Even HaSchetija, siehe [`ORT_DER_WELT.md`](ORT_DER_WELT.md) |
 | Klassisch                 | `?ansicht=klassisch`  | die frühere Seite mit allen Bedienfeldern                                      |
 
@@ -107,6 +109,13 @@ gibt, steht am Anfang von `src/dienste/schema.js`.
 
 Fehlt ein Ort, kommt er in die Ortsliste in `schema.js`; fehlt ein Buch, in `src/daten/quellenangabe.js`. Der Gottesname wird
 nie ausgeschrieben. Todes- und Leibesstrafen von Himmel und Gericht erscheinen nur als Text.
+
+### Eine Rolle zum Mitspielen
+
+Eine Rolle besteht aus zwei Dateien: Was geschieht, rechnet `src/kern/rollen/<rolle>.js` (Figuren, Regel, Befehle, Lage und
+der eine Knopf). Was dazu im Kasten steht, sagt `src/oberflaechen/erleben/<rolle>.js` mit `aufgabe.js`. Wie weit jemand
+hineindarf, steht nur in `src/kern/zugang.js`: `mitZugang()` macht die Stufen der Heiligkeit für ihn so fest wie Mauern,
+`zugangsregel()` meldet, warum es nicht weitergeht. Angemeldet wird die Rolle in `erleben/index.js`.
 
 ## Musik
 

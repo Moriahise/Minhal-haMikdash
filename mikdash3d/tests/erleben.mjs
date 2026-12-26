@@ -30,6 +30,9 @@ const TEILE = {
   'Kammern Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: kammern },
   Wache: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: wache },
   'Wache Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: wacheTelefon },
+  Pilger: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: pilger },
+  'Pilger Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: pilgerTelefon },
+  Tekia: { optionen: { viewport: { width: 640, height: 480 } }, ablauf: tekia },
   'Telefon quer': { optionen: { viewport: { width: 844, height: 390 }, ...TELEFON }, ablauf: platz },
   'kleines Telefon': { optionen: { viewport: { width: 320, height: 568 }, ...TELEFON }, ablauf: platz },
 };
@@ -646,21 +649,183 @@ async function wache(s, pruefe) {
   await bis(s, ['kommt']);
   pruefe('und es wird erklärt', /Schabbat/.test((await aufgabe(s)).text), (await aufgabe(s)).text);
 }
+/** Drückt immer den einen Knopf und lässt den Kern laufen, bis eine der Lagen erreicht ist; gibt alle Lagen zurück. */
+async function pilgere(s, ziele, hoechstens = 40) {
+  const lagen = [];
+  for (let i = 0; i < hoechstens; i++) {
+    await warte(s, 300);
+    const a = await aufgabe(s);
+    if (lagen.at(-1) !== a.lage) lagen.push(a.lage);
+    if (ziele.includes(a.lage)) return lagen;
+    if (a.knopf) await druecke(s);
+    // Rasch weiter, solange nichts zu tun ist; bei »springen« zeigt sich der Knopf, sobald es sich lohnt
+    if (!(await aufgabe(s)).knopf || /gehen|voraus/.test((await aufgabe(s)).lage))
+      await s.evaluate(() => {
+        for (let j = 0; j < 60; j++) P.a.mikdash.fuss.bild(0.05);
+      });
+  }
+  return lagen;
+}
+const kernlage = (s) =>
+  s.evaluate(() => {
+    const { ich } = P.a.mikdash.fuss.kern.zustand.figuren;
+    return { x: ich.x, y: ich.y, d: ich.d };
+  });
+async function pilger(s, pruefe) {
+  await waehleRolle(s, 'Pilger', 'Jisrael');
+  let a = await aufgabe(s);
+  pruefe('ohne Stab, Schuhe und Geldgürtel', a.lage === 'tor' && /Berachot 9:5/.test(a.quelle), a);
+  pruefe('ein Knopf: ablegen', /ablegen/.test(a.knopf), a.knopf);
+  pruefe('die Leiste nennt die Rolle', /Pilger · Jisrael/.test(await s.locator('.bt-ort').textContent()));
+  pruefe('höchstens neun Bedienelemente', (await elemente(s)) <= 9, await elemente(s));
+  const h = await s.evaluate(
+    async () => (await import('/src/mikdash/tageslauf.js')).tekiaZeit(P.e.sim.iso) - P.e.sim.h,
+  );
+  pruefe('zwölf Minuten vor der Tekia', h > 0.18 && h < 0.21, h);
+  // Mit den Tasten hinein: Der Torhüter hält einen an.
+  await s.keyboard.down('KeyW');
+  await warte(s, 2500);
+  await s.keyboard.up('KeyW');
+  a = await aufgabe(s);
+  pruefe('mit Stab kommt man nicht hinein', a.lage === 'halt' && (await kernlage(s)).y > 385.9, a);
+  const oben = (await auge(s)).h;
+  await druecke(s);
+  await s.evaluate(() => {
+    for (let j = 0; j < 20; j++) P.a.mikdash.fuss.bild(0.05);
+  });
+  pruefe('man bückt sich', oben - (await auge(s)).h > 0.3, oben - (await auge(s)).h);
+  let lagen = await pilgere(s, ['soreg']);
+  pruefe('über den Staub zum Soreg', ['staub', 'gehen', 'soreg'].every((l) => lagen.includes(l)), lagen); // prettier-ignore
+  lagen = await pilgere(s, ['gesang']);
+  let wo = await kernlage(s);
+  pruefe('im Hof Jisraels', wo.x > 176 && wo.x < 187.5 && lagen.at(-1) === 'gesang', [wo, lagen]);
+  await warte(s, 900);
+  const sek = await s.evaluate(async () => {
+    const { tekiaZeit } = await import('/src/mikdash/tageslauf.js');
+    return (tekiaZeit(P.e.sim.iso) - P.e.sim.h) * 3600;
+  });
+  pruefe('kurz vor der Tekia', sek > 0 && sek < 26, sek);
+  pruefe('und die Tekia kommt', await sobald(s, () => document.querySelector('.er-aufgabe').dataset.lage === 'tekia', null, 60000)); // prettier-ignore
+  a = await aufgabe(s);
+  pruefe('der Knopf lädt zum Niederwerfen', /niederwerfen/.test(a.knopf) && /Tamid 7:3/.test(a.quelle), a);
+  await druecke(s);
+  await s.evaluate(() => {
+    for (let j = 0; j < 60; j++) P.a.mikdash.fuss.bild(0.05);
+  });
+  const tief = await auge(s);
+  pruefe('das Auge ist am Boden', oben - tief.h > -20 && tief.neige < -0.7, tief);
+  lagen = await pilgere(s, ['gebeugt']);
+  await druecke(s);
+  await s.evaluate(() => {
+    for (let j = 0; j < 80; j++) P.a.mikdash.fuss.bild(0.05);
+  });
+  wo = await auge(s);
+  pruefe('rückwärts, das Gesicht zum Heichal', wo.x > 184 && Math.abs(wo.d + Math.PI / 2) < 0.12, wo);
+  lagen = await pilgere(s, ['ende']);
+  wo = await kernlage(s);
+  pruefe('links hinaus durch das westliche Tor', lagen.at(-1) === 'ende' && Math.abs(wo.x - 110) < 6 && wo.y > 385, [wo, lagen]); // prettier-ignore
+  await druecke(s);
+  pruefe('danach geht man frei umher', !(await aufgabe(s)) && !(await s.locator('.er-rolle').count()));
+
+  // Wer nur bis zum Soreg darf, kommt auch von Hand nicht weiter und liest, warum.
+  await waehleRolle(s, 'Pilger', 'Besucher aus den Völkern');
+  await pilgere(s, ['soreg']);
+  await s.keyboard.down('KeyW');
+  await s.evaluate(() => {
+    for (let j = 0; j < 160; j++) P.a.mikdash.fuss.bild(0.05);
+  });
+  await warte(s, 500);
+  await s.keyboard.up('KeyW');
+  a = await aufgabe(s);
+  wo = await kernlage(s);
+  pruefe('am Soreg angehalten', a.lage === 'halt' && /Kelim 1:8/.test(a.quelle) && wo.x > 351.9, [a.text, wo]);
+
+  // Beenden über das Ortsmenü; Verlassen lässt nichts zurück.
+  await s.click('.bt-ort');
+  await eintrag(s, 'Weg beenden').click();
+  await warte(s, 300);
+  pruefe('über das Menü beendet', !(await aufgabe(s)));
+  await waehleRolle(s, 'Pilger', 'Trauernder');
+  await s.evaluate(() => P.r.wechsle('betrachten'));
+  await warte(s, 400);
+  pruefe(
+    'nichts bleibt zurück',
+    !(await s.evaluate(() => document.querySelector('.er-aufgabe, .er-schleier, .er-griff, .er-rolle'))),
+  );
+}
+async function pilgerTelefon(s, pruefe) {
+  // Jom Kippur: Der Weg beginnt früh, aber bei offenen Toren, und führt zum Bekenntnis statt zum Gesang.
+  await s.evaluate(() => P.e.setDay('2026-09-21', 10));
+  await warte(s, 300);
+  await waehleRolle(s, 'Pilger', 'Jisrael');
+  await warte(s, 700);
+  pruefe('Jom Kippur: Die Tore stehen offen', !!(await aufgabe(s)), await s.evaluate(() => P.a.mikdash.tore));
+  await pilgere(s, ['gesang']);
+  pruefe('Jom Kippur: Er steht beim Bekenntnis', /bekennt/.test((await aufgabe(s)).text) && /Joma 6:2/.test((await aufgabe(s)).quelle)); // prettier-ignore
+  await masseDerAufgabe(s, pruefe, 'an Jom Kippur');
+  await s.evaluate(() => P.e.setDay('2026-06-10', 10));
+  await warte(s, 300);
+  await waehleRolle(s, 'Pilger', 'Trauernder');
+  await masseDerAufgabe(s, pruefe, 'am Tor');
+  const lagen = await pilgere(s, ['gefragt']);
+  pruefe('zwei fragen ihn', lagen.at(-1) === 'gefragt', lagen);
+  await masseDerAufgabe(s, pruefe, 'bei der Frage');
+  await druecke(s);
+  let a = await aufgabe(s);
+  pruefe('er antwortet', /אָבֵל/.test(a.text), a.text);
+  await s.evaluate(() => {
+    for (let j = 0; j < 80; j++) P.a.mikdash.fuss.bild(0.05);
+  });
+  await warte(s, 400);
+  a = await aufgabe(s);
+  pruefe('und sie trösten', /יְנַחֶמְךָ/.test(a.text), a.text);
+  await masseDerAufgabe(s, pruefe, 'beim Trost');
+  await pilgere(s, ['nashim']);
+  await masseDerAufgabe(s, pruefe, 'in der Ezrat Naschim');
+  const ende = await pilgere(s, ['ende']);
+  pruefe('hinaus durch das andere Tor', ende.at(-1) === 'ende' && Math.abs((await kernlage(s)).x - 190) < 6, ende);
+}
+/** An jedem Tag des Jahres weiß die Uhr, wann geblasen oder bekannt wird, und das Volk wirft sich dann wirklich nieder. */
+async function tekia(s, pruefe) {
+  for (const iso of [
+    ...['2026-06-10', '2026-06-13', '2026-06-16', '2026-09-28', '2026-10-02', '2026-04-01', '2026-04-03', '2026-05-22'],
+    ...['2026-09-21', '2026-03-04', '2026-03-19', '2026-10-04', '2026-09-12', '2026-07-23'],
+  ]) {
+    const r = await s.evaluate(async (iso) => {
+      const { tekiaZeit } = await import('/src/mikdash/tageslauf.js'),
+        { verneige } = await import('/src/mikdash/szene.js'),
+        h = tekiaZeit(iso);
+      if (h === null) return { h };
+      P.e.setDay(iso, h - 25 / 3600);
+      P.e.sim.speed = P.e.ECHTZEIT;
+      P.e.sim.running = false;
+      for (let t = 0; t < 400; t += 2) {
+        P.e.sim.h = h + (t - 25) / 3600;
+        await new Promise(requestAnimationFrame);
+        if (verneige() > 0) return { h, t };
+      }
+      return { h, t: Infinity };
+    }, iso);
+    pruefe(`${iso}: Das Volk wirft sich nieder`, r.h > 5 && r.h < 13 && Math.abs(r.t - 25) <= 14, r);
+  }
+}
+/** Aufgabe und Knopf liegen auf dem Telefon frei und groß genug */
+async function masseDerAufgabe(s, pruefe, wo) {
+  const a = await aufgabe(s),
+    { width, height } = s.viewportSize(),
+    unten = Math.max(a.kasten.bottom, a.tat?.bottom ?? 0);
+  pruefe(
+    `${wo}: Text und Knopf im Bild`,
+    a.kasten.left >= 0 && a.kasten.right <= width && unten <= height && a.kasten.top > 200,
+    a,
+  );
+  pruefe(`${wo}: über der Fußleiste`, !a.leiste || unten <= a.leiste.top, [unten, a.leiste?.top]);
+  pruefe(`${wo}: das Daumenfeld bleibt frei`, a.daumen.bottom <= a.kasten.top + 1, [a.daumen.bottom, a.kasten.top]);
+  pruefe(`${wo}: Knopf groß genug`, !a.tat || a.tat.height >= 44, a.tat);
+}
 async function wacheTelefon(s, pruefe) {
   await waehleRolle(s, 'Levi auf Wache', 'Östliches Chulda-Tor');
-  const pruefeMasse = async (wo) => {
-    const a = await aufgabe(s),
-      { width, height } = s.viewportSize(),
-      unten = Math.max(a.kasten.bottom, a.tat?.bottom ?? 0);
-    pruefe(
-      `${wo}: Text und Knopf im Bild`,
-      a.kasten.left >= 0 && a.kasten.right <= width && unten <= height && a.kasten.top > 200,
-      a,
-    );
-    pruefe(`${wo}: über der Fußleiste`, !a.leiste || unten <= a.leiste.top, [unten, a.leiste?.top]);
-    pruefe(`${wo}: das Daumenfeld bleibt frei`, a.daumen.bottom <= a.kasten.top + 1, [a.daumen.bottom, a.kasten.top]);
-    pruefe(`${wo}: Knopf groß genug`, !a.tat || a.tat.height >= 44, a.tat);
-  };
+  const pruefeMasse = (wo) => masseDerAufgabe(s, pruefe, wo);
   await pruefeMasse('Beginn');
   await bis(s, ['vor-dir']);
   await pruefeMasse('vor dir');
