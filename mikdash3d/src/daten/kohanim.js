@@ -233,7 +233,7 @@ export const KOHENWACHE = {
       bei: { jetzt: true },
       vor: 3,
       dauer: 9,
-      schau: [29, -12, 17.5],
+      schau: [25, -25, 16.6],
       text: 'Im Beit HaMoked schlafen die Ältesten auf den steinernen Stufen, bei ihnen sind die Schlüssel des Hofs. Die Jungen liegen auf dem Boden.',
       dabei: 'Man zieht sie aus, faltet sie, legt sie unter den Kopf und deckt sich mit eigener Kleidung zu.',
       spruch: 'לֹא הָיוּ יְשֵׁנִים בְּבִגְדֵי קֹדֶשׁ, אֶלָּא פּוֹשְׁטִין, וּמְקַפְּלִין, וּמַנִּיחִים אוֹתָן תַּחַת רָאשֵׁיהֶן',
