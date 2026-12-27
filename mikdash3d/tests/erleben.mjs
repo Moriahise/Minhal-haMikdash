@@ -663,6 +663,8 @@ async function druecke(s, zweiter = false, wennNochDa = false) {
   await (wennNochDa ? druck.catch(() => {}) : druck);
   await warte(s, 350);
 }
+/** Der Eintrag der vier Lose; »Kohen« allein träfe auch das Tamid am Morgen */
+const KOHEN = 'untertauchen, losen';
 async function waehleRolle(s, ...texte) {
   await s.click('.bt-ort');
   for (const t of texte) {
@@ -941,7 +943,7 @@ const zustandDesKohen = (s) =>
 const zeitVon = (s, muster) =>
   s.evaluate((m) => P.e.events.find((e) => new RegExp(m).test(e.title))?.h ?? null, muster);
 async function kohen(s, pruefe) {
-  await waehleRolle(s, 'Kohen', 'Erstes Los');
+  await waehleRolle(s, KOHEN, 'Erstes Los');
   await warte(s, 700);
   let a = await aufgabe(s),
     z = await zustandDesKohen(s);
@@ -986,7 +988,7 @@ async function kohen(s, pruefe) {
   pruefe('nach dem Verstellen der Uhr ist die Rolle zu Ende', (await zustandDesKohen(s)).los === 0);
 }
 async function kohenAsche(s, pruefe) {
-  await waehleRolle(s, 'Kohen', 'Erstes Los');
+  await waehleRolle(s, KOHEN, 'Erstes Los');
   // Bis zum Ergebnis rechnet der Kern allein; ab da wird gedrückt wie beim Spielen.
   await s.evaluate(async () => {
     const { lageDesKohen } = await import('/src/kern/rollen/kohen.js'),
@@ -1041,7 +1043,7 @@ async function kohenAsche(s, pruefe) {
   pruefe('»Beenden« beendet', !(await aufgabe(s)) && (await zustandDesKohen(s)).los === 0);
 }
 async function kohenTelefon(s, pruefe) {
-  await waehleRolle(s, 'Kohen', 'Drittes Los');
+  await waehleRolle(s, KOHEN, 'Drittes Los');
   await masseDerAufgabe(s, pruefe, 'beim Ruf der Neuen');
   let z = await zustandDesKohen(s);
   pruefe('zwei Knöpfe nebeneinander, beide im Bild', await s.evaluate(() => {
@@ -1054,7 +1056,7 @@ async function kohenTelefon(s, pruefe) {
   z = await zustandDesKohen(s);
   pruefe('wer schon Ketoret dargebracht hat, sieht zu', z.ring === 9 && z.gewinner !== 'ich', z);
   await masseDerAufgabe(s, pruefe, 'nach dem dritten Los');
-  await waehleRolle(s, 'Kohen', 'Viertes Los');
+  await waehleRolle(s, KOHEN, 'Viertes Los');
   await pilgere(s, ['zahl'], 30);
   await masseDerAufgabe(s, pruefe, 'bei der Zahl');
   await pilgere(s, ['gewonnen', 'verloren'], 30);
@@ -1064,7 +1066,7 @@ async function kohenTelefon(s, pruefe) {
   await s.evaluate(() => P.e.setDay('2026-09-21', 10));
   await warte(s, 500);
   await s.click('.bt-ort');
-  await eintrag(s, 'Kohen').click();
+  await eintrag(s, KOHEN).click();
   await warte(s, 300);
   const zu = await s.evaluate(() =>
     [...document.querySelectorAll('.ob-menue:not([inert]) .ob-eintrag')].filter((e) => /Los/.test(e.textContent)).map((e) => e.getAttribute('aria-disabled') === 'true' || e.disabled)); // prettier-ignore
