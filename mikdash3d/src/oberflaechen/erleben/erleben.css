@@ -299,6 +299,15 @@
   .er-tat {
     min-height: 44px;
   }
+  /* Die Aufgabe steht rechts, also bleibt der Name des Bezirks links davon. */
+  .er-rolle .er-tafel {
+    left: max(12px, env(safe-area-inset-left));
+    max-width: min(440px, 100% - 376px);
+    transform: translateY(-8px);
+  }
+  .er-rolle .er-tafel.er-da {
+    transform: none;
+  }
 }
 
 /* ---- Fahrplan zum Abhaken (fahrplan.js): Zeile im Kasten und die ganze Liste ---- */
