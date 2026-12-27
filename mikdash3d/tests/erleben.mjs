@@ -51,6 +51,13 @@ const TEILE = {
   'Tamid Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: tamidTelefon },
   Mitdienen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: mitdienen },
   'Mitdienen Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: mitdienenTelefon },
+  Festtage: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: festtage },
+  ...Object.fromEntries(
+    ['mussaf-schabbat', 'lechem-hapanim', 'mussaf-rosch-chodesch'].map((id) => [
+      `${id} Telefon`,
+      { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: (s, p) => festtagTelefon(id)(s, p) },
+    ]),
+  ),
   Altar: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: altardienst },
   'Ketoret Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: ketoretTelefon },
   'Altar Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: altarTelefon },
@@ -1522,19 +1529,49 @@ async function tamidTelefon(s, pruefe) {
   pruefe('Beenden räumt alles weg', !(await s.$('.er-fp')) && !(await s.$('.er-hand')));
 }
 // ---------- Die weiteren Dienste zum Mittun: Sänger, Torhüter, Birkat Kohanim, Kohen auf Wache ----------
-const MITTUN = { saenger: 'Levi · Sänger', torhueter: 'Levi · Torhüter', segen: 'Birkat Kohanim', kohenwache: 'Kohen auf Wache' }; // prettier-ignore
+const MITTUN = { saenger: 'Levi · Sänger', torhueter: 'Levi · Torhüter', segen: 'Birkat Kohanim', kohenwache: 'Kohen auf Wache', chazozrot: 'Silberne Trompeten' }; // prettier-ignore
 async function mitdienenTelefon(s, pruefe) {
   for (const [id, name] of Object.entries(MITTUN)) {
-    await waehleRolle(s, 'Sänger, Torhüter', name, 'Von vorn');
+    await waehleRolle(s, 'Sänger, Trompeten', name, 'Von vorn');
     const r = await alleSchritte(s, id),
       hand = await alleHaende(s, id);
-    pruefe(`${name}: alle Schritte im Bild und belegt`, r.n >= 6 && !r.aus.length, r);
+    pruefe(`${name}: alle Schritte im Bild und belegt`, r.n >= (id === 'chazozrot' ? 3 : 6) && !r.aus.length, r);
     pruefe(`${name}: Hände ohne Fehler`, hand.n === r.n * 5 && !hand.aus.length, hand);
   }
   await s.click('.bt-ort');
   await eintrag(s, 'beenden').click();
   await warte(s, 500);
   pruefe('Beenden räumt alles weg', !(await s.$('.er-fp')) && !(await s.$('.er-hand')));
+}
+// ---------- Schabbat und Rosch Chodesch ----------
+const FESTTAG = { 'mussaf-schabbat': ['Mussaf am Schabbat', 12, '2026-06-13'], 'lechem-hapanim': ['Lechem HaPanim', 6, '2026-06-13'], 'mussaf-rosch-chodesch': ['Mussaf an Rosch Chodesch', 12, '2026-06-15'] }; // prettier-ignore
+const festtagTelefon = (id) => async (s, pruefe) => {
+  const [name, anzahl, iso] = FESTTAG[id];
+  await s.evaluate((iso) => P.e.setDay(iso, 7), iso);
+  await warte(s, 500);
+  await waehleRolle(s, 'Schabbat und Rosch Chodesch', name, 'Von vorn');
+  const r = await alleSchritte(s, id),
+    hand = await alleHaende(s, id);
+  pruefe(`${name}: alle Schritte im Bild und belegt`, r.n === anzahl && !r.aus.length, r);
+  pruefe(`${name}: Hände ohne Fehler`, hand.n === r.n * 5 && !hand.aus.length, hand);
+};
+async function festtage(s, pruefe) {
+  // Am Werktag gesperrt, mit Grund; ein Knopf führt zum nächsten Tag, an dem es den Dienst gibt
+  for (const [id, [name, , iso]] of Object.entries(FESTTAG)) {
+    await s.evaluate(() => P.e.setDay('2026-06-10', 10));
+    await warte(s, 500);
+    await s.click('.bt-ort');
+    await eintrag(s, 'Schabbat und Rosch Chodesch').click();
+    await warte(s, 200);
+    await eintrag(s, name).click();
+    await warte(s, 200);
+    pruefe(`${name}: am Werktag gesperrt`, (await eintrag(s, 'Heute nicht').count()) === 1);
+    await eintrag(s, 'Zum nächsten Tag mit diesem Dienst').click();
+    await s.waitForFunction(() => document.querySelector('.er-aufgabe')?.dataset.lage);
+    pruefe(`${name}: am ${iso}`, (await s.evaluate(() => P.e.sim.iso)) === iso, await s.evaluate(() => P.e.sim.iso));
+    pruefe(`${name}: die Rolle beginnt`, await s.evaluate((id) => P.a.mikdash.fuss.kern && document.querySelectorAll('.er-fp-hin').length > 0 && !!id, id)); // prettier-ignore
+    pruefe(`${name}: man wartet auf den Griff`, await bisMorgen(s, 'wartet', 'frage'), await morgen(s));
+  }
 }
 // ---------- Ketoret am Morgen und am Nachmittag, Tamid am Nachmittag ----------
 const HAUPTDIENSTE = { 'ketoret-morgen': ['Ketoret am Morgen', 13], 'tamid-nachmittag': ['Tamid am Nachmittag', 18], 'ketoret-nachmittag': ['Ketoret am Nachmittag', 11], 'ketoret-herstellen': ['Ketoret herstellen', 10] }; // prettier-ignore
@@ -1599,7 +1636,7 @@ async function altardienst(s, pruefe) {
 }
 async function mitdienen(s, pruefe) {
   // Torhüter: warten, fragen, den Flügel aufziehen
-  await waehleRolle(s, 'Sänger, Torhüter', MITTUN.torhueter, 'Von vorn');
+  await waehleRolle(s, 'Sänger, Trompeten', MITTUN.torhueter, 'Von vorn');
   let z = await morgen(s);
   pruefe('Torhüter: vor Tag draußen vor Nikanor', z.h < 6 && z.ort[0] > 190 && z.ort[0] < 200, z);
   pruefe('die Leiste nennt die Rolle', /Levi · Torhüter/.test(await s.locator('.bt-ort').textContent()));
@@ -1615,7 +1652,7 @@ async function mitdienen(s, pruefe) {
   z = await morgen(s);
   pruefe('der Flügel geht auf, und man geht mit ihm', (await offen()) >= 0.5 && z.ort[1] < 66 && z.ort[0] >= 192, z);
   // Sänger: eine falsche Antwort wird erklärt
-  await waehleRolle(s, 'Sänger, Torhüter', MITTUN.saenger, 'Auf dem Duchan');
+  await waehleRolle(s, 'Sänger, Trompeten', MITTUN.saenger, 'Auf dem Duchan');
   z = await morgen(s);
   pruefe('Sänger: beginnt beim gewählten Kapitel', /Wer singen darf/.test(z.titel), z);
   await bisMorgen(s, 'frage');
@@ -1624,7 +1661,7 @@ async function mitdienen(s, pruefe) {
   pruefe('falsch: erklärt, mit Quelle', z.lage === 'falsch' && /Rambam/.test(z.quelle), z);
   pruefe('jeder Dienst merkt sich seinen eigenen Stand', await s.evaluate(() => !!localStorage.minhal_3d_torhueter && !!localStorage.minhal_3d_saenger && !localStorage.minhal_3d_tamid)); // prettier-ignore
   // Kohen auf Wache: oben, mit offenen Fenstern
-  await waehleRolle(s, 'Sänger, Torhüter', MITTUN.kohenwache, 'Von vorn');
+  await waehleRolle(s, 'Sänger, Trompeten', MITTUN.kohenwache, 'Von vorn');
   await bisMorgen(s, 'frage');
   z = await morgen(s);
   pruefe('Kohen auf Wache: im Obergemach, kurz nach Mitternacht', z.ort[2] > 45 && z.h < 0.1, z);
@@ -1632,7 +1669,7 @@ async function mitdienen(s, pruefe) {
   await s.evaluate(() => P.e.setDay('2026-09-21', 10));
   await warte(s, 500);
   await s.click('.bt-ort');
-  await eintrag(s, 'Sänger, Torhüter').click();
+  await eintrag(s, 'Sänger, Trompeten').click();
   await warte(s, 200);
   await eintrag(s, MITTUN.segen).click();
   await warte(s, 200);

@@ -1,6 +1,7 @@
 // Die Dienstblätter (src/dienste/) zum Lesen: links die Liste, rechts das Blatt mit Ablauf, Wortlaut, Stellen, Annahmen,
 // Meinungen und Folgen. Der Text kommt unverändert aus den Blättern, denen auch Tagesablauf und Rollen folgen.
 // Auf schmalen Schirmen steht entweder die Liste oder das Blatt. ?blatt=ola öffnet ein Blatt gleich beim Laden.
+import { seitenZumBlatt } from '../daten/ausarbeitungen.js';
 import { zerlege } from '../daten/quellenangabe.js';
 import { neu, schreibe, setze, zeichen } from './betrachten/hilfen.js';
 import './dienstblaetter.css';
@@ -18,6 +19,14 @@ export const BLAETTER = [
       ['mincha', 'Mincha', () => import('../dienste/mincha.js')],
       ['ken', 'Tauben', () => import('../dienste/ken.js')],
       ['jom-kippur-blut', 'Das Blut an Jom Kippur', () => import('../dienste/jom-kippur-blut.js')],
+    ],
+  },
+  {
+    gruppe: 'Schabbat und Rosch Chodesch',
+    blaetter: [
+      ['mussaf-schabbat', 'Mussaf am Schabbat', () => import('../dienste/mussaf-schabbat.js')],
+      ['lechem-hapanim', 'Lechem HaPanim', () => import('../dienste/lechem-hapanim.js')],
+      ['mussaf-rosch-chodesch', 'Mussaf an Rosch Chodesch', () => import('../dienste/mussaf-rosch-chodesch.js')],
     ],
   },
   {
@@ -81,6 +90,18 @@ export function meinungen(l) {
       ),
     );
   return ul;
+}
+/** Verweise auf die ausgearbeiteten Seiten der Sammlungen, die zu diesem Blatt gehören */
+function seiten(id) {
+  const ul = neu('ul', 'db-liste db-seiten');
+  for (const s of seitenZumBlatt(id)) {
+    const a = neu('a', '', s.titel);
+    a.href = s.adresse;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    ul.append(neu('li', '', a, ` · ${s.sammlung}`));
+  }
+  return ul.childElementCount ? [teil('Ausgearbeitet in den Sammlungen', ul)] : [];
 }
 export const teil = (titel, ...inhalt) => neu('section', 'db-teil', neu('h3', '', titel), ...inhalt);
 
@@ -170,6 +191,7 @@ export function zeichneBlatt(b, S, tafel = []) {
     }
     blatt.append(teil('Wenn etwas schiefgeht', ul));
   }
+  blatt.append(...seiten(b.id));
   blatt.append(
     neu('p', 'db-schluss', `${b.dauerAnnahme ? `Zur Dauer: ${punkt(b.dauerAnnahme)} ` : ''}Zum Lernen gedacht; über die Ausführung entscheiden die Lehrer der Halacha.`), // prettier-ignore
   );
@@ -250,6 +272,8 @@ export function oeffneDienstblaetter(id = null) {
   if (!fenster.dialog.open) fenster.dialog.showModal();
   fenster.zeige(ALLE.has(id) ? id : null);
 }
+// Die Erklärung (erklaerung.js) ruft ein Blatt über dieses Ereignis auf; so bleibt die Reihenfolge der Stile, wie sie ist
+document.addEventListener('dienstblatt', (e) => oeffneDienstblaetter(e.detail));
 /** Menüeintrag für »☰« und die Rollen */
 export const blaetterEintrag = (gruppe) => ({
   text: 'Dienstblätter lesen',

@@ -223,12 +223,12 @@ button.db-wahl[aria-current] {
   font-size: 15px;
   line-height: 1.5;
 }
-.db-quelle a {
+:is(.db-quelle, .db-seiten) a {
   color: var(--ob-gold-hell);
   text-decoration-color: var(--ob-linie);
   text-underline-offset: 3px;
 }
-.db-quelle a:hover {
+:is(.db-quelle, .db-seiten) a:hover {
   text-decoration-color: currentColor;
 }
 .db-annahme b {

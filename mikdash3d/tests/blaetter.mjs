@@ -4,6 +4,7 @@
 import { readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { seitenZumBlatt } from '../src/daten/ausarbeitungen.js';
 const require = createRequire(import.meta.url);
 let pw;
 try {
@@ -60,7 +61,8 @@ await Promise.all(
             schritte: document.querySelectorAll('.db-ablauf > li').length,
             breit: f.scrollWidth > f.clientWidth,
             ohneStelle: [...f.querySelectorAll('.db-ablauf > li')].filter((l) => !l.querySelector('.db-quelle, .db-annahme')).length, // prettier-ignore
-            falsch: [...f.querySelectorAll('a')].filter((a) => !/^https:\/\/www\.sefaria\.org(\.il)?\//.test(a.href)).length, // prettier-ignore
+            falsch: [...f.querySelectorAll('a:not(.db-seiten a)')].filter((a) => !/^https:\/\/www\.sefaria\.org(\.il)?\//.test(a.href)).length, // prettier-ignore
+            seiten: [...f.querySelectorAll('.db-seiten a')].map((a) => a.href),
             oben: f.scrollTop,
           };
         });
@@ -68,6 +70,7 @@ await Promise.all(
         pruefe(!da.breit, `${wo} ${id}: breiter als der Schirm`);
         pruefe(!da.ohneStelle, `${wo} ${id}: ${da.ohneStelle} Schritte ohne Stelle oder Annahme`);
         pruefe(!da.falsch, `${wo} ${id}: ${da.falsch} Verweise führen nicht zu Sefaria`);
+        pruefe(`${da.seiten}` === `${seitenZumBlatt(id).map((q) => q.adresse)}`, `${wo} ${id}: Seiten der Sammlungen`);
         pruefe(!da.oben, `${wo} ${id}: beginnt nicht oben`);
         pruefe(!/undefined|NaN|\[object/.test(da.text), `${wo} ${id}: Lücke im Text`);
         const alles = [b.kurz, ...b.ablauf.flatMap((q) => [q.tut.slice(1), q.he, q.sagt?.he, q.annahme]), ...Object.values(b.folgen ?? {}).map((f) => f.geschieht)]; // prettier-ignore

@@ -3,6 +3,7 @@
 // Texte und Quellen kommen aus den Daten des Bestands; src/daten/stellen.js ergänzt nur genaue Stellen und Fehlendes.
 // Alles wird über textContent gesetzt, nie als HTML.
 import './erklaerung.css';
+import { BLATTNAME, blaetterZumDienst, seitenZumDienst } from '../daten/ausarbeitungen.js';
 import { zerlege } from '../daten/quellenangabe.js';
 import { STELLEN } from '../daten/stellen.js';
 import { BIK_SPECIES, BIK_STAGES, LAND_REGIONS, LAND_SITE_BY_ID, bikkurimEligibility, country } from '../data/orte.js';
@@ -264,6 +265,7 @@ function zuDienst(e) {
     stichwort: eintrag?.text && eigen ? e.desc : '',
     quellen: liste,
     meinung: eintrag?.meinung,
+    dienst: e.title,
     annahme: [...(eintrag?.annahme || []), 'Die Uhrzeit ist modelliert; die Quellen nennen vor allem die Reihenfolge.'],
   };
 }
@@ -560,6 +562,37 @@ function quellenliste(liste) {
   else s.append(neu('p', 'ob-erklaerung-keine', 'Keine Quelle gefunden: Annahme des Modells.'));
   return s;
 }
+/** Zu diesem Dienst: das Dienstblatt und die ausgearbeiteten Seiten der Sammlungen */
+function weiterlesen(titel) {
+  const blaetter = blaetterZumDienst(titel, plan),
+    seiten = seitenZumDienst(titel, plan),
+    erg = [];
+  for (const id of blaetter) {
+    const k = neu('button', 'ob-knopf ob-erklaerung-dialog', `Dienstblatt: ${BLATTNAME[id]}`);
+    k.type = 'button';
+    k.onclick = () => {
+      schliesseAlle();
+      document.dispatchEvent(new CustomEvent('dienstblatt', { detail: id }));
+    };
+    erg.push(k);
+  }
+  if (seiten.length) {
+    const s = neu('section', 'ob-erklaerung-teil ob-erklaerung-quellen ob-erklaerung-seiten'),
+      ul = neu('ul');
+    for (const q of seiten) {
+      const li = neu('li'),
+        a = neu('a', '', q.titel);
+      a.href = q.adresse;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      li.append(a, neu('span', 'ob-erklaerung-vermerk', q.sammlung));
+      ul.append(li);
+    }
+    s.append(neu('h4', '', 'Ausgearbeitet in den Sammlungen'), ul);
+    erg.unshift(s);
+  }
+  return erg;
+}
 /** Text, Meinungen und Annahmen eines Gegenstands; Sätze über das Modell stehen bei den Annahmen */
 function gliedere(g) {
   const { sachlich, modell } = teile(g.text);
@@ -609,6 +642,9 @@ export function mehr(el) {
   blatt.append(quellenliste(liste));
   if (meinung.length) blatt.append(abschnitt('Unterschiedliche Meinungen', meinung));
   if (annahme.length) blatt.append(abschnitt('Annahmen im Modell', annahme, 'ob-erklaerung-annahmen'));
+  // auch wenn die Karte den Ort zeigt und der Dienst darunter steht
+  const titelDesDienstes = g.dienst ?? (g.zusatz || []).map(([, z]) => z.dienst).find(Boolean);
+  if (titelDesDienstes) blatt.append(...weiterlesen(titelDesDienstes));
   const d = dialogknopf(g),
     alt = d && document.getElementById(d[0]);
   if (alt) {

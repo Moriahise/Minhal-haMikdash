@@ -141,8 +141,15 @@ const dienst = {
     ],
   },
   Musafim: {
-    text: 'Nach dem Tamid des Morgens folgen die zusätzlichen Korbanot dieses Tages. Was häufiger vorkommt, geht voran: erst Schabbat, dann Rosch Chodesch, dann Rosch HaSchana.',
+    text: 'Nach dem Tamid des Morgens folgen die zusätzlichen Korbanot dieses Tages. Was häufiger vorkommt, geht voran: erst Schabbat, dann Rosch Chodesch, dann Rosch HaSchana. Am Schabbat sind es zwei Lämmer, an Rosch Chodesch zwei Stiere, ein Widder und sieben Lämmer als Ola und ein Ziegenbock als Chatat. Im Bild geschieht jedes Tier für sich; an den übrigen Festen steht dafür noch ein Zeichen.',
     stellen: [
+      ['Bamidbar 28:9–15', 'die Tiere an Schabbat und Rosch Chodesch'],
+      ['Sewachim 10:2', 'das Blut der Chatat vor dem der Ola, die Glieder der Ola vor den Fettteilen der Chatat'],
+      ['Rambam Temidin uMusafin 4:9', 'am Schabbat dienen beim Mussaf dieselben wie beim Tamid des Morgens'],
+      [
+        'Rambam Temidin uMusafin 6:3',
+        'wo die Glieder liegen: der Mussaf im Osten der Rampe, Rosch Chodesch oben zwischen den Hörnern',
+      ],
       ['Sewachim 10:1', 'das Häufigere geht voran: Tamid, Schabbat, Rosch Chodesch, Rosch HaSchana'],
       ['Joma 33a', 'die Musafim folgen auf den Weinguss des Tamid'],
     ],
