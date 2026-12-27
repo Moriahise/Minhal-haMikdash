@@ -360,6 +360,34 @@ die Figur im Tagesablauf.
 **Nicht gespielt** wird an Jom Kippur, da dient der Kohen Gadol (Joma 1:2). Den Namen, den man beim Segen im Mikdasch sprach,
 nennt das Spiel nicht. Es dient dem Lernen und ist keine Anleitung zur Ausführung.
 
+## Sänger, Torhüter, Segen und Wache zum Mitspielen
+
+Vier weitere Dienste, 27 Schritte an einem gewöhnlichen Tag, in [`src/daten/leviim.js`](src/daten/leviim.js) und
+[`src/daten/kohanim.js`](src/daten/kohanim.js). Jeder Schritt trägt seine Quelle; die hebräischen Sätze sind im Urtext
+nachgelesen.
+
+| Was               | Regel                                                                                                                  | Quelle                                                |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Duchan            | mindestens zwölf Levi’im; sie singen mit dem Mund, die Instrumente spielen andere                                      | Arachin 2:6; 11a; Rambam, Klei HaMikdasch 3:3         |
+| Wer singt         | fünf Jahre Lernen; unfähig macht nur die Stimme, nicht das Alter und kein Makel                                        | Chullin 24a; Rambam, Klei HaMikdasch 3:7–8            |
+| Einsatz           | erst wenn der Wein gegossen wird; nach jedem Abschnitt Tekia, und das Volk wirft sich nieder                           | Arachin 11a; Tamid 7:3                                |
+| Lied              | der Psalm des Tages; zum Mussaf am Schabbat Haasinu in sechs Teilen, an Rosch HaSchana Psalm 81                        | Tamid 7:4; Rosch HaSchana 31a; Rambam, Temidin 6:9–10 |
+| Tore              | man öffnet und schließt auf das Wort des Aufsehers; beim Öffnen Tekia, Terua, Tekia                                    | Schekalim 5:1; Sukka 5:5; Rambam, Klei HaMikdasch 7:3 |
+| Jeder das Seine   | der Sänger hilft nicht dem Torhüter, der Torhüter nicht dem Sänger                                                     | Arachin 11b; Rambam, Klei HaMikdasch 3:10–11          |
+| Am Tor            | wem die Sühne noch fehlt, der bleibt vor der Ezrat Jisrael; beim Ketoret stellt das Haupt des Maamad sie an das Osttor | Kelim 1:8; Tamid 5:6; Rambam, Temidin 6:5             |
+| Am Abend          | der Kohen schließt innen, der Levi bleibt draußen                                                                      | Middot 1:9                                            |
+| Birkat Kohanim    | drei Verse als ein Segen, die Hände über dem Kopf; das Volk antwortet einmal am Ende; man wendet sich rechts herum     | Tamid 7:2; Sota 7:6; 40b; Rambam, Tefilla 14:9; 14:13 |
+| Kohanim auf Wache | an drei Orten, innen und oben, zur Ehre des Hauses; man schläft nicht in den Kleidern der Heiligkeit                   | Tamid 1:1; Middot 1:5; Rambam, Beit HaBechira 8:1–6   |
+
+**Die Flügel von Nikanor** drehen sich jetzt wirklich, morgens und abends. In den Nächten der Simchat Beit HaSchoewa bleibt
+das obere Tor offen (Sukka 5:2–4).
+
+**Annahmen:** dass die Flügel nach außen aufgehen, wie lange es dauert und dass zwei Mann genügen (Josephus nennt für ein
+solches Tor zwanzig, Bell. 6,5,3); wer an Nikanor steht und wo; Zahl und Weg derer, die am Osttor warten; die Fenster der
+beiden Obergemächer zum Hof; wo die Abschnitte des Liedes enden; dass ein Torhüter um Hilfe beim Singen gebeten wird.
+
+**Nicht gespielt** werden Lied und Segen an Jom Kippur. Der Name wird weder gesprochen noch ausgeschrieben.
+
 ## Geräte, Kijor und Kanal
 
 | Was               | Regel                                                            | Quelle                   |

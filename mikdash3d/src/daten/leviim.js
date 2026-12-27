@@ -332,7 +332,7 @@ export const TORHUETER = {
       tat: 'Aufziehen',
       dabei:
         'Alle Tore des Hofs waren mit Gold überzogen, nur die von Nikanor blieben aus Erz, des Wunders wegen, das an ihnen geschah.',
-      spruch: 'וּמֵהֶן שׁוֹעֲרִים, לִפְתֹּחַ שַׁעֲרֵי הַמִּקְדָּשׁ וּלְהָגִיף דַּלְתוֹתָיו',
+      spruch: 'וְיִהְיוּ מֵהֶן שׁוֹעֲרִין, לִפְתֹּחַ שַׁעֲרֵי הַמִּקְדָּשׁ וּלְהָגִיף דַּלְתוֹתָיו',
       quelle: 'Rambam, Klei HaMikdasch 3:2; Middot 2:3; Joma 3:10; 38a',
       annahme:
         'Dass sie nach außen aufgehen und zwei Mann genügen; Josephus nennt für ein solches Tor zwanzig (Bell. 6,5,3).',

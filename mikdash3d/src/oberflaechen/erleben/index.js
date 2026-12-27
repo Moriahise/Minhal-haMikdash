@@ -314,7 +314,7 @@ function beginneDienst(id, { nr = 0, ab = null, getan = [], selbst = false } = {
     dienst = DIENST.get(id),
     lage = mikdash.kammern,
     schritte = dienst.schritteAm(iso),
-    // Nicht jeden Tag gibt es dieselben Schritte: Gemerkt ist die Kennung.
+    // Nicht jeden Tag gibt es dieselben Schritte: Ein Kapitel beginnt bei seiner Kennung.
     erster = ab ? Math.max(0, schritte.findIndex((s) => s.id === ab)) : nr, // prettier-ignore
     kern = erzeugeTamid({
       dienste: events,

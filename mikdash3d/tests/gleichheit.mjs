@@ -38,7 +38,10 @@ const STADTTORE = [
   ],
   ['18.000 ringsum sind hier nicht', '18.000 ringsum sind nach Raschi zu 48:30 Ruten und hier nicht'],
 ];
-const alteSeite = STADTTORE.reduce(
+// Belegte Berichtigung im Kalender: Der Widder des Volkes an Jom Kippur ist der des Musaf (Rambam, Awodat Jom HaKippurim 1:1;
+// Joma 70b); 13.1 zählte ihn doppelt.
+const WIDDER = [[`Se'ir laShem + Ayil HaAm", { ayil: 1, seir: 1 }`, `Se'ir laShem", { seir: 1 }`]];
+const alteSeite = [...STADTTORE, ...WIDDER].reduce(
   (s, [von, nach]) => {
     if (s.split(von).length !== 2) throw Error('in 13.1 nicht genau einmal gefunden: ' + von);
     return s.replace(von, () => nach);

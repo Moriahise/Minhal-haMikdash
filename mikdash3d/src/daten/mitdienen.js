@@ -41,6 +41,9 @@ const heutige = (d) => (iso) => {
 };
 const JOM_KIPPUR = 'An Jom Kippur dient der Kohen Gadol allein (Joma 1:2; Rambam, Awodat Jom HaKippurim 1:2)';
 
+const ANDERS =
+  'An Jom Kippur ist der Dienst anders geordnet; diese Schritte gelten für die übrigen Tage (Wajikra 16; Joma 1–7)';
+
 /**
  * name      steht im Menü und in der Leiste; titel = Überschrift der Liste; speicher = wo die Häkchen liegen
  * ohneTafel der Kasten sagt, wo man ist; die Tafel des Ortes bleibt weg
@@ -76,7 +79,7 @@ export const MITDIENEN = [
     beginn: 'an der Kammer der Instrumente',
     ...SAENGER,
     schritteAm: heutige(SAENGER),
-    gesperrt: (iso) => (tagesplan(iso).fest.code.includes('yk') ? 'An Jom Kippur gibt es diesen Ablauf nicht' : null),
+    gesperrt: (iso) => (tagesplan(iso).fest.code.includes('yk') ? ANDERS : null),
   },
   {
     id: 'torhueter',
@@ -103,7 +106,7 @@ export const MITDIENEN = [
     beginn: 'beim Ruf der Magrefa',
     ...SEGEN,
     schritteAm: heutige(SEGEN),
-    gesperrt: (iso) => (tagesplan(iso).fest.code.includes('yk') ? 'An Jom Kippur gibt es diesen Ablauf nicht' : null),
+    gesperrt: (iso) => (tagesplan(iso).fest.code.includes('yk') ? ANDERS : null),
   },
   {
     id: 'kohenwache',
