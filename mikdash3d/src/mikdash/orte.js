@@ -340,10 +340,10 @@ export const ORTE = [
     'siegel',
     'Siegel und Nesachim',
     'חוֹתָמוֹת וּנְסָכִים',
-    [376.5, 115, 10],
+    [376.5, 115, 7],
     'Bei Jochanan zahlt man die Begleitopfer und bekommt ein Siegel; bei Achija tauscht man es gegen Mehl, Öl und Wein. Auf dem Siegel steht auch der Tag, gegen Betrüger. Am Abend, bevor die Tore schließen, rechnen beide ab: Was übrig ist, gehört dem Heiligtum; was fehlt, zahlt Jochanan aus Eigenem. Der Platz ist Annahme.',
     'Schekalim 5:3–5; Rambam, Klei HaMikdasch 7:10–13',
-    { ziel: [376, 9, 115], abstand: 26, yaw: 0.35, pitch: 0.3 },
+    { ziel: [376.5, 1.8, 114.6], abstand: 20, yaw: 2.05, pitch: 0.34 },
   ],
   [
     'chulda',
