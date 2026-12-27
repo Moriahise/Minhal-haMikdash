@@ -92,7 +92,8 @@ export function punktzeit(p, tag, opfer) {
     case 'p-spuelen':
       return am(0, 2 * g[2] - g[1] + 125 * SEK, set - 0.6);
   }
-  if (p.phase === 'p-vorbereitung' || ['anlass', 'art', 'tahara'].includes(p.id)) return am(-1, 14, 17);
+  if (p.phase === 'p-vorbereitung' || ['anlass', 'art', 'm-art', 'k-paar', 'tahara'].includes(p.id))
+    return am(-1, 14, 17);
   if (p.phase === 'vorbereitung') return am(0, Math.max(rise + 1.6, jachid - 0.8), jachid - 0.1);
   return am(0, jachid + 0.1, 15.2);
 }
@@ -121,6 +122,29 @@ const dauer = (id, { opfer }) => {
       'mincha-haktara': 19,
       nisuch: 8,
       hischtachawaja: 9,
+      'm-mass': 9,
+      'm-belila': 8,
+      'm-lischa': 9,
+      'm-afija': 12,
+      'm-petita': 10,
+      'm-jezika': 7,
+      'm-matan-lewona': 5,
+      'm-hagascha': 12,
+      'm-kemiza': 10,
+      'm-kli': 9,
+      'm-haktara': 22,
+      'k-schofar': 5,
+      'k-petachja': 5,
+      'k-uebergabe': 5,
+      'k-chatat': 9,
+      'k-hasaa': 6,
+      'k-mizui': 8,
+      'k-sowew': 10,
+      'k-ola': 9,
+      'k-dam': 7,
+      'k-rosch': 8,
+      'k-mura': 7,
+      'k-schissua': 9,
       'p-schechita': 14,
       'p-kabala': 8,
       'p-schefichat': 7,
@@ -366,7 +390,7 @@ export function erzeugeFahrplanspiel({ eltern, gang, regeln, wahl, uhr, anderesT
       }, 0.3);
     }
     const lang = dauer(p.id, wahl),
-      waehlt = /^(p-)?tier$/.test(p.id) && opfer.tiere.length > 1,
+      waehlt = (p.waehlt || /^(p-)?tier$/.test(p.id)) && opfer.tiere.length > 1,
       folgend = opfer.tiere[(opfer.tiere.indexOf(wahl.art) + 1) % opfer.tiere.length];
     aufgabe.zeige({
       lage: 'da',

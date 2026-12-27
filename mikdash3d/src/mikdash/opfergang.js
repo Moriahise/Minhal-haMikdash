@@ -41,6 +41,7 @@ import { arme } from './haende.js';
 import { aufWeg, laenge } from './handlung.js';
 import { ALTAR, HOEHE, standhoehe } from './masse.js';
 import { WASSER } from './stoffe.js';
+import { zeichneGabe } from './opfergang-gaben.js';
 import { brot, krug, zeichneHof } from './unterkunft.js';
 
 const K = 1.13,
@@ -107,6 +108,8 @@ export function erzeugeOpfergang() {
         animal3(m, was, x, y, z, zeit, 1.05);
     };
 
+    if (opfer === 'mincha' || opfer === 'ken')
+      return void zeichneGabe(m, { opfer, art, punkte, nr, t, bei, s, zeit, kamera, frau, nacht, ich, steh, tier });
     if (imHof(ich.y)) return void hof();
     const mitTier = pessach ? 'ohne-semicha' : 'positionieren';
     if (t(mitTier) < 0) amStrick();
@@ -382,7 +385,13 @@ export function erzeugeOpfergang() {
         for (const a of [-1.1, 1]) m.box(x + dx + a, y - 0.5, z, 0.16, 1, 1.5, '#5a3f27', 0);
         steh(ID + 7 + i, x + dx, y - 1.7, { role: 'levi', dreh: 0.25, z, clip: i ? 'Work' : 'Point' });
       }
-      ['#c8a04a', '#b9bcc0', '#8c5a3a', '#7a4b6a'].forEach((f, i) => m.cylinder(x - 3.4 + i * 0.5, y, z + 1.64, 0.16, 0.05, f, 12)); // prettier-ignore
+      // Vier Aufschriften: Egel, Sachar, Gedi, Chote (Schekalim 5:3). Deines liegt vorn.
+      const meins = gross ? 0 : 2;
+      ['#c8a04a', '#b9bcc0', '#8c5a3a', '#7a4b6a'].forEach((f, i) => {
+        const vorn = i === meins && s > 2;
+        m.cylinder(x - 3.4 + i * 0.5, y + (vorn ? 0.45 : 0), z + 1.64, vorn ? 0.2 : 0.16, 0.05, f, 12);
+        if (vorn) m.label('siegel', `Siegel »${['עֵגֶל', 'זָכָר', 'גְּדִי', 'חוֹטֵא'][i]}«`, x - 3.4 + i * 0.5, y + 0.45, z + 2.5, 'mikdash', 'altar'); // prettier-ignore
+      });
       krug(m, x + 1.9, y, z + 1.64, 0.7, '#8d8f58');
       krug(m, x + 2.7, y, z + 1.64, 0.75, '#7a3040');
       m.cylinder(x + 3.4, y, z + 1.64, 0.26, 0.22, '#a98555', 14, 0.36);

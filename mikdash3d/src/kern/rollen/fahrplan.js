@@ -42,6 +42,12 @@ const FEST = {
   rampenfuss: zu(150.6, 127, 143.6, 118.4, -0.36),
   'schau-tisch': zu(134.6, 116.4, 131.4, 113.6, -0.42),
   'schau-wein': zu(138.7, 116.4, 134.6, 90, 0.16),
+  schofarot: zu(211.6, 47, 211.4, 41.6, -0.2),
+  petachja: zu(213.8, 48.8, 216, 43, -0.22),
+  'm-tisch': zu(182.35, 106.6, 184, 106.6, -0.8),
+  'm-ofen': zu(182, 107.6, 184, 109.7, -0.62),
+  'schau-suedwest': zu(137.4, 98.8, 131.7, 94, -0.3),
+  'schau-suedost': zu(169.6, 97, 164.2, 88.4, 0.42),
   'p-hof': zu(177, 58, 150, 48, 0.02),
   'p-reihen': zu(163.4, 40.5, 150, 42, -0.06),
   'p-duchan': zu(181, 86, 174, 66, 0.04),
@@ -74,13 +80,14 @@ export function plaetzeFuer(ort, { opfer, art }) {
   if (AM_TIER[ort]) return AM_TIER[ort](...p, art);
   if (ort === 'schau-fleisch') return art === 'cattle' ? AM_TIER['schau-ring'](...p) : [[0, FLEISCHTISCH]];
   if (ort === 'schau-haken') return art === 'cattle' ? AM_TIER['schau-ring'](...p) : [[0, HAKENSICHT]];
+  if (ort === 'schau-asche') return [[0, FEST['schau-suedost']], [3.9, zu(165.2, 113.6, 160.2, 113.4, -0.5)]]; // prettier-ignore
   if (ort === 'schau-holacha')
     return [[0, opfer === 'chatat' ? zu(174, 92, 160, 112, 0.02) : zu(172.4, 74, 167.4, 60)]];
   if (ort === 'schau-zerika') return opfer === 'chatat' ? HOERNER : [[0, NORDOST], [7, SUEDWEST]]; // prettier-ignore
   return [[0, FEST[ort]]];
 }
 /** Alle Stationen (für die Prüfung) */
-export const STATIONEN = new Set([...Object.keys(FEST), ...Object.keys(AM_TIER), 'schau-haken', 'schau-fleisch', 'schau-holacha', 'schau-zerika']); // prettier-ignore
+export const STATIONEN = new Set([...Object.keys(FEST), ...Object.keys(AM_TIER), 'schau-haken', 'schau-fleisch', 'schau-asche', 'schau-holacha', 'schau-zerika']); // prettier-ignore
 
 const DA = 1.1, // so nah gilt eine Station als erreicht, wenn man selbst geht oder nicht weiterkommt
   GENAU = 0.2, // und so nah, wenn der Weg dorthin führt
@@ -91,7 +98,7 @@ const rund = (v) => Math.round(v * 4096) / 4096;
 const weit = (a, [x, y]) => Math.sqrt((a.x - x) * (a.x - x) + (a.y - y) * (a.y - y));
 
 /**
- * @param o.opfer Kennung aus OPFER; o.art 'sheep' | 'goat' | 'cattle'; o.frau; o.kammern
+ * @param o.opfer Kennung aus OPFER; o.art 'sheep' | 'goat' | 'cattle', bei Mincha und Tauben deren Art; o.frau; o.kammern
  * @param o.getan Kennungen schon abgehakter Punkte; o.nr Punkt, bei dem man beginnt (ab 0)
  */
 export function erzeugeFahrplan({ opfer, art, frau = false, kammern = 'mischna', getan = [], nr = 0 }) {

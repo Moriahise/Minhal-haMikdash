@@ -38,6 +38,7 @@ const TEILE = {
   'Kohen Asche': { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: kohenAsche },
   'Kohen Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: kohenTelefon },
   Fahrplan: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: fahrplan },
+  Gaben: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: gaben },
   'Fahrplan Telefon': {
     optionen: { viewport: { width: 390, height: 844 }, ...TELEFON },
     ablauf: (s, pruefe) => fahrplanTelefon('Toda', 62, s, pruefe),
@@ -1104,6 +1105,47 @@ const planlage = (s) =>
       zahl: document.querySelector('.er-fp-zahl')?.textContent,
     };
   });
+/** Mincha und Taubenpaar: die eigenen Wege, die Wahl der Art und jede Szene einmal gezeichnet */
+async function gaben(s, pruefe) {
+  await s.evaluate(() => P.e.setDay('2026-06-10', 9));
+  const zu = async (name, nr) => {
+    await s.click('.er-fp-kopf');
+    await s.locator('.er-fp-hin', { hasText: name }).first().click();
+    pruefe(`${name}: erreicht`, await amPunkt(s, nr), await planlage(s));
+  };
+  await waehleRolle(s, 'Mit einem Opfer', 'Mincha');
+  let z = await planlage(s);
+  pruefe('Mincha: 32 von 35 Punkten bei Solet', z.art === 'solet' && z.zahl === '0 von 32', z);
+  await zu('Art der Mincha', 1);
+  for (const [art, zahl] of [
+    ['machawat', 35],
+    ['marcheschet', 35],
+    ['challot', 34],
+    ['rekikin', 34],
+    ['solet', 32],
+    ['machawat', 35],
+  ]) {
+    // prettier-ignore
+    await druecke(s, true);
+    await warte(s, 700);
+    z = await planlage(s);
+    pruefe(`Wechsel zu ${art}`, z.art === art && z.nr === 1 && z.zahl === `0 von ${zahl}`, z);
+  }
+  const alle = await s.evaluate(async () => (await import('/src/daten/fahrplan.js')).fahrplanFuer({ opfer: 'mincha', art: 'machawat' }).map((p) => p.titel)); // prettier-ignore
+  for (const n of ['Lischa', 'Afija', 'Petita', 'Hagascha', 'Kemiza', 'Haktara'])
+    await zu(
+      alle.find((t) => t.startsWith(n)),
+      alle.findIndex((t) => t.startsWith(n)),
+    );
+  await waehleRolle(s, 'Mit einem Opfer', 'Ken');
+  z = await planlage(s);
+  pruefe('Ken: 35 Punkte, Turteltauben', z.art === 'tor' && z.zahl === '0 von 35', z);
+  const ken = await s.evaluate(async () => (await import('/src/daten/fahrplan.js')).fahrplanFuer({ opfer: 'ken', art: 'tor' }).map((p) => p.titel)); // prettier-ignore
+  for (const n of ['Die Tauben bekommen', 'Melika der Chatat', 'Melika der Ola', 'Kropf und Federn'])
+    await zu(n, ken.indexOf(n));
+  await s.waitForFunction(() => P.a.mikdash.fuss.kern.zustand.fahrplan.platz === 1);
+  pruefe('und der Blick folgt hinab zum Platz der Asche', true);
+}
 /** Lässt laufen, bis man an Punkt nr steht */
 const amPunkt = (s, nr) =>
   s
@@ -1150,7 +1192,7 @@ async function fahrplan(s, pruefe) {
   });
   pruefe('die Liste zeigt alle 63 Punkte', liste.offen && liste.punkte === 63 && liste.an === 1, liste);
   pruefe('was entfällt, nennt den Grund', liste.entfallen.length === 8 && liste.entfallen.every((l) => /Entfällt: .{10}/.test(l)), liste.entfallen); // prettier-ignore
-  pruefe('der Vergleich der sechs Opfer', liste.spalten === 7, liste.spalten);
+  pruefe('der Vergleich der acht Opfer', liste.spalten === 9, liste.spalten);
   await s.locator('.er-fp li', { hasText: 'Makellosigkeit' }).locator('input').check();
   z = await planlage(s);
   pruefe('ankreuzen, ohne dass es weitergeht', z.getan.includes('mumim') && z.nr === 1, z);

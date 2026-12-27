@@ -1607,6 +1607,7 @@ function volk(ab, bis, feier) {
       x = 178.5 + (i % 3) * 3;
     if (y > 37 && y < 50 && x > 180) return;
     if (y > 85 && y < 98 && x > 180) return;
+    if (WACHT.opfert && y > 101 && y < 112 && x > 180) return; // dort bereitet jemand seine Mincha (opfergang-gaben.js)
     besuch(
       2400 + i,
       i,

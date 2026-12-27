@@ -210,7 +210,9 @@ export function zugangsregel(menschen, kammern = 'mischna') {
         [vx, vy] = a.art === 'gehe' ? [a.vx, a.vy] : a.weg?.length ? [a.weg[0][0] - f.x, a.weg[0][1] - f.y] : [0, 0],
         l = Math.sqrt(vx * vx + vy * vy);
       if (l < 0.1 || haelt(menschen[id], zugangsstufe(f.x, f.y, kammern))) continue;
-      const r = haelt(menschen[id], zugangsstufe(f.x + (vx / l) * FUEHLT, f.y + (vy / l) * FUEHLT, kammern));
+      // Auf einem gesuchten Weg zählt nur, was vor dem nächsten Wegpunkt liegt: An der Grenze entlang darf man gehen.
+      const vor = a.art === 'gehe' ? FUEHLT : Math.min(FUEHLT, l),
+        r = haelt(menschen[id], zugangsstufe(f.x + (vx / l) * vor, f.y + (vy / l) * vor, kammern));
       if (!r) continue;
       if (a.art !== 'gehe') k.jetzt({ art: 'halt', wer: id });
       if (z.nr - m.gemeldet < 80) continue;

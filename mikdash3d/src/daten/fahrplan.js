@@ -7,7 +7,9 @@
 // taucht, bevor man den Hof betritt, Joma 3:3), die Übernachtung vor dem Verbrennen des Übriggebliebenen (das geschieht
 // erst am Tag danach).
 
-/** Die sechs Opferarten und worin sie sich unterscheiden */
+import { GABEN, GABENNAME, PHASEN_KEN, PHASEN_MINCHA, PUNKTE_KEN, PUNKTE_MINCHA } from './fahrplan-gaben.js';
+
+/** Die acht Opferarten und worin sie sich unterscheiden; Mincha und Tauben stehen in fahrplan-gaben.js */
 export const OPFER = [
   {
     id: 'ola',
@@ -78,10 +80,11 @@ export const OPFER = [
     ],
     quelle: 'Sewachim 5:8; Schemot 12:3–11',
   },
+  ...GABEN,
 ];
 export const OPFERART = new Map(OPFER.map((o) => [o.id, o]));
 export const MERKMALE = ['Semicha', 'Schlachtort', 'Auf den Altar', 'Für die Kohanim', 'Für den Eigentümer', 'Begleitopfer', 'Brote', 'Verzehr']; // prettier-ignore
-export const TIERNAME = { sheep: 'Schaf', goat: 'Ziege', cattle: 'Rind' };
+export const TIERNAME = { sheep: 'Schaf', goat: 'Ziege', cattle: 'Rind', ...GABENNAME };
 
 const MIT_NESACHIM = ['ola', 'schelamim', 'toda'],
   MIT_MAHL = ['schelamim', 'toda'],
@@ -285,7 +288,8 @@ export const PUNKTE = [
       MIT_NESACHIM.map((o) => [
         o,
         {
-          text: 'Geh rechts herum. Unterwegs zahlst du die Begleitopfer beim Jochanan, der über den Siegeln ist, und tauschst das Siegel bei Achija gegen Mehl, Öl und Wein.',
+          text: 'Geh rechts herum. Bei Jochanan zahlst du die Begleitopfer und bekommst ein Siegel, für Schaf und Ziege das mit der Aufschrift »Gedi«. Bei Achija tauschst du es gegen Mehl, Öl und Wein.',
+          rind: 'Geh rechts herum. Bei Jochanan zahlst du die Begleitopfer und bekommst ein Siegel, für ein Rind das mit der Aufschrift »Egel«. Bei Achija tauschst du es gegen Mehl, Öl und Wein.',
           quelle: 'Middot 2:2; Schekalim 5:3–4; Rambam, Klei HaMikdasch 7:9–12',
         },
       ]),
@@ -1382,17 +1386,29 @@ export const PUNKTE_PESSACH = [
  * @param w { opfer, art: 'sheep' | 'goat' | 'cattle', frau }
  */
 export function fahrplanFuer({ opfer = 'schelamim', art = 'sheep', frau = false } = {}) {
-  return (opfer === 'pessach' ? PUNKTE_PESSACH : PUNKTE).map(({ je, frau: f, fuer, sonst, rind, schaf, ...p }, i) => {
+  return (LISTEN[opfer]?.punkte ?? PUNKTE).map(({ je, jeArt, frau: f, fuer, nurArt, sonst, rind, schaf, ...p }, i) => {
     const eigen = { rind, schaf, ...je?.[opfer] },
-      e = { ...p, ...eigen, nr: i + 1, gilt: true, grund: null };
+      e = { ...p, ...eigen, ...jeArt?.[art], nr: i + 1, gilt: true, grund: null };
     if (art === 'cattle' && eigen.rind) e.text = eigen.rind;
     if (art === 'sheep' && eigen.schaf) e.text = eigen.schaf;
     delete e.rind;
     delete e.schaf;
     if (frau && f && !f.entfaellt) Object.assign(e, f);
-    if (fuer && !fuer.includes(opfer)) [e.gilt, e.grund] = [false, sonst];
+    if ((fuer && !fuer.includes(opfer)) || (nurArt && !nurArt.includes(art))) [e.gilt, e.grund] = [false, sonst];
     else if (frau && f?.entfaellt) [e.gilt, e.grund] = [false, f.entfaellt];
     return e;
   });
 }
-export const phasenFuer = (opfer) => (opfer === 'pessach' ? PHASEN_PESSACH : PHASEN);
+/** Punkte, die bei jedem Opfer gleich sind, holt { von } aus der großen Liste; eigene Felder gehen vor. */
+const mitGemeinsamen = (punkte) =>
+  punkte.map(({ von, ...eigen }) => {
+    if (!von) return eigen;
+    const { je, fuer, sonst, rind, schaf, ...p } = PUNKTE.find((q) => q.id === von);
+    return { ...p, ...eigen };
+  });
+const LISTEN = {
+  pessach: { punkte: PUNKTE_PESSACH, phasen: PHASEN_PESSACH },
+  mincha: { punkte: mitGemeinsamen(PUNKTE_MINCHA), phasen: PHASEN_MINCHA },
+  ken: { punkte: mitGemeinsamen(PUNKTE_KEN), phasen: PHASEN_KEN },
+};
+export const phasenFuer = (opfer) => LISTEN[opfer]?.phasen ?? PHASEN;

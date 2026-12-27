@@ -1,5 +1,5 @@
 // Prüft den Fahrplan des Pilgers ohne Bild: Sind alle Punkte da und belegt, ist jede Station zu Fuß erreichbar, führt jedes
-// Häkchen zum nächsten Punkt, und liegen die Stunden richtig? Für alle sechs Opfer, Mann und Frau.
+// Häkchen zum nächsten Punkt, und liegen die Stunden richtig? Für alle acht Opfer, Mann und Frau.
 // Start: node tests/fahrplan.mjs   (NUR=ola,pessach prüft nur diese)
 import {
   OPFER,
@@ -28,6 +28,7 @@ pruefe(PUNKTE_PESSACH.length === 44, `44 Punkte zu Pessach, nicht ${PUNKTE_PESSA
 for (const [liste, phasen] of [
   [PUNKTE, PHASEN],
   [PUNKTE_PESSACH, PHASEN_PESSACH],
+  ...['mincha', 'ken'].map((opfer) => [fahrplanFuer({ opfer }), phasenFuer(opfer)]),
 ]) {
   const ids = liste.map((p) => p.id);
   pruefe(new Set(ids).size === ids.length, 'Kennungen doppelt');
@@ -65,6 +66,13 @@ for (const [id, wahl, soll] of [
   ['nisuch', { opfer: 'chatat' }, false],
   ['achila', { opfer: 'toda' }, true],
   ['achila', { opfer: 'ola' }, false],
+  // Was man bei welcher Mincha tut (Menachot 6:3–4; Rambam, Maasse HaKorbanot 13:5–8)
+  ['m-lischa', { opfer: 'mincha', art: 'solet' }, false],
+  ['m-petita', { opfer: 'mincha', art: 'machawat' }, true],
+  ['m-belila', { opfer: 'mincha', art: 'rekikin' }, false],
+  ['m-belila', { opfer: 'mincha', art: 'challot' }, true],
+  ['m-jezika', { opfer: 'mincha', art: 'challot' }, false],
+  ['m-jezika', { opfer: 'mincha', art: 'rekikin' }, true],
 ])
   pruefe(punkt(id, wahl).gilt === soll, `${id} bei ${JSON.stringify(wahl)} soll ${soll ? 'gelten' : 'entfallen'}`);
 

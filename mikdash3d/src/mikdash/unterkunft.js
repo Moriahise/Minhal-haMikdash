@@ -1,7 +1,7 @@
 // Der Hof in Jerusalem, wie er zu sehen ist: Vorbereitung am Tag, Mahl und Nachtlager am Abend. Lage und Maße:
 // kern/unterkunft.js; alles daran ist ANNAHME.
 import { DINGE, HOF } from '../kern/unterkunft.js';
-import { PFLASTER as BELAG, QUADER as STEIN, WASSER } from './stoffe.js';
+import { PFLASTER as BELAG, QUADER as STEIN, SILBER, WASSER } from './stoffe.js';
 
 const Z = HOF.z,
   WAND = '#cdbb95',
@@ -68,8 +68,16 @@ export function brot(m, x, y, z, flach = false) {
   if (flach) m.ellipsoid(x, y, z + 0.03, 0.3, 0.3, 0.03, '#d6b47c', 12, 4);
   else m.ellipsoid(x, y, z + 0.08, 0.27, 0.22, 0.12, BROT, 11, 6);
 }
+/** Ein Häufchen Weihrauch: helle Körner aus Harz */
+export function lewona(m, x, y, z, k = 1) {
+  for (let i = 0; i < 16; i++) {
+    const a = i * 2.4,
+      r = 0.05 * Math.sqrt(i) * k;
+    m.ellipsoid(x + Math.cos(a) * r, y + Math.sin(a) * r, z + (0.07 - 0.012 * Math.sqrt(i)) * k, 0.045 * k, 0.04 * k, 0.035 * k, i % 3 ? '#f0dca4' : '#dcbf7a', 6, 4); // prettier-ignore
+  }
+}
 /** Mehl, Öl und Wein und bei der Toda die vierzig Brote (Menachot 7:1) */
-function vorrat(m, { nesachim, brote, gross }) {
+function vorrat(m, { nesachim, brote, gross, gabe }) {
   const { x, y, b, t } = DINGE.vorrat,
     h = 1.75;
   m.box(x - b, y - t, Z + h - 0.16, 2 * b, 2 * t, 0.16, HOLZ, 0);
@@ -80,6 +88,17 @@ function vorrat(m, { nesachim, brote, gross }) {
     m.ellipsoid(x + 1.1, y - 2.1, Z + h + 0.27 * k, 0.45 * k, 0.45 * k, 0.16 * k, '#f3ead0', 14, 6);
     krug(m, x + 1.1, y - 0.9, Z + h, 0.8 * k, '#8d8f58');
     krug(m, x + 1.1, y + 0.1, Z + h, 0.95 * k, '#7a3040');
+  }
+  if (gabe === 'mincha') {
+    // Mehl, ein Log Öl und eine Handvoll Weihrauch; daneben der silberne Korb (Rambam, Maasse HaKorbanot 13:12)
+    m.cylinder(x + 1.1, y - 1.6, Z + h, 0.34, 0.28, '#a98555', 16, 0.5);
+    m.ellipsoid(x + 1.1, y - 1.6, Z + h + 0.27, 0.45, 0.45, 0.16, '#f3ead0', 14, 6);
+    krug(m, x + 1.1, y - 0.5, Z + h, 0.7, '#8d8f58');
+    lewona(m, x + 1.15, y + 0.4, Z + h);
+    m.cylinder(x + 1, y + 1.6, Z + h, 0.36, 0.3, '#cfd4d8', 20, 0.52, SILBER);
+  } else if (gabe === 'ken') {
+    m.ellipsoid(x + 1, y - 0.3, Z + h + 0.12, 0.3, 0.24, 0.14, '#7a5a3a', 12, 6); // Beutel
+    for (let i = 0; i < 7; i++) m.cylinder(x + 1.15 + (i % 3) * 0.17, y + 0.2 + Math.floor(i / 3) * 0.2, Z + h, 0.085, 0.022, '#cfd4d8', 12, 0.085, SILBER); // prettier-ignore
   }
   if (brote)
     for (let i = 0; i < 40; i++) {
@@ -168,7 +187,7 @@ function lager(m) {
 }
 
 /**
- * Zeichnet den Hof. o: { zeit, nacht, nesachim, brote, gross, herd: null | 'topf' | 'spiess' | 'rest' | 'chametz', mahl,
+ * Zeichnet den Hof. o: { zeit, nacht, nesachim, brote, gross, gabe: 'mincha' | 'ken', herd: null | 'topf' | 'spiess' | 'rest' | 'chametz', mahl,
  * pessach, lehrer, steh }
  */
 export function zeichneHof(m, o) {

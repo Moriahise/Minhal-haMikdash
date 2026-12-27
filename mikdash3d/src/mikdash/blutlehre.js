@@ -84,35 +84,55 @@ function eine(w, t) {
     schild(m, 0, 'eine Gabe, dem Jesod gegenüber', x, A.y0 - 1, A.z + A.faden + 1.6);
   }
 }
-/** Ein Kohen mit einer Taube in beiden Händen */
-function taube({ m, steh }, x, y, z, d) {
-  steh(ID, x, y, { z, clip: 'CarryIdle', dreh: d });
-  const [dx, dy] = [Math.sin(d), Math.cos(d)],
-    [vx, vy, h] = [x + dx * 0.78, y + dy * 0.78, z + 2.2];
-  m.ellipsoid(vx, vy, h, 0.2, 0.2, 0.13, '#d9d6d0', 12, 7);
-  m.ellipsoid(vx - dx * 0.24, vy - dy * 0.24, h, 0.12, 0.12, 0.05, '#a7a9ad', 8, 4);
-  m.ellipsoid(vx + dx * 0.22, vy + dy * 0.22, h + 0.05, 0.075, 0.075, 0.075, '#b9b8b8', 8, 5);
+/** Eine Taube, sitzend oder gehalten; d = wohin sie schaut */
+export function zeichneTaube(m, x, y, z, d, art, k = 1) {
+  const [f, hals, fluegel] = art === 'tor' ? ['#c9a98c', '#d9b49a', '#9a7458'] : ['#d5d8dc', '#a9b7c4', '#aab0b8'],
+    [dx, dy] = [Math.sin(d) * k, Math.cos(d) * k];
+  m.ellipsoid(x, y, z + 0.13 * k, 0.17 * k, 0.17 * k, 0.13 * k, f, 12, 7);
+  m.ellipsoid(x - dx * 0.2, y - dy * 0.2, z + 0.13 * k, 0.1 * k, 0.1 * k, 0.045 * k, fluegel, 8, 4);
+  for (const s of [-1, 1]) m.ellipsoid(x + dy * 0.12 * s, y - dx * 0.12 * s, z + 0.16 * k, 0.09 * k, 0.09 * k, 0.09 * k, fluegel, 8, 5); // prettier-ignore
+  m.ellipsoid(x + dx * 0.15, y + dy * 0.15, z + 0.24 * k, 0.07 * k, 0.07 * k, 0.09 * k, hals, 8, 5);
+  m.ellipsoid(x + dx * 0.19, y + dy * 0.19, z + 0.33 * k, 0.062 * k, 0.062 * k, 0.058 * k, f, 8, 5);
+  m.beam(
+    [x + dx * 0.24, z + 0.33 * k, y + dy * 0.24],
+    [x + dx * 0.31, z + 0.32 * k, y + dy * 0.31],
+    0.014 * k,
+    '#4a4038',
+    5,
+  );
+}
+/** Ein Kohen mit einer Taube in beiden Händen; o = weitere Haltung für steh() */
+export function taube({ m, steh, id = ID, art = 'jona' }, x, y, z, d, o) {
+  steh(id, x, y, { z, clip: 'CarryIdle', dreh: d, ...o });
+  zeichneTaube(m, x + Math.sin(d) * 0.86, y + Math.cos(d) * 0.86, z + 2.2, d, art, 1.25);
+}
+/** Wo die Ola vom Vogel geschieht: auf dem Umgang, vor dem Horn im Südosten (Sewachim 6:5) */
+export const VOGELORT = { x: ECKEN.suedost.x - 0.42, y: ECKEN.suedost.y - 3.6, d: -Math.PI / 2 + 0.7 };
+/** Ihr Blut, an die obere Wand gedrückt, über dem roten Faden (Wajikra 1:15; Kinnim 1:1); u 0 … 1 */
+export function olaspur(m, u) {
+  const h = A.z + A.sowew + 1.7,
+    x = ECKEN.suedost.x - A.einzug + 0.02,
+    fleck = ECKEN.suedost.y - 2.5, // zwischen Kohen und Horn
+    k = Math.max(0, Math.min(1, u));
+  if (!k) return;
+  for (const [dy, b, l] of [[-0.34, 0.03, 0.45], [-0.2, 0.09, 0.8], [-0.04, 0.12, 1.1], [0.1, 0.05, 0.6], [0.2, 0.07, 0.95], [0.33, 0.03, 0.5]]) // prettier-ignore
+    m.quad([x, h - l * k, fleck + dy - b / 2], [x, h - l * k, fleck + dy + b / 2], [x, h, fleck + dy + b], [x, h, fleck + dy - b], '#7c1415', 0, [1, 0, 0]); // prettier-ignore
 }
 /** Vogel: Chatat unten im Südwesten, Ola oben im Südosten (Sewachim 6:2–5) */
 function vogel(w, t) {
   const { m, steh } = w,
     u = ECKEN.suedwest,
     o = ECKEN.suedost,
-    os = { x: o.x - 0.42, y: o.y - 3.6 },
-    fleck = o.y - 2.5; // zwischen Kohen und Horn
+    os = VOGELORT;
   if (t < 8) taube(w, STAND.suedwest[0] + 0.6, STAND.suedwest[1] - 0.7, HOEHE.kohanim, blickZu(STAND.suedwest, u));
   if (t > 2) wurfspur(m, 'suedwest', (t - 2) / 3, 0.2, 8, 0.34);
   if (t > 2 && t < 8) {
     schild(m, 0, 'Chatat: unter dem Faden', u.x - 1, u.y + 1, A.z + A.faden + 1.6);
   }
-  if (t > 8) taube(w, os.x, os.y, A.z + A.sowew, -Math.PI / 2 + 0.7);
+  if (t > 8) taube(w, os.x, os.y, A.z + A.sowew, os.d);
   if (t > 10) {
-    const h = A.z + A.sowew + 1.7,
-      x = o.x - A.einzug + 0.02,
-      k = Math.min(1, (t - 10) / 3);
-    for (const [dy, b, l] of [[-0.34, 0.03, 0.45], [-0.2, 0.09, 0.8], [-0.04, 0.12, 1.1], [0.1, 0.05, 0.6], [0.2, 0.07, 0.95], [0.33, 0.03, 0.5]]) // prettier-ignore
-      m.quad([x, h - l * k, fleck + dy - b / 2], [x, h - l * k, fleck + dy + b / 2], [x, h, fleck + dy + b], [x, h, fleck + dy - b], '#7c1415', 0, [1, 0, 0]); // prettier-ignore
-    schild(m, 1, 'Ola: oben, über dem Faden', o.x + 1, fleck, A.z + A.hoerner + 1.4);
+    olaspur(m, (t - 10) / 3);
+    schild(m, 1, 'Ola: oben, über dem Faden', o.x + 1, o.y - 2.5, A.z + A.hoerner + 1.4);
   }
 }
 /** Die inneren Chatot: der Rest kommt auf den westlichen Jesod (Sewachim 5:1–2; Joma 5:6). */
