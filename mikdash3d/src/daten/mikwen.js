@@ -376,8 +376,8 @@ export const MIKWEN = [
       {
         id: 'haus',
         ort: 'tuch',
-        text: 'Trockne dich ab, wärme dich und zieh dich an. Bis Sonnenuntergang bist du Tewul Jom und darfst die Ezrat Naschim noch nicht betreten; danach bist du rein.',
-        quelle: 'Kelim 1:8; Wajikra 22:7',
+        text: 'Trockne dich ab, wärme dich und zieh dich an. Bis die Sterne erscheinen, bist du Tewul Jom und darfst die Ezrat Naschim noch nicht betreten; danach bist du rein.',
+        quelle: 'Kelim 1:8; Wajikra 22:7; Berachot 2a',
       },
     ],
   },
