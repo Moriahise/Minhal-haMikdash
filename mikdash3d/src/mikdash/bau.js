@@ -22,7 +22,7 @@ import {
   bergboden,
 } from './masse.js';
 import { RESTORT, SCHALEN } from './blutdienst.js';
-import { KIJOR } from './geraete.js';
+import { KIJOR } from './geraetekarten.js';
 import { ORTE } from './orte.js';
 import { BAD, SCHIR, baueKammern, imNorden, kammeroeffnungen, schiroeffnungen } from './kammern.js';
 import {

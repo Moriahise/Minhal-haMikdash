@@ -1,5 +1,5 @@
 // Orte im maßstäblichen Modell mit Erklärung und Beleg. pos: [x, y, z], blick (wahlweise): Kameraeinstellung.
-import { GERAETE } from './geraete.js';
+import { GERAETE } from './geraetekarten.js';
 import { ASARA, HOEHE } from './masse.js';
 const M = ASARA.mitte;
 export const ORTE = [

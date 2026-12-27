@@ -24,7 +24,7 @@ async function seite(ansicht) {
   await p.goto(`${URL_NEU}?ansicht=${ansicht}`);
   await p.waitForFunction(() => globalThis.ritualReady);
   await p.evaluate(async () => {
-    const [e, a, g, m, o, q] = await Promise.all(
+    const [e, a, g, m, o, q, k] = await Promise.all(
       [
         'simulation/engine',
         'mikdash/ansicht',
@@ -32,11 +32,12 @@ async function seite(ansicht) {
         'scene/mesh3d',
         'mikdash/orte',
         'daten/quellenangabe',
+        'mikdash/geraetekarten',
       ].map((n) => import(`/src/${n}.js`)),
     );
     while (!m.DREI.renderer?.bereit) await new Promise((r) => setTimeout(r, 50));
     await m.DREI.renderer.bereit;
-    globalThis.P = { e, a, g, m, o, q };
+    globalThis.P = { e, a, g, m, o, q, k };
     e.sim.running = false;
     e.sim.speed = 86400;
     e.setDay('2026-06-10', 5);
@@ -58,7 +59,7 @@ const p = await seite('betrachten'),
 
 // ---- Karten ----
 const karten = await p.evaluate(() =>
-  P.g.GERAETE.map((g) => ({
+  P.k.GERAETE.map((g) => ({
     id: g.id,
     ganz: !!(g.name && /[א-ת]/.test(g.he) && g.text.length > 60 && g.gruppe && P.o.ORT.has(g.id)),
     stellen: P.q.zerlege(g.quelle).filter((s) => !s.adresse).length,

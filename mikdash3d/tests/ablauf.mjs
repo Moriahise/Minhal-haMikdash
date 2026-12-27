@@ -422,7 +422,7 @@ function einmaliges(name, r) {
   if (r.speed === 86400) return fehler; // dort nur in Stichproben abgetastet
   // In der Stufe Ruhig wird fast der ganze Tag dicht abgetastet; hier zählt jedes Ereignis.
   if (name === 'Jom Kippur') {
-    zahl('Terumat HaDeschen', liste('auf den Altar: machta', [3500]).length, 1);
+    zahl('Terumat HaDeschen', liste('auf den Altar: machta_leer', [3500]).length, 1);
     je('Holz auf den Altar', liste('auf den Altar: holz'), von(3520, 3527));
     zahl('Bekenntnisse mit je drei Verneigungen', wellen(liste('Prostrate kohen', [3964])), 9);
     zahl('Kohlen vom Altar', liste('auf den Altar: machta', [3900]).length, 1);
@@ -439,7 +439,7 @@ function einmaliges(name, r) {
   const lied = beginnt(/Shir shel Yom/),
     nach = beginnt(/Tamid · Nachmittag/),
     danach = r.plan.find(([, s]) => s > lied)[1];
-  zahl('Terumat HaDeschen', liste('auf den Altar: machta', [3500]).length, 1);
+  zahl('Terumat HaDeschen', liste('auf den Altar: machta_leer', [3500]).length, 1);
   je('Holz auf den Altar', liste('auf den Altar: holz'), von(3520, 3527));
   zahl('Kohlen für das Ketoret am Morgen', liste('auf den Altar: machta', [3481], 0, nach).length, 1);
   zahl('Kohlen für das Ketoret am Abend', liste('auf den Altar: machta', [3481], nach).length, 1);
@@ -454,7 +454,7 @@ function einmaliges(name, r) {
   zahl('Verneigungen des Volkes', wellen(liste('Prostrate pilger', null, 0, danach + 5)), 3);
   // Reihenfolge der Mischna
   const folge = [
-    ['Terumat HaDeschen', liste('auf den Altar: machta', [3500])],
+    ['Terumat HaDeschen', liste('auf den Altar: machta_leer', [3500])],
     ['Holz', liste('auf den Altar: holz', [3520])],
     ['Becher beim Tamid', liste('gibt ab: gefaess', [3541])],
     ['Schechita', liste('Slaughter kohen', [3540])],

@@ -2,7 +2,7 @@
 import { country } from '../../data/orte.js';
 import { ROOMS } from '../../data/raeume.js';
 import { mikdash } from '../../mikdash/ansicht.js';
-import { GERAETE } from '../../mikdash/geraete.js';
+import { GERAETE } from '../../mikdash/geraetekarten.js';
 import { BLICKE, ORTE } from '../../mikdash/orte.js';
 import { orbit3 } from '../../scene/mesh3d.js';
 import { roomView } from '../../ui/raumpanel.js';
