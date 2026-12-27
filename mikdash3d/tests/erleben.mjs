@@ -1289,8 +1289,9 @@ async function tamidTelefon(s, pruefe) {
       ) {
         // prettier-ignore
         // Auf dem Weg vorspulen; die Uhr bleibt trotzdem an der rechten Stelle stehen.
+        // Erst das nächste Bild abwarten: Springt die Uhr zu weit auf einmal, gilt sie als verstellt.
         if (k.dataset.lage === 'kommt') P.e.sim.h += 1.5 / 3600;
-        await new Promise((r) => setTimeout(r, 40));
+        await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
       }
       const b = document.querySelector('.er-kasten').getBoundingClientRect(),
         t = [...document.querySelectorAll('.er-tat')]
