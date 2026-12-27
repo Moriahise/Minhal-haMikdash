@@ -6,6 +6,7 @@
 // und Größe der Flecken. Zeichnen heißt hier immer: in ein Netz mit quad, beam, ellipsoid … (scene/mesh3d.js).
 import { ALTAR, HOEHE } from './masse.js';
 export { SCHALEN } from './masse.js';
+export { FRISCH };
 import { WASSER } from './stoffe.js';
 
 const { sin, cos, min, max, floor } = Math,

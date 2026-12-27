@@ -45,8 +45,16 @@ let w,
   m,
   T,
   f,
+  weiter = false, // zeichnet gerade die, deren Zeit nicht stehen bleibt
   verneigung = 0; // Stand des Niederwerfens im Hof Jisraels, 0 = keines
+/**
+ * Jemand sieht den Dienst mit den Augen eines Kohen (oberflaechen/erleben/tamid.js): id = wessen Platz er einnimmt, der wird
+ * nicht gezeichnet; stand = wo jener gerade ist und was er tut; steht = die Uhr wartet auf ihn, alle halten inne; versatz =
+ * Sekunden, die für die Pilger draußen trotzdem vergangen sind.
+ */
+const AUGE = { id: null, stand: null, steht: false, versatz: 0 };
 function beginne(zeug, uhr) {
+  AUGE.stand = null;
   w = zeug;
   m = zeug.m;
   f = uhr.speed / 24;
@@ -55,6 +63,14 @@ function beginne(zeug, uhr) {
 }
 
 // ---------- Zeichnen ----------
+/** Für alle, die nicht mit dem Dienst innehalten: das Volk und die Pilger */
+function laufend(fn) {
+  T += AUGE.versatz;
+  weiter = true;
+  fn();
+  weiter = false;
+  T -= AUGE.versatz;
+}
 /** Das Volk im Hof wirft sich nieder; u = Stand der Bewegung (0 bis 1). Gibt den Stand zurück. */
 function verneige(u) {
   if (u !== undefined) verneigung = u;
@@ -64,17 +80,22 @@ function male(id, p, o = {}) {
   if (!p) return null;
   const { s } = p,
     prop = p.prop ?? undefined,
+    geht = p.geht && (weiter || !AUGE.steht),
     still = !s.clip && !p.geht,
     d = p.d + (still && s.d !== null && !s.starr && p.dauer > 6 ? schau(id, T) : 0);
+  if (id === AUGE.id) {
+    AUGE.stand = { ...p, prop, t: T, z: (o.boden ?? hoehe(p.x, p.y)) + p.hub };
+    return p;
+  }
   w.steh(id, p.x, p.y, {
     ...o,
-    clip: p.geht ? (prop ? 'Carry' : 'Walk') : s.clip || (prop ? 'CarryIdle' : 'Idle'),
+    clip: geht ? (prop ? 'Carry' : 'Walk') : s.clip || (prop ? 'CarryIdle' : 'Idle'),
     ...(s.instrument ? { instrument: s.instrument, clip: undefined } : {}),
     ...(s.phase !== undefined ? { phase: s.phase, takt: 0 } : {}),
     // einmal = Länge der Bewegung: Sie läuft in der Zeit des Schritts genau einmal ab.
     ...(s.einmal && !p.geht ? { seit: (p.vor * s.einmal) / p.dauer } : {}),
     prop,
-    bewegt: p.geht,
+    bewegt: geht,
     dreh: d,
     z: (o.boden ?? hoehe(p.x, p.y)) + p.hub,
   });
@@ -100,7 +121,7 @@ function zeige(id, ab, bis, start, schritte, o) {
 }
 function zeigeTier(art, id, ab, bis, start, schritte, k = 1) {
   const p = T < ab ? null : stelle(planen(start, durchMoked(start, schritte), ab, bis), T);
-  if (p) w.tier(art, id, p.x, p.y, p.d, p.geht, hoehe(p.x, p.y), { k });
+  if (p) w.tier(art, id, p.x, p.y, p.d, p.geht && !AUGE.steht, hoehe(p.x, p.y), { k });
   return p;
 }
 const reihe = (n, fn) => {
@@ -150,6 +171,7 @@ const INS_OSTTOR = [
 ];
 
 export {
+  AUGE,
   AUS_DEM_HAUS,
   CHULDA_O,
   CHULDA_W,
@@ -184,6 +206,7 @@ export {
   durchMoked,
   f,
   floor,
+  laufend,
   m,
   male,
   max,

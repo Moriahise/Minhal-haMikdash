@@ -1,0 +1,557 @@
+// Die eigenen Hände: Arme aus den eigenen Augen und was sie halten. Der Fahrplan des Pilgers nutzt nur die Arme; wer das
+// Tamid mitspielt (oberflaechen/erleben/tamid.js), sieht dazu Gerät und Handgriff jedes Schritts.
+//
+// Belegt ist, womit und wie gehandelt wird, soweit es in daten/tamid.js steht. ANNAHME sind Haltung und Tempo der Hände.
+import { Mesh3D } from '../scene/mesh3d.js';
+import { FRISCH, WEINROT, glied } from './blutdienst.js';
+import { FORMEN } from './geraete.js';
+import { BRONZE, F, GOLDM, HOLZ, LEUCHT, SILBER } from './stoffe.js';
+
+const { sin, cos, min, max, PI, hypot } = Math,
+  klemme = (v) => max(0, min(1, v)),
+  weich = (u) => ((u = klemme(u)), u * u * (3 - 2 * u)),
+  misch = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
+
+/** Ein rundes Glied von a nach b mit weichem Schatten; ra, rb = Halbmesser an den Enden */
+function aermel(m, a, b, ra, rb, farbe, teile = 18) {
+  const l = hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1,
+    t = a.map((v, i) => (b[i] - v) / l),
+    quer = Math.abs(t[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0],
+    kreuz = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]],
+    e1 = kreuz(t, quer),
+    e1l = hypot(...e1),
+    u = e1.map((v) => v / e1l),
+    v = kreuz(t, u),
+    ring = (p, r, i) => {
+      const w = (i / teile) * 2 * PI;
+      return p.map((q, k) => q + (u[k] * cos(w) + v[k] * sin(w)) * r);
+    };
+  for (let i = 0; i < teile; i++) {
+    const ab = m.data.length;
+    m.quad(ring(a, ra, i), ring(b, rb, i), ring(b, rb, i + 1), ring(a, ra, i + 1), farbe, 0);
+    for (let k = ab; k < m.data.length; k += 10) {
+      // die Richtung von der Mitte weg
+      const p = [0, 1, 2].map((j) => m.data[k + j] - a[j]),
+        s = p.reduce((q, w, j) => q + w * t[j], 0),
+        n = p.map((w, j) => w - s * t[j]),
+        nl = hypot(...n) || 1;
+      for (let j = 0; j < 3; j++) m.data[k + 3 + j] = n[j] / nl;
+    }
+  }
+}
+
+/**
+ * Beide Arme aus den eigenen Augen: von den Schultern bis zu den Händen bei links und rechts ([x, z, y]; null = keiner).
+ * griff = die Finger sind geschlossen, zeigt = nur der Zeigefinger ist gestreckt; je [links, rechts]
+ */
+export function arme(m, { auge: [ax, az, ay], d }, links, rechts, frau, { griff = [], zeigt = [] } = {}) {
+  const [sx, sy] = [sin(d), cos(d)],
+    stoff = frau ? '#8b6f6a' : '#d8cbb0';
+  [links, rechts].forEach((hand, i) => {
+    if (!hand) return;
+    const s = i ? -1 : 1, // rechts liegt bei −cos d
+      schulter = [ax + sy * 0.46 * s - sx * 0.12, az - 0.62, ay - sx * 0.46 * s - sy * 0.12],
+      ell = [0, 1, 2].map((k) => schulter[k] + (hand[k] - schulter[k]) * 0.52 + (k === 1 ? -0.12 : 0)),
+      // so weit vor der Hand, dass die Faust nicht im Ärmel steckt
+      bis = max(0.4, 1 - 0.2 / (hypot(...hand.map((q, k) => q - ell[k])) || 1)),
+      gelenk = [0, 1, 2].map((k) => ell[k] + (hand[k] - ell[k]) * bis);
+    aermel(m, schulter, ell, 0.18, 0.155, stoff);
+    m.ellipsoid(ell[0], ell[2], ell[1], 0.155, 0.155, 0.155, stoff, 16, 10);
+    aermel(m, ell, gelenk, 0.155, 0.115, stoff);
+    aermel(m, gelenk, hand, 0.072, 0.07, '#c08f6b', 12);
+    m.ellipsoid(gelenk[0], gelenk[2], gelenk[1], 0.112, 0.112, 0.112, stoff, 16, 10); // der Ärmel endet geschlossen
+    // Handrücken und Finger, nach vorn gespreizt
+    m.ellipsoid(hand[0], hand[2], hand[1], 0.12, 0.12, griff[i] ? 0.09 : 0.055, '#c99a75', 14, 8);
+    for (let f = -2; f <= 2; f++) {
+      const daumen = f === -2 * s,
+        streckt = zeigt[i] ? f === -s : !griff[i],
+        w = d + f * (streckt && !zeigt[i] ? 0.2 : 0.3) * (zeigt[i] && streckt ? 0 : 1) + (daumen ? -0.7 * s : 0),
+        l = (daumen ? 0.18 : 0.27 - Math.abs(f) * 0.02) * (streckt ? (zeigt[i] ? 1.25 : 1) : 0.52);
+      m.beam([hand[0], hand[1] + 0.01, hand[2]], [hand[0] + sin(w) * l, hand[1] - (streckt ? 0.045 : 0.075), hand[2] + cos(w) * l], 0.03, '#c99a75', 6); // prettier-ignore
+    }
+  });
+}
+
+// ---------- Was man in Händen hält ----------
+// Gebaut wie in geraete.js: Höhe nach oben, vorn liegt bei −y, damit der Stiel zu einem her zeigt.
+const kohlen = (m, x0, x1, y0, y1, z) => {
+  for (let i = 0; i < 26; i++) {
+    const u = (i * 0.7549 + 0.2) % 1,
+      v = (i * 0.5698 + 0.13) % 1,
+      heiss = i % 3;
+    m.ellipsoid(x0 + (x1 - x0) * u, y0 + (y1 - y0) * v, z + 0.02 * (i % 4), 0.06, 0.055, 0.045, ['#4a3a34', '#d9501c', '#f08a2c'][heiss], 6, 4, heiss ? LEUCHT : 0); // prettier-ignore
+  }
+};
+const pfanne = (farbe, stoff) => (m) => {
+  m.box(-0.3, -0.62, 0.02, 0.6, 0.72, 0.03, farbe, stoff);
+  for (const x of [-0.3, 0.27]) m.box(x, -0.62, 0.05, 0.03, 0.72, 0.13, farbe, stoff);
+  m.box(-0.3, 0.07, 0.05, 0.6, 0.03, 0.13, farbe, stoff);
+  m.beam([0, 0.1, 0.08], [0, 0.07, 0.95], 0.04, farbe, 8, stoff);
+  m.ellipsoid(0, 0.95, 0.07, 0.05, 0.05, 0.05, farbe, 8, 6, stoff);
+};
+const EIGENE = {
+  ...FORMEN,
+  pfanne_silber: pfanne(F.silber, SILBER),
+  pfanne_gold: pfanne(F.gold, GOLDM),
+  glut: (m) => kohlen(m, -0.24, 0.24, -0.56, 0.03, 0.08),
+  blut: (m) => m.cylinder(0, 0, 0.17, 0.235, 0.012, FRISCH, 20, 0.235),
+  weinspiegel: (m) => m.cylinder(0, 0, 0.5, 0.1, 0.01, WEINROT, 14, 0.1),
+  /** Schaufel des Altars: Blatt vorn, Stiel zu einem her */
+  magrefa(m) {
+    m.beam([0, 0, 0.55], [0, 0, -2], 0.045, F.bronze, 8, BRONZE);
+    m.ellipsoid(0, 0.55, 0, 0.05, 0.05, 0.05, F.bronze, 8, 6, BRONZE);
+    m.box(-0.27, -2.6, -0.03, 0.54, 0.64, 0.05, F.bronze, BRONZE);
+    for (const x of [-0.27, 0.23]) m.box(x, -2.6, 0.02, 0.04, 0.64, 0.09, F.bronze, BRONZE);
+  },
+  scheit(m) {
+    for (const [x, z, f] of [
+      [-0.13, 0, '#8a6844'],
+      [0.12, 0.01, '#9b7750'],
+      [0, 0.17, '#7d5c3b'],
+    ]) {
+      m.beam([x, z, 0.75], [x * 0.9, z + 0.02, -0.85], 0.11, f, 8, HOLZ);
+      m.ellipsoid(x * 0.9, -0.85, z + 0.02, 0.1, 0.012, 0.1, '#caa77a', 8, 5);
+    }
+  },
+  messer(m) {
+    m.beam([0, 0, 0.2], [0, 0, -0.06], 0.04, '#6b4a2f', 8);
+    m.ellipsoid(0, 0.2, 0, 0.04, 0.02, 0.04, '#6b4a2f', 8, 5);
+    m.box(-0.012, -0.66, -0.05, 0.024, 0.6, 0.11, F.silber, SILBER);
+  },
+  /** Eine silberne Trompete, das Mundstück am Ursprung (Bamidbar 10:2) */
+  chazozra(m) {
+    m.cylinder(0, 0, -0.025, 0.05, 0.05, F.silber, 12, 0.05, SILBER);
+    m.beam([0, 0, 0], [0, 0, -1.55], 0.045, F.silber, 10, SILBER);
+    for (let i = 0; i < 5; i++) m.beam([0, 0, -1.5 - i * 0.06], [0, 0, -1.58 - i * 0.06], 0.05 + i * 0.032, F.silber, 14, SILBER); // prettier-ignore
+  },
+  /** Der Löffel mit dem gehäuft vollen Basach darin (Tamid 5:4) */
+  kaf_voll(m) {
+    FORMEN.kaf(m);
+    m.ellipsoid(0, 0, 0.19, 0.125, 0.125, 0.06, '#8a5a35', 12, 5);
+  },
+  ketoret(m) {
+    m.ellipsoid(0, 0, 0, 0.2, 0.15, 0.085, '#8a5a35', 14, 7);
+    for (let i = 0; i < 14; i++) m.ellipsoid(0.15 * cos(i * 2.4) * ((i % 5) / 5), 0.1 * sin(i * 2.4), 0.07, 0.03, 0.03, 0.02, i % 2 ? '#a06c40' : '#6f4527', 5, 3); // prettier-ignore
+  },
+  glied_kopf: (m) => glied(m, 'glied_kopf', 0, 0, 0, 1.05),
+  /** Zange für die Dochte */
+  zange(m) {
+    for (const s of [-1, 1]) m.beam([s * 0.05, 0, 0.12], [s * 0.012, 0.02, -0.42], 0.018, F.gold, 6, GOLDM);
+    m.ellipsoid(0, -0.43, 0.02, 0.022, 0.04, 0.022, '#e9e2cf', 6, 4);
+  },
+  /** Der goldene Teni, ehe die Asche darin ist: innen dunkel */
+  teni_leer(m) {
+    m.cylinder(0, 0, 0, 0.26, 0.5, F.gold, 20, 0.36, GOLDM);
+    m.cylinder(0, 0, 0.5, 0.36, 0.05, '#f3cc68', 20, 0.38, GOLDM);
+    m.cylinder(0, 0, 0.545, 0.34, 0.01, '#6a4a16', 20, 0.34);
+  },
+  asche: (m) => m.ellipsoid(0, 0, 0, 0.19, 0.14, 0.07, '#8d867d', 12, 6),
+};
+const gebaut = new Map();
+function netz(form) {
+  if (!gebaut.has(form)) {
+    const n = new Mesh3D();
+    EIGENE[form](n);
+    gebaut.set(form, n.finish().vertices.slice());
+  }
+  return gebaut.get(form);
+}
+/** Setzt eine Form an p = [x, z, y]; d = wohin ihr vorderes Ende zeigt, kipp = so weit neigt es sich nach vorn unten */
+function halte(m, form, p, d, { kipp = 0, roll = 0, k = 1 } = {}) {
+  const f = [sin(d), 0, cos(d)],
+    r = [-cos(d), 0, sin(d)],
+    [ck, sk, cr, sr] = [cos(kipp), sin(kipp), cos(roll), sin(roll)],
+    vorn = [f[0] * ck, -sk, f[2] * ck],
+    auf = [f[0] * sk, ck, f[2] * sk],
+    rechts = r.map((v, i) => v * cr - auf[i] * sr),
+    oben = r.map((v, i) => v * sr + auf[i] * cr),
+    ecken = netz(form).slice();
+  for (let i = 0; i < ecken.length; i += 10) {
+    const [x, z, y, nx, nz, ny] = ecken.subarray(i, i + 6);
+    for (let a = 0; a < 3; a++) {
+      ecken[i + a] = p[a] + (rechts[a] * x + oben[a] * z - vorn[a] * y) * k;
+      ecken[i + 3 + a] = rechts[a] * nx + oben[a] * nz - vorn[a] * ny;
+    }
+  }
+  m.haenge(ecken);
+}
+
+// ---------- Haltungen ----------
+/** Wie das, was im Tagesablauf getragen wird, aus der Nähe aussieht */
+const FORM = {
+  machta: ['pfanne_silber', 'glut'],
+  machta_gold: ['pfanne_gold', 'glut'],
+  misrak: ['misrak'],
+  gefaess: ['becher'],
+  oelkrug: ['krug_gold'],
+  korb: ['teni'],
+  kaf: ['kaf_voll'],
+  kaf_leer: ['kaf'],
+  wein: ['krug_gold', 'weinspiegel'],
+  holz: ['scheit'],
+};
+/** Womit gehandelt wird, wenn im Tagesablauf nichts mehr in der Hand liegt; dazu die Art des Handgriffs */
+const HANDGRIFF = {
+  kijor: ['waschen'],
+  tapuach: ['harken'],
+  holz: ['ablegen', 'holz'],
+  'zweite-maaracha': ['ablegen', 'holz'],
+  geraete: ['ablegen', 'krug_silber'],
+  lamm: ['fuehren'],
+  traenken: ['reichen'],
+  teni: ['schoepfen'],
+  'fuenf-lampen': ['richten', 'kus'],
+  hafschata: ['schneiden', 'messer'],
+  nituach: ['schneiden', 'messer'],
+  'zwei-lampen': ['richten', 'oelkrug'],
+  rampe: ['ablegen', 'glied_kopf'],
+  kohlen: ['harken'],
+  umfuellen: ['umfuellen'],
+  magrefa: ['werfen', 'magrefa'],
+  glut: ['ausbreiten'],
+  ketoret: ['streuen', 'ketoret'],
+};
+const NACH_HALTUNG = {
+  Point: 'zeigen',
+  Hold: 'halten',
+  Slaughter: 'schneiden',
+  Receive: 'empfangen',
+  Throw: 'sprengen',
+  Pour: 'giessen',
+  Prostrate: 'niederwerfen',
+  Bless: 'segnen',
+  Trumpet: 'blasen',
+};
+/** Mit einer Hand am Stiel oder Henkel, sonst mit beiden Händen */
+const EINHAENDIG = new Set(['kaf', 'messer', 'becher', 'kus', 'krug_gold', 'krug_silber']);
+
+/**
+ * @param m bewegte Schicht
+ * @param o.kamera { auge: [x, z, y], d, neige }
+ * @param o.schritt aus daten/tamid.js
+ * @param o.stand Stelle des Dienenden (mikdash/szene.js, AUGE.stand)
+ * @param o.tut die Handlung läuft; o.s Sekunden seit ihrem Beginn (−1 davor); o.zeit Sekunden des Bildes
+ */
+export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
+  const { auge, d, neige } = kamera,
+    { clip } = stand.s,
+    griffe = HANDGRIFF[schritt.id],
+    art = tut && !(stand.geht && schritt.id !== 'lamm') ? (NACH_HALTUNG[clip] ?? griffe?.[0]) : null,
+    traegt = [stand.prop ?? []].flat(),
+    ding = (traegt.length && schritt.geraet) || traegt[0] || griffe?.[1],
+    formen = ding ? (FORM[ding] ?? [ding]).filter((f) => EIGENE[f]) : [];
+  if (traegt.includes('blut')) formen.push('blut');
+  if (schritt.id === 'kohlen' && !(tut && s > 4)) formen.splice(1);
+  if (schritt.id === 'teni') formen.splice(0, 9, 'teni_leer');
+  // Teni und Kus stehen noch da, bis man sie nimmt (Tamid 6:1).
+  if (schritt.id.endsWith('-holen') && !tut && !stand.geht) {
+    const [x, y] = schritt.schau;
+    return halte(m, schritt.geraet, [x, stand.z + 0.08 + (schritt.id === 'kus-holen' ? 0.6 : 0), y], d);
+  }
+
+  // Vorn, rechts und oben aus Sicht der Augen; nach oben gehen die Hände nicht mit.
+  const n = max(-1.05, min(0, neige)) * 0.88,
+    f = [sin(d) * cos(n), sin(n), cos(d) * cos(n)],
+    r = [-cos(d), 0, sin(d)],
+    o = [-sin(d) * sin(n), cos(n), -cos(d) * sin(n)],
+    P = (rechts, oben, vorn) => auge.map((a, i) => a + r[i] * rechts + o[i] * oben + f[i] * vorn),
+    schwank = stand.geht ? 0.03 * sin(zeit * 6.2) : 0.008 * sin(zeit * 1.4),
+    u = clip && !stand.geht && stand.dauer ? klemme(stand.vor / stand.dauer) : klemme(s / schritt.dauer), // Stand der Bewegung
+    v = klemme(s / schritt.dauer);
+  /** Ein Punkt der Welt, so weit der Arm reicht */
+  const hin = (ziel, weit = 1.75) => {
+    const p = [ziel[0], ziel[2], ziel[1]],
+      ab = p.map((q, i) => q - auge[i]),
+      l = hypot(...ab);
+    return l <= weit ? p : ab.map((q, i) => auge[i] + (q / l) * weit);
+  };
+  const zeige = (p, opt = {}, blick = d) => formen.forEach((form) => halte(m, form, p, blick, opt));
+  const beide = (p, breit, griff = true) => {
+    const seite = (k) => p.map((q, i) => q + r[i] * breit * k);
+    arme(m, kamera, seite(-1), seite(1), false, { griff: [griff, griff] });
+  };
+  /** Getragen: vor der Brust, mit beiden Händen oder am Griff */
+  const trage = (p = P(0.02, -0.62 + schwank, 1.3)) => {
+    if (!formen.length) return;
+    const form = formen[0];
+    if (form === 'magrefa') {
+      const q = P(0.32, -0.62 + schwank, 0.95);
+      zeige(q, { kipp: -0.32 });
+      arme(m, kamera, P(0.14, -0.42 + schwank, 1.45), q, false, { griff: [true, true] });
+    } else if (form.startsWith('pfanne')) {
+      zeige(P(0.12, -0.62 + schwank, 1.55));
+      arme(m, kamera, P(0, -0.66 + schwank, 0.95), P(0.13, -0.6 + schwank, 0.72), false, { griff: [true, true] });
+    } else if (form === 'chazozra') {
+      zeige(P(0.3, -0.5 + schwank, 0.9), { kipp: -0.5 });
+      arme(m, kamera, null, P(0.3, -0.52 + schwank, 1), false, { griff: [true, true] });
+    } else if (EINHAENDIG.has(form)) {
+      const q = P(0.34, -0.62 + schwank, 1.25);
+      zeige(q);
+      arme(m, kamera, null, P(0.38, form === 'messer' ? -0.62 + schwank : -0.5 + schwank, 1.1), false, { griff: [true, true] }); // prettier-ignore
+    } else if (form === 'ketoret') {
+      zeige(P(0, -0.42, 1));
+      schale(P(0, -0.42, 1));
+    } else if (form === 'glied_kopf') {
+      zeige(p);
+      beide(P(0, -0.66 + schwank, 1.22), 0.3);
+    } else {
+      zeige(p);
+      beide(P(0, -0.52 + schwank, 1.28), form === 'scheit' ? 0.24 : form === 'teni' ? 0.4 : 0.3);
+    }
+  };
+  /** Beide Hände zu einer Schale gelegt */
+  const schale = (p, breit = 0.13) => {
+    const q = p.slice();
+    q[1] -= 0.07;
+    beide(q, breit, false);
+  };
+
+  const TAT = {
+    /** Rechte Hand auf den rechten Fuß, linke auf den linken, und reiben (Rambam, Biat HaMikdasch 5:16) */
+    waschen() {
+      const reibt = 0.09 * sin(zeit * 5),
+        boden = stand.z + 0.02,
+        fuss = (k) => [auge[0] + r[0] * 0.24 * k + sin(d) * 0.5, boden, auge[2] + r[2] * 0.24 * k + cos(d) * 0.5];
+      for (const k of [-1, 1]) {
+        const [x, z, y] = fuss(k),
+          vorn = [sin(d + 0.12 * k), cos(d + 0.12 * k)];
+        aermel(m, [x - vorn[0] * 0.3, z + 0.5, y - vorn[1] * 0.3], [x - vorn[0] * 0.2, z + 0.12, y - vorn[1] * 0.2], 0.12, 0.085, '#c08f6b', 14); // prettier-ignore
+        aermel(m, [x - vorn[0] * 0.22, z + 0.09, y - vorn[1] * 0.22], [x + vorn[0] * 0.2, z + 0.06, y + vorn[1] * 0.2], 0.09, 0.1, '#c99a75', 14); // prettier-ignore
+        for (let i = -2; i <= 2; i++) {
+          const zx = x + vorn[0] * (0.27 - Math.abs(i) * 0.015) + r[0] * i * 0.042,
+            zy = y + vorn[1] * (0.27 - Math.abs(i) * 0.015) + r[2] * i * 0.042;
+          m.ellipsoid(zx, zy, z + 0.05, 0.032, 0.032, 0.03, '#c99a75', 9, 6);
+        }
+      }
+      const hand = (k) => fuss(k).map((w, i) => w + (i === 1 ? 0.24 : (i ? cos(d) : sin(d)) * reibt * k - (i ? cos(d) : sin(d)) * 0.02)); // prettier-ignore
+      arme(m, kamera, hand(-1), hand(1), false);
+    },
+    harken() {
+      const zug = 0.32 * sin(zeit * 1.9);
+      if (formen[0]?.startsWith('pfanne')) {
+        zeige(P(0.1, -0.52, 1.75 + zug), { kipp: 0.25 });
+        arme(m, kamera, P(0, -0.42, 1.1 + zug), P(0.12, -0.36, 0.82 + zug), false, { griff: [true, true] });
+        return;
+      }
+      const q = P(0.26, -0.44, 0.85 + zug);
+      zeige(q, { kipp: 0.36 }, d + 0.1 * sin(zeit * 0.95));
+      arme(m, kamera, P(0.12, -0.6, 1.45 + zug), q, false, { griff: [true, true] });
+    },
+    ablegen() {
+      const w = weich(s / 1.7),
+        zurueck = weich((s - 2) / 1.2),
+        ziel = hin(schritt.schau),
+        p = misch(P(0.02, -0.62, 1.3), ziel, w);
+      if (s < 2.1) zeige(p);
+      if (zurueck >= 1) {
+        // Salz auf das Glied (Wajikra 2:13)
+        if (schritt.id === 'rampe') salze();
+        return;
+      }
+      beide(misch(p, P(0, -1.1, 0.6), zurueck), 0.28);
+    },
+    fuehren() {
+      const q = P(0.34, -0.46 + schwank, 1.2);
+      m.beam(q, P(0.7, -1.7, 1.9), 0.022, '#8a6a42', 6);
+      arme(m, kamera, null, q, false, { griff: [true, true] });
+    },
+    reichen() {
+      const w = weich(s / 1.6) * (1 - weich((s - 7) / 1.6)),
+        p = misch(P(0.3, -0.6, 1.25), hin(schritt.schau, 2.1), w);
+      zeige(p, { kipp: 0.5 * weich((s - 1.6) / 1.5) * w });
+      arme(m, kamera, null, misch(P(0.34, -0.5, 1.1), p, w), false, { griff: [true, true] });
+    },
+    /** Mit beiden Händen in den goldenen Teni, der vor einem steht (Tamid 3:9) */
+    schoepfen() {
+      const takt = (s % 4.2) / 4.2,
+        oben = hin(schritt.schau, 1.9),
+        unten = [auge[0] + sin(d) * 1.05, stand.z + 1.35, auge[2] + cos(d) * 1.05],
+        w = takt < 0.5 ? weich(takt * 2) : 1 - weich(takt * 2 - 1),
+        p = misch(oben, unten, w),
+        [tx, , ty] = unten;
+      halte(m, 'teni_leer', [tx, stand.z + 0.05, ty], d);
+      halte(m, 'asche', [tx, stand.z + 0.52 + 0.12 * v, ty], d, { k: 0.9 + 0.7 * v });
+      if (takt > 0.06 && takt < 0.52) halte(m, 'asche', p, d);
+      schale(p);
+    },
+    /** Mit der Zange an die Lampen, eine nach der anderen; in der Linken der Krug */
+    richten() {
+      // Von Süden gezählt; die mittlere und ihre Nachbarin bleiben für das zweite Mal.
+      const lampen = schritt.id === 'fuenf-lampen' ? [-3, -2, -1, 2, 3] : [1, 0],
+        nr = min(lampen.length - 1, Math.floor(v * lampen.length)),
+        in_ = v * lampen.length - nr,
+        nah = weich(min(in_ * 4, (1 - in_) * 4)),
+        [x, y, z] = schritt.schau,
+        lampe = [x, z + 0.1, y + lampen[nr] * 0.42],
+        hinzu = Math.atan2(lampe[0] - auge[0], lampe[2] - auge[2]),
+        spitze = [lampe[0] - sin(hinzu) * 0.42, lampe[1] + 0.12, lampe[2] - cos(hinzu) * 0.42],
+        p = misch(P(0.3, -0.4, 1.05), spitze, nah),
+        krug = P(-0.36, -0.66, 1.2);
+      zeige(krug);
+      halte(m, 'zange', p, hinzu, { kipp: 0.28 });
+      arme(m, kamera, P(-0.4, -0.52, 1.05), p, false, { griff: [true, true] });
+    },
+    halten() {
+      const p = hin(schritt.schau, 1.7),
+        druck = 0.015 * sin(zeit * 2.1);
+      beide([p[0], p[1] + druck, p[2]], 0.26, false);
+    },
+    schneiden() {
+      const zug = (schritt.id === 'schechita' ? 0.24 * sin(PI * 3 * u) : 0.2 * sin(zeit * 2.2)) * min(1, s * 2),
+        p = hin(schritt.schau, 1.6),
+        q = p.map((w, i) => w + r[i] * 0.16 - f[i] * (0.34 - zug) + (i === 1 ? 0.1 : 0));
+      if (formen.length) zeige(q, { kipp: 0.35 }, d + 0.25);
+      arme(m, kamera, p.map((w, i) => w - r[i] * 0.3 + (i === 1 ? 0.06 : 0)), q, false, { griff: [false, true] }); // prettier-ignore
+    },
+    empfangen() {
+      const p = hin(schritt.schau, 1.55);
+      zeige([p[0], p[1] - 0.1, p[2]]);
+      arme(m, kamera, null, p.map((w, i) => w + r[i] * 0.3 + (i === 1 ? 0.06 : 0)), false, { griff: [true, true] }); // prettier-ignore
+    },
+    /** Ein Wurf aus dem Gefäß: ausholen, schwingen, zurück; beim Feuer fliegt das Glied selbst. */
+    sprengen() {
+      const aus = weich(u / 0.24),
+        los = weich((u - 0.24) / 0.14),
+        ruhe = weich((u - 0.55) / 0.35),
+        p = misch(misch(P(0.05, -0.6, 1.25), P(0.3, -0.72, 0.85), aus), P(0, -0.3, 1.75), los),
+        q = misch(p, P(0.05, -0.6, 1.25), ruhe);
+      if (formen[0] === 'glied_kopf') {
+        const flug = klemme((u - 0.34) / 0.3);
+        if (flug < 1) {
+          const [x, z, y] = misch(q, [schritt.schau[0], schritt.schau[2], schritt.schau[1]], flug);
+          zeige([x, z + 1.1 * sin(PI * flug), y], { kipp: flug * 2 });
+        }
+        return beide(q, 0.3, u < 0.3);
+      }
+      if (los > 0) formen.splice(formen.indexOf('blut'), formen.includes('blut') ? 1 : 0);
+      zeige(q, { kipp: 1.1 * los * (1 - ruhe) - 0.25 * aus * (1 - los) });
+      beide(q.map((w, i) => (i === 1 ? w + 0.1 : w)), 0.3); // prettier-ignore
+    },
+    giessen() {
+      const wein = schritt.id === 'wein',
+        kipp =
+          1.25 *
+          (wein
+            ? weich((u - 0.24) / 0.12) * (1 - weich((u - 0.78) / 0.12))
+            : weich(s / 1.6) * (1 - weich((v - 0.86) / 0.14))),
+        // Der Strahl kommt aus dem Tagesablauf (blutlehre.js, weinguss); dort steht auch die Öffnung des Krugs.
+        p = wein ? [auge[0] + sin(d) * 0.72, stand.z + 1.55, auge[2] + cos(d) * 0.72] : P(0.08, -0.38, 1.35);
+      zeige(p, { kipp });
+      if (formen[0] === 'misrak') beide([p[0], p[1] + 0.1, p[2]], 0.3);
+      else {
+        const am = (seite, hoch) => p.map((w, i) => w + r[i] * seite + (i === 1 ? hoch : 0));
+        arme(m, kamera, am(-0.2, 0.05), am(0.24, 0.22), false, { griff: [true, true] });
+      }
+    },
+    /** Über die Seite, damit nichts zu einem her fällt */
+    umfuellen() {
+      const neigt = weich((s - 0.6) / 1.4) * (1 - weich((s - 4.4) / 1.2)),
+        gold = P(-0.32, -0.66, 1.7),
+        silber = misch(P(0.18, -0.5, 1.5), P(0.12, -0.24, 1.42), neigt);
+      halte(m, 'pfanne_gold', gold, d);
+      if (s > 2.2) halte(m, 'glut', gold, d);
+      halte(m, 'pfanne_silber', silber, d, { roll: -1.15 * neigt });
+      if (s < 3.2) halte(m, 'glut', silber, d, { roll: -1.15 * neigt });
+      if (neigt > 0.65)
+        for (let i = 0; i < 16; i++) {
+          const w = (zeit * 1.7 + i / 16) % 1,
+            tief_ = 0.25 * sin(i * 2.7),
+            von = silber.map((q, k) => q - r[k] * 0.26 + (k === 1 ? -0.2 : (k ? cos(d) : sin(d)) * (0.27 + tief_))),
+            [x, z, y] = misch(von, [gold[0] + sin(d) * (0.27 + tief_), gold[1] + 0.08, gold[2] + cos(d) * (0.27 + tief_)], w * w); // prettier-ignore
+          m.ellipsoid(x, y, z, 0.05, 0.045, 0.04, i % 3 ? '#f08a2c' : '#d9501c', 6, 4, LEUCHT);
+        }
+      // Am Stiel; die goldene steht auf dem Boden bereit
+      const stiel = (weg) => silber.map((q, k) => q - (k === 1 ? -0.07 : (k ? cos(d) : sin(d)) * weg));
+      arme(m, kamera, stiel(0.5), stiel(0.78), false, { griff: [true, true] });
+    },
+    /** Häufen und mit dem Rand der Pfanne zu einer ebenen Schicht breiten (Tamid 6:2) */
+    ausbreiten() {
+      const ziel = hin(schritt.schau, 1.75),
+        neigt = weich((s - 0.8) / 1.4) * (1 - weich((s - 4.2) / 1.2)),
+        streicht = s > 5 ? 0.22 * sin((s - 5) * 1.6) : 0,
+        vor = [sin(d), 0, cos(d)],
+        p = ziel.map(
+          (w, i) => w - vor[i] * 0.12 + r[i] * (streicht + 0.34 * neigt) + (i === 1 ? 0.24 + 0.3 * neigt : 0),
+        );
+      if (s > 3) formen.pop();
+      zeige(p, { roll: -1.1 * neigt });
+      const am = (weg) => p.map((w, i) => w - vor[i] * weg + (i === 1 ? 0.07 : 0));
+      arme(m, kamera, am(0.5), am(0.8), false, { griff: [true, true] });
+      if (s > 2) glutschicht(m, schritt.schau, weich((s - 3) / 9), 0);
+    },
+    werfen() {
+      const w = weich(s / 0.55),
+        flug = klemme((s - 0.55) / 0.5),
+        halt = misch(P(0.32, -0.62, 0.95), P(0.3, -0.1, 1.1), w),
+        boden = [auge[0] + sin(d) * 3.4, auge[1] - 3.17, auge[2] + cos(d) * 3.4];
+      zeige(flug ? misch(halt, boden, flug * flug) : halt, { kipp: flug ? -0.7 + 0.7 * flug : -0.32 - 0.4 * w }, d + 1.1 * flug); // prettier-ignore
+      const ab = weich((s - 0.9) / 0.9);
+      if (ab < 1) arme(m, kamera, misch(P(0.1, -0.3, 1.4), P(-0.3, -1.1, 0.7), ab), misch(halt, P(0.3, -1.1, 0.7), ab), false, { griff: [!flug, !flug] }); // prettier-ignore
+    },
+    /** Sanft, »wie einer, der feines Mehl siebt« (Rambam, Temidin 3:8), hinten beginnend, zu sich her */
+    streuen() {
+      const g = weich(v),
+        [x, y, z] = schritt.schau,
+        // vom fernen Rand des Altars zum nahen
+        weit = 0.38 - 0.76 * g,
+        ziel = [x + sin(d) * weit, y + cos(d) * weit, z + 0.62],
+        p = hin(ziel, 1.9),
+        ruettelt = 0.018 * sin(zeit * 17);
+      glutschicht(m, schritt.schau, 1, g);
+      halte(m, 'ketoret', [p[0] + r[0] * ruettelt, p[1], p[2] + r[2] * ruettelt], d, { k: 1 - 0.75 * g });
+      schale([p[0] + r[0] * ruettelt, p[1], p[2] + r[2] * ruettelt]);
+      if (g < 0.99)
+        for (let i = 0; i < 26; i++) {
+          const w = (zeit * 1.3 + i * 0.137) % 1,
+            a = i * 2.4;
+          m.ellipsoid(p[0] + 0.13 * cos(a), p[2] + 0.13 * sin(a), p[1] - 0.1 - (p[1] - 0.1 - z) * w * w, 0.011, 0.011, 0.014, '#8a5a35', 4, 3); // prettier-ignore
+        }
+    },
+    zeigen() {
+      const w = weich(s / 0.8);
+      arme(m, kamera, null, misch(P(0.3, -1, 0.8), P(0.2, -0.24, 1.35), w), false, { zeigt: [false, true] });
+    },
+    niederwerfen() {
+      const w = weich(min(s / 1.6, (schritt.dauer - s) / 2)),
+        vorn = (k) => P(k * 0.42, -0.42 - 0.5 * (1 - w), 1.1);
+      if (w > 0.05) arme(m, kamera, vorn(-1), vorn(1), false);
+    },
+    /** Im Mikdasch über dem Kopf (Tamid 7:2) */
+    segnen() {
+      const w = weich(s / 1.5),
+        hand = (k) => misch(P(k * 0.35, -0.9, 0.8), [auge[0] + r[0] * k * 0.2 + sin(d) * 1.15, auge[1] + 0.42, auge[2] + r[2] * k * 0.2 + cos(d) * 1.15], w); // prettier-ignore
+      arme(m, kamera, hand(-1), hand(1), false);
+    },
+    blasen() {
+      const w = weich(min(s / 0.7, (schritt.dauer - s) / 0.7)),
+        p = misch(P(0.3, -0.5, 0.9), P(0.02, -0.24, 0.35), w);
+      zeige(p, { kipp: -0.5 + 0.56 * w });
+      arme(m, kamera, misch(P(-0.3, -1, 0.8), P(-0.03, -0.32, 0.72), w), misch(P(0.3, -0.52, 1), P(0.06, -0.36, 1), w), false, { griff: [true, true] }); // prettier-ignore
+    },
+  };
+  function salze() {
+    const [x, y, z] = schritt.schau,
+      p = P(0.2 + 0.08 * sin(zeit * 6), -0.25, 1.4);
+    arme(m, kamera, null, p, false, { griff: [true, true] });
+    for (let i = 0; i < 16; i++) {
+      const w = (zeit * 1.6 + i / 16) % 1,
+        [a, h, b] = misch([p[0], p[1] - 0.1, p[2]], [x + 0.25 * sin(i * 4), z, y + 0.25 * cos(i * 3)], w);
+      m.ellipsoid(a, b, h, 0.014, 0.014, 0.014, '#ffffff', 4, 3);
+    }
+  }
+  (TAT[art] ?? trage)();
+}
+/** Die Glut auf dem goldenen Altar: erst ein Haufen, dann eine ebene Schicht; darauf das Ketoret, von hinten nach vorn */
+function glutschicht(m, [x, y, z], eben, belegt) {
+  const breit = 0.18 + 0.2 * eben;
+  for (let i = 0; i < 46; i++) {
+    const a = i * 2.4,
+      w = Math.sqrt((i + 0.5) / 46),
+      px = cos(a) * w * breit,
+      py = sin(a) * w * breit,
+      hoch = 0.2 * (1 - eben) * (1 - w),
+      // man steht im Osten: hinten ist Westen (−x)
+      bedeckt = belegt > 0 && (px + breit) / (2 * breit) < belegt;
+    m.ellipsoid(x + px, y + py, z + 0.1 + hoch, 0.05, 0.05, 0.035, bedeckt ? (i % 2 ? '#7a4a2a' : '#94613a') : ['#4a3a34', '#d9501c', '#f08a2c'][i % 3], 5, 4, bedeckt || !(i % 3) ? 0 : LEUCHT); // prettier-ignore
+  }
+}

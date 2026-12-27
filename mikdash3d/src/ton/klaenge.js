@@ -412,3 +412,83 @@ export function wind(rate, zufall) {
   filtere(d, rate, 'hoch', 60);
   return schleife(d, n, 0.1);
 }
+
+/**
+ * Die Magrefa fällt auf den Marmor (Tamid 5:6): »Niemand hört in Jerusalem den anderen vom Klang der Magrefa.« Ein Blatt aus
+ * Bronze schlägt auf, springt nach und klingt lange; seine Teiltöne liegen nicht im Verhältnis ganzer Zahlen.
+ */
+export function magrefa(rate, zufall) {
+  const d = leer(rate, 3.6);
+  for (const [t, kraft] of [
+    [0.004, 1],
+    [0.31, 0.55],
+    [0.5, 0.34],
+    [0.61, 0.2],
+    [0.68, 0.11],
+  ]) {
+    [
+      [212, 0.5, 0.95],
+      [587, 0.62, 0.8],
+      [941, 0.5, 0.62],
+      [1489, 0.42, 0.44],
+      [2230, 0.3, 0.27],
+      [3170, 0.2, 0.16],
+    ].forEach(([f, staerke, klingt]) => {
+      const g = f * zwischen(zufall, 0.996, 1.004);
+      toene(d, rate, t, g, klingt * 0.42, staerke * kraft);
+      toene(d, rate, t, g * 1.006, klingt * 0.42, staerke * kraft * 0.6); // Schwebung des Blechs
+    });
+    stoss(d, rate, t, { von: 300, bis: 5200, an: 0.001, abkling: 0.018, staerke: 2.2 * kraft }, zufall);
+  }
+  return fertig(d, rate, 1, { an: 0.001, aus: 0.5 });
+}
+/**
+ * Zwei silberne Trompeten: ein gerades Rohr ohne Grifflöcher, also Naturtöne auf einer Höhe. folge: 't' = Tekia, ein langer
+ * Ton; 'r' = Terua, gebrochene kurze Töne. Zwei Bläser sind nie ganz gleich. ANNAHME: Tonhöhe und Klangfarbe.
+ */
+function trompeten(rate, zufall, folge) {
+  const toenePlan = [];
+  let t = 0.03;
+  for (const was of folge) {
+    if (was === 't') {
+      toenePlan.push([t, 1.55, 1]);
+      t += 1.75;
+    } else
+      for (let i = 0; i < 9; i++) {
+        toenePlan.push([t, 0.13, 0.9]);
+        t += i === 8 ? 0.38 : 0.175;
+      }
+  }
+  const d = leer(rate, t + 0.1);
+  for (const [stimme, spaet] of [
+    [1, 0],
+    [1.0045, 0.022],
+  ])
+    for (const [ab, dauer, staerke] of toenePlan) {
+      const n = Math.round(dauer * rate),
+        lebt = wandern(n, rate, 7, zufall);
+      let phase = zufall() * 6;
+      for (let i = 0, p = Math.round((ab + spaet) * rate); i < n && p < d.length; i++, p++) {
+        const s = i / rate,
+          rest = dauer - s,
+          // Der Ton springt von etwas tiefer an und wird mit der Kraft heller.
+          f = 392 * stimme * (1 - 0.05 * Math.exp(-s / 0.022)) * (1 + 0.0025 * lebt[i]),
+          h =
+            Math.min(1, s / 0.035) *
+            Math.min(1, rest / 0.05) *
+            (dauer > 1 ? 0.82 + 0.18 * Math.sin((Math.PI * s) / dauer) : 1);
+        phase += (2 * Math.PI * f) / rate;
+        let y = 0;
+        for (let k = 1; k <= 9 && k * f < rate * 0.45; k++)
+          y += Math.sin(k * phase) * k ** (-0.55 - 0.9 * (1 - h)) * (k > 5 ? 0.55 : 1);
+        d[p] += y * h * staerke;
+      }
+      stoss(d, rate, ab + spaet, { von: 700, bis: 3600, an: 0.006, abkling: 0.02, staerke: 0.5 }, zufall);
+    }
+  filtere(d, rate, 'tief', 3600);
+  return fertig(d, rate, 1, { an: 0.004, aus: 0.08 });
+}
+/** Tekia, Terua, Tekia (Tamid 7:3; Bamidbar 10:10) */
+export const tekiot = (rate, zufall) => trompeten(rate, zufall, 'trt');
+/** Eine Tekia beim Abschnitt des Liedes (Tamid 7:3) */
+export const tekia = (rate, zufall) => trompeten(rate, zufall, 't');

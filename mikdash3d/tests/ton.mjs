@@ -208,7 +208,7 @@ const roh = await page.evaluate(async () => {
       };
     },
     aus = {};
-  for (const art of ['stab', 'rad', 'tor', 'torauf', 'hahn', 'grille'])
+  for (const art of ['stab', 'rad', 'tor', 'torauf', 'hahn', 'grille', 'magrefa', 'tekia', 'tekiot'])
     aus[art] = mass(K[art](48000, K.zufallsfolge(3)));
   for (const grund of Object.keys(K.GRUND))
     for (const eile of [0, 1])
@@ -277,6 +277,9 @@ const fall = [
   ['tor', ['tor', { x: 0, y: 14, z: 4 }], 6, [-14, -3], [50, 400], 1000],
   ['torauf', ['torauf', { x: 0, y: 14, z: 4 }], 7, [-16, -4], [50, 450], 4200],
   ['hahn', ['hahn', { x: -90, y: 200, z: 10 }], 5, [-40, -18], [600, 2500], 2500],
+  ['magrefa', ['magrefa', { x: 0, y: 4, z: 0 }], 5, [-12, -1], [500, 2600], 2200],
+  ['tekia', ['tekia', { x: 0, y: 2, z: 5 }], 3, [-16, -3], [500, 2200], 1900],
+  ['tekiot', ['tekiot', { x: 0, y: 2, z: 5 }], 7, [-16, -3], [500, 2200], 6000],
 ];
 for (const [name, ruf, dauer, [von, bis], [tief, hoch], zeit] of fall) {
   const r = await rechne({ dauer, ablauf: [hoerer, hof, [0, 'einmal', ...ruf]] }),
@@ -587,6 +590,8 @@ if (process.env.HOERPROBEN) {
     'altarfeuer-nah': [[0, 'quelle', 'a', { art: 'feuer', x: 0, y: 12, z: 8 }]],
     'altarfeuer-fern': [[0, 'quelle', 'a', { art: 'feuer', x: 0, y: 110, z: 8 }]],
     tor: [[0, 'einmal', 'tor', { x: 0, y: 16, z: 5 }]],
+    magrefa: [[0, 'einmal', 'magrefa', { x: 0, y: 4, z: 0 }]],
+    tekiot: [[0, 'einmal', 'tekiot', { x: 0, y: 2, z: 5 }]],
     'hahn-fern': [[0, 'einmal', 'hahn', { x: -90, y: 200, z: 10 }]],
   };
   for (const [name, ablauf] of Object.entries(proben))

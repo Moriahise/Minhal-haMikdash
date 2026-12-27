@@ -56,6 +56,7 @@ import {
   durchMoked,
   f,
   floor,
+  laufend,
   m,
   male,
   max,
@@ -71,7 +72,7 @@ import {
 } from './szene.js';
 import { GASIT } from './kammern.js';
 import { PUNKT } from './kedusha.js';
-import { lage } from './geraete.js';
+import { lage } from './geraetelage.js';
 import { ALTAR, HOEHE } from './masse.js';
 import {
   amBoden,
@@ -925,15 +926,17 @@ function getragen(art, id, traeger, k) {
   if (a && b)
     w.tier(art, id, (a.x + b.x) / 2 - 0.55, (a.y + b.y) / 2, SUED, false, M_BODEN + 1.45, { k, clip: 'Still', roll: -Math.PI / 2 }); // prettier-ignore
 }
+const FELL_AB = 0.32,
+  KEULEN_AB = 0.55;
 /** Am Haken: im Fell, dann enthäutet, dann sind Kopf und Keulen abgenommen; u von 0 bis 1 */
 function amHakenZerlegt(art, id, haken, u) {
-  if (u < 0.32) {
+  if (u < FELL_AB) {
     const h = amHaken(haken);
     w.tier(art, id, h.x, h.y, h.dreh, false, h.z, { k: h.k, clip: h.clip, neige: h.neige });
     return;
   }
   fell(m, haken);
-  if (u < 0.9) rumpf(m, haken, u > 0.55);
+  if (u < 0.9) rumpf(m, haken, u > KEULEN_AB);
 }
 /**
  * Der Weg des Tamid: aus der Lischkat HaTla’im im Beit HaMoked, getränkt aus goldenem Becher, geprüft bei Fackellicht
@@ -1014,6 +1017,10 @@ function tamid(hin, da, teil, heim, seite, fackeln, holt) {
         );
       }),
     );
+  // Enthäutet wird erst, wenn das Blut gesprengt ist. u = wie weit das Lamm am Haken schon enthäutet und zerlegt ist
+  const abHaken = min(traeger.zeit.rest + 4, teil - 30),
+    amHakenUm = (u) => abHaken + u * (teil - 9 - abHaken);
+  Object.assign(neun[0].zeit, { enthaeutet: amHakenUm(FELL_AB), zerlegt: amHakenUm(KEULEN_AB) });
   // Blut und Glieder sind auch zu sehen, wenn die Dienenden schon gegangen sind.
   blutAmMisbeach(traeger.zeit, ost ? 2 : 1);
   if (T > teil && T < holt(0) + 200) {
@@ -1034,9 +1041,7 @@ function tamid(hin, da, teil, heim, seite, fackeln, holt) {
   amRingLiegend('sheep', 1, ring, da, hebt);
   if (T >= hebt && T < haengt) getragen('sheep', 1, neun.slice(0, 2), 0.86);
   if (T >= haengt && T < teil - 9) {
-    // Enthäutet wird erst, wenn das Blut gesprengt ist.
-    const ab = min(traeger.zeit.rest + 4, teil - 30),
-      u = (T - ab) / (teil - 9 - ab);
+    const u = (T - abHaken) / (teil - 9 - abHaken);
     amHakenZerlegt('sheep', 1, haken, u);
     for (let i = 0; i < 9; i++)
       if (u > 0.5 + i * 0.05) {
@@ -1102,7 +1107,7 @@ function barkai({ a, D }) {
       a + D,
       [71, -2.5],
       [
-        { w: [[81 + i * 2.4, -2.5]], v: 1.8 },
+        { w: [[81 - i * 2, -2.5]], v: 1.8 },
         { b: a + D * 0.12, d: OST },
         { b: a + D * 0.42, d: OST, clip: i ? undefined : 'Point' },
         { b: a + D * 0.7, d: SUED }, // nach Chewron, also nach Süden
@@ -2091,8 +2096,10 @@ function regulaererTag(t, feier) {
   // Feuer: die ganze Zeit außer beim Entaschen und während des Ketoret
   feuerdienst(frueh ? t.such(/Sidur Ma.aracha/).a + 0.4 * f + 5 : S.payis2.a + 5, K.brennt - 45);
   feuerdienst(segenBis, K2.brennt - 45);
-  pilger(t.licht, t.nacht, feier ? 120 : 64);
-  volk(t.licht, t.nacht, feier || yomTov);
+  laufend(() => {
+    pilger(t.licht, t.nacht, feier ? 120 : 64);
+    volk(t.licht, t.nacht, feier || yomTov);
+  });
   return { S, feuerAb: lied2 ? lied2.ende : K2.fertig + 20, frei, chalil };
 }
 

@@ -1,5 +1,6 @@
-// Räumlicher Klang für die Ansicht »Erleben«: Schritte bloßer Füße, Fackeln, Feuer, Tor, Stab und Nachtluft.
-// Alles wird berechnet (klaenge.js); es gibt keine Dateien, keine Instrumente und keine Stimmen.
+// Räumlicher Klang für die Ansicht »Erleben«: Schritte bloßer Füße, Fackeln, Feuer, Tor, Stab, Nachtluft, im Dienst die Magrefa und die
+// Trompeten.
+// Alles wird berechnet (klaenge.js); es gibt keine Dateien, keine Musik und keine Stimmen.
 import { erzeugeKlangwerk } from './klangwerk.js';
 import { erzeugeRechner } from './rechner.js';
 
@@ -89,11 +90,15 @@ export function erzeugeTon({ an = true, laut = 0.8, musik = () => {} } = {}) {
       werk?.quelle(id, was);
     },
     /**
-     * Ein Geräusch: 'schritt' | 'stab' | 'rad' | 'tor' | 'torauf' | 'hahn' mit { x, y, z, laut? }; Schritte kennen dazu tempo (Ellen je
+     * Ein Geräusch: 'schritt' | 'stab' | 'rad' | 'tor' | 'torauf' | 'hahn' | 'magrefa' | 'tekia' | 'tekiot' mit { x, y, z, laut? }; Schritte kennen dazu tempo (Ellen je
      * Sekunde) und grund ('stein' | 'marmor' | 'erde'). Schritte kommen vom Boden, z ist also die Höhe der Füße.
      */
     einmal(art, wo) {
       if (an && !vorbei && ctx?.state === 'running' && !document.hidden) werk.einmal(art, wo);
+    },
+    /** Seltene Klänge vorab rechnen, damit sie im richtigen Augenblick da sind */
+    halteBereit(art) {
+      werk?.halteBereit(art);
     },
     /** nacht 0 … 1: Wind und Grillen; raum: Name aus RAEUME (raum.js), bestimmt den Nachhall */
     umgebung(u) {

@@ -5,8 +5,11 @@
 // der gezeigten Stücke: »Sie brachten dreiundneunzig Geräte aus Silber und Gold heraus« (Tamid 3:4), hier stehen acht.
 import { Mesh3D } from '../scene/mesh3d.js';
 import { ASARA, HEICHAL, HOEHE } from './masse.js';
+import { lage } from './geraetelage.js';
 import { AUF_DEM_TISCH, GERAETE, KIJOR, LEHNE, TISCH } from './geraetekarten.js';
 import { BRONZE, F, GOLDM, SILBER, WASSER } from './stoffe.js';
+
+export { lage };
 
 const Z = HOEHE.kohanim,
   B = HEICHAL.boden,
@@ -16,7 +19,7 @@ const Z = HOEHE.kohanim,
 const stelle = (i) => [TISCH.x + 0.5 + (i % 4), TISCH.y + 0.5 + floor(i / 4)];
 
 // ---------- Formen, einmal gebaut ----------
-const FORMEN = {
+export const FORMEN = {
   // Wie ein flaches, rundes Becken (figuren.mjs, »misrak«)
   misrak(m) {
     m.cylinder(0, 0, 0, 0.1, 0.05, F.silber, 14, 0.16, SILBER);
@@ -74,7 +77,7 @@ const FORMEN = {
   teni(m) {
     m.cylinder(0, 0, 0, 0.26, 0.5, F.gold, 20, 0.36, GOLDM);
     m.cylinder(0, 0, 0.5, 0.36, 0.05, '#f3cc68', 20, 0.38, GOLDM);
-    m.ellipsoid(0, 0, 0.44, 0.32, 0.32, 0.08, '#8d867d', 12, 4);
+    m.ellipsoid(0, 0, 0.53, 0.33, 0.33, 0.08, '#8d867d', 14, 6);
   },
   kus: (m) => krug(m, F.gold, GOLDM, 0.85),
   lampenzeug(m) {
@@ -158,11 +161,6 @@ function getragen(m, ich) {
     }
   return zahl;
 }
-/**
- * Was der Tagesablauf über die Geräte weiß; tageslauf.js und dienst.js stellen es für jedes Bild ein. tisch = so viele sind
- * schon herausgebracht; teni, kus = stehen im Heichal; asche = jemand hebt gerade die Asche; kijor = Wasser im Becken
- */
-export const lage = { tisch: 8, teni: false, kus: false, asche: false, kijor: true };
 /** Was zuletzt gezeichnet wurde, für Schilder und Prüfungen: { machta: 1, misrak: 2, … } */
 export const stand = {};
 

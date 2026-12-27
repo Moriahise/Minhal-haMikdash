@@ -158,6 +158,7 @@ export function stelle(plan, t) {
         vor,
         dauer: g.dauer,
         strecke: g.strecke + (g.l * vor) / g.dauer,
+        plan,
       };
     }
     return {
@@ -171,6 +172,7 @@ export function stelle(plan, t) {
       vor,
       dauer: g.dauer,
       strecke: g.strecke,
+      plan,
     };
   }
   return null;

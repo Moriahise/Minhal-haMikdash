@@ -37,6 +37,7 @@ import {
   wurfstrahl,
 } from './blutdienst.js';
 import { weinguss } from './blutlehre.js';
+import { arme } from './haende.js';
 import { aufWeg, laenge } from './handlung.js';
 import { ALTAR, HOEHE, standhoehe } from './masse.js';
 import { WASSER } from './stoffe.js';
@@ -61,28 +62,6 @@ const unterwegs = (weg, s) => {
     [x, y, d] = aufWeg(weg, Math.min(l - 0.01, Math.max(0, s)));
   return { x, y, d, geht: s > 0 && s < l };
 };
-
-/** Beide Arme aus den eigenen Augen: von den Schultern bis zu den Händen bei links und rechts ([x, z, y]) */
-function arme(m, { auge: [ax, az, ay], d }, links, rechts, frau) {
-  const [sx, sy] = [Math.sin(d), Math.cos(d)];
-  [links, rechts].forEach((hand, i) => {
-    const s = i ? -1 : 1, // rechts liegt bei −cos d
-      schulter = [ax + sy * 0.46 * s - sx * 0.12, az - 0.62, ay - sx * 0.46 * s - sy * 0.12],
-      ell = [0, 1, 2].map((k) => schulter[k] + (hand[k] - schulter[k]) * 0.52 + (k === 1 ? -0.12 : 0)),
-      gelenk = [0, 1, 2].map((k) => ell[k] + (hand[k] - ell[k]) * 0.84);
-    m.beam(schulter, ell, 0.17, frau ? '#8b6f6a' : '#d8cbb0', 10);
-    m.ellipsoid(ell[0], ell[2], ell[1], 0.17, 0.17, 0.17, frau ? '#8b6f6a' : '#d8cbb0', 10, 6);
-    m.beam(ell, gelenk, 0.125, frau ? '#94786f' : '#e0d4ba', 10);
-    m.ellipsoid(gelenk[0], gelenk[2], gelenk[1], 0.09, 0.09, 0.08, '#c08f6b', 9, 6);
-    // Handrücken und Finger, nach vorn gespreizt
-    m.ellipsoid(hand[0], hand[2], hand[1], 0.12, 0.12, 0.055, '#c99a75', 10, 6);
-    for (let f = -2; f <= 2; f++) {
-      const w = d + f * 0.2 + (f === -2 * s ? -0.7 * s : 0),
-        l = f === -2 * s ? 0.18 : 0.27 - Math.abs(f) * 0.02;
-      m.beam([hand[0], hand[1] + 0.01, hand[2]], [hand[0] + Math.sin(w) * l, hand[1] - 0.045, hand[2] + Math.cos(w) * l], 0.03, '#c99a75', 6); // prettier-ignore
-    }
-  });
-}
 
 /** Merkt sich, wo das Tier am Strick gerade läuft; gehört nur zum Bild, nicht zum Kern. */
 export function erzeugeOpfergang() {
