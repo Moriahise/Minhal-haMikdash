@@ -4,7 +4,7 @@
 //
 // Zeiten sind Bildsekunden seit Mitternacht: in Echtzeit wirkliche Sekunden, in der Stufe Ruhig (10-fach) ein Zehntel
 // davon. So gehen die Figuren in beiden Stufen gleich schnell, und nur das Warten dazwischen wird kürzer.
-import { standhoehe } from './masse.js';
+import { ALTAR, standhoehe } from './masse.js';
 
 export const TEMPO = 2.8; // Ellen je Sekunde, ruhiges Gehen (Annahme)
 export const LAUF = 5.8; // höchstens zügiges Laufen, wenn die Zeit knapp ist
@@ -179,5 +179,14 @@ export function stelle(plan, t) {
 }
 /** Denselben Weg um (dx, dy) versetzt gehen, damit mehrere nicht in einer Spur laufen. */
 export const versetzt = (weg, dx, dy = dx) => weg.map(([x, y]) => [x + dx, y + dy]);
-/** Standhöhe wie in masse.js; am Duchan aber auf dem Pflaster, das dort bis zur Kante bei x = 175 auf 16 Ellen liegt. */
-export const hoehe = (x, y) => (x > 172.2 && x <= 175 && y >= 0 && y <= 135 ? 16 : standhoehe(x, y));
+/**
+ * Standhöhe wie in masse.js; am Duchan aber auf dem Pflaster, das dort bis zur Kante bei x = 175 auf 16 Ellen liegt, und
+ * auf der Schräge der kleinen Rampe im Osten, über die man zum Sowew geht (bau.js).
+ */
+export const hoehe = (x, y) =>
+  x > 172.2 && x <= 175 && y >= 0 && y <= 135
+    ? 16
+    : x > KLEIN.x0 && x < KLEIN.x1 && y > KLEIN.y0 && y < KLEIN.y1
+      ? ALTAR.z + (ALTAR.sowew * (KLEIN.y1 - y)) / (KLEIN.y1 - KLEIN.y0)
+      : standhoehe(x, y);
+const KLEIN = { x0: ALTAR.rampe.x1 + 0.1, x1: ALTAR.rampe.x1 + 3.1, y0: ALTAR.y1 - ALTAR.einzug, y1: ALTAR.y1 + 20 };

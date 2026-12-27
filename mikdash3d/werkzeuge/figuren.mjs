@@ -989,6 +989,22 @@ const schnitt = (schub, tief = 0) =>
     },
     0.02,
   );
+/** Die Linke hält das Becken, die Rechte arbeitet mit dem Zeigefinger; Marken: [Anteil, Ort der Hand, Lage, Kopf] */
+const mitFinger = (marken, t) =>
+  verlauf(
+    marken.map(([wann, ort, lage, kopf]) => [
+      wann,
+      haltung({
+        _fuesse: 0.08,
+        head: [kopf, 0, 0],
+        _hand: {
+          L: haendeAm([0.1, 1.12, 0.36]).L,
+          R: { ort: V(...ort), lage: dreh(...lage), pol: V(-0.8, -0.8, -0.3) },
+        },
+      }),
+    ]),
+    t,
+  );
 const DIENSTCLIPS = {
   // Vor und zurück, ohne Druck und ohne abzusetzen (Chullin 1:1; 2:3)
   Slaughter: [
@@ -1085,6 +1101,11 @@ const DIENSTCLIPS = {
     },
     30,
   ],
+  // Eine Haza’a im Haus: Der Zeigefinger taucht für jede neu ein und sprengt nach vorn, »wie einer, der peitscht«; das
+  // Becken ruht in der Linken (Joma 5:3–4).
+  Sprengen: [2.4, (t) => mitFinger([[0, [-0.14, 1.32, 0.3], [-0.6, 0, 0.4], 0.12], [0.24, [-0.02, 1.3, 0.33], [-0.35, 0, 0.5], 0.24], [0.36, [-0.02, 1.3, 0.33], [-0.35, 0, 0.5], 0.24], [0.5, [-0.16, 1.5, 0.3], [-2.2, 0, 0.1], 0.02], [0.62, [-0.12, 1.36, 0.56], [-1.35, 0, 0.05], 0.06], [0.76, [-0.12, 1.3, 0.54], [-1.15, 0, 0.05], 0.1], [1, [-0.14, 1.32, 0.3], [-0.6, 0, 0.4], 0.12]], t), 24], // prettier-ignore
+  // An einem Horn des goldenen Altars, zwei Ellen über dem Boden: von unten nach oben (Joma 5:5)
+  HornInnen: [5, (t) => mitFinger([[0, [-0.14, 1.32, 0.3], [-0.6, 0, 0.4], 0.12], [0.16, [-0.02, 1.3, 0.33], [-0.35, 0, 0.5], 0.24], [0.24, [-0.02, 1.3, 0.33], [-0.35, 0, 0.5], 0.24], [0.44, [-0.12, 0.9, 0.5], [-1.1, 0, 0.05], 0.34], [0.68, [-0.12, 1.06, 0.5], [-1.3, 0, 0.05], 0.3], [0.84, [0, 1.31, 0.34], [-0.45, 0, 0.5], 0.22], [1, [-0.14, 1.32, 0.3], [-0.6, 0, 0.4], 0.12]], t), 30], // prettier-ignore
   // Ausgießen: das übrige Blut auf den Jesod, der Wein an der Ecke
   Pour: [
     5,
@@ -2230,6 +2251,12 @@ const ROLLEN = {
     });
   },
 };
+/** Wer welche Bewegung des Opferdienstes braucht: Der Eigentümer schwingt mit, der Kohen Gadol sprengt im Haus. */
+const DIENST = {
+  kohen: ['Slaughter', 'Receive', 'Hold', 'Throw', 'Tenufa', 'Smear', 'Pour'],
+  kohen_gadol_weiss: ['Sprengen', 'HornInnen', 'Pour'],
+  pilger: ['Tenufa'],
+};
 const PROPS = {
   kohen: [
     'gefaess',
@@ -2261,9 +2288,9 @@ const PROPS = {
     'wein',
   ],
   kohen_gadol: ['kaf', 'gefaess', 'machta'],
-  kohen_gadol_weiss: ['kaf', 'gefaess', 'machta', 'rolle'],
+  kohen_gadol_weiss: ['kaf', 'gefaess', 'machta', 'rolle', 'misrak', 'blut', 'misrak_links'],
   levi: ['kinor', 'nevel', 'chalil', 'zelazal', 'chazozra', 'fackel', 'korb', 'fackelhand', 'stab:wache'],
-  pilger: ['korb', 'korb_schulter', 'holz', 'gefaess', 'chalil', 'schofar', 'rolle', 'fackel'],
+  pilger: ['korb', 'korb_schulter', 'holz', 'gefaess', 'chalil', 'schofar', 'rolle', 'fackel', 'glied_brust', 'solet'],
   pilgerin: ['korb', 'gefaess'],
   arbeiter: ['korb', 'korb_schulter', 'holz', 'gefaess', 'stab', 'fackel'],
   gelehrter: ['rolle', 'schofar', 'stab', 'fackel'],
@@ -2372,6 +2399,6 @@ for (const [name, bau] of Object.entries(ROLLEN))
   await schreibe(name, SKELETT, (b, sk) => (bau(b), gegenstaende(b, sk, PROPS[name])), {
     ...CLIPS,
     ...(NACHTROLLEN.includes(name) && NACHTCLIPS),
-    ...(name === 'kohen' && DIENSTCLIPS),
+    ...Object.fromEntries(Object.entries(DIENSTCLIPS).filter(([n]) => DIENST[name]?.includes(n))),
   });
 for (const [name, t] of Object.entries(TIERE)) await schreibe(name, VIERBEINER(t.L, t.H), (b) => tier(b, t), TIERCLIPS);

@@ -3,6 +3,7 @@
 //
 // Belegt sind Ort, Zahl und Reihenfolge (Sewachim 5–6; Menachot 5; Joma 5). ANNAHME sind Größe und Umriss der Spuren.
 import { ALTAR, AMMA, ASARA, BERG, HOEHE, KIDRON } from './masse.js';
+import { restImWesten } from './innenblut.js';
 import { WASSER } from './stoffe.js';
 import {
   ECKEN,
@@ -107,7 +108,7 @@ export function taube({ m, steh, id = ID, art = 'jona' }, x, y, z, d, o) {
   zeichneTaube(m, x + Math.sin(d) * 0.86, y + Math.cos(d) * 0.86, z + 2.2, d, art, 1.25);
 }
 /** Wo die Ola vom Vogel geschieht: auf dem Umgang, vor dem Horn im Südosten (Sewachim 6:5) */
-export const VOGELORT = { x: ECKEN.suedost.x - 0.42, y: ECKEN.suedost.y - 3.6, d: -Math.PI / 2 + 0.7 };
+export const VOGELORT = { x: ECKEN.suedost.x - 0.42, y: ECKEN.suedost.y - 3.6, d: -0.2 }; // längs der Wand, der Vogel davor
 /** Ihr Blut, an die obere Wand gedrückt, über dem roten Faden (Wajikra 1:15; Kinnim 1:1); u 0 … 1 */
 export function olaspur(m, u) {
   const h = A.z + A.sowew + 1.7,
@@ -141,13 +142,8 @@ function innen(w, t) {
     x = A.x0 - 2.6,
     y = M;
   steh(ID, x, y, { clip: 'Pour', seit: Math.min(5, t % 12), prop: 'misrak', dreh: Math.PI / 2 });
-  if (t > 1.8 && t < 3.6) guss(m, [x + 1.1, y, HOEHE.kohanim + 1.7], [A.x0 + 0.4, y, A.z + A.jesod]);
-  if (t > 2.4) {
-    const k = Math.min(1, (t - 2.4) / 2),
-      z = A.z + A.jesod + 0.012;
-    m.quad([A.x0 + 0.1, z, y - 0.5 * k], [A.x0 + 0.75, z, y - 0.35 * k], [A.x0 + 0.75, z, y + 0.4 * k], [A.x0 + 0.1, z, y + 0.55 * k], '#7c1415', 0, [0, 1, 0]); // prettier-ignore
-    schild(m, 0, 'der Rest: westlicher Jesod', A.x0, y, A.z + 5);
-  }
+  restImWesten(m, [x, y], t);
+  if (t > 2.4) schild(m, 0, 'der Rest: westlicher Jesod', A.x0, y, A.z + 5);
 }
 /** Tenufa im Osten der Asara (Menachot 5:6) */
 function tenufa(w, t) {

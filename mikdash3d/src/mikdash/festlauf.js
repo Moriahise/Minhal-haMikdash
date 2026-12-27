@@ -2,6 +2,17 @@
 // Reihenfolge und Zahl stehen in der Mischna (Stelle am Abschnitt), Dauer, Wege und Kammern sind ANNAHME.
 import { SCHALEN, WEINROT, blickZu, guss } from './blutdienst.js';
 import { ALTAR, HOEHE } from './masse.js';
+import {
+  INNENHORN,
+  STAENDER,
+  altarflaeche,
+  innenhornspur,
+  parochetflug,
+  parochetspur,
+  restImWesten,
+  vorInnenhorn,
+  zeichneStaender,
+} from './innenblut.js';
 import { BODEN, zeichneTuch } from './mikwen.js';
 import { WACHT } from './wacht.js';
 import { aufWeg, hoehe, laenge, planen, stelle } from './handlung.js';
@@ -832,10 +843,42 @@ export function terumatHaLischka(ab, bis) {
 // ---------- Jom Kippur (Joma 1–7) ----------
 const BRUECKE = [131.6, M],
   VOR_ULAM = [111, M],
+  AN_STAENDER = STAENDER.map(([x, y]) => [x + 1.35, y]),
+  VOR_PAROCHET = [51.6, M],
+  WESTEN = [ALTAR.x0 - 2.6, 78], // vor dem westlichen Jesod
+  BLUT = ['misrak', 'blut'],
   PAROCHET = [51.4, 75.6]; // Die äußere Parochet ist von Süden her offen (Joma 5:1); dahinter bleibt alles verhüllt.
 /** Tuch aus Byssus zwischen ihm und dem Volk (Joma 3:4, 3:6): zwei Kohanim ziehen es zu und wieder auf. */
 function byssus(ort, kammern, ab, bis) {
   if (!WACHT.mikwe) zeichneTuch(m, ort, kammern, min(1, (T - ab) / 4, (bis - T) / 4));
+}
+/** Alles, was vom Blut im Haus zu sehen ist, nach dem Plan des Kohen Gadol; bis = so lange bleibt es */
+function innen(plan, bis) {
+  const Z = plan.zeit;
+  if (T < Z.nimmt || T > bis) return;
+  const [auf1, auf2] = [Z.staender1 + 1.4, Z.staender2 + 1.4],
+    voll = [(T > auf1 && T < Z.hebt1 + 1) || (T > Z.stellt1 + 1 && T < Z.mischt + 5), T > auf2 && T < Z.hebt2 + 1];
+  for (const i of [0, 1]) zeichneStaender(m, i, voll[i]);
+  /** Wie viele Bewegungen des Schritts n schon ihr Ziel erreicht haben, und wie weit die laufende ist */
+  const zaehle = (n, mal) => {
+    const s = plan.teile.find((g) => g.s.n === n),
+      u = ((T - s.t0) / s.dauer) * mal,
+      k = floor(u);
+    return u < 0
+      ? [0, 0]
+      : [min(mal, k + (u - k > 0.72 ? 1 : 0)), k < mal ? (u - k - 0.58) / 0.14 : 0, min(mal - 1, k)];
+  };
+  for (const [n, seite] of [
+    ['parochet1', 1],
+    ['parochet2', -1],
+  ]) {
+    const [zahl, u, k] = zaehle(n, 8);
+    parochetspur(m, seite, zahl, (T - Z[n] - 60) / 200);
+    parochetflug(m, [VOR_PAROCHET[0] - 1.1, VOR_PAROCHET[1] - 0.2, HOEHE.heichal + 2.7], seite, k, u);
+  }
+  for (const i of [0, 1, 2, 3]) innenhornspur(m, i, (T - Z['horn' + (i + 1)] - 2.4) / 1.3);
+  altarflaeche(m, (T - Z.raeumt - 0.5) / 2, zaehle('tahara', 7)[0]);
+  if (T > Z.rest) restImWesten(m, WESTEN, T - Z.rest);
 }
 export function jomKippur(t, mischna) {
   const s = t.z.filter((d) => d.ev.type === 'gadol'),
@@ -1024,9 +1067,9 @@ export function jomKippur(t, mischna) {
       { b: A[6], d: WEST },
       // 7 · Blut des Stiers, einmal nach oben und siebenmal nach unten (5:3)
       { h: 3, min: 2, d: WEST, clip: 'Work', n: 'nimmt' },
-      { w: [[131.6, 104], ...zumHaus.slice(1)], prop: 'gefaess', v: 2.6 },
+      { w: [[131.6, 104], ...zumHaus.slice(1)], prop: BLUT, v: 2.6 },
       ...drinnen('innen2'),
-      { w: [[53.4, 71]], v: 1.8 },
+      { w: [AN_STAENDER[0]], v: 1.8 },
       { h: 3, min: 2, d: WEST, clip: 'Work', prop: undefined, n: 'staender1' },
       { w: [[80.6, 70.8], ...ausHaus, [131.6, 56.8]], v: 2.8 },
       { b: A[7], d: NORD },
@@ -1041,34 +1084,40 @@ export function jomKippur(t, mischna) {
       },
       { h: 3, d: WEST },
       { h: 9, min: 7, d: WEST, clip: 'Work', n: 'bock' },
-      { w: [[163.4, 51], [152, 57], [131.6, 57], ...zumHaus.slice(2)], prop: 'gefaess', v: 2.8 },
+      { w: [[163.4, 51], [152, 57], [131.6, 57], ...zumHaus.slice(2)], prop: BLUT, v: 2.8 },
       ...drinnen('innen3'),
-      { w: [[53.4, 66]], v: 1.8 },
+      { w: [AN_STAENDER[1]], v: 1.8 },
       { h: 3, min: 2, d: WEST, clip: 'Work', prop: undefined, n: 'staender2' },
       { b: A[8], d: WEST },
-      // 9 · gegen die Parochet von außen, dann der goldene Altar: Nordost, Nordwest, Südwest, Südost (5:4–5)
-      { h: 14, min: 9, d: WEST, clip: 'Work', prop: 'gefaess', n: 'parochet1' },
-      { h: 3, d: WEST },
-      { h: 14, min: 9, d: WEST, clip: 'Work', n: 'parochet2' },
-      {
-        w: [
-          [74, 71],
-          [80.6, 70.8],
-          [80.4, 65.6],
-        ],
-        v: 2,
-      },
-      { h: 4, min: 3, d: WEST + 0.8, clip: 'Work', n: 'horn1' },
-      { w: [[75.6, 65.6]], v: 1.6 },
-      { h: 4, min: 3, d: OST - 0.8, clip: 'Work', n: 'horn2' },
-      { w: [[75.6, 69.6]], v: 1.6 },
-      { h: 4, min: 3, d: OST + 0.8, clip: 'Work', n: 'horn3' },
-      { w: [[80.4, 69.6]], v: 1.6 },
-      { h: 4, min: 3, d: WEST - 0.8, clip: 'Work', n: 'horn4' },
-      { h: 9, min: 7, d: WEST - 0.4, clip: 'Work', n: 'tahara' }, // siebenmal auf den Altar selbst (5:6)
-      { w: [...ausHaus, [131.8, 78]], v: 2.6 },
-      { h: 5, min: 3, d: OST, clip: 'Work', prop: undefined, n: 'rest' }, // der Rest an den westlichen Grund (5:6)
-      { b: A[9], d: OST, min: 0 },
+      // 9 · gegen die Parochet von außen, dem Aron gegenüber: vom Blut des Stiers, dann vom Blut des Bocks (5:4)
+      { w: [[55, 67.5], AN_STAENDER[0]], v: 1.8 },
+      { h: 2, d: WEST, clip: 'Work', n: 'hebt1' },
+      { w: [VOR_PAROCHET], v: 1.4, prop: 'misrak_links' },
+      { h: 21, min: 14, d: WEST, clip: 'Sprengen', einmal: 2.4, mal: 8, n: 'parochet1' },
+      { w: [AN_STAENDER[0]], v: 1.4 },
+      { h: 2, d: WEST, clip: 'Work', prop: undefined, n: 'stellt1' },
+      { w: [[55, 67.5], AN_STAENDER[1]], v: 1.8 },
+      { h: 2, d: WEST, clip: 'Work', n: 'hebt2' },
+      { w: [VOR_PAROCHET], v: 1.4, prop: 'misrak_links' },
+      { h: 21, min: 14, d: WEST, clip: 'Sprengen', einmal: 2.4, mal: 8, n: 'parochet2' },
+      // Er gießt das Blut des Stiers in das des Bocks und das volle Gefäß zurück in das leere (5:4).
+      { w: [AN_STAENDER[0]], v: 1.4 },
+      { h: 8, min: 5, d: WEST, clip: 'Work', prop: undefined, n: 'mischt' },
+      // Der goldene Altar: Nordost, Nordwest, Südwest, Südost (5:5), dann siebenmal auf ihn selbst (5:6)
+      { w: [[55, 70.4], [74, 71], [80.6, 70.8], [80.6, 66], vorInnenhorn(0)], v: 2, prop: 'misrak_links' }, // prettier-ignore
+      ...[0, 1, 2, 3].flatMap((i) => {
+        const p = vorInnenhorn(i);
+        return [
+          ...(i ? [{ w: [p], v: 1.4 }] : []),
+          { h: 6, min: 4.5, d: Math.atan2(INNENHORN.x - p[0], INNENHORN.y - p[1]), clip: 'HornInnen', einmal: 5, n: 'horn' + (i + 1) }, // prettier-ignore
+        ];
+      }),
+      { h: 4, min: 3, d: WEST - 0.8, clip: 'Work', n: 'raeumt' }, // Kohlen und Asche zur Seite, bis das Gold frei liegt
+      { h: 18, min: 12, d: WEST - 0.8, clip: 'Sprengen', einmal: 2.4, mal: 7, n: 'tahara' },
+      { w: [[80.6, 70.8], ...ausHaus, [131.4, 73], WESTEN], v: 2.6, prop: BLUT },
+      { h: 6, min: 5, d: OST, clip: 'Pour', einmal: 5, prop: 'misrak', n: 'rest' }, // der Rest an den westlichen Grund (5:6)
+      { h: 1, d: OST },
+      { b: A[9], d: OST, min: 0, prop: undefined },
       // 10 · Bekenntnis über dem fortzuschickenden Bock (6:2), dann die Fettteile von Stier und Bock (6:7)
       {
         w: [
@@ -1288,6 +1337,8 @@ export function jomKippur(t, mischna) {
   for (const k of ['ketoret1', 'ketoret2'])
     if (T > Z[k] && T < Z[k] + 60)
       m.fuege('rauch', { x: 78, y: M, z: 23.9, breite: 3, hoehe: 30 * min(1, (T - Z[k]) / 6) });
+
+  innen(plan, A[13]);
 
   // Tiere: Tamid, Stier, zwei Böcke, zwei Widder, Tamid des Nachmittags
   const nachRing = [...ZUG_N, [126.5, 27.6], [133, 31.5]];

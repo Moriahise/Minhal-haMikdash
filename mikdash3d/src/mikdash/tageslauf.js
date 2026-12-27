@@ -100,6 +100,7 @@ import {
   wurfstrahl,
 } from './blutdienst.js';
 import { weinguss } from './blutlehre.js';
+import { blutAnHoernern, hoernergang, hornboden, kenJachid, minchaJachid } from './jachid.js';
 import { aufWeg, hoehe, laenge, planen, schau, stelle, versetzt, zufall } from './handlung.js';
 
 // ---------- Tag und Nacht ----------
@@ -859,7 +860,7 @@ const WURF = { clip: 'Throw', einmal: 2.6 },
   WURF_AB = 0.34,
   FLUG = 0.42;
 /** Vom Ring aus empfangen, an zwei Ecken sprengen, den Rest auf den südlichen Jesod gießen: Schritte des Trägers */
-const blutgang = (rx, ry, ab, bis) => {
+const blutgang = (rx, ry, ab, bis, weiter = null) => {
   const [ex, ey, ed] = amRing([rx, ry]).empfaengt,
     ne = STAND.nordost,
     sw = STAND.suedwest;
@@ -869,21 +870,25 @@ const blutgang = (rx, ry, ab, bis) => {
     { b: ab + 6, d: ed, clip: 'Receive' },
     { b: bis, d: ed, clip: 'Receive', prop: ['misrak', 'blut'] },
     { h: 1.5, min: 0.3, d: ed },
-    {
-      w:
-        rx > 150
+    ...(weiter ?? [
+      {
+        w:
+        ry > 95
+          ? [[161, 98.6], [168.4, 98.6], [168.4, 60], ne]
+          : rx > 150
           ? [[166.8, 50], ne]
           : [[ex, 46], [152, 56.8], [165.5, 57], ne], // prettier-ignore
-      n: 'traegt',
-    },
-    { h: 1.2, min: 0.4, d: blickZu(ne, ECKEN.nordost) },
-    { h: 2.6, min: 2.6, d: blickZu(ne, ECKEN.nordost), ...WURF, n: 'nordost' },
-    { h: 1.5, min: 0.3, d: blickZu(ne, ECKEN.nordost) },
-    { w: [[152, 56.8], [131.2, 56.8], [130.4, 90], sw] }, // prettier-ignore
-    { h: 1.2, min: 0.4, d: blickZu(sw, ECKEN.suedwest) },
-    { h: 2.6, min: 2.6, d: blickZu(sw, ECKEN.suedwest), ...WURF, n: 'suedwest' },
-    { h: 1.2, min: 0.3, d: blickZu(sw, ECKEN.suedwest) },
-    { w: [RESTORT.stand], v: 2 },
+        n: 'traegt',
+      },
+      { h: 1.2, min: 0.4, d: blickZu(ne, ECKEN.nordost) },
+      { h: 2.6, min: 2.6, d: blickZu(ne, ECKEN.nordost), ...WURF, n: 'nordost' },
+      { h: 1.5, min: 0.3, d: blickZu(ne, ECKEN.nordost) },
+      { w: [[152, 56.8], [131.2, 56.8], [130.4, 90], sw] }, // prettier-ignore
+      { h: 1.2, min: 0.4, d: blickZu(sw, ECKEN.suedwest) },
+      { h: 2.6, min: 2.6, d: blickZu(sw, ECKEN.suedwest), ...WURF, n: 'suedwest' },
+      { h: 1.2, min: 0.3, d: blickZu(sw, ECKEN.suedwest) },
+      { w: [RESTORT.stand], v: 2 },
+    ]),
     { h: 5, min: 4, d: NORD, ...GUSS, n: 'rest' },
     { h: 1, min: 0.3, d: NORD, prop: 'misrak' },
   ];
@@ -903,6 +908,10 @@ function blutAmMisbeach(zeit, saat, trocken = 5400) {
     wurfstrahl(m, e, [x + Math.sin(d) * 1.15, y + Math.cos(d) * 1.15, M_BODEN + 2.45], (T - los) / FLUG);
     if (T > da) wurfspur(m, e, (T - da) / 1.6, (T - da) / trocken, saat);
   }
+  restAmJesod(zeit, trocken);
+}
+/** Er gießt den Rest auf den südlichen Jesod (Joma 5:6). */
+function restAmJesod(zeit, trocken) {
   const { stand, x, y } = RESTORT,
     s = T - zeit.rest;
   if (s > 2 && s < 3.8)
@@ -1437,11 +1446,11 @@ function gesang(g) {
     p = zeige(3605, g.singen - 48, Infinity, KAMMER, [
       { w: [VOR_KAMMER, [146, 126], [145.4, 114.4]], v: 3.4 },
       { b: g.singen - WEIN_VOR, d: WEST, clip: 'Work' },
-      { w: [[143.4, 112], zum, [139, 89], WEINORT.stand], prop: 'wein', v: 3 },
+      { w: [[143.4, 112], zum, [142.4, 89.6], [139, 89], WEINORT.stand], prop: 'wein', v: 3 },
       { b: g.singen, d: dw },
       { h: 14, min: 9, d: dw, ...GUSS, n: 'giesst' },
       { h: 8, min: 3, d: dw },
-      { w: [[139, 89], zum, [143, 126], ...HEIM] },
+      { w: [[139, 89], [142.4, 89.6], zum, [143, 126], ...HEIM] },
     ]),
     u = p?.s.n === 'giesst' ? p.vor / p.dauer : 0;
   if (u > 0.36 && u < 0.78) weinguss(m);
@@ -1710,147 +1719,215 @@ function gaenge(ab, bis, takt = 55) {
   });
 }
 /**
- * Private Korbanot (Pesachim 5; Kelim 1:8; Sewachim 5): Der Besitzer bringt sein Tier durch das Nordtor, legt die Hände auf
- * und tritt zurück – zur Semicha, Schechita und Tenufa darf er in den Hof der Kohanim. Einer schächtet, einer empfängt und
- * sprengt an zwei Ecken, »zwei, die vier sind« (5:4–5), die anderen bringen die Teile zum Feuer. Alle paar Minuten eines,
- * Abstand: Annahme. Je Korban ein eigenes Dienstblatt kommt mit Paket 5.5.
+ * Private Korbanot, jedes nach seiner Art (Sewachim 5–6; Menachot 5; Dienstblätter ola, chatat, schelamim, mincha, ken):
+ * Ola und Chatat im Norden, die Schelamim im Südosten; der Eigentümer stützt auf und tritt zurück – zur Semicha und Tenufa
+ * darf er in den Hof der Kohanim (Kelim 1:8). Alle paar Minuten eines; Reihenfolge, Abstand und Zahl der Helfer: Annahme.
+ * Am Fest nur Ola und Schelamim (Beiza 2:4; 19a).
  */
-function korbanJachid(ab, bis) {
-  const takt = 185;
-  strom(ab, bis, takt, 400, (j, t0) => {
-    const id = 3700 + (j % 3) * 10,
-      art = ['sheep', 'cattle', 'goat'][j % 3],
-      gross = art === 'cattle' ? 1.35 : 1.05,
-      ring = [142.1 + ((j * 2) % 3) * 4.6, 37.5 + ((j * 5) % 3) * 6],
-      [rx, ry] = ring,
-      lager = amRing(ring),
-      hin = [
-        [80, 7],
-        [118, 8],
-        [126.4, 16],
-        [126.4, 28 + (j % 2)],
-        [rx - 5, 28 + (j % 2)],
-      ],
-      zu = t0 + 82,
-      klein = art !== 'cattle', // Schaf und Ziege kommen an die Haken; das Rind wird am Ring zerlegt (Annahme)
-      haken = HAKEN(3 + (j % 2)),
-      offen = zu + 96, // erst nach dem Sprengen (Rambam, Maase HaKorbanot 5:18)
-      fort = zu + 146;
-    zeigeTier(art, 10 + (j % 3), t0, zu - 5, KORBANTOR, [
-      { w: [...hin, [rx, lager.lamm.y]], v: 2.3 },
-      { b: zu - 5, d: SUED },
-    ]);
-    zeige(
-      id,
-      t0 + 1.3,
-      bis,
-      KORBANTOR,
+const KORBANOT = ['ola', 'schelamim', 'chatat', 'mincha', 'ken'],
+  KORBANART = { ola: 'sheep', schelamim: 'cattle', chatat: 'goat' },
+  BECHOROT = [80, 139.5], // Tor der Erstlinge im Süden (Middot 1:4)
+  OSTPLATZ = [163.5, 103.5]; // wie im Fahrplan (kern/rollen/fahrplan.js)
+function korbanJachid(ab, bis, fest) {
+  strom(ab, bis, 185, 540, (j, t0) => {
+    const id = 3700 + (j % 5) * 10,
+      was = KORBANOT[fest ? j % 2 : j % 5];
+    if (was === 'mincha') return minchaJachid(id, t0);
+    if (was === 'ken') return kenJachid(id, t0, floor(j / 5) % 2 ? 'tor' : 'jona');
+    vomTier(j, t0, bis, was, id);
+  });
+}
+function vomTier(j, t0, bis, was, id) {
+  const art = KORBANART[was],
+    schelamim = was === 'schelamim',
+    chatat = was === 'chatat',
+    klein = art !== 'cattle', // Schaf und Ziege kommen an die Haken; das Rind wird am Boden zerlegt (Annahme)
+    gross = klein ? 1.05 : 1.35,
+    ring = schelamim ? OSTPLATZ : [142.1 + ((j * 2) % 3) * 4.6, 37.5 + ((j * 5) % 3) * 6],
+    [rx, ry] = ring,
+    lager = amRing(ring),
+    TOR = schelamim ? BECHOROT : KORBANTOR,
+    hin = schelamim
+      ? [[80, 129], [118, 129], [131.6, 125.6], [150, 127.2], [161, 125.6], [165, 118]] // prettier-ignore
+      : [[80, 7], [118, 8], [126.4, 16], [126.4, 28 + (j % 2)], [rx - 5, 28 + (j % 2)]], // prettier-ignore
+    zu = t0 + 82,
+    haken = HAKEN(3 + (j % 2)),
+    blutzeit = chatat ? 152 : 96,
+    offen = zu + blutzeit, // erst nach der Gabe des Blutes (Rambam, Maasse HaKorbanot 5:18)
+    fort = offen + 50,
+    nummer = 10 + (j % 5),
+    // Der Kopf nach Westen; wer aufstützt, steht im Osten und schaut nach Westen (Rambam, Maasse HaKorbanot 3:14).
+    tierort = [rx + 0.3, ry - 1.7],
+    kopf = [rx + 0.3 - (klein ? 0.85 : 1.45), ry - 1.7],
+    stuetzt = [kopf[0] + 0.75, kopf[1] + 0.95],
+    blick = Math.atan2(kopf[0] - stuetzt[0], kopf[1] - stuetzt[1]),
+    schwingt = [169, 88];
+  zeigeTier(art, nummer, t0, zu - 5, TOR, [
+    { w: [...hin, [tierort[0] + 1.6, tierort[1]], tierort], v: 2.3 },
+    { b: zu - 9, d: WEST },
+    { w: [[rx, lager.lamm.y]], v: 0.9 },
+    { b: zu - 5, d: SUED },
+  ]);
+  const schwung = fort + 30;
+  zeige(
+    id,
+    t0 + 1.3,
+    bis,
+    TOR,
+    [
+      { w: [...hin, [stuetzt[0] + 1.3, stuetzt[1] + 0.8], stuetzt], v: 2.3 },
+      { b: zu - 22, d: blick },
+      { b: zu - 9.5, d: blick, clip: 'Work', n: 'semicha' },
+      ...(schelamim
+        ? [
+            { w: [[rx + 4.4, ry - 1], schwingt], v: 1.8 },
+            { b: schwung, d: WEST },
+            { h: 16, d: WEST, clip: 'Tenufa', prop: 'glied_brust', n: 'tenufa' },
+            { h: 14, d: WEST, prop: undefined },
+            { w: [[168, 118], ...hin.slice(0, -1).toReversed(), BECHOROT], prop: 'korb' },
+          ]
+        : [{ w: [[rx - 5, ry - 3]], v: 1.8 }, { h: 26, d: OST + 0.5 }, { w: [...hin.toReversed(), KORBANTOR] }]),
+    ],
+    { role: 'visitor', frau: false },
+  );
+  const her = (i) => ({ w: schelamim ? [VOR_KAMMER, [168.8 + i * 0.3, 120], [168.6 + i * 0.2, ry - 5 + i * 0.8]] : [VOR_KAMMER, [170.4, 124], [170.4, 27.6], [rx + 4 + i, 28]] }), // prettier-ignore
+    zurueck = schelamim ? [[168.6, 120], VOR_KAMMER, KAMMER] : [[166, 28], [170.4, 31], [170.4, 124], VOR_KAMMER, KAMMER]; // prettier-ignore
+  // Der Schochet
+  zeige(id + 2, t0 + 5.5, bis, KAMMER, [
+    her(0),
+    { b: zu - 6, d: WEST },
+    { w: [lager.schochet.slice(0, 2)], v: 1.8, prop: 'messer' },
+    { b: zu, d: WEST },
+    { h: 6, min: 5, d: WEST, clip: 'Slaughter', einmal: 5 },
+    { h: 6, d: WEST },
+    ...(schelamim ? [] : [{ w: [[rx + 3, 28], [140, 26.3]] }, { h: 30, d: NORD, clip: 'Work', prop: undefined }]), // prettier-ignore
+    { w: zurueck, prop: undefined },
+  ]);
+  // Er empfängt das Blut und trägt es an die Ecken, bei der Chatat an die vier Hörner.
+  const blut = behalte(['jachid', t0].join(), () =>
+    planen(
+      KAMMER,
       [
-        { w: [...hin, [rx - 2.2, ry - 1.2]], v: 2.3 },
-        { b: t0 + 56, d: OST },
-        { h: 14, d: OST + 0.4, clip: 'Work', n: 'semicha' },
-        { w: [[rx - 5, ry - 3]], v: 1.8 },
-        { h: 26, d: OST + 0.5 },
-        { w: [...hin.toReversed(), KORBANTOR] },
+        // Er nimmt ein Becken vom Silbertisch und stellt es am Ende dorthin zurück.
+        { w: [VOR_KAMMER, [133, 121], [137.5, 116.6]] },
+        { h: 3, min: 1, d: NORD, clip: 'Work' },
+        { w: schelamim ? [[133, 121], [148, 127.2], [161, 125.4], [161, 109]] : [[133, 118], [131.2, 100], [131.2, 30], [rx - 3.4, 30]], prop: 'misrak' }, // prettier-ignore
+        { b: zu - 9, d: SUED },
+        ...(schelamim ? [] : [{ w: [[rx - 3.4, ry + 1.4]] }]),
+        ...blutgang(rx, ry, zu + 0.5, zu + 12, chatat ? hoernergang() : null),
+        { w: [[133, 112], [133, 118], [137.5, 116.6]] }, // prettier-ignore
+        { h: 3, d: NORD, clip: 'Work', prop: undefined },
+        { w: [[134, 122], ...HEIM] },
       ],
-      { role: 'visitor', frau: false },
-    );
-    const her = (i) => ({ w: [VOR_KAMMER, [170.4, 124], [170.4, 27.6], [rx + 4 + i, 28]] });
-    // Der Schochet
-    zeige(id + 2, t0 + 2, bis, KAMMER, [
-      her(0),
-      { b: zu - 6, d: WEST },
-      { w: [lager.schochet.slice(0, 2)], v: 1.8, prop: 'messer' },
-      { b: zu, d: WEST },
-      { h: 6, min: 5, d: WEST, clip: 'Slaughter', einmal: 5 },
-      { h: 6, d: WEST },
-      { w: [[rx + 3, 28], [140, 26.3]] }, // prettier-ignore
-      { h: 30, d: NORD, clip: 'Work', prop: undefined },
-      { w: [[166, 28], [170.4, 31], [170.4, 124], VOR_KAMMER, KAMMER] }, // prettier-ignore
-    ]);
-    // Er empfängt das Blut und trägt es an die Ecken.
-    const blut = behalte(['jachid', t0].join(), () =>
+      t0 + 2,
+      bis,
+    ),
+  );
+  const traeger = stelle(blut, T);
+  male(id + 1, traeger, chatat && traeger ? { boden: hornboden(traeger) } : undefined);
+  if (T < blut.ende) {
+    if (chatat) {
+      blutAnHoernern(blut.zeit, 240);
+      restAmJesod(blut.zeit, 240);
+    } else blutAmMisbeach(blut.zeit, 3 + (j % 3), 240);
+  }
+  // Zwei halten, tragen das Tier zu den Haken und bringen nach dem Zerlegen die Teile hinauf: bei der Ola alle, sonst nur
+  // die Emurim; das Fleisch der Chatat, Brust und Schenkel der Schelamim gehören den Kohanim (Sewachim 5:3; 5:7).
+  const last = { ola: ['glied_brust', 'glied_beine'], chatat: ['basach', 'glied_beine'], schelamim: ['basach', 'glied_brust'] }[was]; // prettier-ignore
+  const zwei = [0, 1].map((i) => {
+    const [x, y, d] = lager.haelt[i * 2],
+      feuer = [152.2, 81 - i * 2],
+      wege = schelamim ? [[168.4, 96], [168.4, 124]] : [[166, 28], [170.4, 31], [170.4, 124]]; // prettier-ignore
+    return behalte(['jachid', t0, i].join(), () =>
       planen(
         KAMMER,
         [
-          // Er nimmt ein Becken vom Silbertisch und stellt es am Ende dorthin zurück.
-          { w: [VOR_KAMMER, [133, 121], [137.5, 116.6]] },
-          { h: 3, min: 1, d: NORD, clip: 'Work' },
-          { w: [[133, 118], [131.2, 100], [131.2, 30], [rx - 3.4, 30]], prop: 'misrak' }, // prettier-ignore
-          { b: zu - 9, d: SUED },
-          { w: [[rx - 3.4, ry + 1.4]] },
-          ...blutgang(rx, ry, zu + 0.5, zu + 12),
-          { w: [[133, 112], [133, 118], [137.5, 116.6]] }, // prettier-ignore
-          { h: 3, d: NORD, clip: 'Work', prop: undefined },
-          { w: [[134, 122], ...HEIM] },
+          her(2 + i * 2),
+          { b: zu - (schelamim ? 9.5 : 14), d: SUED },
+          { w: schelamim ? (i ? [[x, y]] : [[168, ry - 5.6], [x - 0.4, ry - 5.6], [x, y]]) : i ? [[rx, 32], [x, y]] : [[rx - 4.4, 30], [x, y]], v: schelamim ? 2.6 : 1.8 }, // prettier-ignore
+          { b: zu - 3, d },
+          { b: zu + 14, d, clip: 'Hold' },
+          ...(klein
+            ? [
+                { w: zumHaken(haken, ry, i ? 1.1 : -1.1), v: 1.9, clip: 'CarryIdle', n: 'hebt' },
+                { w: [[haken.x + (i ? 1.3 : -1.1), 12.2]], v: 1.9, n: 'haengt' },
+                { b: offen, d: NORD },
+                { b: fort + i * 2, d: i ? -2.6 : 2.6, clip: 'Work' },
+                { w: [[haken.x + 1.3, 17], [haken.x + 1.3, 27.6]] }, // prettier-ignore
+              ]
+            : [
+                { b: offen, d },
+                { b: fort + i * 2, d, clip: 'Work' },
+              ]),
+          // Der Kohen legt es dem Eigentümer auf die Hände und hält seine darunter (Rambam, Maasse HaKorbanot 9:6–8).
+          ...(schelamim
+            ? [
+                { w: [[x, ry - 5.6], [165.6, ry - 6], [166.9, 88 - i * 2.2]], prop: last[i] }, // prettier-ignore
+                { b: schwung, d: OST },
+                { h: 16, d: OST, prop: undefined, ...(i ? {} : { clip: 'Tenufa' }) },
+              ]
+            : []),
+          ...(i && was !== 'ola'
+            ? [{ w: [...wege, VOR_KAMMER, KAMMER], prop: last[i] }]
+            : [
+                { w: [...wege, [160, 126.4], ...HINAUF, [152.6, 88], feuer], prop: last[i] },
+                { h: 1.7, min: 1.5, d: OST, ...WURF, n: 'wirft' },
+                { h: 2, d: OST, prop: undefined },
+                { w: [[147, 90.4], ...HINAB, ...HEIM] },
+              ]),
         ],
-        t0 + 2,
+        t0 + 3 + i * 3,
         bis,
       ),
     );
-    male(id + 1, stelle(blut, T));
-    if (T < blut.ende) blutAmMisbeach(blut.zeit, 3 + (j % 3), 240);
-    // Zwei halten, tragen das Tier zu den Haken und bringen nach dem Zerlegen die Teile zum Feuer.
-    const zwei = [0, 1].map((i) => {
-      const [x, y, d] = lager.haelt[i * 2],
-        feuer = [152.2, 81 - i * 2];
-      return behalte(['jachid', t0, i].join(), () =>
-        planen(
-          KAMMER,
-          [
-            her(2 + i * 2),
-            { b: zu - 14, d: SUED },
-            { w: i ? [[rx, 32], [x, y]] : [[rx - 4.4, 30], [x, y]], v: 1.8 }, // prettier-ignore
-            { b: zu - 5, d },
-            { b: zu + 14, d, clip: 'Hold' },
-            ...(klein
-              ? [
-                  { w: zumHaken(haken, ry, i ? 1.1 : -1.1), v: 1.9, clip: 'CarryIdle', n: 'hebt' },
-                  { w: [[haken.x + (i ? 1.3 : -1.1), 12.2]], v: 1.9, n: 'haengt' },
-                  { b: offen, d: NORD },
-                  { b: fort + i * 2, d: i ? -2.6 : 2.6, clip: 'Work' },
-                  { w: [[haken.x + 1.3, 17], [haken.x + 1.3, 27.6]] }, // prettier-ignore
-                ]
-              : [{ b: offen, d }, { b: fort + i * 2, d, clip: 'Work' }, { w: [[rx - (i ? 0 : 4.4), 28]] }]),
-            {
-              w: [[166, 28], [170.4, 31], [170.4, 124], [160, 126.4], ...HINAUF, [152.6, 88], feuer],
-              prop: i ? 'glied_beine' : 'glied_brust',
-            },
-            { h: 1.7, min: 1.5, d: OST, ...WURF, n: 'wirft' },
-            { h: 2, d: OST, prop: undefined },
-            { w: [[147, 90.4], ...HINAB, ...HEIM] },
-          ],
-          t0 + 3 + i * 3,
-          bis,
-        ),
-      );
-    });
-    zwei.forEach((p, i) => {
-      male(id + 3 + i * 2, stelle(p, T));
-      const liegt = T - p.zeit.wirft - 1.3; // im Feuer
-      if (liegt > 0 && T < t0 + 400)
-        glied(
-          m,
-          i ? 'glied_beine' : 'glied_brust',
-          155.4,
-          80 - i * 2,
-          M_BODEN + ALTAR.maaracha + 3.1,
-          max(0.2, 1 - liegt / 300),
-          false,
-        );
-    });
-    const nummer = 10 + (j % 3);
-    if (!klein) {
-      amRingLiegend(art, nummer, ring, zu, offen + 24, gross);
-      if (T >= offen + 24 && T < fort + 6) amBoden(m, lager.lamm.x, lager.lamm.y);
-    } else {
-      const { hebt, haengt: an } = zwei[0].zeit,
-        haengt = an + 1.5;
-      amRingLiegend(art, nummer, ring, zu, hebt, gross);
-      if (T >= hebt && T < haengt) getragen(art, nummer, zwei, 0.86);
-      else if (T >= haengt && T < fort) amHakenZerlegt(art, nummer, haken, (T - offen) / (fort - offen));
-    }
   });
+  zwei.forEach((p, i) => {
+    male(id + 3 + i * 2, stelle(p, T));
+    if (p.zeit.wirft === undefined) return;
+    const liegt = T - p.zeit.wirft - 1.3; // im Feuer
+    if (liegt > 0 && T < t0 + 540)
+      glied(m, last[i], 155.4, 80 - i * 2, M_BODEN + ALTAR.maaracha + 3.1, max(0.2, 1 - liegt / 300), false);
+  });
+  if (!chatat) nesachim(id, zwei[0].zeit.wirft + 6, bis); // Eine Chatat hat keine Nesachim (Menachot 9:6)
+  if (!klein) {
+    amRingLiegend(art, nummer, ring, zu, offen + 24, gross);
+    if (T >= offen + 24 && T < fort + 6) amBoden(m, lager.lamm.x, lager.lamm.y);
+  } else {
+    const { hebt, haengt: an } = zwei[0].zeit,
+      haengt = an + 1.5;
+    amRingLiegend(art, nummer, ring, zu, hebt, gross);
+    if (T >= hebt && T < haengt) getragen(art, nummer, zwei, 0.86);
+    else if (T >= haengt && T < fort) amHakenZerlegt(art, nummer, haken, (T - offen) / (fort - offen));
+  }
+}
+/** Mehl mit Öl und danach der Wein zu Ola und Schelamim (Bamidbar 15:3–10; Rambam, Maasse HaKorbanot 2:1); ab = das Mehl kommt an */
+function nesachim(id, ab, bis) {
+  const tisch = [[133, 121], [137.5, 116.6]], // prettier-ignore
+    nimmt = { h: 3, min: 1, d: NORD, clip: 'Work' };
+  const mehl = zeige(id + 7, ab - 52, bis, KAMMER, [
+    { w: [VOR_KAMMER, ...tisch] },
+    nimmt,
+    { w: [[137.5, 118], [146, 127], ...HINAUF, [152.6, 88], [152.2, 80]], prop: 'solet' }, // prettier-ignore
+    { b: ab },
+    { h: 1.7, min: 1.5, d: OST, ...WURF },
+    { h: 2, d: OST, prop: undefined },
+    { w: [[147, 90.4], ...HINAB, ...HEIM] },
+  ]);
+  const liegt = T - ab - 1.3;
+  if ((mehl || liegt < 60) && liegt > 0) glied(m, 'solet', 155.4, 81, M_BODEN + ALTAR.maaracha + 3.1, max(0.25, 1 - liegt / 40), false); // prettier-ignore
+  const dw = blickZu(WEINORT.stand, WEINORT),
+    // Der Wein: Sie steigen hinauf und kehren auf der Ferse um (Sewachim 6:3).
+    p = zeige(id + 8, ab - 40, bis, KAMMER, [
+      { w: [VOR_KAMMER, ...tisch.map(([x, y]) => [x + 1.2, y])] },
+      nimmt,
+      { w: [[138.7, 118], [143.4, 125], [143, 96], [142.4, 89.6], [139, 89], WEINORT.stand], prop: 'wein' }, // prettier-ignore
+      { b: ab + 8, d: dw },
+      { h: 8, min: 6, d: dw, ...GUSS, n: 'giesst' },
+      { h: 2, d: dw },
+      { w: [[139, 89], [142.4, 89.6], [143, 96], [143, 126], ...HEIM] }, // prettier-ignore
+    ]),
+    u = p?.s.n === 'giesst' ? p.vor / p.dauer : 0;
+  if (u > 0.36 && u < 0.78) weinguss(m);
 }
 /** Holz aus der Lischkat HaEzim in der Esrat Naschim (Middot 2:5) zur Kammer neben Nikanor; Modellablauf. */
 function holzarbeit(ab, bis) {
@@ -2158,7 +2235,7 @@ function regulaererTag(t, feier) {
   // Tag
   const mittag = S.nachm.a - 300;
   gaenge(frei + 30, S.nachm.a - 5);
-  if (!shabbat && !WACHT.opfert) korbanJachid(max(S.jachid.a, frei + 40), S.nachm.a); // Private Korbanot verdrängen den Schabbat nicht (Temura 2:1)
+  if (!shabbat && !WACHT.opfert) korbanJachid(max(S.jachid.a, frei + 40), S.nachm.a, yomTov); // Private Korbanot verdrängen den Schabbat nicht (Temura 2:1)
   if (S.lischkot) holzarbeit(S.lischkot.a, mittag);
 
   const pessach = t.alle(/^Korban Pesach/); // schließt an das Ketoret des Nachmittags an

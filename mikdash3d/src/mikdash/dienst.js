@@ -13,6 +13,7 @@ import { fackelflamme } from '../scene/fackel.js';
 import { aufWeg, laenge } from './handlung.js';
 import { WACHT, baueTageslauf, zeigeTamid } from './tageslauf.js';
 import { zeigeLehre } from './blutlehre.js';
+import { parochetspur, zeichneStaender } from './innenblut.js';
 import { lage as geraetelage } from './geraete.js';
 import { POSTEN } from '../dienste/nachtwache.js';
 import { ORTE } from '../dienste/schema.js';
@@ -878,8 +879,14 @@ function jomKippur(ev, liste) {
         dreh: WEST,
       }),
     );
-  } else if (/Haza.ot auf die Parochet/.test(d)) kg(54, M, { clip: 'CarryIdle', prop: 'gefaess', dreh: WEST });
-  else if (/Vidui 3/.test(d)) {
+  } else if (/Haza.ot auf die Parochet/.test(d)) {
+    // Außen gegen die Parochet: einmal nach oben und siebenmal nach unten (Joma 5:4)
+    const u = t % 24;
+    kg(51.6, M, { clip: 'Sprengen', seit: Math.min(19.19, u) % 2.4, prop: 'misrak_links', dreh: WEST });
+    parochetspur(m, 1, Math.min(8, Math.floor((u + 0.65) / 2.4)));
+    zeichneStaender(m, 0, false);
+    zeichneStaender(m, 1, true);
+  } else if (/Vidui 3/.test(d)) {
     tier('goat', 1, 168, 52, WEST);
     m.ellipsoid(169, 52, HOEHE.kohanim + 2.35, 0.3, 0.3, 0.1, '#c0262b', 8, 4); // Zunge aus karmesinroter Wolle
     kg(166, 52, { clip: 'Work', dreh: OST });
