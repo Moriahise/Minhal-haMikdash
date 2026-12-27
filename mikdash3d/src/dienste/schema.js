@@ -162,6 +162,18 @@ const ORTSLISTE = {
   'rampe-fuss': ['am Fuß der Rampe', (R.x0 + R.x1) / 2, R.y1 + 3],
   'rampe-west': ['im Winkel zwischen Rampe und Altar, westlich der Rampe', 137, 97.4], // Tamid 1:4
   'rampe-ost': ['östlich der Rampe, zehn Ellen nach Norden', R.x1 + 1.5, R.y1 - 10], // Tamid 1:4
+  // Wo man beim Sprengen steht, der Ecke gegenüber, und oben auf dem Sowew vor den Hörnern (blutdienst.js; Sewachim 5:3–4)
+  'altar-nordost': ['an der Nordostecke des Altars', 167.3, 58.2],
+  'altar-suedwest': ['an der Südwestecke des Altars', 130.7, 94.8],
+  'altar-west': ['an der Westseite des Altars', 131.6, 78],
+  'altar-suedost': ['auf dem Sowew, an der Südostecke', ALTAR.x1 - 0.42, ALTAR.y1 - 3.6],
+  'altar-nordost-oben': ['auf dem Sowew, an der Nordostecke', ALTAR.x1 - 0.42, ALTAR.y0 + 3.6],
+  'altar-nordwest-oben': ['auf dem Sowew, an der Nordwestecke', ALTAR.x0 + 0.42, ALTAR.y0 + 3.6],
+  'altar-suedwest-oben': ['auf dem Sowew, an der Südwestecke', ALTAR.x0 + 0.42, ALTAR.y1 - 3.6],
+  'rampe-mitte': ['auf der Rampe', (R.x0 + R.x1) / 2, R.y1 - 16],
+  zwergsaeulen: ['bei den Zwergsäulen im Norden, an den Haken', 149, 13], // Middot 3:5
+  marmortische: ['an den Marmortischen zwischen den Säulen', 149, 21], // Middot 3:5
+  'asara-suedosten': ['im Hof der Kohanim, südöstlich des Altars', 163.5, 103.5],
   kijor: ['am Kijor', 125.2, 105.5],
   'hof-kohanim': ['im Hof der Kohanim, östlich des Altars', 169, M],
   'hof-nordost': ['in der Halle an der Nordmauer, im Osten', 166, 5], // Tamid 1:3
@@ -175,6 +187,8 @@ const ORTSLISTE = {
   ulam: ['im Ulam', (HEICHAL.ulam[0] + HEICHAL.ulam[1]) / 2, M],
   heichal: ['im Heichal', HEICHAL.kodesch[1] - 8, M],
   'goldener-altar': ['am goldenen Altar', 80, M],
+  'goldaltar-ost': ['am goldenen Altar, auf der Seite zum Eingang', 82.5, M],
+  parochet: ['vor der Parochet, dem Aron gegenüber', HEICHAL.kodesch[0] + 3, M],
   menora: ['an der Menora', 77, 72],
   schulchan: ['am Schulchan', 77, 63],
   kodaschim: ['im Kodesch HaKodaschim', (HEICHAL.kodaschim[0] + HEICHAL.kodaschim[1]) / 2, M],

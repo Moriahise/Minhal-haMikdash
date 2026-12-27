@@ -14,6 +14,7 @@ const MISCHNA = {
   Beitzah: ['Beiza'],
   Eruvin: ['Eruvin'],
   Ketubot: ['Ketubot'],
+  'Bava Kamma': ['Bawa Kama'],
   Kiddushin: ['Kidduschin'],
   Nedarim: ['Nedarim'],
   Keritot: ['Keritot'],
