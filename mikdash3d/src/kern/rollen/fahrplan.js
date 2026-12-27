@@ -25,19 +25,19 @@ export const platzFuer = (opfer) =>
 const FEST = {
   ...HOFORTE,
   tor: [190, 391.6, NORD],
-  aussen: zu(366, 150, 359, 110),
+  aussen: zu(364, 134, 361, 120, -0.12),
   soreg: [359, 67.5, WEST],
   chel: [334, 73, WEST],
   nashim: [262, 67.5, WEST],
-  tevila: zu(227, 31, 212, 18),
+  tevila: zu(217.4, 26, 209, 14.6, -0.42),
   stufen: [222, 67.5, WEST, 0.1],
-  nikanor: [197, 72.5, WEST],
+  nikanor: [198.6, 67.5, WEST, 0.04],
   jisrael: [181.5, 70.5, WEST],
   pruefer: zu(182.4, 58.4, 179, 54.2, -0.12),
   hinaus: [197, 72.5, WEST],
   ausgang: [110, 391.6, 0],
   tenufa: [173.4, 72, WEST, -0.66],
-  uebergabe: zu(173, 97, 166.4, 97, -0.4),
+  uebergabe: zu(173, 97, 166.4, 97, -0.3),
   'schau-rampe': zu(150.6, 128, 152.4, 84, 0.04),
   rampenfuss: zu(150.6, 127, 143.6, 118.4, -0.36),
   'schau-tisch': zu(134.6, 116.4, 131.4, 113.6, -0.42),
@@ -52,7 +52,7 @@ const AM_TIER = {
   'schau-ring': (x, y) => [[0, zu(x + 6.4, y - 3.2, x, y, -0.16)]],
   'am-ring': (x, y) => [[0, zu(x + 3.4, y + 0.6, x - 1, y, -0.3)]],
   // Der Kopf des Tiers liegt eine Armlänge vor dem, der aufstützt.
-  'am-tier': (x, y) => [[0, [x + 0.35, y + 0.95, -1.97, -0.86]]],
+  'am-tier': (x, y, art) => [[0, [x + 0.35, y + 0.95, -1.97, art === 'cattle' ? -0.62 : -0.86]]],
   'schau-schechita': (x, y) => [[0, zu(x - 0.4, y + 5.4, x - 0.4, y, -0.46)]],
 };
 const NORDOST = zu(159, 45, 165.5, 59.5),
@@ -71,7 +71,7 @@ const HAKENSICHT = zu(155.2, 18.2, 157.8, 10.4, -0.12),
 /** Plätze eines Punktes: [[Sekunden nach der Ankunft, [x, y, Blick, Neigung]], …] */
 export function plaetzeFuer(ort, { opfer, art }) {
   const p = platzFuer(opfer);
-  if (AM_TIER[ort]) return AM_TIER[ort](...p);
+  if (AM_TIER[ort]) return AM_TIER[ort](...p, art);
   if (ort === 'schau-fleisch') return art === 'cattle' ? AM_TIER['schau-ring'](...p) : [[0, FLEISCHTISCH]];
   if (ort === 'schau-haken') return art === 'cattle' ? AM_TIER['schau-ring'](...p) : [[0, HAKENSICHT]];
   if (ort === 'schau-holacha')

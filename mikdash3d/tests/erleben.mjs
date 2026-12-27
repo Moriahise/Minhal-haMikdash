@@ -37,6 +37,15 @@ const TEILE = {
   Kohen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: kohen },
   'Kohen Asche': { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: kohenAsche },
   'Kohen Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: kohenTelefon },
+  Fahrplan: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: fahrplan },
+  'Fahrplan Telefon': {
+    optionen: { viewport: { width: 390, height: 844 }, ...TELEFON },
+    ablauf: (s, pruefe) => fahrplanTelefon('Toda', 62, s, pruefe),
+  },
+  'Pessach Telefon': {
+    optionen: { viewport: { width: 390, height: 844 }, ...TELEFON },
+    ablauf: (s, pruefe) => fahrplanTelefon('Korban Pessach', 44, s, pruefe),
+  },
   Tekia: { optionen: { viewport: { width: 640, height: 480 } }, ablauf: tekia },
   'Telefon quer': { optionen: { viewport: { width: 844, height: 390 }, ...TELEFON }, ablauf: platz },
   'kleines Telefon': { optionen: { viewport: { width: 320, height: 568 }, ...TELEFON }, ablauf: platz },
@@ -1031,6 +1040,172 @@ async function kohenTelefon(s, pruefe) {
   await warte(s, 700);
   pruefe('Jom Kippur: um Mitternacht', (await zustandDesKohen(s)).h < 1.2, (await zustandDesKohen(s)).h);
   await masseDerAufgabe(s, pruefe, 'im Liegen');
+}
+/** Der Fahrplan mit einem Opfer: was die Uhr, der Kern und der Kasten sagen */
+const planlage = (s) =>
+  s.evaluate(() => {
+    const { fahrplan, figuren } = P.a.mikdash.fuss.kern.zustand;
+    return {
+      nr: fahrplan?.nr,
+      phase: fahrplan?.phase,
+      platz: fahrplan?.platz,
+      getan: Object.keys(fahrplan?.getan ?? {}),
+      y: figuren.ich.y,
+      iso: P.e.sim.iso,
+      h: P.e.sim.h,
+      titel: document.querySelector('.er-fp-titel')?.textContent,
+      zahl: document.querySelector('.er-fp-zahl')?.textContent,
+    };
+  });
+/** Lässt laufen, bis man an Punkt nr steht */
+const amPunkt = (s, nr) =>
+  s
+    .waitForFunction(
+      (nr) => {
+        for (let i = 0; i < 4; i++) P.a.mikdash.fuss.bild(0.05);
+        const f = P.a.mikdash.fuss.kern.zustand.fahrplan;
+        return f && f.nr === nr && f.phase === 'da';
+      },
+      nr,
+      { timeout: 20000 },
+    )
+    .then(
+      () => true,
+      () => false,
+    );
+async function fahrplan(s, pruefe) {
+  await s.evaluate(() => P.e.setDay('2026-06-13', 9)); // Schabbat: Da bringt niemand sein eigenes Opfer dar.
+  await waehleRolle(s, 'Mit einem Opfer', 'Ola');
+  let z = await planlage(s);
+  pruefe('beginnt beim ersten Punkt', z.nr === 0 && z.phase === 'da' && z.zahl === '0 von 55', z);
+  pruefe('die Leiste nennt das Opfer', /Fahrplan · Ola/.test(await s.locator('.bt-ort').textContent()));
+  pruefe('höchstens zehn Bedienelemente', (await elemente(s)) <= 10, await elemente(s));
+  const tag = await s.evaluate(async () => (await import('/src/simulation/kalender.js')).addDays(P.e.sim.iso, 1));
+  const fest = await s.evaluate(async (t) => (await import('/src/simulation/kalender.js')).tagesplan(t).fest, tag);
+  pruefe('das Opfer kommt an einen Werktag nach dem Schabbat', tag > '2026-06-13' && !fest.shabbat && !fest.yomTov, tag); // prettier-ignore
+  await druecke(s);
+  pruefe('ein Häkchen führt zum nächsten Punkt', await amPunkt(s, 1), await planlage(s));
+  z = await planlage(s);
+  pruefe('und ist gezählt', z.zahl === '1 von 55' && z.getan.join() === 'anlass', z);
+
+  // Die Liste
+  await s.click('.er-fp-kopf');
+  const liste = await s.evaluate(() => {
+    const d = document.querySelector('.er-fp');
+    return {
+      offen: d.open,
+      punkte: d.querySelectorAll('li').length,
+      entfallen: [...d.querySelectorAll('.er-fp-entfaellt')].map((l) => l.innerText.replace(/\s+/g, ' ')),
+      an: d.querySelectorAll('li input:checked').length,
+      hier: d.querySelector('[aria-current]')?.innerText,
+      spalten: d.querySelectorAll('thead th').length,
+    };
+  });
+  pruefe('die Liste zeigt alle 63 Punkte', liste.offen && liste.punkte === 63 && liste.an === 1, liste);
+  pruefe('was entfällt, nennt den Grund', liste.entfallen.length === 8 && liste.entfallen.every((l) => /Entfällt: .{10}/.test(l)), liste.entfallen); // prettier-ignore
+  pruefe('der Vergleich der sechs Opfer', liste.spalten === 7, liste.spalten);
+  await s.locator('.er-fp li', { hasText: 'Makellosigkeit' }).locator('input').check();
+  z = await planlage(s);
+  pruefe('ankreuzen, ohne dass es weitergeht', z.getan.includes('mumim') && z.nr === 1, z);
+  await s.locator('.er-fp-hin', { hasText: 'Zerikat HaDam' }).click();
+  pruefe('ein Name in der Liste führt hin', await amPunkt(s, 35), await planlage(s));
+  z = await planlage(s);
+  pruefe('am Tag und zur Stunde der eigenen Opfer', z.iso === tag && z.h > 8 && z.h < 15 && z.y < 390, z);
+  pruefe('die eigene Schechita ist die einzige am Ring', await s.evaluate(async () => (await import('/src/mikdash/tageslauf.js')).WACHT.opfert)); // prettier-ignore
+  await s.waitForFunction(() => P.a.mikdash.fuss.kern.zustand.fahrplan.platz === 1);
+  pruefe('von der Ecke im Nordosten zur Ecke im Südwesten', true);
+  await druecke(s);
+  pruefe('danach kommt die Hafschat', await amPunkt(s, 36), await planlage(s));
+
+  // Neu laden: Man macht dort weiter, wo man war.
+  const vorher = await planlage(s);
+  await s.reload();
+  await s.waitForFunction(() => document.body.dataset.oberflaeche === 'erleben' && globalThis.ritualReady);
+  await s.evaluate(async () => {
+    window.P = { e: await import('/src/simulation/engine.js'), a: await import('/src/mikdash/ansicht.js') };
+  });
+  await s.waitForFunction(() => P.a.mikdash.camera.ich);
+  await waehleRolle(s, 'Mit einem Opfer', 'Weitermachen');
+  z = await planlage(s);
+  pruefe('die Häkchen überstehen das Neuladen', z.nr === 36 && z.getan.join() === vorher.getan.join(), [vorher, z]);
+
+  // Von selbst weitergehen
+  await s.click('.er-fp-kopf');
+  await s.locator('.er-fp-selbst input').check();
+  await s.locator('.er-fp-hin', { hasText: 'Makellosigkeit' }).click();
+  pruefe('zurück in den Hof in Jerusalem', (await amPunkt(s, 7)) && (await planlage(s)).y > 430, await planlage(s));
+  await s.waitForFunction(() => P.a.mikdash.fuss.kern.zustand.fahrplan.nr > 7, null, { timeout: 30000 });
+  pruefe('von selbst weiter, wenn die Lesezeit um ist', true);
+
+  // Wer die Uhr stellt, verlässt den Fahrplan, aber nicht seine Häkchen.
+  await s.evaluate(() => P.e.setDay('2026-06-10', 10));
+  await s.waitForFunction(() => !document.querySelector('.er-aufgabe'));
+  await warte(s, 400);
+  z = await planlage(s);
+  pruefe('die Uhr verstellt: frei auf dem Berg', z.nr === undefined && z.y < 400, z);
+  pruefe('die Häkchen bleiben', await s.evaluate(() => JSON.parse(localStorage.minhal_3d_fahrplan).getan.includes('zerika'))); // prettier-ignore
+}
+/** Jeder Punkt hat auf dem Telefon Platz, ist belegt und spielt zur rechten Zeit. */
+async function fahrplanTelefon(name, anzahl, s, pruefe) {
+  {
+    await waehleRolle(s, 'Mit einem Opfer', 'Ein Mann', name);
+    const r = await s.evaluate(async () => {
+      const { fuss } = P.a.mikdash,
+        { kern } = fuss,
+        { fahrplanFuer } = await import('/src/daten/fahrplan.js'),
+        punkte = fahrplanFuer(kern.zustand.fahrplan),
+        aus = [];
+      const befehl = (was, wert) => {
+        kern.befehl({ art: 'fahrplan', wer: 'ich', was, wert });
+        fuss.bild(0.05);
+      };
+      const leiste = document.querySelector('.bt-fuss').getBoundingClientRect().top;
+      const t0 = performance.now();
+      let n = 0;
+      for (const [nr, p] of punkte.entries()) {
+        if (!p.gilt) continue;
+        n++;
+        befehl('zu', nr);
+        befehl('voraus');
+        for (let i = 0; i < 400 && kern.zustand.fahrplan.phase !== 'da'; i++) fuss.bild(0.05);
+        for (let i = 0; i < 60; i++) {
+          await new Promise((r) => setTimeout(r, 30));
+          if (document.querySelector('.er-aufgabe .er-quelle').textContent.startsWith(p.quelle)) break;
+        }
+        const k = document.querySelector('.er-kasten').getBoundingClientRect(),
+          t = document.querySelector('.er-tat').getBoundingClientRect(),
+          q = document.querySelector('.er-aufgabe .er-quelle').textContent;
+        const fehlt = [
+          kern.zustand.fahrplan.phase !== 'da' && 'nicht da',
+          (k.left < 0 || k.right > innerWidth) && 'zu breit',
+          k.top < innerHeight * 0.36 && `zu hoch: ${Math.round(k.top)}`,
+          (t.bottom > leiste || t.height < 44) && 'Knopf',
+          !q.startsWith(p.quelle) && `Quelle ${q}`,
+        ].filter(Boolean);
+        if (fehlt.length) aus.push([p.id, ...fehlt]);
+      }
+      return { n, aus, sek: Math.round((performance.now() - t0) / 1000) };
+    });
+    pruefe(`${name}: alle Punkte im Bild und belegt`, r.n === anzahl && !r.aus.length, r);
+  }
+  await s.locator('.er-fp-kopf').tap();
+  const l = await s.evaluate(() => {
+    const d = document.querySelector('.er-fp'),
+      b = d.getBoundingClientRect();
+    d.querySelector('.er-fp-inhalt').scrollTop = 1e6;
+    return {
+      breit: b.width <= innerWidth && b.height <= innerHeight,
+      quer: d.querySelector('.er-fp-inhalt').scrollWidth <= d.querySelector('.er-fp-inhalt').clientWidth,
+      klein: [...d.querySelectorAll('.er-fp-hin, button, summary, .er-fp-selbst')].filter((e) => e.getBoundingClientRect().height < 44).length, // prettier-ignore
+    };
+  });
+  pruefe('die Liste passt aufs Telefon, alles gut zu treffen', l.breit && l.quer && !l.klein, l);
+  await s.locator('.er-fp-zu').tap();
+  pruefe('und lässt sich schließen', !(await s.evaluate(() => document.querySelector('.er-fp').open)));
+  await s.click('.bt-ort');
+  await eintrag(s, 'Fahrplan beenden').click();
+  await warte(s, 500);
+  pruefe('Beenden führt aus dem Hof zurück auf den Berg', (await planlage(s)).y < 400 && !(await s.$('.er-fp')));
 }
 /** An jedem Tag des Jahres weiß die Uhr, wann geblasen oder bekannt wird, und das Volk wirft sich dann wirklich nieder. */
 async function tekia(s, pruefe) {

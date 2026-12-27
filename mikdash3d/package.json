@@ -38,6 +38,7 @@
     "test:pilger": "node tests/pilger.mjs",
     "test:wache": "node tests/wache.mjs",
     "test:kohen": "node tests/kohen.mjs",
+    "test:fahrplan": "node tests/fahrplan.mjs",
     "test:dienstblatt": "node werkzeuge/dienstpruefung.mjs --kurz && node tests/dienstblatt.mjs",
     "dienstblaetter": "node werkzeuge/dienstpruefung.mjs"
   },

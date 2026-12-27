@@ -164,6 +164,7 @@ export function erzeugeFahrplanspiel({ eltern, gang, regeln, wahl, uhr, anderesT
   let ab = jetzt(), // wann man ankam
     sprung = 0, // läuft gerade eine Uhr für den Sprung zu einem fernen Punkt
     zuBlenden = false,
+    gehtWeiter = false, // das Häkchen von selbst ist gesetzt, der Kern hat es noch nicht verarbeitet
     selbst = !!wahl.selbst;
 
   const z = () => gang.zustand.fahrplan;
@@ -291,12 +292,12 @@ export function erzeugeFahrplanspiel({ eltern, gang, regeln, wahl, uhr, anderesT
     };
     inhalt.append(
       vergleich,
-      neu('p', 'er-fp-hinweis', 'Reihenfolge nach deinem Katalog, mit zwei Unterschieden: Man taucht unter, bevor man den Hof betritt (Joma 3:3), und verbrennt das Übrige erst am Tag nach der Übernachtung (Wajikra 7:17). Zum Lernen gedacht; über die Ausführung entscheiden die Lehrer der Halacha.'), // prettier-ignore
+      neu('p', 'er-fp-hinweis', 'Zwei Festlegungen zur Reihenfolge: Man taucht unter, bevor man den Hof betritt (Joma 3:3), und verbrennt das Übrige erst nach der Nacht in Jerusalem (Wajikra 7:17). Zum Lernen gedacht; über die Ausführung entscheiden die Lehrer der Halacha.'), // prettier-ignore
       leeren,
     );
     liste.append(neu('header', '', ueberschrift, he, zu), inhalt);
     liste.setAttribute('aria-label', `Fahrplan ${opfer.name}`);
-    liste.onclick = (e) => e.target === liste && liste.close();
+    liste.addEventListener('click', (e) => e.target === liste && liste.close());
     eltern.append(liste);
   }
   function malListe() {
@@ -380,7 +381,10 @@ export function erzeugeFahrplanspiel({ eltern, gang, regeln, wahl, uhr, anderesT
       zweiterLeise: true,
       frist: selbst ? Math.max(0, 1 - s / Math.max(lang + 1.5, lesezeit(p))) : null,
     });
-    if (selbst && !liste.open && !zuBlenden && s > Math.max(lang + 1.5, lesezeit(p))) tue('erledigt');
+    if (selbst && !gehtWeiter && !liste.open && !zuBlenden && s > Math.max(lang + 1.5, lesezeit(p))) {
+      gehtWeiter = true;
+      gang.fahrplan('erledigt');
+    }
   }
 
   speichere();
@@ -389,6 +393,7 @@ export function erzeugeFahrplanspiel({ eltern, gang, regeln, wahl, uhr, anderesT
       if (e.wer !== ICH) return;
       if (e.art === 'da') {
         ab = jetzt();
+        gehtWeiter = false;
         gang.blicke(e.d, e.neige);
       } else if (e.art === 'platz') gang.richte(e.d, e.neige);
       else if (e.art === 'punkt') machAuf();

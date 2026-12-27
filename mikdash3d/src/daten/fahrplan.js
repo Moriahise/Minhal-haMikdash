@@ -329,7 +329,7 @@ export const PUNKTE = [
     he2: 'אֵין אָדָם נִכְנָס לָעֲזָרָה לַעֲבוֹדָה, אֲפִלּוּ טָהוֹר, עַד שֶׁיִּטְבֹּל',
     quelle: 'Joma 3:3; 30b; Rambam, Biat HaMikdasch 5:4',
     annahme:
-      'Gezeigt ist die Kammer der Mezoraim, wo die Gemara dieses Untertauchen nennt; das Bad selbst siehst du nur von der Tür.',
+      'Gezeigt ist das Bad in der Kammer der Mezoraim, wo die Gemara dieses Untertauchen nennt; seine Form ist Annahme.',
   },
   {
     id: 'stufen',

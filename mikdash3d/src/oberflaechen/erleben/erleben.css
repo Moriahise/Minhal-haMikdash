@@ -351,6 +351,7 @@
 }
 .er-fp {
   position: fixed;
+  pointer-events: auto; /* die Hülle lässt sonst alles durch */
   inset: 0 0 0 auto;
   box-sizing: border-box;
   width: min(440px, 100vw);
