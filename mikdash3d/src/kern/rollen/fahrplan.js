@@ -25,7 +25,7 @@ export const platzFuer = (opfer) =>
 const FEST = {
   ...HOFORTE,
   tor: [190, 391.6, NORD],
-  aussen: zu(364, 134, 361, 120, -0.12),
+  aussen: zu(375.5, 119.6, 375.5, 113, -0.3),
   soreg: [359, 67.5, WEST],
   chel: [334, 73, WEST],
   nashim: [262, 67.5, WEST],

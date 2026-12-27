@@ -186,6 +186,7 @@ const FLAECHEN = {
   jisrael: ({ x, y }) => stufe(x, y) === 'jisrael' && 28,
   nashim: ({ x, y }) => stufe(x, y) === 'nashim' && 28,
   soreg: ({ x, y }) => hofBei(x, y) === 'berg' && 45,
+  siegel: ({ x, y }) => Math.hypot(376.5 - x, 115 - y) < 16 && 10,
   stoa: ({ x, y }) => Math.min(x + 100, 400 - x, y + 115, 385 - y) < 32 && 20,
 };
 function ortVorAugen({ auge: [x, , y], d }) {

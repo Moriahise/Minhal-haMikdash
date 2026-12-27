@@ -388,6 +388,28 @@ beiden Obergemächer zum Hof; wo die Abschnitte des Liedes enden; dass ein Torh�
 
 **Nicht gespielt** werden Lied und Segen an Jom Kippur. Der Name wird weder gesprochen noch ausgeschrieben.
 
+## Je Korban sein eigener Dienst
+
+Die acht Dienstblätter in [`src/dienste/`](src/dienste/) nennen jeden Schritt mit Quelle; der Tagesablauf und der Dienst
+»Kohen am Altar« zum Mitspielen folgen ihnen. Alle hebräischen Sprüche sind mit dem Text der Quelle verglichen.
+
+| Was              | Regel                                                                                                           | Quelle                                             |
+| ---------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Ola              | geschlachtet im Norden, das Blut in zwei Würfen, »die vier sind«, Nordost und Südwest; ganz ins Feuer           | Sewachim 5:4; Tamid 4:1                            |
+| Chatat           | mit dem Finger an die vier Hörner: Südost, Nordost, Nordwest, Südwest; der Rest auf den südlichen Jesod         | Sewachim 5:3; Rambam, Maasse HaKorbanot 5:7–10     |
+| Tenufa           | der Kohen legt seine Hände unter die des Eigentümers; hin und her, hinauf und hinab                             | Menachot 5:6; Rambam, Maasse HaKorbanot 9:6–8      |
+| Mincha           | an die südwestliche Ecke gebracht, die Kemiza mit der Rechten, der Komez im zweiten Gefäß geheiligt, dann Feuer | Menachot 11a; Rambam, Maasse HaKorbanot 13:12      |
+| Chatat vom Vogel | Melika unten im Südwesten, der Kopf bleibt daran; Blut an die Wand gesprengt, der Rest ausgedrückt              | Sewachim 6:4; 64b                                  |
+| Ola vom Vogel    | Melika oben im Südosten, der Kopf getrennt; Kopf mit Salz, Kropf zur Asche, gespalten, nicht zerteilt           | Sewachim 6:5; Wajikra 1:15–17                      |
+| Blut im Haus     | Jom Kippur: 1 und 7 an die Parochet, vier Hörner des goldenen Altars, siebenmal auf ihn, Rest im Westen         | Joma 5:4–6; Rambam, Awodat Jom HaKippurim 3:5; 4:2 |
+| Wer nicht        | Korbanot Einzelner nicht am Schabbat, am Fest nur Ola und Schelamim des Tages                                   | Temura 2:1; Beiza 2:4; 19a                         |
+| Siegel           | vier Aufschriften: Egel, Sachar, Gedi, Chote; darauf auch der Tag, gegen Betrüger                               | Schekalim 5:3; 5:5                                 |
+| Abrechnung       | am Abend Siegel gegen Geld: Übriges dem Heiligtum, Fehlendes zahlt Jochanan aus Eigenem                         | Schekalim 5:4; Rambam, Klei HaMikdasch 7:12        |
+
+**Annahmen:** der Tisch, an dem der Komez genommen wird; Wege, Tempo und Zahl der Helfer; wo man vom Sowew auf die Rampe
+tritt; für die Tische von Jochanan und Achija der Rand der Osthalle, dazu Form und Farbe der Siegel, die Zahl der Käufer und
+an welchem Tag die Kasse nicht aufgeht.
+
 ## Geräte, Kijor und Kanal
 
 | Was               | Regel                                                            | Quelle                   |
@@ -403,9 +425,9 @@ Kanals unter dem Pflaster; Zahl und Ordnung der Geräte auf dem Tisch.
 
 ## Bewusst nicht gezeigt
 
-- Das Blut an der Parochet und am goldenen Altar steht bisher nur im Text; zu sehen ist, was davon draußen auf den westlichen
-  Jesod kommt. Die Szenen von Jom Kippur folgen (Paket 5.5).
-- Das Innere des Kodesch HaKodaschim bleibt im maßstäblichen Modell verhüllt.
+- Das Innere des Kodesch HaKodaschim bleibt im maßstäblichen Modell verhüllt. Was der Kohen Gadol dort an Jom Kippur sprengt,
+  steht nur im Text; zu sehen ist der Dienst davor, an der Parochet und am goldenen Altar.
+- Der Ascham läuft im Tagesablauf nicht eigens: Schlachten, Blut und Verzehr sind im Fahrplan und im Dienstblatt beschrieben.
 
 ## Änderungen gegenüber Version 13.1
 

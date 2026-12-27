@@ -41,6 +41,7 @@
     "test:fahrplan": "node tests/fahrplan.mjs",
     "test:tamid": "node tests/tamid.mjs",
     "test:mitdienen": "node tests/mitdienen.mjs",
+    "test:siegel": "node tests/siegel.mjs",
     "test:mikwen": "node tests/mikwen.mjs",
     "test:dienstblatt": "node werkzeuge/dienstpruefung.mjs --kurz && node tests/dienstblatt.mjs",
     "dienstblaetter": "node werkzeuge/dienstpruefung.mjs"

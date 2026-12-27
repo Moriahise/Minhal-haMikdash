@@ -337,6 +337,15 @@ export const ORTE = [
     'Pessachim 13b; Rambam, Beit HaBechira 5:1',
   ],
   [
+    'siegel',
+    'Siegel und Nesachim',
+    'חוֹתָמוֹת וּנְסָכִים',
+    [376.5, 115, 10],
+    'Bei Jochanan zahlt man die Begleitopfer und bekommt ein Siegel; bei Achija tauscht man es gegen Mehl, Öl und Wein. Auf dem Siegel steht auch der Tag, gegen Betrüger. Am Abend, bevor die Tore schließen, rechnen beide ab: Was übrig ist, gehört dem Heiligtum; was fehlt, zahlt Jochanan aus Eigenem. Der Platz ist Annahme.',
+    'Schekalim 5:3–5; Rambam, Klei HaMikdasch 7:10–13',
+    { ziel: [376, 9, 115], abstand: 26, yaw: 0.35, pitch: 0.3 },
+  ],
+  [
     'chulda',
     'Zwei Chulda-Tore',
     'שערי חולדה',
@@ -368,7 +377,7 @@ export const ORTE = [
   pos,
   text,
   quelle,
-  ...(blick && { blick, lehre: !['hoerner', 'faden', 'jesod', 'kijor'].includes(id) }), // lehre: wird am Altar vorgeführt (blutlehre.js)
+  ...(blick && { blick, lehre: !['hoerner', 'faden', 'jesod', 'kijor', 'siegel'].includes(id) }), // lehre: wird am Altar vorgeführt (blutlehre.js)
 }));
 /** Die Mikwen, im Menü auf einer eigenen Seite. Zu Fuß führt daten/mikwen.js hin. */
 export const MIKWENORTE = [

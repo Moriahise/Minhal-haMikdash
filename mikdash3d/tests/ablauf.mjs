@@ -291,8 +291,9 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
           const boden = hoehe(a.x, a.y),
             oben = a.z > 40 || (a.z > 26 && a.y < -4) || (a.x > 230 && a.x < 330 && a.z > 18), // Obergemächer, Dächer, Empore
             tisch = a.x > 134.5 && a.x < 140.5 && a.y > 107 && a.y < 111, // Marmortisch
-            stein = a.x > 75.5 && a.x < 80.5 && a.y > 73 && a.y < 77; // Stein vor der Menora
-          if (!oben) {
+            stein = a.x > 75.5 && a.x < 80.5 && a.y > 73 && a.y < 77, // Stein vor der Menora
+            schritt = a.x > 138.7 && a.x < 141.5 && a.y > 90.9 && a.y < 91.5 && a.z > 21.8; // vom Sowew hinauf auf die Rampe (jachid.js)
+          if (!oben && !schritt) {
             if (a.z < boden - 0.3) melde('im Boden', ev, a, h);
             // Ein liegendes Tier dreht sich um seine Fußlinie, ein getragenes oder hängendes ist wirklich über dem Boden.
             const tier = /schaf|ziege|rind/.test(a.modell) && { Held: 1.6, Still: 1.8, Hang: 4 }[a.clip];

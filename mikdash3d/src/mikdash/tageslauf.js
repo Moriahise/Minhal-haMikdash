@@ -101,6 +101,7 @@ import {
 } from './blutdienst.js';
 import { weinguss } from './blutlehre.js';
 import { blutAnHoernern, hoernergang, hornboden, kenJachid, minchaJachid } from './jachid.js';
+import { siegelkasse } from './siegel.js';
 import { aufWeg, hoehe, laenge, planen, schau, stelle, versetzt, zufall } from './handlung.js';
 
 // ---------- Tag und Nacht ----------
@@ -2238,6 +2239,7 @@ function regulaererTag(t, feier) {
   const mittag = S.nachm.a - 300;
   gaenge(frei + 30, S.nachm.a - 5);
   if (!shabbat && !WACHT.opfert) korbanJachid(max(S.jachid.a, frei + 40), S.nachm.a, yomTov); // Private Korbanot verdrängen den Schabbat nicht (Temura 2:1)
+  if (!shabbat && !yomTov) siegelkasse(S.schma.a, [S.segen.a, S.nachm.a - 60], t.nacht, t.iso, !WACHT.opfert); // Kein Handel am Fest
   if (S.lischkot) holzarbeit(S.lischkot.a, mittag);
 
   const pessach = t.alle(/^Korban Pesach/); // schließt an das Ketoret des Nachmittags an

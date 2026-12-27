@@ -53,15 +53,16 @@ export const hoernergang = () => [
       { h: 7, min: 5, d, clip: 'Smear', einmal: 7, prop: 'misrak_links', n: e },
     ];
   }),
-  { w: [[139.4, ALTAR.y1 - UMGANG]], prop: 'misrak' },
-  { w: [[142.6, 94]], v: 1.4 },
+  { w: [[138.8, ALTAR.y1 - UMGANG]], prop: 'misrak' },
+  { w: [[141.4, ALTAR.y1 - UMGANG]], v: 1 },
   { w: [[145, 97], HINAB[1], [137, 126], [131.4, 122], [131.4, 98], RESTORT.stand] },
 ];
-/** Höhe unter den Füßen auf diesem Gang: Vom Sowew auf die Rampe steigt er, statt zu springen. */
+/** Höhe unter den Füßen auf diesem Gang: Vom Sowew auf die Rampe ist es ein hoher Schritt; er steigt, statt zu springen. */
 export function hornboden({ x, y }) {
-  if (y > 90.9 && y < 94.1 && x > 139.4 && x < 142.6) {
-    const [a, b] = [ALTAR.z + ALTAR.sowew, hoehe(142.6, 94)];
-    return a + ((b - a) * (x - 139.4)) / 3.2;
+  if (y > 90.9 && y < 91.5 && x > 138.8 && x < 141.4) {
+    const u = klemme((x - 138.8) / 2.6),
+      sowew = ALTAR.z + ALTAR.sowew;
+    return sowew + (hoehe(141.4, y) - sowew) * u * u * (3 - 2 * u);
   }
   return hoehe(x, y);
 }

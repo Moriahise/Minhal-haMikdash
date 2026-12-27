@@ -13,6 +13,7 @@ export const ORTE_ZU_FUSS = [
   { id: 'chulda', name: 'Chulda-Tor', zusatz: 'Eingang im Süden', gruppe: 'Tempelberg', ort: [190, 374, NORD] },
   { id: 'osttor', name: 'Osttor', zusatz: 'Schuschan-Tor', gruppe: 'Tempelberg', ort: [388, M, WEST] },
   { id: 'soreg', name: 'Vor dem Soreg', zusatz: 'im Osten', gruppe: 'Tempelberg', ort: [366, M + 6, WEST] },
+  { id: 'siegel', name: 'Jochanan und Achija', zusatz: 'Siegel und Nesachim', gruppe: 'Tempelberg', ort: zu(372, 124, 375.5, 113) }, // prettier-ignore
   { id: 'norden', name: 'Nordseite', zusatz: 'vor dem Beit HaMoked', gruppe: 'Tempelberg', ort: [35, -60, SUED] },
   { id: 'nashim', name: 'Ezrat Naschim', zusatz: 'am Eingang', gruppe: 'Höfe', ort: [318, M, WEST] },
   { id: 'stufen', name: 'Die 15 Stufen', zusatz: 'vor Schaar Nikanor', gruppe: 'Höfe', ort: [222, M, WEST] },

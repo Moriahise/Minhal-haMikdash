@@ -283,7 +283,12 @@ Wassertor, vier auf dem Dach der Parwa.
 **Dann** 5.4: vier Dienste zum Mittun, dazu die Flügel von Nikanor, die sich morgens und abends drehen
 (`mikdash/torzeiten.js`, `zeichneNikanor` in `mikdash/bau.js`, Figuren in `mikdash/tageslauf.js`). Alle Dienste stehen in
 `daten/mitdienen.js`, die Schritte in `daten/leviim.js` und `daten/kohanim.js`; Ablauf und Bedienung teilen sie sich mit dem
-Tamid. Als Nächstes 5.5.
+Tamid.
+
+**Zuletzt** 5.5: acht Dienstblätter (`dienste/`), im Tagesablauf jedes Korban nach seiner Art (`mikdash/jachid.js`), an Jom
+Kippur das Blut an der Parochet und am goldenen Altar (`mikdash/innenblut.js`), »Kohen am Altar« mit 26 Schritten
+(`daten/altardienst.js`), Siegel und Kasse mit der Abrechnung am Abend (`mikdash/siegel.js`). Der Fahrplan führt jetzt auch
+durch Mincha und Taubenpaar. Als Nächstes 5.5 b.
 
 Zwischendurch, auf Wunsch: Wer in »Erleben« einen Dienst wählt, steht sofort mit Blick auf die Handelnden und geht mit dem
 Dienst von Ort zu Ort, bis er selbst losgeht (`erleben/zuschauer.js`). Die beiden Menora-Dienste beginnen dort, wo der Kohen
