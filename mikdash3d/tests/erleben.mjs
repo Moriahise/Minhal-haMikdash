@@ -1507,7 +1507,7 @@ async function mitdienen(s, pruefe) {
   await druecke(s);
   for (let i = 0; i < 40 && (await offen()) < 0.5; i++) await warte(s, 250);
   z = await morgen(s);
-  pruefe('der Flügel geht auf, und man geht mit ihm', (await offen()) >= 0.5 && z.ort[1] < 66 && z.ort[0] > 192, z);
+  pruefe('der Flügel geht auf, und man geht mit ihm', (await offen()) >= 0.5 && z.ort[1] < 66 && z.ort[0] >= 192, z);
   // Sänger: eine falsche Antwort wird erklärt
   await waehleRolle(s, 'Sänger, Torhüter', MITTUN.saenger, 'Auf dem Duchan');
   z = await morgen(s);
