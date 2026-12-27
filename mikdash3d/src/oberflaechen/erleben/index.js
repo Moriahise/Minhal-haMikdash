@@ -735,6 +735,10 @@ const ortsmenue = (knopf) =>
             unterzeile: 'der ganze Dienst Schritt für Schritt, mit eigener Hand, bis zum Ketoret und zum Lied',
           },
           {
+            ...unterseite('Kohen am Altar', '', gehe, 'altardienst', 'Rolle'),
+            unterzeile: DIENST.get('altardienst').gesperrt(sim.iso) ?? DIENST.get('altardienst').zusatz,
+          },
+          {
             ...unterseite('Sänger, Torhüter, Segen, Wache', '', gehe, 'dienste', 'Rolle'),
             unterzeile: 'vier weitere Dienste der Levi’im und Kohanim, Schritt für Schritt',
           },
@@ -800,7 +804,7 @@ const ortsmenue = (knopf) =>
       dienste: {
         titel: () => 'Welcher Dienst?',
         inhalt: (gehe) =>
-          MITDIENEN.filter((d) => d.id !== 'tamid').map((d) => ({
+          MITDIENEN.filter((d) => !d.vorn).map((d) => ({
             ...unterseite(d.name, '', gehe, d.id, d.herkunft === 'levi' ? 'Levi’im' : 'Kohanim'),
             unterzeile: d.gesperrt(sim.iso) ?? d.zusatz,
           })),
@@ -808,7 +812,7 @@ const ortsmenue = (knopf) =>
       ...Object.fromEntries(
         MITDIENEN.map((d) => [
           d.id,
-          { titel: () => d.titel, zurueck: d.id === 'tamid' ? 'haupt' : 'dienste', inhalt: () => wahlDienst(d.id) },
+          { titel: () => d.titel, zurueck: d.vorn ? 'haupt' : 'dienste', inhalt: () => wahlDienst(d.id) },
         ]),
       ),
       posten: { titel: () => 'Wo hältst du Wache?', inhalt: wachtposten },

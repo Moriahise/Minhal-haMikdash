@@ -5,7 +5,25 @@ import { ECKEN, HOERNER, HORNFOLGE, RESTORT, STAND, blickZu, glied, hornspur, re
 import { VOGELORT, olaspur, taube, zeichneTaube } from './blutlehre.js';
 import { hoehe, planen, stelle } from './handlung.js';
 import { ALTAR, HOEHE } from './masse.js';
-import { HEIM, HINAB, HINAUF, KAMMER, M, NORD, OST, SUED, T, VOR_KAMMER, WEST, m, male, max, min, w } from './szene.js';
+import {
+  AUGE,
+  HEIM,
+  HINAB,
+  HINAUF,
+  KAMMER,
+  M,
+  NORD,
+  OST,
+  SUED,
+  T,
+  VOR_KAMMER,
+  WEST,
+  m,
+  male,
+  max,
+  min,
+  w,
+} from './szene.js';
 
 const { sin, cos, PI } = Math,
   BODEN = HOEHE.kohanim,
@@ -113,7 +131,7 @@ export function minchaJachid(id, t0) {
   // Die Handvoll steigt aus der ersten Schale und kommt in die zweite.
   const u = klemme((T - kemiza - 4) / 2),
     hin = klemme((T - kidusch + 1) / 2);
-  if (u > 0 && hin < 1) m.ellipsoid(136.4 + 1.6 * hin, 108.5, z + 0.3 + 0.55 * u - 0.45 * hin, 0.1, 0.09, 0.07, '#f2e6c4', 10, 6); // prettier-ignore
+  if (u > 0 && hin < 1) m.ellipsoid(136.4 + 1.6 * hin, 108.5, z + 0.3 + 0.3 * u - 0.3 * hin, 0.1, 0.09, 0.07, '#f2e6c4', 10, 6); // prettier-ignore
   const liegt = T - wirft - 1.3;
   if (liegt > 0 && liegt < 200) glied(m, 'solet', 155.4, 80, FEUER, max(0.25, 1 - liegt / 40), false);
   // Ein zweiter steht dabei und trägt das Übrige zum Essen fort (Sewachim 6:1).
@@ -167,7 +185,9 @@ export function kenJachid(id, t0, art) {
   const z = plan.zeit,
     chef = eigentuemer(id, t0, 'korb', gibt),
     p = T < plan.ab ? null : stelle(plan, T);
-  if (p?.s.vogel) {
+  // Wer mit seinen Augen sieht, hält den Vogel selbst (haende.js).
+  if (p?.s.vogel && AUGE.id === id + 1) male(id + 1, { ...p, prop: 'taube' });
+  else if (p?.s.vogel) {
     taube({ m, steh, id: id + 1, art }, p.x, p.y, hoehe(p.x, p.y), p.d, p.geht ? { clip: 'Carry', bewegt: true } : p.s.clip ? { clip: p.s.clip } : undefined); // prettier-ignore
   } else male(id + 1, p);
   const imKorb = (q, n) => {

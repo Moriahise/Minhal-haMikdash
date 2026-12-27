@@ -51,6 +51,8 @@ const TEILE = {
   'Tamid Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: tamidTelefon },
   Mitdienen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: mitdienen },
   'Mitdienen Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: mitdienenTelefon },
+  Altar: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: altardienst },
+  'Altar Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: altarTelefon },
   Mikwen: {
     optionen: { viewport: { width: 1280, height: 800 } },
     ablauf: (s, p) => mikwen(s, p, ['majim', 'parwa']),
@@ -1532,6 +1534,52 @@ async function mitdienenTelefon(s, pruefe) {
   await eintrag(s, 'beenden').click();
   await warte(s, 500);
   pruefe('Beenden räumt alles weg', !(await s.$('.er-fp')) && !(await s.$('.er-hand')));
+}
+// ---------- Kohen am Altar ----------
+async function altarTelefon(s, pruefe) {
+  await waehleRolle(s, 'Kohen am Altar', 'Von vorn');
+  const r = await alleSchritte(s, 'altardienst'),
+    hand = await alleHaende(s, 'altardienst');
+  pruefe('alle Schritte im Bild und belegt', r.n === 26 && !r.aus.length, r);
+  pruefe('Hände ohne Fehler', hand.n === r.n * 5 && !hand.aus.length, hand);
+  await s.click('.bt-ort');
+  await eintrag(s, 'beenden').click();
+  await warte(s, 500);
+  pruefe('Beenden räumt alles weg', !(await s.$('.er-fp')) && !(await s.$('.er-hand')));
+}
+async function altardienst(s, pruefe) {
+  await waehleRolle(s, 'Kohen am Altar', 'Von vorn');
+  let z = await morgen(s);
+  pruefe('beginnt am silbernen Tisch', Math.hypot(z.ort[0] - 137.5, z.ort[1] - 116.6) < 9, z);
+  pruefe('man wartet auf den Griff', await bisMorgen(s, 'wartet'), await morgen(s));
+  await druecke(s);
+  pruefe('und nimmt das Becken', await bisMorgen(s, 'tut', 'danach'), await morgen(s));
+  // Chatat: Die Uhr wartet am Horn, bis man streicht; vorher ist dort kein Blut.
+  await zumSchritt(s, 'Das Horn im Südosten');
+  pruefe('am ersten Horn kommt die Frage', await bisMorgen(s, 'frage'), await morgen(s));
+  z = await morgen(s);
+  pruefe('oben auf dem Sowew, im Südosten', z.ort[0] > 162 && z.ort[1] > 90 && z.ort[2] > 21, z);
+  await druecke(s);
+  z = await morgen(s);
+  pruefe('geworfen: falsch, mit Quelle', z.lage === 'falsch' && /Rambam/.test(z.quelle), z);
+  // Taubenpaar: Man hält den Vogel selbst, der Tagesablauf zeichnet keinen zweiten.
+  await zumSchritt(s, 'Sprengen vom Vogel');
+  pruefe('mit dem Vogel an der Wand', await bisMorgen(s, 'wartet'), await morgen(s));
+  pruefe('in der Hand die Taube', (await s.evaluate(async () => (await import('/src/mikdash/szene.js')).AUGE.stand?.prop)) === 'taube'); // prettier-ignore
+  // Schabbat und Jom Tow: gesperrt, mit Grund
+  for (const [iso, grund] of [
+    ['2026-06-13', /Temura 2:1/],
+    ['2026-04-02', /Beiza 2:4/],
+  ]) {
+    await s.evaluate((iso) => P.e.setDay(iso, 10), iso);
+    await warte(s, 500);
+    await s.click('.bt-ort');
+    pruefe(`${iso}: das Menü nennt den Grund`, grund.test(await eintrag(s, 'Kohen am Altar').innerText()));
+    await eintrag(s, 'Kohen am Altar').click();
+    await warte(s, 200);
+    pruefe(`${iso}: gesperrt`, grund.test(await eintrag(s, 'Heute nicht').innerText()));
+    await s.keyboard.press('Escape');
+  }
 }
 async function mitdienen(s, pruefe) {
   // Torhüter: warten, fragen, den Flügel aufziehen

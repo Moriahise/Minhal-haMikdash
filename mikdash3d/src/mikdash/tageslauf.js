@@ -1781,8 +1781,9 @@ function vomTier(j, t0, bis, was, id) {
       ...(schelamim
         ? [
             { w: [[rx + 4.4, ry - 1], schwingt], v: 1.8 },
-            { b: schwung, d: WEST },
-            { h: 16, d: WEST, clip: 'Tenufa', prop: 'glied_brust', n: 'tenufa' },
+            { b: schwung - 6, d: WEST },
+            { b: schwung, d: WEST, prop: 'glied_brust' },
+            { h: 16, d: WEST, clip: 'Tenufa', einmal: 8, mal: 2, prop: 'glied_brust', n: 'tenufa' },
             { h: 14, d: WEST, prop: undefined },
             { w: [[168, 118], ...hin.slice(0, -1).toReversed(), BECHOROT], prop: 'korb' },
           ]
@@ -1863,8 +1864,9 @@ function vomTier(j, t0, bis, was, id) {
           ...(schelamim
             ? [
                 { w: [[x, ry - 5.6], [165.6, ry - 6], [166.9, 88 - i * 2.2]], prop: last[i] }, // prettier-ignore
-                { b: schwung, d: OST },
-                { h: 16, d: OST, prop: undefined, ...(i ? {} : { clip: 'Tenufa' }) },
+                { b: schwung - 6, d: OST },
+                { b: schwung, d: OST, prop: i ? last[i] : undefined },
+                { h: 16, d: OST, prop: undefined, ...(i ? {} : { clip: 'Tenufa', einmal: 8, mal: 2, n: 'tenufa' }) },
               ]
             : []),
           ...(i && was !== 'ola'

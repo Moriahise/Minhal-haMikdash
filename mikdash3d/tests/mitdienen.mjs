@@ -1,4 +1,4 @@
-// Prüft die weiteren Dienste zum Mittun ohne Bild: Sänger, Torhüter, Birkat Kohanim, Kohen auf Wache. Sind alle Schritte
+// Prüft die weiteren Dienste zum Mittun ohne Bild: Sänger, Torhüter, Kohen am Altar, Birkat Kohanim, Kohen auf Wache. Sind alle Schritte
 // belegt, findet jeder an jedem Tag seinen Dienenden am rechten Ort, und trägt jeder Dienst von vorn bis hinten durch?
 // Dazu die Flügel von Nikanor. Das Tamid am Morgen prüft tamid.mjs.
 // Start: node tests/mitdienen.mjs   (NUR=2026-06-10 prüft nur diesen Tag)
@@ -30,7 +30,7 @@ const TAGE = process.env.NUR
     ];
 
 // ---------- Inhalt ----------
-pruefe(DIENSTE.length === 4, `${DIENSTE.length} Dienste`);
+pruefe(DIENSTE.length === 5, `${DIENSTE.length} Dienste`);
 for (const d of DIENSTE) {
   pruefe(new Set(d.SCHRITTE.map((s) => s.id)).size === d.SCHRITTE.length, `${d.id}: Kennungen doppelt`);
   pruefe(d.KAPITEL.every((k) => d.SCHRITTE.some((s) => s.kapitel === k.nr) && k.stelle), `${d.id}: Kapitel ohne Schritt`); // prettier-ignore
@@ -61,6 +61,28 @@ for (const d of DIENSTE) {
 const ORT = {
   saenger: { ruf: [191, 199, 44, 50], schluss: [172, 176, 50, 85], psalm: [172, 176, 50, 85] },
   torhueter: { wort: [196, 199, 62, 68], oeffnen: [189, 195, 62, 68], wacht: [192, 196, 58, 64], schliessen: [189, 195, 62, 68] }, // prettier-ignore
+  // Unten, auf dem Sowew oder oben am Feuer; die Ecken nach Sewachim 5:3–4 und 6:2–5
+  altardienst: {
+    ...{
+      kabala: [138, 146, 30, 45],
+      nordost: [165, 170, 55, 60],
+      suedwest: [128, 133, 93, 97],
+      rest: [131, 136, 93, 97],
+    },
+    ...{
+      haktara: [149, 155, 76, 84],
+      wein: [133, 138, 86, 92],
+      tenufa: [165, 169, 84, 92],
+      annehmen: [174, 177, 74, 82],
+    },
+    ...{
+      'horn-suedost': [162, 165, 90, 92.5],
+      'horn-nordost': [162, 165, 60.5, 63],
+      'horn-nordwest': [133, 136, 60.5, 63],
+    },
+    ...{ 'horn-suedwest': [133, 136, 90, 92.5], 'chatat-rest': [131, 136, 93, 97], hagascha: [130, 133, 92.5, 96] },
+    ...{ 'komez-feuer': [149, 155, 76, 84], melika: [129, 133, 92.5, 96], 'ola-melika': [162, 165, 86, 92.5] },
+  },
   segen: { ruf: [165, 175, 120, 145], niederwerfen: [72, 90, 57, 78], stufen: [104, 122, 40, 95], segen: [104, 122, 40, 95] }, // prettier-ignore
   kohenwache: { nizoz: [111, 133, -14, 0], avtinas: [111, 133, 135, 149], kleider: [16, 58, -27, -2] },
 };
@@ -74,7 +96,8 @@ const spielFuer = (d, iso, o = {}) =>
 for (const iso of TAGE)
   for (const d of DIENSTE) {
     if (d.gesperrt(iso)) {
-      pruefe(tagesplan(iso).fest.code.includes('yk'), `${iso} ${d.id}: gesperrt ohne Grund`);
+      const { fest } = tagesplan(iso);
+      pruefe(fest.code.includes('yk') || (d.id === 'altardienst' && (fest.shabbat || fest.yomTov)), `${iso} ${d.id}: gesperrt ohne Grund`); // prettier-ignore
       continue;
     }
     const r = spielFuer(d, iso);
@@ -95,6 +118,12 @@ for (const iso of TAGE)
     });
   }
 
+{
+  const d = MITDIENEN.find((q) => q.id === 'altardienst');
+  pruefe(/Temura 2:1/.test(d.gesperrt('2026-06-13')), 'Schabbat: keine Korbanot der Einzelnen');
+  pruefe(/Beiza 2:4/.test(d.gesperrt('2026-04-02')), 'Jom Tow: nur Ola und Schelamim');
+  pruefe(d.gesperrt('2026-09-28') === null, 'Chol HaMoed: offen');
+}
 // ---------- Die Flügel von Nikanor ----------
 for (const iso of TAGE) {
   const { auf, zu } = nikanorHeute(iso),
@@ -126,7 +155,7 @@ for (const iso of TAGE) {
 
 // ---------- Von vorn bis hinten ----------
 for (const d of DIENSTE) {
-  const iso = '2026-06-13',
+  const iso = d.id === 'altardienst' ? '2026-06-10' : '2026-06-13',
     r = spielFuer(d, iso),
     { z } = r;
   let t = r.betrete(0),

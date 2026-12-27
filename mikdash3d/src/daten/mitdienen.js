@@ -6,6 +6,7 @@ import { sunlight } from '../simulation/tagesablauf.js';
 import * as TAMID from './tamid.js';
 import { SAENGER, TORHUETER } from './leviim.js';
 import { KOHENWACHE, SEGEN } from './kohanim.js';
+import { ALTARDIENST } from './altardienst.js';
 
 /** Was die Schritte über den Tag wissen müssen; auf und zu = ob sich Nikanor heute öffnet und schließt */
 export function tagFuer(iso) {
@@ -46,12 +47,14 @@ const ANDERS =
 
 /**
  * name      steht im Menü und in der Leiste; titel = Überschrift der Liste; speicher = wo die Häkchen liegen
+ * vorn      steht selbst im Menü der Rollen, nicht erst unter den weiteren Diensten
  * ohneTafel der Kasten sagt, wo man ist; die Tafel des Ortes bleibt weg
  * gesperrt  (iso) => Grund, warum es ihn heute nicht gibt, oder null
  */
 export const MITDIENEN = [
   {
     id: 'tamid',
+    vorn: true,
     herkunft: 'kohen',
     name: 'Kohen · Tamid am Morgen',
     titel: 'Tamid am Morgen',
@@ -94,6 +97,25 @@ export const MITDIENEN = [
     ...TORHUETER,
     schritteAm: heutige(TORHUETER),
     gesperrt: () => null,
+  },
+  {
+    id: 'altardienst',
+    vorn: true,
+    herkunft: 'kohen',
+    name: 'Kohen am Altar',
+    titel: 'Kohen am Altar',
+    he: 'עֲבוֹדַת הַקָּרְבָּנוֹת',
+    speicher: 'minhal_3d_altardienst',
+    zusatz: 'die Korbanot der Einzelnen mit eigener Hand: Ola, Tenufa, Chatat, Mincha, Taubenpaar',
+    beginn: 'am silbernen Tisch für die Gefäße',
+    ...ALTARDIENST,
+    schritteAm: heutige(ALTARDIENST),
+    gesperrt: (iso) => {
+      const { fest } = tagesplan(iso);
+      if (fest.shabbat || fest.code.includes('yk'))
+        return 'Die Korbanot der Einzelnen verdrängen Schabbat und Jom Kippur nicht (Temura 2:1)';
+      return fest.yomTov ? 'An Jom Tow bringt der Einzelne nur Ola und Schelamim (Beiza 2:4)' : null;
+    },
   },
   {
     id: 'segen',
