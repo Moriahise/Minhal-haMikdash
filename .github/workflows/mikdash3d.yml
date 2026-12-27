@@ -48,6 +48,7 @@ jobs:
           npm run test:fahrplan
           npm run test:tamid
           npm run test:mitdienen
+          npm run test:ketoret
           npm run test:mikwen
           npm run test:siegel
       - name: Grafikautomatik prüfen

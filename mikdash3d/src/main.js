@@ -5,12 +5,13 @@ import './mikdash/ansicht.js';
 import './ui/musik.js';
 import { DREI } from './scene/mesh3d.js';
 import { beginneInEchtzeit } from './simulation/zeit.js';
-import { oeffneDienstblaetter } from './oberflaechen/dienstblaetter.js';
 import { melde, starte } from './oberflaechen/rahmen.js';
 import { klassisch } from './oberflaechen/klassisch.js';
 import { betrachten } from './oberflaechen/betrachten/index.js';
 import { erleben } from './oberflaechen/erleben/index.js';
 import { ort } from './oberflaechen/ort/index.js';
+// Nach den Ansichten: Die Reihenfolge der Importe ist die der Stilregeln, betrachten.css kommt vor menue.css.
+import { oeffneDienstblaetter } from './oberflaechen/dienstblaetter.js';
 
 // Three.js wird nachgeladen: Bedienung und Kalender sind sofort da, die 3D-Ansicht folgt.
 if (!DREI.aktiv) document.getElementById('grafikfeld').hidden = true;

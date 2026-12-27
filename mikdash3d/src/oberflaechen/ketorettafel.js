@@ -100,8 +100,13 @@ export function zeichneTafel() {
     teil('Was noch dazugehört', dazu),
     teil(
       'Das Haus Awtinas',
-      neu('p', '', 'Die Familie kannte die Kunst und wollte sie nicht weitergeben. Die Weisen holten Handwerker aus Alexandria; die konnten mischen wie sie, aber ihr Rauch verlief nach allen Seiten, während der des Hauses Awtinas gerade aufstieg wie ein Stab. Da holte man sie zurück und verdoppelte ihren Lohn.'), // prettier-ignore
+      neu('p', '', 'Die Familie kannte die Kunst und wollte sie nicht weitergeben. Die Weisen holten Handwerker aus Alexandria; die konnten mischen wie sie, aber ihr Rauch verlief nach allen Seiten, während der des Hauses Awtinas gerade aufstieg wie ein Stab. Da holte man sie zurück und verdoppelte ihren Lohn. Gefragt, warum sie nichts lehren, sagten sie: damit niemand, der es nicht wert ist, damit Götzen dient. Welches Kraut den Rauch so steigen ließ, weiß man heute nicht.'), // prettier-ignore
       ...beleg({ quelle: 'Joma 3:11; Joma 38a' }),
+    ),
+    teil(
+      'Heute und künftig',
+      neu('p', '', 'Heute lernt man die Worte vom Ketoret und spricht sie im Gebet: »Mein Gebet stehe vor Dir wie Ketoret.« Zum Dritten Tempel gehört, die elf Gewürze wieder sicher zu bestimmen; darüber entscheiden die Lehrer der Halacha.'), // prettier-ignore
+      ...beleg({ quelle: 'Tehillim 141:2' }),
     ),
   ];
 }

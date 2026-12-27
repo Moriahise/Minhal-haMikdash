@@ -67,6 +67,8 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:siegel`     | Siegel und Kasse: Jochanan und Achija, die Abrechnung am Abend, kein Handel am Fest   |
 | `npm run test:tamid`      | Tamid am Morgen: alle Schritte belegt, an jedem Tag am rechten Ort, durchgespielt     |
 | `npm run test:mitdienen`  | Sänger, Torhüter, Birkat Kohanim, Kohen auf Wache und die Flügel von Nikanor: ebenso  |
+| `npm run test:ketoret`    | Ketoret herstellen: Gewichte, Stellen, Wege in der Werkstatt, an welchen Tagen        |
+| `npm run test:blaetter`   | Leseseite der Dienstblätter auf PC und Telefon: vollständig, belegt, nichts zu breit  |
 | `npm run test:mikwen`     | Mikwen: Schritte belegt, Lage und Maße, jeder Platz erreichbar, Untertauchen verhüllt |
 | `npm run test:kohen`      | Kohen: vier Lose nachgerechnet, Asche in der Folge der Mischna, wer wann wo sein darf |
 | `npm run test:bewegungen` | alle Figuren und Tiere: Lider, Aufwand; Schleifen ohne Sprung, keine gleitenden Füße  |

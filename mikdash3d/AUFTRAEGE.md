@@ -288,7 +288,15 @@ Tamid.
 **Zuletzt** 5.5: acht Dienstblätter (`dienste/`), im Tagesablauf jedes Korban nach seiner Art (`mikdash/jachid.js`), an Jom
 Kippur das Blut an der Parochet und am goldenen Altar (`mikdash/innenblut.js`), »Kohen am Altar« mit 26 Schritten
 (`daten/altardienst.js`), Siegel und Kasse mit der Abrechnung am Abend (`mikdash/siegel.js`). Der Fahrplan führt jetzt auch
-durch Mincha und Taubenpaar. Als Nächstes 5.5 b.
+durch Mincha und Taubenpaar.
+
+**Danach** die offenen Punkte aus 5.5: Taubenpaar neu, Ascham als eigenes Korban im Tagesablauf (Widder), drei Rollen für
+Ketoret am Morgen, Tamid und Ketoret am Nachmittag (`daten/tamid-rollen.js`), Leseseite der Dienstblätter
+(`oberflaechen/dienstblaetter.js`).
+
+**Dann** 5.5 b: Werkstatt in der Asara (`mikdash/ketoretwerk.js`), Rolle mit zehn Schritten und Texte zu den Gewürzen
+(`daten/ketoret.js`), Hände in `mikdash/haende.js`, Bewegung »Stossen« (`werkzeuge/figuren.mjs`), Lehrtafel `ketoret-werk`,
+Dienstblatt und Tafel mit 368 Feldern (`oberflaechen/ketorettafel.js`). Als Nächstes 5.6 a.
 
 Zwischendurch, auf Wunsch: Wer in »Erleben« einen Dienst wählt, steht sofort mit Blick auf die Handelnden und geht mit dem
 Dienst von Ort zu Ort, bis er selbst losgeht (`erleben/zuschauer.js`). Die beiden Menora-Dienste beginnen dort, wo der Kohen

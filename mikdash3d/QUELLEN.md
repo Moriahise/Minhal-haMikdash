@@ -410,6 +410,47 @@ Die acht Dienstblätter in [`src/dienste/`](src/dienste/) nennen jeden Schritt m
 tritt; für die Tische von Jochanan und Achija der Rand der Osthalle, dazu Form und Farbe der Siegel, die Zahl der Käufer und
 an welchem Tag die Kasse nicht aufgeht.
 
+Die Tische von Jochanan und Achija und den Übergang vom Sowew zur Rampe haben wir im Dezember 2026 noch einmal gesucht
+(Schekalim 5; Sewachim 62b; Rambam, Beit HaBechira 2:14 und Klei HaMikdasch 7): Genannt sind zwei kleine Rampen für Jesod und
+Sowew, aber kein Platz der Tische und keine Stelle, an der man im Südwesten hinübertritt. Beides bleibt Annahme.
+
+**Taubenpaar:** Der Kopf der Ola wird getrennt, an der Bruchstelle ausgedrückt, gesalzen und ins Feuer geworfen; Kropf und
+Federn kommen zur Asche östlich der Rampe (Sewachim 6:5; 64a–65a). **Ascham:** ein Widder, das Blut wie bei der Ola in zwei
+Würfen (Sewachim 5:5; Wajikra 5:15). Annahme ist, an welchem Tag einer kommt.
+
+**Der Nachmittag:** Alles wie am Morgen, dazu zwei Kohanim mit je einem Scheit (Joma 2:5; 26b); das Ketoret zwischen Gliedern
+und Weinguss (Joma 3:5). Ob man am Nachmittag neu lost, sagen Mischna und Rambam verschieden (Joma 26a; Rambam, Temidin 4:8 und
+6:11); gezeigt ist das Los für das Ketoret nach 4:8. Annahmen: die Stunde dieses Loses und das Entaschen am Nachmittag.
+
+**Nachlesen:** »☰ › Dienstblätter lesen« oder `?blatt=ola` zeigt jedes Blatt mit Stellen, Meinungen und Annahmen.
+
+## Das Ketoret herstellen
+
+Zehn Schritte zum Mitspielen (`src/daten/ketoret.js`), dazu Lehrtafel, Dienstblatt und eine Tafel mit 368 Feldern.
+
+| Was              | Regel                                                                                                | Quelle                                   |
+| ---------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Gewichte         | viermal 70, viermal 16, dann 12, 3 und 9 Mane, zusammen 368                                          | Keritot 6a; Rambam, Klei HaMikdasch 2:3  |
+| Ort              | alle Arbeit in der Asara und aus dem, was dem Heiligtum gehört; Obergemächer sind nicht geheiligt    | Klei HaMikdasch 2:6; Beit HaBechira 6:7  |
+| Ziporen          | mit neun Kab Borit Karschina abgerieben, in 21 Kab Jein Kafrisin eingelegt                           | Keritot 6a; Klei HaMikdasch 2:5          |
+| Mörser           | aus Kupfer, »aus den Tagen Mosches«; Handwerker aus Alexandria flickten ihn, da taugte er nicht mehr | Arachin 10b                              |
+| Ruf              | der Vorsteher ruft es dem Stoßenden zu (Raschi); der Stoßende sagt es selbst (Rambam)                | Keritot 6b; Klei HaMikdasch 2:5          |
+| Zusätze          | Salz aus Sedom, Kipat HaJarden, Maale Aschan; schon wenig Honig macht es untauglich                  | Klei HaMikdasch 2:3; 2:8                 |
+| Aufteilung       | 365 Mane für das Sonnenjahr, drei für Jom Kippur, am Tag davor noch einmal gestoßen                  | Keritot 6a–b; Klei HaMikdasch 2:3        |
+| Zweimal im Jahr  | zurück in den Mörser; im Sommer ausgebreitet, in der Regenzeit gehäuft                               | Keritot 6b; Klei HaMikdasch 2:7          |
+| Aus neuer Teruma | ab Rosch Chodesch Nissan; das Übrige löst man aus und kauft es zurück                                | Schekalim 4:5; Rambam, Schekalim 4:11–12 |
+
+**Wann man es sieht:** am ersten Werktag nach Rosch Chodesch Nissan, am Tag vor Jom Kippur (nur das Stoßen der drei Mane) und
+immer, wenn man die Rolle spielt. Nicht am Schabbat und an Festen: Was man davor tun kann, verdrängt sie nicht (Menachot 11:3;
+Schabbat 19:1); für das Ketoret ist das gefolgert.
+
+**Annahmen:** der Platz südlich des Heichal; Tag und Stunde; Tische, Waage, Bottiche, Trog und Gefäße, Form des Mörsers; drei
+Leute und dass alle Kohanim sind; das Tempo, denn was Monate auseinanderliegt, folgt hier gleich aufeinander; Farben der
+Gewürze, auch dort, wo ihre Deutung strittig ist; dass Salz und Kräuter erst nach dem Mischen kommen.
+
+**Mit Absicht nicht dabei:** Umrechnungen in heutige Maße. Wer die Mischung nach ihren Gewichten macht, um daran zu riechen, dem
+droht Karet (Schemot 30:37–38; Rambam, Klei HaMikdasch 2:9).
+
 ## Geräte, Kijor und Kanal
 
 | Was               | Regel                                                            | Quelle                   |

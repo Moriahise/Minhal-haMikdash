@@ -79,6 +79,8 @@ await Promise.all(
       );
       await s.keyboard.press('Escape');
       await s.waitForFunction(() => !document.querySelector('.db').open);
+      // Der Browser meldet »close« erst nach dem Schließen; darauf darf man warten, aber nicht ewig.
+      await s.waitForFunction(() => !location.search.includes('blatt='), null, { timeout: 5000 }).catch(() => {});
       pruefe(blatt() === null, `${wo}: nach dem Schließen steht das Blatt noch in der Adresse`);
       // Aus dem Menü
       await s.locator('.bt-knopf-mehr, [aria-label="Mehr"]').first().click();

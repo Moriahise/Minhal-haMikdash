@@ -267,6 +267,8 @@ Seite stehen außerdem drei Tafeln ohne eigenen Ort: Parochet, Meer Schlomos, Ge
 
 ### Ketoret: die Zubereitung
 
+**Umgesetzt mit Paket 5.5 b;** was belegt und was Annahme ist, steht in [`QUELLEN.md`](QUELLEN.md), »Das Ketoret herstellen«.
+
 Grundlage sind deine Seiten »Die Ketoret des Beit HaMikdasch« (`ketoret.html`) und »Quellen« (`quellen.html`), geliefert am 26. Dezember 2026, dazu Karte I-3 »Ketoret HaSamim«. Herstellung und täglicher Dienst sind am Urtext nachgelesen und stimmen:
 Keritot 6a–b, Jeruschalmi Joma 4:5, Rambam, Klei HaMikdasch 2 und Temidin 3. Die Szene folgt den zehn Schritten der Seite:
 

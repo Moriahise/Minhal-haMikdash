@@ -41,7 +41,7 @@ export const GEWUERZE = [
   { id: 'koscht', name: 'Koscht', he: 'הַקֹּשְׁטְ', mane: 12, farbe: '#a58a63', pulver: '#b59c78', form: 'wurzel', stand: 'meist einig', deutung: 'Kostuswurzel',
     meinungen: [{ wer: 'Rambam', sagt: 'Koscht, auf Arabisch mit demselben Namen', quelle: 'Rambam, Klei HaMikdasch 2:4' }] },
   { id: 'kilufa', name: 'Kilufa', he: 'קִלּוּפָה', mane: 3, farbe: '#6b3f22', pulver: '#83532f', form: 'rinde', stand: 'strittig', deutung: 'eine Gewürzrinde',
-    meinungen: [{ wer: 'Rambam', sagt: 'eine Zimtart', quelle: 'Rambam, Klei HaMikdasch 2:4' }] },
+    meinungen: [{ wer: 'Rambam', sagt: 'eine Zimtart', quelle: 'Rambam, Klei HaMikdasch 2:4' }, { wer: 'Raschi', sagt: 'ein Gewürz mit Namen Kinamon', quelle: 'Keritot 6a' }] },
   { id: 'kinamon', name: 'Kinamon', he: 'קִנָּמוֹן', mane: 9, farbe: '#a3602c', pulver: '#b87a45', form: 'rinde', stand: 'strittig', deutung: 'Zimt',
     meinungen: [
       { wer: 'Rambam', sagt: 'Adlerholz', quelle: 'Rambam, Klei HaMikdasch 2:4' },
@@ -54,7 +54,7 @@ export const ZUSAETZE = [
   { name: 'Jein Kafrisin', he: 'יֵין קַפְרִיסִין', menge: 'einundzwanzig Kab', wozu: 'Darin legt man die Ziporen ein, »damit sie kräftig wird«. Fehlt er, nimmt man alten, sehr starken Weißwein.', quelle: 'Keritot 6a; Rambam, Klei HaMikdasch 2:5' },
   { name: 'Salz aus Sedom', he: 'מֶלַח סְדוֹמִית', menge: 'ein Viertel Kab', wozu: 'Kommt zum fertig Gestoßenen.', quelle: 'Keritot 6a; Rambam, Klei HaMikdasch 2:3' },
   { name: 'Maale Aschan', he: 'מַעֲלֶה עָשָׁן', menge: 'ein wenig', wozu: 'Ein Kraut, das den Rauch gerade aufsteigen lässt. Nur wenige kannten es.', quelle: 'Keritot 6a; Rambam, Klei HaMikdasch 2:2–3' },
-  { name: 'Kipat HaJarden', he: 'כִּפַּת הַיַּרְדֵּן', menge: 'ein wenig', wozu: 'Nach Rabbi Natan; Rambam nimmt es auf.', quelle: 'Keritot 6a; Rambam, Klei HaMikdasch 2:2–3' },
+  { name: 'Kipat HaJarden', he: 'כִּפַּת הַיַּרְדֵּן', menge: 'ein wenig', wozu: 'Von Rabbi Natan genannt, von Rambam aufgenommen: für ihn Ambra, für Raschi ein Kraut am Ufer des Jarden.', quelle: 'Keritot 6a; Rambam, Klei HaMikdasch 2:2–4' },
 ]; // prettier-ignore
 export const VERBOT = {
   text: 'Nur für das Heiligtum. Wer diese Mischung nach ihren Gewichten macht, um daran zu riechen, dem droht Karet, auch bei der Hälfte oder einem Drittel der Menge. Umrechnungen für zu Hause fehlen deshalb mit Absicht.',
