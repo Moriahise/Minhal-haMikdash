@@ -761,6 +761,17 @@ for (const g of ['PC', 'Telefon', 'Telefon quer'])
       });
       for (const [i, titel, ab] of wege) {
         await s.evaluate((i) => (P.s.zeigeDienst(i), P.z.setzeLauf(false)), i);
+        // Die Menora-Dienste beginnen im Menü erst im Heichal. Den ganzen Weg fährt »Dienst folgen«, also von dort aus prüfen.
+        if (await s.evaluate((i) => P.e.sim.h > P.e.events[i].h, i)) {
+          await angekommen(s);
+          await s.evaluate((i) => {
+            P.e.sim.h = P.e.events[i].h + 0.5 / 3600;
+            P.s.zeigeSofort();
+            Object.assign(P.s.folge, { an: true, szene: -1 });
+          }, i);
+          await s.waitForFunction((i) => P.s.folge.szene === i, i);
+          await s.evaluate(() => (P.s.folge.an = false));
+        }
         for (const sek of ab) {
           await s.evaluate(([i, sek]) => (P.e.sim.h = P.e.events[i].h + (sek + 0.5) / 3600), [i, sek]);
           await angekommen(s);

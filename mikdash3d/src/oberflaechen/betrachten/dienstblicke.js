@@ -46,7 +46,7 @@ const BLICKE = [
   [/^Dishun/, TOR, [38, INNEN]],
   [/^Shechitat HaTamid/, RING_FRUEH, [42, ECKE_NO], [62, ECKE_SW], [97, ZURUECK]],
   [/^Tamid · Nachmittag/, RING_ABEND, [28, ECKE_NO], [47, ECKE_SW], [82, ZURUECK]],
-  [/^Hatavat 2/, NORDEN, [50, INNEN], [250, NORDEN]],
+  [/^Hatavat 2/, NORDEN, [50, INNEN]], // danach bleibt sie drinnen, hinaus führte der Flug durch die Mauer
   [/^Haktarat Ketoret/, KIJOR, [52, TOR], [69, INNEN]],
   [/^Ketoret (?!lifnai)/, FEUER, [36, KIJOR], [66, TOR], [86, INNEN]],
   [/^Birkat Kohanim/, STUFEN],
