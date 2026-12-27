@@ -12,6 +12,7 @@ import { fackelflamme } from '../scene/fackel.js';
 import { aufWeg, laenge } from './handlung.js';
 import { WACHT, baueTageslauf, zeigeTamid } from './tageslauf.js';
 import { zeigeLehre } from './blutlehre.js';
+import { lage as geraetelage } from './geraete.js';
 import { POSTEN } from '../dienste/nachtwache.js';
 import { ORTE } from '../dienste/schema.js';
 
@@ -960,6 +961,13 @@ export function baueDienst(zeit, ev, liste, lage = 'mischna', uhr = sim, lehre =
     );
     return m.finish();
   }
+  Object.assign(geraetelage, {
+    tisch: tag ? 8 : 0,
+    teni: /Shechitat HaTamid|Kriat Shma|Payis 3|Hatavat 2/.test(ev.title),
+    kus: /Shechitat HaTamid|Kriat Shma|Payis 3|Hatavat 2/.test(ev.title),
+    asche: /Terumat HaDeshen/.test(ev.title),
+    kijor: tag || /Terumat HaDeshen|Sidur|Payis/.test(ev.title),
+  });
   if (jk) jomKippur(ev, liste);
   else (SZENEN.find(([r]) => r.test(ev.title)) || SZENEN.find(([r]) => r.test('Korbanot Yachid')))[1](ev);
   if (tag) {

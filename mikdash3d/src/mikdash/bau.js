@@ -3,11 +3,13 @@
 import { Mesh3D } from '../scene/mesh3d.js';
 import {
   ALTAR,
+  AMMA,
   ASARA,
   BERG,
   HEICHAL,
   HOEHE,
   KELIM,
+  KIDRON,
   MOKED,
   NASHIM,
   REIHE,
@@ -19,7 +21,8 @@ import {
   WAND,
   bergboden,
 } from './masse.js';
-import { SCHALEN } from './blutdienst.js';
+import { RESTORT, SCHALEN } from './blutdienst.js';
+import { KIJOR } from './geraete.js';
 import { ORTE } from './orte.js';
 import { BAD, SCHIR, baueKammern, imNorden, kammeroeffnungen, schiroeffnungen } from './kammern.js';
 import {
@@ -194,23 +197,31 @@ function vorhang(m, x, y0, y1, z0, z1, quer = true) {
     : m.beam([y0 - 0.5, z1 + 0.2, x], [y1 + 0.5, z1 + 0.2, x], 0.22, F.gold, 8, GOLDM);
 }
 
+// Kidrontal im Osten, Ölberg gegenüber, Gehinnom im Süden – nur die Lage, keine Vermessung
+function hoehe(x, y) {
+  const dx = Math.max(BERG.x0 - x, 0, x - BERG.x1),
+    dy = Math.max(BERG.y0 - y, 0, y - BERG.y1),
+    d = Math.hypot(dx, dy),
+    g = (t) => t * t * (3 - 2 * t),
+    s = (a, b, v) => g(Math.max(0, Math.min(1, (v - a) / (b - a))));
+  const ost = s(0, 160, x - BERG.x1),
+    sued = s(0, 220, y - BERG.y1),
+    west = s(0, 200, BERG.x0 - x),
+    nord = s(0, 200, BERG.y0 - y);
+  let z = -8 - 52 * ost - 30 * sued - 14 * west * (1 - s(150, 420, BERG.x0 - x)) - 4 * nord;
+  z += 128 * s(210, 520, x - BERG.x1) * (0.82 + 0.18 * Math.cos((y - 120) / 260));
+  z += d > 20 ? 3 * Math.sin(x * 0.021) * Math.cos(y * 0.017) + 1.6 * Math.sin(x * 0.051 + y * 0.043) : 0;
+  return z;
+}
+/** Höhe des gezeichneten Talbodens: Er besteht aus Dreiecken über einem Netz von 30 Ellen. */
+function talboden(x, y) {
+  const x0 = -640 + 30 * Math.floor((x + 640) / 30),
+    y0 = -640 + 30 * Math.floor((y + 640) / 30),
+    [u, v] = [(x - x0) / 30, (y - y0) / 30],
+    [a, b, c, d] = [hoehe(x0, y0), hoehe(x0, y0 + 30), hoehe(x0 + 30, y0 + 30), hoehe(x0 + 30, y0)];
+  return v >= u ? a + (b - a) * v + (c - b) * u : a + (d - a) * u + (c - d) * v;
+}
 function gelaende(m) {
-  // Kidrontal im Osten, Ölberg gegenüber, Gehinnom im Süden – nur die Lage, keine Vermessung
-  const hoehe = (x, y) => {
-    const dx = Math.max(BERG.x0 - x, 0, x - BERG.x1),
-      dy = Math.max(BERG.y0 - y, 0, y - BERG.y1),
-      d = Math.hypot(dx, dy),
-      g = (t) => t * t * (3 - 2 * t),
-      s = (a, b, v) => g(Math.max(0, Math.min(1, (v - a) / (b - a))));
-    const ost = s(0, 160, x - BERG.x1),
-      sued = s(0, 220, y - BERG.y1),
-      west = s(0, 200, BERG.x0 - x),
-      nord = s(0, 200, BERG.y0 - y);
-    let z = -8 - 52 * ost - 30 * sued - 14 * west * (1 - s(150, 420, BERG.x0 - x)) - 4 * nord;
-    z += 128 * s(210, 520, x - BERG.x1) * (0.82 + 0.18 * Math.cos((y - 120) / 260));
-    z += d > 20 ? 3 * Math.sin(x * 0.021) * Math.cos(y * 0.017) + 1.6 * Math.sin(x * 0.051 + y * 0.043) : 0;
-    return z;
-  };
   const X = [],
     Y = [];
   for (let v = -640; v <= 1150; v += 30) X.push(v);
@@ -375,13 +386,78 @@ function tempelberg(m, { torOffen }) {
   gitter(c, M + 6, c, d);
 }
 
+/** Schmale Schlitze im Pflaster über dem Kanal: Hier läuft ab, womit man den Hof spült (Pessachim 5:8). Zahl: Annahme */
+function ablaeufe(m) {
+  const z = HOEHE.kohanim,
+    { x, y } = AMMA;
+  for (const v of [33, 45, 57, 104]) m.box(x + 0.32, v, z, 0.36, 1.6, 0.012, '#4a4038', 0);
+  for (const u of [139, 151, 163]) m.box(u, y + 0.32, z, 1.6, 0.36, 0.012, '#4a4038', 0);
+}
+/**
+ * Der Hof ohne die Platten über dem Kanal. Belegt: Blut und Wein mischen sich im Kanal und laufen zum Kidron (Middot 3:2;
+ * Joma 5:6). ANNAHME ist sein Verlauf: von Norden am Altar vorbei bis zur Südmauer und dort nach Osten.
+ */
+function offenerBoden(m) {
+  const z = HOEHE.kohanim,
+    { x, y, breit: b, tief } = AMMA,
+    platte = (x0, y0, x1, y1, oben = z) => m.box(x0, y0, 2, x1 - x0, y1 - y0, oben - 2, F.boden, PFLASTER),
+    [k0, k1] = [KIJOR.y - 0.36, KIJOR.y + 0.36],
+    kx = KIJOR.x + KIJOR.rinne[1];
+  platte(0, 0, x, k0);
+  platte(0, k1, x, 135);
+  platte(0, k0, kx, k1);
+  platte(x + b, 0, 172.2, y);
+  platte(x, y + b, 172.2, 135);
+  // Grund des Kanals und das Wasser darin
+  platte(kx, k0, x, k1, z - 0.7);
+  platte(x, 0, x + b, y + b, z - tief);
+  platte(x + b, y, 172.2, y + b, z - tief);
+  const wasser = (x0, y0, x1, y1, farbe, h = z - tief + 0.55) =>
+    m.box(x0, y0, h - 0.02, x1 - x0, y1 - y0, 0.02, farbe, WASSER);
+  wasser(x, 0, x + b, RESTORT.y - 0.6, '#6fa3ad');
+  wasser(x, RESTORT.y - 0.6, x + b, y + b, '#8d4a45');
+  wasser(x + b, y, 172.2, y + b, '#8d4a45');
+  wasser(kx, k0, x, k1, '#6fa3ad', z - 0.5);
+  // Schitin: von den beiden Löchern hinab in den Kanal
+  for (const d of [0, 0.37])
+    m.beam([ALTAR.x0 + 0.38, z + 0.05, RESTORT.y + d - 0.2], [x + b - 0.05, z - tief + 0.7, RESTORT.y + d - 0.2], 0.12, '#6b5a4c', 9); // prettier-ignore
+}
+/** Der Kanal tritt unten an der Ostmauer aus und fließt zum Bach Kidron (Middot 3:2). Stelle: Annahme */
+function kidronausfluss(m) {
+  const { y } = KIDRON,
+    x0 = BERG.x1 + 6,
+    z0 = talboden(x0 + 1, y) + 2.2;
+  for (const s of [-1, 1]) m.box(x0 - 0.2, y + (s > 0 ? 1 : -2), z0 - 2.4, 1.4, 1, 4.6, F.sims, MARMOR);
+  m.box(x0 - 0.2, y - 2, z0 + 2.2, 1.4, 4, 1, F.sims, MARMOR);
+  m.box(x0 + 0.02, y - 1, z0 - 0.4, 0.1, 2, 2.6, '#1d1712', 0);
+  m.box(x0, y - 1, z0 - 0.6, 2.4, 2, 0.4, F.sims, MARMOR);
+  // Anfangs trüb, weiter unten vom Bach verdünnt
+  const mische = (u) =>
+    '#' + [0x7e6a66, 0x6f9097].map((c) => [c >> 16, (c >> 8) & 255, c & 255]).reduce((a, b) => a.map((v, i) => Math.round(v + (b[i] - v) * Math.min(1, u)))).map((v) => v.toString(16).padStart(2, '0')).join(''); // prettier-ignore
+  const weg = [];
+  for (let x = x0 + 3; x <= x0 + 150; x += 3)
+    weg.push([x, y + 5 * Math.sin((x - x0) / 19) * Math.min(1, (x - x0) / 40)]);
+  weg.unshift([x0 + 0.1, y]);
+  for (let i = 1; i < weg.length; i++) {
+    const [a, b] = [weg[i - 1], weg[i]],
+      h = ([x, v], j) => (j < 2 ? [z0 - 0.15, z0 - 0.9][j] : talboden(x, v) + 0.25),
+      br = (j) => (j < 2 ? 0.9 : 1 + Math.min(2.2, j * 0.05)),
+      [p, q] = [h(a, i - 1), h(b, i)];
+    m.quad([a[0], p, a[1] - br(i - 1)], [a[0], p, a[1] + br(i - 1)], [b[0], q, b[1] + br(i)], [b[0], q, b[1] - br(i)], mische(i / 34), WASSER, [0.25, 0.97, 0]); // prettier-ignore
+  }
+}
+
 function hoefe(m, o) {
   const offen = (id) => istOffen(o.torOffen, id);
   const W = WAND,
     zK = HOEHE.kohanim,
     oben = zK + 25; // Mauer innen 25 Ellen (Josephus, Bell. 5,5,2; Middot nennt keine Höhe)
   // Unterbau und Pflaster
-  m.box(0, 0, 2, 172.2, 135, zK - 2, F.boden, PFLASTER);
+  if (o.amma) offenerBoden(m);
+  else {
+    m.box(0, 0, 2, 172.2, 135, zK - 2, F.boden, PFLASTER);
+    ablaeufe(m);
+  }
   // Eine Stufe von einer Elle und der Duchan mit drei Stufen zu je einer halben Elle (Middot 2:6)
   m.box(175, 0, 2, 1, 135, 12.5, F.sims, PFLASTER);
   m.box(173.6, 0, 2, 1.4, 135, 13, F.sims, PFLASTER);
@@ -754,7 +830,7 @@ function horn(m, x, y, z, h) {
     // prettier-ignore
     m.beam([x + a[0], z + h, y + a[1]], [x + b[0], z + h, y + b[1]], 0.028, kante, 5);
 }
-function altar(m) {
+function altar(m, offen) {
   const A = ALTAR,
     z = A.z,
     e = A.einzug,
@@ -766,6 +842,16 @@ function altar(m) {
   m.box(A.x1 - e, A.y0, z, e, 1, A.jesod, k, KALK);
   // Zwei Löcher »wie feine Nasenlöcher« im Südwesten (Middot 3:2)
   for (const d of [0.25, 0.62]) m.box(A.x0 + 0.3, A.y1 - 0.7 + (d - 0.25), z + A.jesod, 0.16, 0.16, 0.02, '#3a2f28', 0);
+  // Darunter im Pflaster eine Marmorplatte, eine Elle im Geviert, mit Ring: Hier steigt man zu den Schitin hinab und
+  // reinigt sie (Middot 3:3). Liegt der Kanal offen, ist sie zur Seite gelegt.
+  const [tx, ty] = offen ? [128.6, 93.6] : [AMMA.x, RESTORT.y - 0.5];
+  m.box(tx, ty, z, 1, 1, offen ? 0.2 : 0.04, F.marmor, MARMOR);
+  for (let k = 0; k < 10; k++) {
+    const [a, b] = [(k / 10) * 2 * Math.PI, ((k + 1) / 10) * 2 * Math.PI],
+      h = z + (offen ? 0.23 : 0.07),
+      p = (w) => [tx + 0.5 + Math.cos(w) * 0.17, h, ty + 0.5 + Math.sin(w) * 0.17];
+    m.beam(p(a), p(b), 0.025, F.bronze, 5, BRONZE);
+  }
   const q = (rand, z0, z1, c = k) =>
     m.box(A.x0 + rand, A.y0 + rand, z + z0, 32 - 2 * rand, 32 - 2 * rand, z1 - z0, c, KALK);
   q(e, 0, A.sowew);
@@ -829,22 +915,6 @@ function altar(m) {
   // Marmortisch für die Glieder, Silbertisch für die Geräte, westlich der Rampe (Schekalim 6:4)
   tisch(m, 135.5, 108, z, 4, 2, 2, F.marmor, MARMOR);
   tisch(m, 135.5, 113, z, 4, 2, 2, F.silber, SILBER);
-  for (const [i, c] of [
-    [0, 'g'],
-    [1, 's'],
-    [2, 'g'],
-  ])
-    m.cylinder(
-      136.4 + i * 1.1,
-      114,
-      z + 2,
-      0.22,
-      0.4,
-      c === 'g' ? F.gold : F.silber,
-      12,
-      0.42,
-      c === 'g' ? GOLDM : SILBER,
-    );
   // Ort der Asche, zehn Ellen vom Fuß der Rampe entfernt (Tamid 1:4)
   m.ellipsoid(160.5, 122, z, 1.4, 1.4, 0.35, '#8d867d', 12, 5);
 }
@@ -914,6 +984,19 @@ function nordseite(m) {
       GOLDM,
     );
   }
+  // Rinne ringsum für das Wasser aus den Hähnen; sie läuft zum Kanal (Annahme)
+  const ring = (r0, r1, h, farbe, mat) => {
+    for (let i = 0; i < 36; i++) {
+      const [a, b] = [(i / 36) * 2 * Math.PI, ((i + 1) / 36) * 2 * Math.PI],
+        p = (r, w) => [kx + Math.cos(w) * r, z + h, ky + Math.sin(w) * r];
+      m.quad(p(r0, a), p(r0, b), p(r1, b), p(r1, a), farbe, mat, [0, 1, 0]);
+    }
+  };
+  const [r0, r1] = KIJOR.rinne;
+  ring(r0 - 0.2, r1 + 0.22, 0.03, F.sims, MARMOR);
+  ring(r0, r1, 0.045, '#7f8f8c', WASSER);
+  m.box(kx + r1 - 0.05, ky - 0.36, z, KIJOR.ablauf - kx - r1 + 0.05, 0.72, 0.03, F.sims, MARMOR);
+  m.box(kx + r1 - 0.2, ky - 0.18, z + 0.03, KIJOR.ablauf - kx - r1 + 0.2, 0.36, 0.015, '#7f8f8c', WASSER);
   // Muchni: hölzernes Schöpfwerk über einer Zisterne
   m.box(kx - 1, ky + 3.4, z, 0.4, 0.4, 4.6, F.zeder, HOLZ);
   m.box(kx + 0.6, ky + 3.4, z, 0.4, 0.4, 4.6, F.zeder, HOLZ);
@@ -1268,10 +1351,11 @@ function innenraeume({ schnitt, offen, kammern }) {
 export function baueMikdash(o) {
   const m = new Mesh3D();
   gelaende(m);
+  kidronausfluss(m);
   tempelberg(m, o);
   hoefe(m, o);
   nordseite(m);
-  altar(m);
+  altar(m, o.amma);
   heichal(m, o);
   if (o.simcha) {
     // Goldene Leuchter mit vier Schalen und vier Leitern (Sukka 5:2)

@@ -2,6 +2,7 @@
 import { country } from '../../data/orte.js';
 import { ROOMS } from '../../data/raeume.js';
 import { mikdash } from '../../mikdash/ansicht.js';
+import { GERAETE } from '../../mikdash/geraete.js';
 import { BLICKE, ORTE } from '../../mikdash/orte.js';
 import { orbit3 } from '../../scene/mesh3d.js';
 import { roomView } from '../../ui/raumpanel.js';
@@ -80,6 +81,10 @@ export function ortmenue(knopf) {
           unterzeile: 'Jerusalem, Land, Bikkurim, Neumond, Zufluchtsstädte, Para Aduma …',
         },
         unterseite('Alle Orte', String(ORTE.length), gehe, 'orte', ''),
+        {
+          ...unterseite('Geräte', String(GERAETE.length), gehe, 'geraete', ''),
+          unterzeile: 'Becken, Krüge, Schaufeln, jedes an seinem Platz',
+        },
         kammern,
       ];
     if (country.scope === 'jerusalem') return [...jerusalemseite(), kammern, themen(gehe)];
@@ -99,6 +104,17 @@ export function ortmenue(knopf) {
       raumtempo,
       regionen,
       gelaende,
+      geraete: {
+        titel: () => 'Geräte',
+        inhalt: () =>
+          GERAETE.map((g) => ({
+            text: g.name,
+            zusatz: g.he,
+            gruppe: g.gruppe,
+            aktiv: !roomView && mikdash.ort === g.id,
+            wahl: () => zeigeOrt(g.id),
+          })),
+      },
       orte: {
         titel: () => 'Alle Orte',
         inhalt: () =>

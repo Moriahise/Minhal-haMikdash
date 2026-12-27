@@ -12,6 +12,7 @@ import { RITUAL_SCOPES, ritual, ritualPhase, ritualStepData } from '../data/rite
 import { mikdash } from '../mikdash/ansicht.js';
 import { kammerBei, kammerliste } from '../mikdash/kammern.js';
 import { imMoked, stufe } from '../mikdash/kedusha.js';
+import { geraetVor } from '../mikdash/geraete.js';
 import { BLICKE, ORT, ORTE } from '../mikdash/orte.js';
 import { bikPhase } from '../scene/bikkurim3d.js';
 import { GEO_BY_ID } from '../scene/gelaende.js';
@@ -189,6 +190,8 @@ const FLAECHEN = {
 };
 function ortVorAugen({ auge: [x, , y], d }) {
   const hier = hofBei(x, y);
+  const geraet = geraetVor([x, y], d);
+  if (geraet) return geraet;
   let bester = null,
     wert = Infinity;
   for (const o of ORTE) {
@@ -267,17 +270,19 @@ function zuDienst(e) {
 const titelOhneQuelle = (t) => t.replace(/\s*\((?:[A-Z]\w+ )\d[\d:–, ab]*\)$/, '');
 const VORFUEHRUNG =
   'Eine Vorführung zum Lernen, zu jeder Uhrzeit und im Tageslicht; in Wirklichkeit geschieht dieser Dienst nur am Tag (Megilla 2:5).';
+const KANAL =
+  'Verlauf und Tiefe des Kanals und die Stelle, an der er durch die Mauer tritt, sind angenommen; ebenso, dass ihn die Rinne am Kijor speist.';
 function zuOrt(o) {
   const eintrag = STELLEN.ort[o.id];
   return {
     art: 'ort',
-    dach: o.lehre ? 'Vorführung am Misbeach' : 'Ort im Mikdasch',
+    dach: o.geraet ? 'Gerät im Mikdasch' : o.id === 'amma' ? 'Blick unter den Boden' : o.lehre ? 'Vorführung am Misbeach' : 'Ort im Mikdasch', // prettier-ignore
     titel: o.name,
     he: o.he,
     text: o.text,
     quellen: quellen(o.quelle, eintrag),
     meinung: [...(eintrag?.meinung || []), ...meinungen(ORT_MEINUNG[o.id])],
-    annahme: o.lehre ? [VORFUEHRUNG] : eintrag?.annahme,
+    annahme: o.id === 'amma' ? [KANAL] : o.lehre ? [VORFUEHRUNG] : (o.annahme ?? eintrag?.annahme),
   };
 }
 /** Kammer aus der Liste des Rundgangs; wo man nicht hineinkommt, steht der Grund dabei */

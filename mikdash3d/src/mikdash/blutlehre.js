@@ -2,7 +2,8 @@
 // der anderen; ebenso Tenufa, Mincha und Weinopfer. Text und Quelle stehen in orte.js, hier nur Orte und Zeichnen.
 //
 // Belegt sind Ort, Zahl und Reihenfolge (Sewachim 5–6; Menachot 5; Joma 5). ANNAHME sind Größe und Umriss der Spuren.
-import { ALTAR, ASARA, HOEHE } from './masse.js';
+import { ALTAR, AMMA, ASARA, BERG, HOEHE, KIDRON } from './masse.js';
+import { WASSER } from './stoffe.js';
 import {
   ECKEN,
   HOERNER,
@@ -151,6 +152,41 @@ export function weinguss(m) {
   guss(m, [px + Math.sin(d) * 1.15, py + Math.cos(d) * 1.15, A.z + A.maaracha + 1.7], [WEINORT.x, WEINORT.y, A.z + A.jesod], WEINROT, 0.045); // prettier-ignore
 }
 
+/**
+ * Der Kanal bei offenem Boden (bau.js, »amma«): Der Rest kommt auf den Jesod und durch die Löcher hinab, dann folgt der
+ * Blick dem Wasser bis zum Ausfluss am Kidron.
+ */
+function amma(w, t) {
+  const { m } = w;
+  if (t < 9) restguss(w, t + 0.4);
+  if (t > 3 && t < 12)
+    for (const d of [0, 0.37])
+      guss(m, [131.95, RESTORT.y + d - 0.2, A.z - AMMA.tief + 1], [131.7, RESTORT.y + d - 0.2, A.z - AMMA.tief + 0.55], '#7c1415', 0.07); // prettier-ignore
+  // Treibende Lichter auf dem Wasser zeigen, wohin es fließt.
+  const z = A.z - AMMA.tief + 0.56,
+    lang = 172 - AMMA.x;
+  for (let i = 0; i < 26; i++) {
+    const s = (i * 7.1 + t * 3.2) % (AMMA.y + lang),
+      [x, y] = s < AMMA.y ? [AMMA.x + 0.3 + 0.4 * ((i * 0.37) % 1), s] : [AMMA.x + 0.5 + s - AMMA.y, AMMA.y + 0.3 + 0.4 * ((i * 0.37) % 1)]; // prettier-ignore
+    m.ellipsoid(
+      x,
+      y,
+      z,
+      y > RESTORT.y ? 0.16 : 0.12,
+      0.12,
+      0.012,
+      y > RESTORT.y - 1 ? '#c98f86' : '#d5ecef',
+      8,
+      3,
+      WASSER,
+    );
+  }
+  schild(m, 0, 'zwei Löcher am Jesod', RESTORT.x, RESTORT.y, A.z + 2.6);
+  schild(m, 1, 'Marmorplatte mit Ring', 129.1, 94.1, A.z + 1.4);
+  schild(m, 2, 'Kanal (Amma)', AMMA.x + 0.5, 112, A.z + 1.2);
+  schild(m, 3, 'Ausfluss zum Bach Kidron', BERG.x1 + 8, KIDRON.y, 2);
+}
+
 /** Schaut von außen über Eck auf eine Ecke, damit beide Wände zugleich zu sehen sind */
 const ueberEck = (ab, e, hoch, abstand, pitch, seite = 0, bogen = 0) => ({
   ab,
@@ -183,6 +219,15 @@ const LEHREN = {
   tenufa: [8, tenufa],
   mincha: [8, mincha],
   nesachim: [9, wein],
+  amma: [
+    27,
+    amma,
+    [
+      { ab: 0, ziel: [132.4, A.z - 0.6, 92.6], abstand: 15, yaw: 2.2, pitch: 1.12 },
+      { ab: 8, ziel: [138, A.z - 1, 116], abstand: 52, yaw: 1.57, pitch: 1.2 },
+      { ab: 16, ziel: [BERG.x1 + 26, -14, KIDRON.y], abstand: 78, yaw: 0.55, pitch: 0.3 },
+    ],
+  ],
 };
 let gezeigt = null,
   ab = 0;

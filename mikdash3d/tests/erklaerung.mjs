@@ -157,7 +157,7 @@ const erg = await page.evaluate(async () => {
   // Lehrtafeln: Die Kamera geht von Ecke zu Ecke, die Karte bleibt bei der Tafel. Ohne Wahl nennt nichts eine Tafel.
   const tafeln = mo.ORTE.filter((o) => o.lehre),
     ecken = [[164, 61], [134, 61], [134, 91], [164, 91]]; // prettier-ignore
-  if (tafeln.length !== 8) melde('Lehrtafeln', 'acht erwartet', tafeln.length);
+  if (tafeln.length !== 9) melde('Lehrtafeln', 'neun erwartet', tafeln.length);
   for (const [x, y] of ecken) {
     for (const o of tafeln) {
       m.waehleBlick('asara', true);

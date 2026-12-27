@@ -11,6 +11,10 @@ const MISCHNA = {
   Chagigah: ['Chagiga'],
   Chullin: ['Chullin'],
   'Avodah Zarah': ['Awoda Sara', 'Avoda Zara'],
+  Beitzah: ['Beiza'],
+  Eruvin: ['Eruvin'],
+  Ketubot: ['Ketubot'],
+  Nedarim: ['Nedarim'],
   Keritot: ['Keritot'],
   Kelim: ['Kelim'],
   Makkot: ['Makkot'],
@@ -52,12 +56,16 @@ const TANACH = {
 // Was neben Mischna und Talmud steht; der Titel gilt bei Sefaria so, wie er hier steht.
 const BARAITA = {
   'Tosefta Arakhin': ['Tosefta Arachin'],
+  'Tosefta Berakhot': ['Tosefta Berachot'],
+  'Tosefta Menachot': ['Tosefta Menachot'],
+  'Sifrei Devarim': ['Sifrei Devarim', 'Sifrei Dewarim'],
   'Tractate Semachot': ['Semachot'],
 };
 const RAMBAM = {
   'Admission into the Sanctuary': ['Biat HaMikdasch'],
   'The Chosen Temple': ['Beit HaBechira'],
   'Offerings for Those with Incomplete Atonement': ['Mechussrei Kappara'],
+  'Things Forbidden on the Altar': ['Issurei Mizbeach'],
   'Sacrificial Procedure': ['Maasse HaKorbanot'],
   'Daily Offerings and Additional Offerings': ['Temidin uMusafin', 'Temidin'],
   'Service on the Day of Atonement': ['Awodat Jom HaKippurim', 'Avodat Yom HaKippurim'],

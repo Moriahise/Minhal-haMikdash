@@ -489,6 +489,7 @@ export function erzeugeGang(
   mikdash.fuss = {
     kern,
     ort: () => gang.ort,
+    ich,
     stelle: gang.stelle,
     blicke: gang.blicke,
     bild,

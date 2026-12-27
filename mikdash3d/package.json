@@ -34,6 +34,7 @@
     "test:erklaerung": "node tests/erklaerung.mjs",
     "test:ort": "node tests/ort.mjs",
     "test:themen": "node tests/themen.mjs",
+    "test:geraete": "node tests/geraete.mjs",
     "test:pilger": "node tests/pilger.mjs",
     "test:wache": "node tests/wache.mjs",
     "test:kohen": "node tests/kohen.mjs",

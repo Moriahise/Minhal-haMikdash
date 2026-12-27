@@ -71,6 +71,7 @@ import {
 } from './szene.js';
 import { GASIT } from './kammern.js';
 import { PUNKT } from './kedusha.js';
+import { lage } from './geraete.js';
 import { ALTAR, HOEHE } from './masse.js';
 import {
   amBoden,
@@ -685,7 +686,7 @@ function terumatHaDeschen({ a, D }) {
           [137, 97.4],
         ],
       },
-      { h: 5, min: 2, d: NORD, clip: 'Work' }, // die Pfanne liegt im Winkel zwischen Rampe und Altar, im Westen
+      { h: 5, min: 2, d: NORD, clip: 'Work' }, // die Pfanne liegt im Winkel zwischen Rampe und Altar, im Westen (geraete.js)
       {
         w: [
           [133, 104],
@@ -694,10 +695,11 @@ function terumatHaDeschen({ a, D }) {
           [153, 92],
           [152, 82.6],
         ],
-        prop: 'machta',
+        prop: 'machta_leer',
+        n: 'nimmt',
       },
       { h: 26, min: 6, d: OST + 0.5, clip: 'Stoke', n: 'oben' }, // räumt die Kohlen beiseite, nimmt von den innersten
-      { w: [[146.5, 90.4], ...HINAB, [159.8, 126], [159.8, 113.6]] }, // wendet sich nach Norden, östlich der Rampe zehn Ellen
+      { w: [[146.5, 90.4], ...HINAB, [159.8, 126], [159.8, 113.6]], prop: 'machta' }, // wendet sich nach Norden, östlich der Rampe zehn Ellen
       { h: 9, min: 3, d: WEST, clip: 'Work', n: 'schuettet' }, // drei Tefachim von der Rampe
       {
         w: [
@@ -706,9 +708,9 @@ function terumatHaDeschen({ a, D }) {
           [133, 104],
           [137, 97.4],
         ],
-        prop: undefined,
+        prop: 'machta_leer',
       },
-      { h: 2, d: NORD },
+      { h: 3, min: 2, d: NORD, clip: 'Work', prop: undefined, n: 'legt' }, // zurück an ihren Platz
       { w: [[133, 104], [134, 123], ...HEIM] },
     ],
     a + 2,
@@ -800,16 +802,41 @@ function holz({ a, D }) {
 }
 /** Dreiundneunzig silberne und goldene Geräte (Tamid 3:4) kommen auf den silbernen Tisch westlich der Rampe (Schekalim 6:4). */
 function geraete({ a, D }) {
-  reihe(8, (i) =>
-    zeige(3530 + i, a + 4 + i * min(14, D / 40), a + D, GERAETE, [
-      {
-        w: [VOR_GERAETE, [132, 121], [136 + (i % 3) * 1.6, 116.6]],
-        prop: ['gefaess', 'kaf', 'gefaess', 'machta'][i % 4],
-      },
-      { h: 4, min: 2, d: NORD, clip: 'Work', prop: undefined },
-      { w: [[132, 121], VOR_GERAETE, GERAETE] },
-    ]),
-  );
+  reihe(8, (i) => {
+    const ab = a + 4 + i * min(14, D / 40),
+      plan = behalte(['geraete', ab, i].join(), () =>
+        planen(
+          GERAETE,
+          [
+            { w: [VOR_GERAETE, [132, 121], [136 + (i % 3) * 1.6, 116.6]], prop: i === 4 ? 'kaf' : 'gefaess' },
+            { h: 4, min: 2, d: NORD, clip: 'Work', prop: undefined, n: 'stellt' },
+            { w: [[132, 121], VOR_GERAETE, GERAETE] },
+          ],
+          ab,
+          a + D,
+        ),
+      );
+    male(3530 + i, stelle(plan, T));
+    if (T > plan.zeit.stellt + 1) lage.tisch = max(lage.tisch, i + 1); // hier stehen sie bis zum Abend
+  });
+}
+/** Abends kommen sie in die Kammer zurück, aus der man sie morgens holt (Annahme, aus Tamid 3:4). */
+function geraeteHeim(ab) {
+  reihe(8, (i) => {
+    const plan = behalte(['heim', ab, i].join(), () =>
+      planen(
+        GERAETE,
+        [
+          { w: [VOR_GERAETE, [132, 121], [136 + (i % 3) * 1.6, 116.6]] },
+          { h: 4, min: 2, d: NORD, clip: 'Work', n: 'nimmt' },
+          { w: [[132, 121], VOR_GERAETE, GERAETE], prop: i === 3 ? 'kaf' : 'gefaess' },
+        ],
+        ab + i * 6,
+      ),
+    );
+    male(3530 + i, stelle(plan, T));
+    if (T > plan.zeit.nimmt + 3) lage.tisch = min(lage.tisch, 7 - i);
+  });
 }
 const M_BODEN = HOEHE.kohanim;
 /** Vor den acht Marmortischen; der neunte steht daneben */
@@ -821,7 +848,7 @@ const RING = { nw: [137.5, 37.5], no: [160.5, 37.5] }; // zweiter Ring (Tamid 4:
 const plaene = new Map();
 function behalte(schluessel, bau) {
   if (!plaene.has(schluessel)) {
-    if (plaene.size > 60) plaene.clear();
+    if (plaene.size > 140) plaene.clear();
     plaene.set(schluessel, bau());
   }
   return plaene.get(schluessel);
@@ -1098,20 +1125,39 @@ function barkai({ a, D }) {
 }
 /** Zwei gehen in den Heichal: der eine entascht den goldenen Altar, der andere richtet fünf Lampen (Tamid 3:6–9). */
 function dischun(a, D) {
-  const dauer = min(D, 420);
-  zeige(3482, a, a + dauer, KAMMER, [
-    { w: [VOR_KAMMER, [133, 121], ...INS_HAUS, [80.2, 66]], prop: 'korb' },
-    { r: 1, h: 14, min: 8, d: WEST, clip: 'Work', prop: undefined }, // stellt den Teni ab, nimmt die Asche mit den Händen
-    { w: [...AUS_DEM_HAUS, ...ZUR_KAMMER] },
-  ]);
-  zeige(3483, a + 2, a + D * 0.9, KAMMER, [
-    { w: [VOR_KAMMER, [133, 121], ...INS_HAUS, [80, 74.6]], prop: 'gefaess' },
-    { w: [[77.4, 75]], v: 1.2, hub: 0.9 },
-    { r: 2, h: 16, min: 9, d: WEST - 0.4, clip: 'Work', prop: undefined, hub: 0.9 },
-    { w: [[80, 74.6]], v: 1.2 },
-    { h: 1, d: WEST },
-    { w: [...AUS_DEM_HAUS, ...ZUR_KAMMER] },
-  ]);
+  const dauer = min(D, 420),
+    teni = behalte(['teni', a, D].join(), () =>
+      planen(
+        KAMMER,
+        [
+          { w: [VOR_KAMMER, [133, 121], ...INS_HAUS, [80.9, 66]], prop: 'korb' },
+          { r: 1, h: 14, min: 8, d: WEST, clip: 'Work', prop: undefined, n: 'stellt' }, // stellt den Teni ab, nimmt die Asche mit den Händen
+          { w: [...AUS_DEM_HAUS, ...ZUR_KAMMER] },
+        ],
+        a,
+        a + dauer,
+      ),
+    ),
+    kus = behalte(['kus', a, D].join(), () =>
+      planen(
+        KAMMER,
+        [
+          { w: [VOR_KAMMER, [133, 121], ...INS_HAUS, [80, 74.6]], prop: 'gefaess' },
+          { w: [[77.4, 75]], v: 1.2, hub: 0.9 },
+          { r: 2, h: 16, min: 9, d: WEST - 0.4, clip: 'Work', hub: 0.9, prop: undefined },
+          { w: [[80, 74.6]], v: 1.2, n: 'stellt' }, // stellt den Kus auf die zweite Stufe (Tamid 3:9)
+          { h: 1, d: WEST },
+          { w: [...AUS_DEM_HAUS, ...ZUR_KAMMER] },
+        ],
+        a + 2,
+        a + D * 0.9,
+      ),
+    );
+  male(3482, stelle(teni, T));
+  male(3483, stelle(kus, T));
+  // Beide Geräte bleiben stehen, bis man sie vor dem Ketoret holt (Tamid 3:9; 6:1).
+  if (T > teni.zeit.stellt + 1.5) lage.teni = true;
+  if (T > kus.zeit.stellt) lage.kus = true;
 }
 /** Die zwei übrigen Lampen (Tamid 3:9; Joma 3:4; Rambam, Temidin 3:16) */
 function lampen(a, D, wer = 3483) {
@@ -1155,6 +1201,7 @@ function ketoretZeiten(a, D, vorlauf) {
 /** Tamid 5:4–6:3: Kohlen vom Altar, die Magrefa, der Zug ins Haus; einer nach dem anderen verneigt sich und geht
  *  hinaus, bis der Räuchernde allein ist. Während des Ketoret ist niemand zwischen Ulam und Altar (6:3; Kelim 1:9). */
 function ketoret(z, { weiter, segenAb, segenBis }) {
+  if (T > z.zug + 60) lage.teni = lage.kus = false; // zwei haben Teni und Kus geholt (6:1); genauer unten
   if (T < z.kohlen - 5 || T > (segenBis || weiter) + 90) return;
   const knie = [
     { h: 5, min: 3, d: WEST, clip: 'Prostrate' },
@@ -1216,6 +1263,8 @@ function ketoret(z, { weiter, segenAb, segenBis }) {
       ...knie,
       ...ende(0),
     ]);
+    const an = (x, y) => z.zug + laenge([s0, ...INS_HAUS, [x, y]]) / 3;
+    if (T > an(x0, y0)) lage.teni = false;
     const [s1, x1, y1] = zuerst(3483, 1, 80.2, 73.6, 'gefaess');
     zeige(3483, z.zug, Infinity, s1, [
       { h: 1, d: NORD },
@@ -1224,6 +1273,7 @@ function ketoret(z, { weiter, segenAb, segenBis }) {
       ...knie,
       ...ende(1),
     ]);
+    if (T > an(x1, y1) + 1) lage.kus = false;
     // Der Freund oder Verwandte nimmt Kaf und Deckel, verneigt sich, geht (6:3).
     const [s2, , , p2] = zuerst(3484, 4, 0, 0, 'kaf');
     zeige(3484, z.zug, Infinity, s2, [
@@ -1719,9 +1769,12 @@ function korbanJachid(ab, bis) {
       planen(
         KAMMER,
         [
-          { ...her(1), prop: 'misrak' },
+          // Er nimmt ein Becken vom Silbertisch und stellt es am Ende dorthin zurück.
+          { w: [VOR_KAMMER, [133, 121], [137.5, 116.6]] },
+          { h: 3, min: 1, d: NORD, clip: 'Work' },
+          { w: [[133, 118], [131.2, 100], [131.2, 30], [rx - 3.4, 30]], prop: 'misrak' }, // prettier-ignore
           { b: zu - 9, d: SUED },
-          { w: [[rx - 3.4, 30], [rx - 3.4, ry + 1.4]] }, // prettier-ignore
+          { w: [[rx - 3.4, ry + 1.4]] },
           ...blutgang(rx, ry, zu + 0.5, zu + 12),
           { w: [[133, 112], [133, 118], [137.5, 116.6]] }, // prettier-ignore
           { h: 3, d: NORD, clip: 'Work', prop: undefined },
@@ -1894,6 +1947,7 @@ function morgendienst(t, laengstens = Infinity) {
   const { a, D } = t.such(/Sidur Ma.aracha/),
     e = a + min(D, laengstens),
     { plan, unten } = terumatHaDeschen(t.such(/Terumat HaDeshen$/));
+  lage.asche = T >= plan.zeit.nimmt && T < plan.zeit.legt + 1.5;
   if (T >= plan.ab) male(3500, stelle(plan, T));
   if (T > unten && T < e) m.ellipsoid(158, 113.4, 16, 0.55, 0.55, 0.3, '#6e655c', 9, 5); // die Kohlen auf dem Boden, drei Tefachim von der Rampe
   brueder(unten, e - 2);
@@ -2058,7 +2112,16 @@ export function baueTageslauf(zeug, uhr, liste) {
     gestern = tagVon(addDays(uhr.iso, -1), dienste(addDays(uhr.iso, -1)), -24 * f),
     morgen = tagVon(addDays(uhr.iso, 1), dienste(addDays(uhr.iso, 1)), 24 * f);
   let feuerAb = heute.nacht;
+  // Das Rad am Kijor hört man vor dem Entaschen (Tamid 1:4); abends versenkt man ihn wieder (Rambam, Biat HaMikdasch 5:14).
+  Object.assign(lage, {
+    tisch: 0,
+    teni: false,
+    kus: false,
+    asche: WACHT.kohen > 0,
+    kijor: (T > heute.such(/Terumat HaDeshen$/).a && T < heute.nacht) || WACHT.kohen > 0,
+  });
   if (heute.jk) {
+    lage.tisch = T > heute.licht && T < heute.nacht ? 8 : 0;
     // Los, Entaschen und Holz ab Mitternacht wie an jedem Tag (Joma 1:8; Rambam, Awodat Jom HaKippurim 4:1)
     morgendienst(heute, 0.4 * f);
     jomKippur(heute, zeug.kammern !== 'rambam');
@@ -2074,6 +2137,7 @@ export function baueTageslauf(zeug, uhr, liste) {
     if (T < abend.nacht || T > frueh.licht + 400) continue;
     nachtwache(abend.nacht, frueh.licht);
   }
+  if (!heute.jk) geraeteHeim(heute.nacht - 60);
   if (T > heute.nacht) torschluss(heute.such(/Tore & Nacht/));
   // Am Jom Kippur dient von der ersten Tewila an nur noch der Kohen Gadol (Rambam, Awodat Jom HaKippurim 1:2)
   const glutBis = (t) => t.such(/Terumat HaDeshen$/).a - 10;

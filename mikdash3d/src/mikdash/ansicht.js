@@ -10,9 +10,10 @@ import { kammerleben } from './kammerleben.js';
 import { PFORTE, TORSTAND } from './tore.js';
 import { torstand, torzeiten } from './torzeiten.js';
 import { WACHT } from './tageslauf.js';
+import { geraeteschilder, zeigeGeraete } from './geraete.js';
 import { lehrblick } from './blutlehre.js';
 import { WIRKLICH, aufWeg, baueDienst, laenge } from './dienst.js';
-import { BLICKE, ORT, ORTE } from './orte.js';
+import { BLICKE, ORT } from './orte.js';
 import { TAKT } from '../ui/musiktakt.js';
 import { standhoehe } from './masse.js';
 import { grosseFlaechen, verdeckt } from './verdeckung.js';
@@ -374,13 +375,15 @@ export function rendereMikdash(dt) {
     // Der gezeigte Gang eines Pilgers führt immer durch offene Tore.
     tore = (mikdash.tore = mikdash.gang && stand !== 'offen' ? 'hof' : stand),
     ohneDach = !mikdash.fuss && /^Payis|Kriat Shma/.test(ev.title), // von oben sieht man in die Gasit hinein
-    key = ['mikdash', mikdash.schnitt, mikdash.kammern, simcha, tore, ohneDach].join('|');
+    amma = !mikdash.fuss && mikdash.ort === 'amma', // Blick unter den Boden
+    key = ['mikdash', mikdash.schnitt, mikdash.kammern, simcha, tore, ohneDach, amma].join('|');
   if (key !== scene3d.key) {
     scene3d.mesh = bau(key, {
       schnitt: mikdash.schnitt,
       kammern: mikdash.kammern,
       simcha,
       offen: ohneDach,
+      amma,
       torOffen: TORSTAND[tore],
     });
     scene3d.key = key;
@@ -397,8 +400,10 @@ export function rendereMikdash(dt) {
       ...kammerzeiten(),
     });
     mikdash.fuss.figuren(scene3d.dynamic);
-    scene3d.dynamic.finish(); // erst jetzt sind Bettzeug, Schaufel, Leuchter und Abgelegtes dabei
   }
+  zeigeGeraete(scene3d.dynamic, { zeit: elapsed, ich: mikdash.fuss?.ich?.() });
+  geraeteschilder(scene3d.dynamic, mikdash.fuss ? mikdash.fuss.ort() : [c.target[0], c.target[2]], mikdash.fuss ? null : c.distance); // prettier-ignore
+  scene3d.dynamic.finish(); // erst jetzt sind Bettzeug, Leuchter, Abgelegtes und Geräte dabei
   bewegePforte(dt);
   if (mikdash.gang?.ort && DREI.renderer) {
     const [x, y, z, d] = mikdash.gang.ort;
@@ -463,7 +468,7 @@ function bedienung() {
   $('mikdashblicke').innerHTML = BLICKE.map((b) => `<button data-mikdashblick="${b.id}">${b.name}</button>`).join('');
   $('mikdashort').innerHTML =
     '<option value="">Ort erklären …</option>' +
-    ORTE.map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join('');
+    [...ORT.values()].map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join('');
   $('mikdashblicke').onclick = (e) => {
     const b = e.target.closest('[data-mikdashblick]');
     if (b) waehleBlick(b.dataset.mikdashblick);
@@ -472,14 +477,14 @@ function bedienung() {
     const o = ORT.get(e.target.value);
     if (!o) return;
     const [x, y, z] = o.pos,
-      innen = ['menora', 'schulchan', 'ketoret', 'parochet'].includes(o.id);
+      innen = ['menora', 'schulchan', 'ketoret', 'parochet'].includes(o.id) || (o.geraet && x < 95);
     mikdash.gang = null;
     mikdash.schnitt = innen;
     const c = mikdash.camera;
     fliegeNach({
-      ziel: [x, z - (innen ? 1 : 6), y],
-      abstand: innen ? 18 : 95,
-      yaw: innen ? 1.0 : c.yaw,
+      ziel: [x, z - (o.geraet ? 1.2 : innen ? 1 : 6), y],
+      abstand: o.geraet ? 11 : innen ? 18 : 95,
+      yaw: innen ? 1.0 : o.geraet ? (o.yaw ?? 2.6) : c.yaw,
       pitch: innen ? 0.3 : 0.5,
       ...o.blick,
     });

@@ -1,4 +1,5 @@
 // Orte im maßstäblichen Modell mit Erklärung und Beleg. pos: [x, y, z], blick (wahlweise): Kameraeinstellung.
+import { GERAETE } from './geraete.js';
 import { ASARA, HOEHE } from './masse.js';
 const M = ASARA.mitte;
 export const ORTE = [
@@ -166,6 +167,15 @@ export const ORTE = [
     { abstand: 28, yaw: 2.6, pitch: 0.45 },
   ],
   [
+    'amma',
+    'Kanal unter dem Hof (Amma)',
+    'אמה',
+    [131.6, 92, 17],
+    'Unter dem Pflaster läuft ein Kanal durch den Hof. Hierhin fließt durch die zwei Löcher am südwestlichen Jesod, was an Blut und Wein übrig ist, dazu das Wasser vom Kijor und vom Spülen des Hofs; an Pessach verstopft man ihn und wäscht so den ganzen Boden. Draußen fließt er zum Bach Kidron. Dort verkauft man den Schlamm an Gärtner als Dünger; wer ihn ohne Bezahlung nutzt, vergeht sich am Geheiligten. Neben den Löchern liegt eine Marmorplatte mit Ring: Durch sie steigt man hinab und reinigt die Schitin.',
+    'Middot 3:2–3; Joma 5:6; Pessachim 5:8; 64a',
+    { abstand: 24, yaw: 2.5, pitch: 0.72 },
+  ],
+  [
     'kewesch',
     'Rampe (Kewesch)',
     'כבש',
@@ -180,6 +190,7 @@ export const ORTE = [
     [121, 104, 21],
     'Das Waschbecken zwischen Ulam und Altar, nach Süden gezogen. Ben Katin machte zwölf Hähne und das Muchni-Werk, damit das Wasser nicht durch Übernachten untauglich wird.',
     'Middot 3:6; Joma 3:10',
+    { ziel: [122, 17.6, 104.5], abstand: 15, yaw: 0.75, pitch: 0.34 },
   ],
   [
     'ringe',
@@ -357,9 +368,10 @@ export const ORTE = [
   pos,
   text,
   quelle,
-  ...(blick && { blick, lehre: !['hoerner', 'faden', 'jesod'].includes(id) }), // lehre: wird am Altar vorgeführt (blutlehre.js)
+  ...(blick && { blick, lehre: !['hoerner', 'faden', 'jesod', 'kijor'].includes(id) }), // lehre: wird am Altar vorgeführt (blutlehre.js)
 }));
-export const ORT = new Map(ORTE.map((o) => [o.id, o]));
+/** Orte und Geräte mit Karte; die Geräte stehen im Menü auf einer eigenen Seite. */
+export const ORT = new Map([...ORTE, ...GERAETE].map((o) => [o.id, o]));
 /** Kamerastandpunkte: ziel [x, z, y] wie orbit3; schnitt öffnet Dach und Südwand des Heichal. */
 export const BLICKE = [
   { id: 'asara', name: 'Asara', ziel: [125, 24, 70], abstand: 215, yaw: 0.62, pitch: 0.5 },

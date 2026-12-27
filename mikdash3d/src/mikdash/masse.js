@@ -123,6 +123,12 @@ export const ALTAR = {
   rampe: { x0: 141, x1: 157, y1: 122.5 }, // 32 lang, 16 breit (Middot 3:3)
 };
 /**
+ * Der Kanal (Amma) durch den Hof, eine Elle breit: Blut und Wein kommen hinein und laufen zum Bach Kidron (Middot 3:2;
+ * Joma 5:6). Verlauf, Tiefe und die Stelle des Austritts an der Ostmauer sind Annahme.
+ */
+export const AMMA = { x: 131.1, y: 127.6, breit: 1, tief: 1.7 };
+export const KIDRON = { y: 118 };
+/**
  * Beit HaMoked (Middot 1:6–9): großer Kuppelraum an der Nordmauer, vier Kammern darin, »wie Schlafkammern, die sich zu
  * einem Saal öffnen, zwei im Heiligen und zwei im Profanen«. Die Quellen nennen keine Maße: alle Zahlen sind Annahme.
  */

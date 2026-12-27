@@ -1850,6 +1850,30 @@ function gegenstaende(b, sk, liste) {
       [0, 1.08, 0.33],
       [0, 0, 0],
     ],
+    // Dieselbe Pfanne ohne Kohlen: auf dem Weg vom und zum Winkel westlich der Rampe (Tamid 1:4)
+    machta_leer: [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        o.quader('m', [0, 0.02, 0.12], [0.15, 0.015, 0.17], 0, 'silber');
+        for (const x of [-1, 1]) o.quader('m', [x * 0.073, 0.045, 0.12], [0.008, 0.05, 0.17], 0, 'silber');
+        o.quader('m', [0, 0.045, 0.037], [0.15, 0.05, 0.008], 0, 'silber');
+        o.rohr(
+          'm',
+          [
+            [0, 0.03, 0.04],
+            [0, 0.03, -0.18],
+          ],
+          [0.011],
+          0,
+          'silber',
+          8,
+          1,
+        );
+      },
+      [0, 1.08, 0.33],
+      [0, 0, 0],
+    ],
     magrefa: [
       'Stoke',
       'handR',
@@ -2210,6 +2234,7 @@ const PROPS = {
   kohen: [
     'gefaess',
     'machta',
+    'machta_leer',
     'magrefa',
     'holz',
     'fackel',
