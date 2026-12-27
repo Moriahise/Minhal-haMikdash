@@ -1,0 +1,250 @@
+// Die Dienstblätter (src/dienste/) zum Lesen: links die Liste, rechts das Blatt mit Ablauf, Wortlaut, Stellen, Annahmen,
+// Meinungen und Folgen. Der Text kommt unverändert aus den Blättern, denen auch Tagesablauf und Rollen folgen.
+// Auf schmalen Schirmen steht entweder die Liste oder das Blatt. ?blatt=ola öffnet ein Blatt gleich beim Laden.
+import { zerlege } from '../daten/quellenangabe.js';
+import { neu, schreibe, setze, zeichen } from './betrachten/hilfen.js';
+import './dienstblaetter.css';
+
+/** Kennung (= Dateiname), Name in der Liste, Laden erst beim Öffnen */
+export const BLAETTER = [
+  {
+    gruppe: 'Korbanot',
+    blaetter: [
+      ['ola', 'Ola', () => import('../dienste/ola.js')],
+      ['chatat', 'Chatat', () => import('../dienste/chatat.js')],
+      ['ascham', 'Ascham', () => import('../dienste/ascham.js')],
+      ['schelamim', 'Schelamim', () => import('../dienste/schelamim.js')],
+      ['toda', 'Toda', () => import('../dienste/toda.js')],
+      ['mincha', 'Mincha', () => import('../dienste/mincha.js')],
+      ['ken', 'Tauben', () => import('../dienste/ken.js')],
+      ['jom-kippur-blut', 'Das Blut an Jom Kippur', () => import('../dienste/jom-kippur-blut.js')],
+    ],
+  },
+  {
+    gruppe: 'Täglicher Dienst und Wege',
+    blaetter: [
+      ['vier-lose', 'Die vier Lose', () => import('../dienste/vier-lose.js')],
+      ['terumat-hadeschen', 'Terumat HaDeschen', () => import('../dienste/terumat-hadeschen.js')],
+      ['nachtwache', 'Nachtwache', () => import('../dienste/nachtwache.js')],
+      ['pilgerweg', 'Weg des Pilgers', () => import('../dienste/pilgerweg.js')],
+    ],
+  },
+];
+const ALLE = new Map(BLAETTER.flatMap((g) => g.blaetter).map((b) => [b[0], b]));
+
+const gross = (t) => t[0].toUpperCase() + t.slice(1),
+  punkt = (t) => (/[.!?»]$/.test(t) ? t : `${t}.`),
+  liste = (x) => (x == null ? [] : [x].flat()),
+  und = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} und ${l.at(-1)}` : l[0]);
+const he = (text, klasse = 'db-he') => {
+  const e = neu('p', klasse, text);
+  e.lang = 'he';
+  e.dir = 'rtl';
+  return e;
+};
+/** Stellen mit Verweis auf den hebräischen Text, darunter die Annahme */
+function beleg({ quelle, annahme }) {
+  const e = [];
+  if (quelle) {
+    const p = neu('p', 'db-quelle');
+    zerlege(quelle).forEach((q, i) => {
+      if (i) p.append('; ');
+      if (!q.adresse) return p.append(q.text);
+      const a = neu('a', '', q.text);
+      a.href = q.adresse;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      p.append(a);
+    });
+    e.push(p);
+  }
+  if (annahme) e.push(neu('p', 'db-annahme', neu('b', '', 'Annahme'), ` ${annahme}`));
+  return e;
+}
+function meinungen(l) {
+  const ul = neu('ul', 'db-meinungen');
+  for (const m of l)
+    ul.append(
+      neu(
+        'li',
+        '',
+        neu('b', '', m.wer),
+        ` ${punkt(m.sagt)}`,
+        ...(m.gezeigt ? [neu('span', 'db-gezeigt', 'so gezeigt')] : []),
+        ...beleg(m),
+      ),
+    );
+  return ul;
+}
+const teil = (titel, ...inhalt) => neu('section', 'db-teil', neu('h3', '', titel), ...inhalt);
+
+/** Ein Blatt als Artikel. S = schema.js (Orte, Zeiten, Tage) */
+export function zeichneBlatt(b, S) {
+  const wer = (id) => b.rollen[id]?.name ?? id,
+    nummer = new Map(b.ablauf.map((s, i) => [s.id, i + 1])),
+    schritte = (l) => (l.length > 1 ? `den Schritten ${und(l)}` : `Schritt ${l[0]}`),
+    um = (z) => (typeof z === 'number' ? `${String(z).replace('.', ',')}. Stunde des Tages` : (S.ZEITEN[z]?.name ?? z)),
+    ort = (id) => S.ORTE[id]?.name ?? id;
+  const blatt = neu('article', 'db-blatt', neu('h2', '', b.name), he(b.he, 'db-titel-he'), neu('p', 'db-kurz', b.kurz));
+  blatt.append(...beleg({ quelle: b.quelle }));
+
+  const wann = neu('ul', 'db-liste');
+  for (const z of b.beginn)
+    wann.append(
+      neu('li', '', neu('b', '', gross(um(z.um))), z.an ? ` an: ${S.TAGE[z.an]}` : '', z.text ? `: ${punkt(z.text)}` : '', ...beleg(z)), // prettier-ignore
+    );
+  blatt.append(
+    teil(
+      'Wann',
+      neu('p', '', b.tage ? `An diesen Tagen: ${und(b.tage.map((t) => S.TAGE[t]))}.` : 'An jedem Tag.'),
+      wann,
+    ),
+  );
+  if (b.voraussetzungen) {
+    const ul = neu('ul', 'db-liste');
+    for (const v of b.voraussetzungen) ul.append(neu('li', '', punkt(v.text), ...beleg(v)));
+    blatt.append(teil('Was vorher geschehen ist', ul));
+  }
+
+  const ol = neu('ol', 'db-ablauf');
+  b.ablauf.forEach((s, i) => {
+    const mit = liste(s.mit).map((id) => nummer.get(id)),
+      vor = liste(s.nach).filter((id) => nummer.get(id) !== i && nummer.has(id)).map((id) => nummer.get(id)), // prettier-ignore
+      ereignis = liste(s.nach).filter((id) => b.ereignisse?.[id]).map((id) => b.ereignisse[id].text), // prettier-ignore
+      lage = [
+        s.ort && gross(ort(s.ort)),
+        mit.length && `zugleich mit ${schritte(mit)}`,
+        vor.length && `nach ${schritte(vor)}`,
+        ...ereignis.map((t) => `sobald: ${t}`),
+        s.um !== undefined && `nicht vor: ${um(s.um)}`,
+      ].filter(Boolean),
+      li = neu('li', '', neu('p', 'db-wer', gross(und(liste(s.wer).map(wer)))), neu('p', 'db-tut', punkt(gross(s.tut)))); // prettier-ignore
+    if (s.he) li.append(he(s.he));
+    if (s.sagt)
+      li.append(neu('p', 'db-sagt', 'Dabei spricht man:'), he(s.sagt.he), neu('p', 'db-de', `»${s.sagt.de}«`));
+    if (lage.length) li.append(neu('p', 'db-lage', lage.join(' · ')));
+    if (s.leer)
+      li.append(neu('p', 'db-lage', `Dabei ist sonst niemand ${und(s.leer.map((id) => STUFE_IM[id] ?? id))}.`));
+    if (s.sonst && b.folgen?.[s.sonst])
+      li.append(neu('p', 'db-lage', `Fehlt es daran: »${b.folgen[s.sonst].name}«, siehe unten.`));
+    li.append(...beleg(s));
+    if (s.meinungen) li.append(meinungen(s.meinungen));
+    ol.append(li);
+  });
+  blatt.append(teil('Der Ablauf', ol));
+  if (b.meinungen) blatt.append(teil('Andere Meinungen', meinungen(b.meinungen)));
+
+  const wers = neu('ul', 'db-liste');
+  for (const r of Object.values(b.rollen)) {
+    const li = neu('li', '', neu('b', '', gross(r.name)), ...(r.he ? [' ', heKurz(r.he)] : []));
+    for (const v of r.voraussetzungen ?? []) li.append(neu('p', '', `Er ${punkt(v.text)}`), ...beleg(v));
+    li.append(...beleg(r));
+    if (r.meinungen) li.append(meinungen(r.meinungen));
+    wers.append(li);
+  }
+  blatt.append(teil('Wer dabei ist', wers));
+
+  if (b.geraete) {
+    const ul = neu('ul', 'db-liste');
+    for (const g of Object.values(b.geraete))
+      ul.append(neu('li', '', neu('b', '', gross(g.name)), ...(g.he ? [' ', heKurz(g.he)] : []), ...beleg(g)));
+    blatt.append(teil('Was man braucht', ul));
+  }
+  if (b.folgen) {
+    const ul = neu('ul', 'db-liste');
+    for (const f of Object.values(b.folgen)) {
+      const li = neu('li', '', neu('b', '', f.name), neu('p', '', `${punkt(f.wann)} ${punkt(f.geschieht)}`));
+      if (f.he) li.append(he(f.he));
+      for (const q of f.sagt ?? []) li.append(he(q.he), neu('p', 'db-de', `»${q.de}«`));
+      li.append(...beleg(f));
+      if (f.meinungen) li.append(meinungen(f.meinungen));
+      ul.append(li);
+    }
+    blatt.append(teil('Wenn etwas schiefgeht', ul));
+  }
+  blatt.append(
+    neu('p', 'db-schluss', `${b.dauerAnnahme ? `Zur Dauer: ${punkt(b.dauerAnnahme)} ` : ''}Zum Lernen gedacht; über die Ausführung entscheiden die Lehrer der Halacha.`), // prettier-ignore
+  );
+  return blatt;
+}
+const heKurz = (t) => {
+  const e = neu('span', 'db-he-kurz', t);
+  e.lang = 'he';
+  e.dir = 'rtl';
+  return e;
+};
+/** Stufen der Heiligkeit (mikdash/kedusha.js), wie sie im Satz stehen */
+const STUFE_IM = {
+  heichal: 'im Heichal',
+  ulam: 'im Ulam',
+  'ulam-altar': 'zwischen Ulam und Altar',
+  kohanim: 'im Hof der Kohanim',
+  kodaschim: 'im Kodesch HaKodaschim',
+};
+
+let fenster = null;
+const merkeAdresse = (id) => {
+  const u = new URL(location.href);
+  if (id) u.searchParams.set('blatt', id);
+  else u.searchParams.delete('blatt');
+  history.replaceState(history.state, '', u);
+};
+function baue() {
+  const zu = neu('button', 'db-knopf', zeichen('kreuz')),
+    zurueck = neu('button', 'db-knopf db-zurueck', zeichen('zurueck')),
+    titel = neu('h1', '', 'Dienstblätter'),
+    nav = neu('nav', 'db-nav'),
+    feld = neu('div', 'db-feld'),
+    dialog = neu('dialog', 'db ob-farben', neu('header', '', zurueck, titel, zu), neu('div', 'db-rumpf', nav, feld)),
+    knoepfe = new Map();
+  zu.setAttribute('aria-label', 'Dienstblätter schließen');
+  zurueck.setAttribute('aria-label', 'Zurück zur Liste');
+  nav.setAttribute('aria-label', 'Dienstblätter');
+  feld.tabIndex = -1;
+  for (const { gruppe, blaetter } of BLAETTER) {
+    nav.append(neu('h2', '', gruppe));
+    for (const [id, name] of blaetter) {
+      const k = neu('button', 'db-wahl', name);
+      k.onclick = () => zeige(id);
+      knoepfe.set(id, k);
+      nav.append(k);
+    }
+  }
+  nav.append(neu('p', '', 'Jedes Blatt beschreibt einen Dienst nach den Quellen. Der Tagesablauf und die Rollen folgen ihnen. Was die Quellen offen lassen, steht als Annahme dabei.')); // prettier-ignore
+  zu.onclick = () => dialog.close();
+  zurueck.onclick = () => zeige(null);
+  dialog.addEventListener('close', () => merkeAdresse(null));
+  document.body.append(dialog);
+  let wunsch = null;
+  async function zeige(id) {
+    wunsch = id;
+    dialog.classList.toggle('db-offen', !!id);
+    schreibe(titel, id ? ALLE.get(id)[1] : 'Dienstblätter');
+    for (const [k, e] of knoepfe) setze(e, 'aria-current', k === id ? 'page' : null);
+    merkeAdresse(id);
+    if (!id) return feld.replaceChildren(neu('p', 'db-leer', 'Wähle ein Blatt.'));
+    try {
+      const [S, { default: b }] = await Promise.all([import('../dienste/schema.js'), ALLE.get(id)[2]()]);
+      if (wunsch !== id) return;
+      feld.replaceChildren(zeichneBlatt(b, S));
+      feld.scrollTop = 0;
+      feld.focus({ preventScroll: true });
+    } catch {
+      if (wunsch === id) feld.replaceChildren(neu('p', 'db-leer', 'Das Blatt lässt sich gerade nicht laden. Prüfe die Verbindung und wähle es noch einmal.')); // prettier-ignore
+    }
+  }
+  return { dialog, zeige };
+}
+/** Öffnet die Leseseite; id = Kennung des Blatts, ohne sie die Liste */
+export function oeffneDienstblaetter(id = null) {
+  fenster ??= baue();
+  if (!fenster.dialog.open) fenster.dialog.showModal();
+  fenster.zeige(ALLE.has(id) ? id : null);
+}
+/** Menüeintrag für »☰« und die Rollen */
+export const blaetterEintrag = (gruppe) => ({
+  text: 'Dienstblätter lesen',
+  unterzeile: 'Ola, Chatat, Ascham, Schelamim … Schritt für Schritt mit Stellen',
+  gruppe,
+  wahl: () => oeffneDienstblaetter(),
+});

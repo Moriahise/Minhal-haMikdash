@@ -1,0 +1,295 @@
+/* Leseseite der Dienstblätter: eigener Grund, ruhige Zeilen, links die Liste. Aufbau: dienstblaetter.js; Farben: menue.css */
+.db {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(1120px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-inline: 1px solid var(--ob-linie);
+  background: var(--ob-grund);
+  color: var(--ob-text);
+  font: 400 17px/1.6 var(--ob-schrift);
+}
+.db[open] {
+  display: flex;
+  flex-direction: column;
+}
+.db::backdrop {
+  background: #04100cd9;
+}
+.db header {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  align-items: center;
+  padding: max(8px, env(safe-area-inset-top)) 10px 8px 24px;
+  border-block-end: 1px solid var(--ob-linie);
+  background: none;
+}
+.db h1 {
+  flex: 1;
+  margin: 0;
+  color: var(--ob-text);
+  font: 600 18px/1.3 var(--ob-schrift);
+}
+.db-knopf,
+button.db-knopf:hover {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ob-text);
+  cursor: pointer;
+}
+button.db-knopf:hover {
+  background: #ffffff14;
+}
+.db-knopf svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.db-zurueck,
+button.db-zurueck:hover {
+  display: none;
+}
+.db :is(button, a):focus-visible {
+  outline: 2px solid var(--ob-gold-hell);
+  outline-offset: -2px;
+}
+.db-rumpf {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 260px 1fr;
+  min-height: 0;
+}
+.db-nav,
+.db-feld {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.db-nav {
+  padding: 8px 14px 24px;
+  border-inline-end: 1px solid var(--ob-linie);
+  background: var(--ob-flaeche-tief);
+}
+.db-nav h2 {
+  margin: 18px 10px 6px;
+  color: var(--ob-text-leise);
+  font: 600 14px/1.4 var(--ob-schrift);
+}
+.db-nav p {
+  margin: 22px 10px 0;
+  color: var(--ob-text-leise);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.db-wahl,
+button.db-wahl:hover {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ob-text);
+  font: 400 16px/1.4 var(--ob-schrift);
+  text-align: start;
+  cursor: pointer;
+}
+button.db-wahl:hover {
+  background: #ffffff12;
+}
+button.db-wahl[aria-current] {
+  background: var(--ob-gewaehlt);
+  font-weight: 600;
+}
+.db .db-feld:focus-visible {
+  outline: 0;
+}
+.db-blatt {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: 30px 28px max(56px, env(safe-area-inset-bottom));
+}
+.db-blatt h2 {
+  margin: 0;
+  color: var(--ob-text);
+  font: 600 28px/1.25 var(--ob-schrift);
+  text-wrap: balance;
+}
+.db-blatt p {
+  margin: 0;
+}
+.db-blatt .db-titel-he {
+  color: var(--ob-gold-hell);
+  font-size: 24px;
+  line-height: 1.5;
+  text-align: left;
+}
+.db-blatt .db-kurz {
+  margin-block: 14px 8px;
+  font-size: 18px;
+}
+.db-teil {
+  margin-block-start: 40px;
+}
+.db-teil h3 {
+  margin: 0 0 12px;
+  color: var(--ob-gold-hell);
+  font: 600 21px/1.3 var(--ob-schrift);
+}
+.db-liste,
+.db-meinungen {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.db-liste > li + li {
+  margin-block-start: 16px;
+}
+.db-ablauf {
+  margin: 0;
+  padding: 0;
+  counter-reset: schritt;
+  list-style: none;
+}
+.db-ablauf > li {
+  position: relative;
+  padding: 0 0 26px 46px;
+  counter-increment: schritt;
+}
+.db-ablauf > li::before {
+  position: absolute;
+  inset: 1px auto auto 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--ob-flaeche-hell);
+  color: var(--ob-gold-hell);
+  content: counter(schritt);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 30px;
+  text-align: center;
+}
+/* Der Faden von Schritt zu Schritt */
+.db-ablauf > li:not(:last-child)::after {
+  position: absolute;
+  inset: 37px auto 5px 14px;
+  width: 2px;
+  background: var(--ob-linie);
+  content: '';
+}
+.db-blatt .db-wer {
+  color: var(--ob-text-leise);
+  font-size: 15px;
+}
+.db-blatt .db-he {
+  margin-block: 8px;
+  color: var(--ob-gold-hell);
+  font-size: 20px;
+  line-height: 1.7;
+}
+.db-he-kurz {
+  color: var(--ob-gold-hell);
+}
+.db-blatt .db-sagt {
+  margin-block-start: 8px;
+  font-size: 15px;
+}
+.db-blatt .db-de {
+  margin-block-end: 6px;
+}
+.db-blatt :is(.db-lage, .db-quelle, .db-annahme, .db-schluss) {
+  margin-block-start: 5px;
+  color: var(--ob-text-leise);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.db-quelle a {
+  color: var(--ob-gold-hell);
+  text-decoration-color: var(--ob-linie);
+  text-underline-offset: 3px;
+}
+.db-quelle a:hover {
+  text-decoration-color: currentColor;
+}
+.db-annahme b {
+  color: var(--ob-text);
+  font-weight: 600;
+}
+.db-meinungen {
+  margin-block-start: 10px;
+}
+.db-meinungen li + li {
+  margin-block-start: 10px;
+}
+.db-gezeigt {
+  margin-inline-start: 8px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--ob-gewaehlt);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.db-blatt .db-schluss {
+  margin-block-start: 40px;
+}
+.db-leer {
+  padding: 40px 28px;
+  color: var(--ob-text-leise);
+}
+
+@media (max-width: 760px) {
+  .db {
+    width: 100vw;
+    border: 0;
+  }
+  .db header {
+    padding-inline-start: 18px;
+  }
+  .db-offen header {
+    padding-inline-start: 6px;
+  }
+  .db-offen .db-zurueck,
+  .db-offen button.db-zurueck:hover {
+    display: grid;
+  }
+  .db-rumpf {
+    grid-template-columns: 1fr;
+  }
+  .db:not(.db-offen) .db-feld,
+  .db-offen .db-nav {
+    display: none;
+  }
+  .db-nav {
+    border: 0;
+    background: none;
+  }
+  .db-blatt {
+    padding: 22px 18px max(44px, env(safe-area-inset-bottom));
+  }
+  .db-blatt h2 {
+    font-size: 25px;
+  }
+  .db-ablauf > li {
+    padding-inline-start: 42px;
+  }
+}

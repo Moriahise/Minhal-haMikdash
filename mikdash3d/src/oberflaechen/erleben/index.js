@@ -19,6 +19,7 @@ import { POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
 import { OPFER, OPFERART } from '../../daten/fahrplan.js';
 import { MIKWE, MIKWEN, SONST } from '../../daten/mikwen.js';
 import { DIENST, MITDIENEN } from '../../daten/mitdienen.js';
+import { blaetterEintrag } from '../dienstblaetter.js';
 import { erzeugeMikwe } from '../../kern/rollen/mikwen.js';
 import { EIGEN } from '../../mikdash/mikwen.js';
 import { erzeugeOpfergang } from '../../mikdash/opfergang.js';
@@ -475,6 +476,7 @@ function wahlFahrplan() {
         toast(`Dein Tag im Mikdasch: ${new Date(`${tag}T12:00:00Z`).toLocaleDateString('de', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}.`); // prettier-ignore
       },
     })),
+    blaetterEintrag('Vorher nachlesen'),
   ];
 }
 

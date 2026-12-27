@@ -3,6 +3,7 @@ import { country } from '../../data/orte.js';
 import { mikdash } from '../../mikdash/ansicht.js';
 import { view } from '../../ui/karte.js';
 import { roomView } from '../../ui/raumpanel.js';
+import { blaetterEintrag } from '../dienstblaetter.js';
 import { erzeugeMenue } from '../menue.js';
 import { aktuelle, liste, wechsle } from '../rahmen.js';
 import { verwaltungsliste } from '../verwaltung/index.js';
@@ -106,6 +107,7 @@ export const hauptmenue = (knopf, hilfe = anleitung) =>
             : [unterseite('Grafikqualität', $('grafikwahl').selectedOptions[0]?.textContent, gehe, 'grafik', null)]),
           ...verwaltungsliste(knopf),
           ...quellen(),
+          blaetterEintrag('Quellen'),
           { text: 'Anleitung', gruppe: '', wahl: hilfe },
           { text: 'Leistung messen', gruppe: '', wahl: messen },
         ],

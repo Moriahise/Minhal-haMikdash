@@ -52,6 +52,7 @@ const TEILE = {
   Mitdienen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: mitdienen },
   'Mitdienen Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: mitdienenTelefon },
   Altar: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: altardienst },
+  'Ketoret Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: ketoretTelefon },
   'Altar Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: altarTelefon },
   Mikwen: {
     optionen: { viewport: { width: 1280, height: 800 } },
@@ -1528,6 +1529,21 @@ async function mitdienenTelefon(s, pruefe) {
     const r = await alleSchritte(s, id),
       hand = await alleHaende(s, id);
     pruefe(`${name}: alle Schritte im Bild und belegt`, r.n >= 6 && !r.aus.length, r);
+    pruefe(`${name}: Hände ohne Fehler`, hand.n === r.n * 5 && !hand.aus.length, hand);
+  }
+  await s.click('.bt-ort');
+  await eintrag(s, 'beenden').click();
+  await warte(s, 500);
+  pruefe('Beenden räumt alles weg', !(await s.$('.er-fp')) && !(await s.$('.er-hand')));
+}
+// ---------- Ketoret am Morgen und am Nachmittag, Tamid am Nachmittag ----------
+const HAUPTDIENSTE = { 'ketoret-morgen': ['Ketoret am Morgen', 13], 'tamid-nachmittag': ['Tamid am Nachmittag', 18], 'ketoret-nachmittag': ['Ketoret am Nachmittag', 11] }; // prettier-ignore
+async function ketoretTelefon(s, pruefe) {
+  for (const [id, [name, anzahl]] of Object.entries(HAUPTDIENSTE)) {
+    await waehleRolle(s, name, 'Von vorn');
+    const r = await alleSchritte(s, id),
+      hand = await alleHaende(s, id);
+    pruefe(`${name}: alle Schritte im Bild und belegt`, r.n === anzahl && !r.aus.length, r);
     pruefe(`${name}: Hände ohne Fehler`, hand.n === r.n * 5 && !hand.aus.length, hand);
   }
   await s.click('.bt-ort');

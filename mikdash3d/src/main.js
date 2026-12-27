@@ -5,6 +5,7 @@ import './mikdash/ansicht.js';
 import './ui/musik.js';
 import { DREI } from './scene/mesh3d.js';
 import { beginneInEchtzeit } from './simulation/zeit.js';
+import { oeffneDienstblaetter } from './oberflaechen/dienstblaetter.js';
 import { melde, starte } from './oberflaechen/rahmen.js';
 import { klassisch } from './oberflaechen/klassisch.js';
 import { betrachten } from './oberflaechen/betrachten/index.js';
@@ -22,6 +23,10 @@ melde(erleben);
 melde(ort);
 const ohneWahl = starte();
 if (ohneWahl) beginneInEchtzeit();
+
+// ?blatt=ola: gleich ein Dienstblatt aufschlagen
+const blatt = new URLSearchParams(location.search).get('blatt');
+if (blatt !== null) oeffneDienstblaetter(blatt);
 
 // Messseite (?messen=1): wird nur dann geladen.
 if (new URLSearchParams(location.search).has('messen')) import('./messen.js');
