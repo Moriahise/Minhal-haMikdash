@@ -47,6 +47,7 @@ jobs:
           npm run test:kohen
           npm run test:fahrplan
           npm run test:tamid
+          npm run test:mitdienen
           npm run test:mikwen
       - name: Grafikautomatik prüfen
         run: npm run test:automatik

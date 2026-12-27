@@ -1,0 +1,130 @@
+// Die Dienste, die man Schritt für Schritt mittut, an einem Ort: Namen fürs Menü, Schritte des Tages, Schluss.
+// Die Schritte selbst stehen in tamid.js, leviim.js und kohanim.js; wann sie geschehen, rechnet kern/rollen/tamid.js.
+import { nikanorHeute, torzeiten } from '../mikdash/torzeiten.js';
+import { tagesplan } from '../simulation/kalender.js';
+import { sunlight } from '../simulation/tagesablauf.js';
+import * as TAMID from './tamid.js';
+import { SAENGER, TORHUETER } from './leviim.js';
+import { KOHENWACHE, SEGEN } from './kohanim.js';
+
+/** Was die Schritte über den Tag wissen müssen; auf und zu = ob sich Nikanor heute öffnet und schließt */
+export function tagFuer(iso) {
+  const plan = tagesplan(iso),
+    { auf, zu } = nikanorHeute(iso),
+    { hof, hofZu } = torzeiten(iso),
+    feste = new Set(plan.fest.code);
+  return {
+    schabbat: !!plan.fest.shabbat,
+    feste,
+    rosch: feste.has('rc'),
+    regulaer: !feste.has('yk'),
+    musaf: plan.fest.code.some((c) => /^(shabbat|rc|pesach|shavuot|rh|sukkot|sa)$/.test(c)) || !!plan.fest.shabbat,
+    wochentag: new Date(`${iso}T12:00:00Z`).getUTCDay(),
+    schir: plan.shir,
+    haazinu: plan.haazinu,
+    auf: auf !== null,
+    zu: zu !== null,
+    hof,
+    hofZu,
+    dunkel: sunlight(iso).set,
+  };
+}
+/** Schritte aus der Tafel eines Dienstes, wie sie heute gelten, der Reihe nach gezählt */
+const heutige = (d) => (iso) => {
+  const tag = tagFuer(iso);
+  return d.SCHRITTE.filter((s) => !s.nur || s.nur(tag)).map(({ nur, texte, ...s }, i) => ({
+    ...s,
+    um: typeof s.um === 'function' ? s.um(tag) : s.um,
+    ...texte?.(tag),
+    nr: i + 1,
+  }));
+};
+const JOM_KIPPUR = 'An Jom Kippur dient der Kohen Gadol allein (Joma 1:2; Rambam, Awodat Jom HaKippurim 1:2)';
+
+/**
+ * name      steht im Menü und in der Leiste; titel = Überschrift der Liste; speicher = wo die Häkchen liegen
+ * ohneTafel der Kasten sagt, wo man ist; die Tafel des Ortes bleibt weg
+ * gesperrt  (iso) => Grund, warum es ihn heute nicht gibt, oder null
+ */
+export const MITDIENEN = [
+  {
+    id: 'tamid',
+    herkunft: 'kohen',
+    name: 'Kohen · Tamid am Morgen',
+    titel: 'Tamid am Morgen',
+    he: 'סֵדֶר הַתָּמִיד',
+    speicher: 'minhal_3d_tamid',
+    beginn: 'mit dem Heiligen von Händen und Füßen am Kijor',
+    stelle: (k) => `Mischna Tamid, Kapitel ${k.nr}`,
+    KAPITEL: TAMID.KAPITEL,
+    SCHLUSS: { text: 'Das Tamid des Morgens ist dargebracht.', ...TAMID.SCHLUSS },
+    schluss: 'Seder HaTamid',
+    hinweis: 'Der Dienst am Morgen nach Mischna Tamid 2 bis 7. Der Name eines Schritts führt dich hin.',
+    grenzen:
+      'Die Zeiten sind Annahmen; belegt sind Reihenfolge, Ort und Handgriff, wo eine Quelle dabeisteht. Wo Mischna und Rambam die Reihenfolge verschieden angeben (Temidin 6:1–5), gilt hier die Mischna. Zum Lernen gedacht; über die Ausführung entscheiden die Lehrer der Halacha.',
+    schritteAm: (iso) => TAMID.schritteFuer({ schabbat: !!tagesplan(iso).fest.shabbat }),
+    gesperrt: (iso) => (tagesplan(iso).fest.code.includes('yk') ? JOM_KIPPUR : null),
+  },
+  {
+    id: 'saenger',
+    herkunft: 'levi',
+    name: 'Levi · Sänger',
+    titel: 'Sänger auf dem Duchan',
+    he: 'הַשִּׁיר',
+    speicher: 'minhal_3d_saenger',
+    zusatz: 'auf dem Duchan, vom Ruf der Magrefa bis zum Lied des Tages',
+    beginn: 'an der Kammer der Instrumente',
+    ...SAENGER,
+    schritteAm: heutige(SAENGER),
+    gesperrt: (iso) => (tagesplan(iso).fest.code.includes('yk') ? 'An Jom Kippur gibt es diesen Ablauf nicht' : null),
+  },
+  {
+    id: 'torhueter',
+    herkunft: 'levi',
+    name: 'Levi · Torhüter',
+    titel: 'Torhüter an Nikanor',
+    he: 'שׁוֹמְרֵי הַסַּף',
+    speicher: 'minhal_3d_torhueter',
+    ohneTafel: true,
+    zusatz: 'an Nikanor, vom Öffnen am Morgen bis zum Schließen am Abend',
+    beginn: 'vor Tag, am geschlossenen Tor',
+    ...TORHUETER,
+    schritteAm: heutige(TORHUETER),
+    gesperrt: () => null,
+  },
+  {
+    id: 'segen',
+    herkunft: 'kohen',
+    name: 'Kohen · Birkat Kohanim',
+    titel: 'Birkat Kohanim',
+    he: 'בִּרְכַּת כֹּהֲנִים',
+    speicher: 'minhal_3d_segen',
+    zusatz: 'der Segen auf den Stufen des Ulam',
+    beginn: 'beim Ruf der Magrefa',
+    ...SEGEN,
+    schritteAm: heutige(SEGEN),
+    gesperrt: (iso) => (tagesplan(iso).fest.code.includes('yk') ? 'An Jom Kippur gibt es diesen Ablauf nicht' : null),
+  },
+  {
+    id: 'kohenwache',
+    herkunft: 'kohen',
+    name: 'Kohen auf Wache',
+    titel: 'Kohen auf Wache',
+    he: 'שְׁמִירַת הַכֹּהֲנִים',
+    speicher: 'minhal_3d_kohenwache',
+    ohneTafel: true,
+    zusatz: 'eine Nacht an den drei Orten der Kohanim',
+    beginn: 'um Mitternacht über dem Tor HaNizoz',
+    ...KOHENWACHE,
+    schritteAm: heutige(KOHENWACHE),
+    gesperrt: () => null,
+  },
+].map((d) => ({
+  stelle: (k) => k.stelle,
+  schluss: d.titel,
+  hinweis: 'Der Name eines Schritts führt dich hin.',
+  grenzen:
+    'Die Uhrzeiten, Plätze und Personen sind Annahmen; belegt ist, wo eine Quelle dabeisteht. Zum Lernen gedacht; über die Ausführung entscheiden die Lehrer der Halacha.',
+  ...d,
+}));
+export const DIENST = new Map(MITDIENEN.map((d) => [d.id, d]));

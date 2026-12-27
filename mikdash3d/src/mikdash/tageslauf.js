@@ -74,6 +74,7 @@ import { GASIT } from './kammern.js';
 import { PUNKT } from './kedusha.js';
 import { lage } from './geraetelage.js';
 import { ALTAR, HOEHE } from './masse.js';
+import { FLUEGELZEIT, nikanorHeute, torzeiten } from './torzeiten.js';
 import { WACHT } from './wacht.js';
 import {
   amBoden,
@@ -1885,10 +1886,17 @@ function holzarbeit(ab, bis) {
     );
   });
 }
-/** Tore schließen: Ben Gever mit den Schlüsseln geht die Tore ab, zuletzt schließt er von innen (Schekalim 5:1; Middot 1:9). */
-function torschluss({ a, D }) {
-  const halt = (d) => ({ h: 7, min: 3, d, clip: 'Work' });
-  zeige(3790, a + 3, a + min(D, 600), MOKED, [
+// ---------- Tore ----------
+const VOR_NIKANOR = [184.6, M]; // innen vor den Flügeln
+/**
+ * Tore schließen: Ben Gever mit den Schlüsseln geht die Tore ab (Schekalim 5:1); er schließt von innen, die Levi’im bleiben
+ * draußen (Middot 1:9). An Nikanor steht er, wenn die Flügel zugehen, und legt den Riegel vor. Weg und Folge: Annahme.
+ */
+function torschluss(iso, a) {
+  const zu = torzeiten(iso).hofZu * f,
+    schliesst = nikanorHeute(iso).zu !== null,
+    halt = (d) => ({ h: 7, min: 3, d, clip: 'Work' });
+  zeige(3790, max(a + 3, zu - 170), zu + 420, MOKED, [
     { w: [VOR_MOKED, [80, 3]] },
     halt(NORD),
     {
@@ -1900,16 +1908,10 @@ function torschluss({ a, D }) {
     },
     halt(NORD),
     {
-      w: [
-        [122, 8],
-        [160, 5.6],
-        [170.4, 9],
-        [170.4, 64],
-        [180, M],
-        [184.6, M],
-      ],
+      w: [[122, 8], [160, 5.6], [170.4, 9], [170.4, 64], [180, M], VOR_NIKANOR],
     },
-    halt(OST),
+    { b: zu + (schliesst ? FLUEGELZEIT : 0), d: OST },
+    schliesst ? { ...halt(OST), n: 'riegel' } : { h: 1, d: OST },
     {
       w: [
         [180, M],
@@ -1939,6 +1941,118 @@ function torschluss({ a, D }) {
     halt(SUED),
     { w: [[36, 129], [5, 127], [5, 8], VOR_MOKED, MOKED] },
   ]);
+}
+/**
+ * Tore öffnen: Auf das Wort Ben Gevers öffnet man, und nur mit seiner Erlaubnis blasen zwei Kohanim Tekia, Terua, Tekia
+ * (Rambam, Klei HaMikdasch 7:3; Sukka 5:5). Er nimmt innen den Riegel weg. Wo sie stehen und wie sie kommen: Annahme.
+ */
+function toroeffnung(iso) {
+  const { auf } = nikanorHeute(iso);
+  if (auf === null) return;
+  const an = auf * f;
+  if (T < an - 140 || T > an + 160) return;
+  const hin = [VOR_MOKED, [122, 8], [160, 5.6], [170.4, 9], [170.4, 64], [179.6, M]],
+    zurueck = [...hin.slice(0, -1).reverse(), MOKED];
+  zeige(3790, an - 130, Infinity, MOKED, [
+    { w: [...hin, VOR_NIKANOR] },
+    { b: an - 22, d: OST },
+    { h: 8, min: 8, d: OST, clip: 'Work' },
+    { w: [[181.6, M]], v: 1.6 },
+    { b: an + FLUEGELZEIT + 6, d: OST },
+    { w: [[179.6, M], ...zurueck] },
+  ]);
+  for (const [i, s] of [-1, 1].entries())
+    zeige(3793 + i, an - 126 + i * 1.5, Infinity, MOKED, [
+      { w: [...hin.slice(0, -1), [178.6, M + s * 5], [182.4, M + s * 5]], prop: 'chazozra' },
+      { b: an - 9, d: OST },
+      { h: 8, min: 8, d: OST, clip: 'Trumpet', n: 'blaest' },
+      { b: an + FLUEGELZEIT + 8 + i, d: OST },
+      { w: [[178.6, M + s * 5], ...zurueck] },
+    ]);
+}
+/**
+ * Zwei Torhüter der Levi’im an Nikanor: »Von ihnen sind Torhüter, die Tore des Mikdasch zu öffnen und seine Türen zu
+ * schließen« (Rambam, Klei HaMikdasch 3:2). Sie ziehen die Flügel auf, stehen am Tag davor, »damit kein Unreiner eintritt«
+ * (II Chronik 23:19), und schließen am Abend von außen (Middot 1:9). Zahl und Platz: Annahme; am Tag nennt I Chronik 26:17
+ * je nach Tor vier bis sechs.
+ */
+function torhueter(iso) {
+  const { hof, hofZu } = torzeiten(iso),
+    { auf, zu } = nikanorHeute(iso),
+    [an, ab] = [hof * f, hofZu * f];
+  if (T < an - 90 || T > ab + 200) return;
+  for (const [i, s] of [-1, 1].entries()) {
+    const M_ = (y) => M + s * y,
+      tuer = s < 0 ? LEVITUER_N : LEVITUER,
+      heraus = [
+        [197.4, M_(s < 0 ? 21.25 : 22.5)],
+        [203, M_(9)],
+      ],
+      zuVorn = [191.4, M_(0.7)], // die Hand an der Kante des geschlossenen Flügels
+      davor = [197.6, M_(3.2)], // so weit weg, dass man beide Flügel sieht
+      offenVorn = [193.4, M_(4)],
+      steht = [193.6, M_(6.2)],
+      zieht = (ziel, n) => ({ w: [ziel], v: Math.hypot(2, 3.3) / FLUEGELZEIT, blick: WEST, n });
+    zeige(
+      3791 + i,
+      an - 60 + i * 2,
+      Infinity,
+      tuer,
+      [
+        ...(auf === null
+          ? [{ w: [...heraus, [197, M_(6.6)], steht] }]
+          : [
+              { w: [...heraus, davor] },
+              { b: an - 6, d: WEST, n: 'wartet' },
+              { w: [zuVorn], v: 1.7 },
+              { b: an, d: WEST },
+              zieht(offenVorn, 'zieht'),
+              { h: 2, d: WEST },
+              { w: [steht], v: 1.4 },
+            ]),
+        ...(zu === null
+          ? [{ b: ab + 20 + i * 3, d: OST, n: 'tag' }]
+          : [
+              { b: ab - 14, d: OST, n: 'tag' },
+              { w: [offenVorn], v: 1.4 },
+              { b: ab, d: WEST, n: 'abends' },
+              zieht(zuVorn, 'schliesst'),
+              { h: 1, d: WEST },
+              { w: [davor], v: 1.4, blick: WEST },
+              { h: 40, min: 20, d: WEST, n: 'draussen' }, // sie hören, wie innen der Riegel vorgelegt wird
+            ]),
+        { w: [davor, ...heraus.toReversed(), tuer] },
+      ],
+      { role: 'leviguard' },
+    );
+  }
+}
+/**
+ * »Das Haupt des Maamad stellte die Unreinen an das Osttor« (Tamid 5:6), »damit alle wissen, dass sie ihre Sühne noch nicht
+ * gebracht haben« (Rambam, Temidin 6:5). Sie stehen draußen neben Nikanor; Zahl und Weg: Annahme.
+ */
+function unreineAmTor(ab, bis) {
+  if (T < ab || T > bis + 90) return;
+  const tuer = [331, 64.5];
+  [
+    [195.8, 60.4],
+    [197, 58.6],
+    [198, 61],
+    [198.4, 63.4],
+  ].forEach((ort, i) =>
+    zeige(
+      3795 + i,
+      ab + (3 - i) * 1.4,
+      Infinity,
+      tuer,
+      [
+        { w: [[318, 64.5 - (i % 2)], [214, 63 - (i % 2)], ort], v: 3.1 },
+        { b: bis + i * 1.2, d: i === 3 ? NORD : WEST, ...(i === 3 && T < ab + 75 ? { clip: 'Point' } : {}) },
+        { w: [[214, 63 - (i % 2)], [318, 64.5 - (i % 2)], tuer], v: 3 },
+      ],
+      { role: 'pilgrim' },
+    ),
+  );
 }
 
 // ---------- Der ganze Tag ----------
@@ -2038,6 +2152,7 @@ function regulaererTag(t, feier) {
   lieder.forEach(gesang);
   const chalil = w.chalil;
   leviim(K.zug - 2, frei + 3, lieder, chalil);
+  unreineAmTor(K.zug - 30, lied.ende);
 
   // Tag
   const mittag = S.nachm.a - 300;
@@ -2142,7 +2257,9 @@ export function baueTageslauf(zeug, uhr, liste) {
     nachtwache(abend.nacht, frueh.licht);
   }
   if (!heute.jk) geraeteHeim(heute.nacht - 60);
-  if (T > heute.nacht) torschluss(heute.such(/Tore & Nacht/));
+  toroeffnung(uhr.iso);
+  torhueter(uhr.iso);
+  if (T > heute.nacht) torschluss(uhr.iso, heute.nacht);
   // Am Jom Kippur dient von der ersten Tewila an nur noch der Kohen Gadol (Rambam, Awodat Jom HaKippurim 1:2)
   const glutBis = (t) => t.such(/Terumat HaDeshen$/).a - 10;
   if (heute.jk) feuerdienst(heute.such(/Sidur Ma.aracha/).a + 0.4 * f + 5, heute.such(/^Tevila 1/).a);

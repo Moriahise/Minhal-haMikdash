@@ -48,6 +48,8 @@ const TEILE = {
   },
   Tamid: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: tamid },
   'Tamid Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: tamidTelefon },
+  Mitdienen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: mitdienen },
+  'Mitdienen Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: mitdienenTelefon },
   Mikwen: {
     optionen: { viewport: { width: 1280, height: 800 } },
     ablauf: (s, p) => mikwen(s, p, ['majim', 'parwa']),
@@ -1388,14 +1390,14 @@ async function mikwen(s, pruefe, welche) {
   await eintrag(s, 'Die Parochet untertauchen').click();
   pruefe('die Tafel zur Parochet', await sobald(s, () => /Schekalim 8:4/.test(document.querySelector('.er-tafel.er-da')?.textContent))); // prettier-ignore
 }
-async function tamidTelefon(s, pruefe) {
-  await waehleRolle(s, 'Tamid am Morgen', 'Von vorn');
-  const r = await s.evaluate(async () => {
-    const { schritteFuer } = await import('/src/daten/tamid.js'),
+/** Geht jeden Schritt eines Dienstes an: Kommt man hin, wartet die Uhr, hat der Kasten auf dem Telefon Platz? */
+function alleSchritte(s, id) {
+  return s.evaluate(async (id) => {
+    const { DIENST } = await import('/src/daten/mitdienen.js'),
       leiste = document.querySelector('.bt-fuss').getBoundingClientRect().top,
       aus = [];
     let n = 0;
-    for (const [nr, p] of schritteFuer().entries()) {
+    for (const [nr, p] of DIENST.get(id).schritteAm(P.e.sim.iso).entries()) {
       document.querySelectorAll('.er-fp-hin')[nr].click();
       const k = document.querySelector('.er-aufgabe');
       for (
@@ -1425,18 +1427,22 @@ async function tamidTelefon(s, pruefe) {
       if (fehlt.length) aus.push([p.id, ...fehlt]);
     }
     return { n, aus };
-  });
-  pruefe('alle vierzig Schritte im Bild und belegt', r.n === 40 && !r.aus.length, r);
-  // Die Hände: bei jedem Schritt da, nahe, und jeder Punkt eine Zahl
-  const hand = await s.evaluate(async () => {
-    const [{ zeichneHaende }, { standVon }, { schritteFuer }, { erzeugeTamid }] = await Promise.all(
-        ['mikdash/haende', 'mikdash/begleiten', 'daten/tamid', 'kern/rollen/tamid'].map((p) => import(`/src/${p}.js`)),
+  }, id);
+}
+/** Die Hände: bei jedem Schritt da, nahe, und jeder Punkt eine Zahl */
+function alleHaende(s, id) {
+  return s.evaluate(async (id) => {
+    const [{ zeichneHaende }, { standVon }, { DIENST }, { erzeugeTamid }] = await Promise.all(
+        ['mikdash/haende', 'mikdash/begleiten', 'daten/mitdienen', 'kern/rollen/tamid'].map(
+          (p) => import(`/src/${p}.js`),
+        ),
       ),
       { iso } = P.e.sim,
-      kern = erzeugeTamid({ dienste: P.e.events, standVon: (wer, t) => standVon(wer, iso, t) }),
+      schritte = DIENST.get(id).schritteAm(iso),
+      kern = erzeugeTamid({ dienste: P.e.events, standVon: (wer, t) => standVon(wer, iso, t), schritte }),
       aus = [];
     let n = 0;
-    schritteFuer().forEach((schritt, nr) => {
+    schritte.forEach((schritt, nr) => {
       const { halt } = kern.zeit(nr);
       for (const s of [-1, 0.05, schritt.dauer * 0.2, schritt.dauer * 0.5, schritt.dauer * 0.98]) {
         const p = standVon(schritt.wer, iso, halt + Math.max(0.05, s)),
@@ -1448,7 +1454,8 @@ async function tamidTelefon(s, pruefe) {
           wer = `${schritt.id} bei ${s.toFixed(1)} s`;
         n++;
         // Während der Handlung sieht man sie; danach dürfen sie ruhen.
-        if (!v.length && s === schritt.dauer * 0.2 && schritt.id !== 'schma') aus.push(`${wer}: keine Hände`);
+        if (id === 'tamid' && !v.length && s === schritt.dauer * 0.2 && schritt.id !== 'schma')
+          aus.push(`${wer}: keine Hände`);
         if (!v.every(Number.isFinite)) aus.push(`${wer}: keine Zahl`);
         let weit = 0;
         for (let i = 0; i < v.length; i += 10) weit = Math.max(weit, Math.hypot(v[i] - auge[0], v[i + 1] - auge[1], v[i + 2] - auge[2])); // prettier-ignore
@@ -1456,12 +1463,77 @@ async function tamidTelefon(s, pruefe) {
       }
     });
     return { n, aus };
-  });
+  }, id);
+}
+async function tamidTelefon(s, pruefe) {
+  await waehleRolle(s, 'Tamid am Morgen', 'Von vorn');
+  const r = await alleSchritte(s, 'tamid');
+  pruefe('alle vierzig Schritte im Bild und belegt', r.n === 40 && !r.aus.length, r);
+  const hand = await alleHaende(s, 'tamid');
   pruefe('eigene Hände bei jedem Schritt', hand.n === 200 && !hand.aus.length, hand);
   await s.click('.bt-ort');
   await eintrag(s, 'beenden').click();
   await warte(s, 500);
   pruefe('Beenden räumt alles weg', !(await s.$('.er-fp')) && !(await s.$('.er-hand')));
+}
+// ---------- Die weiteren Dienste zum Mittun: Sänger, Torhüter, Birkat Kohanim, Kohen auf Wache ----------
+const MITTUN = { saenger: 'Levi · Sänger', torhueter: 'Levi · Torhüter', segen: 'Birkat Kohanim', kohenwache: 'Kohen auf Wache' }; // prettier-ignore
+async function mitdienenTelefon(s, pruefe) {
+  for (const [id, name] of Object.entries(MITTUN)) {
+    await waehleRolle(s, 'Sänger, Torhüter', name, 'Von vorn');
+    const r = await alleSchritte(s, id),
+      hand = await alleHaende(s, id);
+    pruefe(`${name}: alle Schritte im Bild und belegt`, r.n >= 6 && !r.aus.length, r);
+    pruefe(`${name}: Hände ohne Fehler`, hand.n === r.n * 5 && !hand.aus.length, hand);
+  }
+  await s.click('.bt-ort');
+  await eintrag(s, 'beenden').click();
+  await warte(s, 500);
+  pruefe('Beenden räumt alles weg', !(await s.$('.er-fp')) && !(await s.$('.er-hand')));
+}
+async function mitdienen(s, pruefe) {
+  // Torhüter: warten, fragen, den Flügel aufziehen
+  await waehleRolle(s, 'Sänger, Torhüter', MITTUN.torhueter, 'Von vorn');
+  let z = await morgen(s);
+  pruefe('Torhüter: vor Tag draußen vor Nikanor', z.h < 6 && z.ort[0] > 190 && z.ort[0] < 200, z);
+  pruefe('die Leiste nennt die Rolle', /Levi · Torhüter/.test(await s.locator('.bt-ort').textContent()));
+  pruefe('man wartet auf das Wort', await bisMorgen(s, 'frage'), await morgen(s));
+  await druecke(s, true);
+  pruefe('mit der richtigen Antwort geht es weiter', await bisMorgen(s, 'tut', 'danach'), await morgen(s));
+  await zumSchritt(s, 'aufziehen');
+  pruefe('am Griff', await bisMorgen(s, 'wartet'), await morgen(s));
+  const offen = () => s.evaluate(async () => (await import('/src/mikdash/torzeiten.js')).nikanorOffen(P.e.sim.iso, P.e.sim.h)); // prettier-ignore
+  pruefe('noch zu, solange die Uhr wartet', (await offen()) < 0.02, await offen());
+  await druecke(s);
+  for (let i = 0; i < 40 && (await offen()) < 0.5; i++) await warte(s, 250);
+  z = await morgen(s);
+  pruefe('der Flügel geht auf, und man geht mit ihm', (await offen()) >= 0.5 && z.ort[1] < 66 && z.ort[0] > 192, z);
+  // Sänger: eine falsche Antwort wird erklärt
+  await waehleRolle(s, 'Sänger, Torhüter', MITTUN.saenger, 'Auf dem Duchan');
+  z = await morgen(s);
+  pruefe('Sänger: beginnt beim gewählten Kapitel', /Wer singen darf/.test(z.titel), z);
+  await bisMorgen(s, 'frage');
+  await druecke(s);
+  z = await morgen(s);
+  pruefe('falsch: erklärt, mit Quelle', z.lage === 'falsch' && /Rambam/.test(z.quelle), z);
+  pruefe('jeder Dienst merkt sich seinen eigenen Stand', await s.evaluate(() => !!localStorage.minhal_3d_torhueter && !!localStorage.minhal_3d_saenger && !localStorage.minhal_3d_tamid)); // prettier-ignore
+  // Kohen auf Wache: oben, mit offenen Fenstern
+  await waehleRolle(s, 'Sänger, Torhüter', MITTUN.kohenwache, 'Von vorn');
+  await bisMorgen(s, 'frage');
+  z = await morgen(s);
+  pruefe('Kohen auf Wache: im Obergemach, kurz nach Mitternacht', z.ort[2] > 45 && z.h < 0.1, z);
+  // Jom Kippur: kein Lied, kein Segen auf den Stufen; Torhüter und Wache gibt es
+  await s.evaluate(() => P.e.setDay('2026-09-21', 10));
+  await warte(s, 500);
+  await s.click('.bt-ort');
+  await eintrag(s, 'Sänger, Torhüter').click();
+  await warte(s, 200);
+  await eintrag(s, MITTUN.segen).click();
+  await warte(s, 200);
+  pruefe('an Jom Kippur gesperrt, mit Grund', /Jom Kippur/.test(await eintrag(s, 'Heute nicht').innerText()));
+  await eintrag(s, 'Zurück').click();
+  await warte(s, 200);
+  pruefe('zurück führt zu den Diensten', (await eintrag(s, MITTUN.torhueter).count()) === 1);
 }
 /** Jeder Punkt hat auf dem Telefon Platz, ist belegt und spielt zur rechten Zeit. */
 async function fahrplanTelefon(name, anzahl, s, pruefe) {

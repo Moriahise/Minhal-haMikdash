@@ -342,7 +342,7 @@ export function erzeugeGang(
     hoehe = sprung || Math.abs(p.z - hoehe) > 4 ? p.z : hoehe + (p.z - hoehe) * (1 - Math.exp(-dt * 9));
     // Wohin der Blick gehört
     let [zielD, zielN] = [p.d, p.neige ?? -0.05];
-    if (p.schau && !p.geht) {
+    if (p.schau && (!p.geht || p.blickt)) {
       const [a, b] = [p.schau[0] - p.x, p.schau[1] - p.y];
       zielD = Math.atan2(a, b);
       zielN = Math.atan2(p.schau[2] - (hoehe + AUGE - tief), Math.hypot(a, b));

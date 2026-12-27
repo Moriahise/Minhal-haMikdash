@@ -42,7 +42,7 @@ const TANACH = {
   Exodus: ['Schemot', 'Shemot'],
   Leviticus: ['Wajikra', 'Vayikra'],
   Numbers: ['Bamidbar'],
-  Deuteronomy: ['Devarim'],
+  Deuteronomy: ['Devarim', 'Dewarim'],
   Joshua: ['Jehoschua'],
   Judges: ['Schoftim', 'Shoftim'],
   'I Samuel': ['I Schmuel'],
@@ -52,8 +52,8 @@ const TANACH = {
   Zechariah: ['Secharja'],
   Psalms: ['Tehillim'],
   Nehemiah: ['Nechemja'],
-  'I Chronicles': ['Divrei HaYamim I'],
-  'II Chronicles': ['Divrei HaYamim II'],
+  'I Chronicles': ['Divrei HaYamim I', 'I Chronik'],
+  'II Chronicles': ['Divrei HaYamim II', 'II Chronik'],
 };
 // Was neben Mischna und Talmud steht; der Titel gilt bei Sefaria so, wie er hier steht.
 const BARAITA = {
@@ -87,6 +87,7 @@ const RAMBAM = {
   'Defilement of Foods': ['Tumat Ochlin'],
   'Murderer and the Preservation of Life': ['Rotzeach'],
   'Kings and Wars': ['Melachim'],
+  'Prayer and the Priestly Blessing': ['Tefilla'],
 };
 // Kommentare: »Bartenura zu Middot 1:1«. Nach Abschnitten statt nach Mischnajot zählt bei Sefaria nur Jachin (1:15 = Kapitel 1,
 // Abschnitt 15).

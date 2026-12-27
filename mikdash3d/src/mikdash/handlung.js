@@ -45,7 +45,7 @@ export function schau(id, t, weit = 0.45) {
 
 /**
  * Rechnet eine Schrittfolge in Zeiten um. Schritte:
- *   { w: [[x, y], …], v }  gehen, v = Ellen je Sekunde
+ *   { w: [[x, y], …], v }  gehen, v = Ellen je Sekunde; blick = Richtung, wenn er dabei nicht nach vorn sieht
  *   { h: Sekunden, min }   stehen; ist die Zeit knapp, höchstens bis min gekürzt
  *   { r: Gewicht }         stehen, füllt den freien Rest der Zeit
  *   { b: Zeit }            stehen bis zu diesem Zeitpunkt
@@ -150,7 +150,7 @@ export function stelle(plan, t) {
       return {
         x,
         y,
-        d: r,
+        d: s.blick ?? r,
         hub: hoch,
         geht: true,
         s,

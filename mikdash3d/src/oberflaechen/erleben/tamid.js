@@ -1,27 +1,25 @@
-// Das Tamid am Morgen mitspielen: Man steht am Platz des Kohen, der den Schritt an diesem Tag tut, und geht mit ihm. Kommt
+// Einen Dienst mittun (daten/mitdienen.js), etwa das Tamid am Morgen: Man steht am Platz des Kohen, der den Schritt an diesem Tag tut, und geht mit ihm. Kommt
 // es auf ihn an, bleibt die Uhr stehen, bis man selbst handelt; dann läuft alles in wirklicher Zeit weiter. Zwischen den
 // Schritten vergeht die Zeit im Dunkeln. Die Zeile oben öffnet die Liste aller Schritte.
-// Was die Schritte sagen: daten/tamid.js; wann es weitergeht: kern/rollen/tamid.js; was die Hände tun: mikdash/haende.js.
-import { KAPITEL, SCHLUSS } from '../../daten/tamid.js';
+// Was die Schritte sagen: daten/; wann es weitergeht: kern/rollen/tamid.js; was die Hände tun: mikdash/haende.js.
 import { AUGE } from '../../mikdash/szene.js';
 import { zeichneHaende } from '../../mikdash/haende.js';
 import { ECHTZEIT, sim } from '../../simulation/engine.js';
 import { neu, schreibe, setze, zeichen } from '../betrachten/hilfen.js';
 import { erzeugeAufgabe } from './aufgabe.js';
 
-const SPEICHER = 'minhal_3d_tamid';
 /** Der gemerkte Stand: { nr, getan: [Kennungen], selbst } oder null */
-export function gemerkterMorgen() {
+export function gemerkterDienst({ speicher }) {
   try {
-    const w = JSON.parse(localStorage.getItem(SPEICHER));
+    const w = JSON.parse(localStorage.getItem(speicher));
     return Array.isArray(w?.getan) && Number.isInteger(w.nr) ? w : null;
   } catch {
     return null;
   }
 }
-function merke(w) {
+function merke(speicher, w) {
   try {
-    localStorage.setItem(SPEICHER, JSON.stringify(w));
+    localStorage.setItem(speicher, JSON.stringify(w));
   } catch {
     // ohne Speicher gilt es nur für diese Sitzung
   }
@@ -32,14 +30,16 @@ const VERSTELLT = 20; // Sekunden: Weicht die Uhr so weit ab, hat jemand sie ges
 const mitQuelle = (s) => (s.annahme ? `${s.quelle} · Annahme: ${s.annahme}` : s.quelle);
 
 /**
+ * @param o.dienst Eintrag aus daten/mitdienen.js
  * @param o.kern Ergebnis von erzeugeTamid(); seine Meldungen gehen an ereignis()
  * @param o.gang () => Gang aus gehen.js
  * @param o.stelle (Sekunde des Tages) => void: stellt die Uhr und die Tore
  * @param o.ton Geräusche; o.selbst handelt von selbst weiter
  * @param o.jetzt () => Sekunden der Darstellung
  */
-export function erzeugeTamidspiel({ eltern, kern, gang, stelle, ton, selbst = false, jetzt, beende }) {
-  const { schritte, z } = kern;
+export function erzeugeTamidspiel({ eltern, dienst, kern, gang, stelle, ton, selbst = false, jetzt, beende }) {
+  const { schritte, z } = kern,
+    { KAPITEL, SCHLUSS } = dienst;
   const titel = neu('b', 'er-fp-titel'),
     zaehler = neu('span', 'er-fp-zahl'),
     kopf = neu('button', 'er-fp-kopf', titel, zaehler),
@@ -60,7 +60,7 @@ export function erzeugeTamidspiel({ eltern, kern, gang, stelle, ton, selbst = fa
 
   const iso = sim.iso,
     s = () => schritte[z.nr];
-  const speichere = () => merke({ nr: z.nr, getan: Object.keys(z.getan), selbst });
+  const speichere = () => merke(dienst.speicher, { nr: z.nr, getan: Object.keys(z.getan), selbst });
 
   /** Zu einem Schritt, ohne Übergang */
   function beginne(n) {
@@ -108,7 +108,7 @@ export function erzeugeTamidspiel({ eltern, kern, gang, stelle, ton, selbst = fa
     reihen = [];
   function baueListe() {
     const zu = neu('button', 'er-fp-zu', zeichen('kreuz')),
-      he = neu('span', 'er-fp-he', 'סֵדֶר הַתָּמִיד');
+      he = neu('span', 'er-fp-he', dienst.he);
     zu.setAttribute('aria-label', 'Liste schließen');
     zu.onclick = () => liste.close();
     he.lang = 'he';
@@ -123,11 +123,12 @@ export function erzeugeTamidspiel({ eltern, kern, gang, stelle, ton, selbst = fa
     };
     const inhalt = neu('div', 'er-fp-inhalt');
     inhalt.append(
-      neu('p', 'er-fp-hinweis', 'Der Dienst am Morgen nach Mischna Tamid 2 bis 7. Der Name eines Schritts führt dich hin.'), // prettier-ignore
+      neu('p', 'er-fp-hinweis', dienst.hinweis), // prettier-ignore
       neu('label', 'er-fp-selbst', vonSelbst, neu('span', '', 'Von selbst handeln und weitergehen; nur an Fragen wartet es auf dich')), // prettier-ignore
     );
     for (const k of KAPITEL) {
-      const h = neu('h3', '', `Kapitel ${k.nr} · ${k.name}`, ' '),
+      if (!schritte.some((q) => q.kapitel === k.nr)) continue; // heute ohne Schritt
+      const h = neu('h3', '', `${dienst.id === 'tamid' ? 'Kapitel ' : ''}${k.nr} · ${k.name}`, ' '),
         hh = neu('span', 'er-fp-he', k.he),
         ol = neu('ol', '');
       hh.lang = 'he';
@@ -162,11 +163,11 @@ export function erzeugeTamidspiel({ eltern, kern, gang, stelle, ton, selbst = fa
       zeige();
     };
     inhalt.append(
-      neu('p', 'er-fp-hinweis', 'Die Zeiten sind Annahmen; belegt sind Reihenfolge, Ort und Handgriff, wo eine Quelle dabeisteht. Wo Mischna und Rambam die Reihenfolge verschieden angeben (Temidin 6:1–5), gilt hier die Mischna. Zum Lernen gedacht; über die Ausführung entscheiden die Lehrer der Halacha.'), // prettier-ignore
+      neu('p', 'er-fp-hinweis', dienst.grenzen), // prettier-ignore
       leeren,
     );
-    liste.append(neu('header', '', neu('h2', '', 'Tamid am Morgen'), he, zu), inhalt);
-    liste.setAttribute('aria-label', 'Schritte des Tamid am Morgen');
+    liste.append(neu('header', '', neu('h2', '', dienst.titel), he, zu), inhalt);
+    liste.setAttribute('aria-label', `Schritte: ${dienst.titel}`);
     liste.addEventListener('click', (e) => e.target === liste && liste.close());
     eltern.append(liste);
   }
@@ -193,14 +194,14 @@ export function erzeugeTamidspiel({ eltern, kern, gang, stelle, ton, selbst = fa
     const q = s(),
       getan = schritte.filter((p) => z.getan[p.id]).length,
       frage = q.frage;
-    schreibe(titel, z.phase === 'ende' ? 'Seder HaTamid' : q.titel);
+    schreibe(titel, z.phase === 'ende' ? dienst.schluss : q.titel);
     schreibe(zaehler, `${getan} von ${schritte.length}`);
     balken.style.transform = `scaleX(${(getan / schritte.length).toFixed(3)})`;
     setze(kopf, 'aria-label', `Liste öffnen. ${q.titel}, ${getan} von ${schritte.length} getan`);
     if (liste.open) malListe();
     const kasten = { lage: z.phase, he: '', de: '', quelle: mitQuelle(q), knopf: null };
     if (z.phase === 'ende')
-      Object.assign(kasten, { text: 'Das Tamid des Morgens ist dargebracht.', he: SCHLUSS.he, de: SCHLUSS.de, quelle: SCHLUSS.quelle, knopf: 'beenden', aufschrift: 'Dienst beenden', zweiter: 'liste', zweiteAufschrift: 'Liste ansehen', zweiterLeise: true }); // prettier-ignore
+      Object.assign(kasten, { text: SCHLUSS.text, he: SCHLUSS.he, de: SCHLUSS.de, quelle: SCHLUSS.quelle, knopf: 'beenden', aufschrift: 'Dienst beenden', zweiter: 'liste', zweiteAufschrift: 'Liste ansehen', zweiterLeise: true }); // prettier-ignore
     else if (z.phase === 'kommt' || (z.phase === 'wartet' && !frage))
       Object.assign(kasten, { text: q.text, he: q.spruch, de: q.de, knopf: z.phase === 'wartet' ? 'tat' : null, aufschrift: q.tat }); // prettier-ignore
     else if (z.phase === 'wartet') {
@@ -280,6 +281,7 @@ export function erzeugeTamidspiel({ eltern, kern, gang, stelle, ton, selbst = fa
         handelt: `${z.nr} ${z.phase}`,
         haltung: tut && !letzter.geht ? ({ kijor: 'waschen', teni: 'buecken' }[q.id] ?? letzter.s.clip) : null,
         schau: dort && z.phase !== 'danach' ? (q.blick ?? q.schau) : null,
+        blickt: q.blickt && tut, // auch im Gehen
         neige: dort && z.phase !== 'danach' ? q.neige : undefined,
         hebt,
       };

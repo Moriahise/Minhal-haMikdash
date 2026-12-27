@@ -65,6 +65,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:pilger`     | Pilgerweg: wer wohin darf, zehn Personen, rechts und links herum, nie über die Grenze |
 | `npm run test:fahrplan`   | Fahrplan: alle Punkte belegt, für jedes Opfer, Mann und Frau zu Fuß abgelaufen        |
 | `npm run test:tamid`      | Tamid am Morgen: alle Schritte belegt, an jedem Tag am rechten Ort, durchgespielt     |
+| `npm run test:mitdienen`  | Sänger, Torhüter, Birkat Kohanim, Kohen auf Wache und die Flügel von Nikanor: ebenso  |
 | `npm run test:mikwen`     | Mikwen: Schritte belegt, Lage und Maße, jeder Platz erreichbar, Untertauchen verhüllt |
 | `npm run test:kohen`      | Kohen: vier Lose nachgerechnet, Asche in der Folge der Mischna, wer wann wo sein darf |
 | `npm run test:bewegungen` | alle Figuren und Tiere: Lider, Aufwand; Schleifen ohne Sprung, keine gleitenden Füße  |
@@ -76,7 +77,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:messen`     | Messseite, stellt danach alles zurück                                                 |
 | `npm run test:ort`        | Ort der Welt: Zahlen, Lage, zehn Heiligkeitsstufen                                    |
 
-Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `pilger`, `kohen`, `fahrplan`, `tamid`, `mikwen`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
+Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `pilger`, `kohen`, `fahrplan`, `tamid`, `mitdienen`, `mikwen`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
 Dafür `PRUEFUNG=1 npx vite --port 5199` nehmen und nach Änderungen neu starten.
 
 Ohne Grafikkarte höchstens zwei Browserprüfungen zugleich laufen lassen, `test:zeit` allein.

@@ -1,0 +1,156 @@
+// Prüft die weiteren Dienste zum Mittun ohne Bild: Sänger, Torhüter, Birkat Kohanim, Kohen auf Wache. Sind alle Schritte
+// belegt, findet jeder an jedem Tag seinen Dienenden am rechten Ort, und trägt jeder Dienst von vorn bis hinten durch?
+// Dazu die Flügel von Nikanor. Das Tamid am Morgen prüft tamid.mjs.
+// Start: node tests/mitdienen.mjs   (NUR=2026-06-10 prüft nur diesen Tag)
+import { MITDIENEN, tagFuer } from '../src/daten/mitdienen.js';
+import { nenntGottesnamen, quellenFehler } from '../src/dienste/schema.js';
+import { erzeugeTamid } from '../src/kern/rollen/tamid.js';
+import { standVon } from '../src/mikdash/begleiten.js';
+import {
+  FLUEGELZEIT,
+  nikanorAngel,
+  nikanorGriff,
+  nikanorHeute,
+  nikanorOffen,
+  torzeiten,
+} from '../src/mikdash/torzeiten.js';
+import { addDays, tagesplan } from '../src/simulation/kalender.js';
+import { schedule } from '../src/simulation/tagesablauf.js';
+
+let gut = 0;
+const maengel = [];
+const pruefe = (ok, was) => (ok ? gut++ : maengel.push(was));
+const DIENSTE = MITDIENEN.filter((d) => d.id !== 'tamid');
+const TAGE = process.env.NUR
+  ? process.env.NUR.split(',')
+  : [
+      ...['2026-06-10', '2026-06-13', '2026-06-16', '2026-04-01', '2026-04-02', '2026-05-22', '2026-09-12'],
+      ...['2026-09-21', '2026-09-26', '2026-09-28', '2026-10-03', '2026-12-08'],
+      ...Array.from({ length: 12 }, (_, i) => addDays('2026-01-04', i * 61 + (i % 7))),
+    ];
+
+// ---------- Inhalt ----------
+pruefe(DIENSTE.length === 4, `${DIENSTE.length} Dienste`);
+for (const d of DIENSTE) {
+  pruefe(new Set(d.SCHRITTE.map((s) => s.id)).size === d.SCHRITTE.length, `${d.id}: Kennungen doppelt`);
+  pruefe(d.KAPITEL.every((k) => d.SCHRITTE.some((s) => s.kapitel === k.nr) && k.stelle), `${d.id}: Kapitel ohne Schritt`); // prettier-ignore
+  for (const q of [d.SCHLUSS.quelle, ...d.KAPITEL.map((k) => k.stelle)]) pruefe(!quellenFehler(q), `${d.id}: ${quellenFehler(q)}`); // prettier-ignore
+  pruefe(!nenntGottesnamen(d.SCHLUSS.he, true) && !nenntGottesnamen(d.SCHLUSS.de, true), `${d.id}: Gottesname im Schluss`); // prettier-ignore
+  for (const iso of TAGE)
+    for (const [i, s] of d.schritteAm(iso).entries()) {
+      const wo = `${d.id} ${s.id} ${iso}`,
+        texte = [s.text, s.dabei, s.de, s.annahme, s.frage?.text, s.frage?.falsch, ...(s.frage?.wahl ?? [])];
+      for (const k of ['titel', 'he', 'als', 'text', 'dabei', 'spruch', 'quelle']) pruefe(s[k], `${wo}: »${k}« fehlt`);
+      for (const q of [s.quelle, s.frage?.quelle]) if (q) pruefe(!quellenFehler(q), `${wo}: ${quellenFehler(q)}`);
+      pruefe(![...texte, s.titel, s.spruch, s.he].some((t) => t && nenntGottesnamen(t, true)), `${wo}: Gottesname`);
+      for (const t of texte) if (t) pruefe(t.length < 200 && !/undefined|null/.test(t), `${wo}: ${t.length} Zeichen, »${t.slice(0, 40)}«`); // prettier-ignore
+      pruefe(s.frage ? s.frage.wahl.length === 2 && s.frage.falsch && !s.tat : s.tat, `${wo}: weder Knopf noch Frage`);
+      pruefe(s.nr === i + 1, `${wo}: Nummer`);
+    }
+}
+{
+  const [wochentag, schabbat, rosch] = ['2026-06-10', '2026-06-13', '2026-09-12'].map((t) => DIENSTE[0].schritteAm(t));
+  const text = (l, id) => JSON.stringify(l.find((s) => s.id === id));
+  pruefe(/Psalm 94/.test(text(wochentag, 'psalm')) && !text(wochentag, 'musaf'), 'Mittwoch: Psalm 94, kein Mussaf (Tamid 7:4)'); // prettier-ignore
+  pruefe(/Psalm 92/.test(text(schabbat, 'psalm')) && /Haasinu/.test(text(schabbat, 'musaf')), 'Schabbat: Psalm 92 und Haasinu'); // prettier-ignore
+  pruefe(/Psalm 81/.test(text(rosch, 'musaf')), 'Rosch HaSchana: Psalm 81 zum Mussaf');
+}
+
+// ---------- Jeder Tag ----------
+/** Wo es geschieht: [von x, bis x, von y, bis y] (Middot; Tamid) */
+const ORT = {
+  saenger: { ruf: [191, 199, 44, 50], schluss: [172, 176, 50, 85], psalm: [172, 176, 50, 85] },
+  torhueter: { wort: [196, 199, 62, 68], oeffnen: [189, 195, 62, 68], wacht: [192, 196, 58, 64], schliessen: [189, 195, 62, 68] }, // prettier-ignore
+  segen: { ruf: [165, 175, 120, 145], niederwerfen: [72, 90, 57, 78], stufen: [104, 122, 40, 95], segen: [104, 122, 40, 95] }, // prettier-ignore
+  kohenwache: { nizoz: [111, 133, -14, 0], avtinas: [111, 133, 135, 149], kleider: [16, 58, -27, -2] },
+};
+const spielFuer = (d, iso, o = {}) =>
+  erzeugeTamid({
+    dienste: schedule(tagesplan(iso)),
+    standVon: (wer, t) => standVon(wer, iso, t),
+    schritte: d.schritteAm(iso),
+    ...o,
+  });
+for (const iso of TAGE)
+  for (const d of DIENSTE) {
+    if (d.gesperrt(iso)) {
+      pruefe(tagesplan(iso).fest.code.includes('yk'), `${iso} ${d.id}: gesperrt ohne Grund`);
+      continue;
+    }
+    const r = spielFuer(d, iso);
+    let vor = -1;
+    r.schritte.forEach((s, n) => {
+      const z = r.zeit(n),
+        wo = `${iso} ${d.id} ${s.id}`;
+      pruefe(z, `${wo}: niemand gefunden`);
+      if (!z) return;
+      const p = standVon(s.wer, iso, z.halt + 0.05),
+        o = ORT[d.id][s.id];
+      pruefe(p, `${wo}: niemand steht da`);
+      pruefe(z.start > vor, `${wo}: vor dem Schritt davor`);
+      vor = z.start;
+      if (p && o) pruefe(p.x >= o[0] && p.x <= o[1] && p.y >= o[2] && p.y <= o[3], `${wo}: steht bei ${p.x.toFixed(1)}, ${p.y.toFixed(1)}`); // prettier-ignore
+      // Solange die Uhr wartet, steht er; nur wer eben losläuft oder am Flügel zieht, ist unterwegs.
+      if (p && !/ruf|oeffnen|schliessen/.test(s.id)) pruefe(!p.geht, `${wo}: ist noch unterwegs`);
+    });
+  }
+
+// ---------- Die Flügel von Nikanor ----------
+for (const iso of TAGE) {
+  const { auf, zu } = nikanorHeute(iso),
+    { hof, hofZu } = torzeiten(iso),
+    s = 1 / 3600;
+  if (auf !== null) {
+    pruefe(nikanorOffen(iso, hof - s) === 0 && nikanorOffen(iso, hof + (FLUEGELZEIT + 1) * s) === 1, `${iso}: Öffnen`);
+    // Der Torhüter hält die Kante des Flügels, aber steht nie in ihm.
+    for (let t = 0; t <= FLUEGELZEIT; t += 0.5) {
+      const p = standVon(3791, iso, hof * 3600 + t),
+        w = (nikanorOffen(iso, hof + t * s) * Math.PI) / 2,
+        angel = nikanorAngel(nikanorOffen(iso, hof + t * s), -1),
+        [a, b] = [p.x - angel[0], p.y - angel[1]],
+        laengs = a * Math.sin(w) + b * Math.cos(w),
+        davor = a * Math.cos(w) - b * Math.sin(w);
+      pruefe(davor > 0.7 || laengs > 5.3, `${iso}: nach ${t} s steht er im Flügel (${laengs.toFixed(2)}, ${davor.toFixed(2)})`); // prettier-ignore
+      const g = nikanorGriff(nikanorOffen(iso, hof + t * s));
+      pruefe(Math.hypot(p.x - g[0], p.y - g[1]) < 1.75, `${iso}: nach ${t} s reicht die Hand nicht an den Griff`);
+    }
+  } else pruefe(nikanorOffen(iso, 0.5) === 1, `${iso}: nachts offen`);
+  pruefe(nikanorOffen(iso, 12) === 1, `${iso}: mittags offen`);
+  pruefe(nikanorOffen(iso, 23.9) === (zu === null ? 1 : 0), `${iso}: spät am Abend`);
+  if (zu !== null) {
+    const kohen = standVon(3790, iso, hofZu * 3600 + FLUEGELZEIT + 1);
+    pruefe(kohen && Math.hypot(kohen.x - 184.6, kohen.y - 67.5) < 1, `${iso}: innen steht niemand am Riegel`);
+  }
+  pruefe(tagFuer(iso).auf === (auf !== null), `${iso}: tagFuer`);
+}
+
+// ---------- Von vorn bis hinten ----------
+for (const d of DIENSTE) {
+  const iso = '2026-06-13',
+    r = spielFuer(d, iso),
+    { z } = r;
+  let t = r.betrete(0),
+    runden = 0;
+  while (z.phase !== 'ende' && runden++ < 40000) {
+    const soll = r.takt(t);
+    if (z.phase === 'wartet') {
+      const s = r.schritte[z.nr];
+      t = r.zeit(z.nr).halt;
+      if (s.frage) {
+        r.tue('tat', 1 - s.frage.richtig, t);
+        pruefe(z.falsch && z.phase === 'wartet', `${d.id} ${s.id}: falsche Antwort nicht erkannt`);
+        r.tue('nochmal');
+      }
+      pruefe(r.tue('tat', s.frage?.richtig, t) && z.phase === 'tut', `${d.id} ${s.id}: der Knopf tut nichts`);
+    } else if (z.phase === 'sprung') t = r.betrete(z.ziel);
+    else r.takt((t = soll + 0.1));
+  }
+  pruefe(z.phase === 'ende' && Object.keys(z.getan).length === r.schritte.length, `${d.id}: Ende bei ${z.nr} ${z.phase}`); // prettier-ignore
+}
+
+if (maengel.length) {
+  console.log(`Mitdienen: ${maengel.length} Mängel`);
+  for (const m of maengel.slice(0, Number(process.env.ZEIGE) || 40)) console.log('  ' + m);
+  process.exit(1);
+}
+console.log(`Mitdienen: alles in Ordnung (${gut} Prüfungen, ${TAGE.length} Tage)`);

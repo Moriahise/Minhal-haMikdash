@@ -71,7 +71,15 @@ export function seitenmenue({ knopf, seiten, klasse = '' }) {
     inhalt: () => [
       ...(seite === 'haupt'
         ? []
-        : [{ text: '‹ Zurück', gruppe: '', bleibtOffen: true, handlung: true, wahl: () => gehe('haupt') }]),
+        : [
+            {
+              text: '‹ Zurück',
+              gruppe: '',
+              bleibtOffen: true,
+              handlung: true,
+              wahl: () => gehe(seiten[seite].zurueck ?? 'haupt'),
+            },
+          ]),
       ...seiten[seite].inhalt(gehe),
     ],
   });

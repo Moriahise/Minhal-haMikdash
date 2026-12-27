@@ -1,6 +1,8 @@
 // Zu welcher Uhrzeit die Tore auf- und zugehen (Zustände aus tore.js). Reine Rechnung aus der Tagesordnung.
 import { addDays, festInfo, tagesplan } from '../simulation/kalender.js';
 import { schedule, sunlight } from '../simulation/tagesablauf.js';
+import { ASARA, HOEHE, TOR, WAND } from './masse.js';
+import { TORSTAND } from './tore.js';
 
 /** »Kriat HaGever«: nach Raw ruft ein Mensch, nach Rabbi Schila kräht der Hahn (Joma 20b). Uhrzeit: Annahme */
 export const hahnenruf = (iso) => sunlight(iso).rise - 1.8;
@@ -35,6 +37,39 @@ export function torzeiten(iso) {
   if (tage.size > 40) tage.clear();
   tage.set(iso, t);
   return t;
+}
+/** So viele Sekunden dauert es, die ehernen Flügel von Nikanor zu bewegen (Annahme; Josephus nennt zwanzig Mann, Bell. 6,5,3). */
+export const FLUEGELZEIT = 9;
+/** Bewegen sich die Flügel von Nikanor heute? In den Nächten der Simchat Beit HaSchoewa bleibt das Tor offen (Sukka 5:4). */
+export function nikanorHeute(iso) {
+  const t = torzeiten(iso),
+    geschlossen = (stand) => TORSTAND[stand].nikanor === false;
+  return { auf: geschlossen(t.vorher) ? t.hof : null, zu: geschlossen(t.nachher) ? t.hofZu : null };
+}
+/** Wie weit die Flügel von Nikanor offen stehen, 0 … 1 */
+export function nikanorOffen(iso, h) {
+  const { auf, zu } = nikanorHeute(iso),
+    u = (ab) => Math.max(0, Math.min(1, ((h - ab) * 3600) / FLUEGELZEIT));
+  if (zu !== null && h >= zu) return 1 - u(zu);
+  return auf === null ? 1 : u(auf);
+}
+export const SPALT = 0.025; // zwischen den geschlossenen Flügeln
+export const FLUEGELDICKE = 0.35;
+/** Die Angel eines Flügels von Nikanor, [x, y]; offen liegt er vor der Laibung, geschlossen in der Mitte der Mauer */
+export const nikanorAngel = (auf, s) => [
+  ASARA.x1 + (WAND / 2) * (1 - auf),
+  ASARA.mitte + (s * TOR.b) / 2 - s * FLUEGELDICKE * auf,
+];
+/**
+ * Wo man den nördlichen (s = −1) oder südlichen Flügel fasst: [x, y, z]. Erst am Griff der Außenseite; je weiter er offen
+ * ist, desto mehr liegt der an der Mauer, und man hält die Kante.
+ */
+export function nikanorGriff(auf, s = -1) {
+  const w = (auf * Math.PI) / 2,
+    [x, y] = nikanorAngel(auf, s),
+    a = TOR.b / 2 - SPALT - 0.71 * (1 - auf),
+    b = 0.68 - 0.5 * auf;
+  return [x + Math.sin(w) * a + Math.cos(w) * b, y - s * Math.cos(w) * a + s * Math.sin(w) * b, HOEHE.jisrael + 2.7];
 }
 /** Name des Zustands zu einer Uhrzeit in Stunden */
 export function torstand(iso, h) {

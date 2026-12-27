@@ -1,11 +1,12 @@
-// Die eigenen Hände: Arme aus den eigenen Augen und was sie halten. Der Fahrplan des Pilgers nutzt nur die Arme; wer das
-// Tamid mitspielt (oberflaechen/erleben/tamid.js), sieht dazu Gerät und Handgriff jedes Schritts.
+// Die eigenen Hände: Arme aus den eigenen Augen und was sie halten. Der Fahrplan des Pilgers nutzt nur die Arme; wer einen
+// Dienst mittut (oberflaechen/erleben/tamid.js), sieht dazu Gerät und Handgriff jedes Schritts.
 //
 // Belegt ist, womit und wie gehandelt wird, soweit es in daten/tamid.js steht. ANNAHME sind Haltung und Tempo der Hände.
 import { Mesh3D } from '../scene/mesh3d.js';
 import { FRISCH, WEINROT, glied } from './blutdienst.js';
 import { FORMEN } from './geraete.js';
 import { BRONZE, F, GOLDM, HOLZ, LEUCHT, SILBER } from './stoffe.js';
+import { FLUEGELZEIT, nikanorGriff } from './torzeiten.js';
 
 const { sin, cos, min, max, PI, hypot } = Math,
   klemme = (v) => max(0, min(1, v)),
@@ -210,7 +211,11 @@ const HANDGRIFF = {
   magrefa: ['werfen', 'magrefa'],
   glut: ['ausbreiten'],
   ketoret: ['streuen', 'ketoret'],
+  // Dienst am Tor (daten/leviim.js)
+  oeffnen: ['tor'],
+  schliessen: ['tor'],
 };
+const IM_GEHEN = new Set(['lamm', 'oeffnen', 'schliessen']);
 const NACH_HALTUNG = {
   Point: 'zeigen',
   Hold: 'halten',
@@ -236,7 +241,7 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
   const { auge, d, neige } = kamera,
     { clip } = stand.s,
     griffe = HANDGRIFF[schritt.id],
-    art = tut && !(stand.geht && schritt.id !== 'lamm') ? (NACH_HALTUNG[clip] ?? griffe?.[0]) : null,
+    art = tut && !(stand.geht && !IM_GEHEN.has(schritt.id)) ? (NACH_HALTUNG[clip] ?? griffe?.[0]) : null,
     traegt = [stand.prop ?? []].flat(),
     ding = (traegt.length && schritt.geraet) || traegt[0] || griffe?.[1],
     formen = ding ? (FORM[ding] ?? [ding]).filter((f) => EIGENE[f]) : [];
@@ -326,6 +331,14 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
       }
       const hand = (k) => fuss(k).map((w, i) => w + (i === 1 ? 0.24 : (i ? cos(d) : sin(d)) * reibt * k - (i ? cos(d) : sin(d)) * 0.02)); // prettier-ignore
       arme(m, kamera, hand(-1), hand(1), false);
+    },
+    /** Am Griff des Flügels, solange er sich dreht; danach lässt man los */
+    tor() {
+      const auf = klemme(s / FLUEGELZEIT),
+        [x, y, z] = nikanorGriff(schritt.id === 'oeffnen' ? auf : 1 - auf),
+        los = weich((s - FLUEGELZEIT) / 0.8),
+        q = misch(hin([x, y, z]), P(0, -1.2, 0.6), los);
+      if (los < 1) arme(m, kamera, [q[0] + r[0] * -0.08, q[1] + 0.16, q[2] + r[2] * -0.08], [q[0], q[1] - 0.22, q[2]], false, { griff: [true, true] }); // prettier-ignore
     },
     harken() {
       const zug = 0.32 * sin(zeit * 1.9);

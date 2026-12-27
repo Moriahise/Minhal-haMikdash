@@ -43,6 +43,7 @@ import {
   WASSER,
 } from './stoffe.js';
 import { PFORTE, istOffen } from './tore.js';
+import { FLUEGELDICKE, SPALT, nikanorAngel } from './torzeiten.js';
 
 const M = ASARA.mitte;
 
@@ -64,7 +65,6 @@ function mauer(m, quer, a, b, fest, dicke, z0, z1, tore = [], farbe = F.stein, m
   if (sims) box(a - 0.4, b + 0.4, z1, z1 + 1, F.sims, MARMOR, 0.5);
 }
 /** Tor mit Rahmen und geöffneten, vergoldeten Flügeln (20 × 10). innen: Richtung, in die sich die Flügel öffnen. */
-const SPALT = 0.025; // zwischen den geschlossenen Flügeln
 function tor(
   m,
   quer,
@@ -73,13 +73,14 @@ function tor(
   dicke,
   z,
   innen,
-  { mat = GOLDM, farbe = F.gold, b = TOR.b, h = TOR.h, offen = true, pforte = null } = {},
+  { mat = GOLDM, farbe = F.gold, b = TOR.b, h = TOR.h, offen = true, pforte = null, leer = false } = {},
 ) {
   const kasten = (u, v, zz, du, dv, dz, c, k) =>
     quer ? m.box(v, u, zz, dv, du, dz, c, k) : m.box(u, v, zz, du, dv, dz, c, k);
   for (const s of [-1, 1]) {
     // Flügel 5 breit, an der Laibung stehend (Middot 4:1: die Flügel decken die Mauerdicke)
-    if (offen)
+    if (leer);
+    else if (offen)
       kasten(
         s < 0 ? mitte - b / 2 : mitte + b / 2 - 0.35,
         innen > 0 ? fest : fest + dicke - b / 2,
@@ -108,12 +109,45 @@ function tor(
     for (const v of [fest - 0.35, fest + dicke])
       kasten(mitte + (s < 0 ? -b / 2 - 1.2 : b / 2), v, z, 1.2, 0.35, h + 1.2, farbe, mat);
   }
-  if (!offen && h > 10) {
+  if (!offen && h > 10 && !leer) {
     const v = fest + dicke / 2 + (innen > 0 ? 0.45 : -0.45);
     kasten(mitte - b / 2, v, z + h * 0.42, b, 0.35, 0.8, F.zeder, HOLZ);
   }
   kasten(mitte - b / 2, fest - 1, z - 1.5, b, dicke + 2, 1.5, F.sims, PFLASTER); // Schwelle
   for (const v of [fest - 0.35, fest + dicke]) kasten(mitte - b / 2 - 1.2, v, z + h, b + 2.4, 0.35, 1.4, farbe, mat);
+}
+/**
+ * Die ehernen Flügel von Nikanor (Middot 2:3; Joma 3:10), wie sie sich drehen; auf = 0 (zu) … 1. Offen decken sie die Dicke
+ * der Mauer wie die anderen; die Angel rückt dabei von der Mitte der Mauer an ihre innere Kante (Annahme).
+ */
+export function zeichneNikanor(m, auf) {
+  const z = HOEHE.jisrael,
+    w = (auf * Math.PI) / 2,
+    lang = TOR.b / 2 - SPALT;
+  for (const s of [-1, 1]) {
+    const [ax, ay] = nikanorAngel(auf, s);
+    // u = von der Angel zur Kante, v = nach außen (Osten, wenn geschlossen)
+    const u = [Math.sin(w), -s * Math.cos(w)],
+      n = [Math.cos(w), s * Math.sin(w)],
+      P = (a, b, h) => [ax + u[0] * a + n[0] * b, z + h, ay + u[1] * a + n[1] * b],
+      tafel = (a0, a1, b0, b1, h0, h1, farbe, mat) => {
+        const e = [[a0, b0], [a1, b0], [a1, b1], [a0, b1]]; // prettier-ignore
+        const seiten = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // prettier-ignore
+        e.forEach((p, i) => {
+          const q = e[(i + 1) % 4],
+            [a, b] = seiten[i];
+          m.quad(P(...p, h0), P(...q, h0), P(...q, h1), P(...p, h1), farbe, mat, [u[0] * a + n[0] * b, 0, u[1] * a + n[1] * b]); // prettier-ignore
+        });
+        m.quad(...e.map((p) => P(...p, h1)), farbe, mat, [0, 1, 0]);
+      };
+    tafel(0, lang, 0, FLUEGELDICKE, 0, TOR.h, F.bronze, BRONZE);
+    for (const h of [0.05, 0.5, 0.92])
+      for (const v of [-0.1, 0.35]) tafel(0.25, lang - 0.25, v, v + 0.1, TOR.h * h, TOR.h * h + 0.7, F.bronze, BRONZE);
+    // Griff an der Außenseite, auf Brusthöhe (Annahme)
+    for (const h of [2, 3.2]) tafel(lang - 0.8, lang - 0.62, 0.45, 0.62, h, h + 0.14, F.bronze, BRONZE);
+    tafel(lang - 0.8, lang - 0.62, 0.55, 0.7, 2, 3.34, F.bronze, BRONZE);
+  }
+  if (auf === 0) m.box(189.05, M - TOR.b / 2, z + TOR.h * 0.42, 0.35, TOR.b, 0.8, F.zeder, HOLZ); // Riegel
 }
 /** Das Pförtchen im geschlossenen Tor zum Beit HaMoked, in die Asara hinein geöffnet; auf = 0 … 1. Es bewegt sich. */
 export function zeichnePforte(m, auf) {
@@ -498,7 +532,12 @@ function hoefe(m, o) {
     [M + 13, 3, HOEHE.jisrael, HOEHE.jisrael + 7],
     ...schiroeffnungen(),
   ]);
-  tor(m, true, M, 187, W, HOEHE.jisrael, -1, { mat: BRONZE, farbe: F.bronze, offen: offen('nikanor') });
+  tor(m, true, M, 187, W, HOEHE.jisrael, -1, {
+    mat: BRONZE,
+    farbe: F.bronze,
+    offen: offen('nikanor'),
+    leer: o.nikanorBewegt,
+  });
   for (const s of [-13, 13])
     tor(m, true, M + s, 187, W, HOEHE.jisrael, -1, {
       b: 3,
@@ -526,16 +565,29 @@ function hoefe(m, o) {
         for (const px of [x - 11, x + 9.6])
           m.box(px, innen > 0 ? -W - 9 : 135 + W + 7.4, 6, 1.6, 1.6, h0 - 6, F.stein, QUADER);
         m.box(x - 12, yy, h0, 24, W + 9, 1.2, F.sims, MARMOR);
+        // Zum Hof hin offene Fenster: Die hier wachen (Tamid 1:1), sehen das Feuer auf dem Altar. Ihre Maße sind Annahme.
+        const zumHof = innen > 0 ? yy + W + 7.6 : yy;
+        mauer(
+          m,
+          false,
+          x - 12,
+          x + 12,
+          zumHof,
+          1.4,
+          h0 + 1.2,
+          h0 + 12.2,
+          [-5.5, 0, 5.5].map((u) => [x + u, 5, h0 + 1.9, h0 + 9]),
+          F.stein2,
+          QUADER,
+          false,
+        );
         for (const [bx, by, bw, bd] of [
-          [x - 12, yy, 24, 1.4],
-          [x - 12, yy + W + 7.6, 24, 1.4],
+          [x - 12, innen > 0 ? yy : yy + W + 7.6, 24, 1.4],
           [x - 12, yy, 1.4, W + 9],
           [x + 10.6, yy, 1.4, W + 9],
         ])
           m.box(bx, by, h0 + 1.2, bw, bd, 11, F.stein2, QUADER);
         m.box(x - 12.6, yy - 0.6, h0 + 12.2, 25.2, W + 10.2, 1.2, F.sims, MARMOR);
-        for (const fx of [x - 6, x, x + 6])
-          m.box(fx - 0.9, innen > 0 ? 0.02 : 134.98 - 0.1, h0 + 4, 1.8, 0.12, 4, '#4b4236', 0);
       } else m.box(x - 11, y - 1.2, oben + 3, 22, W + 2.4, 1, F.sims, MARMOR);
     }
   moked(m, o);

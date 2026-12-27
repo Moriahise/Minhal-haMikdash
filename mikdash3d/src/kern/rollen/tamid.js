@@ -1,6 +1,7 @@
-// Das Tamid am Morgen zum Mitspielen: Bei jedem Schritt nimmt man den Platz des Kohen ein, der ihn an diesem Tag wirklich
+// Einen Dienst mittun: das Tamid am Morgen (daten/tamid.js), die Dienste der Levi’im (daten/leviim.js) und zwei weitere
+// der Kohanim (daten/kohanim.js). Bei jedem Schritt nimmt man den Platz des Kohen ein, der ihn an diesem Tag wirklich
 // tut. Sein Plan kommt aus dem Tagesablauf (mikdash/begleiten.js); hier steht, wann man dazukommt, wo die Uhr auf einen
-// wartet und wann es weitergeht. Was die Schritte sagen: daten/tamid.js.
+// wartet und wann es weitergeht. Was die Schritte sagen, steht bei den Daten.
 // Reine Rechnung ohne Uhr: takt(t) bekommt die Sekunde des Tages und sagt, welche gelten soll.
 import { schritteFuer } from '../../daten/tamid.js';
 import { mitZugang } from '../zugang.js';
@@ -8,13 +9,15 @@ import { mitZugang } from '../zugang.js';
 export const ICH = 'ich';
 /** Beginnt der nächste Schritt desselben Kohen so bald, geht man mit ihm weiter, ohne dass das Bild dunkel wird. */
 const GLEICH = 2.5;
-const SUCHE = 1800, // so lange nach dem Beginn eines Dienstes wird sein Plan gesucht
+const SUCHE = 1800, // so lange nach dem Beginn eines Dienstes wird sein Plan gesucht; »suche« am Schritt sagt es anders
   WEITE = 20;
 
 /** Zu welcher Sekunde des Tages ein Plan (handlung.js) an der Stelle »bei« ist, oder null */
-export function stelleIm(plan, { n, clip, k = 0, i, zeit, halt = 0 }) {
-  const t =
-    i !== undefined
+export function stelleIm(plan, { n, clip, nachClip, k = 0, i, zeit, halt = 0 }) {
+  const vorbei = nachClip && plan.teile.find((g) => g.s.clip === nachClip);
+  const t = vorbei
+    ? vorbei.t0 + vorbei.dauer
+    : i !== undefined
       ? plan.teile.at(i)?.t0
       : clip
         ? plan.teile.filter((g) => g.s.clip === clip)[k]?.t0
@@ -26,12 +29,20 @@ export function stelleIm(plan, { n, clip, k = 0, i, zeit, halt = 0 }) {
  * @param o.dienste Tagesordnung: [{ title, h }]
  * @param o.standVon (wer, t) => Stelle der Figur mit ihrem Plan, oder null
  * @param o.schabbat heute ist Schabbat
+ * @param o.schritte die Schritte des Dienstes; ohne Angabe die des Tamid am Morgen
  * @param o.getan Kennungen schon getaner Schritte; o.nr Schritt, bei dem man beginnt (ab 0)
  * @param o.melde (art, { nr }) => void: »da« (die Uhr wartet), »tut«, »getan«, »sprung« (zu nr geht es im Dunkeln), »ende«
  */
-export function erzeugeTamid({ dienste, standVon, schabbat = false, getan = [], nr = 0, melde = () => {} }) {
-  const schritte = schritteFuer({ schabbat }),
-    zeiten = [];
+export function erzeugeTamid({
+  dienste,
+  standVon,
+  schabbat = false,
+  schritte = schritteFuer({ schabbat }),
+  getan = [],
+  nr = 0,
+  melde = () => {},
+}) {
+  const zeiten = [];
   const z = {
     nr: Math.max(0, Math.min(schritte.length - 1, nr)),
     phase: 'kommt', // kommt · wartet · tut · danach (die Handlung ist getan, man liest noch) · sprung · ende
@@ -44,13 +55,20 @@ export function erzeugeTamid({ dienste, standVon, schabbat = false, getan = [], 
   /** { start, halt, ende } eines Schritts in Sekunden des Tages */
   function zeit(n) {
     if (zeiten[n] !== undefined) return zeiten[n];
-    const { wer, um, bei, vor, dauer } = schritte[n],
-      muster = new RegExp(um[0]),
-      e = dienste.find((d) => muster.test(d.title));
+    const { wer, um, bei, vor, dauer, nach = wer, suche = SUCHE } = schritte[n],
+      e = typeof um === 'number' ? { h: um } : dienste.find((d) => new RegExp(um[0]).test(d.title)),
+      ab = e && e.h * 3600 + (um[1] ?? 0);
     zeiten[n] = null;
-    for (let s = 0; e && s < SUCHE; s += WEITE) {
-      const plan = standVon(wer, e.h * 3600 + um[1] + s)?.plan,
-        halt = plan ? stelleIm(plan, bei) : null;
+    // »jetzt«: zu dieser Zeit, wo immer er gerade steht (geht er, sobald er steht); sonst an einer Stelle seines Plans oder dessen, nach dem er sich richtet
+    for (let s = 0; e && s < suche; s += bei.jetzt ? 1 : WEITE) {
+      const stand = standVon(nach, ab + s),
+        halt = !stand?.plan
+          ? null
+          : !bei.jetzt
+            ? stelleIm(stand.plan, bei)
+            : stand.geht || standVon(nach, ab + s + 1)?.geht
+              ? null
+              : ab + s;
       if (halt === null) continue;
       zeiten[n] = { start: halt - vor, halt, ende: halt + dauer };
       break;
@@ -162,15 +180,25 @@ export function erzeugeTamid({ dienste, standVon, schabbat = false, getan = [], 
 
 const rund = (v) => Math.round(v * 4096) / 4096;
 /** Für den Rechenkern: die eigene Figur. Sie wird an den Platz des Dienenden gestellt; wartet die Uhr, darf man umhergehen. */
-export function koerper([x, y, , d]) {
-  const mensch = { [ICH]: { herkunft: 'kohen', anlass: 'dienst', geheiligt: true } };
+export function koerper([x, y, , d], herkunft = 'kohen') {
+  const mensch = { [ICH]: { herkunft, anlass: 'dienst', geheiligt: true } };
   return {
-    figuren: [{ id: ICH, art: 'spieler', steuert: 'spieler', rolle: 'priest', x: rund(x), y: rund(y), d: rund(d) }],
+    figuren: [
+      {
+        id: ICH,
+        art: 'spieler',
+        steuert: 'spieler',
+        rolle: herkunft === 'kohen' ? 'priest' : 'levi',
+        x: rund(x),
+        y: rund(y),
+        d: rund(d),
+      },
+    ],
     regel() {},
     befehle: {
       /** wert = { x, y, z, d, vx, vy, prop } */
       tamid(f, { wert }) {
-        if (!f || f.id !== ICH) return 'Kein Kohen';
+        if (!f || f.id !== ICH) return 'Hier dient niemand';
         for (const k of ['x', 'y', 'z', 'd', 'vx', 'vy']) f[k] = rund(wert[k]);
         f.prop = wert.prop ?? null;
         f.auftrag = null;
