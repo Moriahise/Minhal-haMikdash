@@ -4,10 +4,10 @@
 // Belegt ist, womit und wie gehandelt wird, soweit es in daten/tamid.js steht. ANNAHME sind Haltung und Tempo der Hände.
 import { Mesh3D } from '../scene/mesh3d.js';
 import { FRISCH, WEINROT, glied } from './blutdienst.js';
-import { zeichneTaube } from './blutlehre.js';
 import { FORMEN } from './geraete.js';
 import { BRONZE, F, GOLDM, HOLZ, LEUCHT, SILBER } from './stoffe.js';
 import { FLUEGELZEIT, nikanorGriff } from './torzeiten.js';
+import { VOGELWURF, VOGEL_UNTEN, spritzer, tropft, zeichneKopf, zeichneKropf, zeichneTaube } from './vogeldienst.js';
 
 const { sin, cos, min, max, PI, hypot } = Math,
   klemme = (v) => max(0, min(1, v)),
@@ -160,19 +160,12 @@ const EIGENE = {
     for (let i = 0; i < 9; i++) m.ellipsoid(0.15 + 0.06 * Math.sqrt(i / 9) * cos(i * 2.4), 0.07 * Math.sqrt(i / 9) * sin(i * 2.4), 0.235, 0.022, 0.02, 0.018, i % 2 ? '#e8d9a8' : '#d8c284', 6, 4); // prettier-ignore
   },
   taube: (m) => zeichneTaube(m, 0, 0, -0.13, PI, 'jona', 1.15),
-  taubenkopf: (m) => {
-    m.ellipsoid(0, 0, 0, 0.075, 0.075, 0.07, '#d5d8dc', 10, 6);
-    m.beam([0, -0.01, -0.06], [0, -0.02, -0.14], 0.016, '#4a4038', 5);
-    m.ellipsoid(0, 0.06, -0.02, 0.05, 0.03, 0.05, FRISCH, 8, 5);
-  },
-  taubenleib: (m) => {
-    const f = '#d5d8dc',
-      g = '#aab0b8';
-    m.ellipsoid(0, 0, 0.02, 0.2, 0.2, 0.15, f, 14, 8);
-    m.ellipsoid(0, 0.24, 0.02, 0.11, 0.13, 0.05, g, 9, 5);
-    for (const s of [-1, 1]) m.ellipsoid(s * 0.14, 0, 0.05, 0.1, 0.12, 0.1, g, 9, 6);
-    m.ellipsoid(0, -0.17, 0.1, 0.06, 0.06, 0.06, '#7c1415', 8, 5);
-  },
+  taube_haengt: (m) => zeichneTaube(m, 0, 0, -0.13, PI, 'jona', 1.15, { kopf: 'haengt' }),
+  taubenkopf: (m) => zeichneKopf(m, 0, 0, 0, PI, 'jona', 1.25, true),
+  taubenleib: (m) => zeichneTaube(m, 0, 0, -0.13, PI, 'jona', 1.15, { kopf: 'ab' }),
+  kropf: (m) => zeichneKropf(m, 0, 0, 0, 1.15),
+  // An den Flügeln gespalten, in sechs Stufen
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((i) => ['gespalten_' + i, (m) => zeichneTaube(m, 0, 0, -0.13, PI, 'jona', 1.15, { kopf: 'ab', offen: i / 6 })])), // prettier-ignore
 };
 const gebaut = new Map();
 function netz(form) {
@@ -299,6 +292,7 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
   if (ERST_NEHMEN.has(schritt.id) && !tut) formen.splice(0);
   if (schritt.id === 'komez-feuer') formen.splice(1, 2, 'komez_unten');
   if (GETEILT.has(schritt.id) && formen[0] === 'taube') formen[0] = 'taubenleib';
+  if (['hasaa', 'mizui'].includes(schritt.id) && formen[0] === 'taube') formen[0] = 'taube_haengt';
   // Teni und Kus stehen noch da, bis man sie nimmt (Tamid 6:1).
   if (schritt.id.endsWith('-holen') && !tut && !stand.geht) {
     const [x, y] = schritt.schau;
@@ -644,102 +638,103 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
       p[1] += s < 1.6 ? 0 : 0.35 * sin(PI * w);
       arme(m, kamera, P(-0.34, -0.72, 1.1), p, false, { griff: [true, true] });
     },
+    // Das Taubenpaar: Tempo und Würfe wie in vogeldienst.js; was die Hand verlässt, fliegt dort weiter.
     /** In der Linken der Vogel, der Nagel der Rechten am Nacken (Sewachim 64b) */
     melika() {
-      const ab = schritt.id === 'ola-melika' && s > 5,
-        p = P(-0.06, -0.5, 1.05),
-        weg = ab ? weich((s - 5) / 1.2) : 0,
-        nacken = p.map(
-          (w, i) => w + f[i] * 0.17 + o[i] * (0.3 + 0.05 * sin(zeit * 3) + 0.2 * weg) + r[i] * (0.06 - 0.02 * weg),
+      const ola = schritt.id === 'ola-melika',
+        p = P(-0.06, -0.42, 1.05),
+        weg = weich((s - 5) / 1.2),
+        nacken = p.map((w, i) => w + f[i] * 0.17 + o[i] * (0.3 + (s < 5 ? 0.05 * sin(zeit * 3) : 0)) + r[i] * 0.06),
+        // Bei der Chatat hängt der Kopf noch daran; bei der Ola bleibt er in der Rechten.
+        hand = misch(
+          misch(P(0.3, -0.6, 0.9), nacken, weich(s / 1)),
+          ola ? P(0.34, -0.26, 1.15) : P(0.34, -0.5, 1),
+          weg,
         );
-      halte(m, ab ? 'taubenleib' : 'taube', p, d);
-      if (ab)
-        halte(
-          m,
-          'taubenkopf',
-          nacken.map((w, i) => w + f[i] * 0.2 + o[i] * 0.1 - r[i] * 0.1),
-          d,
-        );
-      arme(m, kamera, p.map((w, i) => w - r[i] * 0.17 - (i === 1 ? 0.12 : 0)), misch(P(0.3, -0.6, 0.9), nacken, weich(s / 1)), false, { griff: [true, true] }); // prettier-ignore
+      halte(m, s < 5 ? 'taube' : ola ? 'taubenleib' : 'taube_haengt', p, d);
+      if (ola && s >= 5) halte(m, 'taubenkopf', hand.map((w, i) => w + o[i] * 0.13), d); // prettier-ignore
+      arme(
+        m,
+        kamera,
+        p.map((w, i) => w - r[i] * 0.17 - (i === 1 ? 0.12 : 0)),
+        hand,
+        false,
+        { griff: [true, true] },
+      );
     },
     /** Mit dem Vogel selbst gegen die Wand */
     wandsprengen() {
       const aus = weich(s / 0.8),
         los = weich((s - 0.9) / 0.4),
-        zurueck = weich((s - 1.8) / 0.8),
-        p = misch(misch(P(0, -0.5, 1.1), P(0.24, -0.4, 0.8), aus), P(-0.05, -0.36, 1.5), los * (1 - zurueck * 0.7));
+        zurueck = weich((s - 1.8) / 0.9),
+        p = misch(misch(misch(P(0, -0.5, 1.1), P(0.24, -0.34, 0.8), aus), P(-0.05, -0.3, 1.5), los), P(0, -0.72, 1.05), zurueck); // prettier-ignore
       zeige(p);
-      beide(
-        p.map((w, i) => (i === 1 ? w - 0.08 : w)),
-        0.17,
-      );
-      const flug = (s - 1.15) / 0.45;
-      if (flug > 0 && flug < 1)
-        for (let i = 0; i < 9; i++) {
-          const [x, z, y] = misch(p, [schritt.schau[0] + 0.3 * sin(i * 2.1), schritt.schau[2] + 0.25 * cos(i * 1.7), schritt.schau[1] + 0.3 * cos(i * 2.9)], klemme(flug * 1.2 - i * 0.03)); // prettier-ignore
-          m.ellipsoid(x, y, z, 0.022, 0.022, 0.022, FRISCH, 6, 4);
-        }
+      beide(p.map((w, i) => (i === 1 ? w - 0.08 : w)), 0.17); // prettier-ignore
+      const flug = (s - 1.15) / 0.35;
+      if (flug > 0 && flug < 1) spritzer(m, [p[0], p[2], p[1]], VOGEL_UNTEN.fleck, flug);
     },
+    /** An die Wand gedrückt; bei der Ola auch der Kopf, in der Rechten. Danach nimmt man die Hände weg und sieht die Spur. */
     druecken() {
-      const w = weich(s / 1.2) * (1 - weich((s - schritt.dauer + 1) / 1)),
-        p = misch(P(0, -0.5, 1.1), hin(schritt.schau, 1.6), w);
-      p[1] += 0.03 * w * sin(zeit * 2.6);
+      const ola = schritt.id === 'ola-blut',
+        w = weich((s - 0.3) / 0.9) * (1 - weich((s - 4.6) / 0.9)),
+        [x, y, z] = schritt.schau,
+        ziel = hin([x + (ola ? 0.24 : -0.16), y + (ola ? 0 : 0.16), z + 0.14], 1.75),
+        p = misch(P(ola ? -0.1 : 0, -0.6, 1.05), ziel, w);
+      p[1] += 0.025 * w * sin(zeit * 2.6);
       zeige(p);
-      beide(
-        p.map((q, i) => (i === 1 ? q - 0.06 : q)),
-        0.17,
-      );
+      if (!ola)
+        beide(p.map((q, i) => (i === 1 ? q - 0.06 : q)), 0.17); // prettier-ignore
+      else {
+        const k = misch(
+          P(0.34, -0.5, 1.1),
+          ziel.map((q, i) => q + r[i] * 0.3 - f[i] * 0.05),
+          w,
+        );
+        halte(m, 'taubenkopf', k, d);
+        arme(m, kamera, p.map((q, i) => q - r[i] * 0.17 - (i === 1 ? 0.06 : 0)), k.map((q, i) => q - f[i] * 0.12 + r[i] * 0.05), false, { griff: [true, true] }); // prettier-ignore
+      }
+      if (s > 1.4 && s < 6.4) tropft(m, [x + (ola ? 0.08 : -0.06), y + (ola ? 0 : 0.06), z - 0.1], stand.z + (ola ? 0.1 : 1), zeit); // prettier-ignore
     },
-    /** Der Kopf in der Rechten: mit Salz, dann rechts über den Rand ins Feuer; er fliegt in jachid.js. */
+    /** Der Kopf in der Rechten: die Schnittstelle an den Altar, mit Salz, dann ins Feuer (Sewachim 6:5) */
     kopfwerfen() {
-      const leib = P(-0.3, -0.62, 1),
-        ausholen = weich((s - 2.2) / 0.6),
-        los = weich((s - 2.8) / 0.3),
-        p = misch(misch(P(0.1, -0.4, 1.15), P(0.2, -0.24, 0.8), ausholen), P(0.4, 0.16, 0.85), los * (1 - weich((s - 3.6) / 0.8))); // prettier-ignore
+      const { wendet, los } = VOGELWURF.rosch,
+        leib = P(-0.32, -0.66, 1),
+        wand = weich(s / 0.5) * (1 - weich((s - 1.4) / 0.5)),
+        an = [schritt.schau[0] + 0.26, schritt.schau[1] - 0.05, schritt.schau[2] - 0.05],
+        halt = misch(P(0.08, -0.36, 1.15), hin(an, 1.7), wand),
+        p = wurfarm(halt, wendet, los);
       zeige(leib);
-      if (s < 3) halte(m, 'taubenkopf', [p[0], p[1] + 0.09, p[2]], d);
-      if (s < 2.2) salzt(p, 0.12);
+      if (s < los) halte(m, 'taubenkopf', p.map((w, i) => w + o[i] * 0.09), d); // prettier-ignore
+      if (s > 1.9 && s < 3.4) salzt(p, 0.12);
       arme(
         m,
         kamera,
         leib.map((w, i) => w - (i === 1 ? 0.1 : 0)),
         p,
         false,
-        { griff: [true, s < 3] },
+        { griff: [true, s < los] },
       );
     },
     /** Kropf, Federn und Gedärm heraus und hinab (Sewachim 6:5) */
     ausnehmen() {
-      const leib = P(-0.16, -0.54, 1.08),
-        greift = weich(s / 0.8),
-        los = weich((s - 2.6) / 0.5),
+      const { wendet, los } = VOGELWURF.mura,
+        leib = P(-0.16, -0.5 - 0.2 * weich((s - wendet) / 0.6), 1.05),
         am = leib.map((w, i) => w + f[i] * 0.16 + o[i] * 0.12),
-        p = misch(misch(P(0.3, -0.6, 1), am, greift), P(0.3, -0.2, 1.4), los * (1 - weich((s - 3.6) / 0.9)));
+        halt = misch(misch(P(0.3, -0.6, 1), am, weich(s / 0.8)), P(0.2, -0.3, 1.1), weich((s - 1.3) / 0.9)),
+        p = wurfarm(halt, wendet, los);
       zeige(leib);
-      if (s > 1 && s < 3) m.ellipsoid(p[0], p[2], p[1] - 0.03, 0.09, 0.07, 0.06, '#b9a58c', 8, 5);
-      arme(
-        m,
-        kamera,
-        leib.map((w, i) => w - r[i] * 0.14 - (i === 1 ? 0.1 : 0)),
-        p,
-        false,
-        { griff: [true, s < 3] },
-      );
+      if (s > 1.3 && s < los) halte(m, 'kropf', p.map((w, i) => w + o[i] * 0.08), d); // prettier-ignore
+      arme(m, kamera, leib.map((w, i) => w - r[i] * 0.14 - (i === 1 ? 0.1 : 0)), p, false, { griff: [true, s < los] }); // prettier-ignore
     },
-    /** Mit bloßen Händen an den Flügeln; er bleibt in einem Stück. Nach fünf Sekunden fliegt er (jachid.js). */
+    /** Mit bloßen Händen an den Flügeln, in einem Stück; dann mit Salz ins Feuer (Sewachim 6:5) */
     spalten() {
-      const zieht = 0.13 * weich((s - 0.8) / 2.6),
-        hoch = weich((s - 4.4) / 0.6),
-        p = misch(P(0, -0.5, 1.1), P(0.1, -0.2, 1.4), hoch * (1 - weich((s - 5.8) / 1)));
-      if (s < 5) {
-        for (const k of [-1, 1]) halte(m, 'taubenleib', p.map((w, i) => w + r[i] * k * zieht * 0.5), d + k * zieht * 1.4, { roll: k * zieht * 2.4, k: 0.92 }); // prettier-ignore
-        if (s > 3.4) salzt(p, 0.2);
-      }
-      beide(
-        p.map((w, i) => (i === 1 ? w - 0.04 : w)),
-        0.2 + zieht,
-        s < 5,
-      );
+      const { wendet, los } = VOGELWURF.schissua,
+        offen = weich((s - 0.6) / 2.4),
+        stufe = Math.round(offen * 6),
+        p = wurfarm(P(0, -0.42, 1.1), wendet, los, 0.1);
+      if (s < los) halte(m, stufe ? 'gespalten_' + stufe : 'taubenleib', p, d);
+      if (s > 3.3 && s < 4.8) salzt(p, 0.2);
+      beide(p.map((w, i) => (i === 1 ? w - 0.05 : w)), 0.19 + 0.2 * offen, s < los); // prettier-ignore
     },
     zeigen() {
       const w = weich(s / 0.8);
@@ -763,6 +758,11 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
       arme(m, kamera, misch(P(-0.3, -1, 0.8), P(-0.03, -0.32, 0.72), w), misch(P(0.3, -0.52, 1), P(0.06, -0.36, 1), w), false, { griff: [true, true] }); // prettier-ignore
     },
   };
+  /** Ausholen über die Schulter und werfen: Bei »los« verlässt es die Hand, danach sinkt sie wieder. */
+  function wurfarm(halt, wendet, los, seite = 0.3) {
+    const auf = misch(halt, P(seite + 0.05, 0.02, 0.75), weich((s - wendet - 0.2) / (los - wendet - 0.35)));
+    return misch(misch(auf, P(seite, 0.16, 1.5), weich((s - los + 0.12) / 0.24)), P(0.34, -0.75, 1), weich((s - los - 0.5) / 0.8)); // prettier-ignore
+  }
   /** Salzkörner auf das, was man in der Hand hält (Wajikra 2:13) */
   function salzt(p, breit) {
     for (let i = 0; i < 12; i++) {

@@ -80,7 +80,7 @@ export function plaetzeFuer(ort, { opfer, art }) {
   if (AM_TIER[ort]) return AM_TIER[ort](...p, art);
   if (ort === 'schau-fleisch') return art === 'cattle' ? AM_TIER['schau-ring'](...p) : [[0, FLEISCHTISCH]];
   if (ort === 'schau-haken') return art === 'cattle' ? AM_TIER['schau-ring'](...p) : [[0, HAKENSICHT]];
-  if (ort === 'schau-asche') return [[0, FEST['schau-suedost']], [3.9, zu(165.2, 113.6, 160.2, 113.4, -0.5)]]; // prettier-ignore
+  if (ort === 'schau-asche') return [[0, FEST['schau-suedost']], [5.4, zu(164.6, 117, 161, 121.2, -0.4)]]; // prettier-ignore
   if (ort === 'schau-holacha')
     return [[0, opfer === 'chatat' ? zu(174, 92, 160, 112, 0.02) : zu(172.4, 74, 167.4, 60)]];
   if (ort === 'schau-zerika') return opfer === 'chatat' ? HOERNER : [[0, NORDOST], [7, SUEDWEST]]; // prettier-ignore

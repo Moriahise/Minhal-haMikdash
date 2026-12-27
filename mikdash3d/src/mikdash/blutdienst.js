@@ -15,10 +15,10 @@ const { sin, cos, min, max, floor } = Math,
   DUNKEL = '#661c18';
 const TON = ['#8c1216', '#7c1415', '#6c1514', DUNKEL];
 /** Farbe nach Alter: 0 = eben gesprengt, 1 = getrocknet */
-const ton = (alt) => TON[max(0, min(3, floor(alt * 4)))];
+export const ton = (alt) => TON[max(0, min(3, floor(alt * 4)))];
 const klemme = (v) => max(0, min(1, v));
 /** Feste, unregelmäßige Zahl von 0 bis 1 */
-const wuerfel = (i) => {
+export const wuerfel = (i) => {
   const v = sin(i * 91.7 + 13.1) * 9631.17;
   return v - floor(v);
 };
@@ -68,8 +68,9 @@ const MITTE = 2.95, // Höhe über dem Hof: deutlich unter dem Faden, der bei 29
  * Würfe an gegenüberliegenden Ecken ergeben so vier (Sewachim 5:4; 53b; Rambam, Maase HaKorbanot 5:6).
  * @param u 0 … 1: wie weit es sich ausgebreitet hat und herabgelaufen ist
  * @param alt 0 … 1: trocknet
+ * @param mitte Höhe über dem Hof
  */
-export function wurfspur(m, name, u = 1, alt = 0, saat = 0, klein = 1) {
+export function wurfspur(m, name, u = 1, alt = 0, saat = 0, klein = 1, mitte = MITTE) {
   const e = typeof name === 'string' ? ECKEN[name] : name,
     farbe = ton(alt),
     auf = klemme(u * 2.4) * klein,
@@ -88,7 +89,7 @@ export function wurfspur(m, name, u = 1, alt = 0, saat = 0, klein = 1) {
       s = saat * 40 + wand * 17 + e.sx * 3 + e.sy * 5,
       rand = (a, oben) => {
         const welle = 0.8 + 0.13 * sin(a * 9 + s) + 0.1 * sin(a * 21 + s * 2.3 + oben) + 0.06 * sin(a * 43 + s);
-        return MITTE + (oben ? 0.78 : -0.74) * Math.pow(1 - a * a, 0.7) * welle * auf;
+        return mitte + (oben ? 0.78 : -0.74) * Math.pow(1 - a * a, 0.7) * welle * auf;
       };
     for (let i = 0; i < N; i++) {
       const [a, b] = [i / N, (i + 1) / N],
@@ -103,7 +104,7 @@ export function wurfspur(m, name, u = 1, alt = 0, saat = 0, klein = 1) {
         wand,
         n,
         cos(a) * weit * BREIT * auf,
-        min(4.6, MITTE + sin(a) * weit * 1.15 * auf),
+        min(4.6, mitte + sin(a) * weit * 1.15 * auf),
         (0.02 + wuerfel(s + 90 + i) * 0.055) * (1.7 - weit * 0.75),
         1 + 0.9 * cos(a),
       );

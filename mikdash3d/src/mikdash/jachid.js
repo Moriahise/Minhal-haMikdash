@@ -1,8 +1,7 @@
 // Zwei der privaten Korbanot im Tageslauf, die kein Tier vom Ring sind: die Mincha und das Taubenpaar; dazu der Gang um den
 // Sowew zu den vier Hörnern. Die übrigen stehen in tageslauf.js (korbanJachid). Belege: src/dienste/mincha.js, ken.js,
 // chatat.js. ANNAHME: Wege, Tempo, Zahl der Helfer und der Tisch, an dem der Komez genommen wird.
-import { ECKEN, HOERNER, HORNFOLGE, RESTORT, STAND, blickZu, glied, hornspur, rest, wurfspur } from './blutdienst.js';
-import { VOGELORT, olaspur, taube, zeichneTaube } from './blutlehre.js';
+import { ECKEN, HOERNER, HORNFOLGE, RESTORT, blickZu, glied, hornspur } from './blutdienst.js';
 import { hoehe, planen, stelle } from './handlung.js';
 import { ALTAR, HOEHE } from './masse.js';
 import {
@@ -24,6 +23,7 @@ import {
   min,
   w,
 } from './szene.js';
+import { VOGELORT, VOGELZEIT, VOGEL_UNTEN, vogelfolge, vogelkohen, zeichneTaube } from './vogeldienst.js';
 
 const { sin, cos, PI } = Math,
   BODEN = HOEHE.kohanim,
@@ -91,11 +91,6 @@ function eigentuemer(id, t0, prop, gibt) {
     ], t0), T); // prettier-ignore
   return male(id, p, { role: 'visitor', frau: false });
 }
-/** Was vom Umgang oder von oben ins Feuer oder zur Asche fliegt; u 0 … 1 */
-function fliegt([x, y, z], [zx, zy, zz], u, r, farbe) {
-  if (u > 0 && u < 1)
-    m.ellipsoid(x + (zx - x) * u, y + (zy - y) * u, z + (zz - z) * u + 1.4 * sin(PI * u), r, r, r * 0.8, farbe, 8, 5);
-}
 
 /** Mincha: Hagascha an der Südwestecke, Kemiza, Haktara (Menachot 5:5–6; Rambam, Maasse HaKorbanot 13:12) */
 export function minchaJachid(id, t0) {
@@ -148,15 +143,11 @@ export function minchaJachid(id, t0) {
   if (T >= zweiter.ab) male(id + 2, stelle(zweiter, T));
 }
 
-/** Zwei Tauben: Chatat unten im Südwesten, Ola oben im Südosten (Sewachim 6:2–5) */
+/** Zwei Tauben: Chatat unten im Südwesten, Ola oben im Südosten (Sewachim 6:2–5); die Handgriffe stehen in vogeldienst.js. */
 export function kenJachid(id, t0, art) {
   const gibt = t0 + 66,
-    steh = w.steh,
-    unten = [STAND.suedwest[0] + 0.6, STAND.suedwest[1] - 0.7],
-    dU = blickZu(STAND.suedwest, ECKEN.suedwest),
     korb = [131.2, 97.4],
-    oben = [VOGELORT.x, VOGELORT.y],
-    dO = VOGELORT.d;
+    tut = (n, o = {}) => ({ h: VOGELZEIT[n], d: /^(melika|hasaa|mizui)$/.test(n) ? VOGEL_UNTEN.d : VOGELORT.d, vogel: 'tut', n, ...o }); // prettier-ignore
   const plan = planen(
     KAMMER,
     [
@@ -165,19 +156,18 @@ export function kenJachid(id, t0, art) {
       { h: 2, d: OST, prop: 'korb' },
       { w: [...NACH_WESTEN, [131.2, 99]], n: 'traegt' },
       { h: 3, d: NORD, clip: 'Work', prop: undefined, n: 'stellt' },
-      { w: [unten], v: 1.8, vogel: 'geht' },
-      { h: 7, d: dU, clip: 'Work', vogel: 1, n: 'melika' },
-      { h: 3, d: dU, vogel: 1, n: 'hasaa' },
-      { h: 7, d: dU, vogel: 1, n: 'mizui' },
-      { w: [[131.2, 99]], v: 1.8, vogel: 'geht' },
+      { w: [[VOGEL_UNTEN.x, VOGEL_UNTEN.y]], v: 1.8, vogel: 'ganz' },
+      tut('melika', { clip: 'Work' }),
+      tut('hasaa'),
+      tut('mizui'),
+      { w: [[131.2, 99]], v: 1.8, vogel: 'haengt' },
       { h: 4, d: NORD, clip: 'Work', n: 'zweite' },
-      { w: [[131.4, 124], [146, 127.2], [163.4, 126.6], ...AUF_DEN_SOWEW, vorHorn('suedost').p, oben], vogel: 'geht', n: 'hinauf' }, // prettier-ignore
-      { h: 7, d: dO, clip: 'Work', vogel: 1, n: 'melika2' },
-      { h: 7, d: dO, vogel: 1, n: 'dam' },
-      { h: 5, d: dO, vogel: 1, n: 'rosch' },
-      { h: 5, d: dO, vogel: 1, n: 'mura' },
-      { h: 5, d: dO, clip: 'Work', vogel: 1, n: 'schissua' },
-      { h: 3, d: dO, n: 'wirft' },
+      { w: [[131.4, 124], [146, 127.2], [163.4, 126.6], ...AUF_DEN_SOWEW, vorHorn('suedost').p, [VOGELORT.x, VOGELORT.y]], vogel: 'ganz', n: 'hinauf' }, // prettier-ignore
+      tut('melika2', { clip: 'Work' }),
+      tut('dam'),
+      tut('rosch'),
+      tut('mura'),
+      tut('schissua', { clip: 'Work' }),
       // »Sie steigen hinauf und kehren auf der Ferse um«: Die Ola vom Vogel gehört zu den dreien (Sewachim 6:3)
       { w: [vorHorn('suedost').p, ...AUF_DEN_SOWEW.toReversed(), [168.6, 122], VOR_KAMMER, KAMMER] },
     ],
@@ -185,16 +175,20 @@ export function kenJachid(id, t0, art) {
   );
   const z = plan.zeit,
     chef = eigentuemer(id, t0, 'korb', gibt),
-    p = T < plan.ab ? null : stelle(plan, T);
+    p = T < plan.ab ? null : stelle(plan, T),
+    { vogel, n } = p?.s ?? {};
   // Wer mit seinen Augen sieht, hält den Vogel selbst (haende.js).
-  if (p?.s.vogel && AUGE.id === id + 1) male(id + 1, { ...p, prop: 'taube' });
-  else if (p?.s.vogel) {
-    taube({ m, steh, id: id + 1, art }, p.x, p.y, hoehe(p.x, p.y), p.d, p.geht ? { clip: 'Carry', bewegt: true } : p.s.clip ? { clip: p.s.clip } : undefined); // prettier-ignore
+  if (vogel && AUGE.id === id + 1) male(id + 1, { ...p, prop: 'taube' });
+  else if (vogel === 'tut') vogelkohen(m, { steh: w.steh, id: id + 1, art, zeit: T }, n, p.vor);
+  else if (vogel) {
+    const h = hoehe(p.x, p.y);
+    w.steh(id + 1, p.x, p.y, { z: h, dreh: p.d, clip: 'Carry', bewegt: true });
+    zeichneTaube(m, p.x + sin(p.d) * 0.86, p.y + cos(p.d) * 0.86, h + 2.2, p.d, art, 1.25, { kopf: vogel });
   } else male(id + 1, p);
-  const imKorb = (q, n) => {
+  const imKorb = (q, anzahl) => {
     if (!q || q.prop !== 'korb') return;
     const h = hoehe(q.x, q.y) + 2.18;
-    for (let i = 0; i < n; i++)
+    for (let i = 0; i < anzahl; i++)
       zeichneTaube(m, q.x + sin(q.d) * 0.95 + cos(q.d) * (i ? 0.2 : -0.2), q.y + cos(q.d) * 0.95 - sin(q.d) * (i ? 0.2 : -0.2), h, q.d + (i ? 0.6 : -0.7), art); // prettier-ignore
   };
   imKorb(chef, 2);
@@ -203,21 +197,7 @@ export function kenJachid(id, t0, art) {
     const [x, y] = korb;
     m.cylinder(x, y, BODEN, 0.3, 0.2, '#a67c45', 18, 0.42);
     if (T < z.zweite + 2) zeichneTaube(m, x, y, BODEN + 0.08, 0.5, art);
-    if (T > z.zweite) m.ellipsoid(x + 0.16, y + 0.05, BODEN + 0.16, 0.17, 0.13, 0.09, '#d9d6d0', 10, 5); // die Chatat; sie wird gegessen
+    if (T > z.zweite) zeichneTaube(m, x + 0.16, y + 0.05, BODEN + 0.06, 2.4, art, 1, { kopf: 'haengt' }); // die Chatat; sie wird gegessen
   }
-  const spur = T - z.hasaa - 1.6,
-    trocknet = klemme(spur / 240);
-  if (T < z.ende) {
-    if (spur > 0) wurfspur(m, 'suedwest', spur / 2.5, trocknet, 8, 0.34);
-    if (T > z.mizui + 1.5) rest(m, 0.45 * klemme((T - z.mizui - 1.5) / 4), trocknet);
-    olaspur(m, (T - z.dam - 1.4) / 3);
-  }
-  const hand = [oben[0] + sin(dO) * 0.8, oben[1] + cos(dO) * 0.8, ALTAR.z + ALTAR.sowew + 2.3],
-    feuer = [155.4, 81, FEUER],
-    asche = [161.6, 114.4, BODEN + 0.03];
-  fliegt(hand, feuer, (T - z.rosch - 3) / 1.1, 0.08, '#b9b8b8');
-  fliegt(hand, asche, (T - z.mura - 3) / 1.3, 0.1, '#b9a58c');
-  fliegt(hand, feuer, (T - z.wirft) / 1.1, 0.18, '#d9d6d0');
-  if (T > z.mura + 4.3 && T < z.ende)
-    for (let i = 0; i < 9; i++) m.ellipsoid(asche[0] + sin(i * 2.3) * 0.36, asche[1] + cos(i * 1.9) * 0.32, asche[2], i % 2 ? 0.15 : 0.06, i % 2 ? 0.06 : 0.15, 0.02, i % 2 ? '#cfd0d2' : '#a7a9ad', 6, 3); // prettier-ignore
+  if (T < z.ende) vogelfolge(m, (name) => T - z[name], art, T);
 }

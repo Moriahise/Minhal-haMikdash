@@ -477,8 +477,8 @@ export const PUNKTE_KEN = [
     titel: 'Kropf und Federn',
     he: 'מֻרְאָתוֹ בְּנֹצָתָהּ',
     ort: 'schau-asche',
-    text: 'Den Kropf nimmt er heraus, mit Haut, Federn und Gedärm daran, und wirft ihn hinab zum Platz der Asche, östlich der Rampe.',
-    quelle: 'Wajikra 1:16; Sewachim 6:5; Rambam, Maasse HaKorbanot 6:21',
+    text: 'Den Kropf nimmt er heraus, mit Haut, Federn und Gedärm daran, und wirft ihn hinab zum Platz der Asche, östlich der Rampe. Manchmal fliegt er mehr als dreißig Ellen.',
+    quelle: 'Wajikra 1:16; Sewachim 6:5; 64a; Tamid 1:4; Rambam, Maasse HaKorbanot 6:21',
   },
   {
     id: 'k-schissua',

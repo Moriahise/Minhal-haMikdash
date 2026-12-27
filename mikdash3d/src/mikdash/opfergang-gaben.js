@@ -4,13 +4,13 @@
 //
 // ANNAHME sind Tisch, Ofen und ihr Platz im Hof Jisraels, Form und Größe der Geräte und das Tempo der Hände.
 import { HOF, imHof } from '../kern/unterkunft.js';
-import { ECKEN, STAND, blickZu, glied, guss, rest, wurfspur } from './blutdienst.js';
-import { VOGELORT, olaspur, taube, zeichneTaube } from './blutlehre.js';
+import { ECKEN, glied, guss } from './blutdienst.js';
 import { arme } from './haende.js';
 import { aufWeg, laenge } from './handlung.js';
 import { ALTAR, HOEHE, SCHOFAROT, standhoehe } from './masse.js';
 import { BRONZE, GOLDM, SILBER } from './stoffe.js';
 import { krug, lewona, zeichneHof } from './unterkunft.js';
+import { VOGELORT, vogelfolge, vogelkohen, zeichneTaube } from './vogeldienst.js';
 
 const { sin, cos, min, max, PI } = Math,
   OST = PI / 2,
@@ -348,62 +348,23 @@ export function zeichneGabe(m, o) {
   }
   /** Chatat: im Südwesten, der Vogel bleibt in seiner Hand (Sewachim 6:4; 64b) */
   function unten() {
-    const th = t('k-hasaa'),
-      tm = t('k-mizui'),
-      ort = [STAND.suedwest[0] + 0.6, STAND.suedwest[1] - 0.7],
-      dreh = blickZu(STAND.suedwest, ECKEN.suedwest),
-      hier = ['k-chatat', 'k-hasaa', 'k-mizui'].some(bei);
-    if (th > 1.6) wurfspur(m, 'suedwest', (th - 1.6) / 2.5, th > 60 ? 0.4 : 0.15, 8, 0.34);
-    if (tm > 1.5) rest(m, 0.45 * klemme((tm - 1.5) / 4), 0.3);
-    if (!hier) return;
-    // Er sprengt mit dem Vogel selbst, ohne Gefäß.
-    const schwung = bei('k-hasaa') ? sin(klemme((th - 0.8) / 1.1) * PI) * 0.35 : 0;
-    taube({ m, steh, id: ID, art }, ort[0] + sin(dreh) * schwung, ort[1] + cos(dreh) * schwung, HOEHE.kohanim, dreh, bei('k-chatat') && s > 2 && s < 7 ? { clip: 'Work' } : undefined); // prettier-ignore
-    if (bei('k-mizui') && tm > 0.8 && tm < 6)
-      for (let i = 0; i < 4; i++) {
-        const w = (zeit * 0.9 + i / 4) % 1;
-        m.ellipsoid(ECKEN.suedwest.x - 0.35, ECKEN.suedwest.y + 0.35, ALTAR.z + 2.6 - (2.6 - ALTAR.jesod) * w * w, 0.025, 0.025, 0.05, '#8c1216', 6, 4); // prettier-ignore
-      }
-    if (bei('k-hasaa') && th > 2) m.label('vogelblut', 'unter dem roten Faden', ECKEN.suedwest.x - 0.6, ECKEN.suedwest.y + 0.6, ALTAR.z + ALTAR.faden + 1.2, 'mikdash', 'altar'); // prettier-ignore
+    const tat = [['k-chatat', 'melika'], ['k-hasaa', 'hasaa'], ['k-mizui', 'mizui']].find(([p]) => bei(p))?.[1]; // prettier-ignore
+    if (tat) vogelkohen(m, { steh, id: ID, art, zeit }, tat, max(0, s));
+    if (bei('k-hasaa') && s > 2) m.label('vogelblut', 'unter dem roten Faden', ECKEN.suedwest.x - 0.6, ECKEN.suedwest.y + 0.6, ALTAR.z + ALTAR.faden + 1.2, 'mikdash', 'altar'); // prettier-ignore
   }
   /** Ola: oben auf dem Umgang, im Südosten (Sewachim 6:5) */
   function oben() {
-    const tw = t('k-sowew'),
-      td = t('k-dam'),
-      tr = t('k-rosch'),
-      tk = t('k-mura'),
-      ts = t('k-schissua'),
-      zs = ALTAR.z + ALTAR.sowew,
-      { x, y, d: dreh } = VOGELORT;
-    olaspur(m, (td - 1.4) / 3);
-    if (!['k-sowew', 'k-ola', 'k-dam', 'k-rosch', 'k-mura', 'k-schissua'].some(bei)) return;
+    const PUNKT = { hasaa: 'k-hasaa', mizui: 'k-mizui', dam: 'k-dam', rosch: 'k-rosch', mura: 'k-mura', schissua: 'k-schissua' }, // prettier-ignore
+      { x, y, z: zs, d: dreh } = VOGELORT;
+    vogelfolge(m, (n) => t(PUNKT[n]), art, zeit);
     if (bei('k-sowew')) {
-      const w = unterwegs([[157.6, ALTAR.y1 - 1.45], [x + 0.2, ALTAR.y1 - 1.45], [x, y]], (tw - 0.5) * 1.5); // prettier-ignore
-      return taube(
-        { m, steh, id: ID },
-        w.x,
-        w.y,
-        zs,
-        w.geht ? w.d : dreh,
-        w.geht ? { clip: 'Carry', geht: true } : undefined,
-      );
+      const w = unterwegs([[157.6, ALTAR.y1 - 1.45], [x + 0.2, ALTAR.y1 - 1.45], [x, y]], (s - 0.5) * 1.5), // prettier-ignore
+        dw = w.geht ? w.d : dreh;
+      steh(ID, w.x, w.y, { z: zs, dreh: dw, ...(w.geht ? { clip: 'Carry', bewegt: true } : { clip: 'CarryIdle' }) });
+      return zeichneTaube(m, w.x + sin(dw) * 0.86, w.y + cos(dw) * 0.86, zs + 2.2, dw, art, 1.25);
     }
-    /** Etwas fliegt von seiner Hand nach z; u 0 … 1 */
-    const flug = (u, ziel, r, farbe) => {
-      if (u <= 0 || u >= 1) return;
-      const p = misch([x + sin(dreh) * 0.8, zs + 2.3, y + cos(dreh) * 0.8], [ziel[0], ziel[2], ziel[1]], u);
-      m.ellipsoid(p[0], p[2], p[1] + 1.4 * sin(PI * u), r, r, r * 0.8, farbe, 8, 5);
-    };
-    const feuer = [155.4, 81, FEUER],
-      asche = [160.2, 113.4, HOEHE.kohanim + 0.03],
-      hat = !(bei('k-schissua') && ts > 6);
-    const o2 = { clip: ['k-ola', 'k-schissua'].some(bei) && s > 1.5 && s < 6 ? 'Work' : undefined };
-    if (hat) taube({ m, steh, id: ID, art }, x, y, zs, dreh, o2.clip ? o2 : undefined);
-    else steh(ID, x, y, { z: zs, dreh });
-    if (bei('k-rosch')) flug((tr - 4.5) / 1.1, feuer, 0.08, '#b9b8b8');
-    if (bei('k-mura')) flug((tk - 3) / 1.3, asche, 0.1, '#b9a58c');
-    if (tk > 4.3) for (let i = 0; i < 13; i++) m.ellipsoid(asche[0] + sin(i * 2.3) * 0.4, asche[1] + cos(i * 1.9) * 0.36, asche[2], i % 2 ? 0.17 : 0.06, i % 2 ? 0.06 : 0.17, 0.02, i % 2 ? '#cfd0d2' : '#a7a9ad', 6, 3); // prettier-ignore
-    if (bei('k-schissua')) flug((ts - 6) / 1.1, feuer, 0.18, '#d9d6d0');
-    if (bei('k-dam') && td > 2) m.label('vogelblut', 'über dem roten Faden', ECKEN.suedost.x + 0.8, ECKEN.suedost.y - 2.5, ALTAR.z + ALTAR.hoerner + 1.2, 'mikdash', 'altar'); // prettier-ignore
+    const tat = bei('k-ola') ? 'melika2' : Object.keys(PUNKT).find((n) => !['hasaa', 'mizui'].includes(n) && bei(PUNKT[n])); // prettier-ignore
+    if (tat) vogelkohen(m, { steh, id: ID, art, zeit }, tat, max(0, s));
+    if (bei('k-dam') && s > 2) m.label('vogelblut', 'über dem roten Faden', ECKEN.suedost.x + 0.8, ECKEN.suedost.y - 2.5, ALTAR.z + ALTAR.hoerner + 1.2, 'mikdash', 'altar'); // prettier-ignore
   }
 }
