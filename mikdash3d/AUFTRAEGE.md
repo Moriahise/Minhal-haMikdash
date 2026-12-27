@@ -271,7 +271,8 @@ Auftrag vom selben Tag; Einzelheiten und Quellen in [`PLAN.md`](PLAN.md), »Ger�
 (`daten/fahrplan.js`, `kern/rollen/fahrplan.js`, `mikdash/opfergang.js`, `oberflaechen/erleben/fahrplan.js`). Als Nächstes 5.3 c.
 
 Zwischendurch, auf Wunsch: Wer in »Erleben« einen Dienst wählt, steht sofort mit Blick auf die Handelnden und geht mit dem
-Dienst von Ort zu Ort, bis er selbst losgeht (`erleben/zuschauer.js`).
+Dienst von Ort zu Ort, bis er selbst losgeht (`erleben/zuschauer.js`). Die beiden Menora-Dienste beginnen dort, wo der Kohen
+in den Heichal tritt (`einstieg` in `betrachten/dienstblicke.js`); der Platz zeigt alle sieben Arme.
 
 **Grundlagen für 5.4 bis 5.6 und Etappe 8:** die Sammlungen des Auftraggebers, `korbanot-bamikdash` (Korbanot),
 `Nigunei-HaMo-adim-veSeder-Ha-Avodot` (Feste und Awodot) und `Ge-ulla-Mikdasch` (künftiger Tempel nach »Mischkenei Eljon«).

@@ -12,7 +12,7 @@ import { naechsterDienst } from '../../simulation/zeit.js';
 import { H, W } from '../../ui/karte.js';
 import { begleitung } from '../erklaerung.js';
 import { themenname } from '../themen/themen.js';
-import { fuerSchirm, stationen } from './dienstblicke.js';
+import { einstieg, fuerSchirm, stationen } from './dienstblicke.js';
 
 const HOCHKANT = matchMedia('(max-width: 700px) and (orientation: portrait)');
 const FLACH = matchMedia('(orientation: landscape) and (max-height: 500px)');
@@ -194,12 +194,12 @@ function zeigeGeschehen() {
   save();
   fahreZu(events[activeIndex()]);
 }
-/** Springt an den Beginn des Dienstes. */
+/** Springt an den Beginn des Dienstes, dorthin, wo geschieht, was im Menü steht. */
 export function zeigeDienst(i) {
   const e = events[i];
   if (!e) return;
   loeseWahl();
-  sim.h = e.h;
+  sim.h = e.h + einstieg(e) / 3600;
   zeigeGeschehen();
 }
 export function zeigeNaechsten() {

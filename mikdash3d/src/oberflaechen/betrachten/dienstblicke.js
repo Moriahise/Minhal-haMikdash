@@ -46,7 +46,7 @@ const BLICKE = [
   [/^Dishun/, TOR, [38, INNEN]],
   [/^Shechitat HaTamid/, RING_FRUEH, [42, ECKE_NO], [62, ECKE_SW], [97, ZURUECK]],
   [/^Tamid · Nachmittag/, RING_ABEND, [28, ECKE_NO], [47, ECKE_SW], [82, ZURUECK]],
-  [/^Hatavat 2/, NORDEN],
+  [/^Hatavat 2/, NORDEN, [50, INNEN], [250, NORDEN]],
   [/^Haktarat Ketoret/, KIJOR, [52, TOR], [69, INNEN]],
   [/^Ketoret (?!lifnai)/, FEUER, [36, KIJOR], [66, TOR], [86, INNEN]],
   [/^Birkat Kohanim/, STUFEN],
@@ -57,6 +57,15 @@ const BLICKE = [
   [/^Ketoret lifnai/, KIJOR],
   [/^Kriat HaTorah/, VORLESUNG],
 ];
+/**
+ * Wer im Menü »Menora« wählt, will die Menora sehen, nicht erst den Weg dorthin oder die Tische im Norden. Diese Dienste
+ * beginnen darum nach so vielen Sekunden, wenn der Kohen in den Heichal tritt.
+ */
+const EINSTIEG = [
+  [/^Dishun/, 52],
+  [/^Hatavat 2/, 52],
+];
+export const einstieg = (e) => EINSTIEG.find(([muster]) => muster.test(e.title))?.[1] ?? 0;
 /** Stationen eines Dienstes: [{ ab: Sekunden, blick }]; leer, wenn der vorhandene Blick genügt. */
 export function stationen(e, vorhanden) {
   const zeile = BLICKE.find(([muster]) => muster.test(e.title.replace(/[’‘`]/g, "'")));

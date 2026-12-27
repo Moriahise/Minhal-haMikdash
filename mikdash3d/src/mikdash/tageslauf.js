@@ -1165,7 +1165,7 @@ function lampen(a, D, wer = 3483) {
   zeige(wer, a, a + D, KAMMER, [
     { w: [VOR_KAMMER, [133, 121], ...INS_HAUS, [80, 74.6]] },
     { w: [[77.4, 75]], v: 1.2, hub: 0.9 },
-    { h: 40, min: 7, d: WEST - 0.4, clip: 'Work', hub: 0.9 },
+    { h: 180, min: 7, d: WEST - 0.4, clip: 'Work', hub: 0.9 }, // je Lampe wie bei den ersten fünf: ausräumen, Docht, Öl, anzünden
     { w: [[80, 74.6]], v: 1.2 },
     { h: 1, d: WEST },
     { w: [...AUS_DEM_HAUS, ...ZUR_KAMMER] },

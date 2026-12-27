@@ -587,6 +587,37 @@ async function zuschauen(s, pruefe) {
   pruefe('wer weggegangen ist, wird nicht zurückgeholt', Math.hypot(vorher.x - nachher.x, vorher.y - nachher.y) < 0.5);
   await s.evaluate(() => P.zeigeDienst(P.e.events.findIndex((e) => /^Dishun/.test(e.title))));
   pruefe('beim Dischun steht man im Heichal', (await bei(80, 2)) && (await auge(s)).x < 100, await auge(s));
+  // Wer im Menü »Menora« wählt, steht sofort vor ihr, und jemand richtet die Lampen.
+  for (const [name, titel] of [
+    ['Menora · fünf Lichter', '^Dishun'],
+    ['Menora · zwei Lichter', '^Hatavat 2'],
+  ]) {
+    await s.evaluate(() => P.e.setDay('2026-06-10', 14));
+    await stelle(s, 'Ezrat Naschim');
+    await s.click('.bt-dienst');
+    if (!(await eintrag(s, name).count())) await eintrag(s, 'Alle Dienste des Tages').click();
+    await eintrag(s, name).click();
+    const da = await s
+      .waitForFunction(
+        (t) =>
+          new RegExp(t).test(P.e.events[P.a.mikdash.szene]?.title) &&
+          Math.hypot(P.a.mikdash.camera.ich.auge[0] - 69, P.a.mikdash.camera.ich.auge[2] - 68.5) < 1,
+        titel,
+        { timeout: 15000 },
+      )
+      .then(
+        () => true,
+        () => false,
+      );
+    pruefe(`»${name}« führt sofort vor die Menora`, da, await auge(s));
+    await s.evaluate(() => {
+      P.e.sim.running = false;
+      P.e.sim.h = P.e.events[P.a.mikdash.szene].h + 90 / 3600;
+    });
+    await warte(s, 1200);
+    const x = (await auge(s)).x;
+    pruefe(`»${name}«: man bleibt dort`, x < 100, x);
+  }
 }
 // ---- Die Nachtwache mitspielen (die Regeln selbst prüft tests/wache.mjs) ----
 const aufgabe = (s) =>

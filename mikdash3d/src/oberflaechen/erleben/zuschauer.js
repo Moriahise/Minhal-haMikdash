@@ -16,6 +16,7 @@ const KOMMEN = zu(131, 125, 160, 130), // die Kohanim kommen aus ihrer Kammer im
   NORDEN = zu(152, 45, 147, 22), // Haken, Tische und die Reihe der Träger
   TOR = zu(123, 50, 130, 78), // zwischen Ulam und Misbeach
   INNEN = zu(92, 64, 78, 71),
+  MENORA = zu(69, 68.5, 76.8, 74.2), // alle sieben Arme, dahinter auf dem Stein der Kohen; links das Tor, durch das er kommt
   SCHULCHAN = zu(88, 70, 77, 61),
   PAR = zu(142, 45, 132, 57), // Jom Kippur: der Stier zwischen Ulam und Misbeach
   SEIRIM = zu(150, 38, 164, 48), // Jom Kippur: die zwei Böcke
@@ -44,10 +45,10 @@ const PLAETZE = [
   [/^(Payis|Kriat Shma)/, ZUR_GASIT, [11, GASIT]],
   [/^'Barkai'/, zu(81, 26, 81, 0, 0.3)],
   [/^Bringen des Tamid/, zu(142, 124, 118, 122)],
-  [/^Dishun/, KOMMEN, [16, TOR], [50, INNEN]],
+  [/^Dishun/, KOMMEN, [16, TOR], [50, MENORA]],
   [/^Shechitat HaTamid/, RING_FRUEH, [41, ECKE_NO], [62, ECKE_SW], [97, NORDEN]],
   [/^Tamid · Nachmittag/, RING_ABEND, [28, ECKE_NO], [47, ECKE_SW], [82, NORDEN]],
-  [/^Hatavat 2/, NORDEN, [58, INNEN], [106, NORDEN]],
+  [/^Hatavat 2/, NORDEN, [50, MENORA], [250, NORDEN]],
   [/^Haktarat Ketoret/, KOMMEN, [18, VORUEBER], [48, TOR], [67, INNEN]],
   [/^Ketoret (?!lifnai)/, KOMMEN, [18, RAMPE], [42, KOMMEN], [56, VORUEBER], [70, TOR], [90, INNEN]],
   [/^Birkat Kohanim/, zu(131, 98, 115, 70, 0.08)],
