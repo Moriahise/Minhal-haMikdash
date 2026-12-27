@@ -318,6 +318,9 @@ Keritot 6a–b, Jeruschalmi Joma 4:5, Rambam, Klei HaMikdasch 2 und Temidin 3. D
 
 ### Geräte an ihrem Platz
 
+**Umgesetzt mit Paket 5.3 b** (27. Dezember 2026); die letzte Spalte zeigt den Stand davor. Regeln und Annahmen stehen in
+[`QUELLEN.md`](QUELLEN.md), »Geräte, Kijor und Kanal« und »Der Fahrplan mit einem Opfer«.
+
 | Platz                           | Was dort liegt                                                                                   | Quelle                   | Heute im Modell                                            |
 | ------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------ | ---------------------------------------------------------- |
 | **Winkel westlich der Rampe**   | die silberne Schaufel (Machta) für die Asche                                                     | Tamid 1:4                | **fehlt am Platz**, erst in der Hand und dort klein        |

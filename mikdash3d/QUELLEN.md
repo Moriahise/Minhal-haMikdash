@@ -283,6 +283,49 @@ Lehrtafeln, die den Vorgang an seiner Stelle zeigen (`src/mikdash/blutlehre.js`)
 `Nigunei-HaMo-adim-veSeder-Ha-Avodot` und `Ge-ulla-Mikdasch`. Übernommen wird daraus nur, was dort als bestätigt
 gekennzeichnet und im hebräischen Text nachgelesen ist.
 
+## Der Fahrplan mit einem Opfer
+
+Grundlage ist der Ablauf, den der Auftraggeber zusammengestellt hat (»Ablauf einer Opferdarbringung im Beit HaMikdasch«, 63
+Punkte, eine Tafel der Opferarten, 44 Punkte zum Korban Pessach). Jeder Punkt steht mit Text und Quelle in
+[`src/daten/fahrplan.js`](src/daten/fahrplan.js); alle Stellen sind im hebräischen Text nachgelesen.
+
+| Was                | Regel                                                                                                                         | Quelle                                            |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Semicha            | mit beiden Händen auf dem Kopf, mit ganzer Kraft, nur der Eigentümer selbst; gleich danach wird geschlachtet                  | Menachot 9:8; Rambam, Maasse HaKorbanot 3:13–14   |
+| Eine Frau          | bringt ihr Korban wie ein Mann, stützt sich nicht auf; bei der Tenufa schwingt der Kohen für sie                              | Menachot 9:8; Kidduschin 1:8; Tosefta Arachin 2:1 |
+| Schlachten         | darf auch ein Jisrael; vom Empfangen an dienen nur Kohanim                                                                    | Sewachim 3:1; 2:1                                 |
+| Tenufa             | im Osten, die Teile auf den Händen des Eigentümers, die des Kohen darunter                                                    | Menachot 5:6; Rambam, Maasse HaKorbanot 9:6–8     |
+| Begleitopfer       | bei Ola, Schelamim und Toda; nicht bei Chatat und Ascham                                                                      | Bamidbar 15:3–10; Menachot 9:6                    |
+| Siegel             | gezahlt wird bei Jochanan, eingetauscht bei Achija                                                                            | Schekalim 5:3–4                                   |
+| Frist              | Schelamim zwei Tage und die Nacht dazwischen; Toda einen Tag und die Nacht, bis Mitternacht                                   | Sewachim 5:6–7                                    |
+| Nacht in Jerusalem | nach dem Opfer bleibt man über Nacht                                                                                          | Devarim 16:7; Sifrei Devarim 134:2                |
+| Korban Pessach     | drei Gruppen, Reihen mit goldenen und silbernen Gefäßen, Hallel; ohne Semicha, ohne Begleitopfer; ganz am Spieß gebraten      | Pessachim 5:5–10; 7:1; Rambam, Korban Pessach 1   |
+| Tag                | ein gewöhnliches Opfer eines Einzelnen nie am Schabbat; der Fahrplan sucht den nächsten Werktag und zu Pessach den 14. Nissan | Temura 2:1; Schemot 12:6                          |
+
+**Zwei Festlegungen zur Reihenfolge:** Man taucht unter, _bevor_ man den Hof betritt (Joma 3:3); in der Vorlage stand die Tevila
+nach den fünfzehn Stufen. Und das Übrige wird erst nach der Nacht in Jerusalem verbrannt (Wajikra 7:17).
+
+**Annahmen:** der Hof in Jerusalem mit Mikwe, Gehege, Feuer und Zelt, seine Lage und der Gelehrte darin; die Plätze von
+Jochanan und Achija; dass die Prüfer der Tiere gerade am Hof Jisraels stehen; der Tisch für Mehl, Öl und Salz; welcher Ring es
+ist; die Blickrichtung bei Schelamim, die an die Ola angelehnt ist. Damit man die Dienste sieht, steht man näher, als ein
+Jisrael sonst darf (Kelim 1:8); der Punkt sagt das dazu.
+
+**Nicht gespielt** wird, was einem Kohen vorbehalten ist: Der Pilger sieht zu. Der Gottesname steht nirgends ausgeschrieben.
+Der Fahrplan ist zum Lernen da, er ist keine Anleitung zur Ausführung.
+
+## Geräte, Kijor und Kanal
+
+| Was               | Regel                                                            | Quelle                   |
+| ----------------- | ---------------------------------------------------------------- | ------------------------ |
+| Silberne Schaufel | liegt im Winkel zwischen Rampe und Altar, westlich der Rampe     | Tamid 1:4                |
+| Silberner Tisch   | trägt die Geräte des Dienstes; am Morgen gefüllt, am Abend leer  | Schekalim 6:4; Tamid 3:4 |
+| Teni und Kus      | bleiben zwischen Entaschen und Ketoret im Heichal stehen         | Tamid 3:6; 3:9; 6:1      |
+| Kijor             | zwölf Hähne; man heiligt sich im Stehen, darum keine Sitze       | Joma 3:10; Sewachim 19b  |
+| Kanal             | fließt durch den Hof; Blut, Wein und Wasser kommen in den Kidron | Middot 3:2; Joma 5:6     |
+
+**Annahmen:** wo Schaufeln, Haken und der große Pesachter neben der Rampe lehnen; Form und Verlauf der Rinne am Kijor und des
+Kanals unter dem Pflaster; Zahl und Ordnung der Geräte auf dem Tisch.
+
 ## Bewusst nicht gezeigt
 
 - Das Blut an der Parochet und am goldenen Altar steht bisher nur im Text; zu sehen ist, was davon draußen auf den westlichen
