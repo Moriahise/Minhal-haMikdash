@@ -312,7 +312,7 @@ Keritot 6a–b, Jeruschalmi Joma 4:5, Rambam, Klei HaMikdasch 2 und Temidin 3. D
   (Schemot 30:37–38; Rambam 2:9). Wer sie zum Lernen macht, ist straffrei (Rambam 2:10); ob es erlaubt ist, fragt man einen Rav.
   Die Rolle ist deshalb Zusehen und Helfen im Bild, ohne Umrechnung auf heutige Mengen. Der Hinweis steht immer dabei.
 - **Der tägliche Dienst** (Los der Neuen, Kaf und Basach, Glut in Silber und dann in Gold, Magrefa, »Hakter!«, alle ziehen sich
-  zurück) gehört in 5.3 c. Das Streuen geschieht sanft, »wie einer, der feines Mehl siebt« (Rambam, Temidin 3:8).
+  zurück) ist mit 5.3 c umgesetzt, als Rolle »Tamid am Morgen«. Das Streuen geschieht sanft, »wie einer, der feines Mehl siebt« (Rambam, Temidin 3:8).
 - **Künftiger Tempel:** Rezeptur und Dienst bleiben gleich. Offen sind Pflanzen, Gewicht, das Kraut und die Gestalt des Altars
   (Etappe 8); sie werden als offen gezeigt.
 

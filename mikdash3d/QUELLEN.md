@@ -313,6 +313,33 @@ Jisrael sonst darf (Kelim 1:8); der Punkt sagt das dazu.
 **Nicht gespielt** wird, was einem Kohen vorbehalten ist: Der Pilger sieht zu. Der Gottesname steht nirgends ausgeschrieben.
 Der Fahrplan ist zum Lernen da, er ist keine Anleitung zur Ausführung.
 
+## Das Tamid am Morgen zum Mitspielen
+
+Vierzig Schritte nach Mischna Tamid 2–7, jeder mit Text und Quelle in [`src/daten/tamid.js`](src/daten/tamid.js). Bei jedem
+Schritt nimmt man den Platz des Kohen ein, der ihn an diesem Tag im Tagesablauf wirklich tut.
+
+| Was               | Regel                                                                                                           | Quelle                           |
+| ----------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| Holz              | alles ist recht außer Ölbaum und Weinstock; üblich sind Feige, Nussbaum und Ölholz                              | Tamid 2:3; 29b                   |
+| Ort der Schechita | am Morgen am Ring im Nordwesten, das Gesicht nach Westen; nicht vor dem Öffnen des großen Tores                 | Tamid 4:1; 3:7                   |
+| Lamm              | man hält Vorder- und Hinterbein zusammen und bindet es nicht                                                    | Tamid 4:1; 31b                   |
+| Lampen            | fünf zuerst, dann das Blut, dann die zwei; so spürt der Hof den Dienst immer wieder                             | Joma 33a–b; Rambam, Temidin 3:16 |
+| Glut              | mit Silber geschöpft, unten in Gold umgeschüttet; was danebenfällt, kehrt man in den Kanal                      | Tamid 5:5; Joma 4:4              |
+| Magrefa           | zwischen Ulam und Altar geworfen; in Jerusalem hört man den anderen nicht                                       | Tamid 5:6                        |
+| Ketoret           | auf den Ruf des Memune, von hinten beginnend, sanft wie einer, der feines Mehl siebt; niemand sonst ist im Haus | Tamid 6:3; Rambam, Temidin 3:3–9 |
+| Wein              | an der Südwestecke auf den Jesod; der Segan schwenkt die Tücher, das Lied beginnt                               | Tamid 7:3; Bamidbar 28:7         |
+
+**Reihenfolge:** Wo Mischna und Rambam (Temidin 6:1–5) verschieden ordnen, gilt hier die Mischna. Die zwei Lampen stehen nach
+Abba Schaul und Rambam vor dem Ketoret; Tamid 6:1 zählt sie erst beim Eintritt zum Ketoret.
+
+**Annahmen:** das Tempo jeder Handlung und die Haltung der Hände; von welchem Dach man nach der Morgenröte sieht; welche zwei
+Lampen »die östlichen« sind, wenn der Leuchter von Norden nach Süden steht (hier die mittlere und ihre Nachbarin); Tonhöhe der
+Trompeten und Klang der Magrefa. Damit man sieht, was die Hände tun, tritt man am goldenen Altar und am Haken näher heran als
+die Figur im Tagesablauf.
+
+**Nicht gespielt** wird an Jom Kippur, da dient der Kohen Gadol (Joma 1:2). Den Namen, den man beim Segen im Mikdasch sprach,
+nennt das Spiel nicht. Es dient dem Lernen und ist keine Anleitung zur Ausführung.
+
 ## Geräte, Kijor und Kanal
 
 | Was               | Regel                                                            | Quelle                   |
