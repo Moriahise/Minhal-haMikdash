@@ -1368,9 +1368,9 @@ function schulchan(m, x, y, b) {
     for (let i = 0; i < 6; i++) {
       const zz = b + h + 0.03 + i * 2.5 * T;
       // Brot 10 × 5 Tefachim, die Enden hochgebogen (Menachot 11:4)
-      m.box(cx - 2.5 * T, y - w / 2, zz, 5 * T, w, 0.12, '#c98f4f', 0);
+      m.box(cx - 2.5 * T, y - w / 2, zz, 5 * T, w, 0.12, '#c98f4f', KALK);
       for (const c of [-1, 1])
-        m.box(cx - 2.5 * T, y + c * (w / 2) - (c > 0 ? 0.07 : 0), zz, 5 * T, 0.07, 2 * T, '#b87d40', 0);
+        m.box(cx - 2.5 * T, y + c * (w / 2) - (c > 0 ? 0.07 : 0), zz, 5 * T, 0.07, 2 * T, '#b87d40', KALK);
       if (i < 5)
         for (const q of [-0.22, 0, 0.22])
           m.beam(

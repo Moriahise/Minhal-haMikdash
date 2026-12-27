@@ -18,7 +18,7 @@ import { standVon } from '../../mikdash/begleiten.js';
 import { POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
 import { OPFER, OPFERART } from '../../daten/fahrplan.js';
 import { MIKWE, MIKWEN, SONST } from '../../daten/mikwen.js';
-import { DIENST, MITDIENEN } from '../../daten/mitdienen.js';
+import { DIENST, MITDIENEN, naechsterTag } from '../../daten/mitdienen.js';
 import { blaetterEintrag } from '../dienstblaetter.js';
 import { erzeugeMikwe } from '../../kern/rollen/mikwen.js';
 import { EIGEN } from '../../mikdash/mikwen.js';
@@ -355,7 +355,28 @@ function beginneDienst(id, { nr = 0, ab = null, getan = [], selbst = false } = {
 function wahlDienst(id) {
   const dienst = DIENST.get(id),
     zu = dienst.gesperrt(sim.iso);
-  if (zu) return [{ text: 'Heute nicht', unterzeile: zu, gesperrt: true }];
+  if (zu) {
+    const tag = naechsterTag(dienst, sim.iso);
+    return [
+      { text: 'Heute nicht', unterzeile: zu, gesperrt: true },
+      ...(tag
+        ? [
+            {
+              text: 'Zum nächsten Tag mit diesem Dienst',
+              unterzeile: new Date(`${tag}T12:00:00Z`).toLocaleDateString('de', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                timeZone: 'UTC',
+              }),
+              handlung: true,
+              wahl: () => (setDay(tag, sim.h), beginneDienst(id, gemerkterDienst(dienst) ?? {})),
+            },
+          ]
+        : []),
+    ];
+  }
   const w = gemerkterDienst(dienst),
     schritte = dienst.schritteAm(sim.iso);
   return [
@@ -743,8 +764,12 @@ const ortsmenue = (knopf) =>
             },
           ),
           {
-            ...unterseite('Sänger, Torhüter, Segen, Wache', '', gehe, 'dienste', 'Rolle'),
-            unterzeile: 'vier weitere Dienste der Levi’im und Kohanim, Schritt für Schritt',
+            ...unterseite('Schabbat und Rosch Chodesch', '', gehe, 'festtage', 'Rolle'),
+            unterzeile: 'Mussaf am Schabbat, Lechem HaPanim, Mussaf an Rosch Chodesch',
+          },
+          {
+            ...unterseite('Sänger, Trompeten, Torhüter, Segen, Wache', '', gehe, 'dienste', 'Rolle'),
+            unterzeile: 'fünf weitere Dienste der Levi’im und Kohanim, Schritt für Schritt',
           },
           {
             ...unterseite('Kohen', '', gehe, 'lose', 'Rolle'),
@@ -805,10 +830,18 @@ const ortsmenue = (knopf) =>
       fahrplan: { titel: () => 'Mit einem Opfer', inhalt: wahlFahrplan },
       personen: { titel: () => 'Als wer kommst du?', inhalt: personen },
       lose: { titel: () => 'Welches Los?', inhalt: lose },
+      festtage: {
+        titel: () => 'Schabbat und Rosch Chodesch',
+        inhalt: (gehe) =>
+          MITDIENEN.filter((d) => d.festtag).map((d) => ({
+            ...unterseite(d.name, '', gehe, d.id, d.id.endsWith('chodesch') ? 'Rosch Chodesch' : 'Schabbat'),
+            unterzeile: d.gesperrt(sim.iso) ? `heute nicht; ${d.zusatz}` : d.zusatz,
+          })),
+      },
       dienste: {
         titel: () => 'Welcher Dienst?',
         inhalt: (gehe) =>
-          MITDIENEN.filter((d) => !d.vorn).map((d) => ({
+          MITDIENEN.filter((d) => !d.vorn && !d.festtag).map((d) => ({
             ...unterseite(d.name, '', gehe, d.id, d.herkunft === 'levi' ? 'Levi’im' : 'Kohanim'),
             unterzeile: d.gesperrt(sim.iso) ?? d.zusatz,
           })),
@@ -816,7 +849,11 @@ const ortsmenue = (knopf) =>
       ...Object.fromEntries(
         MITDIENEN.map((d) => [
           d.id,
-          { titel: () => d.titel, zurueck: d.vorn ? 'haupt' : 'dienste', inhalt: () => wahlDienst(d.id) },
+          {
+            titel: () => d.titel,
+            zurueck: d.vorn ? 'haupt' : d.festtag ? 'festtage' : 'dienste',
+            inhalt: () => wahlDienst(d.id),
+          },
         ]),
       ),
       posten: { titel: () => 'Wo hältst du Wache?', inhalt: wachtposten },

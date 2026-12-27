@@ -866,3 +866,10 @@ export {
   tagesplan,
   todayISO,
 };
+
+/** Woraus der Mussaf heute besteht, in der Reihenfolge der Darbringung; null an Festen, die noch keinen eigenen Ablauf haben */
+export function mussafVon({ items }) {
+  const was = { 'Musaf Schabbat': 'schabbat', 'Musaf Rosh Chodesh': 'rosch' },
+    teile = items.filter((p) => /^Musaf/.test(p.titel));
+  return teile.length && teile.every((p) => was[p.titel]) ? teile.map((p) => ({ was: was[p.titel], tiere: p })) : null;
+}

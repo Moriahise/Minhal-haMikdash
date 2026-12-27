@@ -4,7 +4,7 @@
 // Belegt sind Ort, Reihenfolge und Zahl der Dienenden (Stelle jeweils am Abschnitt). ANNAHME sind überall: die Dauer der
 // einzelnen Handlungen, die genauen Wege, aus welcher Kammer jemand kommt und wohin er danach geht. Schechita und
 // Blutdienst geschehen wirklich, wie die Mischna sie beschreibt; Orte und Zeichnung stehen in blutdienst.js.
-import { addDays, tagesplan } from '../simulation/kalender.js';
+import { addDays, mussafVon, tagesplan } from '../simulation/kalender.js';
 import { schedule, sunlight } from '../simulation/tagesablauf.js';
 import {
   arawa,
@@ -18,6 +18,7 @@ import {
   nisuchHaMajim,
   omer,
   schekalim,
+  schalenBrennen,
   schteiHaLechem,
   simchaNacht,
   terumatHaLischka,
@@ -77,31 +78,27 @@ import { lage } from './geraetelage.js';
 import { ALTAR, HOEHE } from './masse.js';
 import { FLUEGELZEIT, nikanorHeute, torzeiten } from './torzeiten.js';
 import { WACHT } from './wacht.js';
+import { amBoden, GLIEDER, HAKEN, WEINORT, amRing, aufDerRampe, blickZu, glied, rampenglieder } from './blutdienst.js';
 import {
-  amBoden,
-  ECKEN,
-  GLIEDER,
-  HAKEN,
-  RESTORT,
-  STAND,
-  WEINORT,
-  amHaken,
-  amRing,
-  aufDerRampe,
-  blickZu,
-  fell,
-  glied,
-  guss,
-  liegend,
-  rampenglieder,
-  rest,
-  rumpf,
-  schnittblut,
-  wurfspur,
-  wurfstrahl,
-} from './blutdienst.js';
+  FELL_AB,
+  KEULEN_AB,
+  M_BODEN,
+  RING,
+  WURF,
+  GUSS,
+  amHakenZerlegt,
+  amRingLiegend,
+  behalte,
+  blutAmMisbeach,
+  blutgang,
+  getragen,
+  restAmJesod,
+  tischplatz,
+  zumHaken,
+} from './ringdienst.js';
 import { weinguss } from './blutlehre.js';
 import { blutAnHoernern, hoernergang, hornboden, kenJachid, minchaJachid } from './jachid.js';
+import { mussaf, mussafWein, mussafplan } from './mussaf.js';
 import { siegelkasse } from './siegel.js';
 import { werkgang, werkstatt } from './ketoretwerk.js';
 import { WERKER } from '../daten/ketoret.js';
@@ -854,112 +851,6 @@ function geraeteHeim(ab) {
     if (T > plan.zeit.nimmt + 3) lage.tisch = min(lage.tisch, 7 - i);
   });
 }
-const M_BODEN = HOEHE.kohanim;
-/** Vor den acht Marmortischen; der neunte steht daneben */
-const tischplatz = (i) => [i < 8 ? 130.5 + i * 5.2 : 169.4, 26.2];
-/** Vom Ring zwischen zwei Tischen hindurch zu den Haken */
-const zumHaken = (h, ry, dy) => [[h.x + 1.3, 31 + dy], [h.x + 1.3, 15 + dy], [h.x + 0.9, 12.4 + dy * 0.5]]; // prettier-ignore
-const RING = { nw: [137.5, 37.5], no: [160.5, 37.5] }; // zweiter Ring (Tamid 4:1): morgens Nordwest, abends Nordost
-/** Pläne, die auch außerhalb ihrer Zeit gebraucht werden (Blut an den Ecken, Glieder auf der Rampe); je Aufruf einer */
-const plaene = new Map();
-function behalte(schluessel, bau) {
-  if (!plaene.has(schluessel)) {
-    if (plaene.size > 140) plaene.clear();
-    plaene.set(schluessel, bau());
-  }
-  return plaene.get(schluessel);
-}
-/** Einmal ablaufende Bewegungen des Dienstes: Clip und seine Länge in Sekunden (werkzeuge/figuren.mjs) */
-const WURF = { clip: 'Throw', einmal: 2.6 },
-  GUSS = { clip: 'Pour', einmal: 5 },
-  /** Anteil der Bewegung, bei dem das Blut das Gefäß verlässt, und so lange fliegt es */
-  WURF_AB = 0.34,
-  FLUG = 0.42;
-/** Vom Ring aus empfangen, an zwei Ecken sprengen, den Rest auf den südlichen Jesod gießen: Schritte des Trägers */
-const blutgang = (rx, ry, ab, bis, weiter = null) => {
-  const [ex, ey, ed] = amRing([rx, ry]).empfaengt,
-    ne = STAND.nordost,
-    sw = STAND.suedwest;
-  return [
-    { w: [[ex, ey]], v: 1.8, prop: 'misrak' },
-    { b: ab + 1.5, d: ed },
-    { b: ab + 6, d: ed, clip: 'Receive' },
-    { b: bis, d: ed, clip: 'Receive', prop: ['misrak', 'blut'] },
-    { h: 1.5, min: 0.3, d: ed },
-    ...(weiter ?? [
-      {
-        w:
-        ry > 95
-          ? [[161, 98.6], [168.4, 98.6], [168.4, 60], ne]
-          : rx > 150
-          ? [[166.8, 50], ne]
-          : [[ex, 46], [152, 56.8], [165.5, 57], ne], // prettier-ignore
-        n: 'traegt',
-      },
-      { h: 1.2, min: 0.4, d: blickZu(ne, ECKEN.nordost) },
-      { h: 2.6, min: 2.6, d: blickZu(ne, ECKEN.nordost), ...WURF, n: 'nordost' },
-      { h: 1.5, min: 0.3, d: blickZu(ne, ECKEN.nordost) },
-      { w: [[152, 56.8], [131.2, 56.8], [130.4, 90], sw] }, // prettier-ignore
-      { h: 1.2, min: 0.4, d: blickZu(sw, ECKEN.suedwest) },
-      { h: 2.6, min: 2.6, d: blickZu(sw, ECKEN.suedwest), ...WURF, n: 'suedwest' },
-      { h: 1.2, min: 0.3, d: blickZu(sw, ECKEN.suedwest) },
-      { w: [RESTORT.stand], v: 2 },
-    ]),
-    { h: 5, min: 4, d: NORD, ...GUSS, n: 'rest' },
-    { h: 1, min: 0.3, d: NORD, prop: 'misrak' },
-  ];
-};
-/** Wann ein Wurf des Plans das Gefäß verlässt und wann er trifft */
-const flug = (t0) => [t0 + WURF_AB * 2.6, t0 + WURF_AB * 2.6 + FLUG];
-/**
- * Das Blut am Mizbeach nach einem Plan mit blutgang(): der Wurf in der Luft, die Winkel an beiden Ecken, der Rest auf dem
- * Jesod. Es trocknet und bleibt; »jeden Vorabend des Schabbat wischt man es mit einem Tuch ab, wegen des Blutes« (Middot 3:4).
- */
-function blutAmMisbeach(zeit, saat, trocken = 5400) {
-  for (const e of ['nordost', 'suedwest']) {
-    const [los, da] = flug(zeit[e]);
-    if (T < los) return;
-    const [x, y] = STAND[e],
-      d = blickZu([x, y], ECKEN[e]);
-    wurfstrahl(m, e, [x + Math.sin(d) * 1.15, y + Math.cos(d) * 1.15, M_BODEN + 2.45], (T - los) / FLUG);
-    if (T > da) wurfspur(m, e, (T - da) / 1.6, (T - da) / trocken, saat);
-  }
-  restAmJesod(zeit, trocken);
-}
-/** Er gießt den Rest auf den südlichen Jesod (Joma 5:6). */
-function restAmJesod(zeit, trocken) {
-  const { stand, x, y } = RESTORT,
-    s = T - zeit.rest;
-  if (s > 2 && s < 3.8)
-    guss(m, [stand[0] - 0.1, stand[1] - 1.05, M_BODEN + 1.75], [x + 0.15, y + 0.1, M_BODEN + ALTAR.jesod]);
-  if (s > 2.3) rest(m, (s - 2.3) / 3, (s - 5) / trocken);
-}
-/** Der Hals liegt im Ring, zwei bis vier halten, einer schächtet. Zeichnet Tier und Blut vom Niederlegen bis zum Forttragen. */
-function amRingLiegend(art, id, ring, da, bis, groesse = 1) {
-  if (T < da - 5 || T >= bis) return;
-  const { lamm, hals } = amRing(ring),
-    l = liegend(lamm, (T - da + 5) / 1.8, T > da + 9);
-  w.tier(art, id, l.x, l.y, l.dreh, false, l.z, { k: l.k * groesse, clip: l.clip, roll: l.roll });
-  if (T > da + 3) schnittblut(m, hals, (T - da - 3) / 6, T < da + 11);
-}
-/** Zwei tragen das Tier zwischen sich zu den Haken. */
-function getragen(art, id, traeger, k) {
-  const [a, b] = traeger.map((p) => stelle(p, T));
-  if (a && b)
-    w.tier(art, id, (a.x + b.x) / 2 - 0.55, (a.y + b.y) / 2, SUED, false, M_BODEN + 1.45, { k, clip: 'Still', roll: -Math.PI / 2 }); // prettier-ignore
-}
-const FELL_AB = 0.32,
-  KEULEN_AB = 0.55;
-/** Am Haken: im Fell, dann enthäutet, dann sind Kopf und Keulen abgenommen; u von 0 bis 1 */
-function amHakenZerlegt(art, id, haken, u) {
-  if (u < FELL_AB) {
-    const h = amHaken(haken);
-    w.tier(art, id, h.x, h.y, h.dreh, false, h.z, { k: h.k, clip: h.clip, neige: h.neige });
-    return;
-  }
-  fell(m, haken);
-  if (u < 0.9) rumpf(m, haken, u > KEULEN_AB);
-}
 /**
  * Der Weg des Tamid: aus der Lischkat HaTla’im im Beit HaMoked, getränkt aus goldenem Becher, geprüft bei Fackellicht
  * (Tamid 3:3–5); Schechita am Ring, Empfangen, Sprengen an zwei Ecken, »zwei, die vier sind«, der Rest auf den südlichen
@@ -1423,18 +1314,19 @@ export function tekiaZeit(iso) {
   return morgenlied({ a, D: (liste[k + 1]?.h ?? 24) * 3600 - a }).teile[0][1] / 3600;
 }
 const WEIN_VOR = 27; // so lange vor dem Lied wird der Wein von der Rampe genommen
-function gesang(g) {
+/** wein: der eine Krug des Tamid; beim Mussaf gießt für jedes Tier ein eigener (mussaf.js) */
+function gesang(g, wein = true) {
   if (T < g.blasen - 45 || T > g.ende + 45) return;
-  const pausen = g.teile.flatMap(([, e]) => [
+  const pausen = g.teile.flatMap(([, e], k) => [
     { b: e, d: WEST, starr: true },
-    { h: 4.5, min: 4.5, d: WEST, clip: 'Trumpet' },
+    { h: 4.5, min: 4.5, d: WEST, clip: 'Trumpet', n: 'tekia' + k },
   ]);
   for (const i of [0, 1])
     zeige(3600 + i, g.blasen - 26 + i, Infinity, KAMMER, [
       { w: [VOR_KAMMER, [134.6 - i, 123], [134.6, 109]], v: 3.2, prop: 'chazozra' },
       { w: [[138.6 - i * 2.2, 109]], v: 2, hub: 2 },
       { b: g.blasen, d: OST, hub: 2 },
-      { b: g.los, d: OST, clip: 'Trumpet', hub: 2 },
+      { b: g.los, d: OST, clip: 'Trumpet', hub: 2, n: 'blasen' },
       { w: [[134.6, 109]], v: 2.4 },
       {
         w: [
@@ -1463,16 +1355,18 @@ function gesang(g) {
   // von dort fließt er in die Schitin (Rambam, Maase HaKorbanot 2:1; Sukka 4:9).
   const dw = blickZu(WEINORT.stand, WEINORT),
     zum = [143, 96],
-    p = zeige(3605, g.singen - 48, Infinity, KAMMER, [
-      { w: [VOR_KAMMER, [146, 126], [145.4, 114.4]], v: 3.4 },
-      { b: g.singen - WEIN_VOR, d: WEST, clip: 'Work' },
-      { w: [[143.4, 112], zum, [142.4, 89.6], [139, 89], WEINORT.stand], prop: 'wein', v: 3 },
-      { b: g.singen, d: dw },
-      { h: 14, min: 9, d: dw, ...GUSS, n: 'giesst' },
-      { h: 8, min: 3, d: dw },
-      { w: [[139, 89], [142.4, 89.6], zum, [143, 126], ...HEIM] },
-    ]),
-    u = p?.s.n === 'giesst' ? p.vor / p.dauer : 0;
+    p =
+      wein &&
+      zeige(3605, g.singen - 48, Infinity, KAMMER, [
+        { w: [VOR_KAMMER, [146, 126], [145.4, 114.4]], v: 3.4 },
+        { b: g.singen - WEIN_VOR, d: WEST, clip: 'Work' },
+        { w: [[143.4, 112], zum, [142.4, 89.6], [139, 89], WEINORT.stand], prop: 'wein', v: 3 },
+        { b: g.singen, d: dw },
+        { h: 14, min: 9, d: dw, ...GUSS, n: 'giesst' },
+        { h: 8, min: 3, d: dw },
+        { w: [[139, 89], [142.4, 89.6], zum, [143, 126], ...HEIM] },
+      ]),
+    u = p && p.s.n === 'giesst' ? p.vor / p.dauer : 0;
   if (u > 0.36 && u < 0.78) weinguss(m);
   for (const [, e] of g.teile) if (T > e + 1 && T < e + 11) verneige(max(0.001, min(0.999, (T - e - 1) / 10)));
 }
@@ -2240,8 +2134,20 @@ function regulaererTag(t, feier) {
   glieder(evarimAb, evarimBis);
   const lieder = [lied];
   let frei = lied.ende; // ab hier ist der Hof für anderes frei
-  if (S.musaf) {
-    // Glieder des Musaf (Rambam, Temidin 6:3), danach Weinguss mit Gesang (Rosch HaSchana 31a)
+  const mussafTeile = S.musaf ? mussafVon(tagesplan(t.iso)) : null;
+  let mussafLied = null;
+  if (mussafTeile) {
+    // Schabbat und Rosch Chodesch: jedes Tier einzeln (mussaf.js). Am Schabbat brennen erst die beiden Schalen mit Lewona,
+    // danach kommt der Wein mit dem Lied (Rambam, Temidin 6:11); an anderen Tagen folgt er gleich.
+    const brot = t.such(/Lechem HaPanim ·/),
+      P = mussafplan(S.musaf, mussafTeile, brot ? schalenBrennen(brot) + 8 : null),
+      spaet = brot ? brot.D : S.musaf.D;
+    mussafLied = gesangZeiten(P.lied + (spaet > 1000 ? 30 : 8), min(300, max(190, P.zahl * 13)));
+    mussafWein(P, mussafLied.singen);
+    mussaf(P);
+    frei = brot ? P.fertig : mussafLied.ende + 4;
+  } else if (S.musaf) {
+    // Die übrigen Feste noch wie bisher: Glieder (Rambam, Temidin 6:3), danach Weinguss mit Gesang (Rosch HaSchana 31a)
     const { a, D } = S.musaf,
       zuege = max(1, min(4, floor((D - 160) / 150)));
     reihe(zuege, (k) => glieder(a + 6 + k * 130, a + 6 + k * 130 + 120, 11, 3580 + k * 12));
@@ -2249,9 +2155,14 @@ function regulaererTag(t, feier) {
     lieder.push(g);
     frei = g.ende;
   }
-  lieder.forEach(gesang);
+  lieder.forEach((g) => gesang(g));
   const chalil = w.chalil;
-  leviim(K.zug - 2, frei + 3, lieder, chalil);
+  leviim(K.zug - 2, lieder.at(-1).ende + 3, lieder, chalil);
+  if (mussafLied) {
+    // Zum Lied des Mussaf treten sie wieder auf den Duchan.
+    gesang(mussafLied, false);
+    leviim(max(mussafLied.blasen - 60, lieder.at(-1).ende + 130), mussafLied.ende + 3, [mussafLied], chalil);
+  }
   unreineAmTor(K.zug - 30, lied.ende);
 
   // Tag
@@ -2329,6 +2240,16 @@ export function zeigeTamid(zeug, zeit, abend) {
   const RUNDE_T = 176;
   beginne(zeug, { h: (1e5 + (zeit % RUNDE_T)) / 3600, speed: 86400 });
   tamid(1e5 - 90, 1e5 + 5, 1e5 + 160, 1e5 + 300, abend ? 'no' : 'nw', false, () => Infinity);
+}
+/** Der Mussaf dieses Tages für die schnellen Stufen, in wirklicher Bewegung und danach von vorn; false an den übrigen Festen */
+export function zeigeMussaf(zeug, zeit, plan) {
+  const teile = mussafVon(plan);
+  if (!teile) return false;
+  // die Runde beginnt, wenn das erste Tier schon am Ring steht
+  const P = mussafplan({ a: 1e5 - (teile[0].was === 'schabbat' ? 88 : 58), D: 2520 }, teile);
+  beginne(zeug, { h: (1e5 + (zeit % (P.fertig - 1e5))) / 3600, speed: 86400 });
+  mussaf(P);
+  return true;
 }
 export function baueTageslauf(zeug, uhr, liste) {
   beginne(zeug, uhr);

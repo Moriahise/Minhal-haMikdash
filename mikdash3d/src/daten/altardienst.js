@@ -1,15 +1,15 @@
 // Kohen am Altar: die Korbanot der Einzelnen zum Mittun, von der Ola bis zum Taubenpaar. Reine Daten, aufgebaut wie
 // daten/tamid.js. Bei jedem Schritt nimmt man den Platz des Kohen ein, der ihn an diesem Tag tut (mikdash/tageslauf.js,
 // korbanJachid; mikdash/jachid.js). ANNAHME sind Reihenfolge und Abstand der fünf Korbanot, Wege und Tempo.
+/** An der Ecke des Horns, eine Armlänge weit; dort steht man am Rand des Sowew. */
+export const horn = (sx, sy) => ({
+  schau: [149 + sx * 14.34, 76.5 + sy * 14.34, 25.3],
+  platz: [149 + sx * 15.08, 76.5 + sy * 15.08],
+});
 const TAG = '^Korbanot Yachid',
   BLUT = 'der das Blut empfängt',
   FEUER = [155.4, 80.4, 27.9],
   MAARACHA = [159.8, 78.3, 28.9], // wohin vom Sowew aus geworfen wird
-  // An der Ecke des Horns, eine Armlänge weit; dort steht man am Rand des Sowew.
-  horn = (sx, sy) => ({
-    schau: [149 + sx * 14.34, 76.5 + sy * 14.34, 25.3],
-    platz: [149 + sx * 15.08, 76.5 + sy * 15.08],
-  }),
   // Die Flecken an der Wand, wie in mikdash/vogeldienst.js; oben tritt man an den Rand des Sowew, sonst sieht man die Wand nur von der Kante.
   WAND_SW = [134, 91.5, 17.95],
   OBEN = { schau: [163, 89, 23.58], platz: [164.12, 87.7] };

@@ -57,7 +57,7 @@ export const DIENSTE = [
   [/^Arava/, li('G:SED-69 N:SUK-09')],
   [/Simchat Beit HaSho/, li('G:SED-71')],
   [/^Musafim/, []], // je nach Tag, siehe TAGE
-  [/Lechem HaPanim/, li('G:SED-20 K:NIG-21 S:NIG-54')],
+  [/Lechem HaPanim/, li('G:SED-20 K:NIG-21 S:NIG-54 haazinu')],
   [/Mishmar-Wechsel/, li('G:SED-44 G:SED-21 N:MSH-22')],
   // Tagsüber und Abend
   [/Korbanot Yachid/, li('K:NIG-01 K:NIG-02 K:NIG-03 K:NIG-04 K:NIG-05 K:NIG-16 A:WAJ-01')],

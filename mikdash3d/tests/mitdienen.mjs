@@ -2,7 +2,7 @@
 // belegt, findet jeder an jedem Tag seinen Dienenden am rechten Ort, und trägt jeder Dienst von vorn bis hinten durch?
 // Dazu die Flügel von Nikanor. Das Tamid am Morgen prüft tamid.mjs.
 // Start: node tests/mitdienen.mjs   (NUR=2026-06-10 prüft nur diesen Tag)
-import { MITDIENEN, tagFuer } from '../src/daten/mitdienen.js';
+import { MITDIENEN, naechsterTag, tagFuer } from '../src/daten/mitdienen.js';
 import { nenntGottesnamen, quellenFehler } from '../src/dienste/schema.js';
 import { erzeugeTamid } from '../src/kern/rollen/tamid.js';
 import { standVon } from '../src/mikdash/begleiten.js';
@@ -24,13 +24,22 @@ const DIENSTE = MITDIENEN.filter((d) => d.id !== 'tamid');
 const TAGE = process.env.NUR
   ? process.env.NUR.split(',')
   : [
-      ...['2026-06-10', '2026-06-13', '2026-06-16', '2026-04-01', '2026-04-02', '2026-05-22', '2026-09-12'],
+      ...[
+        '2026-06-10',
+        '2026-06-13',
+        '2026-06-16',
+        '2026-04-18',
+        '2026-04-01',
+        '2026-04-02',
+        '2026-05-22',
+        '2026-09-12',
+      ],
       ...['2026-09-21', '2026-09-26', '2026-09-28', '2026-10-03', '2026-12-08'],
       ...Array.from({ length: 12 }, (_, i) => addDays('2026-01-04', i * 61 + (i % 7))),
     ];
 
 // ---------- Inhalt ----------
-pruefe(DIENSTE.length === 9, `${DIENSTE.length} Dienste`);
+pruefe(DIENSTE.length === 13, `${DIENSTE.length} Dienste`);
 for (const d of DIENSTE) {
   pruefe(new Set(d.SCHRITTE.map((s) => s.id)).size === d.SCHRITTE.length, `${d.id}: Kennungen doppelt`);
   pruefe(d.KAPITEL.every((k) => d.SCHRITTE.some((s) => s.kapitel === k.nr) && k.stelle), `${d.id}: Kapitel ohne Schritt`); // prettier-ignore
@@ -67,6 +76,12 @@ const ORT = {
   'ketoret-nachmittag': { 'los-ketoret': [170, 192, 135, 153], teni: [79, 82, 64, 68], kohlen: [144, 147, 86, 88], glut: [79, 82, 66, 69], ketoret: [80, 83, 66, 69], 'lampen-abend': [76, 79, 74, 76] }, // prettier-ignore
   // im Süden des Heichal (ketoretwerk.js)
   'ketoret-herstellen': { heiligtum: [65, 67, 114, 116], wiegen: [65, 67, 114, 116], abreiben: [71, 73, 119, 121], einlegen: [74, 75, 119, 121], stossen: [65, 67, 120, 121], mischen: [59, 60, 124, 126], zusaetze: [59, 60, 124, 126], teilen: [56, 58, 124, 126], ausbreiten: [65, 67, 127, 129], feinst: [65, 67, 120, 121] }, // prettier-ignore
+  // Mussaf und Lechem HaPanim (mussaf.js, festlauf.js): Tiere im Norden, Rosch Chodesch oben zwischen den Hörnern (Temidin 6:3)
+  'mussaf-schabbat': { 'segen-mischmar': [170, 192, 135, 153], schechita: [136, 144, 34, 41], kabala: [134, 142, 35, 43], nordost: [165, 170, 55, 60], suedwest: [128, 133, 93, 97], 'zweites-lamm': [165, 170, 55, 60], hafschata: [130, 145, 9, 16], rampe: [152, 156, 119, 124], feuer: [149, 155, 72, 84], mehl: [149, 155, 72, 84], bezichin: [149, 155, 72, 84], wein: [133, 138, 86, 92] }, // prettier-ignore
+  'lechem-hapanim': { brote: [96, 101, 60, 63], stehen: [73, 80, 57, 59.5], auflegen: [73, 80, 57, 59.5], goldtisch: [96, 102, 73, 77], bezichin: [149, 155, 72, 84], chilluk: [112, 126, 10, 20] }, // prettier-ignore
+  'mussaf-rosch-chodesch': { 'horn-suedost': [162, 165, 90, 92.5], 'horn-nordost': [162, 165, 60.5, 63], 'horn-nordwest': [133, 136, 60.5, 63], 'horn-suedwest': [133, 136, 90, 92.5], nordost: [165, 170, 55, 60], hafschata: [130, 145, 35, 50], schechita: [136, 166, 34, 41], oben: [134, 137.5, 62, 91], feuer: [150, 164, 70, 84], emurim: [149, 155, 72, 84], mehl: [149, 155, 72, 84], wein: [133, 138, 86, 92] }, // prettier-ignore
+  // auf dem Marmortisch westlich der Rampe, dann bei Ben Arza (Tamid 7:3)
+  chazozrot: { marmortisch: [136, 141, 106, 112], perek: [168, 174, 66, 72], 'dritter-perek': [168, 174, 66, 72], 'mussaf-tisch': [136, 141, 106, 112], 'mussaf-perek': [168, 174, 66, 72] }, // prettier-ignore
   saenger: { ruf: [191, 199, 44, 50], schluss: [172, 176, 50, 85], psalm: [172, 176, 50, 85] },
   torhueter: { wort: [196, 199, 62, 68], oeffnen: [189, 195, 62, 68], wacht: [192, 196, 58, 64], schliessen: [189, 195, 62, 68] }, // prettier-ignore
   // Unten, auf dem Sowew oder oben am Feuer; die Ecken nach Sewachim 5:3–4 und 6:2–5
@@ -107,7 +122,17 @@ for (const iso of TAGE)
   for (const d of DIENSTE) {
     if (d.gesperrt(iso)) {
       const { fest } = tagesplan(iso);
-      pruefe(fest.code.includes('yk') || (['altardienst', 'ketoret-herstellen'].includes(d.id) && (fest.shabbat || fest.yomTov)), `${iso} ${d.id}: gesperrt ohne Grund`); // prettier-ignore
+      const { mussaf } = tagFuer(iso),
+        grund = {
+          altardienst: fest.shabbat || fest.yomTov,
+          'ketoret-herstellen': fest.shabbat || fest.yomTov,
+          'mussaf-schabbat': !mussaf?.includes('schabbat'),
+          'mussaf-rosch-chodesch': !mussaf?.includes('rosch'),
+          'lechem-hapanim': !fest.shabbat,
+        }[d.id];
+      pruefe(fest.code.includes('yk') || grund, `${iso} ${d.id}: gesperrt ohne Grund`);
+      const tag = naechsterTag(d, iso);
+      pruefe(tag > iso && !d.gesperrt(tag), `${iso} ${d.id}: kein nächster Tag`);
       continue;
     }
     const r = spielFuer(d, iso);
@@ -165,7 +190,8 @@ for (const iso of TAGE) {
 
 // ---------- Von vorn bis hinten ----------
 for (const d of DIENSTE) {
-  const iso = d.id === 'altardienst' ? '2026-06-10' : '2026-06-13',
+  // ein Mittwoch, der Rosch Chodesch oder ein Schabbat: was es für diesen Dienst braucht
+  const iso = { altardienst: '2026-06-10', 'mussaf-rosch-chodesch': '2026-06-16' }[d.id] ?? '2026-06-13',
     r = spielFuer(d, iso),
     { z } = r;
   let t = r.betrete(0),

@@ -7,7 +7,7 @@
 import { ALTAR, HOEHE } from './masse.js';
 export { SCHALEN } from './masse.js';
 export { FRISCH };
-import { WASSER } from './stoffe.js';
+import { KALK, WASSER } from './stoffe.js';
 
 const { sin, cos, min, max, floor } = Math,
   A = ALTAR,
@@ -317,6 +317,29 @@ export function glied(m, art, x, y, z, k = 1, gefaess = true) {
     for (let i = 0; i < 12; i++) m.ellipsoid(x + ((i % 4) - 1.5) * 0.17 * k, y + (floor(i / 4) - 1) * 0.15 * k, z + 0.05, 0.078 * k, 0.066 * k, 0.03 * k, i % 2 ? '#b47a3c' : '#c08a49', 8, 4); // prettier-ignore
   } else if (art === 'wein') m.cylinder(x, y, z, 0.12 * k, 0.4 * k, '#e8b84a', 14, 0.13 * k, 5);
 }
+/** Dasselbe Teil in wenigen Flächen, wenn viele zugleich zu sehen sind; mitSalz = es ist gesalzen (Wajikra 2:13) */
+export function kleinglied(m, art, x, y, z, k = 1, mitSalz = false) {
+  const el = (dx, dy, dz, a, b, c, farbe) =>
+    m.ellipsoid(x + dx * k, y + dy * k, z + dz * k, a * k, b * k, c * k, farbe, 7, 4);
+  if (art === 'glied_kopf') {
+    el(-0.18, 0, 0.13, 0.13, 0.2, 0.13, '#e2d6c2');
+    el(0.18, -0.05, 0.1, 0.12, 0.25, 0.1, FLEISCH);
+  } else if (art === 'glied_beine' || art === 'glied_huefte')
+    for (const s of [-0.17, 0.17]) {
+      el(s, -0.05, 0.1, 0.13, 0.24, 0.11, art === 'glied_huefte' && s < 0 ? FETT : FLEISCH);
+      el(s, 0.3, 0.07, 0.045, 0.17, 0.045, BEIN);
+    }
+  else if (art === 'glied_brust' || art === 'glied_seiten') {
+    el(0, 0, 0.09, 0.3, 0.26, 0.09, FLEISCH);
+    el(0, 0.04, 0.14, 0.17, 0.15, 0.06, FETT);
+  } else el(0, 0, 0.07, 0.3, 0.3, 0.09, art === 'solet' ? '#f2e6c4' : '#c9a08c');
+  if (mitSalz) el(0.02, -0.02, 0.18, 0.12, 0.1, 0.02, '#ffffff');
+}
+/** Salz auf einem Teil, einzelne Körner */
+export function salz(m, x, y, z, saat) {
+  for (let j = 0; j < 9; j++)
+    m.ellipsoid(x - 0.3 + wuerfel(saat * 9 + j) * 0.6, y - 0.25 + wuerfel(saat * 7 + j + 3) * 0.5, z, 0.018, 0.018, 0.012, '#ffffff', 5, 3); // prettier-ignore
+}
 /** Was jeder der neun trägt, in der Reihenfolge ihrer Dienste (Joma 2:3; Tamid 4:3) */
 export const GLIEDER = ['glied_kopf', 'glied_beine', 'glied_huefte', 'glied_brust', 'glied_seiten', 'basach', 'solet', 'chawitin', 'wein']; // prettier-ignore
 /** Platz des Glieds i auf der Rampe: untere Hälfte, im Westen (Tamid 4:3) */
@@ -327,6 +350,15 @@ export function rampenglieder(m, welche, hoehe, gesalzen = true) {
     const [x, y] = aufDerRampe(i),
       z = hoehe(x, y);
     glied(m, GLIEDER[i], x, y, z + 0.02, 1.05);
-    if (gesalzen && i < 6) for (let j = 0; j < 9; j++) m.ellipsoid(x - 0.3 + wuerfel(i * 9 + j) * 0.6, y - 0.25 + wuerfel(i * 7 + j + 3) * 0.5, z + 0.2, 0.018, 0.018, 0.012, '#ffffff', 5, 3); // prettier-ignore
+    if (gesalzen && i < 6) salz(m, x, y, z + 0.2, i);
   }
+}
+/** Ein Lechem HaPanim: zehn Handbreiten lang, an beiden Enden hochgebogen (Menachot 11:4) */
+export function laib(m, x, y, z, k = 1) {
+  for (const [dx, a, c, h] of [
+    [0, 0.44, 0.045, 0.045],
+    [-0.39, 0.06, 0.05, 0.1],
+    [0.39, 0.06, 0.05, 0.1],
+  ])
+    m.ellipsoid(x + dx * k, y, z + h * k, a * k, 0.25 * k, c * k, dx ? '#c4935a' : '#d9ad72', 12, 6, KALK);
 }

@@ -2057,6 +2057,14 @@ function gegenstaende(b, sk, liste) {
       [0, 1.06, 0.36],
       [0, 0, 0],
     ],
+    /** Der Anteil eines Kohen am Lechem HaPanim: ein Stück eines Brotes */
+    brotstueck: [
+      'CarryIdle',
+      'handR',
+      (o) => o.quader('p', [0, 0.05, 0], [0.17, 0.045, 0.13], 0.2, '#c98f4f'),
+      [0, 1.06, 0.36],
+      [0, 0, 0],
+    ],
     sudar: [
       'Wave',
       'handR',
@@ -2309,6 +2317,7 @@ const PROPS = {
     'korb',
     'arawa',
     'brot',
+    'brotstueck',
     'fackelhand',
     'stab:wache',
     'misrak',

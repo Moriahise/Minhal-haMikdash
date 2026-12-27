@@ -11,7 +11,7 @@ import { ALTAR, ASARA, HOEHE, standhoehe } from './masse.js';
 import { BODEN, plaetzeDerMikwe, zeichneTuch } from './mikwen.js';
 import { fackelflamme } from '../scene/fackel.js';
 import { aufWeg, laenge } from './handlung.js';
-import { WACHT, baueTageslauf, zeigeTamid } from './tageslauf.js';
+import { WACHT, baueTageslauf, zeigeMussaf, zeigeTamid } from './tageslauf.js';
 import { zeigeLehre } from './blutlehre.js';
 import { parochetspur, zeichneStaender } from './innenblut.js';
 import { lage as geraetelage } from './geraete.js';
@@ -503,7 +503,8 @@ const SZENEN = [
   ],
   [
     /Evarim|Darbringung|Musaf|Nesachim|Shtei HaLechem|Omer/,
-    () => {
+    (ev) => {
+      if (/^Musaf/.test(ev.title) && zeigeMussaf({ m, steh, tier, kammern }, t, plan)) return;
       altardienst(9, 'gefaess');
       // Nissuch: links hinauf, zum südwestlichen Horn und auf demselben Weg zurück (Sewachim 6:3)
       geh(

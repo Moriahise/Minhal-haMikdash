@@ -231,7 +231,7 @@ export const SAENGER = {
       wer: S,
       als: ZWOELF,
       um: ['^Musaf', 60],
-      suche: 4 * 3600, // am Schabbat liegt er erst gegen Mittag
+      suche: 4 * 3600,
       nach: 3605,
       bei: { n: 'giesst' },
       vor: 10,
@@ -241,8 +241,11 @@ export const SAENGER = {
       dabei: 'Fallen mehrere Mussafim auf einen Tag, bleibt es bei neun Tönen für alle zusammen.',
       spruch: 'וּבַמּוּסָפִין הָיוּ מוֹסִיפִין עוֹד תֵּשַׁע',
       quelle: 'Sukka 5:5; Rambam, Klei HaMikdasch 7:5; Temidin 6:9',
-      texte: ({ schabbat, feste, rosch, haazinu }) =>
-        feste.has('rh')
+      texte: ({ schabbat, feste, rosch, haazinu, mussaf }) => ({
+        // An Schabbat und Rosch Chodesch gießen ihn eigene Kohanim (mikdash/mussaf.js).
+        ...(mussaf ? { nach: 6650 } : null),
+        ...(mussaf && schabbat ? { um: ['^Lechem HaPanim ·', 60] } : null), // nach den Schalen mit Lewona (Rambam, Temidin 6:11)
+        ...(feste.has('rh')
           ? {
               titel: 'Das Lied zum Mussaf: Psalm 81',
               dabei: 'An Rosch HaSchana singt ihr zum Mussaf »Harninu«, Psalm 81.',
@@ -261,7 +264,8 @@ export const SAENGER = {
                   dabei: `Haasinu, geteilt auf sechs Schabbatot nach dem Merkwort HaSIW LaCh.${haazinu ? ` Heute ist Teil ${haazinu} an der Reihe.` : ''}`,
                   spruch: 'הַאֲזִינוּ הַשָּׁמַיִם וַאֲדַבֵּרָה',
                 }
-              : {},
+              : null),
+      }),
     },
   ],
   SCHLUSS: {
