@@ -5,15 +5,16 @@ import { erzeugeSchleier } from './folgen.js';
 
 /**
  * @param o.eltern Hülle der Ansicht
+ * @param o.kopf Element über dem Satz, etwa der Stand des Fahrplans; darf angetippt werden
  * @param o.tue (kommando) => void: Der Knopf wurde gedrückt, mit Finger, Maus, Leertaste oder Eingabe
  */
-export function erzeugeAufgabe({ eltern, tue }) {
+export function erzeugeAufgabe({ eltern, tue, kopf = null }) {
   const text = neu('span', 'er-was'),
     he = neu('span', 'er-spruch'),
     de = neu('span', 'er-deutsch'),
     quelle = neu('small', 'er-quelle'),
     frist = neu('i', 'er-frist'),
-    kasten = neu('div', 'er-kasten', text, he, de, quelle, frist),
+    kasten = neu('div', 'er-kasten', ...(kopf ? [kopf] : []), text, he, de, quelle, frist),
     tat = neu('button', 'er-tat'),
     zweite = neu('button', 'er-tat er-zweite'),
     taten = neu('div', 'er-taten', tat, zweite),

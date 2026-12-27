@@ -133,6 +133,7 @@ const CHEL_S = 162.5; // zwischen den Stufen der Kammern und dem Soreg
 /** Spielt jemand die Nachtwache (oberflaechen/erleben), zeichnet sie der Rechenkern; hier bleiben die Kohanim innen. */
 export const WACHT = {
   spiel: false,
+  opfert: false, // jemand geht den Fahrplan: Dann gehört der Platz am Ring seinem Opfer (opfergang.js)
   kohen: 0, // Nummer des Loses, das jemand als Kohen mitspielt; dann zeichnet der Kern alle, die losen und die Asche heben
 };
 const WACHEN = [
@@ -2040,7 +2041,7 @@ function regulaererTag(t, feier) {
   // Tag
   const mittag = S.nachm.a - 300;
   gaenge(frei + 30, S.nachm.a - 5);
-  if (!shabbat) korbanJachid(max(S.jachid.a, frei + 40), S.nachm.a); // Private Korbanot verdrängen den Schabbat nicht (Temura 2:1)
+  if (!shabbat && !WACHT.opfert) korbanJachid(max(S.jachid.a, frei + 40), S.nachm.a); // Private Korbanot verdrängen den Schabbat nicht (Temura 2:1)
   if (S.lischkot) holzarbeit(S.lischkot.a, mittag);
 
   const pessach = t.alle(/^Korban Pesach/); // schließt an das Ketoret des Nachmittags an

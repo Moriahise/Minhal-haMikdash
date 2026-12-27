@@ -300,3 +300,239 @@
     min-height: 44px;
   }
 }
+
+/* ---- Fahrplan zum Abhaken (fahrplan.js): Zeile im Kasten und die ganze Liste ---- */
+
+.er-fp-kopf,
+.er-fp-kopf:hover {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  justify-content: space-between;
+  min-height: 40px;
+  margin: -6px -10px 2px;
+  padding: 8px 10px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ob-text);
+  font: 16px/1.3 var(--ob-schrift);
+  text-align: start;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.er-fp-kopf:hover {
+  background: #ffffff12;
+}
+.er-fp-kopf:focus-visible {
+  outline: 2px solid var(--ob-gold-hell);
+  outline-offset: -2px;
+}
+.er-fp-titel {
+  font-size: 17px;
+}
+.er-fp-zahl {
+  flex: none;
+  color: var(--ob-gold-hell);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.er-fp-zahl::after {
+  content: ' ›';
+}
+.er-fp-balken {
+  position: absolute;
+  inset: auto 10px 3px;
+  height: 2px;
+  background: var(--ob-gold-hell);
+  transform-origin: left;
+  transition: transform 0.4s;
+}
+.er-fp {
+  position: fixed;
+  inset: 0 0 0 auto;
+  box-sizing: border-box;
+  width: min(440px, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--ob-linie);
+  background: #10231f;
+  color: var(--ob-text);
+  font: 16px/1.45 var(--ob-schrift);
+}
+.er-fp[open] {
+  display: flex;
+  flex-direction: column;
+}
+.er-fp::backdrop {
+  background: #04100c80;
+}
+.er-fp header {
+  display: flex;
+  flex: none;
+  gap: 12px;
+  align-items: center;
+  padding: max(10px, env(safe-area-inset-top)) 10px 10px 20px;
+  border-block-end: 1px solid var(--ob-linie);
+}
+.er-fp h2,
+.er-fp h3 {
+  margin: 0;
+  color: var(--ob-text);
+  font: 600 18px/1.3 var(--ob-schrift);
+}
+.er-fp h3 {
+  display: flex;
+  justify-content: space-between;
+  margin: 26px 0 6px;
+  font-size: 16px;
+}
+.er-fp-he {
+  color: var(--ob-gold-hell);
+  font-weight: 400;
+}
+.er-fp-zu,
+.er-fp-zu:hover {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ob-text);
+  cursor: pointer;
+}
+.er-fp-zu:hover {
+  background: #ffffff14;
+}
+.er-fp-inhalt {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 20px max(24px, env(safe-area-inset-bottom));
+  overscroll-behavior: contain;
+}
+.er-fp-hinweis {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+.er-fp-selbst {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.er-fp input[type='checkbox'] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--ob-gold);
+  cursor: pointer;
+}
+.er-fp ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.er-fp li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding-inline-start: 8px;
+  border-radius: 8px;
+}
+.er-fp li.er-fp-hier {
+  background: #d4a84a2e;
+}
+.er-fp-hin,
+button.er-fp-hin:hover {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 28px 1fr;
+  align-items: baseline;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ob-text);
+  font: inherit;
+  text-align: start;
+}
+button.er-fp-hin {
+  cursor: pointer;
+}
+button.er-fp-hin:hover {
+  background: #ffffff12;
+}
+.er-fp-nr {
+  color: var(--ob-gold-hell);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.er-fp-hin small {
+  grid-column: 2;
+  font-size: 13px;
+}
+.er-fp-entfaellt input,
+.er-fp-entfaellt .er-fp-name {
+  opacity: 0.6;
+}
+.er-fp :is(button, input, summary):focus-visible {
+  outline: 2px solid var(--ob-gold-hell);
+  outline-offset: 1px;
+}
+.er-fp details {
+  margin: 26px 0 16px;
+}
+.er-fp summary {
+  min-height: 44px;
+  font-weight: 600;
+  line-height: 44px;
+  cursor: pointer;
+}
+.er-fp-tafel {
+  overflow-x: auto;
+}
+.er-fp table {
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.er-fp :is(th, td) {
+  min-width: 84px;
+  padding: 6px 8px;
+  border: 1px solid var(--ob-linie);
+  background: none;
+  color: var(--ob-text);
+  text-align: start;
+  vertical-align: top;
+}
+.er-fp .er-fp-dieses {
+  background: #d4a84a2e;
+}
+.er-fp-leeren,
+.er-fp-leeren:hover {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--ob-linie);
+  border-radius: var(--ob-ecke);
+  background: none;
+  color: var(--ob-text);
+  font: inherit;
+  cursor: pointer;
+}
+.er-fp-leeren:hover {
+  background: #ffffff12;
+}

@@ -12,8 +12,23 @@ import { torstand } from '../../mikdash/torzeiten.js';
 import { LOSE } from '../../dienste/vier-lose.js';
 import { erzeugeKohen } from '../../kern/rollen/kohen.js';
 import { PERSON, PERSONEN, erzeugePilger } from '../../kern/rollen/pilger.js';
+import { erzeugeFahrplan } from '../../kern/rollen/fahrplan.js';
 import { POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
-import { ECHTZEIT, NACH_UHR, events, modal, plan, refresh, save, sim, toast } from '../../simulation/engine.js';
+import { OPFER, OPFERART } from '../../daten/fahrplan.js';
+import { erzeugeOpfergang } from '../../mikdash/opfergang.js';
+import {
+  ECHTZEIT,
+  NACH_UHR,
+  elapsed,
+  events,
+  modal,
+  plan,
+  refresh,
+  save,
+  setDay,
+  sim,
+  toast,
+} from '../../simulation/engine.js';
 import { sunlight } from '../../simulation/tagesablauf.js';
 import { erzeugeTon } from '../../ton/index.js';
 import { klangraum } from '../../ton/raum.js';
@@ -25,6 +40,7 @@ import { erzeugeAnsicht } from '../betrachten/index.js';
 import { neu, schreibe, seitenmenue, unterseite } from '../betrachten/hilfen.js';
 import { dienstname, gezeigt, inDenMikdash, setzeBegleiter, setzeFolge, stelleUhr } from '../betrachten/szene.js';
 import { wechsle } from '../rahmen.js';
+import { erzeugeFahrplanspiel, gemerkt, opfertag, punktzeit } from './fahrplan.js';
 import { erzeugeGang } from './gehen.js';
 import { erzeugeKohenspiel, zeichneAsche } from './kohen.js';
 import { ORTE_ZU_FUSS } from './orte.js';
@@ -68,7 +84,7 @@ function eintrag(id) {
 }
 
 let gang = null,
-  spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }; rolle = 'levi' | 'isch' | 'pilger' | 'kohen', posten = Nummer, Person oder Los
+  spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }; rolle = 'levi' | 'isch' | 'pilger' | 'kohen' | 'fahrplan', posten = Nummer, Person, Los oder Opfer
   ton = null,
   torklang = null,
   huelle = null,
@@ -275,24 +291,131 @@ const lose = () =>
     };
   });
 
+// ---- Rolle: mit einem Opfer, nach dem Fahrplan ----
+
+let bringt = null; // 'mann' | 'frau', bis man das Opfer wählt
+const alsFrau = () => (bringt ? bringt === 'frau' : !!gemerkt()?.frau);
+function beginneFahrplan(wahl) {
+  setzeFolge(false);
+  inDenMikdash();
+  spiel?.tafel.entferne();
+  WACHT.spiel = false;
+  WACHT.kohen = 0;
+  WACHT.opfert = view.ohneSchilder = true;
+  const { opfer, art, frau = false, getan = [], nr = 0, selbst = false } = wahl,
+    tag = wahl.tag ?? opfertag(sim.iso, opfer),
+    regeln = erzeugeFahrplan({ opfer, art, frau, getan, nr, kammern: mikdash.kammern }),
+    male = erzeugeOpfergang();
+  spiel = { rolle: 'fahrplan', posten: opfer, tafel: null, h: 0, iso: tag };
+  /** Stellt die Uhr auf die Stunde des Punktes, wenn sie nicht schon stimmt; frage = nur sagen, ob das nötig ist */
+  const uhr = (p, frage = false) => {
+    const { iso, von, bis } = punktzeit(p, tag, opfer);
+    if (sim.iso === iso && sim.h >= von && sim.h <= bis) return false;
+    if (frage) return true;
+    if (sim.iso !== iso) setDay(iso, von);
+    stelleStunde(von);
+    [spiel.iso, spiel.h] = [sim.iso, sim.h];
+    mikdash.tore = torstand(sim.iso, sim.h);
+    return true;
+  };
+  const erster = regeln.punkte[nr]?.gilt ? nr : regeln.punkte.findIndex((p) => p.gilt);
+  uhr(regeln.punkte[erster]);
+  let g = null;
+  richteGang(null, {
+    ...regeln,
+    zeichne(netz, auge) {
+      if (!g?.zustand.fahrplan) return;
+      const { rise, set } = sunlight(sim.iso);
+      male(netz, {
+        zustand: g.zustand,
+        punkte: regeln.punkte,
+        s: spiel?.tafel?.sekunden() ?? -1,
+        zeit: elapsed,
+        kamera: auge,
+        boden: g.kern.gelaende.boden,
+        nacht: sim.h < rise - 0.2 || sim.h > set + 0.1,
+      });
+    },
+  });
+  g = gang;
+  gang.kern.schritt(); // damit der Stand schon beim ersten Bild da ist
+  const p = regeln.plaetze(erster)[0][1];
+  gang.richte(p[2], p[3]);
+  spiel.uhr = uhr;
+  spiel.tafel = erzeugeFahrplanspiel({
+    eltern: huelle.eltern,
+    gang,
+    regeln,
+    wahl: { opfer, art, frau, selbst },
+    uhr,
+    jetzt: () => elapsed,
+    anderesTier: (neues, stand) => beginneFahrplan({ opfer, art: neues, frau, tag, ...stand }),
+    beende: () => beendeRolle(),
+  });
+  spiel.tafel.zeige();
+  return tag;
+}
+function wahlFahrplan() {
+  const w = gemerkt(),
+    frau = alsFrau();
+  return [
+    ...(w && (w.nr > 0 || w.getan.length)
+      ? [
+          {
+            text: 'Weitermachen',
+            unterzeile: `${OPFERART.get(w.opfer).name}, ${w.getan.length} Punkte abgehakt`,
+            gruppe: 'Dein Fahrplan',
+            handlung: true,
+            wahl: () => beginneFahrplan(w),
+          },
+        ]
+      : []),
+    ...[
+      ['mann', 'Ein Mann'],
+      ['frau', 'Eine Frau'],
+    ].map(([id, text]) => ({
+      text,
+      unterzeile: id === 'frau' ? 'ohne Semicha; die Tenufa macht der Kohen' : null,
+      gruppe: 'Wer bringt es?',
+      aktiv: (id === 'frau') === frau,
+      bleibtOffen: true,
+      wahl: () => (bringt = id),
+    })),
+    ...OPFER.map((o) => ({
+      text: `${o.name} · ${o.deutsch}`,
+      unterzeile: o.kurz,
+      gruppe: 'Welches Opfer?',
+      handlung: true,
+      wahl: () => {
+        const tag = beginneFahrplan({ opfer: o.id, art: o.tiere[0], frau: alsFrau(), selbst: gemerkt()?.selbst });
+        bringt = null;
+        toast(`Dein Tag im Mikdasch: ${new Date(`${tag}T12:00:00Z`).toLocaleDateString('de', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}.`); // prettier-ignore
+      },
+    })),
+  ];
+}
+
 /** Zurück zum freien Gehen, dort, wo man steht */
 function beendeRolle() {
   if (!spiel) return;
+  const imHof = spiel.rolle === 'fahrplan' && gang.ort[1] > 400; // den Hof in Jerusalem gibt es nur auf dem Fahrplan
   spiel.tafel.entferne();
   spiel = null;
-  WACHT.spiel = view.ohneSchilder = false;
+  WACHT.spiel = WACHT.opfert = view.ohneSchilder = false;
   WACHT.kohen = 0;
-  richteGang(gang.ort);
+  richteGang(imHof ? ORTE_ZU_FUSS[0].ort : gang.ort);
 }
 const rollenname = () =>
   spiel &&
   (spiel.rolle === 'pilger'
     ? `Pilger · ${PERSON.get(spiel.posten).name}`
-    : spiel.rolle === 'kohen'
-      ? `Kohen · ${LOSE[WACHT.kohen - 1].name}`
-      : spiel.rolle === 'levi'
-        ? `Levi · ${POSTEN[spiel.posten].name}`
-        : 'Isch Har HaBajit · Runde');
+    : spiel.rolle === 'fahrplan'
+      ? `Fahrplan · ${OPFERART.get(spiel.posten).name}`
+      : spiel.rolle === 'kohen'
+        ? `Kohen · ${LOSE[WACHT.kohen - 1].name}`
+        : spiel.rolle === 'levi'
+          ? `Levi · ${POSTEN[spiel.posten].name}`
+          : 'Isch Har HaBajit · Runde');
 const GRUPPEN = [
   ['Tore des Tempelbergs', /^(chulda|schuschan|tadi|kiponos)/],
   ['Ecken des Tempelbergs', /^berg-/],
@@ -396,14 +519,20 @@ const ortsmenue = (knopf) =>
           ...(spiel
             ? [
                 {
-                  text: { pilger: 'Weg beenden', kohen: 'Dienst beenden' }[spiel.rolle] ?? 'Wache beenden',
-                  unterzeile: 'frei umhergehen',
+                  text:
+                    { pilger: 'Weg beenden', kohen: 'Dienst beenden', fahrplan: 'Fahrplan beenden' }[spiel.rolle] ??
+                    'Wache beenden',
+                  unterzeile: spiel.rolle === 'fahrplan' ? 'deine Häkchen bleiben' : 'frei umhergehen',
                   gruppe: 'Rolle',
                   handlung: true,
                   wahl: beendeRolle,
                 },
               ]
             : []),
+          {
+            ...unterseite('Mit einem Opfer', '', gehe, 'fahrplan', 'Rolle'),
+            unterzeile: 'dein Fahrplan zum Abhaken, vom Entschluss bis zur Heimkehr',
+          },
           {
             ...unterseite('Pilger', '', gehe, 'personen', 'Rolle'),
             unterzeile: 'durch das Tor bis vor den Altar, je nachdem, wer du bist',
@@ -460,6 +589,7 @@ const ortsmenue = (knopf) =>
           { text: 'Von außen betrachten', gruppe: 'Einstellung', handlung: true, wahl: () => wechsle('betrachten') },
         ],
       },
+      fahrplan: { titel: () => 'Mit einem Opfer', inhalt: wahlFahrplan },
       personen: { titel: () => 'Als wer kommst du?', inhalt: personen },
       lose: { titel: () => 'Welches Los?', inhalt: lose },
       posten: { titel: () => 'Wo hältst du Wache?', inhalt: wachtposten },
@@ -568,6 +698,16 @@ function takt() {
       spiel.h = sim.h;
       spiel.tafel.zeige();
     }
+  } else if (spiel?.rolle === 'fahrplan') {
+    // Wer selbst an der Uhr stellt, verlässt den Fahrplan; die Häkchen bleiben.
+    if (spiel.iso !== sim.iso || Math.abs(sim.h - spiel.h) > 0.4) {
+      beendeRolle();
+      toast('Du hast die Zeit verstellt: Der Fahrplan ruht. Unter »Ort« machst du dort weiter, wo du warst.');
+    } else {
+      spiel.h = sim.h;
+      if (gang.zustand.fahrplan?.phase === 'da') spiel.uhr(spiel.tafel.punkt); // bleibt in der Stunde des Punktes
+      spiel.tafel.zeige();
+    }
   } else if (spiel) {
     // Wer die Uhr auf den Tag stellt, beendet damit die Wache.
     const h = sim.h;
@@ -596,9 +736,9 @@ function ende() {
   setzeBegleiter(null);
   loeseZuschauer();
   spiel?.tafel.entferne();
-  WACHT.spiel = view.ohneSchilder = false;
+  WACHT.spiel = WACHT.opfert = view.ohneSchilder = false;
   WACHT.kohen = 0;
-  zuletzt = gang.ort;
+  zuletzt = gang.ort[1] > 400 ? null : gang.ort;
   gang.ende();
   torklang.ende();
   ton.ende();
@@ -625,6 +765,10 @@ function anleitung() {
     [
       'Nachtwache',
       'Unter »Ort« wählst du eine Rolle: Levi auf Wache oder Isch Har HaBajit. Unten steht immer, was gerade zu tun ist; ein Knopf genügt.',
+    ],
+    [
+      'Mit einem Opfer',
+      'Unter »Ort« wählst du dein Opfer und bekommst einen Fahrplan zum Abhaken. Jedes Häkchen führt dich von selbst zum nächsten Punkt; tippst du auf die Zeile mit dem Zähler, siehst du die ganze Liste.',
     ],
     [
       'Pilger',

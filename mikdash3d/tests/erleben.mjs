@@ -559,6 +559,9 @@ async function zuschauen(s, pruefe) {
   pruefe('mitten am Abend beginnt die Schechita von vorn', seit >= 0 && seit < 30, seit);
   pruefe('man steht gleich am Ring', await bei(6, 0));
   const karte = () => s.locator('.bt-karte').innerText();
+  await s
+    .waitForFunction(() => /Shechitat HaTamid/.test(document.querySelector('.bt-karte')?.innerText))
+    .catch(() => {});
   pruefe('die Karte erklärt den Dienst', /Shechitat HaTamid/.test(await karte()), await karte());
   pruefe('mit dem Blut geht man zur Nordostecke', await bei(50, 1));
   pruefe('dann zur Südwestecke', await bei(80, 2));

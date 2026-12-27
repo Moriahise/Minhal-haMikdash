@@ -108,7 +108,7 @@ function zeichneGewand(netz, { x, y, z }) {
  * @param o.schild (ort) => void: ein Ortsschild im Bild wurde angetippt
  * @param o.hinaus () => void: Das Tor des Heichal wurde geschlossen, man steht jetzt davor
  * @param o.versperrt () => void: Man steht vor einem geschlossenen Tor und will hindurch, oder kein Weg führt zum Ziel
- * @param o.spiel Rolle zum Mitspielen: { figuren, regel, befehle, gelaende, startwert } (kern/rollen/…)
+ * @param o.spiel Rolle zum Mitspielen: { figuren, regel, befehle, gelaende, wege, startwert } (kern/rollen/…)
  * @param o.ereignis (e) => void: was im Kern geschehen ist
  * @param o.ton Geräusche (ton/index.js)
  * @param o.torklang Klang der Tore (torklang.js)
@@ -133,10 +133,8 @@ export function erzeugeGang(
   let art = bauart();
   const kern = erzeugeKern({
     gelaende: (tore) => (spiel?.gelaende ?? ((g) => g))(welt(art, tore).gelaende),
-    wege: (tore) => ({
-      weg: (von, nach) => welt(art, tore).wege.weg(von, nach),
-      ausweichen,
-    }),
+    wege: (tore) =>
+      (spiel?.wege ?? ((w) => w))({ weg: (von, nach) => welt(art, tore).wege.weg(von, nach), ausweichen }),
     tore: mikdash.tore,
     figuren: spiel?.figuren ?? [{ id: ICH, art: 'spieler', steuert: 'spieler', x: start[0], y: start[1], d: start[2] }],
     regeln: spiel ? [spiel.regel] : [],
@@ -160,6 +158,7 @@ export function erzeugeGang(
     leute = [],
     tief = 0, // sitzend liegt das Auge tiefer
     hinsehen = null, // Richtung, in die sich der Blick von selbst wendet
+    hinNeige = 0, // und wie weit er sich dabei hebt oder senkt
     gewand = null, // abgelegtes Gewand mit kleiner Flamme, siehe folgen.js
     laeufer = new Map(); // Figur → Weg seit ihrem letzten Schritt
 
@@ -377,8 +376,8 @@ export function erzeugeGang(
     if (hinsehen !== null && !auftrag && !eigen) {
       const rest = winkel(hinsehen - d);
       d = winkel(d + rest * Math.min(1, dt * 3));
-      neige += (0 - neige) * Math.min(1, dt * 2);
-      if (Math.abs(rest) < 0.02) hinsehen = null;
+      neige += (hinNeige - neige) * Math.min(1, dt * 2.6);
+      if (Math.abs(rest) < 0.02 && Math.abs(hinNeige - neige) < 0.02) hinsehen = null;
     }
     const was = f.tut?.was;
     tief += ((TIEF[was] ?? 0) - tief) * (1 - Math.exp(-dt * 2.4));
@@ -458,15 +457,23 @@ export function erzeugeGang(
     get zustand() {
       return kern.zustand;
     },
-    /** Befehl an die Regeln der Wache, des Pilgers oder des Kohen */
+    /** Befehl an die Regeln der Wache, des Pilgers, des Kohen oder des Fahrplans */
     wache: (was) => void kern.befehl({ art: 'wache', wer: ICH, was }),
     pilger: (was) => void kern.befehl({ art: 'pilger', wer: ICH, was }),
     kohen: (was) => void kern.befehl({ art: 'kohen', wer: ICH, was }),
+    fahrplan: (was, wert) => void kern.befehl({ art: 'fahrplan', wer: ICH, was, wert }),
     /** Wendet den Blick ruhig zu jemandem oder in eine Richtung, bis man selbst schaut */
-    blicke(ziel) {
+    blicke(ziel, neigung = 0) {
       const f = ich();
       if (elapsed - umgesehen < 1.5) return;
       hinsehen = typeof ziel === 'number' ? ziel : Math.atan2(ziel.x - f.x, ziel.y - f.y);
+      hinNeige = neigung;
+    },
+    /** Sofort dorthin schauen, etwa nach einem Sprung im Dunkeln */
+    richte(blick, neigung = 0) {
+      d = blick;
+      neige = neigung;
+      hinsehen = null;
     },
     gewand(an) {
       const f = ich(),
