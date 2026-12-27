@@ -259,8 +259,8 @@ Seite stehen außerdem drei Tafeln ohne eigenen Ort: Parochet, Meer Schlomos, Ge
   ein Bruder dabei (Sewachim 19b).
 - **Sitzgelegenheiten:** Hier sagen die Quellen Nein. Der Talmud fragt genau das, »er soll sich doch setzen und
   heiligen«, und antwortet: Der Dienst geschieht im Stehen (Sewachim 19b; Rambam, Biat HaMikdasch 5:16). In der Asara sitzt
-  niemand außer den Königen aus dem Haus Davids (Joma 25a; Rambam, Beit HaBechira 7:6). Vorschlag: Sitzplätze dort, wo sie
-  belegt sind, also auf den Steinabsätzen im Beit HaMoked, wo der Kohen nach der Tewila bei seinen Brüdern sitzt (Tamid 1:1),
+  niemand außer den Königen aus dem Haus Davids (Joma 25a; Rambam, Beit HaBechira 7:6). **Entschieden am 27. Dezember 2026: am Kijor kein
+  Sitzplatz.** Sitzplätze gibt es dort, wo sie belegt sind, also auf den Steinabsätzen im Beit HaMoked, wo der Kohen nach der Tewila bei seinen Brüdern sitzt (Tamid 1:1),
   und in der nicht geheiligten Hälfte der Lischkat HaGasit (Joma 25a).
 - **Handtücher:** Nach der Tewila sind sie belegt (Tamid 1:1; Joma 3:4), also liegen sie an jeder Mikwe. Am Kijor habe ich
   noch keine Stelle gefunden; dort kommen sie nur als gekennzeichnete Annahme.
@@ -363,6 +363,49 @@ Quellenprüfung eine Stelle als unbelegt führt, übernehmen wir sie nicht.
 | Kijor, Asche, Blut, Wein | [Korbanot baMikdash](https://moriahise.github.io/korbanot-bamikdash/): Schacharit I–XVI und Haschlamot                                                                      |
 | Künftiger Tempel, Wasser | [Beit haMikdash haShlishi](https://moriahise.github.io/Beit-haMikdash-haShlishi/): 42 Baukarten mit offenen Punkten; Karten 25–32 für Gichon, Schiloach und Abfluss         |
 
+## Festopfer: alle Feste mit ihrem Ablauf
+
+Auftrag vom 27. Dezember 2026: **Alle Festopfer werden gemacht, jedes mit seinem Ablauf.** Grundlage ist dein
+Festopfer-Katalog mit 95 Positionen und 312 Zuordnungen zu deinen Liederseiten; beide Dateien liegen in
+[`unterlagen/`](unterlagen/). Er wird Punkt für Punkt abgearbeitet, und jede Karte im Modell verlinkt auf deine passende Seite.
+
+**Abgleich mit dem Modell:** Die Tierzahlen aller Feste stimmen schon mit dem Katalog überein, Tag für Tag auch an Sukkot. An
+Jom Kippur zählte das Modell den Widder des Volkes doppelt; berichtigt auf 15 Tiere (Rambam, Awodat Jom HaKippurim 1:1; Joma
+70b). **Zu sehen** ist davon aber erst wenig: Beim Mussaf werden Glieder hinaufgetragen und Wein gegossen, die Tiere selbst,
+ihre Schechita, ihr Blut und die Chatat fehlen.
+
+### Regeln für jeden Mussaf
+
+- **Reihenfolge:** Tamid, dann Schabbat, dann Rosch Chodesch, dann das Fest (Sewachim 10:1; Rambam, Temidin 9:2). Das Blut der
+  Chatat vor dem der Ola, die Glieder der Ola vor den Fettstücken der Chatat (Sewachim 10:2).
+- **Jedes Tier einzeln:** Schechita im Norden, Blut nach seiner Art, enthäuten, zerlegen. Die Glieder des Mussaf liegen östlich
+  auf der unteren Hälfte der Rampe, die von Rosch Chodesch oben zwischen den Hörnern (Rambam, Temidin 6:3).
+- **Begleitopfer:** zum Lamm 1 Issaron Mehl und je ein viertel Hin Öl und Wein, zum Widder 2 und ein drittel, zum Stier 3 und ein
+  halbes (Bamidbar 15:4–10). Beim Omer-Lamm 2 Issaron, aber nur ein viertel Hin Wein (Rambam, Maasse HaKorbanot 2:5).
+- **Gesang und Trompeten:** neun Tekiot zusätzlich, auch wenn drei Mussafim zusammenfallen (Rambam, Klei HaMikdasch 7:5). An
+  zwölf Tagen im Jahr spielt die Flöte vor dem Altar (Arachin 2:3).
+- **Wer dient:** An den Festen teilen sich alle 24 Wachen in den Dienst (Sukka 5:6–7).
+
+### Die Feste
+
+| Teil | Fest                            | Was dazukommt                                                                                                                                                                        | Quelle                                                |
+| ---- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| a    | **Schabbat und Rosch Chodesch** | der Mussaf als wirklicher Ablauf, Tier für Tier: 2 Lämmer; 2 Stiere, 1 Widder, 7 Lämmer, 1 Bock als Chatat. Darauf bauen alle Feste auf                                              | Bamidbar 28:9–15; Rambam, Temidin 6–7                 |
+| b    | **Pessach**                     | 14. Nissan: Korban Pessach in drei Gruppen mit Hallel, dazu unter Bedingungen die Chagiga; sieben Tage Mussaf; Schnitt und Darbringung des Omer mit seinem Lamm; **Pessach Scheni**  | Pessachim 5; 6:3; 9:3; Menachot 10; Bamidbar 9; 28    |
+| c    | **Schawuot**                    | zwei getrennte Gruppen: der Mussaf und die Opfer zu den zwei Broten, zusammen 24 Tiere; Tenufa der Brote mit den zwei Lämmern der Schelamim; Bikkurim als Zug                        | Wajikra 23:15–21; Bamidbar 28:26–31; Menachot 4–5; 11 |
+| d    | **Sukkot und Schemini Azeret**  | siebzig Stiere, von 13 auf 7, verteilt auf die Wachen; Wasserguss, Arawa, Freude am Beit HaSchoewa; am achten Tag eigener Mussaf mit einem Stier und neuem Los                       | Bamidbar 29:12–38; Sukka 4–5                          |
+| e    | **Rosch HaSchana, Jom Kippur**  | drei Mussafim übereinander; Jom Kippur: 15 Tiere, die zwei Böcke mit Los, Blutdienst im Haus (Kodesch HaKodaschim bleibt verhüllt), der Bock für Asasel nur bis zum Weg in die Wüste | Bamidbar 29:1–11; Wajikra 16; Joma 3–7                |
+| f    | **Opfer der Pilger**            | Ola fürs Erscheinen, Chagiga und Freudenopfer als eigene Fahrpläne zum Abhaken; Nachholen bis zum achten Tag                                                                         | Chagiga 1; Dewarim 16:16–17; Rambam, Chagiga 1–2      |
+
+### Was der Katalog auseinanderhält und wir auch
+
+- Mehrere Lieder zu einem Opfer sind keine zusätzlichen Tiere.
+- An Schawuot gibt es zwei Böcke als Chatat, einen vom Mussaf und einen zu den Broten.
+- An Jom Kippur gibt es drei Böcke in drei Rollen; der für Asasel ist kein Altaropfer.
+- Hoschana Rabba ist der siebte Tag von Sukkot, kein zusätzlicher Opfertag.
+- Schofar, Lulaw, Hakhel, Regengebet und Hakafot sind keine Opfer; sie stehen als eigene Handlungen dabei.
+- Chanukka, Purim und Fasttage haben keinen eigenen Mussaf.
+
 ## Realismus: was möglich ist und was nicht
 
 Möglich sind deutlich bessere Menschen, weiches Licht, Fackeln, die Mauern erhellen, Stoffe, Rauch, Schritte, Hall und
@@ -408,7 +451,7 @@ Für den Start von Etappe 1 brauche ich davon noch keine. Ohne andere Antwort gi
 | Frage                                                 | Vorschlag                                                                                                                                                                          | Nötig vor   |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
 | Wie genau zeigen wir Schechita und Blutdienst?        | **Entschieden am 26. Dezember 2026:** wirklicher Ablauf, auch Schnitt, Sprengen an beide Seiten der Ecke, Bestreichen der Hörner, Schwingen, Mehl und Wein; würdig, ohne Schaulust | Etappe 5    |
-| Sitzgelegenheiten am Kijor?                           | Nein, weil man dort im Stehen heiligt (Sewachim 19b) und in der Asara nicht sitzt (Joma 25a); dafür im Beit HaMoked. Nennst du eine Quelle für Sitze am Kijor, prüfen wir sie      | Paket 5.3 b |
+| Sitzgelegenheiten am Kijor?                           | Nein, weil man dort im Stehen heiligt (Sewachim 19b) und in der Asara nicht sitzt (Joma 25a); dafür im Beit HaMoked. **Entschieden am 27. Dezember 2026: kein Sitzplatz**          | Paket 5.3 b |
 | Soll der Kohen Gadol an Jom Kippur spielbar sein?     | Nein, nur begleiten. Kodesch HaKodaschim bleibt verhüllt, der Name wird nie gesprochen                                                                                             | Etappe 5    |
 | Darf jeder jede Rolle wählen?                         | Ja, als Lernrolle; was die Rolle durfte, richtet sich nach der Halacha                                                                                                             | Etappe 5    |
 | Welche Meinung gilt, wenn Quellen sich widersprechen? | Mischna mit Rambam; andere umschaltbar und benannt                                                                                                                                 | Etappe 5    |

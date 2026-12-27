@@ -1091,6 +1091,7 @@ const planlage = (s) =>
     const { fahrplan, figuren } = P.a.mikdash.fuss.kern.zustand;
     return {
       nr: fahrplan?.nr,
+      art: fahrplan?.art,
       phase: fahrplan?.phase,
       platz: fahrplan?.platz,
       getan: Object.keys(fahrplan?.getan ?? {}),
@@ -1160,6 +1161,27 @@ async function fahrplan(s, pruefe) {
   pruefe('von der Ecke im Nordosten zur Ecke im Südwesten', true);
   await druecke(s);
   pruefe('danach kommt die Hafschat', await amPunkt(s, 36), await planlage(s));
+
+  // Ein anderes Tier: Man bleibt am Gehege, beim selben Punkt, und der Fahrplan geht weiter.
+  await s.click('.er-fp-kopf');
+  await s.locator('.er-fp-hin', { hasText: 'Tier auswählen' }).click();
+  await amPunkt(s, 4);
+  const arten = [];
+  for (let i = 0; i < 3; i++) {
+    const vor = await planlage(s),
+      wort = await s.locator('.er-zweite').textContent();
+    await druecke(s, true);
+    await warte(s, 1000);
+    const nach = await planlage(s);
+    arten.push(nach.art);
+    pruefe(`»${wort}«: man bleibt am Gehege`, { Schaf: 'sheep', Ziege: 'goat', Rind: 'cattle' }[wort.split(' ')[1]] === nach.art && nach.nr === 4 && nach.y > 430 && nach.getan.join() === vor.getan.join(), [vor, nach]); // prettier-ignore
+  }
+  pruefe('alle drei Tiere waren an der Reihe', new Set(arten).size === 3, arten);
+  await druecke(s);
+  pruefe('und mit dem gewählten geht es weiter', await amPunkt(s, 5), await planlage(s));
+  await s.click('.er-fp-kopf');
+  await s.locator('.er-fp-hin', { hasText: 'Hafschat' }).click();
+  await amPunkt(s, 36);
 
   // Neu laden: Man macht dort weiter, wo man war.
   const vorher = await planlage(s);

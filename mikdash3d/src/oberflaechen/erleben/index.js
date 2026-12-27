@@ -394,6 +394,7 @@ function beginneFahrplan(wahl) {
   };
   const erster = regeln.punkte[nr]?.gilt ? nr : regeln.punkte.findIndex((p) => p.gilt);
   uhr(regeln.punkte[erster]);
+  spiel.h = sim.h; // auch wenn die Uhr schon stimmte, sonst gälte sie im nächsten Bild als verstellt
   let g = null;
   richteGang(null, {
     ...regeln,

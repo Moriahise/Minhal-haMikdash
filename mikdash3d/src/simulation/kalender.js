@@ -325,7 +325,8 @@ function tagesplan(iso) {
       DATA.yomKippurAvoda.mekor,
       { parChatat: 1 },
     );
-    addGroup(items, "Avodat HaYom: Se'ir laShem + Ayil HaAm", { ayil: 1, seir: 1 }, DATA.yomKippurAvoda.mekor);
+    // Der Widder des Volkes (Wajikra 16:5) ist der des Musaf: fünfzehn Tiere im Ganzen (Rambam, Awodat Jom HaKippurim 1:1; Joma 70b).
+    addGroup(items, "Avodat HaYom: Se'ir laShem", { seir: 1 }, DATA.yomKippurAvoda.mekor);
     items.push({
       titel: "Se'ir laAzazel (nicht auf dem Altar)",
       seirAzazel: 1,
