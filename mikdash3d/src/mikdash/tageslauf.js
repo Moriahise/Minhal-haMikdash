@@ -489,7 +489,8 @@ function rundgang(ab, bis) {
     n = max(1, round((bis - ab) / (eine * 1.08))),
     dauer = (bis - ab) / n;
   if (T < ab || T >= bis) return null;
-  const nr = floor((T - ab) / dauer),
+  // min: Im allerletzten Augenblick rundet die Teilung sonst auf eine Runde zu viel.
+  const nr = min(n - 1, floor((T - ab) / dauer)),
     letzte = nr === n - 1,
     plan = planen(nr ? INNEN : CHULDA_O, runde(!nr, letzte), ab + nr * dauer, ab + (nr + 1) * dauer),
     // Die Fackelträger sind am Ende einer Runde schon ein Stück in der nächsten.
@@ -810,7 +811,7 @@ function zweiScheite(a) {
     zeige(3588 + i, a + i * 1.6, Infinity, KAMMER, [
       { w: [VOR_KAMMER, VOR_HOLZ], v: 4 },
       { h: 1.6, d: SUED, clip: 'Work' },
-      { w: [[140, 128.5], ...HINAUF, [151, 88], [150.4, 73.6 + i * 3]], v: 3.4, prop: 'holz' }, // prettier-ignore
+      { w: [[140, 128.5], ...HINAUF, [152.6, 88], [152.2, 74 + i * 2.6]], v: 3.4, prop: 'holz' }, // prettier-ignore
       { h: 6, d: OST, clip: 'Work', prop: undefined },
       { w: [[146.5, 90.4], ...HINAB, ...HEIM] },
     ]);
@@ -2364,7 +2365,7 @@ export function baueTageslauf(zeug, uhr, liste) {
   if (!heute.jk) geraeteHeim(heute.nacht - 60);
   // Das Haus Awtinas bereitet das Ketoret: an seinem Tag im Jahr, am Tag vor Jom Kippur, und wenn man selbst dabei ist
   const werk = werkgang(uhr.iso, T, f, AUGE.id >= WERKER && AUGE.id < WERKER + 3);
-  if (werk !== null) werkstatt(m, T, werk, male);
+  if (werk) werkstatt(m, T, werk.ab, male, werk.erew);
   toroeffnung(uhr.iso);
   torhueter(uhr.iso);
   if (T > heute.nacht) torschluss(uhr.iso, heute.nacht);

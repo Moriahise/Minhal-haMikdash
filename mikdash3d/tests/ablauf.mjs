@@ -37,6 +37,8 @@ const ARTEN = [
     ['2026-09-21', 'Jom Kippur', true],
     ['2026-03-04', 'Schekalim'],
     ['2026-03-19', 'Holz und Terumat HaLischka'],
+    ['2026-03-20', 'Ketoret herstellen'],
+    ['2026-09-20', 'Erev Jom Kippur'],
     ['2026-10-04', 'nach dem Regel'],
   ],
   TAGE = ARTEN.flatMap(([d, n, beide]) => [
@@ -296,7 +298,7 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
           if (!oben && !schritt) {
             if (a.z < boden - 0.3) melde('im Boden', ev, a, h);
             // Ein liegendes Tier dreht sich um seine Fußlinie, ein getragenes oder hängendes ist wirklich über dem Boden.
-            const tier = /schaf|ziege|rind/.test(a.modell) && { Held: 1.6, Still: 1.8, Hang: 4 }[a.clip];
+            const tier = /schaf|widder|ziege|rind/.test(a.modell) && { Held: 1.6, Still: 1.8, Hang: 4 }[a.clip];
             if (a.z > boden + (tier || (tisch ? 2.1 : stein ? 1 : 0.3))) melde('in der Luft', ev, a, h);
             if (!tisch && !stein && a.clip !== 'Hang' && belegt(a.x, a.y) && !in_(ZUGANG, a.x, a.y, 0.5))
               melde('in Mauer oder Gerät', ev, a, h);
@@ -341,9 +343,9 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
               !in_(ZUGANG, v.x, v.y, 3)
             ) {
               // Das Tier wird am Haken oder am Ring enthäutet und zerlegt; von da an ist es keine Figur mehr.
-              const tier = /schaf|ziege|rind/.test(v.modell),
+              const tier = /schaf|widder|ziege|rind/.test(v.modell),
                 um = ag.filter(
-                  (a) => a !== v && !/schaf|ziege|rind/.test(a.modell) && Math.hypot(a.x - v.x, a.y - v.y) < 3.4,
+                  (a) => a !== v && !/schaf|widder|ziege|rind/.test(a.modell) && Math.hypot(a.x - v.x, a.y - v.y) < 3.4,
                 ).length;
               if (!(tier && (v.clip === 'Hang' || um >= 2))) melde('verschwindet im Freien', ev, v, h);
             }

@@ -40,6 +40,29 @@ const HINEIN = [[98.6, 131], [80, 124], [76.8, 116.4], [66, 115.6], [66, 114.65]
   ZUM_MOERSER = [[70.4, 122.6], [66, 122.4], AM_MOERSER], // prettier-ignore
   AM_TROG = [59.6, 124.6];
 const plaene = new Map();
+/** Am Tag vor Jom Kippur nur die drei Mane: Zwei kommen, der eine stößt, der andere ruft; dauer = wie lange, in Sekunden */
+function erewplan(ab, dauer) {
+  const schluessel = `erew ${ab} ${dauer}`;
+  if (plaene.has(schluessel)) return plaene.get(schluessel);
+  const her = [[98.6, 131], [80, 124], [70.4, 122.6]], // prettier-ignore
+    heim = [...her].reverse().concat([GERAETE]);
+  const stoesst = planen(GERAETE, [
+      { w: [...her, [66, 122.4], AM_MOERSER], v: 2.6, prop: 'gefaess' },
+      { h: dauer, min: dauer, d: NORD, starr: true, clip: 'Stossen', prop: 'stoessel', n: 'feinst' },
+      { h: 5, d: NORD, prop: undefined, n: 'fertig' },
+      { w: [[66, 122.4], ...heim], v: 2.6, prop: 'gefaess' },
+    ], ab), // prettier-ignore
+    ruft = planen(GERAETE, [
+      { w: [...her, [68.7, 120.2]], v: 2.6 },
+      { b: stoesst.zeit.fertig, d: WEST, clip: 'Point', starr: true },
+      { h: 1, d: WEST },
+      { w: heim, v: 2.6 },
+    ], ab + 3); // prettier-ignore
+  const p = { leute: [stoesst, ruft], z: stoesst.zeit, dauer, ende: max(stoesst.ende, ruft.ende) };
+  if (plaene.size > 20) plaene.clear();
+  plaene.set(schluessel, p);
+  return p;
+}
 /** Die Pläne der drei Leute; ab = Sekunde des Beginns */
 export function werkplan(ab) {
   if (plaene.has(ab)) return plaene.get(ab);
@@ -310,18 +333,32 @@ function tuch(m, da, haeuft) {
 }
 
 /** Was im Mörser gerade geschieht: das wievielte Gewürz und wie fein es ist */
+const GROB = { ...GEWUERZE[0], farbe: '#7a4f2e', pulver: '#a57247' };
+/** 1 = der Stößel trifft gerade auf */
+const schlagJetzt = (t) => max(0, 1 - (((t % 1.6) / 1.6 + 0.14) % 1) * 4);
 export function imMoerser(t, z) {
-  if (t >= z.feinst) return { g: { ...GEWUERZE[0], farbe: '#7a4f2e', pulver: '#a57247' }, fein: 0.6 + 0.4 * klemme((t - z.feinst) / 16), stand: 0.6 }; // prettier-ignore
+  if (t >= z.feinst) return { g: GROB, fein: 0.6 + 0.4 * klemme((t - z.feinst) / 16), stand: 0.6 }; // prettier-ignore
   const i = floor((t - z.stossen) / JE_GEWUERZ);
   if (i < 0 || i >= ELF) return null;
   return { g: GEWUERZE[i], i, fein: klemme(((t - z.stossen) / JE_GEWUERZ - i) * 1.25) };
+}
+/** Der Tag vor Jom Kippur: Mörser, Gefäß und Tuch, sonst nichts */
+function nurFeinst(m, t, { leute, z, dauer }, setze) {
+  leute.forEach((p, i) => setze(WERKER + i, stelle(p, t), { role: 'priest' }));
+  const [x, y] = WERK.moerser,
+    stoesst = t > z.feinst && t < z.fertig;
+  if (t < z.feinst) moerser(m, null);
+  else
+    moerser(m, { g: GROB, fein: 0.6 + 0.4 * klemme((t - z.feinst) / dauer), stand: 0.6 }, stoesst ? schlagJetzt(t) : 0);
+  if (stoesst) m.label('werk3', 'Erew Jom Kippur: fein vom Feinen', x, y, Z + 4.4, 'mikdash', 'altar');
 }
 const RUF = ['Hetew hadek', 'hadek hetew'];
 /**
  * Die Werkstatt zur Sekunde t.
  * @param setze (id, stelle, o) => void zeichnet eine Figur, etwa male() aus szene.js
  */
-export function werkstatt(m, t, ab, setze) {
+export function werkstatt(m, t, ab, setze, erew = 0) {
+  if (erew) return nurFeinst(m, t, erewplan(ab, erew), setze);
   const { leute, z } = werkplan(ab);
   leute.forEach((p, i) => setze(WERKER + i, stelle(p, t), { role: 'priest' }));
   const u = (n, dauer) => klemme((t - z[n]) / dauer),
@@ -367,7 +404,7 @@ export function werkstatt(m, t, ab, setze) {
 
   // ---- Mörser, daneben die elf Schalen ----
   const im = imMoerser(t, z),
-    schlag = im && (t < z.stossen + WIEGT || t > z.feinst) && t < z.feinst + 18 ? max(0, 1 - (((t % 1.6) / 1.6 + 0.14) % 1) * 4) : 0; // prettier-ignore
+    schlag = im && (t < z.stossen + WIEGT || t > z.feinst) && t < z.feinst + 18 ? schlagJetzt(t) : 0; // prettier-ignore
   moerser(m, im, schlag);
   const [sx, sy] = WERK.schalen;
   tisch(m, sx, sy, 1.5, 3.7, 1.1);
@@ -435,16 +472,16 @@ export function werktag(iso) {
   return 'jahr';
 }
 const STUNDEN = 2.4; // so lange sieht man sie an diesem Tag arbeiten, Gang für Gang
-/** Beginn des Gangs, der zur Sekunde t läuft, oder null; f = Bildsekunden je Stunde. mit = jemand geht die Schritte selbst. */
+/**
+ * Der Gang, der zur Sekunde t läuft: { ab, erew } für werkstatt(), oder null; f = Bildsekunden je Stunde.
+ * mit = jemand geht die Schritte selbst.
+ */
 export function werkgang(iso, t, f, mit) {
-  const los = WERKBEGINN * f,
-    art = werktag(iso);
-  if (t < los || (!art && !mit)) return null;
-  if (mit) return t < los + WERKDAUER + 600 ? los : null;
-  if (art === 'erew') {
-    // nur das Stoßen, Schlag um Schlag
-    return t < los + STUNDEN * f ? los + floor((t - los) / 16) * 16 - werkplan(0).z.feinst : null;
-  }
+  const los = WERKBEGINN * f;
+  if (t < los) return null;
+  if (mit) return t < los + WERKDAUER + 600 ? { ab: los, erew: 0 } : null;
+  const art = werktag(iso);
+  if (art === 'erew') return t < erewplan(los, f).ende ? { ab: los, erew: f } : null; // eine Stunde lang
   const g = floor((t - los) / WERKDAUER);
-  return (g + 1) * WERKDAUER <= STUNDEN * f + WERKDAUER ? los + g * WERKDAUER : null;
+  return art && g * WERKDAUER < STUNDEN * f ? { ab: los + g * WERKDAUER, erew: 0 } : null;
 }

@@ -5,7 +5,7 @@ import { zerlege } from '../daten/quellenangabe.js';
 import { neu, schreibe, setze, zeichen } from './betrachten/hilfen.js';
 import './dienstblaetter.css';
 
-/** Kennung (= Dateiname), Name in der Liste, Laden erst beim Öffnen */
+/** Kennung (= Dateiname), Name in der Liste, Laden erst beim Öffnen, dazu bei Bedarf eine eigene Tafel vor dem Ablauf */
 export const BLAETTER = [
   {
     gruppe: 'Korbanot',
@@ -24,6 +24,12 @@ export const BLAETTER = [
     gruppe: 'Täglicher Dienst und Wege',
     blaetter: [
       ['vier-lose', 'Die vier Lose', () => import('../dienste/vier-lose.js')],
+      [
+        'ketoret-herstellen',
+        'Ketoret herstellen',
+        () => import('../dienste/ketoret-herstellen.js'),
+        () => import('./ketorettafel.js'),
+      ],
       ['terumat-hadeschen', 'Terumat HaDeschen', () => import('../dienste/terumat-hadeschen.js')],
       ['nachtwache', 'Nachtwache', () => import('../dienste/nachtwache.js')],
       ['pilgerweg', 'Weg des Pilgers', () => import('../dienste/pilgerweg.js')],
@@ -36,14 +42,14 @@ const gross = (t) => t[0].toUpperCase() + t.slice(1),
   punkt = (t) => (/[.!?»]$/.test(t) ? t : `${t}.`),
   liste = (x) => (x == null ? [] : [x].flat()),
   und = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} und ${l.at(-1)}` : l[0]);
-const he = (text, klasse = 'db-he') => {
+export const he = (text, klasse = 'db-he') => {
   const e = neu('p', klasse, text);
   e.lang = 'he';
   e.dir = 'rtl';
   return e;
 };
 /** Stellen mit Verweis auf den hebräischen Text, darunter die Annahme */
-function beleg({ quelle, annahme }) {
+export function beleg({ quelle, annahme }) {
   const e = [];
   if (quelle) {
     const p = neu('p', 'db-quelle');
@@ -61,7 +67,7 @@ function beleg({ quelle, annahme }) {
   if (annahme) e.push(neu('p', 'db-annahme', neu('b', '', 'Annahme'), ` ${annahme}`));
   return e;
 }
-function meinungen(l) {
+export function meinungen(l) {
   const ul = neu('ul', 'db-meinungen');
   for (const m of l)
     ul.append(
@@ -76,10 +82,10 @@ function meinungen(l) {
     );
   return ul;
 }
-const teil = (titel, ...inhalt) => neu('section', 'db-teil', neu('h3', '', titel), ...inhalt);
+export const teil = (titel, ...inhalt) => neu('section', 'db-teil', neu('h3', '', titel), ...inhalt);
 
-/** Ein Blatt als Artikel. S = schema.js (Orte, Zeiten, Tage) */
-export function zeichneBlatt(b, S) {
+/** Ein Blatt als Artikel. S = schema.js (Orte, Zeiten, Tage); tafel = eigene Teile vor dem Ablauf */
+export function zeichneBlatt(b, S, tafel = []) {
   const wer = (id) => b.rollen[id]?.name ?? id,
     nummer = new Map(b.ablauf.map((s, i) => [s.id, i + 1])),
     schritte = (l) => (l.length > 1 ? `den Schritten ${und(l)}` : `Schritt ${l[0]}`),
@@ -105,6 +111,8 @@ export function zeichneBlatt(b, S) {
     for (const v of b.voraussetzungen) ul.append(neu('li', '', punkt(v.text), ...beleg(v)));
     blatt.append(teil('Was vorher geschehen ist', ul));
   }
+
+  blatt.append(...tafel);
 
   const ol = neu('ol', 'db-ablauf');
   b.ablauf.forEach((s, i) => {
@@ -167,7 +175,7 @@ export function zeichneBlatt(b, S) {
   );
   return blatt;
 }
-const heKurz = (t) => {
+export const heKurz = (t) => {
   const e = neu('span', 'db-he-kurz', t);
   e.lang = 'he';
   e.dir = 'rtl';
@@ -224,9 +232,10 @@ function baue() {
     merkeAdresse(id);
     if (!id) return feld.replaceChildren(neu('p', 'db-leer', 'Wähle ein Blatt.'));
     try {
-      const [S, { default: b }] = await Promise.all([import('../dienste/schema.js'), ALLE.get(id)[2]()]);
+      const [, , laden, eigenes] = ALLE.get(id);
+      const [S, { default: b }, t] = await Promise.all([import('../dienste/schema.js'), laden(), eigenes?.()]);
       if (wunsch !== id) return;
-      feld.replaceChildren(zeichneBlatt(b, S));
+      feld.replaceChildren(zeichneBlatt(b, S, t?.zeichneTafel()));
       feld.scrollTop = 0;
       feld.focus({ preventScroll: true });
     } catch {

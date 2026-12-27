@@ -293,3 +293,66 @@ button.db-wahl[aria-current] {
     padding-inline-start: 42px;
   }
 }
+/* Lehrtafel »368 Mane« (ketorettafel.js) */
+.kt-leiste,
+.kt-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.db :is(.kt-art, .kt-eintrag),
+.db :is(button.kt-art, button.kt-eintrag):hover {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 14px;
+  border: 1px solid var(--ob-linie);
+  border-radius: 8px;
+  background: none;
+  color: var(--ob-text);
+  font: 400 15px/1.3 var(--ob-schrift);
+  cursor: pointer;
+}
+.db :is(button.kt-art, button.kt-eintrag):hover {
+  background: #ffffff12;
+}
+.db :is(button.kt-art, button.kt-eintrag)[aria-pressed='true'] {
+  border-color: var(--ob-gold-hell);
+  background: var(--ob-gewaehlt);
+}
+.kt-eintrag i,
+.kt-name i {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.kt-raster {
+  display: grid;
+  grid-template-columns: repeat(23, 1fr);
+  gap: 2px;
+  margin-block: 14px 10px;
+  cursor: pointer;
+}
+.kt-raster i {
+  aspect-ratio: 1.35;
+  border-radius: 2px;
+  transition: opacity 0.2s;
+}
+.kt-raster .kt-leise {
+  opacity: 0.16;
+}
+.db-blatt .kt-auskunft {
+  min-height: 3.2em;
+}
+.db-blatt .kt-name i {
+  margin-inline-end: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kt-raster i {
+    transition: none;
+  }
+}

@@ -1537,7 +1537,7 @@ async function mitdienenTelefon(s, pruefe) {
   pruefe('Beenden räumt alles weg', !(await s.$('.er-fp')) && !(await s.$('.er-hand')));
 }
 // ---------- Ketoret am Morgen und am Nachmittag, Tamid am Nachmittag ----------
-const HAUPTDIENSTE = { 'ketoret-morgen': ['Ketoret am Morgen', 13], 'tamid-nachmittag': ['Tamid am Nachmittag', 18], 'ketoret-nachmittag': ['Ketoret am Nachmittag', 11] }; // prettier-ignore
+const HAUPTDIENSTE = { 'ketoret-morgen': ['Ketoret am Morgen', 13], 'tamid-nachmittag': ['Tamid am Nachmittag', 18], 'ketoret-nachmittag': ['Ketoret am Nachmittag', 11], 'ketoret-herstellen': ['Ketoret herstellen', 10] }; // prettier-ignore
 async function ketoretTelefon(s, pruefe) {
   for (const [id, [name, anzahl]] of Object.entries(HAUPTDIENSTE)) {
     await waehleRolle(s, name, 'Von vorn');

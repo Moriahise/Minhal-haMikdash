@@ -42,6 +42,7 @@
     "test:tamid": "node tests/tamid.mjs",
     "test:mitdienen": "node tests/mitdienen.mjs",
     "test:blaetter": "node tests/blaetter.mjs",
+    "test:ketoret": "node tests/ketoret.mjs",
     "test:siegel": "node tests/siegel.mjs",
     "test:mikwen": "node tests/mikwen.mjs",
     "test:dienstblatt": "node werkzeuge/dienstpruefung.mjs --kurz && node tests/dienstblatt.mjs",

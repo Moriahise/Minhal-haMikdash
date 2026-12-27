@@ -179,6 +179,13 @@ const ORTSLISTE = {
   'hof-nordost': ['in der Halle an der Nordmauer, im Osten', 166, 5], // Tamid 1:3
   'hof-suedwest': ['in der Halle hinter dem Haus, im Südwesten', 5, 127],
   ringe: ['bei den Ringen', 149, 40],
+  // Wo das Ketoret bereitet wird: »in der Asara« (Rambam, Klei HaMikdasch 2:6), der Platz ist Annahme (ketoretwerk.js)
+  'ketoret-waage': ['in der Asara, südlich des Heichal, am Tisch mit der Waage', 66, 114.6],
+  'ketoret-bottich': ['in der Asara, südlich des Heichal, an den Bottichen', 72.8, 119.8],
+  'ketoret-moerser': ['in der Asara, südlich des Heichal, am Mörser', 66, 120.6],
+  'ketoret-trog': ['in der Asara, südlich des Heichal, am Trog', 59.6, 124.6],
+  'ketoret-gefaesse': ['in der Asara, südlich des Heichal, an den Gefäßen', 57.1, 124.4],
+  'ketoret-tuch': ['in der Asara, südlich des Heichal, am Tuch', 66, 127.6],
   duchan: ['auf dem Duchan', 174, M],
   chawitin: ['bei der Kammer derer, die die Chawitin bereiten, neben Nikanor', 170.4, 46], // Middot 1:4
   // Ulam und Haus
