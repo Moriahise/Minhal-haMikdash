@@ -224,6 +224,35 @@ for (const [name, m] of Object.entries(roh))
     m.nan || m.gleich >= 1e-3 || m.rand >= 1e-3 ? m : '',
   );
 
+// Ein bloßer Fuß setzt weich auf und rollt in einem Zug ab. Ein harter Anschlag oder zwei getrennte Schläge klingen nach Schuh.
+const barfuss = await page.evaluate(async () => {
+  const K = await import('/src/ton/klaenge.js'),
+    R = 48000,
+    n = R * 0.004,
+    aus = [];
+  for (const grund of Object.keys(K.GRUND))
+    for (const eile of [0, 1])
+      for (let saat = 1; saat <= 6; saat++) {
+        const d = K.schritt(R, K.zufallsfolge(saat), { grund, eile }),
+          h = [];
+        for (let i = 0; i + n < d.length; i += 48)
+          h.push(Math.sqrt(d.slice(i, i + n).reduce((a, x) => a + x * x, 0) / n));
+        const max = Math.max(...h),
+          an = h.findIndex((x) => x > 0.9 * max) - h.findIndex((x) => x > 0.1 * max);
+        // Nach 25 ms Stille kommt nichts Lautes mehr: kein Ballen, der wie ein Absatz nachschlägt
+        let still = 0,
+          nachschlag = 0;
+        for (const x of h.slice(h.indexOf(max))) {
+          if (still >= 25) nachschlag = Math.max(nachschlag, x / max);
+          still = x < 0.12 * max ? still + 1 : still >= 25 ? still : 0;
+        }
+        aus.push({ grund, eile, saat, an, nachschlag: Math.round(nachschlag * 100) / 100 });
+      }
+  return aus;
+});
+pruefe('bloße Füße: weiches Aufsetzen, mindestens 7 ms', barfuss.every((b) => b.an >= 7), Math.min(...barfuss.map((b) => b.an))); // prettier-ignore
+pruefe('bloße Füße: kein zweiter Schlag wie von einem Absatz', barfuss.every((b) => b.nachschlag < 0.2), Math.max(...barfuss.map((b) => b.nachschlag))); // prettier-ignore
+
 // ---- Einmalgeräusche im Raum ----
 
 const OHR = [0, 0, 3.25, 0], // steht, schaut nach Süden
@@ -242,7 +271,7 @@ const fall = [
   ['schritt', ['schritt', { x: 0.2, y: 0, z: 0 }], 1.2, [-26, -12], [180, 900], 150],
   ['schritt-marmor', ['schritt', { x: 0.2, y: 0, z: 0, grund: 'marmor' }], 1.2, [-26, -12], [180, 1100], 150],
   ['schritt-erde', ['schritt', { x: 0.2, y: 0, z: 0, grund: 'erde' }], 1.2, [-26, -12], [130, 800], 150],
-  ['schritt-laufen', ['schritt', { x: 0.2, y: 0, z: 0, tempo: 5.8 }], 1.2, [-20, -7], [180, 900], 150],
+  ['schritt-laufen', ['schritt', { x: 0.2, y: 0, z: 0, tempo: 5.8 }], 1.2, [-24, -10], [180, 900], 150],
   ['stab', ['stab', { x: 0, y: 4, z: 0 }], 2, [-16, -6], [80, 600], 260],
   ['rad', ['rad', { x: 0, y: 6, z: 2 }], 7, [-18, -5], [120, 900], 5200],
   ['tor', ['tor', { x: 0, y: 14, z: 4 }], 6, [-14, -3], [50, 400], 1000],

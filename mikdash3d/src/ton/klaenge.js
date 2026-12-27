@@ -128,29 +128,32 @@ function schleife(d, n, rms) {
   return aufRms(s, rms);
 }
 
-/** Wie der Boden den Fuß erwidert: Stein trocken, Marmor glatt und eine Spur heller, Erde weich und körnig */
+/**
+ * Wie der Boden den bloßen Fuß erwidert: Stein trocken, Marmor glatt und eine Spur heller, Erde weich und körnig.
+ * hoch: Grenze der Höhen beim Aufsetzen in Hz; dumpf: das Gewicht; streifen: die Haut auf dem Boden
+ */
 export const GRUND = {
-  stein: { hoch: 950, dumpf: 0.75, haut: 1, reiben: 0.055 },
-  marmor: { hoch: 1250, dumpf: 0.6, haut: 1.1, reiben: 0.03 },
-  erde: { hoch: 620, dumpf: 0.9, haut: 0.7, reiben: 0.1 },
+  stein: { hoch: 520, dumpf: 1, streifen: 0.24 },
+  marmor: { hoch: 640, dumpf: 0.85, streifen: 0.19 },
+  erde: { hoch: 380, dumpf: 1.1, streifen: 0.2 },
 };
 /**
- * Schritt eines bloßen Fußes: die Ferse setzt dumpf auf, dann rollt der Ballen ab und die Haut streift den Boden.
- * Es gibt keinen harten Anschlag wie bei einer Sohle. eile: 0 = gehen, 1 = laufen
+ * Schritt eines bloßen Fußes. Das weiche Fleisch der Sohle gibt nach: Der Fuß setzt ohne Anschlag auf, das Gewicht rollt in
+ * einem Zug von der Ferse auf den Ballen, dann löst sich die Haut mit leisem Streifen. Darum gibt es hier weder einen Ton
+ * noch zwei getrennte Schläge; beides klingt sofort nach Absatz und Schuh. eile: 0 = gehen, 1 = laufen
  */
 export function schritt(rate, zufall, { grund = 'stein', eile = 0 } = {}) {
   const g = GRUND[grund] ?? GRUND.stein,
-    d = leer(rate, 0.26),
+    d = leer(rate, 0.34),
     w = (a, b) => zwischen(zufall, a, b),
-    rolle = w(0.052, 0.068) * (1 - 0.5 * eile);
-  toene(d, rate, 0.002, w(84, 104), w(0.014, 0.019), 0.3 * g.dumpf * (1 + 0.4 * eile), 0.5);
-  toene(d, rate, 0.003, w(190, 235), w(0.009, 0.012), 0.2 * g.dumpf, 0.2);
-  const haut = (t, staerke, abkling) =>
-    stoss(d, rate, t, { von: 170, bis: g.hoch * w(0.88, 1.12), an: 0.006, abkling, staerke: staerke * g.haut }, zufall);
-  haut(0, 1.5, w(0.012, 0.016));
-  haut(rolle, w(1, 1.35), w(0.013, 0.018));
-  stoss(d, rate, rolle * 0.4, { von: 900, bis: 2600, an: 0.03, abkling: 0.018, staerke: g.reiben }, zufall);
-  return fertig(d, rate, 1);
+    rasch = 1 - 0.25 * eile;
+  // Das Gewicht: tief und rund. Die Sohle: ein mattes Tapsen. Das Abrollen schließt an, ehe das Aufsetzen verklungen ist.
+  stoss(d, rate, 0, { von: 45, bis: 150, an: w(0.02, 0.026) * rasch, abkling: w(0.026, 0.034), staerke: 2.6 * g.dumpf }, zufall); // prettier-ignore
+  stoss(d, rate, 0.004, { von: 130, bis: g.hoch * w(0.88, 1.12), an: w(0.017, 0.023) * rasch, abkling: w(0.02, 0.028), staerke: 1 + 0.3 * eile }, zufall); // prettier-ignore
+  stoss(d, rate, 0.022 * rasch, { von: 120, bis: g.hoch * w(0.7, 0.9), an: 0.035 * rasch, abkling: w(0.03, 0.04), staerke: w(0.5, 0.7) }, zufall); // prettier-ignore
+  // Die Haut streift und löst sich.
+  stoss(d, rate, 0.05 * rasch, { von: 500, bis: 1500, an: 0.05 * rasch, abkling: w(0.028, 0.042), staerke: g.streifen * w(0.7, 1.2) }, zufall); // prettier-ignore
+  return fertig(d, rate, 1, { an: 0.004, aus: 0.05 });
 }
 /** Stab auf Stein: ein einziger dumpfer Stoß; das Holz klingt kurz nach (Biegeschwingungen, nicht harmonisch) */
 export function stab(rate, zufall) {
