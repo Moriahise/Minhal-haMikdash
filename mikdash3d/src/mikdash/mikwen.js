@@ -129,6 +129,14 @@ function wandlampe(b, x, y, z, nx, ny, raum, licht = 0.3) {
     m.fuege('flammen', { x: x + nx * 0.45, y: y + ny * 0.45, z: z + 0.18, breite: 0.35, hoehe: 0.55, licht, raum });
   });
 }
+/** Leuchte an einer Kette, mitten im Raum: Von dort streift das Licht keine Wand. */
+function haengelampe(b, x, y, D, oben, raum, licht) {
+  b.zeichne((m) => {
+    m.beam([x, oben, y], [x, D + 5.9, y], 0.04, F.bronze, 5, BRONZE);
+    m.cylinder(x, y, D + 5.4, 0.2, 0.3, F.bronze, 12, 0.5, BRONZE);
+    m.fuege('flammen', { x, y, z: D + 5.7, breite: 0.45, hoehe: 0.6, licht, raum });
+  });
+}
 const krug = (b, x, y, z, k = 1, farbe = '#b8794c') =>
   b.zeichne((m) => {
     m.cylinder(x, y, z, 0.18 * k, 0.12 * k, farbe, 10, 0.3 * k);
@@ -215,11 +223,9 @@ const BAUTEN = {
     bank(b, 112, 146.1, D, 5.4, 1.4);
     gewand(b, 112.3, 146.3, D + 0.93, [LEINEN, '#e9e2d2', LEINEN]);
     kiton(b, 119.4, 146.3, D);
-    b.zeichne((m) => {
-      m.beam([119.5, oben, 143.5], [119.5, D + 5.9, 143.5], 0.04, F.bronze, 5, BRONZE);
-      m.cylinder(119.5, 143.5, D + 5.4, 0.2, 0.3, F.bronze, 12, 0.5, BRONZE);
-      m.fuege('flammen', { x: 119.5, y: 143.5, z: D + 5.7, breite: 0.45, hoehe: 0.6, licht: 0.5, raum: [111.4, 128, 135, 147.6, oben] }); // prettier-ignore
-    });
+    haengelampe(b, 119.5, 143.5, D, oben, [111.4, 128, 135, 147.6, oben], 0.5);
+    // Sturz über dem Lager: Er verdeckt, wo Mauerkrone und Torbau in die Kammer ragen, und schließt sie nach oben.
+    b.kasten(128.6, 139.9, Z + 24.95, 4.1, 0.85, oben - Z - 24.95, F.stein2, QUADER);
     // Seine Kammer: Lager, Leuchte, eine Rolle, aus der man vor ihm liest (Joma 1:3)
     b.kasten(130.6, 140.3, D, 2, 4.2, 0.9, F.zeder, HOLZ, 'Lager');
     b.kasten(130.7, 140.4, D + 0.9, 1.8, 4, 0.3, '#d9cdb4', STOFF);
@@ -229,7 +235,7 @@ const BAUTEN = {
       for (const u of [140.6, 141.4]) m.beam([129.15, D + 1.85, u], [129.95, D + 1.85, u], 0.12, F.schesch, 8, 0);
       m.quad([129.15, D + 1.8, 140.6], [129.15, D + 1.8, 141.4], [129.95, D + 1.8, 141.4], [129.95, D + 1.8, 140.6], '#f1e4c3', 0, [0, 1, 0]); // prettier-ignore
     });
-    wandlampe(b, 132.6, 146.2, D + 3.6, -1, 0, [128.7, 132.6, 140, 147.6, oben], 0.8);
+    haengelampe(b, 130.2, 145.4, D, oben, [128.7, 132.6, 140, 147.6, oben], 0.4);
     b.kasten(111, 135, D, 6, 5.1, 6, null, 0, 'Mauer der Asara');
     b.kasten(127, 135, D, 6, 5.1, 6, null, 0, 'Mauer der Asara');
   },
@@ -524,7 +530,7 @@ export function plaetzeDerMikwe(id, kammern = 'mischna') {
     majim: {
       an: [113.6, 144, 1.75, -0.1],
       fenster: [125.2, 141.1, NORD - 0.25, -0.22],
-      becken: [125.6, 141.1, NORD - 0.9, -0.5],
+      becken: zu(126.6, 142, 121.4, 137.7, -0.4),
       bank: zu(115, 144.4, 115.2, 146.8, -0.45),
       kammer: zu(129.9, 146.4, 130.6, 141, -0.2),
       gadol: [121.6, 142.4, WEST],
