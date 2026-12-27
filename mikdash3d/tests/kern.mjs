@@ -35,7 +35,7 @@ for (const datei of dateien) {
     .map((m) => new URL(m[1], new URL(datei, ordner)).pathname.split('/src/')[1] ?? m[1])
     .filter(
       (p) =>
-        !/^(kern|dienste)\/|^mikdash\/(masse|kedusha|tore|kammern|stoffe)\.js$|^daten\/(quellenangabe|fahrplan)\.js$/.test(
+        !/^(kern|dienste)\/|^mikdash\/(masse|kedusha|tore|kammern|stoffe)\.js$|^daten\/(quellenangabe|fahrplan|tamid)\.js$/.test(
           p,
         ),
     );

@@ -39,6 +39,7 @@
     "test:wache": "node tests/wache.mjs",
     "test:kohen": "node tests/kohen.mjs",
     "test:fahrplan": "node tests/fahrplan.mjs",
+    "test:tamid": "node tests/tamid.mjs",
     "test:dienstblatt": "node werkzeuge/dienstpruefung.mjs --kurz && node tests/dienstblatt.mjs",
     "dienstblaetter": "node werkzeuge/dienstpruefung.mjs"
   },

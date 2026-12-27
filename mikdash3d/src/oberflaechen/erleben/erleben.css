@@ -279,6 +279,21 @@
     font-size: 19px;
   }
 }
+/* Wer selbst dient, braucht den Blick auf die Hände: Am breiten Bildschirm steht der Kasten links unten. */
+@media (min-width: 900px) and (min-height: 501px) {
+  .er-hand .er-aufgabe {
+    left: 24px;
+    justify-items: start;
+    max-width: min(380px, 32vw);
+    transform: none;
+  }
+  .er-hand .er-kasten {
+    text-align: start;
+  }
+  .er-hand .er-taten {
+    justify-content: start;
+  }
+}
 @media (orientation: landscape) and (max-height: 500px) {
   .er-aufgabe {
     right: max(12px, env(safe-area-inset-right));

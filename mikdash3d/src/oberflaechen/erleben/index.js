@@ -13,8 +13,11 @@ import { LOSE } from '../../dienste/vier-lose.js';
 import { erzeugeKohen } from '../../kern/rollen/kohen.js';
 import { PERSON, PERSONEN, erzeugePilger } from '../../kern/rollen/pilger.js';
 import { erzeugeFahrplan } from '../../kern/rollen/fahrplan.js';
+import { ICH, erzeugeTamid, koerper } from '../../kern/rollen/tamid.js';
+import { standVon } from '../../mikdash/begleiten.js';
 import { POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
 import { OPFER, OPFERART } from '../../daten/fahrplan.js';
+import { KAPITEL, SCHRITTE } from '../../daten/tamid.js';
 import { erzeugeOpfergang } from '../../mikdash/opfergang.js';
 import {
   ECHTZEIT,
@@ -45,6 +48,7 @@ import { erzeugeGang } from './gehen.js';
 import { erzeugeKohenspiel, zeichneAsche } from './kohen.js';
 import { ORTE_ZU_FUSS } from './orte.js';
 import { erzeugePilgerspiel, zeichneAbgelegtes } from './pilger.js';
+import { erzeugeTamidspiel, gemerkterMorgen } from './tamid.js';
 import { erzeugeTorklang } from './torklang.js';
 import { erzeugeWachspiel } from './wache.js';
 import { plaetze } from './zuschauer.js';
@@ -84,7 +88,7 @@ function eintrag(id) {
 }
 
 let gang = null,
-  spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }; rolle = 'levi' | 'isch' | 'pilger' | 'kohen' | 'fahrplan', posten = Nummer, Person, Los oder Opfer
+  spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }; rolle = 'levi' | 'isch' | 'pilger' | 'kohen' | 'fahrplan' | 'tamid', posten = Nummer, Person, Los oder Opfer
   ton = null,
   torklang = null,
   huelle = null,
@@ -291,6 +295,70 @@ const lose = () =>
     };
   });
 
+// ---- Rolle: das Tamid am Morgen, Schritt für Schritt ----
+
+function beginneTamid({ nr = 0, getan = [], selbst = false } = {}) {
+  setzeFolge(false);
+  inDenMikdash();
+  spiel?.tafel.entferne();
+  WACHT.spiel = false;
+  WACHT.kohen = 0;
+  view.ohneSchilder = true;
+  const { iso } = sim,
+    lage = mikdash.kammern,
+    kern = erzeugeTamid({
+      dienste: events,
+      standVon: (wer, t) => standVon(wer, iso, t, lage),
+      schabbat: plan.fest.shabbat,
+      nr,
+      getan,
+      melde: (art, was) => tafel.ereignis({ art, wer: ICH, ...was }),
+    });
+  const tafel = erzeugeTamidspiel({
+    eltern: huelle.eltern,
+    kern,
+    gang: () => gang,
+    ton,
+    selbst,
+    jetzt: () => elapsed,
+    stelle(t) {
+      stelleStunde(t / 3600);
+      mikdash.tore = torstand(sim.iso, sim.h);
+    },
+    beende: () => beendeRolle(),
+  });
+  spiel = { rolle: 'tamid', posten: 0, tafel };
+  tafel.beginne(kern.z.nr);
+  const p = standVon(tafel.schritt.wer, iso, sim.h * 3600 + 0.01, lage);
+  richteGang(null, {
+    ...koerper([p.x, p.y, 0, p.d]),
+    vor: tafel.vor,
+    folgt: tafel.folgt,
+    los: tafel.los,
+    zeichne: tafel.zeichne,
+  });
+  tafel.zeige();
+}
+/** Weitermachen, wo man war, oder von vorn */
+function wahlTamid() {
+  const w = gemerkterMorgen();
+  return istJomKippur()
+    ? [{ text: 'Heute nicht', unterzeile: 'An Jom Kippur dient der Kohen Gadol allein (Joma 1:2; Rambam, Awodat Jom HaKippurim 1:2)', gesperrt: true }] // prettier-ignore
+    : [
+        ...(w && (w.nr > 0 || w.getan.length)
+          ? [{ text: 'Weitermachen', unterzeile: `${w.getan.length} Schritte getan`, handlung: true, wahl: () => beginneTamid(w) }] // prettier-ignore
+          : []),
+        { text: 'Von vorn beginnen', unterzeile: 'mit dem Heiligen von Händen und Füßen am Kijor', handlung: true, wahl: () => beginneTamid({ selbst: w?.selbst }) }, // prettier-ignore
+        ...KAPITEL.map((k) => ({
+          text: k.name,
+          unterzeile: `Mischna Tamid, Kapitel ${k.nr}`,
+          gruppe: 'Bei einem Kapitel beginnen',
+          handlung: true,
+          wahl: () => beginneTamid({ ...(w ?? {}), nr: SCHRITTE.findIndex((s) => s.kapitel === k.nr) }),
+        })),
+      ];
+}
+
 // ---- Rolle: mit einem Opfer, nach dem Fahrplan ----
 
 let bringt = null; // 'mann' | 'frau', bis man das Opfer wählt
@@ -413,9 +481,11 @@ const rollenname = () =>
       ? `Fahrplan · ${OPFERART.get(spiel.posten).name}`
       : spiel.rolle === 'kohen'
         ? `Kohen · ${LOSE[WACHT.kohen - 1].name}`
-        : spiel.rolle === 'levi'
-          ? `Levi · ${POSTEN[spiel.posten].name}`
-          : 'Isch Har HaBajit · Runde');
+        : spiel.rolle === 'tamid'
+          ? 'Kohen · Tamid am Morgen'
+          : spiel.rolle === 'levi'
+            ? `Levi · ${POSTEN[spiel.posten].name}`
+            : 'Isch Har HaBajit · Runde');
 const GRUPPEN = [
   ['Tore des Tempelbergs', /^(chulda|schuschan|tadi|kiponos)/],
   ['Ecken des Tempelbergs', /^berg-/],
@@ -520,9 +590,13 @@ const ortsmenue = (knopf) =>
             ? [
                 {
                   text:
-                    { pilger: 'Weg beenden', kohen: 'Dienst beenden', fahrplan: 'Fahrplan beenden' }[spiel.rolle] ??
-                    'Wache beenden',
-                  unterzeile: spiel.rolle === 'fahrplan' ? 'deine Häkchen bleiben' : 'frei umhergehen',
+                    {
+                      pilger: 'Weg beenden',
+                      kohen: 'Dienst beenden',
+                      tamid: 'Dienst beenden',
+                      fahrplan: 'Fahrplan beenden',
+                    }[spiel.rolle] ?? 'Wache beenden',
+                  unterzeile: /fahrplan|tamid/.test(spiel.rolle) ? 'deine Häkchen bleiben' : 'frei umhergehen',
                   gruppe: 'Rolle',
                   handlung: true,
                   wahl: beendeRolle,
@@ -536,6 +610,10 @@ const ortsmenue = (knopf) =>
           {
             ...unterseite('Pilger', '', gehe, 'personen', 'Rolle'),
             unterzeile: 'durch das Tor bis vor den Altar, je nachdem, wer du bist',
+          },
+          {
+            ...unterseite('Kohen · Tamid am Morgen', '', gehe, 'tamid', 'Rolle'),
+            unterzeile: 'der ganze Dienst Schritt für Schritt, mit eigener Hand, bis zum Ketoret und zum Lied',
           },
           {
             ...unterseite('Kohen', '', gehe, 'lose', 'Rolle'),
@@ -592,6 +670,7 @@ const ortsmenue = (knopf) =>
       fahrplan: { titel: () => 'Mit einem Opfer', inhalt: wahlFahrplan },
       personen: { titel: () => 'Als wer kommst du?', inhalt: personen },
       lose: { titel: () => 'Welches Los?', inhalt: lose },
+      tamid: { titel: () => 'Tamid am Morgen', inhalt: wahlTamid },
       posten: { titel: () => 'Wo hältst du Wache?', inhalt: wachtposten },
       kammern: { titel: () => 'Kammern', inhalt: kammermenue },
     },
@@ -698,6 +777,11 @@ function takt() {
       spiel.h = sim.h;
       spiel.tafel.zeige();
     }
+  } else if (spiel?.rolle === 'tamid') {
+    if (spiel.tafel.verstellt) {
+      beendeRolle();
+      toast('Du hast die Zeit verstellt: Dein Dienst ruht. Unter »Ort« machst du dort weiter, wo du warst.');
+    } else spiel.tafel.zeige();
   } else if (spiel?.rolle === 'fahrplan') {
     // Wer selbst an der Uhr stellt, verlässt den Fahrplan; die Häkchen bleiben.
     if (spiel.iso !== sim.iso || Math.abs(sim.h - spiel.h) > 0.4) {
@@ -777,6 +861,10 @@ function anleitung() {
     [
       'Kohen',
       'Unter »Ort« wählst du eines der vier Lose. Beim ersten beginnst du nachts im Beit HaMoked, tauchst unter und prüfst mit den anderen den Hof. Wen das Los trifft, der hebt die Asche (Joma 2; Tamid 1).',
+    ],
+    [
+      'Tamid am Morgen',
+      'Unter »Ort« dienst du als Kohen einen ganzen Morgen mit (Mischna Tamid 2–7). Du gehst von selbst mit; kommt es auf dich an, wartet die Uhr, bis du handelst. Solange sie wartet, darfst du umhergehen.',
     ],
     ['Ort', 'Stellt dich an ein Tor, in einen Hof oder zu dem Dienst, der gerade geschieht.'],
     [

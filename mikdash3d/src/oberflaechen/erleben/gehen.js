@@ -48,7 +48,9 @@ const AUGE = 3.25, // Augenhöhe eines Menschen von 3½ Ellen
     raeumen: -0.45,
     'asche-heben': -0.55,
     'schaufel-zurueck': -0.8,
-  };
+  },
+  // Dasselbe für die Haltungen des Tagesablaufs, wenn man einem Dienenden folgt
+  TIEF_BEI = { Slaughter: 1.1, Receive: 1.15, Hold: 1, Prostrate: 2.55, waschen: 1, buecken: 0.6 };
 
 const TASTEN = {
   KeyW: 'vor',
@@ -109,6 +111,9 @@ function zeichneGewand(netz, { x, y, z }) {
  * @param o.hinaus () => void: Das Tor des Heichal wurde geschlossen, man steht jetzt davor
  * @param o.versperrt () => void: Man steht vor einem geschlossenen Tor und will hindurch, oder kein Weg führt zum Ziel
  * @param o.spiel Rolle zum Mitspielen: { figuren, regel, befehle, gelaende, wege, startwert } (kern/rollen/…)
+ * @param o.spiel.folgt () => Stelle dessen, an dessen Platz man steht, oder null, wenn man selbst geht: { x, y, z, d, geht, prop,
+ *   schau: [x, y, z] | null, neige, haltung, ruht }; ruht = die Uhr wartet, und wer losgehen will, darf (o.spiel.los)
+ * @param o.spiel.vor () => void: vor jedem Bild, stellt die Uhr
  * @param o.ereignis (e) => void: was im Kern geschehen ist
  * @param o.ton Geräusche (ton/index.js)
  * @param o.torklang Klang der Tore (torklang.js)
@@ -159,6 +164,8 @@ export function erzeugeGang(
     tief = 0, // sitzend liegt das Auge tiefer
     hinsehen = null, // Richtung, in die sich der Blick von selbst wendet
     hinNeige = 0, // und wie weit er sich dabei hebt oder senkt
+    gefolgt = null, // wo der Dienende im letzten Bild stand, dem man folgt
+    tempo = 0, // wie schnell er geht
     gewand = null, // abgelegtes Gewand mit kleiner Flamme, siehe folgen.js
     laeufer = new Map(); // Figur → Weg seit ihrem letzten Schritt
 
@@ -243,7 +250,7 @@ export function erzeugeGang(
     const l = scene3d.labels.findLast((l) => Math.abs(x - l.x) <= l.w / 2 + 4 && Math.abs(y - l.y) <= 16);
     if (l?.kind === 'mikdash') return schild(l.extra);
     const ziel = bodenUnter(x, y);
-    if (!ziel) return;
+    if (!ziel || (gefolgt && !(gefolgt.ruht && spiel.los(gefolgt)))) return;
     halteAn();
     kern.befehl({ wer: ICH, art: 'geheZu', ziel });
     umgesehen = -9;
@@ -318,7 +325,39 @@ export function erzeugeGang(
     }
     return [vx, vy];
   }
+  /**
+   * Man steht am Platz eines Dienenden aus dem Tagesablauf: Die Figur und das Auge gehen mit ihm, der Blick wendet sich von
+   * selbst zu dem, was er tut, bis man sich umsieht.
+   */
+  function folge(p, dt) {
+    const sprung = !gefolgt || Math.hypot(p.x - gefolgt.x, p.y - gefolgt.y) > 3 || Math.abs(p.z - gefolgt.z) > 6,
+      [dx, dy] = sprung ? [0, 0] : [p.x - gefolgt.x, p.y - gefolgt.y];
+    if (dt > 0 && !sprung) tempo += (Math.min(6, Math.hypot(dx, dy) / dt) - tempo) * Math.min(1, dt * 10);
+    if (sprung || p.ruht) tempo = 0;
+    if (gefolgt?.handelt !== p.handelt) umgesehen = -9;
+    gefolgt = p;
+    const l = Math.hypot(dx, dy) || 1;
+    kern.befehl({ wer: ICH, art: 'tamid', wert: { x: p.x, y: p.y, z: p.z, d, vx: (dx / l) * tempo, vy: (dy / l) * tempo, prop: p.prop } }); // prettier-ignore
+    tief += ((TIEF_BEI[p.haltung] ?? 0) - tief) * (sprung ? 1 : 1 - Math.exp(-dt * 2.4));
+    hoehe = sprung || Math.abs(p.z - hoehe) > 4 ? p.z : hoehe + (p.z - hoehe) * (1 - Math.exp(-dt * 9));
+    // Wohin der Blick gehört
+    let [zielD, zielN] = [p.d, p.neige ?? -0.05];
+    if (p.schau && !p.geht) {
+      const [a, b] = [p.schau[0] - p.x, p.schau[1] - p.y];
+      zielD = Math.atan2(a, b);
+      zielN = Math.atan2(p.schau[2] - (hoehe + AUGE - tief), Math.hypot(a, b));
+    } else if (p.geht) zielN = -0.05;
+    zielN -= p.hebt ?? 0;
+    if (p.haltung === 'Prostrate') zielN = -1.15;
+    if (sprung) [d, neige] = [zielD, zielN];
+    else if (umgesehen < 0 || (!p.ruht && elapsed - umgesehen > 2.5)) {
+      d = winkel(d + winkel(zielD - d) * (1 - Math.exp(-dt * 3.2)));
+      neige += (zielN - neige) * (1 - Math.exp(-dt * 2.6));
+    }
+    neige = Math.max(-NEIGE, Math.min(NEIGE, neige));
+  }
   function bild(dt) {
+    spiel?.vor?.();
     welt(art, kern.zustand.tore).baue(3); // nebenher, damit der erste Klick auf den Boden nicht stockt
     if (kern.zustand.tore !== mikdash.tore) kern.befehl({ art: 'tore', stand: mikdash.tore });
     if (art.kammern !== mikdash.kammern || art.simcha !== mikdash.simcha) {
@@ -328,8 +367,15 @@ export function erzeugeGang(
     const wende = (gedrueckt.has('drehLinks') ? 1 : 0) - (gedrueckt.has('drehRechts') ? 1 : 0);
     if (wende) drehe(wende * DREHEN * dt, 0);
 
-    let w = wunsch();
-    const eigen = !!w || gesendet !== '';
+    let w = wunsch(),
+      p = spiel?.folgt?.() ?? null;
+    if (p?.ruht && w && spiel.los(p)) p = null;
+    if (p) {
+      w = null;
+      gesendet = '';
+      folge(p, dt);
+    } else gefolgt = null;
+    const eigen = !p && (!!w || gesendet !== '');
     if (eigen) {
       const text = w ? `${w[0].toFixed(3)} ${w[1].toFixed(3)} ${d.toFixed(3)}` : '';
       if (text !== gesendet)
@@ -341,7 +387,7 @@ export function erzeugeGang(
         geschehen = kern.schritt();
       figuren.nach();
       // Versetzt, etwa bis kurz vor die nächste Wache: Der Blick kommt mit.
-      if (Math.hypot(ich().x - x, ich().y - y) > 3) {
+      if (!p && Math.hypot(ich().x - x, ich().y - y) > 3) {
         figuren.nach();
         d = ich().d;
         neige = 0;
@@ -364,7 +410,7 @@ export function erzeugeGang(
       if (an?.was.endsWith('geschlossen')) versperrt(an.was);
     }
     w ??= auftrag ? [f.vx, f.vy] : [0, 0];
-    const n = zeit > 1e-4 ? voran(kern.gelaende, f, w, zeit) : f;
+    const n = p ? { ...p, vx: tempo, vy: 0 } : zeit > 1e-4 ? voran(kern.gelaende, f, w, zeit) : f;
 
     const v = Math.hypot(n.vx, n.vy);
     // Wer sein Ziel angetippt hat, schaut dorthin, wohin er geht, bis er sich selbst umsieht.
@@ -373,21 +419,21 @@ export function erzeugeGang(
       d = winkel(d + rest * Math.min(1, dt * 2.2));
       neige += (-0.04 - neige) * Math.min(1, dt * 1.5);
     }
-    if (hinsehen !== null && !auftrag && !eigen) {
+    if (hinsehen !== null && !auftrag && !eigen && !p) {
       const rest = winkel(hinsehen - d);
       d = winkel(d + rest * Math.min(1, dt * 3));
       neige += (hinNeige - neige) * Math.min(1, dt * 2.6);
       if (Math.abs(rest) < 0.02 && Math.abs(hinNeige - neige) < 0.02) hinsehen = null;
     }
     const was = f.tut?.was;
-    tief += ((TIEF[was] ?? 0) - tief) * (1 - Math.exp(-dt * 2.4));
+    if (!p) tief += ((TIEF[was] ?? 0) - tief) * (1 - Math.exp(-dt * 2.4));
     if (SENKT[was]) {
       // Gegen Ende der Handlung richtet sich der Blick wieder auf.
       const bald = f.tut.bis !== null && (f.tut.bis - kern.zustand.nr) * SCHRITT < 1.6;
       neige += ((bald ? 0 : SENKT[was]) - neige) * (1 - Math.exp(-dt * (was === 'schlafen' ? 0.9 : 2.2)));
       if (bald) tief += (0 - tief) * (1 - Math.exp(-dt * 3));
     }
-    hoehe = Math.abs(n.z - hoehe) > 4 ? n.z : hoehe + (n.z - hoehe) * (1 - Math.exp(-dt * 9));
+    if (!p) hoehe = Math.abs(n.z - hoehe) > 4 ? n.z : hoehe + (n.z - hoehe) * (1 - Math.exp(-dt * 9));
     gangzeit += v * dt;
     schwung += (Math.min(1, v / GEHEN) - schwung) * Math.min(1, dt * 6);
     const wipp = gang.wippen ? Math.sin(gangzeit * 2.3) * 0.055 * schwung : 0,
@@ -461,6 +507,7 @@ export function erzeugeGang(
     wache: (was) => void kern.befehl({ art: 'wache', wer: ICH, was }),
     pilger: (was) => void kern.befehl({ art: 'pilger', wer: ICH, was }),
     kohen: (was) => void kern.befehl({ art: 'kohen', wer: ICH, was }),
+    tamid: (wert) => void kern.befehl({ art: 'tamid', wer: ICH, wert }),
     fahrplan: (was, wert) => void kern.befehl({ art: 'fahrplan', wer: ICH, was, wert }),
     /** Wendet den Blick ruhig zu jemandem oder in eine Richtung, bis man selbst schaut */
     blicke(ziel, neigung = 0) {

@@ -46,6 +46,8 @@ const TEILE = {
     optionen: { viewport: { width: 390, height: 844 }, ...TELEFON },
     ablauf: (s, pruefe) => fahrplanTelefon('Korban Pessach', 44, s, pruefe),
   },
+  Tamid: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: tamid },
+  'Tamid Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: tamidTelefon },
   Tekia: { optionen: { viewport: { width: 640, height: 480 } }, ablauf: tekia },
   'Telefon quer': { optionen: { viewport: { width: 844, height: 390 }, ...TELEFON }, ablauf: platz },
   'kleines Telefon': { optionen: { viewport: { width: 320, height: 568 }, ...TELEFON }, ablauf: platz },
@@ -1175,6 +1177,172 @@ async function fahrplan(s, pruefe) {
   z = await planlage(s);
   pruefe('die Uhr verstellt: frei auf dem Berg', z.nr === undefined && z.y < 400, z);
   pruefe('die Häkchen bleiben', await s.evaluate(() => JSON.parse(localStorage.minhal_3d_fahrplan).getan.includes('zerika'))); // prettier-ignore
+}
+/** Das Tamid am Morgen: was der Kasten und der Kern sagen */
+const morgen = (s) =>
+  s.evaluate(() => {
+    const k = document.querySelector('.er-aufgabe'),
+      { ich } = P.a.mikdash.fuss.kern.zustand.figuren;
+    return {
+      lage: k?.dataset.lage,
+      titel: k?.querySelector('.er-fp-titel')?.textContent,
+      zahl: k?.querySelector('.er-fp-zahl')?.textContent,
+      quelle: k?.querySelector('.er-quelle')?.textContent,
+      knoepfe: [...document.querySelectorAll('.er-tat')].filter((b) => b.offsetWidth).map((b) => b.textContent),
+      ort: [ich.x, ich.y, ich.z].map(Math.round),
+      h: P.e.sim.h,
+    };
+  });
+const bisMorgen = (s, ...lagen) =>
+  s
+    .waitForFunction((l) => l.includes(document.querySelector('.er-aufgabe')?.dataset.lage), lagen, { timeout: 40000 })
+    .then(() => true, () => false); // prettier-ignore
+const zumSchritt = async (s, titel) => {
+  await s.click('.er-fp-kopf');
+  await s.locator('.er-fp-hin', { hasText: titel }).first().click();
+  await s.waitForFunction((t) => document.querySelector('.er-fp-titel')?.textContent.includes(t), titel);
+};
+async function tamid(s, pruefe) {
+  await waehleRolle(s, 'Tamid am Morgen', 'Von vorn');
+  let z = await morgen(s);
+  pruefe('beginnt am Kijor, vor der Morgenröte', /Hände und Füße/.test(z.titel) && z.h > 3 && z.h < 5 && z.zahl === '0 von 40', z); // prettier-ignore
+  pruefe('die Leiste nennt die Rolle', /Kohen · Tamid am Morgen/.test(await s.locator('.bt-ort').textContent()));
+  pruefe('man geht von selbst mit, dann wartet die Uhr', await bisMorgen(s, 'wartet'), await morgen(s));
+  z = await morgen(s);
+  const [ax, ay] = z.ort;
+  pruefe('am Kijor zwischen Ulam und Altar', ax > 120 && ax < 130 && ay > 95 && ay < 107, z.ort);
+  pruefe('ein Knopf, eine Quelle', z.knoepfe.join() === 'Hände und Füße heiligen' && /^Tamid 2:1/.test(z.quelle), z);
+  pruefe('höchstens zehn Bedienelemente', (await elemente(s)) <= 10, await elemente(s));
+  await warte(s, 700);
+  pruefe('die Uhr steht wirklich', (await morgen(s)).h === z.h);
+  // Solange die Uhr wartet, darf man umhergehen.
+  await s.keyboard.down('KeyS');
+  await bisMorgen(s, 'frei');
+  await warte(s, 900);
+  await s.keyboard.up('KeyS');
+  let f = await morgen(s);
+  pruefe(
+    'weggehen, während alle warten',
+    f.lage === 'frei' && f.knoepfe.join() === 'An deinen Platz' && f.h === z.h,
+    f,
+  );
+  await druecke(s);
+  pruefe('und an seinen Platz zurück', await bisMorgen(s, 'wartet'), await morgen(s));
+  await druecke(s);
+  pruefe('jetzt handelt man, und die Uhr geht', (await bisMorgen(s, 'tut', 'danach')) && (await s.waitForFunction((h) => P.e.sim.h > h, z.h).then(() => true)), await morgen(s)); // prettier-ignore
+  await druecke(s); // Weiter
+  await s.waitForFunction(() => /Tapuach/.test(document.querySelector('.er-fp-titel').textContent));
+  await s.waitForFunction(() => P.a.mikdash.fuss.kern.zustand.figuren.ich.z > 23).catch(() => {});
+  z = await morgen(s);
+  pruefe('der nächste Schritt, auf dem Altar', z.zahl === '1 von 40' && z.ort[2] >= 23, z);
+
+  // Eine Frage, falsch und richtig
+  await zumSchritt(s, 'Hakter');
+  pruefe('vor dem goldenen Altar', await bisMorgen(s, 'frage'), await morgen(s));
+  z = await morgen(s);
+  pruefe('im Heichal, zwei Antworten', z.knoepfe.length === 2 && z.ort[0] < 90 && z.ort[2] === 22, z);
+  const richtig = await s.evaluate(async () => (await import('/src/daten/tamid.js')).SCHRITTE.find((x) => x.id === 'ketoret').frage.richtig); // prettier-ignore
+  await druecke(s, richtig === 0);
+  f = await morgen(s);
+  pruefe('die falsche Antwort wird erklärt, mit Quelle', f.lage === 'falsch' && f.quelle.length > 5 && f.h === z.h, f);
+  await druecke(s);
+  await bisMorgen(s, 'frage');
+  await druecke(s, richtig === 1);
+  pruefe('mit der richtigen wird das Ketoret gestreut', await bisMorgen(s, 'tut', 'danach'), await morgen(s));
+
+  // Neu laden
+  const vorher = await s.evaluate(() => JSON.parse(localStorage.minhal_3d_tamid));
+  pruefe('gemerkt ist, wo man war', vorher.getan.join() === 'kijor' && vorher.nr > 25, vorher);
+  // Wer die Uhr stellt, verlässt den Dienst.
+  await s.evaluate(() => P.e.setDay('2026-06-10', 15));
+  await s.waitForFunction(() => !document.querySelector('.er-aufgabe'));
+  await warte(s, 400);
+  pruefe('die Uhr verstellt: wieder frei', !(await s.$('.er-fp')) && !(await s.$('.er-hand')) && !(await s.evaluate(async () => (await import('/src/mikdash/szene.js')).AUGE.id))); // prettier-ignore
+  await waehleRolle(s, 'Tamid am Morgen', 'Weitermachen');
+  z = await morgen(s);
+  pruefe('und macht dort weiter', /Hakter/.test(z.titel) && z.zahl === '1 von 40', z);
+  // Jom Kippur
+  await s.evaluate(() => P.e.setDay('2026-09-21', 10));
+  await warte(s, 500);
+  await s.click('.bt-ort');
+  await eintrag(s, 'Tamid am Morgen').click();
+  await warte(s, 300);
+  pruefe('an Jom Kippur gesperrt, mit Quelle', /Joma 1:2/.test(await s.locator('.ob-menue:not([inert])').innerText()));
+}
+/** Jeder Schritt hat auf dem Telefon Platz und nennt seine Quelle. */
+async function tamidTelefon(s, pruefe) {
+  await waehleRolle(s, 'Tamid am Morgen', 'Von vorn');
+  const r = await s.evaluate(async () => {
+    const { schritteFuer } = await import('/src/daten/tamid.js'),
+      leiste = document.querySelector('.bt-fuss').getBoundingClientRect().top,
+      aus = [];
+    let n = 0;
+    for (const [nr, p] of schritteFuer().entries()) {
+      document.querySelectorAll('.er-fp-hin')[nr].click();
+      const k = document.querySelector('.er-aufgabe');
+      for (
+        let i = 0;
+        i < 160 && !(k.querySelector('.er-fp-titel').textContent === p.titel && /wartet|frage/.test(k.dataset.lage));
+        i++
+      ) {
+        // prettier-ignore
+        // Auf dem Weg vorspulen; die Uhr bleibt trotzdem an der rechten Stelle stehen.
+        if (k.dataset.lage === 'kommt') P.e.sim.h += 1.5 / 3600;
+        await new Promise((r) => setTimeout(r, 40));
+      }
+      const b = document.querySelector('.er-kasten').getBoundingClientRect(),
+        t = [...document.querySelectorAll('.er-tat')]
+          .filter((x) => x.offsetWidth)
+          .map((x) => x.getBoundingClientRect()),
+        q = k.querySelector('.er-quelle').textContent;
+      n++;
+      const fehlt = [
+        !/wartet|frage/.test(k.dataset.lage) && `nicht da: ${k.dataset.lage}`,
+        (b.left < 0 || b.right > innerWidth) && 'zu breit',
+        b.top < innerHeight * 0.36 && `zu hoch: ${Math.round(b.top)}`,
+        t.some((x) => x.bottom > leiste || x.height < 44) && 'Knopf',
+        !q.startsWith(p.quelle) && `Quelle ${q}`,
+      ].filter(Boolean);
+      if (fehlt.length) aus.push([p.id, ...fehlt]);
+    }
+    return { n, aus };
+  });
+  pruefe('alle vierzig Schritte im Bild und belegt', r.n === 40 && !r.aus.length, r);
+  // Die Hände: bei jedem Schritt da, nahe, und jeder Punkt eine Zahl
+  const hand = await s.evaluate(async () => {
+    const [{ zeichneHaende }, { standVon }, { schritteFuer }, { erzeugeTamid }] = await Promise.all(
+        ['mikdash/haende', 'mikdash/begleiten', 'daten/tamid', 'kern/rollen/tamid'].map((p) => import(`/src/${p}.js`)),
+      ),
+      { iso } = P.e.sim,
+      kern = erzeugeTamid({ dienste: P.e.events, standVon: (wer, t) => standVon(wer, iso, t) }),
+      aus = [];
+    let n = 0;
+    schritteFuer().forEach((schritt, nr) => {
+      const { halt } = kern.zeit(nr);
+      for (const s of [-1, 0.05, schritt.dauer * 0.2, schritt.dauer * 0.5, schritt.dauer * 0.98]) {
+        const p = standVon(schritt.wer, iso, halt + Math.max(0.05, s)),
+          m = new P.m.Mesh3D(),
+          [x, y] = schritt.platz ?? [p.x, p.y],
+          auge = [x, p.z + 3.2, y];
+        zeichneHaende(m, { kamera: { auge, d: p.d, neige: -0.6 }, schritt, stand: p, tut: s >= 0, s, zeit: 7 + s });
+        const { vertices: v } = m.finish(),
+          wer = `${schritt.id} bei ${s.toFixed(1)} s`;
+        n++;
+        // Während der Handlung sieht man sie; danach dürfen sie ruhen.
+        if (!v.length && s === schritt.dauer * 0.2 && schritt.id !== 'schma') aus.push(`${wer}: keine Hände`);
+        if (!v.every(Number.isFinite)) aus.push(`${wer}: keine Zahl`);
+        let weit = 0;
+        for (let i = 0; i < v.length; i += 10) weit = Math.max(weit, Math.hypot(v[i] - auge[0], v[i + 1] - auge[1], v[i + 2] - auge[2])); // prettier-ignore
+        if (weit > 13) aus.push(`${wer}: etwas liegt ${weit.toFixed(1)} Ellen weg`);
+      }
+    });
+    return { n, aus };
+  });
+  pruefe('eigene Hände bei jedem Schritt', hand.n === 200 && !hand.aus.length, hand);
+  await s.click('.bt-ort');
+  await eintrag(s, 'beenden').click();
+  await warte(s, 500);
+  pruefe('Beenden räumt alles weg', !(await s.$('.er-fp')) && !(await s.$('.er-hand')));
 }
 /** Jeder Punkt hat auf dem Telefon Platz, ist belegt und spielt zur rechten Zeit. */
 async function fahrplanTelefon(name, anzahl, s, pruefe) {
