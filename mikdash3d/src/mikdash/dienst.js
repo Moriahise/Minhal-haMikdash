@@ -8,6 +8,7 @@ import { gewandJomKippur, tier3 } from '../scene/agenten.js';
 import { plan, sim } from '../simulation/engine.js';
 import { GASIT } from './kammern.js';
 import { ALTAR, ASARA, HOEHE, standhoehe } from './masse.js';
+import { BODEN, plaetzeDerMikwe, zeichneTuch } from './mikwen.js';
 import { fackelflamme } from '../scene/fackel.js';
 import { aufWeg, laenge } from './handlung.js';
 import { WACHT, baueTageslauf, zeigeTamid } from './tageslauf.js';
@@ -847,30 +848,15 @@ function jomKippur(ev, liste) {
     }));
   } else if (/^Tevila/.test(ev.title) && !/Kaf/.test(d)) {
     // Dach der Parwa, beim ersten Mal über dem Wassertor (Joma 3:3; 19a). Ein Leinentuch zwischen ihm und dem Volk (3:4, 3:6)
-    const erste = /^Tevila 1$/.test(ev.title),
-      z = erste ? 57.4 : HOEHE.kohanim + 16,
-      dx = erste ? -34 : 0,
-      sued = erste || kammern === 'rambam',
-      y = (v) => (sued ? 135 - v : v);
-    for (let i = 0; i < 9; i++) {
-      const falte = 0.12 + (i % 2) * 0.08;
-      m.box(dx + 150.6 + i * 1.2, y(-5.7), z, 1.2, falte, 5, '#fbf9f3', 10);
-      if (i < 6)
-        for (const x of [150.4, 161.4])
-          m.box(dx + x, Math.min(y(-5.7 - i * 1.4), y(-7.1 - i * 1.4)), z, falte, 1.4, 5, '#fbf9f3', 10);
+    const ort = /^Tevila 1$/.test(ev.title) ? 'majim' : 'parwa',
+      P = plaetzeDerMikwe(ort, kammern);
+    zeichneTuch(m, ort, kammern, 1);
+    for (const [i, wo] of ['eins', 'zwei'].entries()) {
+      const [x, y, dreh] = P[wo];
+      steh(3902 + i, x, y, { z: BODEN[ort], dreh });
     }
-    for (const x of [150.4, 161.4])
-      for (const v of [-5.7, -14.1]) m.cylinder(dx + x, y(v), z, 0.14, 5.5, '#a8693f', 8, 0.14, 9);
-    for (const i of [0, 1]) steh(3902 + i, dx + 149.4 + i * 13.2, y(-9), { z, dreh: i ? WEST : OST });
-    m.label(
-      'tewila',
-      'Tewila & Kiddusch Jadajim weRaglajim',
-      dx + 156,
-      y(-9),
-      z + 8,
-      'mikdash',
-      erste ? 'awtinas' : 'parwa',
-    );
+    const [x, y] = P.gadolBecken;
+    m.label('tewila', 'Tewila & Kiddusch Jadajim weRaglajim', x, y, BODEN[ort] + 10, 'mikdash', 'mikwe-' + ort);
   } else if (/Goral/.test(d)) {
     // Im Osten des Hofs, nördlich des Altars: Segan rechts, Haupt des Beit Aw links (Joma 3:9)
     kg(166, 48, { clip: 'Work', dreh: WEST });

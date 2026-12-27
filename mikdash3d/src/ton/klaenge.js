@@ -170,6 +170,42 @@ export function stab(rate, zufall) {
   stoss(d, rate, 0, { von: 120, bis: 1300, an: 0.0025, abkling: 0.009, staerke: 1.1 }, zufall);
   return fertig(d, rate, 1, { aus: 0.1 });
 }
+/** Jemand steigt ins Wasser, taucht unter und kommt wieder herauf; danach laufen Tropfen ab. */
+export function wasser(rate, zufall) {
+  const d = leer(rate, 4.6),
+    w = (a, b) => zwischen(zufall, a, b),
+    schwall = (ab, an, abkling, staerke, bis) => {
+      stoss(d, rate, ab, { von: 180, bis, an, abkling, staerke }, zufall);
+      // Luftblasen klingen als kurze Töne, die kleinen höher als die großen.
+      for (let i = 0; i < 16; i++) {
+        const f = w(260, 1150);
+        toene(
+          d,
+          rate,
+          ab + an + w(0, abkling * 2.6),
+          f,
+          9 / f + 0.006,
+          (staerke * w(0.12, 0.34) * 420) / (f + 200),
+          -0.35,
+        );
+      }
+    };
+  for (let i = 0; i < 3; i++) schwall(0.05 + i * 0.42, 0.06, 0.09, 0.32, 1500); // Stufe um Stufe hinab
+  schwall(1.45, 0.1, 0.26, 1, 1900);
+  schwall(2.5, 0.14, 0.3, 0.8, 2600);
+  for (let t = 3; t < 4.3; t += w(0.07, 0.2)) {
+    const f = w(700, 1700);
+    toene(d, rate, t, f, 0.022, 0.16 * w(0.4, 1), -0.3);
+  }
+  return fertig(d, rate, 1, { an: 0.01, aus: 0.3 });
+}
+/** Ein Leinentuch wird an der Stange zugezogen. */
+export function tuch(rate, zufall) {
+  const d = leer(rate, 1.9);
+  for (let t = 0.04; t < 1.5; t += zwischen(zufall, 0.09, 0.15))
+    stoss(d, rate, t, { von: 900, bis: 5200, an: 0.04, abkling: 0.05, staerke: zwischen(zufall, 0.4, 1) }, zufall);
+  return fertig(d, rate, 1, { an: 0.02, aus: 0.25 });
+}
 /**
  * Das Rad des Ben Katin am Kijor: »Sie hörten den Klang des Holzes« (Tamid 1:4). Ein hölzernes Rad dreht sich langsam unter
  * Last; der Zapfen knarrt, und bei jedem Zahn schlägt Holz auf Holz.

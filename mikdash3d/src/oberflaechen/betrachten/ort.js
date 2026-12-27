@@ -3,7 +3,7 @@ import { country } from '../../data/orte.js';
 import { ROOMS } from '../../data/raeume.js';
 import { mikdash } from '../../mikdash/ansicht.js';
 import { GERAETE } from '../../mikdash/geraetekarten.js';
-import { BLICKE, ORTE } from '../../mikdash/orte.js';
+import { BLICKE, MIKWENORTE, ORTE } from '../../mikdash/orte.js';
 import { orbit3 } from '../../scene/mesh3d.js';
 import { roomView } from '../../ui/raumpanel.js';
 import { wechsle } from '../rahmen.js';
@@ -82,6 +82,10 @@ export function ortmenue(knopf) {
         },
         unterseite('Alle Orte', String(ORTE.length), gehe, 'orte', ''),
         {
+          ...unterseite('Mikwen', String(MIKWENORTE.length), gehe, 'mikwen', ''),
+          unterzeile: 'Dach der Parwa, Wassertor, unter dem Beit HaMoked, Ölberg …',
+        },
+        {
           ...unterseite('Geräte', String(GERAETE.length), gehe, 'geraete', ''),
           unterzeile: 'Becken, Krüge, Schaufeln, jedes an seinem Platz',
         },
@@ -104,6 +108,17 @@ export function ortmenue(knopf) {
       raumtempo,
       regionen,
       gelaende,
+      mikwen: {
+        titel: () => 'Mikwen',
+        inhalt: () =>
+          MIKWENORTE.map((o) => ({
+            text: o.name,
+            zusatz: o.he,
+            gruppe: null,
+            aktiv: !roomView && mikdash.ort === o.id,
+            wahl: () => zeigeOrt(o.id),
+          })),
+      },
       geraete: {
         titel: () => 'Geräte',
         inhalt: () =>

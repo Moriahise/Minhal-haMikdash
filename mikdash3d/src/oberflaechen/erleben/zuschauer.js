@@ -21,7 +21,8 @@ const KOMMEN = zu(131, 125, 160, 130), // die Kohanim kommen aus ihrer Kammer im
   PAR = zu(142, 45, 132, 57), // Jom Kippur: der Stier zwischen Ulam und Misbeach
   SEIRIM = zu(150, 38, 164, 48), // Jom Kippur: die zwei Böcke
   DACHBAD = zu(157, 31, 165, 3),
-  PARWA = zu(166, 41, 157, 6, 0.24), // hinauf zum Dach der Lischkat HaParwa
+  PARWA = zu(156, 40, 156, 2, 0.4), // hinauf zur Öffnung über dem Dach der Lischkat HaParwa
+  WASSERTOR = zu(127.6, 107, 122, 135, 0.62), // hinauf zum Bad über dem Wassertor (Joma 19a)
   ZUR_GASIT = zu(170, 124, 148, 130),
   HOLZ = zu(290, 33, 300, 20),
   GASIT = zu(170.2, 137.6, 176, 146),
@@ -80,7 +81,7 @@ const PLAETZE = [
   [/^Nacht: Wachbleiben/, zu(123, 111, 114, 122)],
   [
     /^Tevila 1/,
-    zu(131, 119, 118, 128),
+    WASSERTOR,
     [62, VORUEBER],
     [84, RING_FRUEH],
     [117, ECKE_NO],

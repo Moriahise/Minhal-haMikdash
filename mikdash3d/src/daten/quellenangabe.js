@@ -22,6 +22,7 @@ const MISCHNA = {
   Megillah: ['Megilla'],
   Menachot: ['Menachot'],
   Middot: ['Middot'],
+  Mikvaot: ['Mikwaot'],
   Negaim: ['Negaim'],
   Parah: ['Para'],
   Pesachim: ['Pessachim', 'Pesachim'],
@@ -83,6 +84,7 @@ const RAMBAM = {
   'First Fruits and other Gifts to Priests Outside the Sanctuary': ['Bikkurim'],
   Firstlings: ['Bechorot'],
   'Red Heifer': ['Para Aduma'],
+  'Defilement of Foods': ['Tumat Ochlin'],
   'Murderer and the Preservation of Life': ['Rotzeach'],
   'Kings and Wars': ['Melachim'],
 };

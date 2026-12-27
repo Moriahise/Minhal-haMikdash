@@ -36,8 +36,8 @@ const HIMMEL = 200; // höher als alles Gebaute
 export const KANTE = Object.freeze({ art: 'kante', was: 'Absatz, höher als eine Stufe' });
 
 // ---------- Bauteile ----------
-/** Sammelt Hindernisse, Böden und Tore des Modells. */
-function baue({ torOffen, kammern, simcha }) {
+/** Werkzeug, das Hindernisse, Böden und Tore sammelt; die Mikwen (kern/mikwen.js) benutzen es für ihre eigenen Orte. */
+export function sammler(torOffen = true) {
   const hindernisse = [],
     platten = [], // Böden, die von standhoehe abweichen oder genauer sind; spätere gelten vor früheren
     tore = [];
@@ -127,6 +127,24 @@ function baue({ torOffen, kammern, simcha }) {
   const saeule = (was, x, y, z, r, h) => rund(was, x, y, r * 1.35, z, z + h);
   const kiste = (was, x, y, z, w, d, h, merk) => quader(was, x, x + w, y, y + d, z, z + h, merk);
 
+  /** Bauhelfer für mikdash/kammern.js: Was dort einen Namen trägt, wird ein Hindernis. */
+  function helfer() {
+    return {
+      kasten: (x, y, z, w, d, h, farbe, stoff, was, merk) => was && kiste(was, x, y, z, w, d, h, merk),
+      rund: (x, y, z, r, h, farbe, stoff, was, { n, oben, ...merk } = {}) => was && rund(was, x, y, r, z, z + h, merk),
+      mauer: (was, quer, a, b, fest, dicke, z0, z1, oeffnungen) => mauer(was, quer, a, b, fest, dicke, z0, z1, oeffnungen), // prettier-ignore
+      tor,
+      treppe,
+      platte,
+      zeichne: () => {},
+    };
+  }
+  return { hindernisse, platten, tore, quader, rund, platte, mauer, tor, treppe, rampe, saeule, kiste, helfer };
+}
+/** Hindernisse, Böden und Tore des Modells */
+function baue({ torOffen, kammern, simcha }) {
+  const { hindernisse, platten, tore, quader, rund, platte, mauer, tor, treppe, rampe, saeule, kiste, helfer } =
+    sammler(torOffen);
   berg();
   hoefe();
   nashim();
@@ -248,18 +266,6 @@ function baue({ torOffen, kammern, simcha }) {
     // Zwölf Stufen im Chel (Middot 2:3)
     treppe('Stufen im Chel', NASHIM.x1 + W, NASHIM.x1 + W + 6, 0, ASARA.y1, 0, HOEHE.nashim, 'w');
     moked();
-  }
-  /** Bauhelfer für mikdash/kammern.js: Was dort einen Namen trägt, wird ein Hindernis. */
-  function helfer() {
-    return {
-      kasten: (x, y, z, w, d, h, farbe, stoff, was, merk) => was && kiste(was, x, y, z, w, d, h, merk),
-      rund: (x, y, z, r, h, farbe, stoff, was, { n, oben, ...merk } = {}) => was && rund(was, x, y, r, z, z + h, merk),
-      mauer: (was, quer, a, b, fest, dicke, z0, z1, oeffnungen) => mauer(was, quer, a, b, fest, dicke, z0, z1, oeffnungen), // prettier-ignore
-      tor,
-      treppe,
-      platte,
-      zeichne: () => {},
-    };
   }
   function nashim() {
     const N = NASHIM,
@@ -520,7 +526,14 @@ function raster(rechtecke, rand) {
  * @param simcha goldene Leuchter in der Ezrat Naschim
  */
 export function erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha = false } = {}) {
-  const { hindernisse, platten, tore } = baue({ torOffen, kammern, simcha });
+  const gelaende = gelaendeAus(baue({ torOffen, kammern, simcha }), (x, y) =>
+    // Außerhalb der Höfe bleibt nur der Hang; die Treppen vor den Toren sind schon als Platten erfasst.
+    y < 0 || y > ASARA.y1 || x < 0 || x > NASHIM.x1 + WAND + 6 ? bergboden(x) : standhoehe(x, y),
+  );
+  return { ...gelaende, kammern };
+}
+/** Gelände aus gesammelten Hindernissen, Böden und Toren; sonst(x, y) = Boden, wo keine Platte liegt */
+export function gelaendeAus({ hindernisse, platten, tore }, sonst) {
   const R = raster(
       hindernisse.map((q) =>
         q.art === 'rund' ? [q.x - q.r, q.x + q.r, q.y - q.r, q.y + q.r] : [q.x0, q.x1, q.y0, q.y1],
@@ -546,9 +559,7 @@ export function erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha =
       if (x >= p.x0 && x <= p.x1 && y >= p.y0 && y <= p.y1)
         return p.z === p.zEnde ? p.z : p.z + ((p.zEnde - p.z) * (y - p.y0)) / (p.y1 - p.y0);
     }
-    // Außerhalb der Höfe bleibt nur der Hang; die Treppen vor den Toren sind schon als Platten erfasst.
-    if (y < 0 || y > ASARA.y1 || x < 0 || x > NASHIM.x1 + WAND + 6) return bergboden(x);
-    return standhoehe(x, y);
+    return sonst(x, y);
   }
 
   // Ergebnis von tiefster(): Richtung und Weg, um das Hindernis zu verlassen
@@ -745,5 +756,5 @@ export function erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha =
     return { x, y, z, an };
   }
 
-  return { hindernisse, tore, kammern, boden, stoesst, platz, frei, bewege };
+  return { hindernisse, tore, boden, stoesst, platz, frei, bewege };
 }

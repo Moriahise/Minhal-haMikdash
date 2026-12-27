@@ -272,7 +272,12 @@ Auftrag vom selben Tag; Einzelheiten und Quellen in [`PLAN.md`](PLAN.md), »Ger�
 
 **Am selben Tag** 5.3 c: Man nimmt bei jedem Schritt den Platz des Kohen ein, der ihn an diesem Tag wirklich tut
 (`mikdash/begleiten.js` liest seinen Plan aus dem Tagesablauf); Texte in `daten/tamid.js`, Ablauf in `kern/rollen/tamid.js`,
-Hände und Geräte in `mikdash/haende.js`, Bedienung in `oberflaechen/erleben/tamid.js`. Als Nächstes 5.3 d.
+Hände und Geräte in `mikdash/haende.js`, Bedienung in `oberflaechen/erleben/tamid.js`.
+
+**Danach** 5.3 d: sechs Mikwen, jede mit Weg, Becken, Wasser, Tuch und Gewändern (`mikdash/mikwen.js` baut sie, Texte in
+`daten/mikwen.js`, Gelände in `kern/mikwen.js`, Ablauf in `kern/rollen/mikwen.js`, Bedienung in
+`oberflaechen/erleben/mikwen.js`). An Jom Kippur geschehen die fünf Tewilot jetzt dort, wo sie hingehören: die erste über dem
+Wassertor, vier auf dem Dach der Parwa. Als Nächstes 5.4.
 
 Zwischendurch, auf Wunsch: Wer in »Erleben« einen Dienst wählt, steht sofort mit Blick auf die Handelnden und geht mit dem
 Dienst von Ort zu Ort, bis er selbst losgeht (`erleben/zuschauer.js`). Die beiden Menora-Dienste beginnen dort, wo der Kohen

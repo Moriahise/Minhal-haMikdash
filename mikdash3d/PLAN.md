@@ -235,16 +235,20 @@ Platz ist leer; wer es zurückbringt, bei dem liegt es wieder da. Wasser, Blut u
 
 Maß für alle: eine Elle im Geviert, drei Ellen Wasser, vierzig Sea (Joma 31a).
 
-| Mikwe                      | Wer und wann                                                                                                    | Quelle                       | Heute im Modell                              |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------- | -------------------------------------------- |
-| **Auf dem Dach der Parwa** | der Kohen Gadol an Jom Kippur, vier der fünf Tewilot; ein Leinentuch schirmt ihn ab, danach trocknet er sich ab | Middot 5:3; Joma 3:3–6       | Becken ist da, aber von unten nicht zu sehen |
-| **Über dem Wassertor**     | der Kohen Gadol, die erste Tewila des Tages; nicht geheiligter Ort, neben seiner Kammer                         | Joma 31a; 19a                | fehlt als Becken                             |
-| **Unter dem Beit HaMoked** | Kohanim in der Nacht und vor dem Dienst; Gang mit Lichtern, Feuer zum Aufwärmen; die Tür verschlossen: besetzt  | Tamid 1:1–2; Middot 1:6, 1:9 | Stufen und Feuer; Gang und Becken fehlen     |
-| **Lischkat HaMezoraim**    | wer von Zaraat rein wird, am achten Tag, vor dem Tor Nikanor                                                    | Negaim 14:8; Middot 2:5      | gebaut, begehbar                             |
-| **Auf dem Ölberg**         | der Kohen, der die Para Aduma verbrennt                                                                         | Para 3:7                     | nur im Thema Para                            |
-| **In der Stadt**           | alle, die hinaufgehen; auch Geräte, mit getrenntem Weg hinab und hinauf; die unrein gewordene Parochet          | Joma 3:3; Schekalim 8:2, 8:4 | fehlt; genaue Lage ist Annahme               |
+| Mikwe                      | Wer und wann                                                                                                    | Quelle                       | Heute im Modell                 |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------- |
+| **Auf dem Dach der Parwa** | der Kohen Gadol an Jom Kippur, vier der fünf Tewilot; ein Leinentuch schirmt ihn ab, danach trocknet er sich ab | Middot 5:3; Joma 3:3–6       | fertig                          |
+| **Über dem Wassertor**     | der Kohen Gadol, die erste Tewila des Tages; nicht geheiligter Ort, neben seiner Kammer                         | Joma 31a; 19a                | fertig                          |
+| **Unter dem Beit HaMoked** | Kohanim in der Nacht und vor dem Dienst; Gang mit Lichtern, Feuer zum Aufwärmen; die Tür verschlossen: besetzt  | Tamid 1:1–2; Middot 1:6, 1:9 | fertig                          |
+| **Lischkat HaMezoraim**    | wer von Zaraat rein wird, am achten Tag, vor dem Tor Nikanor                                                    | Negaim 14:8; Middot 2:5      | fertig                          |
+| **Auf dem Ölberg**         | der Kohen, der die Para Aduma verbrennt                                                                         | Para 3:7                     | fertig                          |
+| **In der Stadt**           | alle, die hinaufgehen; auch Geräte, mit getrenntem Weg hinab und hinauf; die unrein gewordene Parochet          | Joma 3:3; Schekalim 8:2, 8:4 | fertig; genaue Lage ist Annahme |
 
 Gezeigt werden Weg, Becken, Wasser, Stufen, Tuch und Gewänder. Das Untertauchen selbst bleibt verhüllt.
+
+Seit 5.3 d sind alle sechs begehbar (☰ Ort → Mikwen), auch über die beiden Treppen, und in »Betrachten« zu sehen. Auf der
+Seite stehen außerdem drei Tafeln ohne eigenen Ort: Parochet, Meer Schlomos, Geräte. Einzelheiten und Annahmen in
+[`QUELLEN.md`](QUELLEN.md), »Mikwen«.
 
 ### Der Kijor
 

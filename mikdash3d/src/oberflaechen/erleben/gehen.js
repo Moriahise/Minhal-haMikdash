@@ -509,6 +509,7 @@ export function erzeugeGang(
     kohen: (was) => void kern.befehl({ art: 'kohen', wer: ICH, was }),
     tamid: (wert) => void kern.befehl({ art: 'tamid', wer: ICH, wert }),
     fahrplan: (was, wert) => void kern.befehl({ art: 'fahrplan', wer: ICH, was, wert }),
+    mikwe: (was, wert) => void kern.befehl({ art: 'mikwe', wer: ICH, was, wert }),
     /** Wendet den Blick ruhig zu jemandem oder in eine Richtung, bis man selbst schaut */
     blicke(ziel, neigung = 0) {
       const f = ich();

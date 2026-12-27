@@ -2,6 +2,8 @@
 // Reihenfolge und Zahl stehen in der Mischna (Stelle am Abschnitt), Dauer, Wege und Kammern sind ANNAHME.
 import { SCHALEN, WEINROT, blickZu, guss } from './blutdienst.js';
 import { ALTAR, HOEHE } from './masse.js';
+import { BODEN, zeichneTuch } from './mikwen.js';
+import { WACHT } from './wacht.js';
 import { aufWeg, hoehe, laenge, planen, stelle } from './handlung.js';
 import {
   AUS_DEM_HAUS,
@@ -831,12 +833,9 @@ export function terumatHaLischka(ab, bis) {
 const BRUECKE = [131.6, M],
   VOR_ULAM = [111, M],
   PAROCHET = [51.4, 75.6]; // Die äußere Parochet ist von Süden her offen (Joma 5:1); dahinter bleibt alles verhüllt.
-/** Tuch aus Byssus zwischen ihm und dem Volk (Joma 3:4), von zwei Kohanim an Stangen hochgezogen. */
-function byssus(x, y, z, breite, ab, bis) {
-  const h = 6 * min(1, (T - ab) / 4, (bis - T) / 4);
-  if (h < 0.1) return;
-  const n = 9;
-  for (let i = 0; i < n; i++) m.box(x + (i * breite) / n, y, z, breite / n, 0.12 + (i % 2) * 0.08, h, '#fbf9f3', 10);
+/** Tuch aus Byssus zwischen ihm und dem Volk (Joma 3:4, 3:6): zwei Kohanim ziehen es zu und wieder auf. */
+function byssus(ort, kammern, ab, bis) {
+  if (!WACHT.mikwe) zeichneTuch(m, ort, kammern, min(1, (T - ab) / 4, (bis - T) / 4));
 }
 export function jomKippur(t, mischna) {
   const s = t.z.filter((d) => d.ev.type === 'gadol'),
@@ -1261,23 +1260,30 @@ export function jomKippur(t, mischna) {
     );
   });
   // 2 · und die Tewilot danach: das Tuch
-  byssus(117.4, 133.6, HOEHE.kohanim, 9.2, Z.bad1 - 1, Z.an1 - 1);
-  for (const k of [2, 3, 4, 5]) byssus(95, mischna ? -5.7 : 140.6, HOEHE.kohanim + 16, 10, Z['bad' + k], Z['an' + k]);
-  if (mischna)
-    for (const k of [2, 3, 4, 5])
-      for (const i of [0, 1])
-        zeige(
-          3910 + i,
-          Z['bad' + k] - 25,
-          Z['an' + k] + 25,
-          [i ? 106.4 : 93.6, -14],
-          [
-            { w: [[i ? 106.4 : 93.6, -6.4]], v: 1.6 },
-            { b: Z['an' + k] + 1, d: i ? WEST : OST },
-            { w: [[i ? 106.4 : 93.6, -14]], v: 1.6 },
-          ],
-          { boden: HOEHE.kohanim + 16 },
-        );
+  const kammern = mischna ? 'mischna' : 'rambam';
+  byssus('majim', kammern, Z.bad1 - 1, Z.an1 - 1);
+  for (const k of [2, 3, 4, 5]) {
+    byssus('parwa', kammern, Z['bad' + k], Z['an' + k]);
+    if (WACHT.mikwe) continue;
+    for (const [i, x, t] of [
+      [0, 149.3, 15],
+      [1, 163.2, 9],
+    ]) {
+      const y = (v) => (mischna ? -v : 135 + v);
+      zeige(
+        3910 + i,
+        Z['bad' + k] - 25,
+        Z['an' + k] + 25,
+        [x, y(t)],
+        [
+          { w: [[x, y(6.2)]], v: 1.6 },
+          { b: Z['an' + k] + 1, d: i ? WEST : OST },
+          { w: [[x, y(t)]], v: 1.6 },
+        ],
+        { boden: BODEN.parwa },
+      );
+    }
+  }
 
   for (const k of ['ketoret1', 'ketoret2'])
     if (T > Z[k] && T < Z[k] + 60)

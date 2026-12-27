@@ -34,6 +34,8 @@ const KIJOR = {
   STUFEN = { ziel: [114, 24, 70], abstand: 56, yaw: 0.8, pitch: 0.5, hoch: { abstand: 60, yaw: 1.15 } },
   DUCHAN = { ziel: [172, 18, 72], abstand: 34, yaw: 1.85, pitch: 0.4 },
   INNEN = { wie: 'innen', ziel: [79, 24, 69], abstand: 21, yaw: 1.12, pitch: 0.36, hoch: { ziel: [80, 24, 69] } },
+  WASSERTOR = { ziel: [122, 40, 137], abstand: 44, yaw: -1.4, pitch: 0.16 }, // von Norden, aus der Höhe des Bades
+  PARWA = { ziel: [156, 37, -3], abstand: 44, yaw: 1.4, pitch: 0.18 }, // von Süden, durch die Öffnung in der Mauer
   HOF = { ziel: [142, 18, 68], abstand: 105, yaw: 0.62, pitch: 0.68 },
   VORLESUNG = { wie: 'nashim', ziel: [228, 9, 66], abstand: 46, yaw: 0.5, pitch: 0.45 };
 
@@ -43,6 +45,12 @@ const BLICKE = [
   [/^Sidur Ma'aracha/, FEUER],
   [/^(Payis|Kriat Shma)/, KREIS],
   [/^Bringen des Tamid/, KIJOR],
+  // Jom Kippur: das Leinentuch über dem Wassertor und über der Parwa, danach der Dienst, zu dem er umgekleidet kommt
+  [/^Tevila 1/, WASSERTOR, [84, RING_FRUEH], [117, ECKE_NO], [144, ECKE_SW], [172, INNEN]],
+  [/^Tevila 2/, PARWA, [70, NORDWEST]],
+  [/^Tevila 3/, PARWA, [70, RING_FRUEH], [110, HOF]],
+  [/^Tevila 4/, PARWA, [70, HOF]],
+  [/^Tevila 5/, PARWA, [70, RING_ABEND], [116, ECKE_NO], [139, ECKE_SW], [172, INNEN]],
   [/^Dishun/, TOR, [38, INNEN]],
   [/^Shechitat HaTamid/, RING_FRUEH, [42, ECKE_NO], [62, ECKE_SW], [97, ZURUECK]],
   [/^Tamid · Nachmittag/, RING_ABEND, [28, ECKE_NO], [47, ECKE_SW], [82, ZURUECK]],

@@ -21,6 +21,7 @@ import {
   WAND,
   bergboden,
 } from './masse.js';
+import { baueMikwen, freiVonBaeumen } from './mikwen.js';
 import { RESTORT, SCHALEN } from './blutdienst.js';
 import { KIJOR } from './geraetekarten.js';
 import { ORTE } from './orte.js';
@@ -260,27 +261,28 @@ function gelaende(m) {
   for (let i = 0; i < 300; i++) {
     const x = 560 + z() * 480,
       y = -420 + z() * 1050;
-    if (x < 1100)
-      m.fuege('baeume', {
-        art: z() < 0.86 ? 'olive' : 'zeder',
-        x,
-        y,
-        z: hoehe(x, y) - 0.3,
-        seed: i,
-        k: 1.9 + z() * 1.1,
-      });
+    const baum = {
+      art: z() < 0.86 ? 'olive' : 'zeder',
+      x,
+      y,
+      z: hoehe(x, y) - 0.3,
+      seed: i,
+      k: 1.9 + z() * 1.1,
+    };
+    if (!freiVonBaeumen(x, y)) m.fuege('baeume', baum);
   }
   for (let i = 0; i < 90; i++) {
     const x = -560 + z() * 900,
       y = z() < 0.5 ? 470 + z() * 330 : -240 - z() * 300;
-    m.fuege('baeume', {
+    const baum = {
       art: z() < 0.7 ? 'olive' : 'rund',
       x,
       y,
       z: hoehe(x, y) - 0.3,
       seed: 400 + i,
       k: 1.8 + z() * 0.9,
-    });
+    };
+    if (!freiVonBaeumen(x, y)) m.fuege('baeume', baum);
   }
 }
 
@@ -484,7 +486,10 @@ function hoefe(m, o) {
     m.box(x0, y0, 0, x1 - x0, y1 - y0, h, F.boden, PFLASTER);
   const auf = (l) => l.map(([, , x]) => [x, TOR.b, zK, zK + TOR.h]);
   mauer(m, false, -W, 187 + W, -W, W, 4, oben, [...auf(TORE_NORD), ...kammeroeffnungen(o.kammern, true)]);
-  mauer(m, false, -W, 187 + W, 135, W, 4, oben, [...auf(TORE_SUED), ...kammeroeffnungen(o.kammern, false)]);
+  // Über dem Wassertor ist die Mauer offen: Dort steht das Becken des Kohen Gadol (Joma 31a; mikwen.js).
+  const sued = auf(TORE_SUED).map((t) => (t[0] === 122 ? [122, TOR.b, zK, oben] : t));
+  mauer(m, false, -W, 187 + W, 135, W, 4, oben, [...sued, ...kammeroeffnungen(o.kammern, false)], F.stein, QUADER, false); // prettier-ignore
+  for (const [a, b] of [[-W - 0.4, 117], [127, 187 + W + 0.4]]) m.box(a, 134.5, oben, b - a, W + 1, 1, F.sims, MARMOR); // prettier-ignore
   mauer(m, true, 0, 135, -W, W, 4, oben);
   // Ostmauer der Asara mit Nikanor und zwei Pförtchen (Middot 2:6)
   mauer(m, true, 0, 135, 187, W, 4, oben, [
@@ -509,7 +514,10 @@ function hoefe(m, o) {
       tor(m, false, x, y, W, zK, innen, { offen: offen(id), pforte: id === 'moked' ? PFORTE : null });
       if (id === 'moked') continue;
       const aus = innen > 0 ? y - 6 : y + W;
-      m.box(x - 10, y - 0.6, oben, 20, W + 1.2, 3, F.stein, QUADER);
+      if (id === 'majim') {
+        for (const u of [x - 10, x + 5]) m.box(u, y - 0.6, oben, 5, W + 1.2, 3, F.stein, QUADER);
+        m.box(x - 5, y - 0.6, oben + 2, 10, W + 1.2, 1, F.stein, QUADER);
+      } else m.box(x - 10, y - 0.6, oben, 20, W + 1.2, 3, F.stein, QUADER);
       treppe(m, x - 9, x + 9, aus, aus + 6, bergboden(x), zK, innen > 0 ? 's' : 'n');
       if (id === 'majim' || id === 'nizoz') {
         const h0 = oben + 3,
@@ -532,6 +540,7 @@ function hoefe(m, o) {
     }
   moked(m, o);
   baueKammern(bauhelfer(m, offen), o);
+  baueMikwen(bauhelfer(m, offen), o.kammern);
   // Ezrat Naschim
   const N = NASHIM,
     zn = HOEHE.nashim,

@@ -17,7 +17,10 @@ import { ICH, erzeugeTamid, koerper } from '../../kern/rollen/tamid.js';
 import { standVon } from '../../mikdash/begleiten.js';
 import { POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
 import { OPFER, OPFERART } from '../../daten/fahrplan.js';
+import { MIKWE, MIKWEN, SONST } from '../../daten/mikwen.js';
 import { KAPITEL, SCHRITTE } from '../../daten/tamid.js';
+import { erzeugeMikwe } from '../../kern/rollen/mikwen.js';
+import { EIGEN } from '../../mikdash/mikwen.js';
 import { erzeugeOpfergang } from '../../mikdash/opfergang.js';
 import {
   ECHTZEIT,
@@ -32,6 +35,7 @@ import {
   sim,
   toast,
 } from '../../simulation/engine.js';
+import { addDays, tagesplan } from '../../simulation/kalender.js';
 import { sunlight } from '../../simulation/tagesablauf.js';
 import { erzeugeTon } from '../../ton/index.js';
 import { klangraum } from '../../ton/raum.js';
@@ -46,6 +50,7 @@ import { wechsle } from '../rahmen.js';
 import { erzeugeFahrplanspiel, gemerkt, opfertag, punktzeit } from './fahrplan.js';
 import { erzeugeGang } from './gehen.js';
 import { erzeugeKohenspiel, zeichneAsche } from './kohen.js';
+import { erzeugeMikwenbild, erzeugeMikwenspiel } from './mikwen.js';
 import { ORTE_ZU_FUSS } from './orte.js';
 import { erzeugePilgerspiel, zeichneAbgelegtes } from './pilger.js';
 import { erzeugeTamidspiel, gemerkterMorgen } from './tamid.js';
@@ -71,6 +76,7 @@ STUFE.set('moked-heilig', {
     'Mosaiksteine trennen Heiliges und Profanes (nach Bartenura: Balkenköpfe). Südlich davon gilt die Heiligkeit der Asara.',
   stelle: 'Middot 1:6',
 });
+for (const s of SONST) STUFE.set(s.id, s);
 const RANG_HOF = new Set(['jisrael', 'kohanim', 'ulam-altar']);
 let liste = null;
 /** Alle Kammern der Mischna in der gewählten Lage (Middot 5:3–4 oder Rambam 5:17) */
@@ -88,7 +94,7 @@ function eintrag(id) {
 }
 
 let gang = null,
-  spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }; rolle = 'levi' | 'isch' | 'pilger' | 'kohen' | 'fahrplan' | 'tamid', posten = Nummer, Person, Los oder Opfer
+  spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }; rolle = 'levi' | 'isch' | 'pilger' | 'kohen' | 'fahrplan' | 'tamid' | 'mikwe', posten = Nummer, Person, Los, Opfer oder Ort
   ton = null,
   torklang = null,
   huelle = null,
@@ -463,15 +469,115 @@ function wahlFahrplan() {
   ];
 }
 
+// ---- Zu Besuch bei einer Mikwe ----
+
+let vorherZeit = null; // { iso, h, speed, running, ort }: So stand die Uhr vor dem ersten Besuch, und dort ging man umher
+/** Wo man danach wieder steht; die eigenen Orte gibt es nur in der Rolle. */
+const NACH_DER_MIKWE = { moked: 'moked-steine', parwa: 'madichin' };
+function naechstesJomKippur() {
+  for (let i = 0; i < 400; i++) {
+    const tag = addDays(sim.iso, i);
+    if (tagesplan(tag).fest.code.includes('yk')) return tag;
+  }
+  return sim.iso;
+}
+/** Jede hat ihre Stunde: Jom Kippur bei den Tewilot, die Nacht unter dem Beit HaMoked, sonst heller Tag */
+function stelleMikwenzeit(zeit) {
+  const { iso, h } = vorherZeit;
+  if (sim.iso !== iso && !/^jk/.test(zeit)) setDay(iso, h);
+  if (/^jk/.test(zeit)) {
+    const tag = plan.fest.code.includes('yk') ? sim.iso : naechstesJomKippur();
+    if (sim.iso !== tag) setDay(tag, 6);
+    // Die Uhr bleibt stehen, solange das Tuch hängt: Er kann nicht zugleich hier und beim Dienst sein.
+    stelleStunde(zeitVon(zeit === 'jk1' ? /^Tevila 1/ : /^Tevila 4/) + 34 / 3600);
+    sim.running = false;
+    return refresh(true);
+  }
+  const { rise, set } = sunlight(sim.iso);
+  if (zeit === 'nacht') stelleStunde(rise - 2.5);
+  else stelleStunde(h > rise + 1 && h < set - 1.5 ? h : 9.5);
+}
+function beginneMikwe(id) {
+  setzeFolge(false);
+  inDenMikdash();
+  loeseZuschauer();
+  const vorherRolle = spiel?.rolle;
+  spiel?.tafel.entferne();
+  WACHT.spiel = WACHT.opfert = false;
+  WACHT.kohen = 0;
+  WACHT.mikwe = view.ohneSchilder = true;
+  // Wer eben aus einer anderen Rolle kommt oder auf der Treppe stand, kehrt nicht dorthin zurück.
+  const frei = !vorherRolle && !NACH[wo(...gang.ort)] && gang.ort[1] < 400;
+  vorherZeit ??= { iso: sim.iso, h: sim.h, speed: sim.speed, running: sim.running, ort: frei ? gang.ort : null };
+  stelleMikwenzeit(MIKWE.get(id).zeit);
+  mikdash.tore = torstand(sim.iso, sim.h);
+  const lage = mikdash.kammern,
+    regeln = erzeugeMikwe({ id, kammern: lage }),
+    male = erzeugeMikwenbild(id, lage);
+  spiel = { rolle: 'mikwe', posten: id, tafel: null, lage, iso: sim.iso, h: sim.h };
+  let g = null;
+  richteGang(null, { ...regeln, zeichne: (netz) => male(netz, g?.zustand.mikwe?.szene, elapsed) });
+  g = gang;
+  gang.kern.schritt(); // damit der Stand schon beim ersten Bild da ist
+  const p = regeln.plaetze(0);
+  gang.richte(p[2], p[3]);
+  spiel.tafel = erzeugeMikwenspiel({
+    eltern: huelle.eltern,
+    gang,
+    id,
+    ton,
+    naechste: () => beginneMikwe(MIKWEN[(MIKWEN.findIndex((m) => m.id === id) + 1) % MIKWEN.length].id),
+    beende: () => beendeRolle(),
+  });
+  spiel.tafel.zeige();
+}
+const mikwenmenue = () => [
+  ...MIKWEN.map((m) => ({
+    text: m.name,
+    unterzeile: m.wer,
+    gruppe: 'Hingehen',
+    aktiv: spiel?.rolle === 'mikwe' && spiel.posten === m.id,
+    handlung: true,
+    wahl: () => beginneMikwe(m.id),
+  })),
+  ...SONST.map((s) => ({
+    text: s.name,
+    unterzeile: s.stelle,
+    gruppe: 'Was sonst im Mikdasch untertaucht',
+    handlung: true,
+    wahl: () => zeigeStufe(s.id),
+  })),
+];
+
+/** Nach einem Besuch bei den Mikwen geht die Uhr wieder wie vorher */
+function stelleUhrZurueck() {
+  if (!vorherZeit) return;
+  const { iso, h, speed, running } = vorherZeit;
+  if (sim.iso !== iso) setDay(iso, h);
+  Object.assign(sim, { h, speed, running });
+  refresh(true);
+  save();
+  mikdash.tore = torstand(sim.iso, sim.h);
+}
 /** Zurück zum freien Gehen, dort, wo man steht */
 function beendeRolle() {
   if (!spiel) return;
   const imHof = spiel.rolle === 'fahrplan' && gang.ort[1] > 400; // den Hof in Jerusalem gibt es nur auf dem Fahrplan
+  const mikwe = spiel.rolle === 'mikwe' && spiel.posten;
   spiel.tafel.entferne();
   spiel = null;
-  WACHT.spiel = WACHT.opfert = view.ohneSchilder = false;
+  WACHT.spiel = WACHT.opfert = WACHT.mikwe = view.ohneSchilder = false;
   WACHT.kohen = 0;
-  richteGang(imHof ? ORTE_ZU_FUSS[0].ort : gang.ort);
+  const dort = vorherZeit?.ort;
+  if (mikwe) stelleUhrZurueck();
+  vorherZeit = null;
+  richteGang(
+    EIGEN.includes(mikwe)
+      ? offenerPlatz(dort ?? kammern().find((k) => k.id === NACH_DER_MIKWE[mikwe])?.ort ?? ORTE_ZU_FUSS[0].ort)
+      : imHof
+        ? ORTE_ZU_FUSS[0].ort
+        : gang.ort,
+  );
 }
 const rollenname = () =>
   spiel &&
@@ -483,9 +589,11 @@ const rollenname = () =>
         ? `Kohen · ${LOSE[WACHT.kohen - 1].name}`
         : spiel.rolle === 'tamid'
           ? 'Kohen · Tamid am Morgen'
-          : spiel.rolle === 'levi'
-            ? `Levi · ${POSTEN[spiel.posten].name}`
-            : 'Isch Har HaBajit · Runde');
+          : spiel.rolle === 'mikwe'
+            ? `Mikwe · ${MIKWE.get(spiel.posten).name}`
+            : spiel.rolle === 'levi'
+              ? `Levi · ${POSTEN[spiel.posten].name}`
+              : 'Isch Har HaBajit · Runde');
 const GRUPPEN = [
   ['Tore des Tempelbergs', /^(chulda|schuschan|tadi|kiponos)/],
   ['Ecken des Tempelbergs', /^berg-/],
@@ -572,6 +680,7 @@ const kammermenue = () =>
         gesperrt: zu,
         handlung: true,
         wahl: () => {
+          if (k.mikwe) return beginneMikwe(k.mikwe);
           if (!k.ort) return zeigeStufe(k.id);
           beendeRolle();
           gang?.stelle(k.ort);
@@ -595,6 +704,7 @@ const ortsmenue = (knopf) =>
                       kohen: 'Dienst beenden',
                       tamid: 'Dienst beenden',
                       fahrplan: 'Fahrplan beenden',
+                      mikwe: 'Mikwe verlassen',
                     }[spiel.rolle] ?? 'Wache beenden',
                   unterzeile: /fahrplan|tamid/.test(spiel.rolle) ? 'deine Häkchen bleiben' : 'frei umhergehen',
                   gruppe: 'Rolle',
@@ -641,6 +751,10 @@ const ortsmenue = (knopf) =>
             ...unterseite('Kammern', '', gehe, 'kammern', 'Jetzt'),
             unterzeile: 'hineingehen, oder warum es nicht geht',
           },
+          {
+            ...unterseite('Mikwen', '', gehe, 'mikwen', 'Jetzt'),
+            unterzeile: 'alle sechs, vom Dach der Parwa bis zum Ölberg',
+          },
           ...ORTE_ZU_FUSS.map((o) => ({
             text: o.name,
             unterzeile: offenerPlatz(o.ort) === o.ort ? o.zusatz : 'nachts geschlossen',
@@ -673,6 +787,7 @@ const ortsmenue = (knopf) =>
       tamid: { titel: () => 'Tamid am Morgen', inhalt: wahlTamid },
       posten: { titel: () => 'Wo hältst du Wache?', inhalt: wachtposten },
       kammern: { titel: () => 'Kammern', inhalt: kammermenue },
+      mikwen: { titel: () => 'Mikwen', inhalt: mikwenmenue },
     },
   });
 
@@ -749,6 +864,19 @@ function richteGang(start, regeln = null) {
   });
   letzte = null;
 }
+/** Wie es an den eigenen Orten der Mikwen klingt */
+const RAUMKLANG = { parwa: 'asara', majim: 'moked', moked: 'moked', oelberg: 'berg', stadt: 'nashim' };
+/** Zwei Treppen führen dorthin, wo es zu Fuß nur als Rolle weitergeht. */
+const NACH = { 'mesiba-bad': 'moked', 'mesiba-parwa': 'parwa' };
+function steige(id) {
+  const { blende } = huelle;
+  gang.los();
+  blende.classList.add('er-zu');
+  setTimeout(() => {
+    if (gang && !spiel) beginneMikwe(id);
+    blende.classList.remove('er-zu');
+  }, 260);
+}
 /** Viermal je Sekunde, zusammen mit der Leiste */
 function takt() {
   if (!gang) return;
@@ -792,6 +920,16 @@ function takt() {
       if (gang.zustand.fahrplan?.phase === 'da') spiel.uhr(spiel.tafel.punkt); // bleibt in der Stunde des Punktes
       spiel.tafel.zeige();
     }
+  } else if (spiel?.rolle === 'mikwe') {
+    // Wer selbst an der Uhr stellt oder die Kammern umlegt, geht wieder frei umher; die neue Zeit bleibt.
+    if (spiel.iso !== sim.iso || Math.abs(sim.h - spiel.h) > 0.4 || spiel.lage !== mikdash.kammern) {
+      vorherZeit = null;
+      beendeRolle();
+      toast('Du hast die Zeit oder die Kammern verstellt: Dein Besuch bei der Mikwe ist zu Ende.');
+    } else {
+      spiel.h = sim.h;
+      spiel.tafel.zeige();
+    }
   } else if (spiel) {
     // Wer die Uhr auf den Tag stellt, beendet damit die Wache.
     const h = sim.h;
@@ -802,9 +940,14 @@ function takt() {
   }
   folgeAlsZuschauer();
   const [x, y] = gang.ort,
-    s = wo(x, y),
+    // Die eigenen Orte liegen über oder unter dem, was die Karte dort kennt.
+    fern = spiel?.rolle === 'mikwe' && EIGEN.includes(spiel.posten) && spiel.posten,
+    s = fern ? letzte : wo(x, y),
     { rise, set } = sunlight(sim.iso);
-  ton.umgebung({ nacht: sim.h < rise - 0.4 || sim.h > set + 0.3 ? 1 : 0, raum: klangraum(x, y) });
+  ton.umgebung({
+    nacht: sim.h < rise - 0.4 || sim.h > set + 0.3 ? 1 : 0,
+    raum: fern ? RAUMKLANG[fern] : klangraum(x, y),
+  });
   // Wer weitergeht, liest wieder, wo er ist.
   if (gefragt && Math.hypot(x - gefragt[0], y - gefragt[1]) > 8) {
     gefragt = null;
@@ -812,7 +955,8 @@ function takt() {
   }
   if (s !== letzte) {
     letzte = s;
-    zeigeStufe(s);
+    if (!spiel && !zuschauer && NACH[s]) return steige(NACH[s]);
+    if (spiel?.rolle !== 'mikwe') zeigeStufe(s); // dort sagt der Kasten, wo man ist
   }
 }
 function ende() {
@@ -820,9 +964,13 @@ function ende() {
   setzeBegleiter(null);
   loeseZuschauer();
   spiel?.tafel.entferne();
-  WACHT.spiel = WACHT.opfert = view.ohneSchilder = false;
+  WACHT.spiel = WACHT.opfert = WACHT.mikwe = view.ohneSchilder = false;
   WACHT.kohen = 0;
-  zuletzt = gang.ort[1] > 400 ? null : gang.ort;
+  const imBad = spiel?.rolle === 'mikwe' && EIGEN.includes(spiel.posten),
+    dort = vorherZeit?.ort;
+  if (spiel?.rolle === 'mikwe') stelleUhrZurueck();
+  vorherZeit = null;
+  zuletzt = imBad ? (dort ?? null) : gang.ort[1] > 400 ? null : gang.ort;
   gang.ende();
   torklang.ende();
   ton.ende();
@@ -865,6 +1013,10 @@ function anleitung() {
     [
       'Tamid am Morgen',
       'Unter »Ort« dienst du als Kohen einen ganzen Morgen mit (Mischna Tamid 2–7). Du gehst von selbst mit; kommt es auf dich an, wartet die Uhr, bis du handelst. Solange sie wartet, darfst du umhergehen.',
+    ],
+    [
+      'Mikwen',
+      'Unter »Ort« besuchst du die sechs Tauchbäder: über dem Wassertor, auf dem Dach der Parwa, unter dem Beit HaMoked, bei den Mezoraim, auf dem Ölberg und in der Stadt. Das Untertauchen bleibt verhüllt.',
     ],
     ['Ort', 'Stellt dich an ein Tor, in einen Hof oder zu dem Dienst, der gerade geschieht.'],
     [

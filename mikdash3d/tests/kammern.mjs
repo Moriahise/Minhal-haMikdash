@@ -39,9 +39,12 @@ const OFFEN = [
   ['chalifot', 'Middot 4:7'],
   ['kelim', 'Tamid 3:4'],
 ];
+// Diese beiden führen zu einem Tauchbad mit eigenem Gelände (kern/mikwen.js, tests/mikwen.mjs).
+const ZUR_MIKWE = [
+  ['mesiba-bad', 'Middot 1:9', 'moked'],
+  ['mesiba-parwa', 'Middot 5:3', 'parwa'],
+];
 const MIT_GRUND = [
-  ['mesiba-bad', 'Middot 1:9'],
-  ['mesiba-parwa', 'Middot 5:3'],
   ['korban', 'Middot 1:1'],
   ['parochet', 'Middot 1:1'],
   ['awtinas', 'Middot 1:1'],
@@ -63,11 +66,11 @@ for (const lage of ['mischna', 'rambam']) {
   pruefe(`${lage}: jede Kennung einmal`, hat.size === liste.length);
   pruefe(
     `${lage}: keine Kammer über die Liste der Mischna hinaus`,
-    liste.length === OFFEN.length + MIT_GRUND.length,
+    liste.length === OFFEN.length + MIT_GRUND.length + ZUR_MIKWE.length,
     liste.length,
   );
   for (const k of liste) {
-    pruefe(`${lage}, ${k.name}: Ort oder Grund, nicht beides`, !!k.ort !== !!k.grund);
+    pruefe(`${lage}, ${k.name}: Ort, Grund oder Mikwe, nur eines`, !!k.ort + !!k.grund + !!k.mikwe === 1);
     pruefe(`${lage}, ${k.name}: Name, Hebräisch, Text`, k.name && /[א-ת]/.test(k.he) && k.text.length > 40);
     pruefe(`${lage}, ${k.name}: Quelle lesbar`, !quellenFehler(k.stelle), quellenFehler(k.stelle));
   }
@@ -87,9 +90,10 @@ for (const lage of ['mischna', 'rambam']) {
       pruefe(`${lage}, ${k.name}: Weg von ${von}`, ende && Math.hypot(ende[0] - x, ende[1] - y) < 0.7, ende);
     }
   }
-  for (const [id, stelle] of MIT_GRUND) {
+  for (const [id, stelle, mikwe] of [...MIT_GRUND, ...ZUR_MIKWE]) {
     const k = hat.get(id);
-    pruefe(`${lage}, ${id} (${stelle}) nennt den Grund`, k?.grund?.length > 40);
+    if (mikwe) pruefe(`${lage}, ${id} (${stelle}) führt zur Mikwe`, k?.mikwe === mikwe);
+    else pruefe(`${lage}, ${id} (${stelle}) nennt den Grund`, k?.grund?.length > 40);
     // Wer davorsteht, liest ihn: Auf mindestens einer Stelle der Fläche kann man stehen.
     if (!k?.fl) continue;
     let frei = 0;

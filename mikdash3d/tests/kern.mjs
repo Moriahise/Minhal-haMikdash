@@ -21,6 +21,7 @@ const ordner = new URL('../src/kern/', import.meta.url);
 const dateien = [
   ...readdirSync(ordner, { recursive: true }).filter((d) => d.endsWith('.js')),
   '../mikdash/kammern.js',
+  '../mikdash/mikwen.js',
   '../mikdash/stoffe.js',
 ];
 for (const datei of dateien) {
@@ -35,7 +36,7 @@ for (const datei of dateien) {
     .map((m) => new URL(m[1], new URL(datei, ordner)).pathname.split('/src/')[1] ?? m[1])
     .filter(
       (p) =>
-        !/^(kern|dienste)\/|^mikdash\/(masse|kedusha|tore|kammern|stoffe)\.js$|^daten\/(quellenangabe|fahrplan|tamid)\.js$/.test(
+        !/^(kern|dienste)\/|^mikdash\/(masse|kedusha|tore|kammern|mikwen|stoffe)\.js$|^daten\/(quellenangabe|fahrplan|tamid|mikwen)\.js$/.test(
           p,
         ),
     );

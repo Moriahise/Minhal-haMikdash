@@ -168,6 +168,25 @@ Art Hemd und das Ephod als Schürze am Rücken; der Meil folgt Rambam 9:3. Rabbi
 Josephus gibt dem Awnet vier Finger statt drei und sagt, dass der Kohen die Enden beim Dienst über die linke Schulter wirft;
 gezeigt hängen sie immer. Den Awnet des Kohen Gadol verdeckt an den übrigen Tagen der Meil (Rambam 10:3).
 
+### Mikwen
+
+☰ Ort → Mikwen führt durch alle sechs. Mindestmaß: eine Elle im Geviert, drei Ellen Wasser, vierzig Sea (Joma 31a); die gezeigten Becken sind größer. Das
+Untertauchen ist nie zu sehen: Das Bild wird dunkel, man hört nur Wasser und Tuch.
+
+| Mikwe               | Gezeigt                                                                                                        | Quelle                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Über dem Wassertor  | Becken oben auf der Mauer neben der Kammer des Kohen Gadol, Wasserspiegel 23 Ellen über der Asara; Leinentuch  | Joma 19a; 31a; 3:4                   |
+| Dach der Parwa      | Mesiba hinauf, Becken, Leinentuch zwischen Kohen Gadol und Volk; vier der fünf Tewilot, danach andere Gewänder | Middot 5:3; Joma 3:3; 3:6; 7:4       |
+| Unter dem Moked     | Gang mit Lichtern auf beiden Seiten, Feuer, Tür: verschlossen heißt besetzt                                    | Tamid 1:1; Middot 1:6; 1:9           |
+| Kammer der Mezoraim | Becken in der Nordwestecke der Ezrat Naschim, von dort zum Tor Nikanor                                         | Middot 2:5; Negaim 14:8; Joma 30b    |
+| Ölberg              | Haus der Tewila für den Kohen der Para Aduma, Blick über die Ostmauer auf den Eingang des Heichal              | Para 3:6–7; Middot 2:4               |
+| Stadt               | Stufen mit getrenntem Weg hinab und hinauf, Bank, Kleider                                                      | Schekalim 8:2; Mikwaot 9:1; Joma 3:3 |
+
+**Annahmen dazu.** Einrichtung der Kammer am Wassertor und die Öffnung in der Mauer, durch die man das Tuch sieht; Zahl und Form
+der Stufen und Lichter; Haken, Bänke und die Stelle der Handtücher (dass man sich abtrocknet, steht in Tamid 1:1 und Joma 3:4);
+Haus und Wege auf dem Ölberg; die Lage in der Stadt und auf welcher Seite man hinabging. Jom Kippur wird in den Besuchen am
+nächsten Jom Kippur des Kalenders gezeigt; danach steht die Uhr wieder wie vorher.
+
 **Annahmen.** Alle Gesichter, Bärte und Haarfarben sind erfunden und stellen niemanden dar. Ebenso angenommen: die Muster und
 genauen Farbtöne von Awnet und Ephod; Form der Steine; der Name auf dem Ziz ist nicht ausgeschrieben; Gürtel und Kopfbedeckung
 der Levi’im; Schnitt, Farben und Streifen der Pilgerkleidung; die Kopfbedeckung der Männer, denn Männer gingen teils bedeckt,
@@ -181,7 +200,8 @@ teils unbedeckt (Nedarim 30b); kurzes Hemd der Arbeiter; Rasse, Fell und Hörner
   unter einem Dach, Ez im Westen.
 - **Ecke der Lämmer im Beit HaMoked.** Middot 1:6 nennt die südwestliche, Tamid 3:3 die nordwestliche.
 - **Gewänder der Schlafenden.** »Unter ihren Köpfen« (Tamid 1:1); nach der Gemara (Joma 69a) neben den Köpfen. So gezeigt.
-- **Mesiba zum Tauchbad.** Unter der Bira (Tamid 1:1), nach Rabbi Elieser ben Jaakow unter dem Chel (Middot 1:9).
+- **Mesiba zum Tauchbad.** Unter der Bira (Tamid 1:1), nach Rabbi Elieser ben Jaakow unter dem Chel (Middot 1:9). Gezeigt
+  ist ein Gang, der vom Beit HaMoked nach Süden unter den Mikdasch führt.
 - **Tore der Asara.** Sieben (Middot 1:4) oder dreizehn (Abba Jossei ben Chanan, Middot 2:6). Gezeigt sind sieben.
 - **Menora, Form.** Gerade Arme nach der Zeichnung Rambams. Runde Arme sind bildlich verbreitet, auch auf dem Titusbogen.
 - **Menora, Stellung.** Nord–Süd nach Rambam 3:12; nach anderer Ansicht Ost–West (Menachot 98b).

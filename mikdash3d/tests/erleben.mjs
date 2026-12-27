@@ -48,6 +48,15 @@ const TEILE = {
   },
   Tamid: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: tamid },
   'Tamid Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: tamidTelefon },
+  Mikwen: {
+    optionen: { viewport: { width: 1280, height: 800 } },
+    ablauf: (s, p) => mikwen(s, p, ['majim', 'parwa']),
+  },
+  'Mikwen Gang': { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: (s, p) => mikwen(s, p, ['moked']) },
+  'Mikwen Telefon': {
+    optionen: { viewport: { width: 390, height: 844 }, ...TELEFON },
+    ablauf: (s, p) => mikwen(s, p, ['mezoraim', 'oelberg', 'stadt']),
+  },
   Tekia: { optionen: { viewport: { width: 640, height: 480 } }, ablauf: tekia },
   'Telefon quer': { optionen: { viewport: { width: 844, height: 390 }, ...TELEFON }, ablauf: platz },
   'kleines Telefon': { optionen: { viewport: { width: 320, height: 568 }, ...TELEFON }, ablauf: platz },
@@ -1272,6 +1281,91 @@ async function tamid(s, pruefe) {
   pruefe('an Jom Kippur gesperrt, mit Quelle', /Joma 1:2/.test(await s.locator('.ob-menue:not([inert])').innerText()));
 }
 /** Jeder Schritt hat auf dem Telefon Platz und nennt seine Quelle. */
+/** Geht mehrere Mikwen nacheinander durch: jeder Schritt lesbar, das Untertauchen dunkel, danach alles wie vorher */
+async function mikwen(s, pruefe, welche) {
+  const M = await s.evaluate(async () => (await import('/src/daten/mikwen.js')).MIKWEN),
+    von = await auge(s),
+    zeit = () => s.evaluate(() => [P.e.sim.iso, P.e.sim.h.toFixed(2), P.e.sim.running].join(' ')),
+    vorher = await zeit(),
+    tat = async (n = 0) => {
+      await warte(s, 300); // Gleich nach einem Wechsel zählt ein Druck auf den Knopf nicht.
+      await s.locator('.er-tat').nth(n).click();
+    };
+  await s.click('.bt-ort');
+  await eintrag(s, 'Mikwen').click();
+  await warte(s, 300);
+  for (const m of M) pruefe(`im Menü: ${m.name}`, await eintrag(s, m.name).count());
+  await eintrag(s, M.find((m) => m.id === welche[0]).name).click();
+  for (const id of welche) {
+    const m = M.find((e) => e.id === id),
+      maengel = [];
+    for (const [nr, p] of m.schritte.entries()) {
+      // Jeden zweiten Weg abkürzen, wie es »Gleich dort sein« tut; die anderen geht man.
+      if (nr % 2) await s.evaluate(() => P.a.mikdash.fuss.kern.befehl({ art: 'mikwe', wer: 'ich', was: 'voraus' }));
+      const da = await sobald(s, ([id, nr]) => { // prettier-ignore
+          const z = P.a.mikdash.fuss.kern.zustand.mikwe;
+          return z?.id === id && z.nr === nr && z.phase === 'da' && !document.querySelector('.er-tat').disabled && /^(da|ende)$/.test(document.querySelector('.er-aufgabe').dataset.lage); // prettier-ignore
+        }, [id, nr], 20000); // prettier-ignore
+      const sieht = await s.evaluate(() => {
+        const k = document.querySelector('.er-kasten').getBoundingClientRect(),
+          t = [...document.querySelectorAll('.er-tat')].filter((x) => x.offsetWidth).map((x) => x.getBoundingClientRect()), // prettier-ignore
+          F = P.a.mikdash.fuss.kern.zustand.figuren;
+        return {
+          text: document.querySelector('.er-kasten').innerText,
+          passt: k.left >= 0 && k.right <= innerWidth && k.top > innerHeight * 0.3 && t.every((x) => x.bottom <= innerHeight && x.height >= 36), // prettier-ignore
+          gadol: !!(F.gadol || F.priester),
+          uhr: P.e.sim.running,
+        };
+      });
+      if (!da) maengel.push([p.id, 'nicht da']);
+      if (!sieht.text.includes(p.text) || !sieht.text.includes(p.quelle)) maengel.push([p.id, sieht.text]);
+      if (!sieht.passt) maengel.push([p.id, 'passt nicht ins Bild']);
+      if (p.dunkel && sieht.gadol) maengel.push([p.id, 'jemand ist beim Untertauchen zu sehen']);
+      if (/^jk/.test(m.zeit) && sieht.uhr) maengel.push([p.id, 'die Uhr läuft']);
+      if (nr === m.schritte.length - 1) break;
+      await tat();
+      if (p.dunkel) {
+        const dunkel = await sobald(s, () => +getComputedStyle(document.querySelector('.er-schleier')).opacity > 0.97);
+        if (!dunkel) maengel.push([p.id, 'das Bild wird nicht dunkel']);
+      }
+    }
+    pruefe(`${m.name}: alle Schritte da, belegt und im Bild`, !maengel.length, maengel.slice(0, 3));
+    if (id !== welche.at(-1)) await tat();
+  }
+  await tat(1);
+  await sobald(s, () => !document.querySelector('.er-aufgabe'));
+  await warte(s, 300);
+  pruefe('danach ist die Uhr wie vorher', (await zeit()) === vorher, [await zeit(), vorher]);
+  pruefe('und man steht wieder, wo man war', weg(von, await auge(s)) < 1, [von, await auge(s)]);
+  if (welche[0] !== 'moked') return;
+  // Die Treppe im Beit HaMoked führt hinunter, und danach steht man nicht wieder auf ihr.
+  await s.evaluate(() => P.a.mikdash.fuss.stelle([19.8, -23.8, 0]));
+  pruefe('die Treppe im Beit HaMoked führt zum Gang', await sobald(s, () => P.a.mikdash.fuss.kern.zustand.mikwe?.id === 'moked')); // prettier-ignore
+  await s.click('.bt-ort');
+  await eintrag(s, 'Mikwe verlassen').click();
+  await warte(s, 1200);
+  pruefe('danach steht man im Beit HaMoked', await s.evaluate(() => !document.querySelector('.er-aufgabe') && P.a.mikdash.fuss.ort()[1] < -5 && P.a.mikdash.fuss.ort()[1] > -27)); // prettier-ignore
+  // Wer mitten im Besuch die Ansicht wechselt, bekommt seine Uhr und seinen Platz ebenso zurück.
+  await stelle(s, 'Ezrat Naschim');
+  const platz = await auge(s);
+  await s.click('.bt-ort');
+  await eintrag(s, 'Mikwen').click();
+  await eintrag(s, 'Auf dem Dach der Parwa').click();
+  await sobald(s, () => P.a.mikdash.fuss.kern.zustand.mikwe?.id === 'parwa');
+  const imBesuch = await zeit();
+  await s.evaluate(() => P.r.wechsle('betrachten'));
+  await sobald(s, () => !P.a.mikdash.camera.ich);
+  pruefe('Ansicht gewechselt: die Uhr geht wieder wie vorher', imBesuch !== vorher && (await zeit()) === vorher, [imBesuch, await zeit(), vorher]); // prettier-ignore
+  await s.evaluate(() => P.r.wechsle('erleben'));
+  await sobald(s, () => !!P.a.mikdash.camera.ich);
+  await warte(s, 300);
+  pruefe('und wieder zu Fuß steht man am alten Platz', weg(platz, await auge(s)) < 1, [platz, await auge(s)]);
+  // Eine Tafel für das, was keinen Ort hat
+  await s.click('.bt-ort');
+  await eintrag(s, 'Mikwen').click();
+  await eintrag(s, 'Die Parochet untertauchen').click();
+  pruefe('die Tafel zur Parochet', await sobald(s, () => /Schekalim 8:4/.test(document.querySelector('.er-tafel.er-da')?.textContent))); // prettier-ignore
+}
 async function tamidTelefon(s, pruefe) {
   await waehleRolle(s, 'Tamid am Morgen', 'Von vorn');
   const r = await s.evaluate(async () => {

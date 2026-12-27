@@ -208,7 +208,7 @@ const roh = await page.evaluate(async () => {
       };
     },
     aus = {};
-  for (const art of ['stab', 'rad', 'tor', 'torauf', 'hahn', 'grille', 'magrefa', 'tekia', 'tekiot'])
+  for (const art of ['stab', 'rad', 'wasser', 'tuch', 'tor', 'torauf', 'hahn', 'grille', 'magrefa', 'tekia', 'tekiot'])
     aus[art] = mass(K[art](48000, K.zufallsfolge(3)));
   for (const grund of Object.keys(K.GRUND))
     for (const eile of [0, 1])
@@ -274,6 +274,8 @@ const fall = [
   ['schritt-laufen', ['schritt', { x: 0.2, y: 0, z: 0, tempo: 5.8 }], 1.2, [-24, -10], [180, 900], 150],
   ['stab', ['stab', { x: 0, y: 4, z: 0 }], 2, [-16, -6], [80, 600], 260],
   ['rad', ['rad', { x: 0, y: 6, z: 2 }], 7, [-18, -5], [120, 900], 5200],
+  ['wasser', ['wasser', { x: 0, y: 4, z: 0 }], 5, [-20, -6], [300, 1800], 4200],
+  ['tuch', ['tuch', { x: 0, y: 3, z: 1 }], 3, [-28, -12], [1000, 5500], 1900],
   ['tor', ['tor', { x: 0, y: 14, z: 4 }], 6, [-14, -3], [50, 400], 1000],
   ['torauf', ['torauf', { x: 0, y: 14, z: 4 }], 7, [-16, -4], [50, 450], 4200],
   ['hahn', ['hahn', { x: -90, y: 200, z: 10 }], 5, [-40, -18], [600, 2500], 2500],

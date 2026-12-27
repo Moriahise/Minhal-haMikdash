@@ -74,6 +74,7 @@ import { GASIT } from './kammern.js';
 import { PUNKT } from './kedusha.js';
 import { lage } from './geraetelage.js';
 import { ALTAR, HOEHE } from './masse.js';
+import { WACHT } from './wacht.js';
 import {
   amBoden,
   ECKEN,
@@ -130,13 +131,8 @@ function tagVon(iso, liste, v) {
 // ---------- Nacht (Middot 1:1–2; Tamid 1:1; Rambam, Beit HaBechira 8) ----------
 // Stelle, Blick, Weg vom Tor zum Posten. weit = Ellen, die ein Wächter auf und ab geht; Kohanim innen, Levi’im außen.
 let kammern = 'mischna'; // Lage der Kammern im Bild, das gerade gezeichnet wird
+export { WACHT };
 const CHEL_S = 162.5; // zwischen den Stufen der Kammern und dem Soreg
-/** Spielt jemand die Nachtwache (oberflaechen/erleben), zeichnet sie der Rechenkern; hier bleiben die Kohanim innen. */
-export const WACHT = {
-  spiel: false,
-  opfert: false, // jemand geht den Fahrplan: Dann gehört der Platz am Ring seinem Opfer (opfergang.js)
-  kohen: 0, // Nummer des Loses, das jemand als Kohen mitspielt; dann zeichnet der Kern alle, die losen und die Asche heben
-};
 const WACHEN = [
   { p: [122, 138], z: 45.6, d: NORD, k: 1, weit: 3, weg: [] }, // Beit Awtinas, Obergemach
   { p: [122, -6], z: 45.6, d: SUED, k: 1, weit: 3, weg: [] }, // Beit HaNizoz, Obergemach

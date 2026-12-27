@@ -360,6 +360,11 @@ await teil('Ort', GERAETE.Telefon, async (s) => {
   await s.waitForFunction(() => /Kijor/.test(document.querySelector('.ob-karte').textContent));
   gleich('Ort', (await stand(s)).ort, 'kijor');
   await s.click('.bt-ort');
+  await eintrag(s, 'Mikwen').click();
+  await eintrag(s, 'Dach der Parwa').click();
+  await s.waitForFunction(() => /Dach der Parwa/.test(document.querySelector('.ob-karte').textContent));
+  gleich('Mikwe', (await stand(s)).ort, 'mikwe-parwa');
+  await s.click('.bt-ort');
   await eintrag(s, 'Vogelperspektive').click();
   gleich('Vogelperspektive', await s.evaluate(() => P.a.mikdash.camera.bird), true);
   await eintrag(s, 'Rundfahrt').click();

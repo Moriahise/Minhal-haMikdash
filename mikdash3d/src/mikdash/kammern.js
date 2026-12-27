@@ -54,7 +54,10 @@ export const imNorden = (id, kammern) => seiten(kammern).nord.includes(id);
 export function kammeroeffnungen(kammern, nord) {
   const ids = seiten(kammern)[nord ? 'nord' : 'sued'],
     h = hoehe(ids),
-    aus = ids.filter((id) => RAUM[id].tuer).map((id) => [mitte(RAUM[id].x), breite(RAUM[id].x), Z - 0.3, Z + h]);
+    aus = ids
+      .filter((id) => RAUM[id].tuer)
+      // über dem Dach der Parwa offen: Dort hängt an Jom Kippur das Leinentuch (mikwen.js)
+      .map((id) => [mitte(RAUM[id].x), breite(RAUM[id].x), Z - 0.3, Z + (id === 'parwa' ? 25 : h)]);
   if (!nord) aus.push([(KELIM.x0 + KELIM.x1) / 2, KELIM.x1 - KELIM.x0 - 2 * AUSSEN, Z - 0.3, Z + 12]);
   return aus;
 }
@@ -74,7 +77,7 @@ const NEBEN = [
 // ---------- Verzeichnis ----------
 /**
  * Jede Kammer: Name, Text und Stelle für die Tafel; fl = Flächen [x0, x1, y0, y1], auf denen die Tafel erscheint;
- * ort = [x, y, Blick] fürs Hingehen. grund statt ort: warum man nicht hineinkommt.
+ * ort = [x, y, Blick] fürs Hingehen. grund statt ort: warum man nicht hineinkommt; mikwe statt ort: führt zu diesem Tauchbad.
  */
 export function kammerliste(kammern = 'mischna') {
   const innen = (id, x0 = RAUM[id].x[0], x1 = RAUM[id].x[1]) => {
@@ -132,11 +135,11 @@ export function kammerliste(kammern = 'mischna') {
     },
     {
       id: 'mesiba-bad',
-      gruppe: 'Nicht zu betreten',
+      gruppe: 'Mikwen',
       name: 'Gang zum Tauchbad',
       he: 'מְסִבָּה הַהוֹלֶכֶת תַּחַת הַבִּירָה',
       text: 'Der Gang führt unter dem Mikdasch hindurch, Lichter zu beiden Seiten; nach Rabbi Elieser ben Jaakow unter dem Chel.',
-      grund: 'Hier endet das Modell: Es kennt an jeder Stelle nur einen Boden, und über dem Gang liegt der Hof.',
+      mikwe: 'moked',
       stelle: 'Middot 1:9; Tamid 1:1',
       fl: [[19, 20.6, -25, -22.6]],
     },
@@ -172,11 +175,11 @@ export function kammerliste(kammern = 'mischna') {
     },
     {
       id: 'mesiba-parwa',
-      gruppe: 'Nicht zu betreten',
+      gruppe: 'Mikwen',
       name: 'Mesiba auf das Dach der Parwa',
       he: 'מְסִבָּה עוֹלָה לְגַג בֵּית הַפַּרְוָה',
       text: 'Eine Wendeltreppe führt aus der Lischkat HaMadichin auf das Dach zum Tauchbad des Kohen Gadol.',
-      grund: 'Das Dach ist geheiligt und nur für die Tewilot an Jom Kippur; im Modell sieht man es von außen.',
+      mikwe: 'parwa',
       stelle: 'Middot 5:3; Joma 3:3',
       fl: [innen('madichin', 164.4, 171)],
     },
@@ -434,7 +437,7 @@ export function baueKammern(b, { kammern = 'mischna', offen = false } = {}) {
   chalifot(b);
 }
 /** Dasselbe für beide Seiten: t zählt von der inneren Mauerflucht nach außen */
-function seite(b, nord) {
+export function seite(b, nord) {
   const Y = (t, dt = 0) => tiefe(nord, t, dt);
   return {
     nord,
@@ -547,6 +550,27 @@ function reihe(b, nord, ids, offen) {
   s.kiste(x0, T - 0.8, dach + 1, x1 - x0, 0.8, 2, F.stein, QUADER);
 }
 
+/** Stange mit Handtüchern; quer = entlang y */
+export function tuchstange(b, x, y, z, lang, quer = false, zahl = 3) {
+  const an = (u, v, w, d) => (quer ? [x + v, y + u, d, w] : [x + u, y + v, w, d]),
+    kiste = (u, v, h, w, d, hh, ...r) => {
+      const [a, c, ww, dd] = an(u, v, w, d);
+      b.kasten(a, c, z + h, ww, dd, hh, ...r);
+    };
+  for (const u of [0, lang - 0.2]) {
+    kiste(u, 0, 0, 0.2, 0.2, 3.1, F.zeder, HOLZ);
+    kiste(u - 0.05, -0.45, 0, 0.3, 1.1, 0.14, F.zeder, HOLZ);
+  }
+  kiste(0, 0.03, 2.95, lang, 0.14, 0.14, F.zeder, HOLZ);
+  const je = (lang - 0.6) / zahl;
+  for (let i = 0; i < zahl; i++) {
+    const u = 0.3 + je * i + je * 0.1;
+    kiste(u, -0.04, 1.35 + (i % 2) * 0.25, je * 0.8, 0.06, 1.76 - (i % 2) * 0.25, '#f2ede1', STOFF);
+    kiste(u, 0.18, 1.7 - (i % 2) * 0.2, je * 0.8, 0.06, 1.41 + (i % 2) * 0.2, '#e6dfcf', STOFF);
+    kiste(u, -0.04, 3.08, je * 0.8, 0.28, 0.05, '#f2ede1', STOFF);
+  }
+  kiste(-0.05, -0.1, 0, lang + 0.1, 0.4, 3.1, null, 0, 'Stange mit Handtüchern');
+}
 /** Gebinde, Krüge und Bänke, die mehrfach vorkommen */
 function krug(b, x, y, z, r, h, farbe = '#b8794c', name = 'Krug') {
   b.zeichne((m) => {
@@ -640,10 +664,6 @@ const EINRICHTUNG = {
     s.rund(x1 - 1.4, 13.4, Z, 1.2, 1.7, F.zeder, HOLZ, 'Bottich mit Salz', { n: 14, oben: 1.3 });
     s.zeichne((m, z) => z.kugel(x1 - 1.4, 13.4, Z + 1.6, 1.1, 1.1, 0.5, '#f7f5f0', 12, 6, KALK));
     lampe(b, mitte([x0, x1]), s.Y(9), Z + 7.6, dach, lichtraum(s, [x0, x1]));
-    // Auf dem Dach: das Tauchbad des Kohen Gadol (Middot 5:3; Joma 3:3)
-    const x = mitte([x0, x1]);
-    s.kiste(x - 4.5, 7, dach + 1, 9, 6.4, 0.9, F.marmor, MARMOR);
-    s.kiste(x - 3.8, 7.6, dach + 1.92, 7.6, 5.2, 0.05, '#5d99a8', WASSER);
   },
   // Becken, Marmortische und eine Rinne; in der Ecke die Mesiba auf das Dach der Parwa
   madichin(b, s, [x0, x1], dach) {
@@ -1120,6 +1140,9 @@ function naschim(b) {
   b.kasten(x0 - 0.6, y0 - 0.6, z, x1 - x0 + 1.2, y1 - y0 + 1.2, 0.5, null, 0, 'Tauchbad der Mezoraim', {
     niedrig: true,
   });
+  tuchstange(b, 220.4, 12.4, z, 4.4, true, 4);
+  b.kasten(218.6, 20.4, z, 4.4, 1.2, 0.9, F.sims, MARMOR, 'Steinbank', { niedrig: true });
+  for (const [i, f] of ['#e9e0cd', '#d8ccb2', '#f2ede1'].entries()) b.kasten(219 + i * 1.3, 20.6, z + 0.9, 1, 0.8, 0.3, f, STOFF); // prettier-ignore
   b.mauer('Trennwand am Tauchbad', false, 192, 200, 25, 0.8, z, z + 6, [[196.6, 3, z, z + 5.4]], F.stein2, QUADER);
   b.mauer('Trennwand am Tauchbad', true, 25.8, 34, 200, 0.8, z, z + 6, [], F.stein2, QUADER);
   b.kasten(192, 30, z, 1.2, 5, 0.9, F.sims, MARMOR, 'Steinbank', { niedrig: true });

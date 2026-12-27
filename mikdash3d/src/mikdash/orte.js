@@ -370,8 +370,65 @@ export const ORTE = [
   quelle,
   ...(blick && { blick, lehre: !['hoerner', 'faden', 'jesod', 'kijor'].includes(id) }), // lehre: wird am Altar vorgeführt (blutlehre.js)
 }));
+/** Die Mikwen, im Menü auf einer eigenen Seite. Zu Fuß führt daten/mikwen.js hin. */
+export const MIKWENORTE = [
+  [
+    'mikwe-majim',
+    'Über dem Wassertor',
+    'עַל גַּבֵּי שַׁעַר הַמַּיִם',
+    [122, 137.6, 44],
+    'Hier taucht der Kohen Gadol an Jom Kippur zum ersten Mal unter, im Profanen, neben seiner Kammer. Das Wasser steht 23 Ellen über der Asara; aus der Quelle Ejn Etam floss es von selbst so hoch.',
+    'Joma 19a; 31a',
+    { abstand: 40, yaw: -1.4, pitch: 0.2 },
+  ],
+  [
+    'mikwe-parwa',
+    'Auf dem Dach der Parwa',
+    'גַּג בֵּית הַפַּרְוָה',
+    [155, -11, 35],
+    'Vier der fünf Tewilot des Kohen Gadol an Jom Kippur, im Heiligen. Zwischen ihm und dem Volk hängt ein Leinentuch. Bank, Tücher, der goldene Krug und das Kohlebecken mit dem Eisen stehen bereit; ihre Plätze sind Annahme.',
+    'Middot 5:3; Joma 3:3–6; 4:5',
+    { ziel: [156, 33, -9], abstand: 32, yaw: -1.25, pitch: 0.62 },
+  ],
+  [
+    'mikwe-moked',
+    'Unter dem Beit HaMoked',
+    'בֵּית הַטְּבִילָה',
+    [-1, 33, -4],
+    'Am Ende des Gangs, der unter dem Mikdasch hindurchführt: das Tauchbad der Kohanim, ein Feuer zum Wärmen und das Beit Kisse schel Kawod.',
+    'Tamid 1:1; Middot 1:9',
+    { ziel: [-2, -4.6, 33.4], abstand: 15, yaw: -0.25, pitch: 0.24 },
+  ],
+  [
+    'mikwe-mezoraim',
+    'Kammer der Mezoraim',
+    'לִשְׁכַּת הַמְּצֹרָעִים',
+    [209, 16, 8],
+    'Im Nordwesten der Ezrat Naschim: Der Mezora taucht hier am achten Tag unter und tritt dann in das Tor Nikanor.',
+    'Middot 2:5; Negaim 14:8',
+    { abstand: 38, yaw: 0.9, pitch: 0.75 },
+  ],
+  [
+    'mikwe-oelberg',
+    'Auf dem Ölberg',
+    'הַר הַמִּשְׁחָה',
+    [898, 67, 70],
+    'Hier taucht der Kohen unter, der die Para Aduma verbrennt. Daneben der Holzstoß wie ein Turm, die Fenster nach Westen, wo über die niedrige Ostmauer hinweg der Eingang des Heichal zu sehen ist.',
+    'Para 3:7–9; Middot 2:4',
+    { abstand: 62, yaw: 2.6, pitch: 0.4 },
+  ],
+  [
+    'mikwe-stadt',
+    'In der Stadt',
+    'בֵּית הַטְּבִילָה בִּירוּשָׁלַיִם',
+    [125, 451, -8],
+    'Eine Mikwe in Jerusalem, mit einem Weg hinab und einem Weg herauf. Hier reinigt man sich, bevor man zum Fest hinaufzieht. Die Lage südlich des Berges ist Annahme.',
+    'Schekalim 8:2; Rosch HaSchana 16b; Mikwaot 1:7',
+    { abstand: 54, yaw: 1.2, pitch: 0.85 },
+  ],
+].map(([id, name, he, pos, text, quelle, blick]) => ({ id, name, he, pos, text, quelle, blick }));
 /** Orte und Geräte mit Karte; die Geräte stehen im Menü auf einer eigenen Seite. */
-export const ORT = new Map([...ORTE, ...GERAETE].map((o) => [o.id, o]));
+export const ORT = new Map([...ORTE, ...MIKWENORTE, ...GERAETE].map((o) => [o.id, o]));
 /** Kamerastandpunkte: ziel [x, z, y] wie orbit3; schnitt öffnet Dach und Südwand des Heichal. */
 export const BLICKE = [
   { id: 'asara', name: 'Asara', ziel: [125, 24, 70], abstand: 215, yaw: 0.62, pitch: 0.5 },
