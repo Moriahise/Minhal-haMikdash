@@ -20,13 +20,15 @@ export const MODEL_CONFIG = {
   arbeiter: { datei: 'arbeiter.glb', hoehe: 3.1 },
   gelehrter: { datei: 'gelehrter.glb', hoehe: 3.1 },
   schaf: { datei: 'schaf.glb', hoehe: 1.75 },
+  widder: { datei: 'widder.glb', hoehe: 1.95 }, // der Ascham ist ein Widder (Wajikra 5:15)
   ziege: { datei: 'ziege.glb', hoehe: 2 },
   rind: { datei: 'rind.glb', hoehe: 2.9 },
   rind_bikkurim: { datei: 'rind_bikkurim.glb', hoehe: 2.9 }, // vergoldete Hörner, Olivenkranz (Bikkurim 3:3)
   para: { datei: 'para.glb', hoehe: 2.9 }, // vollständig rot, auch Hörner und Hufe (vgl. Para 2:2)
   esel: { datei: 'esel.glb', hoehe: 2.75 },
 };
-const TIERE = new Set(['schaf', 'ziege', 'rind', 'rind_bikkurim', 'para', 'esel']);
+const TIERE = new Set(['schaf', 'widder', 'ziege', 'rind', 'rind_bikkurim', 'para', 'esel']);
+const WOLLE = new Set(['schaf', 'widder']);
 /** Wer an jedem Tag im Bild ist, wird gleich geladen; die anderen erst, wenn sie auftreten. */
 const ZUERST = ['kohen', 'levi', 'pilger', 'pilgerin', 'schaf'];
 /** Ersatznamen, damit auch Fremdmodelle (z. B. Mixamo) ohne Umbenennen laufen. */
@@ -360,8 +362,8 @@ class Modell {
       stoff = n.material.name;
     if (['gewand', 'mantel', 'fest'].includes(name) && g.attributes.uv && !fern) {
       const tier = TIERE.has(this.name) && name === 'gewand';
-      m.normalMap = !tier ? textur('stoff_normal') : this.name === 'schaf' ? wolle() : haarkleid();
-      m.normalScale.setScalar(!tier ? 0.35 : this.name === 'schaf' ? 0.75 : 0.28);
+      m.normalMap = !tier ? textur('stoff_normal') : WOLLE.has(this.name) ? wolle() : haarkleid();
+      m.normalScale.setScalar(!tier ? 0.35 : WOLLE.has(this.name) ? 0.75 : 0.28);
     }
     if (name === 'haar' && !fern) {
       m.normalMap = haarkleid();

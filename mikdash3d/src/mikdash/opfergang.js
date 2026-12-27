@@ -50,7 +50,12 @@ const K = 1.13,
   OST = Math.PI / 2,
   WEST = -Math.PI / 2,
   NORD = Math.PI,
-  TIER = { cattle: ['rind', '#9a7650'], goat: ['ziege', '#7d6a52'], sheep: ['schaf', '#efe6d2'] },
+  TIER = {
+    cattle: ['rind', '#9a7650'],
+    goat: ['ziege', '#7d6a52'],
+    ram: ['widder', '#e6dcc6'],
+    sheep: ['schaf', '#efe6d2'],
+  },
   FEUER = HOEHE.kohanim + ALTAR.maaracha + 3.1,
   ID = 6100,
   // Haken und Tisch, an denen das eigene Tier enthäutet und zerlegt wird
@@ -75,7 +80,8 @@ export function erzeugeOpfergang() {
    * @param o.zeit Sekunden der Darstellung; o.kamera { auge, d, neige }; o.boden (x, y) => Höhe; o.nacht
    */
   return function zeichne(m, { zustand, punkte, s, zeit, kamera, boden, nacht }) {
-    const { opfer, art, frau, nr, phase } = zustand.fahrplan,
+    const { opfer, art: gewaehlteArt, frau, nr, phase } = zustand.fahrplan,
+      art = opfer === 'ascham' ? 'ram' : gewaehlteArt, // ein Widder (Wajikra 5:15)
       ich = zustand.figuren[ICH],
       gross = art === 'cattle',
       pessach = opfer === 'pessach',
@@ -152,7 +158,7 @@ export function erzeugeOpfergang() {
       (pessach
         ? ['sheep', 'goat', 'sheep']
         : opfer === 'ascham'
-          ? ['sheep', 'sheep', 'sheep']
+          ? ['ram', 'sheep', 'ram']
           : opfer === 'chatat'
             ? ['goat', 'sheep', 'goat']
             : ['sheep', 'cattle', 'goat']

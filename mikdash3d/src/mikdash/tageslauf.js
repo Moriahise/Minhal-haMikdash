@@ -1735,21 +1735,21 @@ function gaenge(ab, bis, takt = 55) {
   });
 }
 /**
- * Private Korbanot, jedes nach seiner Art (Sewachim 5–6; Menachot 5; Dienstblätter ola, chatat, schelamim, mincha, ken):
- * Ola und Chatat im Norden, die Schelamim im Südosten; der Eigentümer stützt auf und tritt zurück – zur Semicha und Tenufa
+ * Private Korbanot, jedes nach seiner Art (Sewachim 5–6; Menachot 5; Dienstblätter ola, chatat, ascham, schelamim, mincha, ken):
+ * Ola, Chatat und Ascham im Norden, die Schelamim im Südosten; der Eigentümer stützt auf und tritt zurück – zur Semicha und Tenufa
  * darf er in den Hof der Kohanim (Kelim 1:8). Alle paar Minuten eines; Reihenfolge, Abstand und Zahl der Helfer: Annahme.
  * Am Fest nur Ola und Schelamim (Beiza 2:4; 19a).
  */
-const KORBANOT = ['ola', 'schelamim', 'chatat', 'mincha', 'ken'],
-  KORBANART = { ola: 'sheep', schelamim: 'cattle', chatat: 'goat' },
+const KORBANOT = ['ola', 'schelamim', 'chatat', 'mincha', 'ken', 'ascham'], // altardienst.js zählt auf die ersten fünf
+  KORBANART = { ola: 'sheep', schelamim: 'cattle', chatat: 'goat', ascham: 'ram' },
   BECHOROT = [80, 139.5], // Tor der Erstlinge im Süden (Middot 1:4)
   OSTPLATZ = [163.5, 103.5]; // wie im Fahrplan (kern/rollen/fahrplan.js)
 function korbanJachid(ab, bis, fest) {
   strom(ab, bis, 185, 540, (j, t0) => {
     const id = 3700 + (j % 5) * 10,
-      was = KORBANOT[fest ? j % 2 : j % 5];
+      was = KORBANOT[j % (fest ? 2 : KORBANOT.length)];
     if (was === 'mincha') return minchaJachid(id, t0);
-    if (was === 'ken') return kenJachid(id, t0, floor(j / 5) % 2 ? 'tor' : 'jona');
+    if (was === 'ken') return kenJachid(id, t0, floor(j / KORBANOT.length) % 2 ? 'tor' : 'jona');
     vomTier(j, t0, bis, was, id);
   });
 }
@@ -1849,8 +1849,8 @@ function vomTier(j, t0, bis, was, id) {
     } else blutAmMisbeach(blut.zeit, 3 + (j % 3), 240);
   }
   // Zwei halten, tragen das Tier zu den Haken und bringen nach dem Zerlegen die Teile hinauf: bei der Ola alle, sonst nur
-  // die Emurim; das Fleisch der Chatat, Brust und Schenkel der Schelamim gehören den Kohanim (Sewachim 5:3; 5:7).
-  const last = { ola: ['glied_brust', 'glied_beine'], chatat: ['basach', 'glied_beine'], schelamim: ['basach', 'glied_brust'] }[was]; // prettier-ignore
+  // die Emurim; das Fleisch von Chatat und Ascham, Brust und Schenkel der Schelamim gehören den Kohanim (Sewachim 5:3; 5:5; 5:7).
+  const last = { ola: ['glied_brust', 'glied_beine'], chatat: ['basach', 'glied_beine'], ascham: ['basach', 'glied_beine'], schelamim: ['basach', 'glied_brust'] }[was]; // prettier-ignore
   const zwei = [0, 1].map((i) => {
     const [x, y, d] = lager.haelt[i * 2],
       feuer = [152.2, 81 - i * 2],
@@ -1906,7 +1906,7 @@ function vomTier(j, t0, bis, was, id) {
     if (liegt > 0 && T < t0 + 540)
       glied(m, last[i], 155.4, 80 - i * 2, M_BODEN + ALTAR.maaracha + 3.1, max(0.2, 1 - liegt / 300), false);
   });
-  if (!chatat) nesachim(id, zwei[0].zeit.wirft + 6, bis); // Eine Chatat hat keine Nesachim (Menachot 9:6)
+  if (was === 'ola' || schelamim) nesachim(id, zwei[0].zeit.wirft + 6, bis); // Chatat und Ascham haben keine Nesachim (Menachot 9:6)
   if (!klein) {
     amRingLiegend(art, nummer, ring, zu, offen + 24, gross);
     if (T >= offen + 24 && T < fort + 6) amBoden(m, lager.lamm.x, lager.lamm.y);

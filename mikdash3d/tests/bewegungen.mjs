@@ -53,7 +53,7 @@ const MENSCHEN = ['kohen', 'kohen_gadol', 'kohen_gadol_weiss', 'levi', 'pilger',
 
 // Alle Modelle: Netze, Lider, Aufwand der fernen Fassung, eigene Farbe des Umhangs
 let summe = 0;
-for (const name of [...MENSCHEN, 'schaf', 'ziege', 'rind', 'rind_bikkurim', 'para', 'esel']) {
+for (const name of [...MENSCHEN, 'schaf', 'widder', 'ziege', 'rind', 'rind_bikkurim', 'para', 'esel']) {
   const roh = readFileSync(new URL(`../public/models/${name}.glb`, import.meta.url)),
     gltf = await new GLTFLoader()
       .setMeshoptDecoder(MeshoptDecoder)

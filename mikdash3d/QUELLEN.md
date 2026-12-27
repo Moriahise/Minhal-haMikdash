@@ -427,7 +427,6 @@ Kanals unter dem Pflaster; Zahl und Ordnung der Geräte auf dem Tisch.
 
 - Das Innere des Kodesch HaKodaschim bleibt im maßstäblichen Modell verhüllt. Was der Kohen Gadol dort an Jom Kippur sprengt,
   steht nur im Text; zu sehen ist der Dienst davor, an der Parochet und am goldenen Altar.
-- Der Ascham läuft im Tagesablauf nicht eigens: Schlachten, Blut und Verzehr sind im Fahrplan und im Dienstblatt beschrieben.
 
 ## Änderungen gegenüber Version 13.1
 

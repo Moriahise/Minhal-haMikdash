@@ -84,6 +84,7 @@ function ohr(b, stoff, von, ri, hohl, lang, breit, aussen, innen) {
 
 export const TIERE = {
   schaf: { L: 1.0, H: 0.85, k: 0.2, art: 'schaf' },
+  widder: { L: 1.08, H: 0.93, k: 0.215, art: 'schaf', gehoernt: true },
   ziege: { L: 0.95, H: 0.88, k: 0.155, art: 'ziege' },
   rind: { L: 1.85, H: 1.4, k: 0.33, art: 'rind' },
   rind_bikkurim: { L: 1.85, H: 1.4, k: 0.33, art: 'rind', schmuck: true },
@@ -219,7 +220,7 @@ const VORN = [
     [0.75, -0.365, 0.14, 0.38, 0.42],
   ];
 
-export function tier(b, { L, H, k, art, schmuck, rot }) {
+export function tier(b, { L, H, k, art, schmuck, rot, gehoernt }) {
   const nah = b.detail === 1,
     schaf = art === 'schaf',
     ziege = art === 'ziege',
@@ -358,6 +359,23 @@ export function tier(b, { L, H, k, art, schmuck, rot }) {
         8,
         24,
         { flach: 0.75, bezug: [1, 0, 0] },
+      );
+    // Der Widder: gewundene Hörner, vom Scheitel nach hinten hinab und am Ohr vorbei wieder nach vorn
+    if (gehoernt)
+      b.rohr(
+        'fest',
+        Array.from({ length: 13 }, (_, i) => {
+          const u = i / 12,
+            w = 2.05 - u * 5.5,
+            r = k * (0.46 - 0.2 * u);
+          return [x * k * (0.17 + 0.52 * u ** 0.8), oy + k * 0.02 + Math.sin(w) * r, oz - k * 0.12 + Math.cos(w) * r];
+        }),
+        Array.from({ length: 7 }, (_, i) => k * (0.15 - 0.021 * i)),
+        h,
+        (p, u, v) => (Math.floor(v * 30) % 2 ? '#a08b6c' : '#85714f'),
+        8,
+        36,
+        { flach: 0.8, bezug: [1, 0, 0] },
       );
     if (rind)
       b.rohr(
