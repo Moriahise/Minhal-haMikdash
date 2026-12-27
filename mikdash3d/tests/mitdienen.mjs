@@ -30,7 +30,7 @@ const TAGE = process.env.NUR
     ];
 
 // ---------- Inhalt ----------
-pruefe(DIENSTE.length === 5, `${DIENSTE.length} Dienste`);
+pruefe(DIENSTE.length === 8, `${DIENSTE.length} Dienste`);
 for (const d of DIENSTE) {
   pruefe(new Set(d.SCHRITTE.map((s) => s.id)).size === d.SCHRITTE.length, `${d.id}: Kennungen doppelt`);
   pruefe(d.KAPITEL.every((k) => d.SCHRITTE.some((s) => s.kapitel === k.nr) && k.stelle), `${d.id}: Kapitel ohne Schritt`); // prettier-ignore
@@ -49,7 +49,9 @@ for (const d of DIENSTE) {
     }
 }
 {
-  const [wochentag, schabbat, rosch] = ['2026-06-10', '2026-06-13', '2026-09-12'].map((t) => DIENSTE[0].schritteAm(t));
+  const [wochentag, schabbat, rosch] = ['2026-06-10', '2026-06-13', '2026-09-12'].map((t) =>
+    DIENSTE.find((d) => d.id === 'saenger').schritteAm(t),
+  );
   const text = (l, id) => JSON.stringify(l.find((s) => s.id === id));
   pruefe(/Psalm 94/.test(text(wochentag, 'psalm')) && !text(wochentag, 'musaf'), 'Mittwoch: Psalm 94, kein Mussaf (Tamid 7:4)'); // prettier-ignore
   pruefe(/Psalm 92/.test(text(schabbat, 'psalm')) && /Haasinu/.test(text(schabbat, 'musaf')), 'Schabbat: Psalm 92 und Haasinu'); // prettier-ignore
@@ -59,6 +61,10 @@ for (const d of DIENSTE) {
 // ---------- Jeder Tag ----------
 /** Wo es geschieht: [von x, bis x, von y, bis y] (Middot; Tamid) */
 const ORT = {
+  'ketoret-morgen': { teni: [79, 82, 64, 68], kohlen: [144, 147, 86, 88], glut: [79, 82, 66, 69], basach: [82, 85, 68, 71], ketoret: [80, 83, 66, 69], stufen: [112, 117, 80, 100] }, // prettier-ignore
+  // am zweiten Ring im Nordosten (Tamid 4:1), die Ecken wie am Morgen
+  'tamid-nachmittag': { halten: [155, 166, 34, 42], schechita: [160, 166, 34, 41], kabala: [157, 167, 35, 43], nordost: [165, 170, 55, 60], suedwest: [128, 133, 93, 97], rampe: [142, 147, 119, 123], gezirim: [149, 154, 72, 78], feuer: [150, 154, 72, 84], wein: [133, 138, 86, 92] }, // prettier-ignore
+  'ketoret-nachmittag': { 'los-ketoret': [170, 192, 135, 153], teni: [79, 82, 64, 68], kohlen: [144, 147, 86, 88], glut: [79, 82, 66, 69], ketoret: [80, 83, 66, 69], 'lampen-abend': [76, 79, 74, 76] }, // prettier-ignore
   saenger: { ruf: [191, 199, 44, 50], schluss: [172, 176, 50, 85], psalm: [172, 176, 50, 85] },
   torhueter: { wort: [196, 199, 62, 68], oeffnen: [189, 195, 62, 68], wacht: [192, 196, 58, 64], schliessen: [189, 195, 62, 68] }, // prettier-ignore
   // Unten, auf dem Sowew oder oben am Feuer; die Ecken nach Sewachim 5:3–4 und 6:2–5
@@ -86,6 +92,8 @@ const ORT = {
   segen: { ruf: [165, 175, 120, 145], niederwerfen: [72, 90, 57, 78], stufen: [104, 122, 40, 95], segen: [104, 122, 40, 95] }, // prettier-ignore
   kohenwache: { nizoz: [111, 133, -14, 0], avtinas: [111, 133, 135, 149], kleider: [16, 58, -27, -2] },
 };
+/** Hier wartet die Uhr einen Augenblick, ehe er ankommt, oder er geht schon los: Es ist Teil des Handgriffs. */
+const IM_GANG = /^(ruf|oeffnen|schliessen|lamm|holacha|rest|rampe|umfuellen|kaf)$/;
 const spielFuer = (d, iso, o = {}) =>
   erzeugeTamid({
     dienste: schedule(tagesplan(iso)),
@@ -114,7 +122,7 @@ for (const iso of TAGE)
       vor = z.start;
       if (p && o) pruefe(p.x >= o[0] && p.x <= o[1] && p.y >= o[2] && p.y <= o[3], `${wo}: steht bei ${p.x.toFixed(1)}, ${p.y.toFixed(1)}`); // prettier-ignore
       // Solange die Uhr wartet, steht er; nur wer eben losläuft oder am Flügel zieht, ist unterwegs.
-      if (p && !/ruf|oeffnen|schliessen/.test(s.id)) pruefe(!p.geht, `${wo}: ist noch unterwegs`);
+      if (p && !IM_GANG.test(s.id)) pruefe(!p.geht, `${wo}: ist noch unterwegs`);
     });
   }
 

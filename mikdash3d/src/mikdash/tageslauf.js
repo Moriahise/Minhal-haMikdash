@@ -801,6 +801,17 @@ function holz({ a, D }) {
     ]),
   );
 }
+/** Nachmittags bringen zwei Kohanim je ein Scheit auf die große Maaracha, vor den Gliedern (Joma 2:5; 26b; Rambam, Temidin 2:2–3). */
+function zweiScheite(a) {
+  for (const i of [0, 1])
+    zeige(3588 + i, a + i * 1.6, Infinity, KAMMER, [
+      { w: [VOR_KAMMER, VOR_HOLZ], v: 4 },
+      { h: 1.6, d: SUED, clip: 'Work' },
+      { w: [[140, 128.5], ...HINAUF, [151, 88], [150.4, 73.6 + i * 3]], v: 3.4, prop: 'holz' }, // prettier-ignore
+      { h: 6, d: OST, clip: 'Work', prop: undefined },
+      { w: [[146.5, 90.4], ...HINAB, ...HEIM] },
+    ]);
+}
 /** Dreiundneunzig silberne und goldene Geräte (Tamid 3:4) kommen auf den silbernen Tisch westlich der Rampe (Schekalim 6:4). */
 function geraete({ a, D }) {
   reihe(8, (i) => {
@@ -1136,8 +1147,9 @@ function barkai({ a, D }) {
     ]),
   );
 }
-/** Zwei gehen in den Heichal: der eine entascht den goldenen Altar, der andere richtet fünf Lampen (Tamid 3:6–9). */
-function dischun(a, D) {
+/** Zwei gehen in den Heichal: der eine entascht den goldenen Altar, der andere richtet fünf Lampen (Tamid 3:6–9).
+ *  Nachmittags wird nur der Altar entascht (Rambam, Temidin 3:4; 6:11); die Lampen kommen erst nach dem Ketoret. */
+function dischun(a, D, nachmittags = false) {
   const dauer = min(D, 420),
     teni = behalte(['teni', a, D].join(), () =>
       planen(
@@ -1167,14 +1179,15 @@ function dischun(a, D) {
       ),
     );
   male(3482, stelle(teni, T));
+  if (T > teni.zeit.stellt + 1.5) lage.teni = true;
+  if (nachmittags) return;
   male(3483, stelle(kus, T));
   // Beide Geräte bleiben stehen, bis man sie vor dem Ketoret holt (Tamid 3:9; 6:1).
-  if (T > teni.zeit.stellt + 1.5) lage.teni = true;
   if (T > kus.zeit.stellt) lage.kus = true;
 }
 /** Die zwei übrigen Lampen (Tamid 3:9; Joma 3:4; Rambam, Temidin 3:16) */
-function lampen(a, D, wer = 3483) {
-  zeige(wer, a, a + D, KAMMER, [
+function lampen(a, D) {
+  zeige(3483, a, a + D, KAMMER, [
     { w: [VOR_KAMMER, [133, 121], ...INS_HAUS, [80, 74.6]] },
     { w: [[77.4, 75]], v: 1.2, hub: 0.9 },
     { h: 180, min: 7, d: WEST - 0.4, clip: 'Work', hub: 0.9 }, // je Lampe wie bei den ersten fünf: ausräumen, Docht, Öl, anzünden
@@ -1213,7 +1226,7 @@ function ketoretZeiten(a, D, vorlauf) {
 }
 /** Tamid 5:4–6:3: Kohlen vom Altar, die Magrefa, der Zug ins Haus; einer nach dem anderen verneigt sich und geht
  *  hinaus, bis der Räuchernde allein ist. Während des Ketoret ist niemand zwischen Ulam und Altar (6:3; Kelim 1:9). */
-function ketoret(z, { weiter, segenAb, segenBis }) {
+function ketoret(z, { weiter, segenAb, segenBis, nachmittags = false }) {
   if (T > z.zug + 60) lage.teni = lage.kus = false; // zwei haben Teni und Kus geholt (6:1); genauer unten
   if (T < z.kohlen - 5 || T > (segenBis || weiter) + 90) return;
   const knie = [
@@ -1278,15 +1291,17 @@ function ketoret(z, { weiter, segenAb, segenBis }) {
     ]);
     const an = (x, y) => z.zug + laenge([s0, ...INS_HAUS, [x, y]]) / 3;
     if (T > an(x0, y0)) lage.teni = false;
-    const [s1, x1, y1] = zuerst(3483, 1, 80.2, 73.6, 'gefaess');
-    zeige(3483, z.zug, Infinity, s1, [
-      { h: 1, d: NORD },
-      rein(x1, y1),
-      { h: 5, min: 2, d: WEST, clip: 'Work', prop: 'gefaess' },
-      ...knie,
-      ...ende(1),
-    ]);
-    if (T > an(x1, y1) + 1) lage.kus = false;
+    if (!nachmittags) {
+      const [s1, x1, y1] = zuerst(3483, 1, 80.2, 73.6, 'gefaess');
+      zeige(3483, z.zug, Infinity, s1, [
+        { h: 1, d: NORD },
+        rein(x1, y1),
+        { h: 5, min: 2, d: WEST, clip: 'Work', prop: 'gefaess' },
+        ...knie,
+        ...ende(1),
+      ]);
+      if (T > an(x1, y1) + 1) lage.kus = false;
+    }
     // Der Freund oder Verwandte nimmt Kaf und Deckel, verneigt sich, geht (6:3).
     const [s2, , , p2] = zuerst(3484, 4, 0, 0, 'kaf');
     zeige(3484, z.zug, Infinity, s2, [
@@ -2251,13 +2266,18 @@ function regulaererTag(t, feier) {
     K2 = ketoretZeiten(S.abend.a + (DA > 300 ? 20 : 34), DA > 300 ? min(720, DA - 40) : 90, 60);
   const zug2 = S.darbringung.a + 1,
     zug2Bis = zug2 + max(56, S.darbringung.D * 0.9);
-  ketoret(K2, { weiter: K2.fertig });
-  lampen(K2.fertig + 18, 150, 3486);
+  // Für das Ketoret lost man am Nachmittag neu (Joma 26a; Rambam, Temidin 4:8). Uhrzeit des Loses: Annahme
+  const los2 = S.nachm.a + 600;
+  payis(los2, los2 + 30, los2 + 100, los2 + 170, 'Payis');
+  dischun(S.nachm.a + 1000, 400, true);
+  ketoret(K2, { weiter: K2.fertig, nachmittags: true });
+  lampen(K2.fertig + 18, 150);
   const platz = S.abend.D - (K2.fertig - S.abend.a),
     lied2 = platz > 150 ? gesangZeiten(K2.fertig + (platz > 700 ? 130 : 40), min(420, platz - 40)) : null;
   tamid(holen, S.nachm.a + 12, teil2, S.darbringung.a - 4, 'no', false, (i) =>
     i < 8 ? gliedplan(zug2, zug2Bis, i, 1.6).zeit.nimmt + 1 : lied2 ? lied2.singen - WEIN_VOR : zug2Bis,
   );
+  zweiScheite(zug2 - 62);
   glieder(zug2, zug2Bis);
   if (lied2) {
     gesang(lied2);

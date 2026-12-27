@@ -106,6 +106,11 @@ const EIGENE = {
     m.box(-0.27, -2.6, -0.03, 0.54, 0.64, 0.05, F.bronze, BRONZE);
     for (const x of [-0.27, 0.23]) m.box(x, -2.6, 0.02, 0.04, 0.64, 0.09, F.bronze, BRONZE);
   },
+  /** Ein einzelnes Scheit: das zweite hat der andere Kohen (Joma 2:5) */
+  gezir(m) {
+    m.beam([0, 0, 0.8], [0, 0.02, -0.95], 0.15, '#9b7750', 8, HOLZ);
+    m.ellipsoid(0, -0.95, 0.02, 0.14, 0.012, 0.14, '#caa77a', 8, 5);
+  },
   scheit(m) {
     for (const [x, z, f] of [
       [-0.13, 0, '#8a6844'],
@@ -218,6 +223,9 @@ const HANDGRIFF = {
   tapuach: ['harken'],
   holz: ['ablegen', 'holz'],
   'zweite-maaracha': ['ablegen', 'holz'],
+  gezirim: ['ablegen', 'gezir'],
+  basach: ['reichen', 'kaf'],
+  'lampen-abend': ['richten', 'oelkrug'],
   geraete: ['ablegen', 'krug_silber'],
   lamm: ['fuehren'],
   traenken: ['reichen'],

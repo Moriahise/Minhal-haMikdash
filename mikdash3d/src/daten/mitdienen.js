@@ -4,6 +4,7 @@ import { nikanorHeute, torzeiten } from '../mikdash/torzeiten.js';
 import { tagesplan } from '../simulation/kalender.js';
 import { sunlight } from '../simulation/tagesablauf.js';
 import * as TAMID from './tamid.js';
+import { KETORET_MORGEN, KETORET_NACHMITTAG, TAMID_NACHMITTAG } from './tamid-rollen.js';
 import { SAENGER, TORHUETER } from './leviim.js';
 import { KOHENWACHE, SEGEN } from './kohanim.js';
 import { ALTARDIENST } from './altardienst.js';
@@ -42,6 +43,8 @@ const heutige = (d) => (iso) => {
 };
 const JOM_KIPPUR = 'An Jom Kippur dient der Kohen Gadol allein (Joma 1:2; Rambam, Awodat Jom HaKippurim 1:2)';
 
+const ohneJomKippur = (iso) => (tagesplan(iso).fest.code.includes('yk') ? JOM_KIPPUR : null);
+
 const ANDERS =
   'An Jom Kippur ist der Dienst anders geordnet; diese Schritte gelten für die übrigen Tage (Wajikra 16; Joma 1–7)';
 
@@ -69,7 +72,49 @@ export const MITDIENEN = [
     grenzen:
       'Die Zeiten sind Annahmen; belegt sind Reihenfolge, Ort und Handgriff, wo eine Quelle dabeisteht. Wo Mischna und Rambam die Reihenfolge verschieden angeben (Temidin 6:1–5), gilt hier die Mischna. Zum Lernen gedacht; über die Ausführung entscheiden die Lehrer der Halacha.',
     schritteAm: (iso) => TAMID.schritteFuer({ schabbat: !!tagesplan(iso).fest.shabbat }),
-    gesperrt: (iso) => (tagesplan(iso).fest.code.includes('yk') ? JOM_KIPPUR : null),
+    gesperrt: ohneJomKippur,
+  },
+  {
+    id: 'ketoret-morgen',
+    vorn: true,
+    herkunft: 'kohen',
+    name: 'Kohen · Ketoret am Morgen',
+    titel: 'Ketoret am Morgen',
+    he: 'קְטֹרֶת שֶׁל שַׁחַר',
+    speicher: 'minhal_3d_ketoret_morgen',
+    zusatz: 'vom Entaschen des goldenen Altars bis »Räuchere!« und zum Segen',
+    beginn: 'am goldenen Altar',
+    ...KETORET_MORGEN,
+    schritteAm: heutige(KETORET_MORGEN),
+    gesperrt: ohneJomKippur,
+  },
+  {
+    id: 'tamid-nachmittag',
+    vorn: true,
+    herkunft: 'kohen',
+    name: 'Kohen · Tamid am Nachmittag',
+    titel: 'Tamid am Nachmittag',
+    he: 'תָּמִיד שֶׁל בֵּין הָעַרְבַּיִם',
+    speicher: 'minhal_3d_tamid_nachmittag',
+    zusatz: 'das zweite Lamm, im Nordosten, mit zwei Scheiten, bis zu Wein und Lied',
+    beginn: 'in der Lischkat HaTla’im',
+    ...TAMID_NACHMITTAG,
+    schritteAm: heutige(TAMID_NACHMITTAG),
+    gesperrt: ohneJomKippur,
+  },
+  {
+    id: 'ketoret-nachmittag',
+    vorn: true,
+    herkunft: 'kohen',
+    name: 'Kohen · Ketoret am Nachmittag',
+    titel: 'Ketoret am Nachmittag',
+    he: 'קְטֹרֶת שֶׁל בֵּין הָעַרְבַּיִם',
+    speicher: 'minhal_3d_ketoret_nachmittag',
+    zusatz: 'ein neues Los, das Ketoret zwischen Gliedern und Wein, dann die Lampen',
+    beginn: 'beim Los in der Lischkat HaGasit',
+    ...KETORET_NACHMITTAG,
+    schritteAm: heutige(KETORET_NACHMITTAG),
+    gesperrt: ohneJomKippur,
   },
   {
     id: 'saenger',
