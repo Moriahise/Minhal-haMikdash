@@ -289,6 +289,7 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
       zeige(q);
       arme(m, kamera, null, P(0.38, form === 'messer' ? -0.62 + schwank : -0.5 + schwank, 1.1), false, { griff: [true, true] }); // prettier-ignore
     } else if (form === 'ketoret') {
+      glutschicht(m, schritt.schau, 1, 0); // so hat sie der andere eben ausgebreitet
       zeige(P(0, -0.42, 1));
       schale(P(0, -0.42, 1));
     } else if (form === 'glied_kopf') {
