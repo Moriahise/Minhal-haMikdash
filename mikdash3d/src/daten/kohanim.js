@@ -215,7 +215,7 @@ export const KOHENWACHE = {
       vor: 3,
       dauer: 9,
       schau: [140, 80, 24],
-      text: 'Gegenüber, über dem Wassertor, wacht dein Gefährte im Beit Awtinas. Unter dem Jahr bereitet man dort das Ketoret.',
+      text: 'Gegenüber, über dem Wassertor, wacht dein Gefährte im Beit Awtinas. Es trägt den Namen des Hauses, das das Ketoret bereitet.',
       tat: 'Wachen',
       dabei: 'So singt es das letzte der fünfzehn Stufenlieder von denen, die in den Nächten im Haus stehen.',
       spruch: 'הִנֵּה בָּרְכוּ אֶת ה׳ כָּל עַבְדֵי ה׳, הָעֹמְדִים בְּבֵית ה׳ בַּלֵּילוֹת',

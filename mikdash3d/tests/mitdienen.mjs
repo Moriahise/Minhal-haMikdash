@@ -30,7 +30,7 @@ const TAGE = process.env.NUR
     ];
 
 // ---------- Inhalt ----------
-pruefe(DIENSTE.length === 8, `${DIENSTE.length} Dienste`);
+pruefe(DIENSTE.length === 9, `${DIENSTE.length} Dienste`);
 for (const d of DIENSTE) {
   pruefe(new Set(d.SCHRITTE.map((s) => s.id)).size === d.SCHRITTE.length, `${d.id}: Kennungen doppelt`);
   pruefe(d.KAPITEL.every((k) => d.SCHRITTE.some((s) => s.kapitel === k.nr) && k.stelle), `${d.id}: Kapitel ohne Schritt`); // prettier-ignore
@@ -65,6 +65,8 @@ const ORT = {
   // am zweiten Ring im Nordosten (Tamid 4:1), die Ecken wie am Morgen
   'tamid-nachmittag': { halten: [155, 166, 34, 42], schechita: [160, 166, 34, 41], kabala: [157, 167, 35, 43], nordost: [165, 170, 55, 60], suedwest: [128, 133, 93, 97], rampe: [142, 147, 119, 123], gezirim: [149, 154, 72, 78], feuer: [150, 154, 72, 84], wein: [133, 138, 86, 92] }, // prettier-ignore
   'ketoret-nachmittag': { 'los-ketoret': [170, 192, 135, 153], teni: [79, 82, 64, 68], kohlen: [144, 147, 86, 88], glut: [79, 82, 66, 69], ketoret: [80, 83, 66, 69], 'lampen-abend': [76, 79, 74, 76] }, // prettier-ignore
+  // im Süden des Heichal (ketoretwerk.js)
+  'ketoret-herstellen': { heiligtum: [65, 67, 114, 116], wiegen: [65, 67, 114, 116], abreiben: [71, 73, 119, 121], einlegen: [74, 75, 119, 121], stossen: [65, 67, 120, 121], mischen: [59, 60, 124, 126], zusaetze: [59, 60, 124, 126], teilen: [56, 58, 124, 126], ausbreiten: [65, 67, 127, 129], feinst: [65, 67, 120, 121] }, // prettier-ignore
   saenger: { ruf: [191, 199, 44, 50], schluss: [172, 176, 50, 85], psalm: [172, 176, 50, 85] },
   torhueter: { wort: [196, 199, 62, 68], oeffnen: [189, 195, 62, 68], wacht: [192, 196, 58, 64], schliessen: [189, 195, 62, 68] }, // prettier-ignore
   // Unten, auf dem Sowew oder oben am Feuer; die Ecken nach Sewachim 5:3–4 und 6:2–5
@@ -105,7 +107,7 @@ for (const iso of TAGE)
   for (const d of DIENSTE) {
     if (d.gesperrt(iso)) {
       const { fest } = tagesplan(iso);
-      pruefe(fest.code.includes('yk') || (d.id === 'altardienst' && (fest.shabbat || fest.yomTov)), `${iso} ${d.id}: gesperrt ohne Grund`); // prettier-ignore
+      pruefe(fest.code.includes('yk') || (['altardienst', 'ketoret-herstellen'].includes(d.id) && (fest.shabbat || fest.yomTov)), `${iso} ${d.id}: gesperrt ohne Grund`); // prettier-ignore
       continue;
     }
     const r = spielFuer(d, iso);

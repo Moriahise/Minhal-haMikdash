@@ -5,11 +5,13 @@
 import { Mesh3D } from '../scene/mesh3d.js';
 import { FRISCH, WEINROT, glied } from './blutdienst.js';
 import { FORMEN } from './geraete.js';
-import { BRONZE, F, GOLDM, HOLZ, LEUCHT, SILBER } from './stoffe.js';
+import { GEWUERZE } from '../daten/ketoret.js';
+import { JE_GEWUERZ, WERK } from './ketoretwerk.js';
+import { BRONZE, F, GOLDM, HOLZ, KALK, LEUCHT, SILBER } from './stoffe.js';
 import { FLUEGELZEIT, nikanorGriff } from './torzeiten.js';
 import { VOGELWURF, VOGEL_UNTEN, spritzer, tropft, zeichneKopf, zeichneKropf, zeichneTaube } from './vogeldienst.js';
 
-const { sin, cos, min, max, PI, hypot } = Math,
+const { sin, cos, min, max, PI, hypot, floor } = Math,
   klemme = (v) => max(0, min(1, v)),
   weich = (u) => ((u = klemme(u)), u * u * (3 - 2 * u)),
   misch = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
@@ -142,6 +144,18 @@ const EIGENE = {
     for (let i = 0; i < 14; i++) m.ellipsoid(0.15 * cos(i * 2.4) * ((i % 5) / 5), 0.1 * sin(i * 2.4), 0.07, 0.03, 0.03, 0.02, i % 2 ? '#a06c40' : '#6f4527', 5, 3); // prettier-ignore
   },
   glied_kopf: (m) => glied(m, 'glied_kopf', 0, 0, 0, 1.05),
+  /** Der Stößel, sein Ende am Ursprung */
+  stoessel(m) {
+    m.cylinder(0, 0, 0.3, 0.045, 1.9, '#8a6844', 12, 0.042, HOLZ);
+    m.cylinder(0, 0, 0, 0.1, 0.34, F.bronze, 16, 0.06, BRONZE);
+  },
+  klaue(m) {
+    m.ellipsoid(0, 0, 0, 0.12, 0.085, 0.03, '#d0a98c', 12, 5);
+    m.ellipsoid(0.02, 0.01, 0.02, 0.07, 0.05, 0.015, '#ecd2bd', 10, 4);
+  },
+  gestossen: (m) => m.ellipsoid(0, 0, 0, 0.15, 0.12, 0.065, '#8a5a35', 14, 6, KALK),
+  salz: (m) => m.ellipsoid(0, 0, 0, 0.09, 0.075, 0.05, '#fbf9f2', 12, 5),
+  kraut: (m) => m.ellipsoid(0, 0, 0, 0.07, 0.06, 0.04, '#6d7c46', 10, 5),
   /** Zange für die Dochte */
   zange(m) {
     for (const s of [-1, 1]) m.beam([s * 0.05, 0, 0.12], [s * 0.012, 0.02, -0.42], 0.018, F.gold, 6, GOLDM);
@@ -254,6 +268,13 @@ const HANDGRIFF = {
   'ola-kopf': ['kopfwerfen'],
   'ola-kropf': ['ausnehmen'],
   'ola-leib': ['spalten'],
+  // Das Ketoret herstellen (daten/ketoret.js); »stossen« und »feinst« erkennt man an der Haltung
+  wiegen: ['wiegen'],
+  abreiben: ['reiben'],
+  mischen: ['mischen'],
+  zusaetze: ['zugeben'],
+  teilen: ['umlegen'],
+  ausbreiten: ['verteilen'],
   // Dienst am Tor (daten/leviim.js)
   oeffnen: ['tor'],
   schliessen: ['tor'],
@@ -271,6 +292,7 @@ const NACH_HALTUNG = {
   Trumpet: 'blasen',
   Tenufa: 'schwingen',
   Smear: 'streichen',
+  Stossen: 'stossen',
 };
 /** Erst mit dem Handgriff in der Hand; davor steht es noch da oder ein anderer hält es. */
 const ERST_NEHMEN = new Set(['becken', 'annehmen']);
@@ -743,6 +765,84 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
       if (s < los) halte(m, stufe ? 'gespalten_' + stufe : 'taubenleib', p, d);
       if (s > 3.3 && s < 4.8) salzt(p, 0.2);
       beide(p.map((w, i) => (i === 1 ? w - 0.05 : w)), 0.19 + 0.2 * offen, s < los); // prettier-ignore
+    },
+    // Das Ketoret herstellen: Orte und Takt wie in ketoretwerk.js
+    /** Eins nach dem anderen aus seiner Schale auf die Waage */
+    wiegen() {
+      const i = min(GEWUERZE.length - 1, floor(s / JE_GEWUERZ)),
+        w = (s / JE_GEWUERZ) % 1,
+        [x, y] = WERK.tisch,
+        z = WERK.tafel,
+        von = hin([x - 1.35 - 0.12 * (i % 3), y - 0.3, z + 0.32]),
+        nach = hin([x - 1.05, y + 0.12, z + 0.95]),
+        p = misch(von, nach, weich(w * 2.6) - weich((w - 0.62) * 2.6));
+      if (w > 0.1 && w < 0.5) {
+        const n = [p[0], p[2], p[1] + 0.02];
+        for (let k = 0; k < 7; k++) m.ellipsoid(n[0] + 0.07 * cos(k * 2.4), n[1] + 0.07 * sin(k * 2.4), n[2] + 0.05 * (k % 2), 0.045, 0.04, 0.035, k % 2 ? GEWUERZE[i].farbe : GEWUERZE[i].pulver, 6, 4, KALK); // prettier-ignore
+      }
+      arme(m, kamera, p, hin([x + 0.55, y + 0.35, z + 0.18]), false, { griff: [true, false] });
+    },
+    /** Beide Hände in der Lauge, eine Klaue zwischen den Handflächen */
+    reiben() {
+      const [x, y, z] = schritt.schau,
+        weg = 0.13 * sin(zeit * 7),
+        c = hin([x, y + 0.42, z + 0.28 + 0.03 * sin(zeit * 1.3)]);
+      halte(m, 'klaue', [c[0], c[1] + 0.03, c[2]], d + weg);
+      arme(m, kamera, c.map((q, i) => q - r[i] * 0.1 + f[i] * weg), c.map((q, i) => q + r[i] * 0.1 - f[i] * weg), false, { griff: [true, true] }); // prettier-ignore
+    },
+    /** Der Stößel folgt demselben Takt wie die Bewegung »Stossen« (figuren.mjs) */
+    stossen() {
+      const [x, y] = WERK.moerser,
+        w = (((zeit / 1.6) % 1) + 1) % 1,
+        hub = w < 0.62 ? weich((w - 0.12) / 0.48) : 1 - weich((w - 0.68) / 0.17),
+        unten = WERK.rand - 0.12 + 0.62 * hub,
+        an = weich(s / 0.8),
+        c = [x + 0.05 * sin(zeit * 1.1), unten, y + 0.08];
+      halte(m, 'stoessel', c, d);
+      arme(m, kamera, misch(P(-0.34, -0.75, 1), [c[0] - r[0] * 0.03, c[1] + 0.74, c[2] + 0.07], an), misch(P(0.34, -0.75, 1), [c[0] + r[0] * 0.03, c[1] + 0.48, c[2] + 0.07], an), false, { griff: [true, true], senkt: 0.1 }); // prettier-ignore
+    },
+    /** Mit beiden Händen von außen nach innen */
+    mischen() {
+      const [x, y, z] = schritt.schau,
+        kreis = (k) => hin([x - k * r[0] * -1 * (0.34 + 0.22 * cos(zeit * 2.2)), y + 0.3 + 0.2 * sin(zeit * 2.2 + (k > 0 ? 0 : 0.6)), z + 0.24], 1.95); // prettier-ignore
+      arme(m, kamera, kreis(-1), kreis(1), false);
+    },
+    /** Erst das Salz, dann zwei Kräuter, jedes eine Handvoll */
+    zugeben() {
+      const n = min(2, floor((s / 9) * 3)),
+        w = (s / 3) % 1,
+        [x, y, z] = schritt.schau,
+        von = hin([x + 1.35, y + 0.15, z + 0.35], 1.9),
+        ueber = hin([x + 0.15 * sin(zeit * 4), y + 0.25, z + 0.72], 1.8),
+        p = s > 9 ? P(0.34, -0.75, 1) : misch(von, ueber, weich((w - 0.1) * 3.2) - weich((w - 0.85) * 6)),
+        farbe = ['#fbf9f2', '#6d7c46', '#b8a68a'][n];
+      if (s < 9 && w > 0.08 && w < 0.72) halte(m, n ? 'kraut' : 'salz', [p[0], p[1] + 0.05, p[2]], d);
+      if (s < 9 && w > 0.42 && w < 0.85)
+        for (let i = 0; i < 16; i++) {
+          const q = (zeit * 1.7 + i / 16) % 1;
+          m.ellipsoid(p[0] + 0.08 * sin(i * 4), p[2] + 0.08 * cos(i * 3), p[1] - 0.05 - 0.4 * q * q, 0.013, 0.013, 0.011, farbe, 4, 3); // prettier-ignore
+        }
+      arme(m, kamera, null, p, false, { griff: [true, true] });
+    },
+    /** Beide Hände voll, vom Trog ins Gefäß */
+    umlegen() {
+      const w = (s / 2.4) % 1,
+        klein = s > 7.4,
+        [x, y, z] = schritt.schau,
+        von = hin([x + 1.35, y + 0.3, z + 0.12], 1.9),
+        nach = hin([x + (klein ? 0.72 : -0.32), y + 0.05, z + (klein ? 0.35 : 0.72)], 1.8),
+        p = misch(von, nach, weich((w - 0.12) * 2.4) - weich((w - 0.8) * 5));
+      if (w > 0.1 && w < 0.66) halte(m, 'gestossen', [p[0], p[1] + 0.05, p[2]], d);
+      beide(p, 0.1, w > 0.1 && w < 0.6);
+    },
+    /** Erst flach auseinander, dann zum Haufen zusammen */
+    verteilen() {
+      const [x, y, z] = schritt.schau,
+        haeuft = s > 8.2,
+        w = 0.5 + 0.5 * sin(zeit * 2.4),
+        breit = haeuft ? 0.95 - 0.5 * w : 0.3 + 0.65 * w,
+        hand = (k) => hin([x + k * breit, y + 0.35 + 0.12 * cos(zeit * 2.4), z + (haeuft ? 0.22 : 0.1)], 2.05);
+      arme(m, kamera, hand(-1), hand(1), false);
     },
     zeigen() {
       const w = weich(s / 0.8);

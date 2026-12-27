@@ -1005,6 +1005,15 @@ const mitFinger = (marken, t) =>
     ]),
     t,
   );
+/** Aufrecht am Mörser, der Stößel senkrecht zwischen den Händen; y = Höhe der unteren Hand */
+const stoss = (y) =>
+  haltung({
+    _fuesse: 0.12,
+    spine: [0.2 - 0.36 * (y - 1)],
+    chest: [0.08],
+    head: [0.3, 0, 0],
+    _hand: { R: griffAn(-0.035, y, 0.46, [-1.45, 0, 0.1]), L: griffAn(0.035, y + 0.2, 0.46, [-1.45, 0, -0.1]) },
+  });
 const DIENSTCLIPS = {
   // Vor und zurück, ohne Druck und ohne abzusetzen (Chullin 1:1; 2:3)
   Slaughter: [
@@ -1106,6 +1115,23 @@ const DIENSTCLIPS = {
   Sprengen: [2.4, (t) => mitFinger([[0, [-0.14, 1.32, 0.3], [-0.6, 0, 0.4], 0.12], [0.24, [-0.02, 1.3, 0.33], [-0.35, 0, 0.5], 0.24], [0.36, [-0.02, 1.3, 0.33], [-0.35, 0, 0.5], 0.24], [0.5, [-0.16, 1.5, 0.3], [-2.2, 0, 0.1], 0.02], [0.62, [-0.12, 1.36, 0.56], [-1.35, 0, 0.05], 0.06], [0.76, [-0.12, 1.3, 0.54], [-1.15, 0, 0.05], 0.1], [1, [-0.14, 1.32, 0.3], [-0.6, 0, 0.4], 0.12]], t), 24], // prettier-ignore
   // An einem Horn des goldenen Altars, zwei Ellen über dem Boden: von unten nach oben (Joma 5:5)
   HornInnen: [5, (t) => mitFinger([[0, [-0.14, 1.32, 0.3], [-0.6, 0, 0.4], 0.12], [0.16, [-0.02, 1.3, 0.33], [-0.35, 0, 0.5], 0.24], [0.24, [-0.02, 1.3, 0.33], [-0.35, 0, 0.5], 0.24], [0.44, [-0.12, 0.9, 0.5], [-1.1, 0, 0.05], 0.34], [0.68, [-0.12, 1.06, 0.5], [-1.3, 0, 0.05], 0.3], [0.84, [0, 1.31, 0.34], [-0.45, 0, 0.5], 0.22], [1, [-0.14, 1.32, 0.3], [-0.6, 0, 0.4], 0.12]], t), 30], // prettier-ignore
+  // Im Mörser stoßen (Keritot 6b): beide Hände am langen Stößel, langsam hinauf, kräftig hinab
+  Stossen: [
+    1.6,
+    (t) =>
+      verlauf(
+        [
+          [0, stoss(0.98)],
+          [0.12, stoss(0.99)],
+          [0.6, stoss(1.32)],
+          [0.68, stoss(1.32)],
+          [0.86, stoss(0.97)],
+          [1, stoss(0.98)],
+        ],
+        t,
+      ),
+    20,
+  ],
   // Ausgießen: das übrige Blut auf den Jesod, der Wein an der Ecke
   Pour: [
     5,
@@ -1573,6 +1599,18 @@ function gegenstaende(b, sk, liste) {
         o.kugel('p', [0, 0.066, 0], [0.108, 0.012, 0.108], 0, '#7d1114', 20, 5);
       },
       [0.1, 1.12, 0.36],
+      [0, 0, 0],
+    ],
+    // Stößel für den kupfernen Mörser (Arachin 10b)
+    stoessel: [
+      'Stossen',
+      'handR',
+      (o) => {
+        o.rohr('p', [[0, 0.52, 0], [0, -0.42, 0]], [0.02, 0.022], 0, 'holz', 10, 1); // prettier-ignore
+        o.rohr('b', [[0, -0.4, 0], [0, -0.58, 0]], [0.03, 0.046], 0, 'bronze', 12, 1); // prettier-ignore
+        o.kugel('b', [0, -0.58, 0], [0.046, 0.03, 0.046], 0, 'bronze', 12, 6);
+      },
+      [0, 0.98, 0.47],
       [0, 0, 0],
     ],
     messer: [
@@ -2253,7 +2291,7 @@ const ROLLEN = {
 };
 /** Wer welche Bewegung des Opferdienstes braucht: Der Eigentümer schwingt mit, der Kohen Gadol sprengt im Haus. */
 const DIENST = {
-  kohen: ['Slaughter', 'Receive', 'Hold', 'Throw', 'Tenufa', 'Smear', 'Pour'],
+  kohen: ['Slaughter', 'Receive', 'Hold', 'Throw', 'Tenufa', 'Smear', 'Pour', 'Stossen'],
   kohen_gadol_weiss: ['Sprengen', 'HornInnen', 'Pour'],
   pilger: ['Tenufa'],
 };
@@ -2286,6 +2324,7 @@ const PROPS = {
     'solet',
     'chawitin',
     'wein',
+    'stoessel',
   ],
   kohen_gadol: ['kaf', 'gefaess', 'machta'],
   kohen_gadol_weiss: ['kaf', 'gefaess', 'machta', 'rolle', 'misrak', 'blut', 'misrak_links'],

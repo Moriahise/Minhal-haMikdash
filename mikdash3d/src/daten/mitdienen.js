@@ -8,6 +8,7 @@ import { KETORET_MORGEN, KETORET_NACHMITTAG, TAMID_NACHMITTAG } from './tamid-ro
 import { SAENGER, TORHUETER } from './leviim.js';
 import { KOHENWACHE, SEGEN } from './kohanim.js';
 import { ALTARDIENST } from './altardienst.js';
+import { KETORET_HERSTELLEN } from './ketoret.js';
 
 /** Was die Schritte über den Tag wissen müssen; auf und zu = ob sich Nikanor heute öffnet und schließt */
 export function tagFuer(iso) {
@@ -115,6 +116,27 @@ export const MITDIENEN = [
     ...KETORET_NACHMITTAG,
     schritteAm: heutige(KETORET_NACHMITTAG),
     gesperrt: ohneJomKippur,
+  },
+  {
+    id: 'ketoret-herstellen',
+    vorn: true,
+    herkunft: 'kohen',
+    name: 'Haus Awtinas · Ketoret herstellen',
+    titel: 'Ketoret herstellen',
+    he: 'פִּטּוּם הַקְּטֹרֶת',
+    speicher: 'minhal_3d_ketoret_herstellen',
+    zusatz: 'zehn Schritte: wiegen, abreiben, einlegen, stoßen, mischen, aufbewahren',
+    beginn: 'am Tisch mit den elf Gewürzen',
+    ...KETORET_HERSTELLEN,
+    grenzen:
+      'Nur für das Heiligtum: Wer diese Mischung nach ihren Gewichten macht, um daran zu riechen, dem droht Karet (Schemot 30:37–38; Rambam, Klei HaMikdasch 2:9). Was in Wahrheit Tage und Monate braucht, folgt hier gleich aufeinander. Platz, Geräte und Tempo sind Annahmen; über die Ausführung entscheiden die Lehrer der Halacha.',
+    schritteAm: heutige(KETORET_HERSTELLEN),
+    gesperrt: (iso) => {
+      const { fest } = tagesplan(iso);
+      return fest.shabbat || fest.yomTov || fest.code.includes('yk')
+        ? 'Was man am Tag davor tun kann, verdrängt den Schabbat nicht (Menachot 11:3); beim Ketoret ist das gefolgert'
+        : null;
+    },
   },
   {
     id: 'saenger',

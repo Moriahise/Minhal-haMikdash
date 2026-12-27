@@ -736,10 +736,12 @@ const ortsmenue = (knopf) =>
             ...unterseite('Kohen · Tamid am Morgen', '', gehe, 'tamid', 'Rolle'),
             unterzeile: 'der ganze Dienst Schritt für Schritt, mit eigener Hand, bis zum Ketoret und zum Lied',
           },
-          ...['ketoret-morgen', 'tamid-nachmittag', 'ketoret-nachmittag', 'altardienst'].map((id) => {
-            const d = DIENST.get(id);
-            return { ...unterseite(d.name, '', gehe, id, 'Rolle'), unterzeile: d.gesperrt(sim.iso) ?? d.zusatz };
-          }),
+          ...['ketoret-morgen', 'tamid-nachmittag', 'ketoret-nachmittag', 'altardienst', 'ketoret-herstellen'].map(
+            (id) => {
+              const d = DIENST.get(id);
+              return { ...unterseite(d.name, '', gehe, id, 'Rolle'), unterzeile: d.gesperrt(sim.iso) ?? d.zusatz };
+            },
+          ),
           {
             ...unterseite('Sänger, Torhüter, Segen, Wache', '', gehe, 'dienste', 'Rolle'),
             unterzeile: 'vier weitere Dienste der Levi’im und Kohanim, Schritt für Schritt',

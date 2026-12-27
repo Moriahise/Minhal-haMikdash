@@ -23,6 +23,7 @@ import {
   terumatHaLischka,
 } from './festlauf.js';
 import {
+  AUGE,
   AUS_DEM_HAUS,
   CHULDA_O,
   CHULDA_W,
@@ -102,6 +103,8 @@ import {
 import { weinguss } from './blutlehre.js';
 import { blutAnHoernern, hoernergang, hornboden, kenJachid, minchaJachid } from './jachid.js';
 import { siegelkasse } from './siegel.js';
+import { werkgang, werkstatt } from './ketoretwerk.js';
+import { WERKER } from '../daten/ketoret.js';
 import { aufWeg, hoehe, laenge, planen, schau, stelle, versetzt, zufall } from './handlung.js';
 
 // ---------- Tag und Nacht ----------
@@ -2359,6 +2362,9 @@ export function baueTageslauf(zeug, uhr, liste) {
     nachtwache(abend.nacht, frueh.licht);
   }
   if (!heute.jk) geraeteHeim(heute.nacht - 60);
+  // Das Haus Awtinas bereitet das Ketoret: an seinem Tag im Jahr, am Tag vor Jom Kippur, und wenn man selbst dabei ist
+  const werk = werkgang(uhr.iso, T, f, AUGE.id >= WERKER && AUGE.id < WERKER + 3);
+  if (werk !== null) werkstatt(m, T, werk, male);
   toroeffnung(uhr.iso);
   torhueter(uhr.iso);
   if (T > heute.nacht) torschluss(uhr.iso, heute.nacht);

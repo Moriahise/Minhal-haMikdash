@@ -341,7 +341,7 @@ export function kammerliste(kammern = 'mischna') {
       gruppe: 'Nicht zu betreten',
       name: 'Beit Awtinas',
       he: 'בֵּית אַבְטִינָס',
-      text: 'Das Obergemach über dem Wassertor: Hier bereitet man das Ketoret, und junge Kohanim wachen hier nachts.',
+      text: 'Das Obergemach über dem Wassertor, nach der Familie benannt, die das Ketoret bereitet; junge Kohanim wachen hier nachts. Gestoßen und gemischt wird unten in der Asara.',
       grund: 'Es liegt über dem Tor, durch das man geht. Das Modell kennt an jeder Stelle nur einen Boden.',
       stelle: 'Tamid 1:1; Schekalim 5:1; Joma 19a',
       fl: [[117, 127, 140, 149]],

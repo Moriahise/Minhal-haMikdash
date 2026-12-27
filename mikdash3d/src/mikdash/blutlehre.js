@@ -3,7 +3,9 @@
 //
 // Belegt sind Ort, Zahl und Reihenfolge (Sewachim 5–6; Menachot 5; Joma 5). ANNAHME sind Größe und Umriss der Spuren.
 import { ALTAR, AMMA, ASARA, BERG, HOEHE, KIDRON } from './masse.js';
+import { hoehe } from './handlung.js';
 import { restImWesten } from './innenblut.js';
+import { WERK, WERKDAUER, werkplan, werkstatt } from './ketoretwerk.js';
 import { WASSER } from './stoffe.js';
 import { VOGELZEIT, vogelfolge, vogelkohen } from './vogeldienst.js';
 import {
@@ -172,6 +174,26 @@ function amma(w, t) {
   schild(m, 3, 'Ausfluss zum Bach Kidron', BERG.x1 + 8, KIDRON.y, 2);
 }
 
+/** Das Haus Awtinas bei der Arbeit, alle zehn Schritte (ketoretwerk.js) */
+const VOR = 14; // Sekunden: So weit sind sie schon herangekommen, wenn die Tafel beginnt.
+function ketoret({ m, steh }, t) {
+  werkstatt(m, t + VOR, 0, (id, p, o) => {
+    if (!p) return;
+    const prop = p.prop ?? undefined;
+    steh(id, p.x, p.y, {
+      ...o,
+      clip: p.geht ? (prop ? 'Carry' : 'Walk') : p.s.clip || (prop ? 'CarryIdle' : 'Idle'),
+      ...(p.s.einmal && !p.geht ? { seit: ((p.vor / p.dauer) % 1) * p.s.einmal } : {}),
+      prop,
+      bewegt: p.geht,
+      dreh: p.d,
+      z: hoehe(p.x, p.y),
+    });
+  });
+}
+const WZ = werkplan(0).z,
+  werkblick = (n, [x, y], hoch, abstand, yaw, pitch, um = 0) => ({ ab: Math.max(0, WZ[n] - VOR + um), ziel: [x, A.z + hoch, y], abstand, yaw, pitch }); // prettier-ignore
+
 /** Schaut von außen über Eck auf eine Ecke, damit beide Wände zugleich zu sehen sind */
 const ueberEck = (ab, e, hoch, abstand, pitch, seite = 0, bogen = 0) => ({
   ab,
@@ -201,6 +223,19 @@ const LEHREN = {
     [ueberEck(0, 'suedwest', 3, 12, 0.35, 0.75, 0.9), ueberEck(10.6, 'suedost', 8, 10, 0.3, -0.35, 0.9), ueberEck(29.2, 'suedost', 7, 26, 0.5, -0.3, 0.9), ueberEck(35.2, 'suedost', 9, 12, 0.45, 0.2, 0.9)], // prettier-ignore
   ],
   'gaben-innen': [12, innen],
+  'ketoret-werk': [
+    WERKDAUER - VOR - 14,
+    ketoret,
+    [
+      werkblick('heiligtum', WERK.mitte, 1.5, 24, 0.9, 0.55, -99),
+      werkblick('wiegen', WERK.tisch, 2.4, 8.5, 1.25, 0.42, -1),
+      werkblick('abreiben', [72.6, 118.8], 1.3, 8, -0.7, 0.62, -3),
+      werkblick('stossen', [65.4, 119.8], 1.9, 9, -0.75, 0.5, -3),
+      werkblick('mischen', [59.6, 123.6], 1.5, 8, -0.9, 0.62, -3),
+      werkblick('ausbreiten', WERK.tuch, 1.1, 9, -0.9, 0.55, -3),
+      werkblick('feinst', [65.4, 119.8], 1.9, 9, -0.75, 0.5, -3),
+    ],
+  ],
   tenufa: [8, tenufa],
   mincha: [8, mincha],
   nesachim: [9, wein],
