@@ -5,6 +5,7 @@
 //
 // Reihenfolge und Wortlaut nach der Mischna. Rambam (Temidin 6:1–3) setzt das Entaschen des inneren Altars neben die Schechita
 // und die fünf Lampen hinter das Sprengen; gezeigt wird die Folge der Mischna, wie im Tagesablauf.
+import { WEINPLATZ, WEINSTELLE } from '../mikdash/masse.js';
 
 /** Abschnitte: die Kapitel der Mischna */
 export const KAPITEL = [
@@ -644,8 +645,6 @@ export const SCHRITTE = [
     vor: 6,
     dauer: 3.2,
     neige: -0.34,
-    klang: 'magrefa',
-    klangNach: 1,
     text: 'Zwischen Ulam und Altar wirfst du die Magrefa auf den Boden.',
     tat: 'Werfen',
     dabei:
@@ -840,8 +839,6 @@ export const SCHRITTE = [
     als: 'einer der zwei Bläser',
     um: ['Magrefa-Signal', 1],
     bei: { clip: 'Trumpet' },
-    klang: 'tekiot',
-    klangNach: 0.6,
     vor: 4,
     dauer: 8,
     neige: -0.06,
@@ -862,7 +859,8 @@ export const SCHRITTE = [
     bei: { n: 'giesst' },
     vor: 12,
     dauer: 15,
-    schau: [133.4, 89.4, 20],
+    schau: WEINSTELLE,
+    platz: WEINPLATZ,
     text: 'An der Südwestecke hältst du ein Viertel Hin Wein. Der Segan wartet mit den Tüchern auf dich.',
     tat: 'Den Wein gießen',
     dabei:
@@ -879,8 +877,6 @@ export const SCHRITTE = [
     als: 'einer der zwei Bläser',
     um: ['Magrefa-Signal', 135],
     bei: { clip: 'Trumpet', k: 1 },
-    klang: 'tekia',
-    klangNach: 0.6,
     vor: 8,
     dauer: 14,
     neige: -0.02,

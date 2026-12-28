@@ -275,11 +275,25 @@ export function standhoehe(x, y) {
 }
 
 /**
+ * Mitte der zwei Löcher »wie zwei feine Nasenlöcher« auf dem Jesod an der südwestlichen Ecke (Middot 3:2): Hier laufen der
+ * Rest des Blutes und der tägliche Wein hinab (Rambam, Maasse HaKorbanot 2:1; Bartenura zu Tamid 7:3).
+ */
+export const LOECHER = [
+  [ALTAR.x0 + 0.24, ALTAR.y1 - 0.62],
+  [ALTAR.x0 + 0.24, ALTAR.y1 - 0.25],
+];
+/** Wohin sieht, wer oben den Wein gießt, und wie weit er sich dabei über den Rand beugt (»er beugt sich zum Gießen«, Tamid 7:3) */
+export const WEINSTELLE = [...LOECHER[0], ALTAR.z + ALTAR.jesod];
+export const WEINPLATZ = [134.4, 88.85];
+
+/**
  * Zwei silberne Schalen neben dem südwestlichen Horn, durchbohrt »wie zwei feine Nasenlöcher«: westlich für das Wasser,
- * östlich für den Wein (Sukka 4:9). Der tägliche Wein wird dort über den Rand auf den Jesod gegossen.
+ * östlich für den Wein (Sukka 4:9). Durch ihre »Nase« läuft es auf den Altar und in
+ * ein Loch (Raschi, Sukka 48b). Der tägliche Wein wird über den Rand zu den Löchern auf dem Jesod gegossen.
  */
 export const SCHALEN = {
   wasser: { x: 136.15, y: 90.35, stand: [136.0, 89.1] },
   wein: { x: 136.95, y: 90.35, stand: [137.5, 89.1] },
   z: ALTAR.z + ALTAR.maaracha,
+  loch: 0.4, // so weit südlich der Schale ist das Loch im Altar
 };

@@ -4,7 +4,7 @@
 //
 // Belegt: Ort und Art der Gaben (Sewachim 5; Tamid 4:1–3; Middot 3:1–2; Rambam, Maase HaKorbanot 5). ANNAHME sind Umriss
 // und Größe der Flecken. Zeichnen heißt hier immer: in ein Netz mit quad, beam, ellipsoid … (scene/mesh3d.js).
-import { ALTAR, HOEHE } from './masse.js';
+import { ALTAR, HOEHE, LOECHER } from './masse.js';
 export { SCHALEN } from './masse.js';
 export { FRISCH };
 import { KALK, WASSER } from './stoffe.js';
@@ -54,8 +54,13 @@ export const HORNFOLGE = ['suedost', 'nordost', 'nordwest', 'suedwest'];
 /** Der südliche Jesod; dort sind die zwei Löcher »wie feine Nasenlöcher« (Middot 3:2; Joma 5:6). */
 export const RESTORT = { x: A.x0 + 0.5, y: A.y1 - 0.45, stand: [133.5, 94.6] };
 
-/** »Er hebt die Hand und gießt auf den Jesod, und es fließt in die Schitin« (Rambam, Maase HaKorbanot 2:1) */
-export const WEINORT = { stand: [135.5, 88.7], x: A.x0 + 0.4, y: 89.4 };
+/**
+ * »Er hebt die Hand und gießt auf den Jesod, und es fließt in die Schitin« (Rambam, Maase HaKorbanot 2:1): Er steht oben
+ * nördlich neben dem Horn, und der Strahl fällt am Horn vorbei in das vordere der beiden Löcher (LOECHER).
+ */
+export const WEINORT = { stand: [135, 88.6], x: LOECHER[0][0], y: LOECHER[0][1] };
+/** Die Öffnung des Krugs dabei: [x, y, z] */
+export const WEINMUND = [134.54, 89.62, A.z + A.maaracha + 1.7];
 export const WEINROT = '#5b1230';
 
 /** Punkt auf einer der beiden Wände an der Ecke e: wand 0 = die Wand mit Blick nach Osten/Westen, 1 = Norden/Süden */
@@ -145,31 +150,34 @@ export function wurfstrahl(m, name, [vx, vy, vz], u) {
 export function wandspur(m, x, u, alt = 0.2) {
   for (const sx of [-1, 1]) wurfspur(m, { x, y: ECKEN.nordost.y, sx, sy: -1, waende: [1] }, u, alt, 9);
 }
-/** Ein dünner Strahl nach unten, vom Rand eines Gefäßes bis (x, y, unten) */
-export function guss(m, [vx, vy, vz], [x, y, unten], farbe = FRISCH, dick = 0.05) {
-  let vor = [vx, vz, vy];
-  for (let i = 1; i <= 6; i++) {
-    const t = i / 6,
-      p = [vx + (x - vx) * Math.sqrt(t), vz + (unten - vz) * t * t, vy + (y - vy) * Math.sqrt(t)];
-    m.beam(vor, p, dick * (1 - 0.35 * t), farbe, 6, farbe === FRISCH ? 0 : WASSER);
-    vor = p;
-  }
+/**
+ * Ein dünner Strahl vom Rand eines Gefäßes bis (x, y, unten), im Bogen, wie etwas fällt: seitwärts gleichmäßig, abwärts immer
+ * schneller; n = Stücke
+ */
+export function guss(m, [vx, vy, vz], [x, y, unten], farbe = FRISCH, dick = 0.05, n = 6) {
+  const ort = (u) => [vx + (x - vx) * u, vz + (unten - vz) * u * (0.12 + 0.88 * u), vy + (y - vy) * u];
+  for (let i = 0; i < n; i++)
+    m.beam(ort(i / n), ort((i + 1) / n), dick * (1 - (0.4 * i) / n), farbe, 6, farbe === FRISCH ? 0 : WASSER);
 }
+/** Der Strahl aus dem Gefäß dessen, der bei RESTORT.stand den Rest ausgießt: in das südliche der beiden Löcher */
+export const RESTMUND = [RESTORT.stand[0] - 0.1, RESTORT.stand[1] - 1.05, HOEHE.kohanim + 1.75];
+export const restguss = (m) => guss(m, RESTMUND, [...LOECHER[1], A.z + A.jesod]);
 /** Das übrige Blut auf dem südlichen Jesod; es läuft zu den beiden Löchern und weiter zum Kanal (Middot 3:2). */
 export function rest(m, u = 1, alt = 0) {
-  const z = A.z + A.jesod + 0.012,
+  const z = A.z + A.jesod + 0.012 + 0.005 * (1 - klemme(alt)), // Frisches liegt auf Getrocknetem
     f = ton(alt),
     k = klemme(u);
   if (!k) return;
-  m.quad(
-    [A.x0 + 0.1, z, A.y1 - 0.08],
-    [A.x0 + 0.1 + 0.8 * k, z, A.y1 - 0.12],
-    [A.x0 + 0.1 + 0.72 * k, z, A.y1 - 0.72],
-    [A.x0 + 0.16, z, A.y1 - 0.72 * k],
-    f,
-    0,
-    [0, 1, 0],
-  );
+  // Eine unregelmäßige Lache rings um die Löcher, südlich länger als breit; der Stein neigt sich zu ihnen
+  const N = 16,
+    mitte = [A.x0 + 0.34, A.y1 - 0.43],
+    rand = Array.from({ length: N }, (_, i) => {
+      const a = (i / N) * 2 * Math.PI,
+        r = (0.8 + 0.3 * wuerfel(i + 7)) * (0.35 + 0.65 * k);
+      return [max(A.x0 + 0.03, mitte[0] + cos(a) * r * 0.3), z, min(A.y1 - 0.03, mitte[1] + sin(a) * r * 0.36)];
+    });
+  for (let i = 0; i < N; i += 2)
+    m.quad([mitte[0], z, mitte[1]], rand[i], rand[i + 1], rand[(i + 2) % N], f, 0, [0, 1, 0]);
 }
 /**
  * Blut an einem Horn: beim Chatat streicht der Kohen es mit dem Zeigefinger an die Spitze des Horns und taucht für jedes

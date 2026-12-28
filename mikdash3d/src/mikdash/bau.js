@@ -10,6 +10,7 @@ import {
   HOEHE,
   KELIM,
   KIDRON,
+  LOECHER,
   MOKED,
   NASHIM,
   REIHE,
@@ -436,7 +437,7 @@ function offenerBoden(m) {
   wasser(kx, k0, x, k1, '#6fa3ad', z - 0.5);
   // Schitin: von den beiden Löchern hinab in den Kanal
   for (const d of [0, 0.37])
-    m.beam([ALTAR.x0 + 0.38, z + 0.05, RESTORT.y + d - 0.2], [x + b - 0.05, z - tief + 0.7, RESTORT.y + d - 0.2], 0.12, '#6b5a4c', 9); // prettier-ignore
+    m.beam([LOECHER[0][0], z + 0.05, RESTORT.y + d - 0.2], [x + b - 0.05, z - tief + 0.7, RESTORT.y + d - 0.2], 0.12, '#6b5a4c', 9); // prettier-ignore
 }
 /** Der Kanal tritt unten an der Ostmauer aus und fließt zum Bach Kidron (Middot 3:2). Stelle: Annahme */
 function kidronausfluss(m) {
@@ -882,7 +883,10 @@ function altar(m, offen) {
   m.box(A.x0, A.y1 - e, z, 1, e, A.jesod, k, KALK);
   m.box(A.x1 - e, A.y0, z, e, 1, A.jesod, k, KALK);
   // Zwei Löcher »wie feine Nasenlöcher« im Südwesten (Middot 3:2)
-  for (const d of [0.25, 0.62]) m.box(A.x0 + 0.3, A.y1 - 0.7 + (d - 0.25), z + A.jesod, 0.16, 0.16, 0.02, '#3a2f28', 0);
+  for (const [x, y] of LOECHER) {
+    m.box(x - 0.13, y - 0.13, z + A.jesod, 0.26, 0.26, 0.008, '#a89c84', KALK);
+    m.box(x - 0.08, y - 0.08, z + A.jesod, 0.16, 0.16, 0.02, '#2a211c', 0);
+  }
   // Darunter im Pflaster eine Marmorplatte, eine Elle im Geviert, mit Ring: Hier steigt man zu den Schitin hinab und
   // reinigt sie (Middot 3:3). Liegt der Kanal offen, ist sie zur Seite gelegt.
   const [tx, ty] = offen ? [128.6, 93.6] : [AMMA.x, RESTORT.y - 0.5];
@@ -907,6 +911,7 @@ function altar(m, offen) {
     m.cylinder(x, y, SCHALEN.z + 0.12, 0.14, 0.24, F.silber, 18, 0.31, SILBER);
     m.ellipsoid(x, y, SCHALEN.z + 0.345, 0.25, 0.25, 0.012, '#6f7478', 14, 3);
     m.box(x - 0.05, y + 0.26, SCHALEN.z + 0.1, 0.1, 0.12, 0.07, F.silber, SILBER); // die »Nase«
+    m.box(x - 0.06, y + SCHALEN.loch - 0.06, SCHALEN.z, 0.12, 0.12, 0.012, '#2a211c', 0); // das Loch im Altar (Raschi, Sukka 48b)
   }
   // Rampe und die beiden kleinen Rampen (Middot 3:3; Rambam 2:13–14)
   const R = A.rampe,

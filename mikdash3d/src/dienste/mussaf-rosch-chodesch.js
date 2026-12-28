@@ -271,7 +271,7 @@ export default {
       wer: 'weinkohanim',
       ort: 'altar-suedwest-oben',
       nach: 'trompeten',
-      tut: 'gießen den Wein in die Schale am südwestlichen Horn, für jede Ola ihr Maß',
+      tut: 'gießen den Wein am südwestlichen Horn in das Loch auf dem Jesod, für jede Ola ihr Maß',
       he: 'וְנִסְכֵּיהֶם חֲצִי הַהִין יִהְיֶה לַפָּר וּשְׁלִישִׁת הַהִין לָאַיִל וּרְבִיעִת הַהִין לַכֶּבֶשׂ יָיִן',
       benutzt: 'wein',
       dauer: 40,

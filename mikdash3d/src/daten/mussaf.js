@@ -3,6 +3,7 @@
 // Rosch Chodesch und die silbernen Trompeten. Reine Daten, aufgebaut wie daten/tamid.js. Bei jedem Schritt nimmt man den
 // Platz dessen ein, der ihn an diesem Tag tut (mikdash/mussaf.js, mikdash/festlauf.js, mikdash/tageslauf.js).
 // ANNAHME sind Wege, Abstände, Ringe und Haken und das Tempo; belegt sind Reihenfolge, Ort und Handgriff, wo eine Quelle steht.
+import { WEINPLATZ, WEINSTELLE } from '../mikdash/masse.js';
 import { horn } from './altardienst.js';
 
 const MUSAF = '^Musaf',
@@ -13,8 +14,7 @@ const MUSAF = '^Musaf',
   ECKE_NO = [163.4, 62.2, 18.8],
   ECKE_SW = [134.6, 90.8, 18.8],
   JESOD = [133.6, 91.8, 16.8],
-  FEUER = [155.4, 80, 27.9],
-  WEINSTELLE = [133.4, 89.4, 20];
+  FEUER = [155.4, 80, 27.9];
 /** Der Wein kommt am Schabbat erst nach den Schalen mit Lewona, sonst gleich nach dem Mehl. */
 const beimWein = (sek) => (tag) => (tag.schabbat && tag.mussaf ? [BROT, 60] : [MUSAF, sek]);
 
@@ -267,6 +267,7 @@ export const MUSSAF_SCHABBAT = {
       vor: 5,
       dauer: 8,
       schau: WEINSTELLE,
+      platz: WEINPLATZ,
       text: 'Ein Viertel Hin für jedes Lamm. Die Trompeten haben gerufen, die Levi’im stehen bereit.',
       tat: 'Den Wein gießen',
       dabei: 'Dazu singen sie einen Abschnitt aus Haasinu; in sechs Wochen ist das Lied vollendet.',
@@ -681,6 +682,7 @@ export const MUSSAF_ROSCH = {
       vor: 5,
       dauer: 8,
       schau: WEINSTELLE,
+      platz: WEINPLATZ,
       text: 'Die Trompeten haben gerufen. Du bist links hinaufgestiegen und stehst am Horn im Südwesten, hinter dir vierzehn weitere Krüge.',
       dabei: 'Die Levi’im singen dazu, und nach jedem Abschnitt fällt das Volk nieder.',
       spruch: 'וְנִסְכֵּיהֶם חֲצִי הַהִין יִהְיֶה לַפָּר וּשְׁלִישִׁת הַהִין לָאַיִל וּרְבִיעִת הַהִין לַכֶּבֶשׂ יָיִן',
@@ -739,8 +741,9 @@ export const CHAZOZROT = {
         text: 'Was blast ihr?',
         wahl: ['Tekia, Terua, Tekia', 'Neun Tekiot hintereinander'],
         richtig: 0,
-        falsch: 'Neun Töne sind es im Ganzen, aber drei mal drei: jetzt die ersten, die übrigen beim Lied.',
-        quelle: 'Tamid 7:3; Sukka 5:5',
+        falsch:
+          'Die neun Töne gehören zum Lied, drei nach jedem Abschnitt. Hier ruft ihr nur: Alle sollen auf den Segan sehen.',
+        quelle: 'Tamid 7:3; Bartenura zu Sukka 5:5; Tosafot Jom Tow zu Tamid 7:3',
       },
     },
     {
@@ -753,13 +756,13 @@ export const CHAZOZROT = {
       um: ['Shir shel Yom', 0],
       bei: { n: 'tekia0', halt: 0.02 },
       vor: 8,
-      dauer: 4.5,
+      dauer: 6.5,
       schau: [150, 74, 21],
       text: 'Ihr steht nun rechts und links von Ben Arza mit dem Becken. Die Levi’im machen eine Pause.',
       tat: 'Blasen',
-      dabei: 'Bei jeder Tekia wirft sich das Volk nieder.',
+      dabei: 'Tekia, Terua, Tekia: die ersten drei von neun Tönen. Das Volk wirft sich nieder.',
       spruch: 'עַל כָּל פֶּרֶק תְּקִיעָה, וְעַל כָּל תְּקִיעָה הִשְׁתַּחֲוָיָה',
-      quelle: 'Tamid 7:3',
+      quelle: 'Tamid 7:3; Bartenura zu Sukka 5:5',
     },
     {
       id: 'dritter-perek',
@@ -771,9 +774,9 @@ export const CHAZOZROT = {
       um: ['Shir shel Yom', 0],
       bei: { n: 'tekia2', halt: 0.02 },
       vor: 8,
-      dauer: 4.5,
+      dauer: 6.5,
       schau: [150, 74, 21],
-      text: 'Der dritte Abschnitt ist gesungen. Mit diesem Ton ist das Tamid des Morgens vollendet.',
+      text: 'Der dritte Abschnitt ist gesungen. Mit diesen drei Tönen ist das Tamid des Morgens vollendet.',
       tat: 'Blasen',
       dabei: 'Drei beim Öffnen der Tore, neun am Morgen, neun am Nachmittag: einundzwanzig an jedem Tag.',
       spruch: 'אֵין פּוֹחֲתִין מֵעֶשְׂרִים וְאַחַת תְּקִיעוֹת בַּמִּקְדָּשׁ',
@@ -817,7 +820,7 @@ export const CHAZOZROT = {
       suche: 4 * 3600,
       bei: { n: 'tekia2', halt: 0.02 },
       vor: 8,
-      dauer: 4.5,
+      dauer: 6.5,
       schau: [150, 74, 21],
       text: 'Der letzte Abschnitt des Liedes zum Mussaf.',
       tat: 'Blasen',

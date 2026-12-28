@@ -5,7 +5,9 @@
 // Start: npm run test:mussaf   (NETZ=1 ruft auch die Seiten auf)
 import { readFileSync, readdirSync } from 'node:fs';
 import { BLATTNAME, blaetterZumDienst, seitenZumBlatt, seitenZumDienst } from '../src/daten/ausarbeitungen.js';
-import { ALTAR } from '../src/mikdash/masse.js';
+import { restguss } from '../src/mikdash/blutdienst.js';
+import { weinguss } from '../src/mikdash/blutlehre.js';
+import { ALTAR, LOECHER } from '../src/mikdash/masse.js';
 import {
   KOHANIM,
   LAST,
@@ -189,6 +191,25 @@ for (const [stufe, D] of [
     if (liest !== undefined) steigt([schultert, bekennt, senkt, t, liest, ab], `Bikkurim ${i}: Schulter, erster Satz, Tenufa, Lesung, hinstellen (Bikkurim 3:6)`); // prettier-ignore
   }
   pruefe(Z.leute.filter((p) => p.zeit.liest === undefined).length === 2, 'Bikkurim: Frauen bringen und lesen nicht (Bikkurim 1:5)'); // prettier-ignore
+}
+
+// ---------- Ausgießen: Wein und der Rest des Blutes treffen die zwei Löcher auf dem Jesod (Middot 3:2; Rambam, Maasse 2:1) ----------
+for (const [name, giesse] of Object.entries({ Wein: weinguss, 'Rest des Blutes': restguss })) {
+  const bogen = [];
+  giesse({ beam: (a, b) => bogen.push(a, b), ellipsoid() {} });
+  const [x, z, y] = bogen.at(-1);
+  pruefe(
+    LOECHER.some(([lx, ly]) => Math.hypot(x - lx, y - ly) < 0.05),
+    `${name}: trifft kein Loch, sondern ${x}, ${y}`,
+  );
+  pruefe(Math.abs(z - ALTAR.z - ALTAR.jesod) < 0.05, `${name}: endet nicht auf dem Jesod`);
+  // Der Strahl geht nicht durch den Stein: Jesod, Wand mit Sowew, Maaracha, Horn
+  const { x0, y1, einzug: e } = ALTAR,
+    stein = ([x, z, y]) =>
+      [[0, ALTAR.jesod], [e, ALTAR.sowew], [2 * e, ALTAR.maaracha]].some(([r, h]) => x > x0 + r && y < y1 - r && z < ALTAR.z + h - 0.01) || // prettier-ignore
+      (x > x0 + 2 * e && x < x0 + 2 * e + 1 && y < y1 - 2 * e && y > y1 - 2 * e - 1 && z < ALTAR.z + ALTAR.hoerner);
+  const durch = bogen.flatMap((a, i) => (i % 2 ? [0.25, 0.5, 0.75].map((k) => bogen[i - 1].map((v, j) => v + (a[j] - v) * k)) : [])).filter(stein); // prettier-ignore
+  pruefe(!durch.length, `${name}: läuft durch den Stein bei ${durch[0]}`);
 }
 
 // ---------- Verweise ----------

@@ -13,7 +13,9 @@ import {
   HOERNER,
   HORNFOLGE,
   RESTORT,
+  restguss,
   STAND,
+  WEINMUND,
   WEINORT,
   WEINROT,
   blickZu,
@@ -31,10 +33,11 @@ const A = ALTAR,
 const schild = (m, i, text, x, y, z) => m.label('gabe' + i, text, x, y, z, 'mikdash', 'altar');
 
 /** Was im Gefäß bleibt, kommt auf den südlichen Jesod (Sewachim 5:3). */
-function restguss({ m, steh }, s) {
+function ausguss({ m, steh }, s) {
   if (s <= 0) return;
   const p = RESTORT.stand;
   steh(ID, ...p, { clip: 'Pour', seit: Math.min(5, s), prop: s < 2.4 ? ['misrak', 'blut'] : 'misrak', dreh: blickZu(p, RESTORT) }); // prettier-ignore
+  if (s > 1.8 && s < 3.6) restguss(m);
   if (s > 1.8) {
     rest(m, (s - 1.8) / 2, 0.3);
     schild(m, 4, 'der Rest: südlicher Jesod', RESTORT.x, RESTORT.y, A.z + 5);
@@ -60,7 +63,7 @@ function zwei(w, t) {
       );
     }
   });
-  restguss(w, t - 14);
+  ausguss(w, t - 14);
 }
 /** Vier Hörner mit dem Finger, vom Sowew aus: Südost, Nordost, Nordwest, Südwest (Sewachim 5:3) */
 function vier(w, t) {
@@ -75,7 +78,7 @@ function vier(w, t) {
     if (s > 2.8) hornspur(m, e, (s - 2.8) / 1.8, 0.2);
     if (s > 2.8 && s < 7) schild(m, i, `${i + 1} · ${NAME[e]}`, h.x, h.y, A.z + A.hoerner + 1.4);
   });
-  restguss(w, t - 28);
+  ausguss(w, t - 28);
 }
 /** Eine einzige Gabe an einer der drei Ecken mit Jesod, hier Nordwest (Sewachim 5:8; Rambam, Maase HaKorbanot 5:17) */
 function eine(w, t) {
@@ -132,11 +135,10 @@ function wein(w, t) {
   w.steh(ID, px, py, { clip: 'Pour', seit: Math.min(5, t), prop: 'wein', dreh: blickZu([px, py], WEINORT) });
   if (t > 1.8 && t < 3.9) weinguss(w.m);
 }
-/** Der Strahl vom Krug auf den Jesod; dort nehmen ihn die Schitin auf. */
+/** Der Strahl vom Krug in das Loch auf dem Jesod; dort nehmen ihn die Schitin auf. Ringsum bleibt der Stein feucht. */
 export function weinguss(m) {
-  const [px, py] = WEINORT.stand,
-    d = blickZu([px, py], WEINORT);
-  guss(m, [px + Math.sin(d) * 1.15, py + Math.cos(d) * 1.15, A.z + A.maaracha + 1.7], [WEINORT.x, WEINORT.y, A.z + A.jesod], WEINROT, 0.045); // prettier-ignore
+  guss(m, WEINMUND, [WEINORT.x, WEINORT.y, A.z + A.jesod], WEINROT, 0.036, 14);
+  m.ellipsoid(WEINORT.x, WEINORT.y, A.z + A.jesod + 0.004, 0.15, 0.15, 0.012, WEINROT, 12, 3, WASSER);
 }
 
 /**
@@ -145,7 +147,7 @@ export function weinguss(m) {
  */
 function amma(w, t) {
   const { m } = w;
-  if (t < 9) restguss(w, t + 0.4);
+  if (t < 9) ausguss(w, t + 0.4);
   if (t > 3 && t < 12)
     for (const d of [0, 0.37])
       guss(m, [131.95, RESTORT.y + d - 0.2, A.z - AMMA.tief + 1], [131.7, RESTORT.y + d - 0.2, A.z - AMMA.tief + 0.55], '#7c1415', 0.07); // prettier-ignore

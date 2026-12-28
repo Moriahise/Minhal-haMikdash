@@ -109,7 +109,18 @@ async function teil(name, { optionen, ablauf }) {
   s.setDefaultTimeout(15000);
   s.on('pageerror', (e) => skript.push(e.message));
   s.on('console', (m) => m.type() === 'error' && !/Failed to load|net::/.test(m.text()) && skript.push(m.text()));
-  await s.addInitScript(() => localStorage.setItem('minhal_3d_grafik', 'schnell'));
+  await s.addInitScript(() => {
+    localStorage.setItem('minhal_3d_grafik', 'schnell');
+    // Merkt sich, ob der Ton wirklich läuft.
+    const Kontext = globalThis.AudioContext;
+    globalThis.KLANG = [];
+    globalThis.AudioContext = class extends Kontext {
+      constructor(...a) {
+        super(...a);
+        KLANG.push(this);
+      }
+    };
+  });
   // Ohne Zeichnen: So läuft es auch ohne Grafikkarte mit vielen Bildern je Sekunde.
   await s.route('**/src/scene/three/renderer.js*', (r) =>
     r.fulfill({ contentType: 'text/javascript', body: 'export function starte() {}' }),
@@ -492,6 +503,33 @@ async function haus(s, pruefe) {
     [klang.schnell, klang.gestellt].every((k) => k.auf + k.zu + k.hahn + k.rufe === 0),
     klang,
   );
+  // Trompeten und Magrefa erklingen aus dem Dienst: der Ruf vom Marmortisch, dann nach jedem Abschnitt Tekia, Terua, Tekia
+  // (Tamid 7:3; Bartenura zu Sukka 5:5), jeder Ruf einmal, ob man zusieht oder selbst bläst.
+  const rufe = await s.evaluate(async () => {
+    const { erzeugeTorklang } = await import('/src/oberflaechen/erleben/torklang.js'),
+      { baueDienst } = await import('/src/mikdash/dienst.js'),
+      e = await import('/src/simulation/engine.js'),
+      { iso, h, speed, running } = e.sim,
+      l = [],
+      k = erzeugeTorklang({ ton: { einmal: (art) => /tek|magrefa/.test(art) && l.push(art) } });
+    e.setDay('2026-06-10', 6.7);
+    Object.assign(e.sim, { speed: 8640, running: true });
+    for (const [von, bis] of [
+      [6.7, 7],
+      [7.6, 8.6],
+    ])
+      // prettier-ignore
+      for (let S = von * 360; S < bis * 360; S += 0.6) {
+        e.sim.h = S / 360;
+        baueDienst(S, e.events.filter((v) => v.h <= e.sim.h + 1e-9).at(-1), e.events, 'mischna');
+        k.bild([], [150, 120]);
+      }
+    k.ende();
+    e.setDay(iso, h);
+    Object.assign(e.sim, { speed, running });
+    return l.join();
+  });
+  pruefe('Magrefa und Trompeten klingen am Morgen', rufe === 'magrefa,tekiot,tekiot,tekiot,tekiot', rufe);
 }
 /** Zu Fuß bringt einen jeder Weg über das Dienstmenü zum Dienst, nicht nur die Uhr dorthin. */
 async function dienst(s, pruefe) {
@@ -520,6 +558,9 @@ async function dienst(s, pruefe) {
   await s.evaluate(() => P.e.setDay('2026-06-10', 10));
   await stelle(s, 'Osttor');
   await waehle('Dienst folgen');
+  // Ein Tippen im Menü genügt; man muss nicht erst selbst gegangen sein.
+  await s.waitForFunction(() => KLANG.some((k) => k.state === 'running'), null, { timeout: 5000 }).catch(() => {});
+  pruefe('der Ton läuft schon nach einem Tippen auf einen Knopf', await s.evaluate(() => KLANG.some((k) => k.state === 'running'))); // prettier-ignore
   pruefe('»Dienst folgen« bringt einen gleich zum Dienst', await beimDienst(/Yachid/));
   pruefe('und sagt es', /Dienst folgen: Korbanot Jachid/.test(await s.locator('#toast').textContent()));
   await uhr(13);

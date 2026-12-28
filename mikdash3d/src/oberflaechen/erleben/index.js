@@ -896,6 +896,10 @@ function beginne(eltern) {
   eltern.append(feld, tafel);
   huelle = { eltern, griff, feld, tafel, blende, name, he, regel, quelle };
   ton = erzeugeTon({ an: hoert(), musik: daempfe });
+  // Jedes Tippen genügt dem Browser als Erlaubnis, auch auf einen Knopf der Rolle: Wer nur mitdient und nie selbst geht, hört
+  // sonst nichts.
+  ton.starte();
+  for (const e of TIPPEN) document.addEventListener(e, weckeTon, true);
   torklang = erzeugeTorklang({
     ton,
     ruf: () =>
@@ -905,6 +909,10 @@ function beginne(eltern) {
   richteGang(offenerPlatz(zuletzt ?? ORTE_ZU_FUSS[0].ort));
   setzeBegleiter(geheZumDienst);
 }
+const TIPPEN = ['pointerup', 'click', 'keydown'],
+  weckeTon = () => {
+    if (ton && ton.stand.zustand !== 'running') ton.starte();
+  };
 /** Baut die eigene Figur neu auf: frei an einem Ort oder mit den Regeln einer Rolle */
 function richteGang(start, regeln = null) {
   const { griff, feld } = huelle;
@@ -1048,6 +1056,7 @@ function ende() {
   zuletzt = imBad ? (dort ?? null) : gang.ort[1] > 400 ? null : gang.ort;
   gang.ende();
   torklang.ende();
+  for (const e of TIPPEN) document.removeEventListener(e, weckeTon, true);
   ton.ende();
   huelle.griff.remove();
   huelle.blende.remove();

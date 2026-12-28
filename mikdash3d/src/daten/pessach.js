@@ -3,6 +3,7 @@
 // daten/mussaf.js. Bei jedem Schritt nimmt man den Platz dessen ein, der ihn an diesem Tag tut (mikdash/pessach.js,
 // mikdash/omer.js, mikdash/mussaf.js).
 // ANNAHME sind Wege, Abstände, Ringe, Haken, Tische und das Tempo; belegt sind Reihenfolge, Ort und Handgriff, wo eine Quelle steht.
+import { WEINPLATZ, WEINSTELLE } from '../mikdash/masse.js';
 import { MUSSAF_ROSCH } from './mussaf.js';
 
 const PESSACH = '^Korban Pesach',
@@ -955,7 +956,8 @@ export const OMER_DARBRINGUNG = {
       bei: { n: 'giesst' },
       vor: 5,
       dauer: 6,
-      schau: [133.4, 89.4, 20],
+      schau: WEINSTELLE,
+      platz: WEINPLATZ,
       text: 'Am Horn im Südwesten, wie beim Tamid.',
       tat: 'Den Wein gießen',
       dabei: 'Damit ist der Dienst des Omer vollendet. Von heute an zählt ihr sieben Wochen bis Schawuot.',

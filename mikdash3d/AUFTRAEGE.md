@@ -312,6 +312,14 @@ Pessach folgen den Toren.
 (`mikdash/schawuot.js`), vier Rollen (`daten/schawuot.js`), drei Dienstblätter (`mussaf-schawuot`, `schte-halechem`, `bikkurim`),
 Karten, Lieder, Blicke und Plätze. Als Nächstes 5.6 d, Sukkot und Schemini Azeret.
 
+**Berichtigung vom 28. Dezember 2026: Ausgießen und Trompeten.** Der Wein fällt in das vordere der zwei Löcher auf dem Jesod, der
+Rest des Blutes in das hintere (`masse.js`, `LOECHER`); vorher landete der Strahl gut zwei Ellen daneben. An Sukkot läuft es aus
+den »Nasen« der silbernen Schalen in ein Loch im Altar. Trompeten und Magrefa erklingen jetzt aus dem Dienst selbst (`klang` am
+Schritt im Tagesablauf, `KLAENGE` in `szene.js`, gespielt von `erleben/torklang.js`), also in jeder Rolle und auch beim Zusehen.
+Der Ton beginnt mit dem ersten Tippen auf irgendeinen Knopf. Nach jedem Abschnitt des Liedes bläst man Tekia, Terua, Tekia.
+**Für 5.6 d vorgemerkt:** drei Töne auf dem Altar beim Gießen des Wassers und die sechs am Rüsttag des Schabbat (Rambam, Klei
+HaMikdasch 7:6).
+
 Zwischendurch, auf Wunsch: Wer in »Erleben« einen Dienst wählt, steht sofort mit Blick auf die Handelnden und geht mit dem
 Dienst von Ort zu Ort, bis er selbst losgeht (`erleben/zuschauer.js`). Die beiden Menora-Dienste beginnen dort, wo der Kohen
 in den Heichal tritt (`einstieg` in `betrachten/dienstblicke.js`); der Platz zeigt alle sieben Arme.

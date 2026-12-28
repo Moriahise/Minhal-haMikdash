@@ -771,7 +771,7 @@ export const PUNKTE = [
       titel: 'Nissuch HaJajin',
       he: 'נִסּוּךְ הַיַּיִן',
       ort: 'schau-wein',
-      text: 'Den Wein gießt er oben im Südwesten aus. Er fließt über den Jesod in die Schitin.',
+      text: 'Den Wein gießt er oben im Südwesten aus. Durch das Loch auf dem Jesod fließt er in die Schitin.',
       quelle: 'Bamidbar 15:5; Sewachim 6:2; Rambam, Maasse HaKorbanot 2:1',
     },
   ].map((p) => ({ ...p, phase: 'nesachim', fuer: MIT_NESACHIM, sonst: KEIN_NESACHIM })),

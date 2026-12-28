@@ -242,7 +242,7 @@ export default {
       id: 'nissuch',
       wer: 'empfaenger',
       ort: 'altar-oben',
-      tut: 'gießt den Wein im Südwesten aus; er fließt über den Jesod in die Schitin',
+      tut: 'gießt den Wein im Südwesten aus; durch das Loch auf dem Jesod fließt er in die Schitin',
       nimmt: 'wein',
       legt: 'wein',
       dauer: 8,

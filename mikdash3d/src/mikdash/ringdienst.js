@@ -4,12 +4,12 @@
 import {
   ECKEN,
   RESTORT,
+  restguss,
   STAND,
   amHaken,
   amRing,
   blickZu,
   fell,
-  guss,
   liegend,
   rest,
   rumpf,
@@ -109,10 +109,8 @@ export function blutAmMisbeach(zeit, saat, trocken = 5400) {
 }
 /** Er gießt den Rest auf den südlichen Jesod (Joma 5:6). */
 export function restAmJesod(zeit, trocken) {
-  const { stand, x, y } = RESTORT,
-    s = T - zeit.rest;
-  if (s > 2 && s < 3.8)
-    guss(m, [stand[0] - 0.1, stand[1] - 1.05, M_BODEN + 1.75], [x + 0.15, y + 0.1, M_BODEN + ALTAR.jesod]);
+  const s = T - zeit.rest;
+  if (s > 2 && s < 3.8) restguss(m);
   if (s > 2.3) rest(m, (s - 2.3) / 3, (s - 5) / trocken);
 }
 /** Der Hals liegt im Ring, zwei bis vier halten, einer schächtet. Zeichnet Tier und Blut vom Niederlegen bis zum Forttragen. */

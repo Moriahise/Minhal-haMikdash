@@ -1,6 +1,8 @@
 // Kohen am Altar: die Korbanot der Einzelnen zum Mittun, von der Ola bis zum Taubenpaar. Reine Daten, aufgebaut wie
 // daten/tamid.js. Bei jedem Schritt nimmt man den Platz des Kohen ein, der ihn an diesem Tag tut (mikdash/tageslauf.js,
 // korbanJachid; mikdash/jachid.js). ANNAHME sind Reihenfolge und Abstand der fünf Korbanot, Wege und Tempo.
+import { WEINPLATZ, WEINSTELLE } from '../mikdash/masse.js';
+
 /** An der Ecke des Horns, eine Armlänge weit; dort steht man am Rand des Sowew. */
 export const horn = (sx, sy) => ({
   schau: [149 + sx * 14.34, 76.5 + sy * 14.34, 25.3],
@@ -149,8 +151,9 @@ export const ALTARDIENST = {
       bei: { n: 'giesst' },
       vor: 5,
       dauer: 8.5,
-      schau: [133.4, 89.4, 20],
-      text: 'Mehl und Öl sind im Feuer. Der Wein kommt nicht in die Flammen: Heb die Hand und gieß ihn auf den Jesod.',
+      schau: WEINSTELLE,
+      platz: WEINPLATZ,
+      text: 'Mehl und Öl sind im Feuer. Der Wein kommt nicht in die Flammen: Heb die Hand und gieß ihn hinab in das Loch auf dem Jesod.',
       tat: 'Den Wein gießen',
       dabei: 'Er rinnt hinab in die Schitin unter dem Altar.',
       spruch: 'מַגְבִּיהַּ יָדוֹ וְיוֹצֵק עַל הַיְסוֹד וְהוּא יוֹרֵד לַשִּׁיתִין',

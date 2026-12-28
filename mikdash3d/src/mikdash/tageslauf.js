@@ -1221,7 +1221,7 @@ function ketoret(z, { weiter, segenAb, segenBis, nachmittags = false }) {
   zeige(3485, z.zug - 18, Infinity, KAMMER, [
     { w: [VOR_KAMMER, [135, 122], [130.4, 97]], v: 3.4, prop: 'magrefa' },
     { b: z.zug - 1, d: NORD, min: 0 },
-    { h: 2.5, d: NORD, clip: 'Work', prop: undefined, n: 'magrefa' },
+    { h: 2.5, d: NORD, clip: 'Work', klang: 'magrefa', klangNach: 1, prop: undefined, n: 'magrefa' },
     { h: 1, d: NORD },
     { w: [[133, 121], ...HEIM], v: 3.4 },
   ]);
@@ -1287,8 +1287,9 @@ function ketoret(z, { weiter, segenAb, segenBis, nachmittags = false }) {
 // ---------- Gesang (Tamid 7:3–4; Sukka 5:5; Arachin 2:3–6) ----------
 /**
  * Zeitplan: Tekia, Terua, Tekia vom Marmortisch; die Bläser treten neben Ben Arza; der Segan schwenkt das Tuch, das
- * Becken schlägt, der Kohen gießt den Wein, die Levi’im singen; nach jedem von drei Abschnitten eine Tekia, und das Volk
- * wirft sich nieder. Drei mal drei Töne sind die neun des Tamid. Länge der Abschnitte: Annahme.
+ * Becken schlägt, der Kohen gießt den Wein, die Levi’im singen; nach jedem von drei Abschnitten bläst man, und das Volk
+ * wirft sich nieder: jedes Mal Tekia, Terua, Tekia, zusammen die neun Töne des Tamid (Bartenura zu Sukka 5:5). Die drei auf
+ * dem Marmortisch rufen nur zum Hinsehen und zählen nicht mit (Tosafot Jom Tow zu Tamid 7:3). Länge der Abschnitte: Annahme.
  */
 function gesangZeiten(a, D, abschnitte = 3) {
   const blasen = a,
@@ -1320,14 +1321,14 @@ function gesang(g, wein = true) {
   if (T < g.blasen - 45 || T > g.ende + 45) return;
   const pausen = g.teile.flatMap(([, e], k) => [
     { b: e, d: WEST, starr: true },
-    { h: 4.5, min: 4.5, d: WEST, clip: 'Trumpet', n: 'tekia' + k },
+    { h: 6, min: 6, d: WEST, clip: 'Trumpet', klang: 'tekiot', klangNach: 0.4, n: 'tekia' + k },
   ]);
   for (const i of [0, 1])
     zeige(3600 + i, g.blasen - 26 + i, Infinity, KAMMER, [
       { w: [VOR_KAMMER, [134.6 - i, 123], [134.6, 109]], v: 3.2, prop: 'chazozra' },
       { w: [[138.6 - i * 2.2, 109]], v: 2, hub: 2 },
       { b: g.blasen, d: OST, hub: 2 },
-      { b: g.los, d: OST, clip: 'Trumpet', hub: 2, n: 'blasen' },
+      { b: g.los, d: OST, clip: 'Trumpet', klang: 'tekiot', hub: 2, n: 'blasen' },
       { w: [[134.6, 109]], v: 2.4 },
       {
         w: [
@@ -1976,7 +1977,7 @@ function toroeffnung(iso) {
     zeige(3793 + i, an - 126 + i * 1.5, Infinity, MOKED, [
       { w: [...hin.slice(0, -1), [178.6, M + s * 5], [182.4, M + s * 5]], prop: 'chazozra' },
       { b: an - 9, d: OST },
-      { h: 8, min: 8, d: OST, clip: 'Trumpet', n: 'blaest' },
+      { h: 8, min: 8, d: OST, clip: 'Trumpet', klang: 'tekiot', n: 'blaest' },
       { b: an + FLUEGELZEIT + 8 + i, d: OST },
       { w: [[178.6, M + s * 5], ...zurueck] },
     ]);

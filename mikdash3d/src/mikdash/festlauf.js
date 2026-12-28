@@ -15,7 +15,7 @@ import {
 } from './innenblut.js';
 import { behalte } from './ringdienst.js';
 import { BODEN, zeichneTuch } from './mikwen.js';
-import { HOLZ } from './stoffe.js';
+import { HOLZ, WASSER } from './stoffe.js';
 import { WACHT } from './wacht.js';
 import { aufWeg, hoehe, laenge, planen, stelle } from './handlung.js';
 import {
@@ -68,7 +68,7 @@ export function blaeser(id, rufe, bis) {
       { w: [[138.6 - i * 2.2, 109]], v: 2, hub: 2 },
       ...rufe.flatMap((r) => [
         { b: r, d: OST, hub: 2 },
-        { h: 9, min: 9, d: OST, clip: 'Trumpet', hub: 2 },
+        { h: 9, min: 9, d: OST, clip: 'Trumpet', klang: 'tekiot', hub: 2 },
       ]),
       { b: bis, d: OST, hub: 2 },
       { w: [[134.6, 109]], v: 2.4 },
@@ -252,7 +252,7 @@ export function nisuchHaMajim({ a, D }) {
     zeige(3862 + i, ruf - 30 + i, Infinity, GERAETE, [
       { w: [VOR_GERAETE, [111 + i * 2, 127.4]], prop: 'chazozra' },
       { b: ruf, d: OST },
-      { h: 9, min: 9, d: OST, clip: 'Trumpet' }, // Tekia, Terua, Tekia
+      { h: 9, min: 9, d: OST, clip: 'Trumpet', klang: 'tekiot' }, // Tekia, Terua, Tekia
       { h: 5, d: OST },
       { w: [VOR_GERAETE, GERAETE] },
     ]);
@@ -284,6 +284,9 @@ export function nisuchHaMajim({ a, D }) {
       d = blickZu(schale.stand, schale);
     if (u > 0.36 && u < 0.78)
       guss(m, [x + Math.sin(d) * 1.0, y + Math.cos(d) * 1.0, SCHALEN.z + 1.7], [schale.x, schale.y, SCHALEN.z + 0.35], farbe); // prettier-ignore
+    // Aus der »Nase« der Schale läuft es in das Loch im Altar und zu den Schitin; beide werden zugleich leer.
+    if (u > 0.42 && u < 0.96)
+      m.beam([schale.x, SCHALEN.z + 0.13, schale.y + 0.36], [schale.x, SCHALEN.z, schale.y + SCHALEN.loch], 0.035, farbe, 6, WASSER); // prettier-ignore
   }
 }
 /** Zweige an den Seiten des Altars, die Spitzen über ihn geneigt; Umgang einmal, am siebten Tag siebenmal (Sukka 4:5). */
@@ -419,13 +422,13 @@ export function simchaNacht({ a }, morgen) {
           v: 2.8,
         },
         { b: ruf, d: OST },
-        { h: 8, min: 8, d: OST, clip: 'Trumpet', n: 'oben' },
+        { h: 8, min: 8, d: OST, clip: 'Trumpet', klang: 'tekiot', n: 'oben' },
         { w: [[206.6, M + s]], v: 2 },
-        { h: 8, min: 8, d: OST, clip: 'Trumpet', n: 'stufe' },
+        { h: 8, min: 8, d: OST, clip: 'Trumpet', klang: 'tekiot', n: 'stufe' },
         { w: [[216, M + s]], v: 2 },
-        { h: 8, min: 8, d: OST, clip: 'Trumpet', n: 'hof' },
+        { h: 8, min: 8, d: OST, clip: 'Trumpet', klang: 'tekiot', n: 'hof' },
         { w: [[270, M + s]], v: 2.8 },
-        { h: 4, min: 4, d: OST, clip: 'Trumpet' },
+        { h: 4, min: 4, d: OST, clip: 'Trumpet', klang: 'tekia' },
         { w: [[325, M + s]], v: 2.8 },
         { h: 14, min: 14, d: WEST, starr: true, n: 'gewandt' }, // »Unsere Augen sind auf Ihn gerichtet«
         { w: [[333, M + s]], v: 2.4 },

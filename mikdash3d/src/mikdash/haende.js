@@ -3,7 +3,7 @@
 //
 // Belegt ist, womit und wie gehandelt wird, soweit es in daten/tamid.js steht. ANNAHME sind Haltung und Tempo der Hände.
 import { Mesh3D } from '../scene/mesh3d.js';
-import { FRISCH, WEINROT, glied, laib } from './blutdienst.js';
+import { FRISCH, RESTMUND, RESTORT, WEINMUND, WEINROT, glied, laib } from './blutdienst.js';
 import { garbe, kuppa } from './feld.js';
 import { FORMEN } from './geraete.js';
 import { GEWUERZE } from '../daten/ketoret.js';
@@ -690,9 +690,17 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
           (wein
             ? weich((u - 0.24) / 0.12) * (1 - weich((u - 0.78) / 0.12))
             : weich(s / 1.6) * (1 - weich((v - 0.86) / 0.14))),
-        // Der Strahl kommt aus dem Tagesablauf (blutlehre.js, weinguss); dort steht auch die Öffnung des Krugs.
-        p = wein ? [auge[0] + sin(d) * 0.72, stand.z + 1.55, auge[2] + cos(d) * 0.72] : P(0.08, -0.38, 1.35);
-      zeige(p, { kipp });
+        // Der Strahl kommt aus dem Tagesablauf (blutlehre.js, weinguss); dort, bei WEINMUND, ist die Öffnung des Krugs. Er
+        // neigt sich zur Seite, nach Westen, damit man das Loch sieht, in das der Wein fällt.
+        rest = Math.hypot(stand.x - RESTORT.stand[0], stand.y - RESTORT.stand[1]) < 0.4, // ebenso der Rest des Blutes
+        dorthin = wein ? -1.25 : rest ? -1.9 : d,
+        mund = wein ? WEINMUND : RESTMUND,
+        weit = wein ? 0.42 : 0.34,
+        p =
+          wein || rest
+            ? [mund[0] - sin(dorthin) * weit, mund[2] - 0.12, mund[1] - cos(dorthin) * weit]
+            : P(0.08, -0.38, 1.35);
+      zeige(p, { kipp }, dorthin);
       if (/^(misrak|basich)/.test(formen[0])) beide([p[0], p[1] + 0.1, p[2]], 0.3);
       else {
         const am = (seite, hoch) => p.map((w, i) => w + r[i] * seite + (i === 1 ? hoch : 0));

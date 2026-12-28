@@ -284,20 +284,20 @@ teils unbedeckt (Nedarim 30b); kurzes Hemd der Arbeiter; Rasse, Fell und Hörner
 Was am Altar geschieht, folgt dem hebräischen Text der Mischna, der Gemara und Rambams. Unter »Ort« stehen dazu acht
 Lehrtafeln, die den Vorgang an seiner Stelle zeigen (`src/mikdash/blutlehre.js`).
 
-| Was                          | Regel                                                                                                                                                        | Quelle                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
-| Tamid am Ring                | Vorder- und Hinterfuß zusammengefasst, Kopf nach Süden, Gesicht nach Westen; morgens an der Nordwestecke, abends an der Nordostecke, jeweils am zweiten Ring | Tamid 4:1                                                     |
-| Vier Handlungen              | Schechita, Empfangen mit der Rechten in einem Dienstgefäß, Hintragen zu Fuß, Sprengen                                                                        | Sewachim 2:1; 13a; 14b–15b                                    |
-| Ola, Schelamim, Toda, Ascham | zwei Würfe, die vier sind: Nordost, dann Südwest; jeder trifft beide Wände der Ecke, unterhalb des Fadens; an der Südostecke ist kein Jesod                  | Sewachim 5:4–7; 53b; Rambam, Maase HaKorbanot 5:6             |
-| Chatat                       | vier Gaben mit dem Finger an die Hörner: Südost, Nordost, Nordwest, Südwest; der Finger wird jedes Mal neu eingetaucht                                       | Sewachim 5:3; Rambam, Maase HaKorbanot 5:7–10                 |
-| Bechor, Maaser, Pessach      | eine Gabe, gegossen, an einer der drei Ecken mit Jesod                                                                                                       | Sewachim 5:8; Rambam, Maase HaKorbanot 5:17                   |
-| Vogel                        | Chatat unten im Südwesten, der Rest am Jesod ausgedrückt; Ola oben im Südosten                                                                               | Sewachim 6:2–5; Kinnim 1:1                                    |
-| Innere Chatot                | der Rest auf den westlichen Jesod des äußeren Altars                                                                                                         | Sewachim 5:1–2; Rambam, Maase HaKorbanot 5:11                 |
-| Rest der äußeren Gaben       | südlicher Jesod, durch zwei Löcher zum Kidron                                                                                                                | Sewachim 5:3; Middot 3:2; Joma 5:6                            |
-| Enthäuten                    | erst nach dem Sprengen, am Haken hängend; danach auf die Marmortische                                                                                        | Tamid 4:2; Middot 3:5; Rambam, Maase HaKorbanot 5:18          |
-| Tenufa                       | im Osten, die Hände darunter, hin und her, hinauf und hinab                                                                                                  | Menachot 5:5–6; 61a–62a; Rambam, Maase HaKorbanot 9:6–8       |
-| Mincha                       | Hagascha an die Südwestecke, Kemiza; das Mehl zu Ola und Schelamim ohne beides und ganz aufs Feuer                                                           | Sota 14b; Sewachim 6:1–2; Rambam, Maase HaKorbanot 2:1; 13:12 |
-| Wein                         | oben im Südwesten mit erhobener Hand auf den Jesod gegossen; an Sukkot in zwei silberne Schalen, westlich Wasser, östlich Wein                               | Sewachim 6:2; Sukka 4:9; Rambam, Maase HaKorbanot 2:1         |
+| Was                          | Regel                                                                                                                                                                         | Quelle                                                        |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Tamid am Ring                | Vorder- und Hinterfuß zusammengefasst, Kopf nach Süden, Gesicht nach Westen; morgens an der Nordwestecke, abends an der Nordostecke, jeweils am zweiten Ring                  | Tamid 4:1                                                     |
+| Vier Handlungen              | Schechita, Empfangen mit der Rechten in einem Dienstgefäß, Hintragen zu Fuß, Sprengen                                                                                         | Sewachim 2:1; 13a; 14b–15b                                    |
+| Ola, Schelamim, Toda, Ascham | zwei Würfe, die vier sind: Nordost, dann Südwest; jeder trifft beide Wände der Ecke, unterhalb des Fadens; an der Südostecke ist kein Jesod                                   | Sewachim 5:4–7; 53b; Rambam, Maase HaKorbanot 5:6             |
+| Chatat                       | vier Gaben mit dem Finger an die Hörner: Südost, Nordost, Nordwest, Südwest; der Finger wird jedes Mal neu eingetaucht                                                        | Sewachim 5:3; Rambam, Maase HaKorbanot 5:7–10                 |
+| Bechor, Maaser, Pessach      | eine Gabe, gegossen, an einer der drei Ecken mit Jesod                                                                                                                        | Sewachim 5:8; Rambam, Maase HaKorbanot 5:17                   |
+| Vogel                        | Chatat unten im Südwesten, der Rest am Jesod ausgedrückt; Ola oben im Südosten                                                                                                | Sewachim 6:2–5; Kinnim 1:1                                    |
+| Innere Chatot                | der Rest auf den westlichen Jesod des äußeren Altars                                                                                                                          | Sewachim 5:1–2; Rambam, Maase HaKorbanot 5:11                 |
+| Rest der äußeren Gaben       | südlicher Jesod, durch zwei Löcher zum Kidron                                                                                                                                 | Sewachim 5:3; Middot 3:2; Joma 5:6                            |
+| Enthäuten                    | erst nach dem Sprengen, am Haken hängend; danach auf die Marmortische                                                                                                         | Tamid 4:2; Middot 3:5; Rambam, Maase HaKorbanot 5:18          |
+| Tenufa                       | im Osten, die Hände darunter, hin und her, hinauf und hinab                                                                                                                   | Menachot 5:5–6; 61a–62a; Rambam, Maase HaKorbanot 9:6–8       |
+| Mincha                       | Hagascha an die Südwestecke, Kemiza; das Mehl zu Ola und Schelamim ohne beides und ganz aufs Feuer                                                                            | Sota 14b; Sewachim 6:1–2; Rambam, Maase HaKorbanot 2:1; 13:12 |
+| Wein                         | oben im Südwesten mit erhobener Hand auf den Jesod gegossen, der Strahl trifft das vordere der zwei Löcher; an Sukkot in zwei silberne Schalen, westlich Wasser, östlich Wein | Sewachim 6:2; Sukka 4:9; Rambam, Maase HaKorbanot 2:1         |
 
 **Zum Vergleich gelesen:** die drei ausgearbeiteten Sammlungen des Projekts, `korbanot-bamikdash`,
 `Nigunei-HaMo-adim-veSeder-Ha-Avodot` und `Ge-ulla-Mikdasch`. Übernommen wird daraus nur, was dort als bestätigt
@@ -347,10 +347,18 @@ Schritt nimmt man den Platz des Kohen ein, der ihn an diesem Tag im Tagesablauf 
 | Glut              | mit Silber geschöpft, unten in Gold umgeschüttet; was danebenfällt, kehrt man in den Kanal                      | Tamid 5:5; Joma 4:4              |
 | Magrefa           | zwischen Ulam und Altar geworfen; in Jerusalem hört man den anderen nicht                                       | Tamid 5:6                        |
 | Ketoret           | auf den Ruf des Memune, von hinten beginnend, sanft wie einer, der feines Mehl siebt; niemand sonst ist im Haus | Tamid 6:3; Rambam, Temidin 3:3–9 |
-| Wein              | an der Südwestecke auf den Jesod; der Segan schwenkt die Tücher, das Lied beginnt                               | Tamid 7:3; Bamidbar 28:7         |
+| Wein              | an der Südwestecke in das Loch auf dem Jesod; der Segan schwenkt die Tücher, das Lied beginnt                   | Tamid 7:3; Bamidbar 28:7         |
 
 **Reihenfolge:** Wo Mischna und Rambam (Temidin 6:1–5) verschieden ordnen, gilt hier die Mischna. Die zwei Lampen stehen nach
 Abba Schaul und Rambam vor dem Ketoret; Tamid 6:1 zählt sie erst beim Eintritt zum Ketoret.
+
+**Zahl der Töne beim Lied:** Nach jedem der drei Abschnitte bläst man Tekia, Terua, Tekia, zusammen neun (Bartenura zu Sukka 5:5;
+Rambam, Temidin 6:5). Die drei Töne auf dem Marmortisch zählen nicht dazu; sie rufen nur, auf die Tücher des Segan zu sehen
+(Tosafot Jom Tow zu Tamid 7:3). Nach Tosafot bläst man am Anfang jedes Abschnitts, dann sind die drei vom Marmortisch schon die ersten.
+
+**Wohin der Wein fließt:** gezeigt nach Rambam (Maasse HaKorbanot 2:1): von oben auf den Jesod, an der Ecke mit den zwei Löchern, und
+hinab in die Schitin; ebenso Bartenura zu Tamid 7:3 (»Ort der Löcher«). Nach Raschi (Sukka 48b–49a) ist ein Loch oben im Altar, und
+aller Wein des Jahres fließt dort hinab; so ist es an Sukkot unter den beiden silbernen Schalen zu sehen. Größe und Form: Annahme.
 
 **Annahmen:** das Tempo jeder Handlung und die Haltung der Hände; von welchem Dach man nach der Morgenröte sieht; welche zwei
 Lampen »die östlichen« sind, wenn der Leuchter von Norden nach Süden steht (hier die mittlere und ihre Nachbarin); Tonhöhe der

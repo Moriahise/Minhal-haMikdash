@@ -4,6 +4,7 @@
 // Was die Schritte sagen: daten/; wann es weitergeht: kern/rollen/tamid.js; was die Hände tun: mikdash/haende.js.
 import { AUGE } from '../../mikdash/szene.js';
 import { zeichneHaende } from '../../mikdash/haende.js';
+import { merkeKlang } from './torklang.js';
 import { ECHTZEIT, sim } from '../../simulation/engine.js';
 import { neu, schreibe, setze, zeichen } from '../betrachten/hilfen.js';
 import { erzeugeAufgabe } from './aufgabe.js';
@@ -300,6 +301,7 @@ export function erzeugeTamidspiel({ eltern, dienst, kern, gang, stelle, ton, sel
       if (tut && mitLaut && s().klang && seit > (s().klangNach ?? 0)) {
         mitLaut = false;
         const [x, h, y] = kamera.auge;
+        merkeKlang(s().klang);
         ton?.einmal(s().klang, { x: x + Math.sin(kamera.d) * 2, y: y + Math.cos(kamera.d) * 2, z: h });
       }
       zeichneHaende(netz, { kamera: { ...kamera, neige: kamera.neige + hebt }, schritt: s(), stand: AUGE.steht ? { ...letzter, geht: false } : letzter, tut, s: seit, zeit: jetzt() }); // prettier-ignore

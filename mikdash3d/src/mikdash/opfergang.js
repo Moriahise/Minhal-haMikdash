@@ -16,6 +16,7 @@ import {
   HOERNER,
   HORNFOLGE,
   RESTORT,
+  restguss,
   STAND,
   WEINORT,
   amBoden,
@@ -270,7 +271,7 @@ export function erzeugeOpfergang() {
       if (u < 0) return;
       const p = RESTORT.stand;
       if (u < 14) steh(ID, ...p, { clip: 'Pour', seit: Math.min(5, u), prop: u < 2.4 ? ['misrak', 'blut'] : 'misrak', dreh: blickZu(p, RESTORT) }); // prettier-ignore
-      if (u > 1.8 && u < 3.6) guss(m, [p[0] - 0.1, p[1] - 1.05, HOEHE.kohanim + 1.75], [RESTORT.x + 0.15, RESTORT.y + 0.1, ALTAR.z + ALTAR.jesod]); // prettier-ignore
+      if (u > 1.8 && u < 3.6) restguss(m);
       if (u > 2) rest(m, (u - 2) / 2, 0.3);
     }
     function traegtBlut(th) {

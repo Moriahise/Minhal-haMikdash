@@ -162,7 +162,7 @@ export const ORTE = [
     'Nesachim · Weinopfer',
     'נסכים',
     [135, 89.5, 25],
-    'Zu jeder Ola und zu Schelamim vom Vieh gehören Wein und Mehl: ein viertel Hin zum Lamm, ein drittel zum Widder, ein halbes zum Stier. Der Wein kommt nicht aufs Feuer: Der Kohen steht oben am südwestlichen Horn, hebt die Hand und gießt ihn auf den Jesod; von dort fließt er in die Schitin. Dazu singen die Levi’im. An Sukkot wird in die beiden silbernen Schalen gegossen, westlich Wasser, östlich Wein.',
+    'Zu jeder Ola und zu Schelamim vom Vieh gehören Wein und Mehl: ein viertel Hin zum Lamm, ein drittel zum Widder, ein halbes zum Stier. Der Wein kommt nicht aufs Feuer: Der Kohen steht oben am südwestlichen Horn, hebt die Hand und gießt ihn auf den Jesod, dorthin, wo die Löcher sind; von dort fließt er in die Schitin (so Rambam). Dazu singen die Levi’im. An Sukkot wird in die beiden silbernen Schalen gegossen, westlich Wasser, östlich Wein; durch ihre »Nase« läuft es auf den Altar und in ein Loch. Nach Raschi nimmt aller Wein des Jahres diesen Weg.',
     'Bamidbar 15:1–12; Tamid 7:3; Sewachim 6:2; Sukka 4:9; Rambam, Maase HaKorbanot 2:1; 2:4',
     { abstand: 28, yaw: 2.6, pitch: 0.45 },
   ],
