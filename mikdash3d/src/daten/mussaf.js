@@ -630,7 +630,7 @@ export const MUSSAF_ROSCH = {
       kapitel: 3,
       titel: 'Die Fettteile der Chatat',
       he: 'אֵמוּרִים',
-      wer: 6620,
+      wer: 6626,
       als: 'der die Fettteile trägt',
       um: [MUSAF, 500],
       bei: { n: 'wirft', halt: 0.02 },

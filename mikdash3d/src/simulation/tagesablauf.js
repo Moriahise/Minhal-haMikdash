@@ -258,6 +258,11 @@ function sunlight(iso) {
     noon = 12 + offset - 35.235 / 15;
   return { rise: noon - length / 2, set: noon + length / 2, length };
 }
+/**
+ * Eine Gruppe am Korban Pessach: lang = Stunden vom Eintreten bis zum Eintreten der nächsten, zu und auf = welcher Teil davon
+ * vergeht, bis sich die Tore schließen und wieder öffnen (Pesachim 5:5). Zeiten: Annahme
+ */
+export const KITA = { lang: 0.42, zu: 0.16, auf: 0.86 };
 function schedule(p) {
   const f = p.fest,
     c = f.code,
@@ -385,16 +390,26 @@ function schedule(p) {
       'Schematische Abschlussphase des Nachmittags-Tamid mit Mincha und Nesachim.',
       'Pesachim 5:1',
     );
-    if (c.includes('erevpesach') || c.includes('pesachsheni'))
+    if (c.includes('erevpesach'))
       for (let i = 0; i < 3; i++)
         put(
-          sr + (hour + 1.25) * sh + i * 0.33,
+          sr + (hour + 1.25) * sh + i * KITA.lang,
           `Korban Pesach · Gruppe ${i + 1}`,
           'altar',
           'Drei Kitot mit Hallel; Besucherzahlen und Dauer sind illustrative Modellwerte.',
           'Pesachim 5:5–7',
           'levi',
         );
+    // »Das zweite Pessach nicht in drei Gruppen«, aber mit Hallel (Tosefta Pesachim 4:10; Mischna 9:3)
+    if (c.includes('pesachsheni'))
+      put(
+        sr + (hour + 1.25) * sh,
+        'Korban Pesach Sheni',
+        'altar',
+        'Eine einzige Gruppe mit Hallel; Besucherzahl und Dauer sind illustrative Modellwerte.',
+        'Bamidbar 9:10–12; Pesachim 9:3; Tosefta Pesachim 4:10',
+        'levi',
+      );
     put(
       Math.min(ss - 0.4, sr + (hour + 1.1) * sh),
       'Ketoret & Menora · Abend',
@@ -430,8 +445,24 @@ function schedule(p) {
       'Zwei Weizenbrote am Shavuot. Private Bikkurim-Gaben laufen als eigene Lernreise ab.',
       'Vayikra 23:17–19; Menachot 11',
     );
-  if (c.includes('omer'))
+  if (c.includes('omer')) {
+    // Gebracht und zubereitet wird er in der Nacht (Menachot 10:4); hier, sobald die Tore der Asara offen stehen. Uhrzeit: Annahme
+    put(
+      sr - 2.6,
+      'Omer · Zubereitung in der Nacht',
+      'altar',
+      'Schlagen mit Rohren, Rösten im Abuw, Ausbreiten im Wind, Mahlen, dreizehn Siebe: ein Isaron bleibt.',
+      'Menachot 10:4; Rambam Temidin 7:12',
+    );
     put(sr + 2.6, 'Minchat HaOmer', 'altar', DATA.checklisten.omer.schritte[2], 'Vayikra 23:10–14; Menachot 10');
+    put(
+      sr + 2.65,
+      'Keves HaOmer',
+      'altar',
+      'Das Lamm als Ola, mit doppelter Mincha (zwei Isaron) und einem Viertel Hin Wein.',
+      'Vayikra 23:12–13; Menachot 89b; Rambam Temidin 9:9',
+    );
+  }
   if (f.shabbat) {
     put(
       12.2,
@@ -465,6 +496,14 @@ function schedule(p) {
     'guard',
   );
   const tomorrow = festInfo(addDays(p.iso, 1));
+  if (tomorrow.code.includes('omer'))
+    put(
+      ss + 0.75,
+      'Ketzirat HaOmer · Schnitt in der Nacht',
+      'altar',
+      'Drei Boten des Beit Din schneiden mit drei Sicheln in drei Körbe. Auf jede Frage antwortet das Volk dreimal.',
+      'Menachot 10:1–3; Rambam Temidin 7:10–11',
+    );
   if (tomorrow.code.includes('sukkot') && !tomorrow.shabbat && !tomorrow.yomTov)
     put(
       ss + 1.2,

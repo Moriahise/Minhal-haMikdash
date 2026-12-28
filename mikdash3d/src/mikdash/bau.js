@@ -20,8 +20,11 @@ import {
   ULAMSTUFEN,
   WAND,
   bergboden,
+  talboden,
+  talhoehe,
 } from './masse.js';
 import { baueMikwen, freiVonBaeumen } from './mikwen.js';
+import { baueFeld, freiFuersFeld } from './feld.js';
 import { RESTORT, SCHALEN } from './blutdienst.js';
 import { KIJOR } from './geraetekarten.js';
 import { ORTE } from './orte.js';
@@ -232,30 +235,6 @@ function vorhang(m, x, y0, y1, z0, z1, quer = true) {
     : m.beam([y0 - 0.5, z1 + 0.2, x], [y1 + 0.5, z1 + 0.2, x], 0.22, F.gold, 8, GOLDM);
 }
 
-// Kidrontal im Osten, Ölberg gegenüber, Gehinnom im Süden – nur die Lage, keine Vermessung
-function hoehe(x, y) {
-  const dx = Math.max(BERG.x0 - x, 0, x - BERG.x1),
-    dy = Math.max(BERG.y0 - y, 0, y - BERG.y1),
-    d = Math.hypot(dx, dy),
-    g = (t) => t * t * (3 - 2 * t),
-    s = (a, b, v) => g(Math.max(0, Math.min(1, (v - a) / (b - a))));
-  const ost = s(0, 160, x - BERG.x1),
-    sued = s(0, 220, y - BERG.y1),
-    west = s(0, 200, BERG.x0 - x),
-    nord = s(0, 200, BERG.y0 - y);
-  let z = -8 - 52 * ost - 30 * sued - 14 * west * (1 - s(150, 420, BERG.x0 - x)) - 4 * nord;
-  z += 128 * s(210, 520, x - BERG.x1) * (0.82 + 0.18 * Math.cos((y - 120) / 260));
-  z += d > 20 ? 3 * Math.sin(x * 0.021) * Math.cos(y * 0.017) + 1.6 * Math.sin(x * 0.051 + y * 0.043) : 0;
-  return z;
-}
-/** Höhe des gezeichneten Talbodens: Er besteht aus Dreiecken über einem Netz von 30 Ellen. */
-function talboden(x, y) {
-  const x0 = -640 + 30 * Math.floor((x + 640) / 30),
-    y0 = -640 + 30 * Math.floor((y + 640) / 30),
-    [u, v] = [(x - x0) / 30, (y - y0) / 30],
-    [a, b, c, d] = [hoehe(x0, y0), hoehe(x0, y0 + 30), hoehe(x0 + 30, y0 + 30), hoehe(x0 + 30, y0)];
-  return v >= u ? a + (b - a) * v + (c - b) * u : a + (d - a) * u + (c - d) * v;
-}
 function gelaende(m) {
   const X = [],
     Y = [];
@@ -263,8 +242,8 @@ function gelaende(m) {
   for (let v = -640; v <= 1000; v += 30) Y.push(v);
   const farbe = (x, y, z) => (z < -45 ? '#b9b281' : '#c4b78a'),
     N = (x, y) => {
-      const a = hoehe(x + 4, y) - hoehe(x - 4, y),
-        b = hoehe(x, y + 4) - hoehe(x, y - 4),
+      const a = talhoehe(x + 4, y) - talhoehe(x - 4, y),
+        b = talhoehe(x, y + 4) - talhoehe(x, y - 4),
         l = Math.hypot(a, 8, b);
       return [-a / l, 8 / l, -b / l];
     };
@@ -278,7 +257,7 @@ function gelaende(m) {
           [u, v],
           [u, y],
         ],
-        p = E.map(([a, b]) => [a, hoehe(a, b), b]),
+        p = E.map(([a, b]) => [a, talhoehe(a, b), b]),
         n = E.map(([a, b]) => N(a, b)),
         c = farbe(x, y, p[0][1]);
       for (const [q, r, s] of [
@@ -290,6 +269,7 @@ function gelaende(m) {
         [q, r, s].forEach((e, k) => m.data.splice(start + k * 10 + 3, 3, ...n[e]));
       }
     }
+  baueFeld(m);
   let s = 5;
   const z = () => ((s = (s * 16807) % 2147483647), s / 2147483647);
   for (let i = 0; i < 300; i++) {
@@ -299,11 +279,11 @@ function gelaende(m) {
       art: z() < 0.86 ? 'olive' : 'zeder',
       x,
       y,
-      z: hoehe(x, y) - 0.3,
+      z: talhoehe(x, y) - 0.3,
       seed: i,
       k: 1.9 + z() * 1.1,
     };
-    if (!freiVonBaeumen(x, y)) m.fuege('baeume', baum);
+    if (!freiVonBaeumen(x, y) && !freiFuersFeld(x, y)) m.fuege('baeume', baum);
   }
   for (let i = 0; i < 90; i++) {
     const x = -560 + z() * 900,
@@ -312,7 +292,7 @@ function gelaende(m) {
       art: z() < 0.7 ? 'olive' : 'rund',
       x,
       y,
-      z: hoehe(x, y) - 0.3,
+      z: talhoehe(x, y) - 0.3,
       seed: 400 + i,
       k: 1.8 + z() * 0.9,
     };

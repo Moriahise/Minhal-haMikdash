@@ -11,7 +11,9 @@ import { ALTAR, ASARA, HOEHE, standhoehe } from './masse.js';
 import { BODEN, plaetzeDerMikwe, zeichneTuch } from './mikwen.js';
 import { fackelflamme } from '../scene/fackel.js';
 import { aufWeg, laenge } from './handlung.js';
-import { WACHT, baueTageslauf, zeigeMussaf, zeigeTamid } from './tageslauf.js';
+import { WACHT, baueTageslauf, zeigeMussaf, zeigeOmer, zeigeTamid } from './tageslauf.js';
+import { istGeschnitten, zeigeFeld } from './feld.js';
+import { zeigePessach } from './pessach.js';
 import { zeigeLehre } from './blutlehre.js';
 import { parochetspur, zeichneStaender } from './innenblut.js';
 import { lage as geraetelage } from './geraete.js';
@@ -505,6 +507,7 @@ const SZENEN = [
     /Evarim|Darbringung|Musaf|Nesachim|Shtei HaLechem|Omer/,
     (ev) => {
       if (/^Musaf/.test(ev.title) && zeigeMussaf({ m, steh, tier, kammern }, t, plan)) return;
+      if (/Omer/.test(ev.title)) return zeigeOmer({ m, steh, tier, kammern, iso: sim.iso }, t, ev.title);
       altardienst(9, 'gefaess');
       // Nissuch: links hinauf, zum südwestlichen Horn und auf demselben Weg zurück (Sewachim 6:3)
       geh(
@@ -717,8 +720,8 @@ function gesang(ev) {
   // Ablauf Tamid 7:3 in einer Schleife: Tekia, Gesang, Tekia mit Niederwerfung
   const s = t % 36,
     singt = s > 6 && s < 24;
-  niederwerfen = s >= 24 ? Math.min(0.999, (s - 24) / 12) || 0.001 : 0;
   const hallel = /Pesach|Hallel/.test(ev.title);
+  niederwerfen = s >= 24 && !hallel ? Math.min(0.999, (s - 24) / 12) || 0.001 : 0;
   leviim(singt, chalilTag());
   // Zwei Kohanim mit silbernen Trompeten auf dem Marmortisch
   for (const i of [0, 1])
@@ -728,6 +731,7 @@ function gesang(ev) {
       prop: 'chazozra',
       dreh: OST,
     });
+  if (hallel) return void zeigePessach({ m, steh, tier, kammern }, t); // Kein Wein: Zum Pessach gehören keine Nesachim (Rambam, Korban Pesach 1:12)
   // Der Segan auf dem Horn schwenkt das Tuch, der Kohen am südwestlichen Horn gießt
   steh(3404, 141, 90.2, {
     clip: s > 5 && s < 9 ? 'Wave' : 'Idle',
@@ -736,28 +740,6 @@ function gesang(ev) {
   });
   steh(3405, 137, 90.2, { clip: 'CarryIdle', prop: 'gefaess', dreh: WEST });
   altardienst(2);
-  if (hallel) {
-    // Reihen der Kohanim mit goldenen und silbernen Gefäßen (Pessachim 5:5–6)
-    for (const r of [0, 1, 2])
-      reihe(3500 + r * 20, 12, (id, i) =>
-        steh(id, 134 + r * 7, 20 + i * 3.1, {
-          clip: 'CarryIdle',
-          prop: 'gefaess',
-          dreh: i % 2 ? SUED : NORD,
-        }),
-      );
-    reihe(3600, 54, (id, i) => {
-      const x = 14 + (i % 18) * 5.4,
-        y = i < 27 ? 5 + Math.floor(i / 9) * 4 : 118 + Math.floor((i - 27) / 9) * 4;
-      steh(id, x, y, {
-        role: 'visitor',
-        frau: false,
-        clip: i % 3 ? 'Idle' : 'Pray',
-        dreh: OST,
-      });
-      if (i % 4 === 0) tier('sheep', 100 + i, x + 2, y + 1.4, OST);
-    });
-  }
 }
 function chalilTag() {
   const c = plan.fest.code;
@@ -950,6 +932,7 @@ export function baueDienst(zeit, ev, liste, lage = 'mischna', uhr = sim, lehre =
     jk = plan.fest.code.includes('yk') && ev.type === 'gadol';
   altarfeuer(tag ? 1 : 0.85);
   zeigeLehre({ m, steh }, lehre, t);
+  if (!wirklich && !/^Ketzirat/.test(ev.title)) zeigeFeld(m, sim.iso, () => istGeschnitten(sim.iso, h));
   if (wirklich) {
     baueTageslauf(
       { m, steh, tier, instrumente: LEVI_INSTRUMENTE, chalil: chalilTag(), kammern, feier },

@@ -61,7 +61,7 @@ import {
 } from './szene.js';
 
 /** Zwei Kohanim mit silbernen Trompeten auf dem Marmortisch; bei jedem Ruf Tekia, Terua, Tekia. */
-function blaeser(id, rufe, bis) {
+export function blaeser(id, rufe, bis) {
   for (const i of [0, 1])
     zeige(id + i, rufe[0] - 24 + i, bis + 60, KAMMER, [
       { w: [VOR_KAMMER, [134.6 - i, 123], [134.6, 109]], v: 3.2, prop: 'chazozra' },
@@ -556,33 +556,6 @@ const tenufa = (x, y, prop) => [
   { h: 1.5, min: 1, d: WEST },
   { h: 8, min: 8, d: WEST, clip: 'Tenufa', einmal: 8, n: 'tenufa' },
 ];
-export function omer({ a, D }) {
-  if (T < a || T > a + max(D, 240) + 100) return;
-  // Öl und Weihrauch, Tenufa im Osten, Hagascha im Westen, Kemiza, aufs Feuer (Menachot 10:4; 5:6)
-  zeige(3950, a + 2, a + max(D, 200), KAMMER, [
-    { w: [VOR_KAMMER, [168.6, 122], [168.6, 76]], prop: 'gefaess' },
-    { h: 12, min: 5, d: WEST, clip: 'Work', n: 'mischt' },
-    ...tenufa(168.6, 76, 'gefaess'),
-    {
-      w: [
-        [168.6, 122],
-        [160, 126],
-        [133, 122],
-        [131.6, 93.6],
-      ],
-    },
-    { h: 5, min: 3, d: OST, n: 'hagascha' },
-    { h: 6, min: 3, d: OST, clip: 'Work', n: 'kemiza' },
-    { w: [[132.4, 122], [146, 126.6], ...HINAUF, [152.4, 82], [151.6, 75]], prop: 'kaf' },
-    { h: 5, min: 3, d: OST, clip: 'Work', prop: undefined, n: 'feuer' },
-    { w: [[151.6, 83], [147, 90.4], ...HINAB, ...HEIM] },
-  ]);
-  zeige(3951, a + 4, a + max(D, 200), KAMMER, [
-    { w: [VOR_KAMMER, [170.2, 122], [170.2, 78.4]], prop: 'gefaess' },
-    { h: 34, min: 12, d: WEST - 0.8 },
-    { w: [[170.2, 122], VOR_KAMMER, KAMMER] },
-  ]);
-}
 /** Zwei Brote über den zwei Lämmern, Tenufa im Osten (Menachot 5:6); danach die Lämmer im Norden, die Brote den Kohanim. */
 export function schteiHaLechem({ a, D }) {
   if (T < a - 90 || T > a + D + 240) return;
@@ -640,125 +613,6 @@ export function schteiHaLechem({ a, D }) {
       { w: [[170.8, 74], [170.8, 124], VOR_KAMMER, KAMMER] },
     ]);
   });
-}
-
-// ---------- Korban Pessach (Pessachim 5:5–7) ----------
-/** Drei Gruppen nacheinander; Reihen von Kohanim reichen die Schalen weiter, die Levi’im sagen das Hallel (Tosefta Pessachim 4). */
-export function korbanPessach(gruppen, bis) {
-  const g = gruppen.map(({ a }, i) => [a, gruppen[i + 1]?.a ?? min(bis, a + (a - gruppen[i - 1].a))]);
-  const anfang = g[0][0],
-    schluss = g.at(-1)[1];
-  const voll = (a, e) => a + min(60, (e - a) * 0.33), // der Hof ist voll, die Tore schließen
-    fertig = (a, e) => e - min(70, (e - a) * 0.34),
-    hallel = { bis: schluss, teile: g.map(([a, e]) => [voll(a, e) + 10, fertig(a, e)]) }; // wann die Levi’im singen
-  if (T < anfang - 45 || T > schluss + 120) return hallel;
-  const REIHEN = [139.8, 149, 158.2]; // zwischen den Ringen
-  REIHEN.forEach((x, r) =>
-    reihe(9, (j) => {
-      const y = 29.4 + j * 3.45;
-      // Welle: die volle Schale wandert zum Altar, die leere zurück
-      const jetzt = g.some(([a, e]) => T > voll(a, e) + 12 && T < fertig(a, e)),
-        welle = floor(T / 1.1),
-        hat = jetzt && ((welle - j) % 5 === 0 || (welle + j) % 5 === 2),
-        letzter = j === 8 && hat;
-      zeige(3900 + r * 9 + j, anfang - 40 + (8 - j) * 0.9 + r * 0.3, schluss + 100, KAMMER, [
-        {
-          w: [VOR_KAMMER, [170.4, 124], [170.4, 57.6 - r * 0.5], [x, 57.6], [x, y]].filter(
-            (p, k, l) => !(k === l.length - 1 && j === 8),
-          ),
-          v: 3.6,
-        },
-        {
-          b: schluss - 6 + j * 0.6,
-          d: SUED,
-          starr: true,
-          prop: hat ? 'gefaess' : undefined,
-          clip: letzter ? 'Work' : undefined,
-        },
-        { w: [[x, 57.6], [170.4, 57.6], [170.4, 124], VOR_KAMMER, KAMMER], prop: undefined },
-      ]);
-    }),
-  );
-  g.forEach(([a, e], nr) => {
-    const zu = voll(a, e),
-      aus = fertig(a, e);
-    if (T < a || T > e + 60) return;
-    const lang = 24,
-      je = max(1, min(6, floor((aus - zu - 14) / lang)));
-    reihe(24, (i) => {
-      const r = i % 3,
-        dran = floor(i / 3), // der Wievielte in seiner Reihe
-        tor = i % 2 ? KORBANTOR : NIZOZ,
-        rein =
-          i % 2
-            ? [
-                [80, 7],
-                [113, 9.4],
-              ]
-            : [[122, 6]],
-        wart = [114.4 + (i % 6) * 2, 13 + floor(i / 6) * 3.9],
-        x = REIHEN[r],
-        opfert = dran < je,
-        t0 = zu + 12 + dran * lang,
-        zumPlatz = [
-          [126.4, 28.2 - (i % 2)],
-          [x - 4.6, 27.2],
-          [x - 2.4, 27.8],
-        ],
-        kommt = a + 1 + floor(i / 2) * 1.2;
-      zeigeTier(i % 4 ? 'sheep' : 'goat', 900 + nr * 30 + i, kommt - 0.8, opfert ? t0 + 14 : e + 60, tor, [
-        { w: [...rein, [wart[0] - 1.6, wart[1] + 0.5]], v: 3 },
-        ...(opfert
-          ? [
-              { b: t0 - 11, d: OST },
-              { w: [...zumPlatz.slice(0, 2), [x - 2.2, 29.6]], v: 3 },
-              { b: t0 + 14, d: OST },
-            ]
-          : [
-              { b: aus + i * 0.6, d: OST },
-              { w: [...[...rein].reverse(), tor], v: 3 },
-            ]),
-      ]);
-      zeige(
-        4300 + nr * 30 + i,
-        kommt,
-        e + 60,
-        tor,
-        [
-          { w: [...rein, wart], v: 3 },
-          ...(opfert
-            ? [
-                { b: t0 - 11, d: OST },
-                { w: zumPlatz, v: 3 },
-                { b: t0 + 15, d: OST },
-                { w: [[134 + ((i * 5) % 30), 26.4]], v: 2.6 }, // zu den Tischen und Haken im Norden (Middot 3:5)
-                { b: aus + i * 0.6, d: NORD, clip: 'Work' },
-                { w: [[126.4, 26], [126.4, 16], ...[...rein].reverse(), tor], v: 3.2 },
-              ]
-            : [
-                { b: aus + i * 0.6, d: OST },
-                { w: [...[...rein].reverse(), tor], v: 3 },
-              ]),
-        ],
-        { role: 'visitor', frau: false },
-      );
-    });
-    // zwei Kohanim am oberen Ende jeder Reihe
-    reihe(6, (i) => {
-      const x = REIHEN[floor(i / 2)] + (i % 2 ? 1.9 : -0.2);
-      zeige(3930 + (nr % 2) * 6 + i, zu - 24 + i * 0.4, e + 60, KAMMER, [
-        { w: [VOR_KAMMER, [171.2, 124], [171.2, 27], [x + 1, 26.6], [x, i % 2 ? 30.8 : 26.9]], v: 4.4 },
-        { b: aus + 4 + i * 0.5, d: i % 2 ? -1.9 : SUED },
-        { w: [[x + 1.4, 26.6], [171.2, 27], [171.2, 124], VOR_KAMMER, KAMMER], v: 3.4 },
-      ]);
-    });
-  });
-  blaeser(
-    3866,
-    g.map(([a, e]) => voll(a, e)),
-    schluss,
-  );
-  return hallel;
 }
 
 // ---------- Werkarbeiten und Sammlungen am frühen Nachmittag ----------

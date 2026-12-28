@@ -399,6 +399,12 @@ function tagesplan(iso) {
       info: true,
       mekor: 'Pesachim 5:5–7',
     });
+  if (c.includes('pesachsheni'))
+    items.push({
+      titel: 'Korban Pesach Sheni – eine Gruppe, mit Hallel (für Unreine und Ferne vom 14. Nissan)',
+      info: true,
+      mekor: 'Bamidbar 9:9–14; Pesachim 9:1–3; Tosefta Pesachim 4:10',
+    });
 
   addGroup(items, 'Tamid shel Bein HaArbayim (עולה)', { keves: 1 }, DATA.daily.tamid.mekor);
   items.push({
@@ -869,7 +875,7 @@ export {
 
 /** Woraus der Mussaf heute besteht, in der Reihenfolge der Darbringung; null an Festen, die noch keinen eigenen Ablauf haben */
 export function mussafVon({ items }) {
-  const was = { 'Musaf Schabbat': 'schabbat', 'Musaf Rosh Chodesh': 'rosch' },
+  const was = { 'Musaf Schabbat': 'schabbat', 'Musaf Rosh Chodesh': 'rosch', 'Musaf Pesach': 'pessach' },
     teile = items.filter((p) => /^Musaf/.test(p.titel));
   return teile.length && teile.every((p) => was[p.titel]) ? teile.map((p) => ({ was: was[p.titel], tiere: p })) : null;
 }

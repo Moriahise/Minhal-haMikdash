@@ -76,7 +76,100 @@ function laub(name) {
   };
   return m;
 }
+/** Ein Fleck Gerste von zwei auf zwei Ellen; gebunden = ein Büschel, stoppel = was nach dem Schnitt steht */
+function gerste({ gebunden = false, stoppel = false } = {}) {
+  const r = zufall(gebunden ? 41 : 31),
+    halme = [],
+    aehren = [],
+    n = leicht ? 11 : gebunden ? 42 : 34,
+    dick = leicht ? 0.045 : 0.022,
+    farbe = (g, hell) => {
+      const c = new THREE.Color(hell),
+        a = new Float32Array(g.attributes.position.count * 3);
+      for (let i = 0; i < a.length; i += 3) a.set([c.r, c.g, c.b], i);
+      return g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+    };
+  // Ein Halm ist ein schmales Band aus zwei Stücken, eine Ähre ein gekreuztes Blatt mit Grannen.
+  const band = (p, breit, w, ton) => {
+    const pos = [],
+      idx = [];
+    p.forEach(([x, y, z], i) => {
+      const b = breit[i] ?? breit.at(-1);
+      pos.push(x - Math.cos(w) * b, y, z - Math.sin(w) * b, x + Math.cos(w) * b, y, z + Math.sin(w) * b);
+      if (i) idx.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i, 2 * i - 1, 2 * i + 1);
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    // Licht von oben, wie es auf ein dichtes Feld fällt
+    g.setAttribute(
+      'normal',
+      new THREE.Float32BufferAttribute(
+        p.flatMap(() => [0, 0.9, 0.4, 0, 0.9, 0.4]),
+        3,
+      ),
+    );
+    g.setIndex(idx);
+    return farbe(g, ton);
+  };
+  for (let i = 0; i < n; i++) {
+    const a = r() * 6.28,
+      weit = Math.sqrt(r()),
+      x = gebunden ? Math.cos(a) * weit * 0.4 : (r() - 0.5) * 2,
+      z = gebunden ? Math.sin(a) * weit * 0.4 : (r() - 0.5) * 2,
+      h = stoppel ? 0.22 + r() * 0.1 : 1.45 + r() * 0.35,
+      w = r() * 6.28,
+      lehnt = (r() - 0.5) * 0.3,
+      halm = ['#c9a552', '#b9963f', '#d3b264'][i % 3];
+    if (stoppel) {
+      halme.push(band([[x * 0.9, 0, z * 0.9], [x * 0.9, h, z * 0.9]], [dick], w, halm)); // prettier-ignore
+      continue;
+    }
+    const mitte = gebunden ? [x * 0.35, 0.85, z * 0.35] : [x + lehnt * 0.3, h * 0.55, z],
+      oben = gebunden ? [x * 0.9, h, z * 0.9] : [x + lehnt, h, z + lehnt * 0.4];
+    halme.push(band([[x, 0, z], mitte, oben], [dick, dick * 0.9, dick * 0.6], w, halm)); // prettier-ignore
+    if (!leicht && i % 3 === 0 && !gebunden)
+      halme.push(band([[x, h * 0.35, z], [x + Math.cos(a) * 0.25, h * 0.62, z + Math.sin(a) * 0.25], [x + Math.cos(a) * 0.5, h * 0.5, z + Math.sin(a) * 0.5]], [0.03, 0.03, 0.004], a + 1.57, '#b7a04e')); // prettier-ignore
+    const spitze = [oben[0] + lehnt * 0.5, oben[1] + 0.4, oben[2] + lehnt * 0.2],
+      b = leicht ? 0.075 : 0.045;
+    for (const v of leicht ? [w] : [w, w + 1.57])
+      aehren.push(band([oben, [(oben[0] + spitze[0]) / 2, oben[1] + 0.14, (oben[2] + spitze[2]) / 2], spitze], [b * 0.5, b, 0.012], v, i % 2 ? '#dcb95f' : '#cfa849')); // prettier-ignore
+    if (!leicht)
+      for (const v of [-0.12, 0, 0.12])
+        aehren.push(band([[spitze[0], spitze[1] - 0.12, spitze[2]], [spitze[0] + v + lehnt * 0.3, spitze[1] + 0.34, spitze[2] + v * 0.5]], [0.011, 0.002], w, '#e6cd84')); // prettier-ignore
+  }
+  if (gebunden) {
+    const g = new THREE.CylinderGeometry(0.2, 0.2, 0.09, 10, 1, true);
+    g.translate(0, 0.85, 0);
+    g.deleteAttribute('uv');
+    halme.push(farbe(g.toNonIndexed().setIndex([...Array(g.index.count).keys()]), '#8d6f35'));
+  }
+  if (!aehren.length) aehren.push(band([[0, 0, 0], [0, 0.02, 0]], [0.01], 0, '#c9a552')); // prettier-ignore
+  return { teile: [mergeGeometries(halme), mergeGeometries(aehren)] };
+}
+let halmstoff = null;
+/** Halme und Ähren teilen sich einen Stoff; der Wind geht darüber hin. */
+function stroh() {
+  if (halmstoff) return halmstoff;
+  halmstoff = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.9 });
+  halmstoff.onBeforeCompile = (s) => {
+    s.uniforms.uUhr = uhr;
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uUhr;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat wi=instanceMatrix[3].x*.35+instanceMatrix[3].z*.2;transformed.x+=(sin(uUhr*1.5+wi)+.5*sin(uUhr*3.1+wi*2.))*.045*position.y*position.y*.5;\n#endif',
+      );
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <normal_fragment_begin>',
+      'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;',
+    );
+  };
+  return halmstoff;
+}
 const ARTEN = {
+  gerste: () => gerste(),
+  bueschel: () => gerste({ gebunden: true }),
+  stoppel: () => gerste({ stoppel: true }),
   // Höhe ca. 5,4 bei Größe 1 (wie olive3)
   olive() {
     const r = zufall(7),
@@ -230,7 +323,7 @@ const ARTEN = {
   },
 };
 /** Grobe Höhe und Radius je Art bei Größe 1, für Sichtprüfung und Detailstufe. */
-const HOEHE = { olive: 5.4, rund: 5.4, zeder: 10 };
+const HOEHE = { olive: 5.4, rund: 5.4, zeder: 10, gerste: 1.9, bueschel: 1.9, stoppel: 0.4 };
 const achse = new THREE.Vector3(0, 1, 0),
   M = new THREE.Matrix4(),
   q = new THREE.Quaternion(),
@@ -250,6 +343,10 @@ export class Baeume {
     const fassung = (l) => {
       leicht = l;
       const a = ARTEN[name]();
+      if (a.teile) {
+        leicht = false;
+        return { fern: l, teile: a.teile.map((g) => [g, stroh()]), meshes: [], platz: 0 };
+      }
       rinde.color.set(a.rinde);
       krone ||= laub(a.laub);
       const f = {
@@ -286,7 +383,17 @@ export class Baeume {
   setze(liste, blick, ab = 110) {
     // Bäume stehen still: nur bei anderer Kamera oder anderer Szene neu verteilen
     const stand =
-      blick.schluessel + '|' + ab + '|' + liste.length + '|' + (liste[0]?.x || 0) + '|' + (liste.at(-1)?.y || 0);
+      blick.schluessel +
+      '|' +
+      ab +
+      '|' +
+      liste.length +
+      '|' +
+      (liste[0]?.x || 0) +
+      '|' +
+      (liste.at(-1)?.y || 0) +
+      '|' +
+      (liste.at(-1)?.stand ?? '');
     if (stand === this.stand) return;
     this.stand = stand;
     const nach = {};

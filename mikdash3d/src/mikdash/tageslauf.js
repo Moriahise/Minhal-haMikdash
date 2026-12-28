@@ -12,11 +12,9 @@ import {
   jomKippur,
   kalkpflege,
   kelimTewila,
-  korbanPessach,
   lechemHaPanim,
   mischmarWechsel,
   nisuchHaMajim,
-  omer,
   schekalim,
   schalenBrennen,
   schteiHaLechem,
@@ -98,7 +96,10 @@ import {
 } from './ringdienst.js';
 import { weinguss } from './blutlehre.js';
 import { blutAnHoernern, hoernergang, hornboden, kenJachid, minchaJachid } from './jachid.js';
-import { mussaf, mussafWein, mussafplan } from './mussaf.js';
+import { istGeschnitten, zeigeFeld } from './feld.js';
+import { RUNDEN, istAb, omerBrennt, omerMincha, omerNacht, omerSchnitt } from './omer.js';
+import { omerlamm, mussaf, mussafWein, mussafplan } from './mussaf.js';
+import { korbanPessach } from './pessach.js';
 import { siegelkasse } from './siegel.js';
 import { werkgang, werkstatt } from './ketoretwerk.js';
 import { WERKER } from '../daten/ketoret.js';
@@ -1480,8 +1481,11 @@ function pilger(ab, bis, n) {
     ),
   );
 }
-/** Anschei Maamad und Beter: Sie kommen durch das Osttor, bleiben eine Weile und gehen wieder (Taanit 4:2; Middot 2:5–6). */
-function volk(ab, bis, feier) {
+/**
+ * Anschei Maamad und Beter: Sie kommen durch das Osttor, bleiben eine Weile und gehen wieder (Taanit 4:2; Middot 2:5–6).
+ * sperren: [[zu, auf], …], solange Nikanor hinter einer Gruppe mit dem Korban Pessach geschlossen ist
+ */
+function volk(ab, bis, feier, sperren = []) {
   if (T < ab || T > bis) return;
   const besuch = (id, i, x, y, ort, haltung, o) => {
     // Jeder Platz wird nacheinander von verschiedenen Besuchern eingenommen; dazwischen bleibt er eine Weile leer.
@@ -1503,26 +1507,40 @@ function volk(ab, bis, feier) {
       takt = dauerHin + bleibt + dauerRaus + pause,
       a0 = ab + i * (i % 2 ? 4.5 : 7);
     if (T < a0) return;
-    const nr = floor((T - a0) / takt),
-      a = a0 + nr * takt,
-      weg = min(a + dauerHin + bleibt, bis - dauerRaus - 5);
-    if (weg < a + dauerHin + 20) return;
-    const p = stelle(
-      planen(
-        CHULDA_O,
-        [
-          { w: hin, v: 2.8 },
-          { b: weg, d: WEST, da: true },
-          { w: raus, v: 2.7 },
-        ],
-        a,
-      ),
-      T,
-    );
-    if (!p) return;
-    if (p.s.da) haltung(p, id + nr);
-    // Bei jedem zweiten Besuch kommt ein anderer
-    male(id + (nr % 2) * 60, p, { role: 'visitor', ...o });
+    // Wer vor geschlossenen Toren gewartet hat, ist noch unterwegs, wenn der Nächste kommt.
+    const heute = floor((T - a0) / takt);
+    for (const nr of sperren.length && heute ? [heute - 1, heute] : [heute]) einer(nr);
+    function einer(nr) {
+      const a = a0 + nr * takt,
+        innen = ort.length > 1, // im Hof Jisraels, hinter Nikanor
+        vorTor = HEREIN.length + 5,
+        amTor = a + laenge([CHULDA_O, ...hin.slice(0, vorTor)]) / 2.8,
+        zu = innen && sperren.find(([v, n]) => amTor > v - 8 && amTor < n),
+        wartet = zu ? zu[1] + 3 + (i % 9) * 0.8 : 0, // draußen, auf den Stufen
+        da = a + dauerHin + max(0, wartet - amTor);
+      let weg = max(min(a + dauerHin + bleibt, bis - dauerRaus - 5), zu ? da + 30 : 0);
+      for (const [v, n] of innen ? sperren : [])
+        if (weg > v - laenge([[x, y], ...ort.toReversed()]) / 2.7 - 8 && weg < n) weg = n + 3 + (i % 9) * 0.8;
+      if (weg < a + dauerHin + 20) return;
+      const p = stelle(
+        planen(
+          CHULDA_O,
+          [
+            ...(zu
+              ? [{ w: hin.slice(0, vorTor), v: 2.8 }, { b: wartet, d: WEST }, { w: hin.slice(vorTor), v: 2.8 }] // prettier-ignore
+              : [{ w: hin, v: 2.8 }]),
+            { b: weg, d: WEST, da: true },
+            { w: raus, v: 2.7 },
+          ],
+          a,
+        ),
+        T,
+      );
+      if (!p) return;
+      if (p.s.da) haltung(p, id + nr);
+      // Bei jedem zweiten Besuch kommt ein anderer
+      male(id + (nr % 2) * 60, p, { role: 'visitor', ...o });
+    }
   };
   const n = feier ? 44 : 18;
   reihe(n, (i) => {
@@ -2166,6 +2184,22 @@ function regulaererTag(t, feier) {
   unreineAmTor(K.zug - 30, lied.ende);
 
   // Tag
+  // Der Omer nach dem Mussaf, danach sein Lamm (Rambam, Temidin 9:9); zu dessen Wein singt man wie zu jeder Ola der Gemeinde (Klei HaMikdasch 3:2)
+  const omertag = t.such(/^Minchat HaOmer/);
+  let omerzeit = null;
+  if (omertag) {
+    const a = max(omertag.a, frei + 6),
+      P = omerlamm(max(omerBrennt(a) - 20, t.such(/^Keves HaOmer/).a)),
+      lied = gesangZeiten(P.lied + 8, 190);
+    omerzeit = { a, P, lied };
+    mussafWein(P, lied.singen);
+    omerMincha({ a });
+    mussaf(P);
+    gesang(lied, false);
+    leviim(max(lied.blasen - 60, mussafLied.ende + 130), lied.ende + 3, [lied], chalil);
+    frei = lied.ende + 4;
+  }
+
   const mittag = S.nachm.a - 300;
   gaenge(frei + 30, S.nachm.a - 5);
   if (!shabbat && !WACHT.opfert) korbanJachid(max(S.jachid.a, frei + 40), S.nachm.a, yomTov); // Private Korbanot verdrängen den Schabbat nicht (Temura 2:1)
@@ -2199,7 +2233,10 @@ function regulaererTag(t, feier) {
     if (!pessach.length) leviim(K2.zug - 2, lied2.ende + 3, [lied2], chalil);
   }
   if (pessach.length) {
-    const hallel = korbanPessach(pessach, t.nacht - 30);
+    const hallel = korbanPessach(pessach, {
+      schabbat: shabbat,
+      dunkel: min(t.nacht - 0.12 * f, torzeiten(t.iso).hofZu * f + t.v - 240),
+    });
     leviim(lied2 ? K2.zug - 2 : pessach[0].a - 45, hallel.bis, lied2 ? [lied2, hallel] : [hallel], chalil);
   }
 
@@ -2213,7 +2250,7 @@ function regulaererTag(t, feier) {
   tu(/Mishmar-Wechsel/, mischmarWechsel);
   tu(/Nisuch HaMayim/, nisuchHaMajim);
   tu(/^Arava/, (d) => arawa(d, heb.day === 21 ? 7 : 1));
-  tu(/Minchat HaOmer/, omer);
+  tu(/^Omer · Zubereitung/, omerNacht);
   tu(/^Shtei HaLechem/, schteiHaLechem);
   tu(/Kelim · Tevila/, (d) => kelimTewila(d.a, mittag));
   tu(/Kalkpflege/, (d) => kalkpflege(d.a, S.nachm.a - 25));
@@ -2226,9 +2263,14 @@ function regulaererTag(t, feier) {
   feuerdienst(segenBis, K2.brennt - 45);
   laufend(() => {
     pilger(t.licht, t.nacht, feier ? 120 : 64);
-    volk(t.licht, t.nacht, feier || yomTov);
+    volk(
+      t.licht,
+      t.nacht,
+      feier || yomTov,
+      torzeiten(t.iso).gruppen.map((g) => g.map((h) => h * f + t.v)),
+    );
   });
-  return { S, feuerAb: lied2 ? lied2.ende : K2.fertig + 20, frei, chalil };
+  return { S, omerzeit, feuerAb: lied2 ? lied2.ende : K2.fertig + 20, frei, chalil };
 }
 
 /** Zeichnet alles, was zu dieser Uhrzeit geschieht. zeug: Zeichenwerkzeuge aus dienst.js; uhr: { iso, h, speed }. */
@@ -2250,6 +2292,27 @@ export function zeigeMussaf(zeug, zeit, plan) {
   beginne(zeug, { h: (1e5 + (zeit % (P.fertig - 1e5))) / 3600, speed: 86400 });
   mussaf(P);
   return true;
+}
+/** Der Omer für die schnellen Stufen: Schnitt, Nacht oder Darbringung mit dem Lamm, in wirklicher Bewegung und von vorn */
+export function zeigeOmer(zeug, zeit, titel) {
+  const setze = ({ ab, dauer }) => beginne(zeug, { h: (1e5 + ab + (zeit % dauer)) / 3600, speed: 86400 });
+  if (/^Ketzirat/.test(titel)) {
+    setze(RUNDEN.schnitt());
+    const P = omerSchnitt({ a: 1e5 });
+    zeigeFeld(zeug.m, zeug.iso, (i, k) => istAb(P, i, k));
+  } else if (/^Omer ·/.test(titel)) {
+    setze(RUNDEN.nacht());
+    omerNacht({ a: 1e5 });
+  } else {
+    const P = omerlamm(1e5);
+    if (/^Minchat/.test(titel)) {
+      setze({ ab: 24, dauer: omerBrennt(0) + 12 });
+      omerMincha({ a: 1e5 });
+    } else {
+      setze({ ab: 48, dauer: P.fertig - 1e5 - 40 });
+      mussaf(P);
+    }
+  }
 }
 export function baueTageslauf(zeug, uhr, liste) {
   beginne(zeug, uhr);
@@ -2274,15 +2337,23 @@ export function baueTageslauf(zeug, uhr, liste) {
     pilger(heute.licht, heute.nacht, 120);
     volk(heute.licht, heute.nacht, true);
   } else ({ feuerAb } = regulaererTag(heute, zeug.feier));
+  let gezeigt = false; // das Gerstenfeld
   for (const [abend, frueh] of [
     [gestern, heute],
     [heute, morgen],
   ]) {
     const simcha = abend.such(/Simchat Beit/);
     if (simcha) simchaNacht(simcha, frueh.erster);
+    const schnitt = abend.such(/^Ketzirat HaOmer/);
+    if (schnitt) {
+      const P = omerSchnitt(schnitt);
+      zeigeFeld(m, uhr.iso, (i, k) => istAb(P, i, k));
+      gezeigt = true;
+    }
     if (T < abend.nacht || T > frueh.licht + 400) continue;
     nachtwache(abend.nacht, frueh.licht);
   }
+  if (!gezeigt) zeigeFeld(m, uhr.iso, () => istGeschnitten(uhr.iso, uhr.h));
   if (!heute.jk) geraeteHeim(heute.nacht - 60);
   // Das Haus Awtinas bereitet das Ketoret: an seinem Tag im Jahr, am Tag vor Jom Kippur, und wenn man selbst dabei ist
   const werk = werkgang(uhr.iso, T, f, AUGE.id >= WERKER && AUGE.id < WERKER + 3);

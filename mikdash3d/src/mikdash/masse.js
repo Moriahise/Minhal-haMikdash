@@ -188,8 +188,33 @@ export const ULAMSTUFEN = [1, 1, 1, 3, 1, 1, 3, 1, 1, 1, 1, 4];
 export function bergboden(x) {
   return Math.max(0, Math.min(10, ((338 - x) / 150) * 10));
 }
+// Kidrontal im Osten, Ölberg gegenüber, Gehinnom im Süden – nur die Lage, keine Vermessung
+export function talhoehe(x, y) {
+  const dx = Math.max(BERG.x0 - x, 0, x - BERG.x1),
+    dy = Math.max(BERG.y0 - y, 0, y - BERG.y1),
+    d = Math.hypot(dx, dy),
+    g = (t) => t * t * (3 - 2 * t),
+    s = (a, b, v) => g(Math.max(0, Math.min(1, (v - a) / (b - a))));
+  const ost = s(0, 160, x - BERG.x1),
+    sued = s(0, 220, y - BERG.y1),
+    west = s(0, 200, BERG.x0 - x),
+    nord = s(0, 200, BERG.y0 - y);
+  let z = -8 - 52 * ost - 30 * sued - 14 * west * (1 - s(150, 420, BERG.x0 - x)) - 4 * nord;
+  z += 128 * s(210, 520, x - BERG.x1) * (0.82 + 0.18 * Math.cos((y - 120) / 260));
+  z += d > 20 ? 3 * Math.sin(x * 0.021) * Math.cos(y * 0.017) + 1.6 * Math.sin(x * 0.051 + y * 0.043) : 0;
+  return z;
+}
+/** Höhe des gezeichneten Talbodens: Er besteht aus Dreiecken über einem Netz von 30 Ellen. */
+export function talboden(x, y) {
+  const x0 = -640 + 30 * Math.floor((x + 640) / 30),
+    y0 = -640 + 30 * Math.floor((y + 640) / 30),
+    [u, v] = [(x - x0) / 30, (y - y0) / 30],
+    [a, b, c, d] = [talhoehe(x0, y0), talhoehe(x0, y0 + 30), talhoehe(x0 + 30, y0 + 30), talhoehe(x0 + 30, y0)];
+  return v >= u ? a + (b - a) * v + (c - b) * u : a + (d - a) * u + (c - d) * v;
+}
 /** Standhöhe an jedem Ort des Modells, für Figuren und Wege. */
 export function standhoehe(x, y) {
+  if (x > BERG.x1 + 10) return talboden(x, y); // jenseits der Ostmauer
   if (x > MOKED.x0 && x < MOKED.x1 && y > MOKED.y0 && y < 0) return MOKED.z;
   const inY = y >= ASARA.y0 && y <= ASARA.y1,
     aussen = Math.max(ASARA.y0 - y, y - ASARA.y1); // so weit jenseits der inneren Mauerflucht

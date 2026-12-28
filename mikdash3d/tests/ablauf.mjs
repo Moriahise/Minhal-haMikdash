@@ -33,7 +33,11 @@ const ARTEN = [
     ['2026-09-28', 'Sukkot'],
     ['2026-10-02', 'Hoschana Rabba'],
     ['2026-04-01', 'Erev Pessach'],
+    ['2025-04-12', 'Erev Pessach am Schabbat'],
+    ['2026-04-02', 'Pessach, Schnitt des Omer'],
     ['2026-04-03', 'Omer'],
+    ['2026-04-04', 'Schabbat an Pessach'],
+    ['2026-05-01', 'Pessach Scheni'],
     ['2026-05-22', 'Schawuot'],
     ['2026-09-21', 'Jom Kippur', true],
     ['2026-03-04', 'Schekalim'],
@@ -216,7 +220,8 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
           }
         }
       }
-      const belegt = (x, y) => raster[Math.floor((y - Y0) / R) * N + Math.floor((x - X0) / R)] === 1;
+      const belegt = (x, y) =>
+        x < X0 + N * R && y < Y0 + N * R && raster[Math.floor((y - Y0) / R) * N + Math.floor((x - X0) / R)] === 1;
       // Zugelassene Stellen zum Erscheinen und Verschwinden: [x0, x1, y0, y1]
       const ZUGANG = [
         [19, 25, -14.5, -5], // Kammer der Lämmer im Beit HaMoked
@@ -238,6 +243,7 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
         [105, 115, 384, 394],
         [-107, -99, 60, 75], // Kiponos
         [399, 407, 60, 75], // Osttor des Berges
+        [550, 562, 376, 392], // Weg vom Gerstenfeld im Tal des Kidron zur Stadt
       ];
       // rand: Zwischen zwei Abtastungen (0,5 s) geht eine Figur bis zu drei Ellen weit.
       const in_ = (l, x, y, rand) =>
@@ -389,6 +395,7 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
         ms: Math.round(performance.now() - beginn),
         maengel: [...maengel].map(([k, v]) => [k, v, zahl.get(k)]),
         ereignisse: kurz,
+        echt: speed > 9000,
         plan: e.events.map((v) => [v.title, v.h * f]),
       };
     },
@@ -492,9 +499,15 @@ function einmaliges(name, r) {
     if (ist.some((n) => n !== runden + 1 && n !== runden)) fehler.push(`Umgänge: ${ist.join(' ')} statt ${runden}`);
   }
   if (name === 'Omer') {
-    zahl('Tenufa des Omer', liste('Tenufa kohen', [3950]).length, 1);
-    zahl('Kemiza auf den Altar', liste('auf den Altar: kaf', [3950]).length, 1);
+    je('Schlagen mit Rohren', liste('Schlagen kohen'), [7660, 7661]);
+    // In der Stufe Ruhig dauert der Mussaf bis über den dicht abgetasteten Teil hinaus.
+    if (r.echt) {
+      zahl('Tenufa des Omer', liste('Tenufa kohen', [3950]).length, 1);
+      zahl('Kemiza auf den Altar', liste('auf den Altar: solet', [3950]).length, 1);
+      zahl('Schechita am Lamm des Omer', liste('Slaughter kohen', [7300]).length, 1);
+    }
   }
+  if (/Schnitt des Omer/.test(name)) for (const id of [7600, 7601, 7602]) zahl('Schnitte des Boten ' + id, liste('Ernten pilger', [id]).length, 4); // prettier-ignore
   if (name === 'Schawuot') je('Tenufa der zwei Brote', liste('Tenufa kohen'), [3870, 3871]);
   if (name === 'Erev Pessach') zahl('Tekiot der drei Gruppen', liste('Trumpet kohen', [3866]).length, 3);
   return fehler;

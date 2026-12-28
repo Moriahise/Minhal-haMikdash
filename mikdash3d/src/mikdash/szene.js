@@ -93,8 +93,8 @@ function male(id, p, o = {}) {
     ...(s.instrument ? { instrument: s.instrument, clip: undefined } : {}),
     ...(s.phase !== undefined ? { phase: s.phase, takt: 0 } : {}),
     // einmal = Länge der Bewegung: Sie läuft in der Zeit des Schritts genau einmal ab.
-    // mal = so oft hintereinander
-    ...(s.einmal && !p.geht ? { seit: (((p.vor / p.dauer) * (s.mal ?? 1)) % 1) * s.einmal } : {}),
+    // mal = so oft hintereinander, ab = Sekunde der Bewegung, mit der er anfängt
+    ...(s.einmal && !p.geht ? { seit: (((p.vor / p.dauer) * (s.mal ?? 1)) % 1) * s.einmal + (s.ab ?? 0) } : {}),
     prop,
     bewegt: geht,
     dreh: d,

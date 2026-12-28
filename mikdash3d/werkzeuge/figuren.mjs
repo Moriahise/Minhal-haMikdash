@@ -1005,6 +1005,20 @@ const mitFinger = (marken, t) =>
     ]),
     t,
   );
+/** Der Omer: tief gebückt im Korn, die Linke fasst die Halme, die Rechte führt die Sichel; l und r = Ort der Hände */
+const halme = (l, r, a = 0) => gebueckt({ L: griffAn(...l, [-0.9, 0, 0.2]), R: griffAn(...r, [-1.1, 0.5, -0.2]) }, a);
+/** Mit dem Rohr auf die Ähren schlagen: y und z der rechten Hand, hoch = wie weit das Rohr nach oben zeigt */
+const schlag = (y, z, hoch, beugt) =>
+  haltung({
+    _fuesse: 0.14,
+    _hoehe: -0.1 * beugt,
+    _vor: -0.1 * beugt,
+    hips: [-0.15 * beugt],
+    spine: [0.75 * beugt],
+    chest: [0.2 * beugt],
+    head: [0.3, 0, 0],
+    _hand: { R: griffAn(-0.14, y, z, [-1.2 - hoch, 0, 0]), L: griffAn(0.2, 0.92, 0.26, [-0.8, 0, 0.3]) },
+  });
 /** Aufrecht am Mörser, der Stößel senkrecht zwischen den Händen; y = Höhe der unteren Hand */
 const stoss = (y) =>
   haltung({
@@ -1127,6 +1141,39 @@ const DIENSTCLIPS = {
           [0.68, stoss(1.32)],
           [0.86, stoss(0.97)],
           [1, stoss(0.98)],
+        ],
+        t,
+      ),
+    20,
+  ],
+  // Ein Griff Gerste und ein Schnitt (Menachot 10:3)
+  Ernten: [
+    3.2,
+    (t) =>
+      verlauf(
+        [
+          [0, halme([0.2, 0.52, 0.5], [-0.3, 0.42, 0.34])],
+          [0.22, halme([0.1, 0.44, 0.58], [-0.26, 0.3, 0.46])],
+          [0.42, halme([0.09, 0.44, 0.56], [0.05, 0.27, 0.56], 0.03)],
+          [0.56, halme([0.1, 0.45, 0.54], [0.02, 0.29, 0.44], 0.02)],
+          [0.8, halme([0.3, 0.62, 0.46], [-0.26, 0.46, 0.32], -0.12)],
+          [1, halme([0.2, 0.52, 0.5], [-0.3, 0.42, 0.34])],
+        ],
+        t,
+      ),
+    26,
+  ],
+  // Die frische Gerste schlägt man mit Rohren und Stängeln, damit das Korn nicht zerdrückt wird (Menachot 10:4)
+  Schlagen: [
+    1.7,
+    (t) =>
+      verlauf(
+        [
+          [0, schlag(0.86, 0.52, 0, 0.5)],
+          [0.5, schlag(1.34, 0.36, 0.95, 0.16)],
+          [0.62, schlag(1.34, 0.36, 0.95, 0.16)],
+          [0.84, schlag(0.84, 0.54, -0.04, 0.52)],
+          [1, schlag(0.86, 0.52, 0, 0.5)],
         ],
         t,
       ),
@@ -1581,6 +1628,22 @@ function gegenstaende(b, sk, liste) {
       GEFAESS,
       [0, 0, 0],
     ],
+    // Bazich für Pessach: unten spitz, »sie hatten keine Böden« (Pesachim 5:5); eine Reihe silbern, eine golden
+    ...Object.fromEntries(
+      ['silber', 'gold'].map((stoff) => [
+        'basich_' + stoff,
+        [
+          'CarryIdle',
+          'handR',
+          (o) => {
+            o.flaeche(stoff[0] === 'g' ? 'g' : 'm', drehkoerper([0.002, 0.052, 0.092, 0.12, 0.137, 0.14], 0.15, -0.03), 24, 10, fest(0), stoff); // prettier-ignore
+            o.flaeche(stoff[0] === 'g' ? 'g' : 'm', drehkoerper([0.13, 0.118, 0.088, 0.05, 0.002], -0.13, 0.118), 24, 8, fest(0), stoff); // prettier-ignore
+          },
+          GEFAESS,
+          [0, 0, 0],
+        ],
+      ]),
+    ),
     // Was darin ist; eigener Gegenstand, damit es nach dem Ausgießen fehlt
     blut: [
       'CarryIdle',
@@ -1612,6 +1675,31 @@ function gegenstaende(b, sk, liste) {
       },
       [0, 0.98, 0.47],
       [0, 0, 0],
+    ],
+    // Für den Omer: Sichel (Menachot 10:1; 10:3) und Rohr (10:4)
+    sichel: [
+      'Ernten',
+      'handR',
+      (o) => {
+        o.rohr('p', [[-0.1, 0, 0], [0.04, 0, 0]], [0.015, 0.013], 0, 'holz', 9, 1); // prettier-ignore
+        const bogen = Array.from({ length: 9 }, (_, i) => {
+          const w = -0.5 + (i / 8) * 2.5;
+          return [0.04 + 0.16 * (sin(w) + sin(0.5)), 0, 0.16 * (cos(0.5) - cos(w))];
+        });
+        o.rohr('m', bogen, [0.012, 0.018, 0.02, 0.02, 0.018, 0.015, 0.011, 0.007, 0.003], 0, 'silber', 7, 1);
+      },
+      'hand',
+    ],
+    rohr: [
+      'Schlagen',
+      'handR',
+      (o) => {
+        o.rohr('p', [[0, 0, -0.16], [0, 0.01, 0.4], [0, 0, 0.98]], [0.013, 0.011, 0.007], 0, '#b9a064', 8, 1); // prettier-ignore
+        for (const z of [0.12, 0.38, 0.62, 0.82])
+          o.kugel('p', [0, 0.006, z], [0.015, 0.015, 0.008], 0, '#9c8448', 8, 4);
+      },
+      [-0.14, 0.86, 0.52],
+      [0.3, 0, 0],
     ],
     messer: [
       'Slaughter',
@@ -2299,9 +2387,9 @@ const ROLLEN = {
 };
 /** Wer welche Bewegung des Opferdienstes braucht: Der Eigentümer schwingt mit, der Kohen Gadol sprengt im Haus. */
 const DIENST = {
-  kohen: ['Slaughter', 'Receive', 'Hold', 'Throw', 'Tenufa', 'Smear', 'Pour', 'Stossen'],
+  kohen: ['Slaughter', 'Receive', 'Hold', 'Throw', 'Tenufa', 'Smear', 'Pour', 'Stossen', 'Schlagen'],
   kohen_gadol_weiss: ['Sprengen', 'HornInnen', 'Pour'],
-  pilger: ['Tenufa'],
+  pilger: ['Tenufa', 'Slaughter', 'Hold', 'Ernten'], // »ein Jisrael schlachtet« (Pessachim 5:6); die Boten des Beit Din am Omer
 };
 const PROPS = {
   kohen: [
@@ -2334,11 +2422,27 @@ const PROPS = {
     'chawitin',
     'wein',
     'stoessel',
+    'rohr',
+    'basich_silber',
+    'basich_gold',
   ],
   kohen_gadol: ['kaf', 'gefaess', 'machta'],
   kohen_gadol_weiss: ['kaf', 'gefaess', 'machta', 'rolle', 'misrak', 'blut', 'misrak_links'],
   levi: ['kinor', 'nevel', 'chalil', 'zelazal', 'chazozra', 'fackel', 'korb', 'fackelhand', 'stab:wache'],
-  pilger: ['korb', 'korb_schulter', 'holz', 'gefaess', 'chalil', 'schofar', 'rolle', 'fackel', 'glied_brust', 'solet'],
+  pilger: [
+    'korb',
+    'korb_schulter',
+    'holz',
+    'gefaess',
+    'chalil',
+    'schofar',
+    'rolle',
+    'fackel',
+    'glied_brust',
+    'solet',
+    'messer',
+    'sichel',
+  ],
   pilgerin: ['korb', 'gefaess'],
   arbeiter: ['korb', 'korb_schulter', 'holz', 'gefaess', 'stab', 'fackel'],
   gelehrter: ['rolle', 'schofar', 'stab', 'fackel'],

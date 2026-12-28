@@ -1,6 +1,6 @@
 // Zu welcher Uhrzeit die Tore auf- und zugehen (Zustände aus tore.js). Reine Rechnung aus der Tagesordnung.
 import { addDays, festInfo, tagesplan } from '../simulation/kalender.js';
-import { schedule, sunlight } from '../simulation/tagesablauf.js';
+import { KITA, schedule, sunlight } from '../simulation/tagesablauf.js';
 import { ASARA, HOEHE, TOR, WAND } from './masse.js';
 import { TORSTAND } from './tore.js';
 
@@ -33,6 +33,10 @@ export function torzeiten(iso) {
     vorher: feier(fest) ? 'feier' : 'zu', // die Nacht auf diesen Tag
     nachher: feier(festInfo(addDays(iso, 1))) ? 'feier' : 'zu',
   };
+  // Hinter jeder Gruppe am Korban Pessach schließen sich die Tore der Asara (Pessachim 5:5).
+  t.gruppen = liste
+    .filter((e) => /^Korban Pesach/.test(e.title))
+    .map(({ h }) => [h + KITA.zu * KITA.lang, h + KITA.auf * KITA.lang]);
   if (!(t.haus > t.hof)) t.haus = rise;
   if (tage.size > 40) tage.clear();
   tage.set(iso, t);
@@ -50,6 +54,7 @@ export function nikanorHeute(iso) {
 export function nikanorOffen(iso, h) {
   const { auf, zu } = nikanorHeute(iso),
     u = (ab) => Math.max(0, Math.min(1, ((h - ab) * 3600) / FLUEGELZEIT));
+  for (const [von, bis] of torzeiten(iso).gruppen) if (h >= von && h < bis + 0.1) return h < bis ? 1 - u(von) : u(bis);
   if (zu !== null && h >= zu) return 1 - u(zu);
   return auf === null ? 1 : u(auf);
 }
@@ -76,5 +81,6 @@ export function torstand(iso, h) {
   const t = torzeiten(iso);
   if (h < t.hof) return t.vorher;
   if (h >= t.hofZu) return t.nachher;
+  if (t.gruppen.some(([von, bis]) => h >= von && h < bis)) return 'pessach';
   return h >= t.haus && h < t.hausZu ? 'offen' : 'hof';
 }

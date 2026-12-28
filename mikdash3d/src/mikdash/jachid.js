@@ -92,34 +92,34 @@ function eigentuemer(id, t0, prop, gibt) {
   return male(id, p, { role: 'visitor', frau: false });
 }
 
+/** Von der Südwestseite an: Hagascha an der Ecke, Kemiza am Tisch, hinauf und ins Feuer; auch für den Omer (omer.js) */
+export const kemizaschritte = () => [
+  { w: [[130.8, 97], [ALTAR.x0 - 0.98, ALTAR.y1 + 0.98]] }, // prettier-ignore
+  { h: 6, d: 0.75 * PI, n: 'hagascha' },
+  { w: [[130.8, 98], [132.4, 106.4], [136.6, 106.7]] }, // prettier-ignore
+  { h: 3, d: SUED, clip: 'Work', prop: undefined, n: 'setzt' },
+  { h: 9, d: SUED, clip: 'Work', n: 'kemiza' },
+  { h: 6, d: SUED, clip: 'Work', n: 'kidusch' },
+  { w: [[133.6, 107], [133.2, 122], [148, 127], ...HINAUF, [152.6, 88], FEUERPLATZ], prop: 'solet', n: 'fort' }, // prettier-ignore
+  { h: 1.7, min: 1.5, d: OST, ...WURF, n: 'wirft' },
+  { h: 2, d: OST, prop: undefined },
+  { w: [[147, 90.4], ...HINAB, ...HEIM] },
+];
 /** Mincha: Hagascha an der Südwestecke, Kemiza, Haktara (Menachot 5:5–6; Rambam, Maasse HaKorbanot 13:12) */
 export function minchaJachid(id, t0) {
-  const gibt = t0 + 66,
-    ecke = [ALTAR.x0 - 0.98, ALTAR.y1 + 0.98],
-    tisch = [136.6, 106.7];
+  const gibt = t0 + 66;
   eigentuemer(id, t0, 'solet', gibt);
   const plan = planen(
     KAMMER,
-    [
-      { w: ZUM_OSTEN },
-      { b: gibt, d: OST },
-      { h: 2, d: OST, prop: 'solet' },
-      { w: [...NACH_WESTEN, [130.8, 97], ecke] },
-      { h: 6, d: 0.75 * PI, n: 'hagascha' },
-      { w: [[130.8, 98], [132.4, 106.4], tisch] }, // prettier-ignore
-      { h: 3, d: SUED, clip: 'Work', prop: undefined, n: 'setzt' },
-      { h: 9, d: SUED, clip: 'Work', n: 'kemiza' },
-      { h: 6, d: SUED, clip: 'Work', n: 'kidusch' },
-      { w: [[133.6, 107], [133.2, 122], [148, 127], ...HINAUF, [152.6, 88], FEUERPLATZ], prop: 'solet', n: 'fort' }, // prettier-ignore
-      { h: 1.7, min: 1.5, d: OST, ...WURF, n: 'wirft' },
-      { h: 2, d: OST, prop: undefined },
-      { w: [[147, 90.4], ...HINAB, ...HEIM] },
-    ],
+    [{ w: ZUM_OSTEN }, { b: gibt, d: OST }, { h: 2, d: OST, prop: 'solet' }, { w: NACH_WESTEN }, ...kemizaschritte()],
     t0 + 32,
   );
   if (T >= plan.ab) male(id + 1, stelle(plan, T));
-  const { setzt, kemiza, kidusch, fort, wirft } = plan.zeit,
-    z = BODEN + 2,
+  zeigeKemiza(id + 2, plan.zeit);
+}
+/** Die beiden Gefäße, die Handvoll, das Feuer und der Zweite (id), der das Übrige zum Essen fortträgt */
+export function zeigeKemiza(id, { setzt, kemiza, kidusch, fort, wirft }) {
+  const z = BODEN + 2,
     nehmen = fort + 4;
   if (T > setzt + 1 && T < nehmen) glied(m, 'solet', 136.4, 108.6, z, 1.25);
   if (T > kidusch + 1 && T < fort) glied(m, 'solet', 138, 108.6, z, 0.8);
@@ -140,7 +140,7 @@ export function minchaJachid(id, t0) {
     ],
     setzt - 45,
   );
-  if (T >= zweiter.ab) male(id + 2, stelle(zweiter, T));
+  if (T >= zweiter.ab) male(id, stelle(zweiter, T));
 }
 
 /** Zwei Tauben: Chatat unten im Südwesten, Ola oben im Südosten (Sewachim 6:2–5); die Handgriffe stehen in vogeldienst.js. */
