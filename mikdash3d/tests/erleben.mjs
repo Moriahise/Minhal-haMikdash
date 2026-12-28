@@ -1362,6 +1362,31 @@ async function tamid(s, pruefe) {
   pruefe('an Jom Kippur gesperrt, mit Quelle', /Joma 1:2/.test(await s.locator('.ob-menue:not([inert])').innerText()));
 }
 /** Jeder Schritt hat auf dem Telefon Platz und nennt seine Quelle. */
+/**
+ * Im Browser, vor dem Druck auf den Knopf: merkt sich in warDunkel, ob der Schleier ganz zuging. Der Augenblick ist kürzer
+ * als eine Sekunde; wer erst nach dem Klick nachsieht, verpasst ihn auf einem langsamen Rechner. Zu ist er, wenn ein Bild
+ * ihn dunkel zeigt oder wenn das Zuziehen bis zum Ende seiner Dauer lief, bevor er wieder aufgeht.
+ */
+function beobachteSchleier() {
+  const el = document.querySelector('.er-schleier');
+  let seit = 0,
+    dauer = 0;
+  globalThis.warDunkel = false;
+  const waechter = new MutationObserver(() => {
+    if (el.style.opacity === '1' && !seit) [seit, dauer] = [performance.now(), parseFloat(el.style.transitionDuration) * 1000]; // prettier-ignore
+    if (el.style.opacity !== '1' && seit) {
+      if (performance.now() - seit >= dauer - 20) globalThis.warDunkel = true;
+      waechter.disconnect();
+    }
+  });
+  waechter.observe(el, { attributes: true, attributeFilter: ['style'] });
+  const ende = performance.now() + 8000;
+  const sieh = () => {
+    if (+getComputedStyle(el).opacity > 0.97) globalThis.warDunkel = true;
+    if (!globalThis.warDunkel && performance.now() < ende) requestAnimationFrame(sieh);
+  };
+  sieh();
+}
 /** Geht mehrere Mikwen nacheinander durch: jeder Schritt lesbar, das Untertauchen dunkel, danach alles wie vorher */
 async function mikwen(s, pruefe, welche) {
   const M = await s.evaluate(async () => (await import('/src/daten/mikwen.js')).MIKWEN),
@@ -1404,9 +1429,10 @@ async function mikwen(s, pruefe, welche) {
       if (p.dunkel && sieht.gadol) maengel.push([p.id, 'jemand ist beim Untertauchen zu sehen']);
       if (/^jk/.test(m.zeit) && sieht.uhr) maengel.push([p.id, 'die Uhr läuft']);
       if (nr === m.schritte.length - 1) break;
+      if (p.dunkel) await s.evaluate(beobachteSchleier);
       await tat();
       if (p.dunkel) {
-        const dunkel = await sobald(s, () => +getComputedStyle(document.querySelector('.er-schleier')).opacity > 0.97);
+        const dunkel = await sobald(s, () => globalThis.warDunkel);
         if (!dunkel) maengel.push([p.id, 'das Bild wird nicht dunkel']);
       }
     }
