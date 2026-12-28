@@ -194,7 +194,8 @@ const ZIELE = (kammern) => [
   ...MUSS.map(([name, x, y, , wo]) => [name, x, y, wo === 'haus']),
   ...ORTE_ZU_FUSS.map((o) => ['Erleben: ' + o.name, o.ort[0], o.ort[1], imHaus(...o.ort)]),
   ...Object.entries(ORTE)
-    .filter(([id]) => !GESCHLOSSEN[id] && id !== 'tewila') // das Tauchbad liegt unter dem Beit HaMoked
+    // das Tauchbad liegt unter dem Beit HaMoked, das Feld des Omer im Tal; dorthin führt kein Weg
+    .filter(([id]) => !GESCHLOSSEN[id] && id !== 'tewila' && id !== 'omerfeld')
     .map(([id, o]) => ['Dienstblatt: ' + id, o.x, o.y, imHaus(o.x, o.y)]),
 ];
 

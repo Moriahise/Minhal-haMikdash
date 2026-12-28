@@ -43,43 +43,43 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 
 ## Prüfungen
 
-| Befehl                    | prüft                                                                                 |
-| ------------------------- | ------------------------------------------------------------------------------------- |
-| `npm run test:masse`      | Maße gegen Middot und Rambam                                                          |
-| `npm run test:dienste`    | jede Dienstszene, z. B. 24 Wachen, niemand zwischen Ulam und Altar beim Ketoret       |
-| `npm run test:automatik`  | Grafikautomatik an gedachten schnellen, langsamen und gedrosselten Geräten            |
-| `npm run test:musik`      | jeder Dienst hat Lieder, der Player folgt der Auswahl                                 |
-| `npm run test:lieder`     | alle Tondateien und Liedseiten online erreichbar (Internet nötig)                     |
-| `npm run test:gleichheit` | Kalender 2024–2036, alle Ansichten und Texte gegen Version 13.1                       |
-| `npm run test:ablauf`     | zwölf Tagesarten in Echtzeit und Ruhig: Reihenfolge, keine Sprünge, niemand in Mauern |
-| `npm run test:rahmen`     | Startansicht, Umschalten, Rückfall auf „Klassisch“                                    |
-| `npm run test:menue`      | Aufklappmenüs mit Maus, Finger und Tastatur                                           |
-| `npm run test:betrachten` | Betrachten am PC, am Telefon und quer; Kamera auf den Handelnden                      |
-| `npm run test:kern`       | Kern: gleicher Anfang und gleiche Befehle ergeben denselben Tag; 300 Figuren          |
-| `npm run test:kammern`    | Jede Kammer der Mischna ist betretbar oder nennt den Grund                            |
-| `npm run test:gelaende`   | Mauern, Tore und Böden der Rechnung gegen das gezeichnete Modell                      |
-| `npm run test:tore`       | wann die Tore offen stehen, wer dann wohin kommt, welche man hört                     |
-| `npm run test:wege`       | Wege vom Chulda-Tor zu jedem erreichbaren Ort, Ausweichen im Gegenverkehr             |
-| `npm run test:testpilger` | läuft alle Böden ab: Mauern, Löcher, Hänger, Erreichbarkeit; findet eingebaute Fehler |
-| `npm run test:wache`      | Nachtwache: beide Rollen, hundert Nächte, einschlafen, wecken, überspringen           |
-| `npm run test:pilger`     | Pilgerweg: wer wohin darf, zehn Personen, rechts und links herum, nie über die Grenze |
-| `npm run test:fahrplan`   | Fahrplan: alle Punkte belegt, für jedes Opfer, Mann und Frau zu Fuß abgelaufen        |
-| `npm run test:siegel`     | Siegel und Kasse: Jochanan und Achija, die Abrechnung am Abend, kein Handel am Fest   |
-| `npm run test:tamid`      | Tamid am Morgen: alle Schritte belegt, an jedem Tag am rechten Ort, durchgespielt     |
-| `npm run test:mitdienen`  | alle weiteren Dienste zum Mittun, auch die von Schabbat und Rosch Chodesch: ebenso    |
-| `npm run test:ketoret`    | Ketoret herstellen: Gewichte, Stellen, Wege in der Werkstatt, an welchen Tagen        |
-| `npm run test:mussaf`     | Mussaf an Schabbat und Rosch Chodesch: Tiere, Reihenfolge, Zahl der Kohanim, Verweise |
-| `npm run test:blaetter`   | Leseseite der Dienstblätter auf PC und Telefon: vollständig, belegt, nichts zu breit  |
-| `npm run test:mikwen`     | Mikwen: Schritte belegt, Lage und Maße, jeder Platz erreichbar, Untertauchen verhüllt |
-| `npm run test:kohen`      | Kohen: vier Lose nachgerechnet, Asche in der Folge der Mischna, wer wann wo sein darf |
-| `npm run test:bewegungen` | alle Figuren und Tiere: Lider, Aufwand; Schleifen ohne Sprung, keine gleitenden Füße  |
-| `npm run test:ton`        | berechnete Geräusche: Pegel, Richtung, Nachhall, Stille beim Ausschalten              |
-| `npm run test:erleben`    | zu Fuß mit Tasten, Maus und Finger; Mauern, Stufen, Grenzen, Verlassen ohne Rest      |
-| `npm run test:themen`     | jedes Bedienelement der klassischen Seite ist auch in Betrachten erreichbar           |
-| `npm run test:erklaerung` | Erklärkarte: Text und Quelle zu jedem Dienst, Ort und Raum                            |
-| `npm run test:zeit`       | Echtzeit, Mitlaufen mit Jerusalem, Zeitstufen                                         |
-| `npm run test:messen`     | Messseite, stellt danach alles zurück                                                 |
-| `npm run test:ort`        | Ort der Welt: Zahlen, Lage, zehn Heiligkeitsstufen                                    |
+| Befehl                    | prüft                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------------------- |
+| `npm run test:masse`      | Maße gegen Middot und Rambam                                                             |
+| `npm run test:dienste`    | jede Dienstszene, z. B. 24 Wachen, niemand zwischen Ulam und Altar beim Ketoret          |
+| `npm run test:automatik`  | Grafikautomatik an gedachten schnellen, langsamen und gedrosselten Geräten               |
+| `npm run test:musik`      | jeder Dienst hat Lieder, der Player folgt der Auswahl                                    |
+| `npm run test:lieder`     | alle Tondateien und Liedseiten online erreichbar (Internet nötig)                        |
+| `npm run test:gleichheit` | Kalender 2024–2036, alle Ansichten und Texte gegen Version 13.1                          |
+| `npm run test:ablauf`     | zwölf Tagesarten in Echtzeit und Ruhig: Reihenfolge, keine Sprünge, niemand in Mauern    |
+| `npm run test:rahmen`     | Startansicht, Umschalten, Rückfall auf „Klassisch“                                       |
+| `npm run test:menue`      | Aufklappmenüs mit Maus, Finger und Tastatur                                              |
+| `npm run test:betrachten` | Betrachten am PC, am Telefon und quer; Kamera auf den Handelnden                         |
+| `npm run test:kern`       | Kern: gleicher Anfang und gleiche Befehle ergeben denselben Tag; 300 Figuren             |
+| `npm run test:kammern`    | Jede Kammer der Mischna ist betretbar oder nennt den Grund                               |
+| `npm run test:gelaende`   | Mauern, Tore und Böden der Rechnung gegen das gezeichnete Modell                         |
+| `npm run test:tore`       | wann die Tore offen stehen, wer dann wohin kommt, welche man hört                        |
+| `npm run test:wege`       | Wege vom Chulda-Tor zu jedem erreichbaren Ort, Ausweichen im Gegenverkehr                |
+| `npm run test:testpilger` | läuft alle Böden ab: Mauern, Löcher, Hänger, Erreichbarkeit; findet eingebaute Fehler    |
+| `npm run test:wache`      | Nachtwache: beide Rollen, hundert Nächte, einschlafen, wecken, überspringen              |
+| `npm run test:pilger`     | Pilgerweg: wer wohin darf, zehn Personen, rechts und links herum, nie über die Grenze    |
+| `npm run test:fahrplan`   | Fahrplan: alle Punkte belegt, für jedes Opfer, Mann und Frau zu Fuß abgelaufen           |
+| `npm run test:siegel`     | Siegel und Kasse: Jochanan und Achija, die Abrechnung am Abend, kein Handel am Fest      |
+| `npm run test:tamid`      | Tamid am Morgen: alle Schritte belegt, an jedem Tag am rechten Ort, durchgespielt        |
+| `npm run test:mitdienen`  | alle weiteren Dienste zum Mittun, auch von Schabbat, Rosch Chodesch, Pessach: ebenso     |
+| `npm run test:ketoret`    | Ketoret herstellen: Gewichte, Stellen, Wege in der Werkstatt, an welchen Tagen           |
+| `npm run test:mussaf`     | Mussaf an Schabbat, Rosch Chodesch, Pessach; Lamm des Omer: Tiere, Reihenfolge, Verweise |
+| `npm run test:blaetter`   | Leseseite der Dienstblätter auf PC und Telefon: vollständig, belegt, nichts zu breit     |
+| `npm run test:mikwen`     | Mikwen: Schritte belegt, Lage und Maße, jeder Platz erreichbar, Untertauchen verhüllt    |
+| `npm run test:kohen`      | Kohen: vier Lose nachgerechnet, Asche in der Folge der Mischna, wer wann wo sein darf    |
+| `npm run test:bewegungen` | alle Figuren und Tiere: Lider, Aufwand; Schleifen ohne Sprung, keine gleitenden Füße     |
+| `npm run test:ton`        | berechnete Geräusche: Pegel, Richtung, Nachhall, Stille beim Ausschalten                 |
+| `npm run test:erleben`    | zu Fuß mit Tasten, Maus und Finger; Mauern, Stufen, Grenzen, Verlassen ohne Rest         |
+| `npm run test:themen`     | jedes Bedienelement der klassischen Seite ist auch in Betrachten erreichbar              |
+| `npm run test:erklaerung` | Erklärkarte: Text und Quelle zu jedem Dienst, Ort und Raum                               |
+| `npm run test:zeit`       | Echtzeit, Mitlaufen mit Jerusalem, Zeitstufen                                            |
+| `npm run test:messen`     | Messseite, stellt danach alles zurück                                                    |
+| `npm run test:ort`        | Ort der Welt: Zahlen, Lage, zehn Heiligkeitsstufen                                       |
 
 Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `pilger`, `kohen`, `fahrplan`, `tamid`, `mitdienen`, `mussaf`, `mikwen`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
 Dafür `PRUEFUNG=1 npx vite --port 5199` nehmen und nach Änderungen neu starten.

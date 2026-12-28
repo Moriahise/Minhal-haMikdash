@@ -373,8 +373,8 @@ Festopfer-Katalog mit 95 Positionen und 312 Zuordnungen zu deinen Liederseiten; 
 
 **Abgleich mit dem Modell:** Die Tierzahlen aller Feste stimmen schon mit dem Katalog überein, Tag für Tag auch an Sukkot. An
 Jom Kippur zählte das Modell den Widder des Volkes doppelt; berichtigt auf 15 Tiere (Rambam, Awodat Jom HaKippurim 1:1; Joma
-70b). **Zu sehen** ist der Mussaf an Schabbat und Rosch Chodesch ganz, Tier für Tier (Teil a, fertig am 28. Dezember 2026). An den
-übrigen Festen werden bisher nur Glieder hinaufgetragen und Wein gegossen; die Tiere selbst, ihre Schechita, ihr Blut und die
+70b). **Zu sehen** ist der Mussaf an Schabbat und Rosch Chodesch ganz, Tier für Tier (Teil a, fertig am 28. Dezember 2026), dazu
+Pessach mit Omer und Pessach Scheni (Teil b, fertig am 28. Dezember 2026). An den übrigen Festen werden bisher nur Glieder hinaufgetragen und Wein gegossen; die Tiere selbst, ihre Schechita, ihr Blut und die
 Chatat fehlen dort noch.
 
 **Teil a im Einzelnen:** Der Ablauf steht in `mikdash/mussaf.js` und nimmt die Tiere aus dem Tagesplan; die Feste b bis e geben ihm
@@ -382,6 +382,15 @@ nur noch ihre Zahlen. Vier Rollen zum Mitspielen (`daten/mussaf.js`): Mussaf am 
 (sechs), Mussaf an Rosch Chodesch (zwölf), die silbernen Trompeten (jeden Tag, am Mussaf mit neun Tönen mehr). Drei
 Dienstblätter. Karten und Blätter verweisen auf deine Seiten (`daten/ausarbeitungen.js`). Belegtes und Annahmen stehen in
 [`QUELLEN.md`](QUELLEN.md), »Der Mussaf an Schabbat und Rosch Chodesch«.
+
+**Teil b im Einzelnen:** Drei Gruppen bringen am 14. Nissan ihr Pessach (`mikdash/pessach.js`), bei geschlossenen Toren, mit
+Schechita, zwei Reihen mit Silber und einer mit Gold, Blut am Jesod, Aufhängen, Enthäuten, Fettteilen, Hallel und dem Spülen des
+Hofs; an Pessach Scheni ist es eine. Der Omer (`mikdash/omer.js`) beginnt auf dem Gerstenfeld im Tal des Kidron
+(`mikdash/feld.js`), geht nachts im Hof weiter und endet mit der Handvoll auf dem Feuer und seinem Lamm. Der Mussaf kommt an allen
+sieben Tagen. Fünf Rollen (`daten/pessach.js`): der Kohen in der Reihe (neun Schritte), ein Jisrael mit seinem Pessach (sechs),
+der Mussaf (zwölf), ein Bote des Beit Din beim Schnitt (sechs), der Kohen des Omer (neunzehn). Drei Dienstblätter. Die Chagiga
+des 14. Nissan steht mit ihren Bedingungen im Dienstblatt; als Szene kommt sie mit den Opfern der Pilger in Teil f. Belegtes und
+Annahmen: [`QUELLEN.md`](QUELLEN.md), »Pessach, Omer und Pessach Scheni«.
 
 **Für später notiert:** die Heiligung des Neumonds mit den Zeugen in Bet Jaasek (Rosch HaSchana 2:5–7), sobald es die Stadt
 gibt.

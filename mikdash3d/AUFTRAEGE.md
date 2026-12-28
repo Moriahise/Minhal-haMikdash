@@ -301,7 +301,12 @@ Dienstblatt und Tafel mit 368 Feldern (`oberflaechen/ketorettafel.js`).
 **Stand 28. Dezember 2026:** 5.6 a ist fertig: der Mussaf an Schabbat und Rosch Chodesch Tier für Tier (`mikdash/mussaf.js`,
 Gemeinsames mit dem Tamid in `mikdash/ringdienst.js`), vier Rollen (`daten/mussaf.js`), die Brote auf Marmortisch, Schulchan und
 goldenem Tisch und ihre Teilung (`mikdash/festlauf.js`), drei Dienstblätter, Verweise auf die Seiten des Auftraggebers
-(`daten/ausarbeitungen.js`), eigene Probe (`tests/mussaf.mjs`). Als Nächstes 5.6 b, Pessach.
+(`daten/ausarbeitungen.js`), eigene Probe (`tests/mussaf.mjs`).
+
+**Danach** 5.6 b: Korban Pessach in drei Gruppen und Pessach Scheni (`mikdash/pessach.js`), der Omer vom Schnitt bis zum Lamm
+(`mikdash/omer.js`, `mikdash/feld.js`), der Mussaf der sieben Tage, fünf Rollen (`daten/pessach.js`), drei Dienstblätter
+(`korban-pessach`, `omer`, `mussaf-pessach`), das Feld als Ort, Karten, Lieder, Blicke und Plätze. Die Zeiten im Fahrplan des
+Pessach folgen den Toren. Als Nächstes 5.6 c, Schawuot.
 
 Zwischendurch, auf Wunsch: Wer in »Erleben« einen Dienst wählt, steht sofort mit Blick auf die Handelnden und geht mit dem
 Dienst von Ort zu Ort, bis er selbst losgeht (`erleben/zuschauer.js`). Die beiden Menora-Dienste beginnen dort, wo der Kohen

@@ -28,7 +28,10 @@ for (let i = 0, d = '2025-12-01'; i < 420; i++, d = addDays(d, 1)) {
   if (!(t.hof < t.haus && t.haus < t.hausZu && t.hausZu < t.hofZu && t.hofZu < 24)) schlecht.folge.push(d);
   const folge = [];
   for (let h = 0; h < 24; h += 1 / 60) if (torstand(d, h) !== folge.at(-1)) folge.push(torstand(d, h));
-  if (folge.join() !== [t.vorher, 'hof', 'offen', 'hof', t.nachher].join()) schlecht.wechsel.push([d, folge]);
+  // Am 14. Nissan schließen sich die Tore hinter jeder der drei Gruppen, am 14. Ijar hinter der einen (Pessachim 5:5)
+  const gruppen = code.includes('erevpesach') ? 3 : code.includes('pesachsheni') ? 1 : 0,
+    soll = [t.vorher, 'hof', 'offen', ...Array(gruppen).fill(['pessach', 'offen']).flat(), 'hof', t.nachher];
+  if (folge.join() !== soll.join()) schlecht.wechsel.push([d, folge]);
   // An den Wallfahrtsfesten und am Jom Kippur ist die Asara vor dem Hahnenruf voll (Joma 1:8), sonst öffnet man später.
   const frueh = code.some((c) => /^(pesach|shavuot|sukkot|sa|yk)$/.test(c));
   if (t.hof < hahnenruf(d) !== frueh) schlecht.hahn.push(d);
@@ -36,7 +39,11 @@ for (let i = 0, d = '2025-12-01'; i < 420; i++, d = addDays(d, 1)) {
   if (!(t.haus < rise + 0.4 || code.includes('yk')) || t.hausZu < set) schlecht.morgen.push(d);
 }
 pruefe('jeden Tag: Höfe, Haus, Haus zu, Höfe zu', !schlecht.folge.length, schlecht.folge.slice(0, 4));
-pruefe('jeden Tag fünf Zustände in dieser Folge', !schlecht.wechsel.length, schlecht.wechsel.slice(0, 4));
+pruefe(
+  'jeden Tag fünf Zustände in dieser Folge, an Pessach dazu die Gruppen',
+  !schlecht.wechsel.length,
+  schlecht.wechsel.slice(0, 4),
+);
 pruefe('vor dem Hahnenruf offen genau an Regalim und Jom Kippur', !schlecht.hahn.length, schlecht.hahn.slice(0, 4));
 pruefe('über Mitternacht ändert sich nichts', !schlecht.nacht.length, schlecht.nacht.slice(0, 4));
 pruefe('das Haus: vor dem Tamid auf, nach Sonnenuntergang zu', !schlecht.morgen.length, schlecht.morgen.slice(0, 4));

@@ -1,3 +1,4 @@
+// Pessach baut auf dem Mussaf von Rosch Chodesch auf (daten/pessach.js).
 // Vier Dienste zum Mittun an Schabbat und Rosch Chodesch: die beiden Lämmer des Schabbat, das Lechem HaPanim, der Mussaf an
 // Rosch Chodesch und die silbernen Trompeten. Reine Daten, aufgebaut wie daten/tamid.js. Bei jedem Schritt nimmt man den
 // Platz dessen ein, der ihn an diesem Tag tut (mikdash/mussaf.js, mikdash/festlauf.js, mikdash/tageslauf.js).

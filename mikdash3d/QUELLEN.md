@@ -481,6 +481,38 @@ schächtet, denn belegt ist nur sein Blut; der Umgang rechts herum, wenn man die
 Feuer werfen; die kleinen Tische, an denen die Wachen teilen, und die Größe der Stücke; dass man die sechs Brote einer Reihe auf
 einmal schiebt.
 
+## Pessach, Omer und Pessach Scheni
+
+Korban Pessach (`src/mikdash/pessach.js`), Omer (`src/mikdash/omer.js`, `src/mikdash/feld.js`), Mussaf der sieben Tage
+(`src/mikdash/mussaf.js`), fünf Rollen (`src/daten/pessach.js`), drei Dienstblätter.
+
+| Was              | Regel                                                                                                | Quelle                                                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Zeit des Pessach | nach dem Tamid, dem Ketoret und den Lichtern des Nachmittags                                         | Pessachim 5:1; Rambam, Korban Pesach 1:4               |
+| Drei Gruppen     | »Versammlung, Gemeinde, Jisrael«; der Hof füllt sich, die Tore schließen sich                        | Pessachim 5:5; Rambam 1:9–11                           |
+| Reihen           | eine ganz mit Silber, eine ganz mit Gold; unten ohne Boden, damit das Blut nicht gerinnt             | Pessachim 5:5; 64b; Rambam 1:13                        |
+| Wer was tut      | Jisrael schlachtet, der Kohen empfängt; von Hand zu Hand, voll gegen leer                            | Pessachim 5:6                                          |
+| Blut             | eine Gabe gegen den Jesod; Mischna »sprengt«, Rambam »gießt« (gezeigt)                               | Pessachim 5:6; Rambam 1:6; 1:14                        |
+| Hallel           | solange man darbringt; zu jedem Lesen Tekia, Terua, Tekia; der Chalil spielt                         | Pessachim 5:7; Rambam 1:11–12; Arachin 2:3             |
+| Enthäuten        | an eisernen Haken; wer keinen Platz hat, am Stab über zwei Schultern                                 | Pessachim 5:9                                          |
+| Fettteile        | in ein Gefäß, gesalzen aufs Feuer, von jedem Pessach für sich                                        | Pessachim 5:10; Rambam 1:6; 1:14                       |
+| Am Schabbat      | die erste Gruppe bleibt auf dem Tempelberg, die zweite im Chel, die dritte im Hof, bis es dunkel ist | Pessachim 5:10; Rambam 1:17                            |
+| Pessach Scheni   | am 14. Ijar; Hallel beim Darbringen, nicht beim Essen; nicht in drei Gruppen                         | Bamidbar 9:9–13; Pessachim 9:3; Tosefta Pessachim 4:10 |
+| Mussaf           | an jedem der sieben Tage zwei Stiere, ein Widder, sieben Lämmer, ein Bock                            | Bamidbar 28:19–24; Rambam, Temidin 7:3                 |
+| Schnitt des Omer | in der Nacht zum 16., auch am Schabbat; drei Männer, Sicheln und Körbe; Fragen und Antworten         | Menachot 10:1–3; Temidin 7:11                          |
+| Feld             | aus der Nähe, im Tal des Kidron; eine Hälfte gepflügt, eine besät                                    | Menachot 10:2; Tosefta Menachot 10:5–6                 |
+| Zubereitung      | mit Rohren schlagen, Abuw, ausbreiten, grob mahlen, dreizehn Siebe, ein Zehntel                      | Menachot 10:4; Temidin 7:12                            |
+| Darbringung      | Öl und Lewona, Tenufa im Osten, Hagascha im Südwesten, Kemiza; den Rest essen die Kohanim            | Menachot 10:4; Temidin 7:12                            |
+| Lamm des Omer    | Ola; zwei Zehntel Mehl, ein Viertel Hin Wein                                                         | Wajikra 23:12–13; Menachot 9:4                         |
+
+**Meinungen:** Die Reihenfolge am 16. Nissan ist nach Temidin 9:9 gezeigt: Mussaf, Omer, sein Lamm; nach 7:12 kommt die Handvoll
+erst nach dem Lamm. Zum Rösten und zur Menge der Gerste stehen die Meinungen von Menachot 10:1 und 10:4 auf den Karten. Dass die
+Tore sich von selbst schlossen (Abaje) oder geschlossen wurden (Rawa), steht Pessachim 64b.
+
+**Annahmen:** Uhrzeiten und Dauer; wie viele Menschen man sieht, denn in Wirklichkeit war der Hof voll; welche Ringe und Haken; wo
+die Schalen bereitstehen; Stelle, Umriss und Rain des Feldes; dass die Arbeit am Omer im Südosten des Hofs geschieht und wer sie
+tut; die Mühle, der Tisch der Siebe und das Gestell des Abuw.
+
 ## Geräte, Kijor und Kanal
 
 | Was               | Regel                                                            | Quelle                   |

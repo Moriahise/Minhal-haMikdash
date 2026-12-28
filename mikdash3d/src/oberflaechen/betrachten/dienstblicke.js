@@ -83,11 +83,14 @@ const BLICKE = [
 ];
 /**
  * Wer im Menü »Menora« wählt, will die Menora sehen, nicht erst den Weg dorthin oder die Tische im Norden. Diese Dienste
- * beginnen darum nach so vielen Sekunden, wenn der Kohen in den Heichal tritt.
+ * beginnen darum nach so vielen Sekunden, wenn der Kohen in den Heichal tritt; ebenso der Omer, wenn man auf dem Feld die Körbe
+ * abstellt und im Hof die Garben ausbreitet.
  */
 const EINSTIEG = [
   [/^Dishun/, 52],
   [/^Hatavat 2/, 52],
+  [/^Ketzirat HaOmer/, 56],
+  [/^Omer · Zubereitung/, 72],
 ];
 export const einstieg = (e) => EINSTIEG.find(([muster]) => muster.test(e.title))?.[1] ?? 0;
 /** Stationen eines Dienstes: [{ ab: Sekunden, blick }]; leer, wenn der vorhandene Blick genügt. */
