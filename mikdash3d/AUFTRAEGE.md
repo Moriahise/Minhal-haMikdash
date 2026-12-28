@@ -306,7 +306,11 @@ goldenem Tisch und ihre Teilung (`mikdash/festlauf.js`), drei Dienstblätter, Ve
 **Danach** 5.6 b: Korban Pessach in drei Gruppen und Pessach Scheni (`mikdash/pessach.js`), der Omer vom Schnitt bis zum Lamm
 (`mikdash/omer.js`, `mikdash/feld.js`), der Mussaf der sieben Tage, fünf Rollen (`daten/pessach.js`), drei Dienstblätter
 (`korban-pessach`, `omer`, `mussaf-pessach`), das Feld als Ort, Karten, Lieder, Blicke und Plätze. Die Zeiten im Fahrplan des
-Pessach folgen den Toren. Als Nächstes 5.6 c, Schawuot.
+Pessach folgen den Toren.
+
+**Danach** 5.6 c: Schawuot mit dem Backen am Vortag, den Opfern zu den zwei Broten, der zweimaligen Tenufa und dem Zug der Bikkurim
+(`mikdash/schawuot.js`), vier Rollen (`daten/schawuot.js`), drei Dienstblätter (`mussaf-schawuot`, `schte-halechem`, `bikkurim`),
+Karten, Lieder, Blicke und Plätze. Als Nächstes 5.6 d, Sukkot und Schemini Azeret.
 
 Zwischendurch, auf Wunsch: Wer in »Erleben« einen Dienst wählt, steht sofort mit Blick auf die Handelnden und geht mit dem
 Dienst von Ort zu Ort, bis er selbst losgeht (`erleben/zuschauer.js`). Die beiden Menora-Dienste beginnen dort, wo der Kohen

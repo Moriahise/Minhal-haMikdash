@@ -513,6 +513,41 @@ Tore sich von selbst schlossen (Abaje) oder geschlossen wurden (Rawa), steht Pes
 die Schalen bereitstehen; Stelle, Umriss und Rain des Feldes; dass die Arbeit am Omer im Südosten des Hofs geschieht und wer sie
 tut; die Mühle, der Tisch der Siebe und das Gestell des Abuw.
 
+## Schawuot und Bikkurim
+
+Backen, Tenufa und Zug (`src/mikdash/schawuot.js`), Mussaf und Opfer zu den Broten (`src/mikdash/mussaf.js`), vier Rollen
+(`src/daten/schawuot.js`), drei Dienstblätter.
+
+| Was               | Regel                                                                                                                                      | Quelle                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
+| Zwei Gruppen      | erst der Mussaf (2 Stiere, 1 Widder, 7 Lämmer, 1 Bock), dann zu den Broten 1 Stier, 2 Widder, 7 Lämmer, 1 Bock und 2 Lämmer als Schelamim  | Bamidbar 28:26–31; Wajikra 23:18–19; Menachot 45b; Rambam, Temidin 8:1; 9:9 |
+| Weizen            | neu, aus dem Land; findet man keinen, vom Söller; drei Sea, dreihundertmal reiben, fünfhundertmal stoßen, zwölf Siebe, zwei Zehntel        | Menachot 6:5–7; 76a; Temidin 8:2–3                                          |
+| Teig              | mit Sauerteig; jedes Brot für sich geknetet und gebacken                                                                                   | Menachot 5:1; 11:1; Temidin 8:9                                             |
+| Ort               | geknetet und geformt draußen, gebacken drinnen                                                                                             | Menachot 11:2; Temidin 8:7                                                  |
+| Maß               | sieben Tefachim lang, vier breit, vier Hörner                                                                                              | Menachot 11:4; Temidin 8:10                                                 |
+| Backtag           | der Tag vor dem Fest; ist er Schabbat, der Freitag                                                                                         | Menachot 11:9; Temidin 8:8–9                                                |
+| Erste Tenufa      | die Brote auf den zwei lebenden Lämmern, beide Hände darunter; hin und her, hinauf und hinab, im Osten                                     | Menachot 5:6–7; Temidin 8:11                                                |
+| Die zwei Lämmer   | Kodschei Kodaschim: Schechita im Norden, zwei Gaben, die vier sind; ohne Semicha                                                           | Sewachim 5:5; 55a                                                           |
+| Zweite Tenufa     | Brust und Schenkel neben den Broten, alles zusammen                                                                                        | Temidin 8:11; Menachot 62a                                                  |
+| Verteilung        | eines dem Kohen Gadol, das andere allen Mischmarot; gegessen am selben Tag und bis Mitternacht                                             | Temidin 8:11; Sukka 5:7                                                     |
+| Zeit der Bikkurim | nicht vor Schawuot; bis Sukkot mit Lesung, bis Chanukka ohne                                                                               | Bikkurim 1:3; 1:6; Rambam, Bikkurim 4:13                                    |
+| Zug               | Ochse mit vergoldeten Hörnern und Olivenkranz, Flöte bis zum Har HaBajit, Empfang nach der Ehre der Kommenden, Gruß der Handwerker         | Bikkurim 3:2–4; Rambam 4:16–17                                              |
+| Korb              | auf dem Har HaBajit auf der eigenen Schulter; sieben Arten, jede für sich geschichtet; Metall geht zurück, Weide bleibt                    | Bikkurim 3:4; 3:8; Rambam 3:7–8                                             |
+| Lesung und Tenufa | der erste Satz mit dem Korb auf der Schulter, dann Tenufa mit der Hand des Kohen darunter, dann »Arami owed awi«; jedem wird vorgesprochen | Devarim 26:3–10; Bikkurim 3:6–7; Rambam 3:12                                |
+| Ort des Korbs     | neben dem Altar, südwestliche Ecke, Südseite; niederwerfen                                                                                 | Bikkurim 3:6; Rambam 3:12                                                   |
+| Wer nicht liest   | Frauen, Vormund und Bote bringen, ohne zu lesen                                                                                            | Bikkurim 1:5                                                                |
+
+**Meinungen:** Die Brote liegen auf den Lämmern (Mischna), nicht darunter (Rabbi Jose ben Meschullam, Menachot 62a). Nach Rabbi
+Akiwa und dem Rambam bringt man ohne Brote keine Lämmer; Schimon ben Nanas sagt es umgekehrt (Menachot 4:3; Temidin 8:15). Vier
+Finger misst in der Mischna das Horn, beim Rambam das ganze Brot; gezeigt ist beides. Ob der Ofen heiligt, ist in Menachot 95b
+umstritten; die Karten behaupten es darum nicht. Der Ger bringt und liest nach dem Rambam (Bikkurim 4:3), nach der Mischna (1:4)
+liest er nicht.
+
+**Annahmen:** Uhrzeiten und Dauer; der Platz im Chel und die Kammer des Lechem HaPanim als Backort; vier Bäcker und die gekürzte
+Zahl der Stöße; das Brett bei der zweiten Tenufa; zwölf Pilger, darunter zwei Frauen, zu zweit nebeneinander; dass der Zug am
+ersten Werktag nach dem Fest kommt, denn Gelübde eines Einzelnen bringt man nicht an Jom Tow (Rambam, Chagiga 1:8–10); der Gruß
+steht in der Mischna vor der Stadt und ist hier am Chulda-Tor gezeigt; der Weg des Ochsen durch den Chel zum Tor der Erstlinge.
+
 ## Geräte, Kijor und Kanal
 
 | Was               | Regel                                                            | Quelle                   |
@@ -545,6 +580,8 @@ Kanals unter dem Pflaster; Zahl und Ordnung der Geräte auf dem Tisch.
   - Wallfahrtsfeste: Los, Terumat HaDeschen und Holz schon in der Nacht (Joma 1:8; Rambam, Temidin 2:11).
 - Ergänzt im Tagesablauf: Schnitt, Zubereitung und Lamm des Omer (Menachot 10:1–4; Wajikra 23:12). Eine Gruppe am Pessach dauert
   jetzt 25 statt 20 Minuten, damit ihr Ablauf Platz hat (Annahme); an Pessach Scheni ist es eine Gruppe statt drei.
+- Ergänzt im Tagesablauf: die Opfer zu den zwei Broten als eigener Dienst, das Backen am Vortag und der Zug der Bikkurim (Wajikra
+  23:18; Menachot 11:9; Bikkurim 3).
 - Ergänzt im Tagesplan: Korban Pessach am 14. Ijar, eine Gruppe mit Hallel (Bamidbar 9:9–14; Pessachim 9:3; Tosefta Pessachim
   4:10).
 - Berichtigte Quellenangaben: Ketoret am Nachmittag (Joma 3:5; Rambam, Temidin 3:1), Schekalim (1:1–3), Terumat HaLischka

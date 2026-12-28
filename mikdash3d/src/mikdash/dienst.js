@@ -507,7 +507,7 @@ const SZENEN = [
   [
     /Evarim|Darbringung|Musaf|Nesachim|Shtei HaLechem|Omer|^Backen der zwei Brote|^Bikkurim/,
     (ev) => {
-      if (/Shtei HaLechem|^Backen der|^Bikkurim/.test(ev.title)) return zeigeSchawuot({ m, steh, tier, kammern }, t, ev.title, plan); // prettier-ignore
+      if (/Shtei HaLechem|^Backen der|^Bikkurim/.test(ev.title)) return zeigeSchawuot({ m, steh, tier, kammern, instrumente: LEVI_INSTRUMENTE }, t, ev.title, plan); // prettier-ignore
       if (/^Musaf/.test(ev.title) && zeigeMussaf({ m, steh, tier, kammern }, t, plan)) return;
       if (/Omer/.test(ev.title)) return zeigeOmer({ m, steh, tier, kammern, iso: sim.iso }, t, ev.title);
       altardienst(9, 'gefaess');

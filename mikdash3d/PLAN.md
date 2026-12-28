@@ -392,6 +392,14 @@ der Mussaf (zwölf), ein Bote des Beit Din beim Schnitt (sechs), der Kohen des O
 des 14. Nissan steht mit ihren Bedingungen im Dienstblatt; als Szene kommt sie mit den Opfern der Pilger in Teil f. Belegtes und
 Annahmen: [`QUELLEN.md`](QUELLEN.md), »Pessach, Omer und Pessach Scheni«.
 
+**Teil c im Einzelnen:** Am Tag vor Schawuot backt man die zwei Brote (`mikdash/schawuot.js`): im Chel reiben, stoßen, mahlen und
+durch zwölf Siebe geben, säuern und kneten, in der Kammer am Beit HaMoked backen, eines nach dem anderen. Am Fest kommt erst der
+Mussaf, dann für sich die Gruppe zu den Broten (`mikdash/mussaf.js`). Der Kohen schwingt die Brote auf zwei lebenden Lämmern und
+nach der Schechita noch einmal mit Brust und Schenkel; der Kohen Gadol nimmt eines, vierundzwanzig Mischmarot teilen das andere.
+Am ersten Werktag danach zieht der Zug mit den Bikkurim herauf, mit Ochse, Flöte, Gruß am Tor, Lesung und Tenufa. Vier Rollen
+(`daten/schawuot.js`): der Mussaf (zwölf Schritte), das Backen (acht), Schte HaLechem (acht), ein Jisrael mit seinem Korb
+(sieben). Drei Dienstblätter. Belegtes und Annahmen: [`QUELLEN.md`](QUELLEN.md), »Schawuot und Bikkurim«.
+
 **Für später notiert:** die Heiligung des Neumonds mit den Zeugen in Bet Jaasek (Rosch HaSchana 2:5–7), sobald es die Stadt
 gibt.
 

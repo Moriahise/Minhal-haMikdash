@@ -91,7 +91,7 @@ const PLAETZE = [
   // Mit dem Zug: draußen vor dem Chulda-Tor, auf dem Har HaBajit, dann bei der Lesung und neben dem Altar
   [
     /^Bikkurim/,
-    zu(195, 389, 190, 408, -0.42),
+    zu(193.8, 390, 189, 409, -0.42),
     [44, zu(196, 352, 188, 368)],
     [110, zu(375, 172, 366, 196)],
     [228, zu(300, 60, 325, 67)],

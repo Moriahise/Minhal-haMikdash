@@ -66,9 +66,9 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:fahrplan`   | Fahrplan: alle Punkte belegt, für jedes Opfer, Mann und Frau zu Fuß abgelaufen           |
 | `npm run test:siegel`     | Siegel und Kasse: Jochanan und Achija, die Abrechnung am Abend, kein Handel am Fest      |
 | `npm run test:tamid`      | Tamid am Morgen: alle Schritte belegt, an jedem Tag am rechten Ort, durchgespielt        |
-| `npm run test:mitdienen`  | alle weiteren Dienste zum Mittun, auch von Schabbat, Rosch Chodesch, Pessach: ebenso     |
+| `npm run test:mitdienen`  | alle weiteren Dienste zum Mittun, auch die der Festtage: ebenso                          |
 | `npm run test:ketoret`    | Ketoret herstellen: Gewichte, Stellen, Wege in der Werkstatt, an welchen Tagen           |
-| `npm run test:mussaf`     | Mussaf an Schabbat, Rosch Chodesch, Pessach; Lamm des Omer: Tiere, Reihenfolge, Verweise |
+| `npm run test:mussaf`     | Mussaf aller fertigen Feste, Omer, zwei Brote, Bikkurim: Tiere, Reihenfolge und Verweise |
 | `npm run test:blaetter`   | Leseseite der Dienstblätter auf PC und Telefon: vollständig, belegt, nichts zu breit     |
 | `npm run test:mikwen`     | Mikwen: Schritte belegt, Lage und Maße, jeder Platz erreichbar, Untertauchen verhüllt    |
 | `npm run test:kohen`      | Kohen: vier Lose nachgerechnet, Asche in der Folge der Mischna, wer wann wo sein darf    |
