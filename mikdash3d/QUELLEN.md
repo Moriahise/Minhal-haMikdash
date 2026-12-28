@@ -522,7 +522,7 @@ Backen, Tenufa und Zug (`src/mikdash/schawuot.js`), Mussaf und Opfer zu den Brot
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |
 | Zwei Gruppen      | erst der Mussaf (2 Stiere, 1 Widder, 7 Lämmer, 1 Bock), dann zu den Broten 1 Stier, 2 Widder, 7 Lämmer, 1 Bock und 2 Lämmer als Schelamim  | Bamidbar 28:26–31; Wajikra 23:18–19; Menachot 45b; Rambam, Temidin 8:1; 9:9 |
 | Weizen            | neu, aus dem Land; findet man keinen, vom Söller; drei Sea, dreihundertmal reiben, fünfhundertmal stoßen, zwölf Siebe, zwei Zehntel        | Menachot 6:5–7; 76a; Temidin 8:2–3                                          |
-| Teig              | mit Sauerteig; jedes Brot für sich geknetet und gebacken                                                                                   | Menachot 5:1; 11:1; Temidin 8:9                                             |
+| Teig              | mit Sauerteig; jedes Brot für sich geknetet und gebacken                                                                                   | Menachot 5:1; 11:1; Temidin 8:6; 8:9                                        |
 | Ort               | geknetet und geformt draußen, gebacken drinnen                                                                                             | Menachot 11:2; Temidin 8:7                                                  |
 | Maß               | sieben Tefachim lang, vier breit, vier Hörner                                                                                              | Menachot 11:4; Temidin 8:10                                                 |
 | Backtag           | der Tag vor dem Fest; ist er Schabbat, der Freitag                                                                                         | Menachot 11:9; Temidin 8:8–9                                                |
@@ -545,8 +545,7 @@ liest er nicht.
 
 **Annahmen:** Uhrzeiten und Dauer; der Platz im Chel und die Kammer des Lechem HaPanim als Backort; vier Bäcker und die gekürzte
 Zahl der Stöße; das Brett bei der zweiten Tenufa; zwölf Pilger, darunter zwei Frauen, zu zweit nebeneinander; dass der Zug am
-ersten Werktag nach dem Fest kommt, denn Gelübde eines Einzelnen bringt man nicht an Jom Tow (Rambam, Chagiga 1:8–10); der Gruß
-steht in der Mischna vor der Stadt und ist hier am Chulda-Tor gezeigt; der Weg des Ochsen durch den Chel zum Tor der Erstlinge.
+ersten Werktag nach dem Fest kommt, denn Gelübde eines Einzelnen bringt man nicht an Jom Tow (Rambam, Chagiga 1:8–10); die Fürsten ziehen in der Mischna vor die Stadt hinaus, die Handwerker grüßen in der Stadt, hier ist beides am Chulda-Tor gezeigt; der Weg des Ochsen durch den Chel zum Tor der Erstlinge.
 
 ## Geräte, Kijor und Kanal
 

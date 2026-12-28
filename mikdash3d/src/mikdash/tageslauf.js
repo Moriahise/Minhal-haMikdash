@@ -72,7 +72,7 @@ import {
 import { GASIT } from './kammern.js';
 import { PUNKT } from './kedusha.js';
 import { lage } from './geraetelage.js';
-import { ALTAR, HOEHE } from './masse.js';
+import { ALTAR } from './masse.js';
 import { FLUEGELZEIT, nikanorHeute, torzeiten } from './torzeiten.js';
 import { WACHT } from './wacht.js';
 import { amBoden, GLIEDER, HAKEN, WEINORT, amRing, aufDerRampe, blickZu, glied, rampenglieder } from './blutdienst.js';
