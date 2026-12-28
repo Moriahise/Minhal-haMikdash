@@ -26,7 +26,9 @@ const KOMMEN = zu(131, 125, 160, 130), // die Kohanim kommen aus ihrer Kammer im
   ZUR_GASIT = zu(170, 124, 148, 130),
   HOLZ = zu(290, 33, 300, 20),
   GASIT = zu(170.2, 137.6, 176, 146),
-  WAND = zu(181, 368, 190, 381);
+  WAND = zu(181, 368, 190, 381),
+  SCHWINGEN = zu(173.6, 66.6, 169.4, 73, -0.08),
+  LESUNG = zu(174.6, 81.4, 169.6, 87.4, -0.06);
 
 /** [Titelanfang, Platz, danach…]; »danach« ist [Sekunden nach Beginn, Platz]. */
 const PLAETZE = [
@@ -77,7 +79,17 @@ const PLAETZE = [
     [150, RAMPE],
   ],
   [/^Keves HaOmer/, RING_FRUEH, [78, ECKE_NO], [108, NORDEN], [240, RAMPE]],
-  [/^Shtei HaLechem/, zu(171, 86, 169, 62), [58, NORDEN], [90, zu(171, 80, 170, 45)], [120, RAMPE]],
+  [/^Korbanot der Shtei/, RING_FRUEH, [140, NORDEN], [470, RAMPE]],
+  // Schawuot: neben der Tenufa, dann zu den Lämmern in den Norden und zur zweiten Tenufa zurück
+  [/^Shtei HaLechem/, SCHWINGEN, [110, RING_FRUEH], [205, NORDEN], [290, SCHWINGEN]],
+  [
+    /^Backen der/,
+    zu(54, -39, 57, -31, -0.1),
+    [118, zu(47.5, -36, 48, -30.4, -0.12)],
+    [214, zu(43.6, -11.4, 48, -8.2, -0.1)],
+  ],
+  // Mit dem Zug: draußen vor dem Chulda-Tor, auf dem Har HaBajit, dann bei der Lesung und neben dem Altar
+  [/^Bikkurim/, zu(197, 402, 190, 414), [44, zu(196, 352, 188, 368)], [96, zu(300, 60, 325, 67)], [270, LESUNG]],
   [/^Korban Pesach/, zu(166, 46, 146, 34, -0.06)],
   [/^Mizbe'ach · Kalk/, zu(175, 86, 166, 68)],
   [/^Terumat HaLishka/, KOMMEN, [18, zu(115, 118, 101, 126)]],

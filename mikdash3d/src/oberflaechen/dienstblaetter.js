@@ -38,6 +38,14 @@ export const BLAETTER = [
     ],
   },
   {
+    gruppe: 'Schawuot',
+    blaetter: [
+      ['mussaf-schawuot', 'Mussaf an Schawuot', () => import('../dienste/mussaf-schawuot.js')],
+      ['schte-halechem', 'Schte HaLechem, die zwei Brote', () => import('../dienste/schte-halechem.js')],
+      ['bikkurim', 'Bikkurim', () => import('../dienste/bikkurim.js')],
+    ],
+  },
+  {
     gruppe: 'Täglicher Dienst und Wege',
     blaetter: [
       ['vier-lose', 'Die vier Lose', () => import('../dienste/vier-lose.js')],

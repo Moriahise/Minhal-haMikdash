@@ -449,7 +449,7 @@ function schedule(p) {
       'Vayikra 23:18–19; Rambam Temidin 8:1; 9:9',
     );
     put(
-      sr + 2.85,
+      sr + 2.9,
       'Shtei HaLechem · zwei Brote und zwei Lämmer',
       'altar',
       'Tenufa der zwei Brote mit den beiden Lämmern der Shelamim, danach Schechita, zweite Tenufa und das Teilen der Brote.',

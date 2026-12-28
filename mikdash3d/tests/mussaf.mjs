@@ -1,6 +1,7 @@
-// Prüft den Mussaf an Schabbat, Rosch Chodesch und Pessach und das Lamm des Omer ohne Bild: Stimmen die Tiere mit Bamidbar 28 überein, halten Blut, Glieder,
-// Fettteile, Mehl, Lewona und Wein ihre Reihenfolge ein, bringen acht ein Lamm, elf einen Widder, vierundzwanzig einen Stier,
-// und liegen die Glieder da, wo sie liegen sollen? Dazu die Verweise auf die Dienstblätter und die ausgearbeiteten Seiten.
+// Prüft den Mussaf an Schabbat, Rosch Chodesch, Pessach und Schawuot, das Lamm des Omer, die zwei Brote und die Bikkurim ohne
+// Bild: Stimmen die Tiere mit Bamidbar 28 überein, halten Blut, Glieder, Fettteile, Mehl, Lewona und Wein ihre Reihenfolge ein,
+// bringen acht ein Lamm, elf einen Widder, vierundzwanzig einen Stier, und liegen die Glieder da, wo sie liegen sollen? Dazu die
+// Verweise auf die Dienstblätter und die ausgearbeiteten Seiten.
 // Start: npm run test:mussaf   (NETZ=1 ruft auch die Seiten auf)
 import { readFileSync, readdirSync } from 'node:fs';
 import { BLATTNAME, blaetterZumDienst, seitenZumBlatt, seitenZumDienst } from '../src/daten/ausarbeitungen.js';
@@ -8,6 +9,7 @@ import { ALTAR } from '../src/mikdash/masse.js';
 import {
   KOHANIM,
   LAST,
+  brotopfer,
   mussafWein,
   mussafplan,
   nesachimZahl,
@@ -15,8 +17,9 @@ import {
   rampenplatz,
   randplatz,
 } from '../src/mikdash/mussaf.js';
-import { addDays, mussafVon, tagesplan } from '../src/simulation/kalender.js';
-import '../src/simulation/tagesablauf.js'; // legt die Einstellungen an
+import { SCHWINGT, backplan, brotplan, zugplan } from '../src/mikdash/schawuot.js';
+import { addDays, backtagZweiBrote, bikkurimTag, festInfo, mussafVon, tagesplan } from '../src/simulation/kalender.js';
+import { schedule } from '../src/simulation/tagesablauf.js'; // legt auch die Einstellungen an
 
 let gut = 0;
 const maengel = [];
@@ -26,30 +29,35 @@ const steigt = (l, was) => pruefe(l.every((z, i) => Number.isFinite(z) && (!i ||
 const ordne = (o) => ['par', 'ayil', 'keves', 'seir'].map((k) => o?.[k] ?? 0);
 
 // ---------- Die Tiere: drei Jahre, jeder Tag (Bamidbar 28:9–24) ----------
-const zahl = { schabbat: 0, rosch: 0, beide: 0, pessach: 0, sieben: new Set() };
+const zahl = { schabbat: 0, rosch: 0, beide: 0, pessach: 0, schawuot: 0, sieben: new Set() };
 for (let i = 0; i < 1096; i++) {
   const iso = addDays('2026-01-01', i),
     plan = tagesplan(iso),
     code = plan.fest.code,
     teile = mussafVon(plan),
     pessach = code.includes('pesach'), // die sieben Tage, 15. bis 21. Nissan
-    nur = pessach || code.every((c) => c === 'shabbat' || c === 'rc'),
+    schawuot = code.includes('shavuot'),
+    nur = pessach || schawuot || code.every((c) => c === 'shabbat' || c === 'rc'),
     da = (teile ?? []).map((t) => t.was);
   if (!nur) continue;
   if (pessach) zahl.sieben.add(plan.heb.day);
-  const soll = [code.includes('shabbat') && 'schabbat', code.includes('rc') && 'rosch', pessach && 'pessach'].filter(
-    Boolean,
-  );
+  const soll = [
+    code.includes('shabbat') && 'schabbat',
+    code.includes('rc') && 'rosch',
+    pessach && 'pessach',
+    schawuot && 'schawuot',
+  ].filter(Boolean);
   gleich(da, soll, `${iso}: Mussaf, Schabbat vor dem Fest (Sewachim 10:1)`);
   for (const { was, tiere } of teile ?? []) {
     zahl[was]++;
     gleich(ordne(tiere), was === 'schabbat' ? [0, 0, 2, 0] : [2, 1, 7, 1], `${iso}: Tiere ${was}`);
   }
-  if (da.length === 2 && !pessach) zahl.beide++;
-  gleich(blaetterZumDienst('Musafim', plan), soll.map((w) => ({ schabbat: 'mussaf-schabbat', rosch: 'mussaf-rosch-chodesch', pessach: 'mussaf-pessach' })[w]), `${iso}: Dienstblätter`); // prettier-ignore
+  if (da.length === 2 && !pessach && !schawuot) zahl.beide++;
+  gleich(blaetterZumDienst('Musafim', plan), soll.map((w) => ({ schabbat: 'mussaf-schabbat', rosch: 'mussaf-rosch-chodesch', pessach: 'mussaf-pessach', schawuot: 'mussaf-schawuot' })[w]), `${iso}: Dienstblätter`); // prettier-ignore
 }
 pruefe(zahl.schabbat > 80 && zahl.rosch > 25 && zahl.beide > 2, `zu wenige Tage geprüft: ${JSON.stringify(zahl)}`);
 gleich([zahl.pessach, [...zahl.sieben].sort().join()], [21, '15,16,17,18,19,20,21'], 'sieben Tage Pessach in drei Jahren (Bamidbar 28:24)'); // prettier-ignore
+gleich(zahl.schawuot, 3, 'ein Tag Schawuot im Jahr (Bamidbar 28:26)');
 
 // ---------- Wie viele Kohanim (Joma 2:5–7; Rambam, Maasse HaKorbanot 6:10–19) ----------
 for (const [tier, n] of Object.entries(KOHANIM)) gleich(LAST[tier].length + 2 * nesachimZahl([tier]), n, `Kohanim für ${tier}`); // prettier-ignore
@@ -59,19 +67,20 @@ gleich(2 * KOHANIM.par + KOHANIM.ayil + 7 * KOHANIM.keves, 115, 'alle Olot von R
 const SCHABBAT = { was: 'schabbat', tiere: { keves: 2 } },
   ROSCH = { was: 'rosch', tiere: { par: 2, ayil: 1, keves: 7, seir: 1 } },
   PESSACH = { ...ROSCH, was: 'pessach' },
+  SCHAWUOT = { ...ROSCH, was: 'schawuot' },
   R = ALTAR.rampe;
 for (const [stufe, D] of [
   ['Ruhig', 252],
   ['Echtzeit', 2520],
 ])
   // prettier-ignore
-  for (const [tag, teile] of Object.entries({ Schabbat: [SCHABBAT], 'Rosch Chodesch': [ROSCH], beide: [SCHABBAT, ROSCH], Pessach: [PESSACH], 'Schabbat an Pessach': [SCHABBAT, PESSACH] })) {
+  for (const [tag, teile] of Object.entries({ Schabbat: [SCHABBAT], 'Rosch Chodesch': [ROSCH], beide: [SCHABBAT, ROSCH], Pessach: [PESSACH], 'Schabbat an Pessach': [SCHABBAT, PESSACH], Schawuot: [SCHAWUOT] })) {
     const wo = `${tag}, ${stufe}`,
       schalen = teile[0] === SCHABBAT ? 1e5 + 9000 : null,
       P = mussafplan({ a: 1e5, D }, teile, schalen),
       wein = mussafWein(P, P.lied + 30);
-    const { schabbat: s, rosch, pessach } = P,
-      r = rosch ?? pessach;
+    const { schabbat: s, rosch, pessach, schawuot } = P,
+      r = rosch ?? pessach ?? schawuot;
     if (s) {
       for (const [k, p] of [s.erst, s.zweit].entries())
         steigt([s.da[k], p.zeit.nordost, p.zeit.suedwest, p.zeit.rest, s.offen, s.bis], `${wo}: Lamm ${k + 1}, Blut vor dem Enthäuten`); // prettier-ignore
@@ -102,7 +111,7 @@ for (const [stufe, D] of [
       pruefe(Math.max(...legt) < Math.min(...feuer), `${wo}: ins Feuer, ehe alles oben liegt`);
       steigt([Math.max(...feuer), r.emurim[0].zeit.wirft, ...r.mehl.map((p) => p.zeit.wirft), wein[0].zeit.giesst], `${wo}: Glieder, Fettteile, Mehl, Wein`); // prettier-ignore
       // An Pessach auf der unteren Hälfte der Rampe, im Osten, wie bei jedem Mussaf außer Rosch Chodesch (Temidin 6:3)
-      if (pessach)
+      if (pessach || schawuot)
         for (let i = 0; i < 85; i++) {
           const [x, y] = rampenplatz(i, 85).liegt;
           pruefe(x > (R.x0 + R.x1) / 2 && x < R.x1 && y > (ALTAR.y1 + R.y1) / 2 && y < R.y1, `${wo}: Glied ${i} nicht auf der unteren Hälfte im Osten`); // prettier-ignore
@@ -125,6 +134,61 @@ for (const [stufe, D] of [
   gleich(P.fest.liste.map((t) => t.tier), ['keves'], 'Omer: ein Lamm'); // prettier-ignore
   steigt([lamm.da, lamm.blut.zeit.nordost, lamm.blut.zeit.suedwest, lamm.offen, lamm.bis], 'Lamm des Omer, Blut vor dem Enthäuten'); // prettier-ignore
   steigt([Math.max(...P.fest.wirft.map((z) => z.wirft)), ...P.fest.mehl.map((p) => p.zeit.wirft)], 'Lamm des Omer, Glieder vor dem Mehl'); // prettier-ignore
+}
+
+// ---------- Schawuot: die Opfer zu den Broten, das Backen, die Tenufa ----------
+{
+  const TIERE = { seir: 1, par: 1, ayil: 2, keves: 7 };
+  for (const D of [252, 2520]) {
+    const P = brotopfer(1e5, D, TIERE),
+      [bock, ...olot] = P.fest.liste,
+      feuer = P.fest.wirft.map((z) => z.wirft);
+    gleich([bock.tier, ...olot.map((t) => t.tier)], ['seir', 'par', 'ayil', 'ayil', ...Array(7).fill('keves')], `Brotopfer ${D}: Reihenfolge (Rambam, Temidin 8:1; Sewachim 10:2)`); // prettier-ignore
+    steigt([bock.blut.zeit.suedwest, ...olot.map((t) => t.blut.zeit.nordost)], `Brotopfer ${D}: das Blut des Bocks zuerst (Temidin 9:5)`); // prettier-ignore
+    steigt([Math.max(...feuer), ...P.fest.mehl.map((p) => p.zeit.wirft)], `Brotopfer ${D}: Glieder vor dem Mehl`);
+  }
+  // Mussaf 11, zu den Broten 11 und die zwei Lämmer der Schelamim: vierundzwanzig (Rambam, Temidin 8:1)
+  const S = tagesplan('2026-05-22'),
+    summe = (o) => ordne(o).reduce((a, b) => a + b, 0);
+  gleich(summe(mussafVon(S)[0].tiere) + summe(TIERE) + 2, 24, 'Schawuot: Tiere an diesem Tag');
+  const titel = schedule(S).map((e) => e.title),
+    platz = (r) => titel.findIndex((t) => r.test(t));
+  steigt([platz(/^Musafim/), platz(/^Korbanot der Shtei/), platz(/^Shtei HaLechem/)], 'Schawuot: erst der Tag, dann das Brot (Temidin 9:9)'); // prettier-ignore
+
+  // Gebacken wird am Tag davor, nie an Schabbat oder Fest (Menachot 11:9); Bikkurim erst danach, an einem Werktag (Bikkurim 1:3)
+  for (let i = 0, n = [0, 0]; i < 3650; i++) {
+    const iso = addDays('2026-01-01', i),
+      f = festInfo(iso);
+    if (backtagZweiBrote(iso)) {
+      n[0]++;
+      pruefe(!f.shabbat && !f.yomTov && [1, 2].some((k) => festInfo(addDays(iso, k)).code.includes('shavuot')), `${iso}: Backen der zwei Brote`); // prettier-ignore
+    }
+    if (bikkurimTag(iso)) {
+      n[1]++;
+      pruefe(!f.shabbat && !f.yomTov && [-1, -2, -3].some((k) => festInfo(addDays(iso, k)).code.includes('shavuot')), `${iso}: Bikkurim`); // prettier-ignore
+    }
+    if (i === 3649) gleich(n, [10, 10], 'einmal im Jahr gebacken, ein Zug nach Schawuot');
+  }
+
+  const B = brotplan(1e5),
+    { tenufa, tenufa2, stellt } = B.kohen.zeit,
+    [l0, l1] = B.tiere;
+  steigt([tenufa, l0.da, l1.da], 'Schwingen, solange sie leben, dann Schechita (Rambam, Temidin 8:11)');
+  steigt([Math.max(l0.bis, l1.bis), tenufa2, stellt, ...B.emurim.map((p) => p.zeit.wirft), B.gadol.zeit.nimmt], 'zweite Tenufa, Fettteile, dann die Verteilung'); // prettier-ignore
+  gleich(B.mischmar.length, 24, 'alle Mischmarot (Sukka 5:7)');
+  pruefe(SCHWINGT[0] > ALTAR.x1, 'Tenufa im Osten des Altars (Rambam, Temidin 8:11)');
+
+  const G = backplan(1e5),
+    [z0, z1, z] = [G.leute[2].zeit, G.leute[3].zeit].flatMap((q, i) => (i ? [q] : [q, q]));
+  steigt([z0.reibt, z0.sauer0, z0.knetet0, z0.formt0, z0.sauer1, z0.knetet1, z0.formt1], 'eines nach dem anderen geknetet (Menachot 11:1)'); // prettier-ignore
+  steigt([z.holt0, z1.schiebt1], 'das zweite erst, wenn das erste heraus ist (Menachot 11:1)');
+
+  const Z = zugplan(1e5);
+  for (const [i, p] of Z.leute.entries()) {
+    const { schultert, bekennt, senkt, tenufa: t, liest, stellt: ab } = p.zeit;
+    if (liest !== undefined) steigt([schultert, bekennt, senkt, t, liest, ab], `Bikkurim ${i}: Schulter, erster Satz, Tenufa, Lesung, hinstellen (Bikkurim 3:6)`); // prettier-ignore
+  }
+  pruefe(Z.leute.filter((p) => p.zeit.liest === undefined).length === 2, 'Bikkurim: Frauen bringen und lesen nicht (Bikkurim 1:5)'); // prettier-ignore
 }
 
 // ---------- Verweise ----------

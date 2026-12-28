@@ -38,7 +38,9 @@ const ARTEN = [
     ['2026-04-03', 'Omer'],
     ['2026-04-04', 'Schabbat an Pessach'],
     ['2026-05-01', 'Pessach Scheni'],
+    ['2026-05-21', 'Backen der zwei Brote'],
     ['2026-05-22', 'Schawuot'],
+    ['2026-05-24', 'Bikkurim'],
     ['2026-09-21', 'Jom Kippur', true],
     ['2026-03-04', 'Schekalim'],
     ['2026-03-19', 'Holz und Terumat HaLischka'],
@@ -212,7 +214,8 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
                 [x, z, y] = [0, 1, 2].map((d) => a[d] + (b[d] - a[d]) * s * (1 - r) + (c[d] - a[d]) * s * r);
               if (z > 26) continue;
               const h = z - Math.max(hoehe(x - 0.02, y), hoehe(x + 0.02, y));
-              if (h < 1 || h > 2.8) continue;
+              const stufen = y > 391 || (y < -27 && y > -33 && x > 26 && x < 44); // die nächste Stufe ist kein Hindernis
+              if (h < (stufen ? 1.8 : 1) || h > 2.8) continue;
               const gx = Math.floor((x - X0) / R),
                 gy = Math.floor((y - Y0) / R);
               if (gx >= 0 && gy >= 0 && gx < N && gy < N) raster[gy * N + gx] = 1;
@@ -243,6 +246,8 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
         [105, 115, 384, 394],
         [-107, -99, 60, 75], // Kiponos
         [399, 407, 60, 75], // Osttor des Berges
+        [42, 50, -14, -4.5], // Kammer, in der die zwei Brote gebacken werden (Middot 1:6)
+        [185, 195, 464, 476], // Weg aus dem Süden herauf zum Chulda-Tor: Bikkurim
         [550, 562, 376, 392], // Weg vom Gerstenfeld im Tal des Kidron zur Stadt
       ];
       // rand: Zwischen zwei Abtastungen (0,5 s) geht eine Figur bis zu drei Ellen weit.
@@ -305,7 +310,9 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
           if (!oben && !schritt) {
             if (a.z < boden - 0.3) melde('im Boden', ev, a, h);
             // Ein liegendes Tier dreht sich um seine Fußlinie, ein getragenes oder hängendes ist wirklich über dem Boden.
-            const tier = /schaf|widder|ziege|rind/.test(a.modell) && { Held: 1.6, Still: 1.8, Hang: 4 }[a.clip];
+            // Die zwei Lämmer von Schawuot werden mit den Broten gehoben und geschwungen (Menachot 5:6).
+            const gehoben = /^Shtei HaLechem/.test(ev.title) && a.modell === 'schaf' && Math.hypot(a.x - 168.4, a.y - 72.2) < 2,
+              tier = gehoben ? 2.2 : /schaf|widder|ziege|rind/.test(a.modell) && { Held: 1.6, Still: 1.8, Hang: 4 }[a.clip]; // prettier-ignore
             if (a.z > boden + (tier || (tisch ? 2.1 : stein ? 1 : 0.3))) melde('in der Luft', ev, a, h);
             if (!tisch && !stein && a.clip !== 'Hang' && belegt(a.x, a.y) && !in_(ZUGANG, a.x, a.y, 0.5))
               melde('in Mauer oder Gerät', ev, a, h);
@@ -508,7 +515,12 @@ function einmaliges(name, r) {
     }
   }
   if (/Schnitt des Omer/.test(name)) for (const id of [7600, 7601, 7602]) zahl('Schnitte des Boten ' + id, liste('Ernten pilger', [id]).length, 4); // prettier-ignore
-  if (name === 'Schawuot') je('Tenufa der zwei Brote', liste('Tenufa kohen'), [3870, 3871]);
+  if (name === 'Schawuot' && r.echt) {
+    zahl('Tenufa der zwei Brote, vor und nach der Schechita', liste('Tenufa kohen', [8310]).length, 2);
+    zahl('Schechita an den zwei Lämmern', liste('Slaughter kohen', [7372, 7382]).length, 2);
+    zahl('ein Brot für den Kohen Gadol', liste('Work gadol', [8319]).length, 1);
+  }
+  if (name === 'Bikkurim' && r.echt) zahl('Tenufa der Körbe', liste('Tenufa pilger').length, 10);
   if (name === 'Erev Pessach') zahl('Tekiot der drei Gruppen', liste('Trumpet kohen', [3866]).length, 3);
   return fehler;
 }

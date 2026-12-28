@@ -272,11 +272,53 @@ const dienst = {
       ['Rambam Temidin uMusafin 1:3', 'warum der Tamid des Nachmittags so spät liegt'],
     ],
   },
+  'Korbanot der Shtei HaLechem': {
+    text: 'An Schawuot gibt es zwei getrennte Gruppen. Erst kommt der Mussaf, dann die Opfer, die zu den zwei Broten gehören: ein Bock als Chatat, ein Stier, zwei Widder und sieben Lämmer als Ola. Mit den zwei Lämmern der Schelamim sind es an diesem Tag vierundzwanzig Tiere, dazu die beiden des Tamid.',
+    stellen: [
+      ['Wajikra 23:18–19', 'die Opfer zu den Broten'],
+      ['Rambam Temidin uMusafin 8:1', 'beide Gruppen zusammengezählt'],
+      ['Rambam Temidin uMusafin 9:9', 'erst, was wegen des Tages kommt, dann, was wegen des Brotes kommt'],
+      ['Menachot 45b', 'die Opfer von Bamidbar 28 und die von Wajikra 23 sind zweierlei'],
+    ],
+  },
   'Shtei HaLechem': {
+    text: 'Zwei Brote mit Sauerteig aus dem neuen Weizen. Der Kohen legt sie auf zwei lebende Lämmer, legt beide Hände darunter und schwingt alles zusammen, hin und her, hinauf und hinab. Nach der Schechita schwingt er die Brote noch einmal, mit Brust und Schenkel. Eines nimmt der Kohen Gadol, das andere teilen alle Mischmarot. Auf den Altar kommt davon nichts. Von nun an darf man im Mikdasch vom neuen Getreide bringen.',
     stellen: [
       ['Wajikra 23:17–20', 'zwei gesäuerte Brote, ihre Korbanot und das Schwingen'],
-      ['Menachot 11:1–2', 'Kneten und Backen der beiden Brote'],
       ['Menachot 5:6', 'das Schwingen der Brote über den beiden Lämmern'],
+      ['Rambam Temidin uMusafin 8:11', 'zweimal Tenufa, Fettteile, Verteilung'],
+      ['Sewachim 5:5', 'Schelamim der Gemeinde: Schechita im Norden, zwei Gaben, die vier sind'],
+      ['Menachot 10:6', 'der Omer erlaubt das Neue im Land, die zwei Brote im Mikdasch'],
+    ],
+    meinung: [
+      'Die Mischna: die Brote auf die Lämmer. Rabbi Jose ben Meschullam: die Lämmer auf die Brote (Menachot 62a). Gezeigt ist die Mischna.',
+      'Rabbi Akiwa: Ohne die Brote bringt man die Lämmer nicht. Schimon ben Nanas: umgekehrt (Menachot 4:3). Rambam folgt Rabbi Akiwa (Temidin 8:15).',
+    ],
+  },
+  'Backen der zwei Brote': {
+    text: 'Am Tag vor Schawuot nimmt man drei Sea neuen Weizen, reibt ihn dreihundertmal und stößt ihn fünfhundertmal. Durch zwölf Siebe gewinnt man zwei Zehntel feines Mehl. Jedes Brot wird für sich mit Sauerteig geknetet und für sich gebacken: sieben Tefachim lang, vier breit, mit vier Hörnern. Das Backen verdrängt weder das Fest noch den Schabbat.',
+    stellen: [
+      ['Menachot 6:5–7', 'reiben, stoßen und die zwölf Siebe'],
+      ['Menachot 11:1–2', 'eines nach dem anderen; geknetet draußen, gebacken drinnen'],
+      ['Menachot 11:4', 'Maße und Hörner'],
+      ['Menachot 11:9', 'gegessen werden sie am zweiten oder dritten Tag nach dem Backen'],
+      ['Rambam Temidin uMusafin 8:3–10', 'die ganze Bereitung'],
+    ],
+    meinung: [
+      'Rabbi Jehuda: Alles geschieht drinnen. Rabbi Schimon: Sie sind tauglich, ob in der Asara oder in Bet Pagi bereitet (Menachot 11:2).',
+    ],
+  },
+  Bikkurim: {
+    text: 'Die Orte ziehen gemeinsam herauf, voraus ein Ochse mit vergoldeten Hörnern und einem Kranz aus Olivenzweigen. Die Flöte spielt, bis sie zum Har HaBajit kommen. Dort nimmt jeder den Korb selbst auf die Schulter, auch der König. Im Hof singen die Levi’im. Man liest den Abschnitt »Arami owed awi«, der Kohen legt die Hand unter den Korb und schwingt ihn, und der Korb kommt neben den Altar.',
+    stellen: [
+      ['Devarim 26:1–11', 'der Korb, das Bekenntnis und die Freude'],
+      ['Bikkurim 3:2–6', 'der Zug, der Empfang, die Lesung und die Tenufa'],
+      ['Bikkurim 3:8', 'Körbe der Reichen und der Armen'],
+      ['Bikkurim 1:3', 'nicht vor Schawuot'],
+      ['Rambam Bikkurim 3:10–14', 'die Reihenfolge und die sieben Dinge, die dazugehören'],
+    ],
+    meinung: [
+      'Frauen bringen und lesen nicht (Bikkurim 1:5). Ein Ger liest nach der Mischna nicht (1:4); Rambam entscheidet, dass er liest (Bikkurim 4:3).',
     ],
   },
   'Arava um den Mizbe’ach': {

@@ -1,7 +1,7 @@
 // Die Dienste, die man Schritt für Schritt mittut, an einem Ort: Namen fürs Menü, Schritte des Tages, Schluss.
 // Die Schritte selbst stehen in tamid.js, mussaf.js, leviim.js, kohanim.js und den übrigen Tafeln; wann sie geschehen, rechnet kern/rollen/tamid.js.
 import { nikanorHeute, torzeiten } from '../mikdash/torzeiten.js';
-import { addDays, mussafVon, tagesplan } from '../simulation/kalender.js';
+import { addDays, backtagZweiBrote, bikkurimTag, mussafVon, tagesplan } from '../simulation/kalender.js';
 import { sunlight } from '../simulation/tagesablauf.js';
 import * as TAMID from './tamid.js';
 import { KETORET_MORGEN, KETORET_NACHMITTAG, TAMID_NACHMITTAG } from './tamid-rollen.js';
@@ -11,6 +11,7 @@ import { ALTARDIENST } from './altardienst.js';
 import { KETORET_HERSTELLEN } from './ketoret.js';
 import { CHAZOZROT, LECHEM_HAPANIM, MUSSAF_ROSCH, MUSSAF_SCHABBAT } from './mussaf.js';
 import { MUSSAF_PESSACH, OMER_DARBRINGUNG, OMER_SCHNITT, PESSACH_JISRAEL, PESSACH_REIHE } from './pessach.js';
+import { BIKKURIM, BROTE_BACKEN, MUSSAF_SCHAWUOT, SCHTE_HALECHEM } from './schawuot.js';
 
 /** Was die Schritte über den Tag wissen müssen; auf und zu = ob sich Nikanor heute öffnet und schließt */
 export function tagFuer(iso) {
@@ -24,7 +25,7 @@ export function tagFuer(iso) {
     rosch: feste.has('rc'),
     regulaer: !feste.has('yk'),
     musaf: plan.fest.code.some((c) => /^(shabbat|rc|pesach|shavuot|rh|sukkot|sa)$/.test(c)) || !!plan.fest.shabbat,
-    mussaf: mussafVon(plan)?.map((q) => q.was) ?? null, // nur Schabbat, Rosch Chodesch und Pessach, sonst null
+    mussaf: mussafVon(plan)?.map((q) => q.was) ?? null, // nur Schabbat, Rosch Chodesch, Pessach und Schawuot, sonst null
     wochentag: new Date(`${iso}T12:00:00Z`).getUTCDay(),
     schir: plan.shir,
     haazinu: plan.haazinu,
@@ -328,6 +329,68 @@ export const MITDIENEN = [
     ...OMER_DARBRINGUNG,
     schritteAm: heutige(OMER_DARBRINGUNG),
     gesperrt: nurAm(['omer'], 'Den Omer bringt man am 16. Nissan (Wajikra 23:11; Menachot 65b–66a)'),
+  },
+  {
+    id: 'mussaf-schawuot',
+    festtag: 'Schawuot',
+    herkunft: 'kohen',
+    name: 'Kohen · Mussaf an Schawuot',
+    titel: 'Mussaf an Schawuot',
+    he: 'מוּסַף שָׁבוּעוֹת',
+    speicher: 'minhal_3d_mussaf_schawuot',
+    zusatz: 'die erste der beiden Gruppen: zwei Stiere, ein Widder, sieben Lämmer und der Bock',
+    beginn: 'auf dem Sowew, mit dem Blut des Bocks',
+    ...MUSSAF_SCHAWUOT,
+    schritteAm: heutige(MUSSAF_SCHAWUOT),
+    gesperrt: nurMussaf('schawuot', 'Diesen Mussaf gibt es nur an Schawuot (Bamidbar 28:26–31)'),
+  },
+  {
+    id: 'brote-backen',
+    festtag: 'Schawuot',
+    herkunft: 'kohen',
+    name: 'Kohen · Die zwei Brote backen',
+    titel: 'Die zwei Brote backen',
+    he: 'לִישָׁתָן וַאֲפִיָּתָן',
+    speicher: 'minhal_3d_brote_backen',
+    zusatz: 'am Tag davor: vom neuen Weizen bis in den Ofen, mit Sauerteig',
+    beginn: 'an der Matte im Chel, mit dem Weizen',
+    ...BROTE_BACKEN,
+    schritteAm: heutige(BROTE_BACKEN),
+    gesperrt: (iso) =>
+      backtagZweiBrote(iso)
+        ? null
+        : 'Man bäckt die zwei Brote am Tag vor Schawuot; ist der ein Schabbat, am Freitag (Menachot 11:9)',
+  },
+  {
+    id: 'schte-halechem',
+    festtag: 'Schawuot',
+    herkunft: 'kohen',
+    name: 'Kohen · Schte HaLechem',
+    titel: 'Schte HaLechem, die zwei Brote',
+    he: 'שְׁתֵּי הַלֶּחֶם',
+    speicher: 'minhal_3d_schte_halechem',
+    zusatz: 'zweimal schwingen: mit den lebenden Lämmern, dann mit Brust und Schenkel',
+    beginn: 'im Osten des Mizbeach, mit einem der Brote',
+    ...SCHTE_HALECHEM,
+    schritteAm: heutige(SCHTE_HALECHEM),
+    gesperrt: nurAm(['shavuot'], 'Die zwei Brote bringt man nur an Schawuot (Wajikra 23:16–21)'),
+  },
+  {
+    id: 'bikkurim',
+    festtag: 'Schawuot',
+    herkunft: 'jisrael',
+    name: 'Jisrael · Bikkurim',
+    titel: 'Deine Bikkurim',
+    he: 'בִּכּוּרִים',
+    speicher: 'minhal_3d_bikkurim',
+    zusatz: 'mit Ochse und Flöte hinauf, den Korb auf der Schulter bis neben den Mizbeach',
+    beginn: 'auf der Straße von Süden, mit deinem Korb',
+    ...BIKKURIM,
+    schritteAm: heutige(BIKKURIM),
+    gesperrt: (iso) =>
+      bikkurimTag(iso)
+        ? null
+        : 'Vor Schawuot nimmt man keine Bikkurim an; hier zieht der Zug am ersten Werktag danach (Bikkurim 1:3)',
   },
   {
     id: 'chazozrot',

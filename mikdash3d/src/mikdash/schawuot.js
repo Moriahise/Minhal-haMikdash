@@ -23,7 +23,7 @@
 // ANNAHME: Uhrzeiten und Dauer, der Platz draußen vor dem Beit HaMoked, wer dort arbeitet, der Weg der Brote, wer beim Heben der
 // Lämmer hilft, der Tisch; bei den Bikkurim die Zahl der Pilger, dass man sie erst am Tor des Har HaBajit begrüßt (die Mischna:
 // vor der Stadt), der Weg des Ochsen und wer die Körbe fortträgt.
-import { HOEHE, bergboden, talboden } from './masse.js';
+import { HOEHE } from './masse.js';
 import { F, HOLZ, KALK, MARMOR } from './stoffe.js';
 import { HAKEN, glied } from './blutdienst.js';
 import { hoehe as hof, laenge, planen, stelle } from './handlung.js';
@@ -78,7 +78,7 @@ export function zweibrot(netz, x, y, z, d, { teig = 0, ganz = 1, k = 1 } = {}) {
     H = (teig ? 0.13 : 1 / 6) * k,
     P = (u, v, h) => [x + u * cos(d) + v * sin(d), z + h, y - u * sin(d) + v * cos(d)],
     N = 24,
-    [kruste, rand, boden] = teig ? ['#ead9b4', '#e2cfa6', '#d8c49a'] : ['#c68a45', '#b87a39', '#a56a30'],
+    [kruste, rand, boden] = teig ? ['#ead9b4', '#e2cfa6', '#d8c49a'] : ['#e2b878', '#d6a563', '#bd8a4c'],
     ring = (r, h) =>
       Array.from({ length: N }, (_, i) => {
         // ein Rechteck mit runden Ecken
@@ -91,9 +91,10 @@ export function zweibrot(netz, x, y, z, d, { teig = 0, ganz = 1, k = 1 } = {}) {
     ringe = [
       [ring(0.92, 0), boden],
       [ring(1, H * 0.4), rand],
-      [ring(0.98, H * 0.78), kruste],
-      [ring(0.82, H), kruste],
-      [ring(0.02, H * 1.06), kruste],
+      [ring(0.97, H * 0.72), rand],
+      [ring(0.86, H * 0.95), kruste],
+      [ring(0.5, H * 1.08), kruste],
+      [ring(0, H * 1.12), kruste],
     ],
     mitte = P(0, 0, H * 0.4);
   const flaeche = (a, b, c, farbe) => {
@@ -122,14 +123,12 @@ export function zweibrot(netz, x, y, z, d, { teig = 0, ganz = 1, k = 1 } = {}) {
   ]) {
     // prettier-ignore
     if (ganz < 0.95 && u > 0) continue;
-    for (const [h, r] of [
-      [0.7, 0.085],
-      [1.15, 0.07],
-      [1.55, 0.05],
-    ]) {
-      // prettier-ignore
-      const [px, pz, py] = P(u * (L - 0.09 * k), v * (B - 0.09 * k), H * h);
-      netz.ellipsoid(px, py, pz, r * k, r * k, 0.055 * k, h > 1.4 ? rand : kruste, 8, 5, KALK);
+    // aus dem Teig gezogen: unten breit, oben spitz und ein wenig nach außen
+    for (let i = 0; i < 6; i++) {
+      const q = i / 5,
+        [px, pz, py] = P(u * (L - (0.1 - 0.035 * q) * k), v * (B - (0.1 - 0.035 * q) * k), H * (0.55 + 1 * q)),
+        dick = (0.1 - 0.062 * q) * k;
+      netz.ellipsoid(px, py, pz, dick, dick, 0.05 * k, q > 0.7 ? rand : kruste, 8, 5, KALK);
     }
   }
 }
@@ -146,12 +145,14 @@ export const BACKPLATZ = { matte: [64, -31.2], muehle: [58.4, -31], sieb: [53.2,
 export const STUBE = [47.2, -9.2], // die Kammer, in der auch das Lechem HaPanim bereitet wird (Middot 1:6)
   VOR_OFEN = [46.7, -6.9],
   VOR_REGAL = [48.6, -11.4];
-const RAUS = [[43, -9], [39.6, -13], [39.6, -23], [35.5, -26.5], [35.5, -34.2]], // prettier-ignore
+const RAUS = [[43, -9], [39.6, -13], [39.6, -21], [36.4, -23.4], [35.5, -26.5], [35.5, -34.2]], // prettier-ignore
   REIN = RAUS.toReversed(),
   STOSS = 1.5, // Sekunden für einmal Reiben oder Stoßen
   /** »Einmal reiben, zweimal stoßen; zweimal reiben, dreimal stoßen« (Menachot 76a) */
   FOLGE = [0, 1, 1, 0, 0, 1, 1, 1],
   BACKT = 24;
+/** In der so vielten Sekunde wird gestoßen (sonst gerieben), und wie weit der Stoß ist (0 … 1) */
+export const stoss = (s) => ({ faust: !!FOLGE[floor(max(0, s) / STOSS) % FOLGE.length], u: (max(0, s) / STOSS) % 1 });
 export function backplan(a) {
   return behalte(['zweibrote', a].join(), () => {
     const { matte, muehle, sieb, trog } = BACKPLATZ,
@@ -564,7 +565,7 @@ export function schteHaLechem({ a }) {
   const kg = male(BROTE + 9, stelle(gadol, T), { role: 'gadol' });
   mischmar.forEach((p, i) => {
     const s = male(MISCHMAR + i, stelle(p, T));
-    if (s && T > p.zeit.nimmt + 1.2) m.ellipsoid(s.x + sin(s.d) * 0.6, s.y + cos(s.d) * 0.6, hoeheVon(s) + 2.16, 0.1, 0.09, 0.06, '#c68a45', 8, 5, KALK); // prettier-ignore
+    if (s && T > p.zeit.nimmt + 1.2) m.ellipsoid(s.x + sin(s.d) * 0.6, s.y + cos(s.d) * 0.6, hoeheVon(s) + 2.16, 0.1, 0.09, 0.06, '#e2b878', 8, 5, KALK); // prettier-ignore
   });
 
   // Der Tisch
@@ -623,13 +624,6 @@ const PILGER = 12,
   GOLD = [0, 5]; // »die Reichen in Körben aus Silber und Gold, die Armen in Körben aus geschälten Weiden« (3:8)
 export const LESEPLATZ = [[170.2, 84.4], [170.2, 90.8]], // prettier-ignore
   ABSTELLEN = (i) => [134.2 + (i % 6) * 1.05, 93.4 + (i > 5 ? 0.95 : 0)];
-/** Der Boden vor den Chulda-Toren: die Stufen hinab, dann das Tal */
-const draussen = (x, y) =>
-  y < 385
-    ? hof(x, y)
-    : y < 391
-      ? bergboden(x)
-      : max(talboden(x, y), bergboden(x) - ((y - 391) * (bergboden(x) + 16)) / 24);
 const HERAUF = (q) => [[190 + q, 415], [190 + q, 391], [188.4 + q, 376]], // prettier-ignore
   AUF_DEN_BERG = (q) => [[188.4 + q, 362], [190 + q, 350], [366 + q, 340 + q], [366 + q, M + q], [344, M + q], [329, M + q], [240, M + q], [206, M + q], [189, M + q], [184, M + q]]; // prettier-ignore
 export function zugplan(a) {
@@ -672,7 +666,7 @@ export function zugplan(a) {
                 { h: 2, min: 2, d: WEST, clip: 'Work', prop: korb, n: 'senkt' },
                 { h: 8, min: 8, d: WEST, clip: 'Tenufa', einmal: 8, prop: korb, n: 'tenufa' },
                 { h: 14, min: 14, d: WEST, clip: 'CarryIdle', prop: korb, n: 'liest' },
-                { w: [[171.2, 100], [171, 122], [160, 126.4], [138.4, 126], [138.2, 100], [ax, ay + 1.5]], prop: korb }, // prettier-ignore
+                { w: [[171.2, 100], [171, 122], [160, 126.4], [133.2, 125], [133.2, 101], [ax, ay + 1.5]], prop: korb }, // prettier-ignore
                 { h: 1.8, min: 1.6, d: NORD, clip: 'Work', prop: undefined, n: 'stellt' },
                 { w: [[ax, ay + 3.4 + (i % 2)]], v: 1.6, blick: NORD },
                 { h: 5.5, min: 5.5, d: WEST, clip: 'Prostrate', einmal: 5, n: 'nieder' },
@@ -697,9 +691,9 @@ export function zugplan(a) {
                 { b: z.gibt, d: OST },
                 { h: 2, min: 2, d: OST, clip: 'Work', n: 'empfaengt' },
                 { h: 8, min: 8, d: WEST, clip: 'Tenufa', einmal: 8, prop: 'korb', n: 'tenufa' },
-                { w: [[168.2, 122], [160, 126.4], [138.4, 126], [138.2, 100], [ax, ay + 1.5]], prop: 'korb' }, // prettier-ignore
+                { w: [[168.2, 122], [160, 126.4], [133.2, 125], [133.2, 101], [ax, ay + 1.5]], prop: 'korb' }, // prettier-ignore
                 { h: 1.8, min: 1.6, d: NORD, clip: 'Work', prop: undefined, n: 'stellt' },
-                { w: [[138.4, 100], [138.4, 126], ...HEIM] }, // prettier-ignore
+                { w: [[133.2, 101], [133.2, 125], ...HEIM] }, // prettier-ignore
               ]
             : [
                 { b: z.tenufa, d: OST },
@@ -718,9 +712,9 @@ export function zugplan(a) {
         return planen(
           KAMMER,
           [
-            { w: [VOR_KAMMER, [148, 128], [138.8, 126], [138.4, 100], [ax, ay + 1.4]] },
+            { w: [VOR_KAMMER, [148, 128], [133.2, 125], [133.2, 101], [ax, ay + 1.4]] },
             { h: 1.6, min: 1.4, d: NORD, clip: 'Work', n: 'nimmt' },
-            { w: [[138.6, 101], [138.8, 126], ...HEIM], prop: GOLD.includes(i) ? 'korb_gold' : 'korb' },
+            { w: [[133.2, 101], [133.2, 125], ...HEIM], prop: GOLD.includes(i) ? 'korb_gold' : 'korb' },
           ],
           alle + 16 + i * 2.4,
         );
@@ -762,23 +756,23 @@ export function bikkurimzeiten(a) {
   return { ochse: ochse.ende, lied, alle, bis, da };
 }
 /** Korb mit den sieben Arten, von unten: Gerste, Weizen, Oliven, Datteln, Granatäpfel, oben Feigen, außen Trauben (Rambam 3:7) */
-function fruchtkorb(x, y, z, gold) {
+export function fruchtkorb(x, y, z, gold, netz = m) {
   const [wand, rand] = gold ? ['#d4a83a', '#e8c763'] : ['#d9c49a', '#c3a873'];
-  m.cylinder(x, y, z, 0.3, 0.42, wand, 16, 0.42);
-  m.cylinder(x, y, z + 0.4, 0.45, 0.05, rand, 16, 0.45);
-  m.cylinder(x, y, z + 0.451, 0.4, 0.004, '#8b6b2e', 16, 0.4);
-  for (let i = 0; i < 7; i++) m.ellipsoid(x + cos(i * 0.9) * 0.27, y + sin(i * 0.9) * 0.27, z + 0.49, 0.09, 0.09, 0.085, i % 2 ? '#a8322c' : '#b8482f', 8, 6); // prettier-ignore
-  for (let i = 0; i < 6; i++) m.ellipsoid(x + cos(i * 1.7) * 0.13, y + sin(i * 1.7) * 0.13, z + 0.6 + 0.03 * (i % 2), 0.075, 0.075, 0.08, '#5a3b57', 8, 6); // prettier-ignore
+  netz.cylinder(x, y, z, 0.3, 0.42, wand, 16, 0.42);
+  netz.cylinder(x, y, z + 0.4, 0.45, 0.05, rand, 16, 0.45);
+  netz.cylinder(x, y, z + 0.451, 0.4, 0.004, '#8b6b2e', 16, 0.4);
+  for (let i = 0; i < 7; i++) netz.ellipsoid(x + cos(i * 0.9) * 0.27, y + sin(i * 0.9) * 0.27, z + 0.49, 0.09, 0.09, 0.085, i % 2 ? '#a8322c' : '#b8482f', 8, 6); // prettier-ignore
+  for (let i = 0; i < 6; i++) netz.ellipsoid(x + cos(i * 1.7) * 0.13, y + sin(i * 1.7) * 0.13, z + 0.6 + 0.03 * (i % 2), 0.075, 0.075, 0.08, '#5a3b57', 8, 6); // prettier-ignore
   for (let k = 0; k < 3; k++)
-    for (let i = 0; i < 9; i++) m.ellipsoid(x + cos(k * 2.1 + (i % 3) * 0.13) * 0.48, y + sin(k * 2.1 + (i % 3) * 0.13) * 0.48, z + 0.42 - floor(i / 3) * 0.08, 0.05, 0.05, 0.05, '#4b2f63', 6, 5); // prettier-ignore
+    for (let i = 0; i < 9; i++) netz.ellipsoid(x + cos(k * 2.1 + (i % 3) * 0.13) * 0.48, y + sin(k * 2.1 + (i % 3) * 0.13) * 0.48, z + 0.42 - floor(i / 3) * 0.08, 0.05, 0.05, 0.05, '#4b2f63', 6, 5); // prettier-ignore
 }
 const GRUSS = 'Unsere Brüder, Leute dieses Ortes, seid ihr in Frieden gekommen!';
 export function bikkurimZug({ a }) {
   const P = zugplan(a);
   if (T < a - 30 || T > P.bis) return P;
-  const boden = (p) => (p ? { boden: draussen(p.x, p.y) } : {});
+  const boden = (p) => (p ? { boden: hof(p.x, p.y) } : {});
   const ox = stelle(P.ochse, T);
-  if (ox) w.tier('bikkurim', 880, ox.x, ox.y, ox.d, !AUGE.steht, draussen(ox.x, ox.y), { k: 1 });
+  if (ox) w.tier('bikkurim', 880, ox.x, ox.y, ox.d, !AUGE.steht, hof(ox.x, ox.y), { k: 1 });
   const tr = stelle(P.treiber, T);
   male(ZUG + 40, tr, { role: 'visitor', frau: false, ...boden(tr) });
   P.floeten.forEach((p, i) => {
@@ -806,11 +800,11 @@ export function bikkurimZug({ a }) {
     for (let i = 0; i < 9; i++) {
       const vornehm = i < 3,
         [x, y] = vornehm ? [195.4 + i * 1.7, 349 + (i % 2) * 1.6] : [179 + ((i - 3) % 3) * 2, 343 + floor((i - 3) / 3) * 2.4], // prettier-ignore
-        heim = vornehm ? [230 + i * 4, 338] : [150 + i * 3, 336],
+        heim = [112 + (i % 3) * 1.1, 389], // durch das westliche Chulda-Tor aus der Stadt
         p = planen(
           heim,
-          [{ w: [[x, y]] }, { b: vorbei + i * 0.8, d: vornehm ? -2.4 : OST - 0.5, n: 'gruesst' }, { w: [heim] }],
-          a - 26 + i,
+          [{ w: [[heim[0], 360], [x, y]] }, { b: vorbei + i * 0.8, d: vornehm ? -2.4 : OST - 0.5, n: 'gruesst' }, { w: [[heim[0], 360], heim] }], // prettier-ignore
+          a - 29 + i,
         ),
         q = stelle(p, T);
       if (q?.s.n === 'gruesst' && T > P.a + 34 && (floor(T / 3) + i) % 3 === 0) q.s = { ...q.s, clip: vornehm ? 'Bless' : 'Wave' }; // prettier-ignore
@@ -818,7 +812,7 @@ export function bikkurimZug({ a }) {
     }
     if (T > P.a + 36 && T < vorbei) schild(7, GRUSS, [184, 344], 9.9 + 5.4, 'chulda');
   }
-  if (T > P.a + 4 && T < P.floeten[0].zeit.schweigt) schild(8, 'Die Flöte spielt vor ihnen her', [190, 430], draussen(190, 425) + 8, 'chulda'); // prettier-ignore
+  if (T > P.a + 4 && T < P.floeten[0].zeit.schweigt) schild(8, 'Die Flöte spielt vor ihnen her', [190, 430], hof(190, 425) + 8, 'chulda'); // prettier-ignore
   // Der Vorleser: »Man richtete ein, dass man jedem vorliest« (3:7)
   const vorleser = planen(
       KAMMER,

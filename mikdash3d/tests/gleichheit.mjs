@@ -169,6 +169,23 @@ async function lauf(url, neu) {
         dazu(rise - 2.6, 'Omer · Zubereitung in der Nacht', 'Schlagen mit Rohren, Rösten im Abuw, Ausbreiten im Wind, Mahlen, dreizehn Siebe: ein Isaron bleibt.', 'Menachot 10:4; Rambam Temidin 7:12'); // prettier-ignore
         dazu(rise + 2.65, 'Keves HaOmer', 'Das Lamm als Ola, mit doppelter Mincha (zwei Isaron) und einem Viertel Hin Wein.', 'Vayikra 23:12–13; Menachot 89b; Rambam Temidin 9:9'); // prettier-ignore
       }
+      // Schawuot (Paket 5.6 c): zwei getrennte Gruppen, das Backen am Tag davor, die Bikkurim danach (Rambam, Temidin 8–9; Bikkurim 1:3)
+      if (p.fest.code.includes('shavuot')) {
+        dazu(rise + 2.6, 'Korbanot der Shtei HaLechem', 'Zu den zwei Broten, für sich neben dem Musaf: ein Bock, ein Stier, zwei Widder und sieben Lämmer.', 'Vayikra 23:18–19; Rambam Temidin 8:1; 9:9'); // prettier-ignore
+        Object.assign(finde(/^Shtei HaLechem/), {
+          h: rise + 2.9,
+          title: 'Shtei HaLechem · zwei Brote und zwei Lämmer',
+          desc: 'Tenufa der zwei Brote mit den beiden Lämmern der Shelamim, danach Schechita, zweite Tenufa und das Teilen der Brote.',
+          source: 'Vayikra 23:17–20; Menachot 5:6; Rambam Temidin 8:11',
+        });
+      }
+      const schawuot = (n) => N('festInfo')(N('addDays')(p.iso, n)).code.includes('shavuot'),
+        wochentag = (n) => new Date(N('addDays')(p.iso, n) + 'T12:00Z').getUTCDay(),
+        frei = p.fest.shabbat || p.fest.yomTov || p.fest.code.includes('shavuot');
+      if (wochentag(0) !== 6 && (schawuot(1) || (schawuot(2) && wochentag(1) === 6)))
+        dazu(rise + 4.5, 'Backen der zwei Brote', 'Neuer Weizen: gerieben, gestoßen, gemahlen und durch zwölf Siebe gegeben, dann ein Brot nach dem anderen, mit Sauerteig.', 'Menachot 11:1–2; 11:9; Rambam Temidin 8:3–10'); // prettier-ignore
+      if (!frei && (schawuot(-1) || (schawuot(-2) && wochentag(-1) === 6)))
+        dazu(rise + 2.75, 'Bikkurim · der Zug mit den Erstlingen', 'Der Ochse voraus, die Flöte bis zum Har HaBajit, die Körbe auf der Schulter; im Hof wird gelesen und geschwungen.', 'Devarim 26:1–11; Bikkurim 3:2–8; Rambam Bikkurim 3–4'); // prettier-ignore
       if (p.heb.month === 'Nisan' && p.heb.day === 15)
         dazu(set + 0.75, 'Ketzirat HaOmer · Schnitt in der Nacht', 'Drei Boten des Beit Din schneiden mit drei Sicheln in drei Körbe. Auf jede Frage antwortet das Volk dreimal.', 'Menachot 10:1–3; Rambam Temidin 7:10–11'); // prettier-ignore
       for (const v of e) {

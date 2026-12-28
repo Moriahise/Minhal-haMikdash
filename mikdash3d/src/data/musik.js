@@ -56,7 +56,10 @@ export const DIENSTE = [
   [/^Omer · Zubereitung/, li('K:NIG-19 G:SED-53')],
   [/Minchat HaOmer/, li('K:NIG-19 G:SED-53')],
   [/Keves HaOmer/, li('K:NIG-19')],
-  [/Shtei HaLechem/, li('K:NIG-20 K:NIG-132 K:NIG-136')],
+  [/^Korbanot der Shtei/, li('K:NIG-135 K:NIG-134 K:NIG-20')], // Bock, Mehl und Wein zu den Broten
+  [/^Shtei HaLechem/, li('K:NIG-132 K:NIG-136 K:NIG-20')],
+  [/^Backen der/, li('K:NIG-20')],
+  [/^Bikkurim/, li('K:NIG-137 bikkurim')],
   [/Nisuch HaMayim/, li('G:SED-68 N:SUK-08')],
   [/^Arava/, li('G:SED-69 N:SUK-09')],
   [/Simchat Beit HaSho/, li('G:SED-71')],

@@ -48,6 +48,11 @@ const KIJOR = {
   FELD = { wie: 'gesamt', ziel: [588.5, -55, 208], abstand: 34, yaw: 1.2, pitch: 0.3 }, // die Schnitter, dahinter die Gerste
   OMERWERK = { ziel: [165, 17, 111], abstand: 33, yaw: -1.12, pitch: 0.6, hoch: { ziel: [165, 17, 111], abstand: 42 } }, // von Norden, über die Stufen
   OMERTISCH = { ziel: [170, 18, 75.5], abstand: 24, yaw: 0.9, pitch: 0.42 },
+  SCHWINGEN = { ziel: [169.6, 18, 74], abstand: 25, yaw: 0.55, pitch: 0.4, hoch: { abstand: 30 } }, // Schawuot: Brote und Lämmer
+  MATTE = { wie: 'gesamt', ziel: [56, 12, -30.5], abstand: 30, yaw: -1.25, pitch: 0.5, hoch: { abstand: 38 } }, // im Chel, von Norden
+  LESUNG = { ziel: [168, 18, 88], abstand: 36, yaw: 0.35, pitch: 0.45, hoch: { abstand: 42 } },
+  HERAUF = { wie: 'gesamt', ziel: [190, -6, 398], abstand: 46, yaw: 0.9, pitch: 0.35 }, // vor dem Chulda-Tor
+  AUFDEMBERG = { wie: 'gesamt', ziel: [350, 6, 90], abstand: 90, yaw: 0.6, pitch: 0.5 },
   VORLESUNG = { wie: 'nashim', ziel: [228, 9, 66], abstand: 46, yaw: 0.5, pitch: 0.45 };
 
 /** [Titelanfang, Blick, danach…]; »danach« ist [Sekunden nach Beginn, Blick], wenn der Dienst den Ort wechselt. */
@@ -70,6 +75,10 @@ const BLICKE = [
   [/^Omer · Zubereitung/, OMERWERK],
   [/^Minchat HaOmer/, OMERTISCH, [92, ECKE_SW], [118, KIJOR], [150, RAMPE]],
   [/^Keves HaOmer/, RING_FRUEH, [78, ECKE_NO], [108, NORDEN], [240, RAMPE]],
+  [/^Korbanot der Shtei/, NORDEN, [470, RAMPE]],
+  [/^Shtei HaLechem/, SCHWINGEN, [112, NORDEN], [296, SCHWINGEN]],
+  [/^Backen der/, MATTE],
+  [/^Bikkurim/, HERAUF, [84, AUFDEMBERG], [286, LESUNG]],
   [/^Hatavat 2/, NORDEN, [50, INNEN]], // danach bleibt sie drinnen, hinaus führte der Flug durch die Mauer
   [/^Haktarat Ketoret/, KIJOR, [52, TOR], [69, INNEN]],
   [/^Ketoret (?!lifnai)/, FEUER, [36, KIJOR], [66, TOR], [86, INNEN]],

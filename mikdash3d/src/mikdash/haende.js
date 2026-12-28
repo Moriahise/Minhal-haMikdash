@@ -8,6 +8,7 @@ import { garbe, kuppa } from './feld.js';
 import { FORMEN } from './geraete.js';
 import { GEWUERZE } from '../daten/ketoret.js';
 import { JE_GEWUERZ, WERK } from './ketoretwerk.js';
+import { fruchtkorb, haende as tenufaweg, stoss, zweibrot } from './schawuot.js';
 import { BRONZE, F, GOLDM, HOLZ, KALK, LEUCHT, SILBER } from './stoffe.js';
 import { FLUEGELZEIT, nikanorGriff } from './torzeiten.js';
 import { VOGELWURF, VOGEL_UNTEN, spritzer, tropft, zeichneKopf, zeichneKropf, zeichneTaube } from './vogeldienst.js';
@@ -241,6 +242,10 @@ const EIGENE = {
     m.cylinder(0, 0, 0.12, 0.44, 0.04, '#9a7541', 20, 0.45);
     m.cylinder(0, 0, 0.13, 0.4, 0.05, '#c79a4a', 20, 0.26, KALK);
   },
+  // Schawuot (daten/schawuot.js): eines der zwei Brote, roh und gebacken, und der Korb mit den Erstlingen
+  zweibrot: (m) => zweibrot(m, 0, 0, 0, 0),
+  zweibrot_roh: (m) => zweibrot(m, 0, 0, 0, 0, { teig: 1 }),
+  korb_frucht: (m) => fruchtkorb(0, 0, 0, true, m),
   taube: (m) => zeichneTaube(m, 0, 0, -0.13, PI, 'jona', 1.15),
   taube_haengt: (m) => zeichneTaube(m, 0, 0, -0.13, PI, 'jona', 1.15, { kopf: 'haengt' }),
   taubenkopf: (m) => zeichneKopf(m, 0, 0, 0, PI, 'jona', 1.25, true),
@@ -295,6 +300,8 @@ const FORM = {
   basach: ['schale', 'fett'],
   solet: ['schale', 'mehl', 'weihrauch'],
   bezech: ['bezech', 'lewona'],
+  korb_gold: ['korb_frucht'],
+  korb_schulter_gold: ['korb_frucht'],
 };
 /** Womit gehandelt wird, wenn im Tagesablauf nichts mehr in der Hand liegt; dazu die Art des Handgriffs */
 const HANDGRIFF = {
@@ -374,6 +381,22 @@ const HANDGRIFF = {
   oel: ['giessen', 'krug_gold'],
   ruehren: ['ruehren'],
   'omer-tenufa': ['allein-schwingen', 'solet'],
+  // Schawuot (daten/schawuot.js)
+  'weizen-reiben': ['weizen'],
+  'weizen-worfeln': ['worfeln', 'worfel'],
+  'zwoelf-siebe': ['sieben'],
+  sauerteig: ['sauerteig'],
+  'brot-kneten': ['kneten'],
+  'brot-formen': ['formen'],
+  'brot-schieben': ['ablegen', 'zweibrot_roh'],
+  'brot-regal': ['ablegen', 'zweibrot'],
+  'brot-auflegen': ['ablegen', 'zweibrot'],
+  'laemmer-schwingen': ['laemmer'],
+  'alles-heben': ['anheben'],
+  'zusammen-schwingen': ['lade'],
+  'brot-teilen': ['austeilen'],
+  'korb-schwingen': ['allein-schwingen'],
+  'korb-hinstellen': ['ablegen', 'korb_frucht'],
   // Dienst am Tor (daten/leviim.js)
   oeffnen: ['tor'],
   schliessen: ['tor'],
@@ -399,7 +422,7 @@ const ERST_NEHMEN = new Set([
   ...['schale-nehmen', 'fettteile', 'emurim-heraus', 'garbe-heben', 'korb-nehmen'],
 ]);
 /** Hier zählt der eigene Handgriff, nicht die Haltung der Figur. */
-const EIGENER = new Set(['fragen', 'worfeln', 'omer-tenufa']);
+const EIGENER = new Set(['fragen', 'worfeln', 'omer-tenufa', 'weizen-worfeln', 'laemmer-schwingen', 'zusammen-schwingen', 'korb-schwingen']); // prettier-ignore
 /** Gesalzen, sobald es liegt (Wajikra 2:13) */
 const SALZT = new Set(['rampe', 'oben']);
 /** Nach der Melika der Ola sind Kopf und Leib getrennt. */
@@ -484,6 +507,16 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
       glutschicht(m, schritt.schau, 1, 0); // so hat sie der andere eben ausgebreitet
       zeige(P(0, -0.42, 1));
       schale(P(0, -0.42, 1));
+    } else if (form === 'korb_frucht') {
+      if (String(traegt[0]).startsWith('korb_schulter')) {
+        // auf der rechten Schulter, eine Hand am Rand
+        zeige(P(0.62, -0.42 + schwank, 0.42));
+        arme(m, kamera, null, P(0.4, 0.02 + schwank, 0.72), false, { griff: [true, true] });
+      } else fruechte(P(0, -0.98 + schwank, 1.12));
+    } else if (form.startsWith('zweibrot')) {
+      const q = P(0, -0.72 + schwank, 1.12);
+      zeige(q);
+      beide([q[0], q[1] + 0.02, q[2]], 0.56, false);
     } else if (form === 'kuppa') {
       korb(P(0, -1.32 + schwank, 1.3));
     } else if (form === 'glied_kopf') {
@@ -493,6 +526,11 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
       zeige(p);
       beide(P(0, -0.52 + schwank, 1.28), form === 'scheit' ? 0.24 : form === 'teni' ? 0.4 : 0.3);
     }
+  };
+  /** Unter dem Brett mit Broten, Brust und Schenkel, wie es schawuot.js zeichnet */
+  const brett = (k, vor, hoch) => {
+    const weit = 0.72 + vor;
+    return [stand.x + sin(d) * weit + r[0] * k * 0.62, stand.z + 2 + hoch, stand.y + cos(d) * weit + r[2] * k * 0.62];
   };
   /** Beide Hände zu einer Schale gelegt */
   const schale = (p, breit = 0.13) => {
@@ -505,6 +543,12 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
   const korb = (p) => {
     halte(m, 'kuppa', p, d, { k: 0.85 });
     beide([p[0], p[1] + 0.6, p[2]], 0.56);
+  };
+
+  /** Der Korb der Erstlinge, am Rand gefasst (Bikkurim 3:6) */
+  const fruechte = (p) => {
+    zeige(p);
+    beide([p[0], p[1] + 0.44, p[2]], 0.46);
   };
 
   const TAT = {
@@ -727,6 +771,77 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
         p = misch(misch(P(0.02, -0.75, 1), hin(schritt.schau, 1.9), w), P(0.02, -0.62, 1.3), her);
       if (s > 1) zeige(p);
       beide([p[0], p[1] + 0.1, p[2]], 0.3);
+    },
+    // Schawuot: Orte und Takt wie in schawuot.js
+    /** Mit der Handfläche reiben, mit der Faust stoßen (Menachot 6:5; 76a) */
+    weizen() {
+      const [x, y, z] = schritt.schau,
+        { faust, u: w } = stoss(s),
+        am = (k) => {
+          const hoch = faust ? 0.34 * Math.abs(sin((w * 2 + (k > 0 ? 0.5 : 0)) * PI)) : 0.05,
+            kreis = faust ? 0 : w * 2 * PI * 2;
+          return hin([x - k * r[0] * -0.34 + 0.13 * cos(kreis) * (faust ? 0 : 1), y - 0.35 + 0.13 * sin(kreis), z + hoch], 1.95); // prettier-ignore
+        };
+      arme(m, kamera, am(-1), am(1), false, { griff: [faust, faust] });
+    },
+    /** Erst der Sauerteig in das Maß, dann Mehl darüber */
+    sauerteig() {
+      const [x, y, z] = schritt.schau,
+        von = hin([x + 0.92, y + 0.3, z + 0.12]),
+        nach = hin([x + 0.1, y, z + 0.3]),
+        p = misch(misch(P(0.3, -0.6, 1), von, weich(s / 0.9)), nach, weich((s - 1.2) / 1.2));
+      if (s > 0.8 && s < 3) m.ellipsoid(p[0], p[2], p[1] - 0.02, 0.1, 0.09, 0.07, '#d9c594', 10, 5, KALK);
+      if (s > 2.8)
+        for (let i = 0; i < 22; i++) {
+          const w = (zeit * 1.7 + i / 22) % 1;
+          m.ellipsoid(p[0] + 0.09 * sin(i * 4), p[2] + 0.09 * cos(i * 3), p[1] - 0.05 - 0.3 * w * w, 0.016, 0.016, 0.014, '#f3e8c8', 4, 3); // prettier-ignore
+        }
+      arme(m, kamera, hin([x - 0.45, y - 0.1, z + 0.3]), p, false, { griff: [true, s < 2.8] });
+    },
+    kneten() {
+      const [x, y, z] = schritt.schau,
+        am = (k) => {
+          const w = sin(zeit * 5 + (k > 0 ? 0 : 0.5));
+          return hin([x - k * r[0] * -0.17 + 0.05 * w, y - 0.12 + 0.12 * w, z + 0.2 - 0.05 * w], 1.95);
+        };
+      arme(m, kamera, am(-1), am(1), false);
+    },
+    /** Beide Hände an zwei Ecken zugleich: erst vorn, dann hinten ein kleines Horn */
+    formen() {
+      const [x, y, z] = schritt.schau,
+        hinten = weich((s - schritt.dauer / 2) / 0.8),
+        zieht = 0.07 * Math.abs(sin(zeit * 2.6)),
+        am = (k) => hin([x - k * r[0] * -0.5, y - 0.24 + 0.5 * hinten, z + 0.16 + zieht], 2);
+      arme(m, kamera, am(-1), am(1), false, { griff: [true, true] });
+    },
+    /** Unter den Bäuchen der beiden Lämmer; die Brote liegen auf ihren Rücken (Menachot 5:6) */
+    laemmer() {
+      const [vor, hoch] = tenufaweg((u * 2) % 1),
+        [x, y] = schritt.schau,
+        w = weich(min(s / 0.8, (schritt.dauer - s) / 0.8)),
+        am = (k) => misch(P(k * 0.4, -0.95, 0.95), [x + 0.62 - vor, stand.z + 1.5 + hoch * w, y - k * r[2] * -0.5], w);
+      arme(m, kamera, am(-1), am(1), false);
+    },
+    /** Alles auf dem Brett: von unten gefasst */
+    anheben() {
+      const [x, y, z] = schritt.schau,
+        w = weich(s / 1.2),
+        am = (k) => (s < 1.2 ? misch(P(k * 0.5, -0.8, 1), hin([x + 0.5, y - k * r[2] * -0.6, z], 1.9), w) : brett(k, 0, 0)); // prettier-ignore
+      arme(m, kamera, am(-1), am(1), false);
+    },
+    lade() {
+      const [vor, hoch] = tenufaweg((u * 2) % 1);
+      arme(m, kamera, brett(-1, vor, hoch), brett(1, vor, hoch), false);
+    },
+    /** Jedem ein Stück (Rambam, Temidin 8:11); alle 3,6 Sekunden tritt der Nächste heran */
+    austeilen() {
+      const [x, y, z] = schritt.schau,
+        w = ((((s - 2) / 3.6) % 1) + 1) % 1,
+        von = hin([x + 0.2, y - 0.3, z + 0.1], 1.9),
+        nach = hin([x + 0.2, y + 0.95, z + 0.55], 2.1),
+        p = misch(nach, von, weich((w - 0.12) * 4) - weich((w - 0.6) * 3));
+      if (s > 0.6 && (w > 0.45 || w < 0.12)) halte(m, 'brotstueck', [p[0], p[1] + 0.03, p[2]], d, { k: 0.6 });
+      arme(m, kamera, hin([x + 0.2, y - 0.5, z + 0.12], 1.9), p, false, { griff: [false, true] });
     },
     /** Beide Hände unter denen des Eigentümers, im selben Takt (Rambam, Maasse HaKorbanot 9:6–7); Takt wie in Tenufa */
     schwingen() {

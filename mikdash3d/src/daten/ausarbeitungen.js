@@ -98,6 +98,51 @@ const SEITEN = {
     'Korbanot baMikdash',
     'korbanot-bamikdash/הַקָּרְבָּנוֹת — מִנְחַת הָעֹמֶר-Korbanot_Lieder_VI-X_Yetzirah_Hausstil.html#song-9',
   ],
+  'K:NIG-20': [
+    'Die zwei Brote',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/הַקָּרְבָּנוֹת — שְׁתֵּי הַלֶּחֶם-Korbanot_Lieder_VI-X_Yetzirah_Hausstil.html#song-10',
+  ],
+  'K:NIG-132': [
+    'Schwingen der zwei Brote und Lämmer',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/הָנָפַת שְׁתֵּי הַלֶּחֶם וְהַכְּבָשִׂים-Chag_HaSchawuot_Lieder_XXII-XXIV_Hausstil.html#song-22',
+  ],
+  'K:NIG-133': [
+    'Die Olot des Mussaf an Schawuot',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/הַקְרָבַת עוֹלַת מוּסַף שֶׁל שָׁבוּעוֹת-Chag_HaSchawuot_Lieder_XXII-XXIV_Hausstil.html#song-23',
+  ],
+  'K:NIG-134': [
+    'Mehl, Öl und Wein an Schawuot',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/הַקְרָבַת מְנַחוֹת וְנִסְכֵּי הַיַּיִן-Chag_HaSchawuot_Lieder_XXII-XXIV_Hausstil.html#song-24',
+  ],
+  'K:NIG-135': [
+    'Der Ziegenbock als Chatat',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/הַקְרָבַת שָׂעִיר לְחַטָּאת-Chag_HaSchawuot_Lieder_XXV-XXVIII_Hausstil.html#song-25',
+  ],
+  'K:NIG-136': [
+    'Die zwei Lämmer der Schelamim',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/הַקְרָבַת שְׁנֵי כְּבָשִׂים שֶׁל שְׁלָמִים-Chag_HaSchawuot_Lieder_XXV-XXVIII_Hausstil.html#song-26',
+  ],
+  'K:NIG-137': [
+    'Bikkurim und ihr Abschnitt aus der Tora',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/הֲבָאַת הַבִּכּוּרִים וּמִקְרָא בִּכּוּרִים-Chag_HaSchawuot_Lieder_XXV-XXVIII_Hausstil.html#song-27',
+  ],
+  'K:NIG-30': [
+    'Das Erste gehört dem König',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/בִּכּוּרִים-Korbanot_Lieder_VIII-X_Beriah_Hausstil.html#song-10',
+  ],
+  'B:DEV-07': [
+    'Paraschat Ki Tavo',
+    'Shirei Torah u-Nevi’im B',
+    'Shirei-Torah-u-Nevi-im-Part-B/פרשת כי תבוא-Parashat_Ki_Tavo.html',
+  ],
   'G:HIL-27': [
     'Das Pessachopfer in der Halacha',
     'Ge’ulla & Mikdasch',
@@ -153,6 +198,9 @@ export const BLATTNAME = {
   'korban-pessach': 'Korban Pessach',
   'mussaf-pessach': 'Mussaf an Pessach',
   omer: 'Omer',
+  'mussaf-schawuot': 'Mussaf an Schawuot',
+  'schte-halechem': 'Schte HaLechem',
+  bikkurim: 'Bikkurim',
 };
 /** Zu jedem Dienstblatt seine Seiten */
 const BLATT = {
@@ -163,6 +211,9 @@ const BLATT = {
     'G:SED-49 K:NIG-101 K:NIG-10 G:SED-50 K:NIG-102 G:SED-51 K:NIG-103 G:HIL-27 G:HIL-37 A:SCHEM-03 B:BAM-03',
   'mussaf-pessach': 'G:SED-52 K:NIG-104 G:SED-38 K:NIG-90 K:NIG-25 B:BAM-08',
   omer: 'G:SED-53 K:NIG-105 K:NIG-19 A:WAJ-08',
+  'mussaf-schawuot': 'K:NIG-133 K:NIG-134 K:NIG-135 B:BAM-08',
+  'schte-halechem': 'K:NIG-20 K:NIG-132 K:NIG-136 K:NIG-135 A:WAJ-08',
+  bikkurim: 'K:NIG-137 K:NIG-30 B:DEV-07',
 };
 const seite = (id) => {
   const [titel, sammlung, pfad] = SEITEN[id];
@@ -174,12 +225,15 @@ export function blaetterZumDienst(titel, plan) {
   if (/^Lechem HaPanim/.test(titel)) return ['lechem-hapanim'];
   if (/^Korban Pesach/.test(titel)) return ['korban-pessach'];
   if (/Omer/.test(titel)) return ['omer'];
+  if (/Shtei HaLechem|^Backen der/.test(titel)) return ['schte-halechem'];
+  if (/^Bikkurim/.test(titel)) return ['bikkurim'];
   if (!/^Musaf/.test(titel)) return [];
   const code = plan?.fest?.code ?? [];
   return [
     code.includes('shabbat') && 'mussaf-schabbat',
     code.includes('rc') && 'mussaf-rosch-chodesch',
     code.includes('pesach') && 'mussaf-pessach',
+    code.includes('shavuot') && 'mussaf-schawuot',
   ].filter(Boolean);
 }
 /** Die Seiten zu einem Dienst an diesem Tag, jede einmal */

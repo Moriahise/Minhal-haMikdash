@@ -765,7 +765,7 @@ const ortsmenue = (knopf) =>
           ),
           {
             ...unterseite('Schabbat, Rosch Chodesch und Feste', '', gehe, 'festtage', 'Rolle'),
-            unterzeile: 'Mussaf am Schabbat, Lechem HaPanim, Mussaf an Rosch Chodesch',
+            unterzeile: 'Schabbat und Rosch Chodesch, Pessach, Omer, Schawuot und Bikkurim',
           },
           {
             ...unterseite('Sänger, Trompeten, Torhüter, Segen, Wache', '', gehe, 'dienste', 'Rolle'),

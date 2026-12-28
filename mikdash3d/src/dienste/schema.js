@@ -192,6 +192,10 @@ const ORTSLISTE = {
   'ketoret-tuch': ['in der Asara, südlich des Heichal, am Tuch', 66, 127.6],
   // Wo der Omer bereitet wird: »in der Asara« (Menachot 10:4); der Platz ist Annahme (omer.js)
   'omer-platz': ['in der Asara, südöstlich der Rampe', 165.5, 110],
+  // Schawuot (schawuot.js): geknetet wird draußen, gebacken drinnen (Menachot 11:2); der Platz im Chel ist Annahme
+  backplatz: ['im Chel, nördlich des Beit HaMoked', 48, -32, 'chel'],
+  backkammer: ['in der Kammer des Lechem HaPanim, am Beit HaMoked', 47, -8, 'kohanim'], // Middot 1:6
+  'bikkurim-platz': ['neben dem Altar, an der Südseite der südwestlichen Ecke', 134.6, 95.4], // Rambam, Bikkurim 3:12
   duchan: ['auf dem Duchan', 174, M],
   chawitin: ['bei der Kammer derer, die die Chawitin bereiten, neben Nikanor', 170.4, 46], // Middot 1:4
   // Ulam und Haus
