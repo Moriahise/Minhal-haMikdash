@@ -35,11 +35,12 @@ const TAGE = process.env.NUR
         '2026-09-12',
       ],
       ...['2026-09-21', '2026-09-26', '2026-09-28', '2026-10-03', '2026-12-08'],
+      ...['2026-04-03', '2026-04-04', '2026-05-01', '2025-04-12'], // Omer, Schabbat an Chol HaMoed, Pessach Scheni, Erew Pessach am Schabbat
       ...Array.from({ length: 12 }, (_, i) => addDays('2026-01-04', i * 61 + (i % 7))),
     ];
 
 // ---------- Inhalt ----------
-pruefe(DIENSTE.length === 13, `${DIENSTE.length} Dienste`);
+pruefe(DIENSTE.length === 18, `${DIENSTE.length} Dienste`);
 for (const d of DIENSTE) {
   pruefe(new Set(d.SCHRITTE.map((s) => s.id)).size === d.SCHRITTE.length, `${d.id}: Kennungen doppelt`);
   pruefe(d.KAPITEL.every((k) => d.SCHRITTE.some((s) => s.kapitel === k.nr) && k.stelle), `${d.id}: Kapitel ohne Schritt`); // prettier-ignore
@@ -80,6 +81,12 @@ const ORT = {
   'mussaf-schabbat': { 'segen-mischmar': [170, 192, 135, 153], schechita: [136, 144, 34, 41], kabala: [134, 142, 35, 43], nordost: [165, 170, 55, 60], suedwest: [128, 133, 93, 97], 'zweites-lamm': [165, 170, 55, 60], hafschata: [130, 145, 9, 16], rampe: [152, 156, 119, 124], feuer: [149, 155, 72, 84], mehl: [149, 155, 72, 84], bezichin: [149, 155, 72, 84], wein: [133, 138, 86, 92] }, // prettier-ignore
   'lechem-hapanim': { brote: [96, 101, 60, 63], stehen: [73, 80, 57, 59.5], auflegen: [73, 80, 57, 59.5], goldtisch: [96, 102, 73, 77], bezichin: [149, 155, 72, 84], chilluk: [112, 126, 10, 20] }, // prettier-ignore
   'mussaf-rosch-chodesch': { 'horn-suedost': [162, 165, 90, 92.5], 'horn-nordost': [162, 165, 60.5, 63], 'horn-nordwest': [133, 136, 60.5, 63], 'horn-suedwest': [133, 136, 90, 92.5], nordost: [165, 170, 55, 60], hafschata: [130, 145, 35, 50], schechita: [136, 166, 34, 41], oben: [134, 137.5, 62, 91], feuer: [150, 164, 70, 84], emurim: [149, 155, 72, 84], mehl: [149, 155, 72, 84], wein: [133, 138, 86, 92] }, // prettier-ignore
+  // Pessach (pessach.js, omer.js, mussaf.js): Reihen im Norden, das Feld im Tal, die Arbeit am Omer im Südosten des Hofs
+  'pessach-reihe': { 'schale-nehmen': [136, 141, 106, 118], 'tore-zu': [148, 152, 42, 48], 'schale-fuellen': [148, 152, 30, 34], weitergeben: [148, 152, 30, 34], 'nehmen-geben': [148, 152, 42, 48], jesod: [148, 152, 55, 59.5], fettteile: [148, 154, 24, 28], 'fett-feuer': [149, 155, 72, 84], spuelen: [136, 146, 40, 52] }, // prettier-ignore
+  'pessach-jisrael': { gruppe: [120, 132, 8, 16], schechita: [141, 145, 30, 34], haken: [160, 168, 9, 16], haeuten: [160, 168, 9, 16], 'emurim-heraus': [160, 168, 9, 16], heim: [120, 132, 8, 16] }, // prettier-ignore
+  'mussaf-pessach': { 'horn-suedost': [162, 165, 90, 92.5], 'horn-nordost': [162, 165, 60.5, 63], 'horn-nordwest': [133, 136, 60.5, 63], 'horn-suedwest': [133, 136, 90, 92.5], nordost: [165, 170, 55, 60], hafschata: [130, 145, 35, 50], schechita: [136, 166, 34, 41], rampe: [152, 157, 105, 110], feuer: [149, 155, 72, 84], emurim: [149, 155, 72, 84], mehl: [149, 155, 72, 84], wein: [133, 138, 86, 92] }, // prettier-ignore
+  'omer-schnitt': Object.fromEntries(['korb-stellen', 'fragen', 'schneiden', 'warum', 'garbe-heben', 'korb-nehmen'].map((id) => [id, [584, 594, 204, 212]])), // prettier-ignore
+  'omer-darbringung': { dreschen: [161, 165, 117, 121], worfeln: [163, 168, 119, 123], abuw: [166, 169, 109, 112], 'korn-ausbreiten': [161, 165, 102, 105], mahlen: [160, 163, 97, 101], sieben: [167, 171, 98, 101], pruefen: [170, 173, 96, 99], oel: [169, 174, 72, 77], ruehren: [166, 170, 74, 78], 'omer-tenufa': [166, 170, 74, 78], hagascha: [130, 133, 92.5, 96], kemiza: [135, 139, 105, 109], 'kidusch-komez': [135, 139, 105, 109], 'komez-feuer': [149, 155, 72, 84], schechita: [136, 144, 34, 41], nordost: [165, 170, 55, 60], feuer: [149, 155, 72, 84], mehl: [149, 155, 72, 84], wein: [133, 138, 86, 92] }, // prettier-ignore
   // auf dem Marmortisch westlich der Rampe, dann bei Ben Arza (Tamid 7:3)
   chazozrot: { marmortisch: [136, 141, 106, 112], perek: [168, 174, 66, 72], 'dritter-perek': [168, 174, 66, 72], 'mussaf-tisch': [136, 141, 106, 112], 'mussaf-perek': [168, 174, 66, 72] }, // prettier-ignore
   saenger: { ruf: [191, 199, 44, 50], schluss: [172, 176, 50, 85], psalm: [172, 176, 50, 85] },
@@ -129,6 +136,11 @@ for (const iso of TAGE)
           'mussaf-schabbat': !mussaf?.includes('schabbat'),
           'mussaf-rosch-chodesch': !mussaf?.includes('rosch'),
           'lechem-hapanim': !fest.shabbat,
+          'pessach-reihe': !['erevpesach', 'pesachsheni'].some((c) => fest.code.includes(c)),
+          'pessach-jisrael': !['erevpesach', 'pesachsheni'].some((c) => fest.code.includes(c)),
+          'mussaf-pessach': !mussaf?.includes('pessach'),
+          'omer-schnitt': addDays(iso, 1) !== '2026-04-03',
+          'omer-darbringung': !fest.code.includes('omer'),
         }[d.id];
       pruefe(fest.code.includes('yk') || grund, `${iso} ${d.id}: gesperrt ohne Grund`);
       const tag = naechsterTag(d, iso);
@@ -190,8 +202,8 @@ for (const iso of TAGE) {
 
 // ---------- Von vorn bis hinten ----------
 for (const d of DIENSTE) {
-  // ein Mittwoch, der Rosch Chodesch oder ein Schabbat: was es für diesen Dienst braucht
-  const iso = { altardienst: '2026-06-10', 'mussaf-rosch-chodesch': '2026-06-16' }[d.id] ?? '2026-06-13',
+  // ein Mittwoch, der Rosch Chodesch, ein Tag Pessach oder ein Schabbat: was es für diesen Dienst braucht
+  const iso = { altardienst: '2026-06-10', 'mussaf-rosch-chodesch': '2026-06-16', 'pessach-reihe': '2026-04-01', 'pessach-jisrael': '2026-05-01', 'mussaf-pessach': '2026-04-04', 'omer-schnitt': '2026-04-02', 'omer-darbringung': '2026-04-03' }[d.id] ?? '2026-06-13', // prettier-ignore
     r = spielFuer(d, iso),
     { z } = r;
   let t = r.betrete(0),

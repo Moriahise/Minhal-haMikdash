@@ -78,7 +78,8 @@ export default {
       anzahl: {
         zahl: 8,
         quelle: 'Joma 2:5–7',
-        annahme: 'Gerechnet wie bei jedem Lamm der Gemeinde: sechs mit den Gliedern, einer mit dem Mehl, einer mit dem Wein.',
+        annahme:
+          'Gerechnet wie bei jedem Lamm der Gemeinde: sechs mit den Gliedern, einer mit dem Mehl, einer mit dem Wein.',
       },
       zugang: altar,
       quelle: 'Wajikra 23:12–13; Rambam, Temidin 7:3',
@@ -94,13 +95,38 @@ export default {
   },
   geraete: {
     sicheln: { name: 'drei Sicheln', he: 'שָׁלֹשׁ מַגָּלוֹת', traegt: 'boten', quelle: 'Menachot 10:1; Rambam, Temidin 7:11' },
-    koerbe: { name: 'drei Körbe, zusammen drei Sea', he: 'שָׁלֹשׁ קֻפּוֹת', traegt: 'boten', quelle: 'Menachot 10:1; Rambam, Temidin 7:11' },
+    koerbe: {
+      name: 'drei Körbe, zusammen drei Sea',
+      he: 'שָׁלֹשׁ קֻפּוֹת',
+      traegt: 'boten',
+      quelle: 'Menachot 10:1; Rambam, Temidin 7:11',
+    },
     rohre: { name: 'Rohre und weiche Stängel', he: 'קָנִים וּקְלִיחוֹת', traegt: 'bereiter', quelle: 'Menachot 10:4' },
-    abuw: { name: 'Abuw, das durchlöcherte Gefäß über dem Feuer', he: 'אַבּוּב', liegt: 'omer-platz', quelle: 'Menachot 10:4; Rambam, Temidin 7:12' },
-    muehle: { name: 'Mühle für Graupen', he: 'רֵחַיִם שֶׁל גָּרוֹסוֹת', liegt: 'omer-platz', quelle: 'Menachot 10:4; Rambam, Temidin 7:12' },
+    abuw: {
+      name: 'Abuw, das durchlöcherte Gefäß über dem Feuer',
+      he: 'אַבּוּב',
+      liegt: 'omer-platz',
+      quelle: 'Menachot 10:4; Rambam, Temidin 7:12',
+    },
+    muehle: {
+      name: 'Mühle für Graupen',
+      he: 'רֵחַיִם שֶׁל גָּרוֹסוֹת',
+      liegt: 'omer-platz',
+      quelle: 'Menachot 10:4; Rambam, Temidin 7:12',
+    },
     siebe: { name: 'dreizehn Siebe', he: 'שְׁלֹשׁ עֶשְׂרֵה נָפָה', liegt: 'omer-platz', quelle: 'Menachot 10:4; 6:7' },
-    isaron: { name: 'ein Zehntel Efa feines Gerstenmehl', he: 'עִשָּׂרוֹן', liegt: 'hof-kohanim', quelle: 'Menachot 10:4; 6:6' },
-    oel: { name: 'ein Log Öl und eine Handvoll Lewona', he: 'שֶׁמֶן וּלְבוֹנָה', liegt: 'hof-kohanim', quelle: 'Rambam, Temidin 7:12; Menachot 5:3' },
+    isaron: {
+      name: 'ein Zehntel Efa feines Gerstenmehl',
+      he: 'עִשָּׂרוֹן',
+      liegt: 'hof-kohanim',
+      quelle: 'Menachot 10:4; 6:6',
+    },
+    oel: {
+      name: 'ein Log Öl und eine Handvoll Lewona',
+      he: 'שֶׁמֶן וּלְבוֹנָה',
+      liegt: 'hof-kohanim',
+      quelle: 'Rambam, Temidin 7:12; Menachot 5:3',
+    },
   },
   ablauf: [
     {
@@ -149,7 +175,11 @@ export default {
       dauer: 60,
       quelle: 'Menachot 10:4; 10:1',
       meinungen: [
-        { wer: 'Rabbi Chanina, Segan der Kohanim', sagt: 'am Schabbat schneidet nur einer, mit einer Sichel in einen Korb', quelle: 'Menachot 10:1' },
+        {
+          wer: 'Rabbi Chanina, Segan der Kohanim',
+          sagt: 'am Schabbat schneidet nur einer, mit einer Sichel in einen Korb',
+          quelle: 'Menachot 10:1',
+        },
         { wer: 'Weise', sagt: 'am Schabbat wie am Werktag drei', quelle: 'Menachot 10:1', gezeigt: true },
       ],
     },
@@ -177,7 +207,12 @@ export default {
       quelle: 'Menachot 10:4; Rambam, Temidin 7:12',
       meinungen: [
         { wer: 'Rabbi Meir', sagt: 'erst sengt man die Ähren am offenen Feuer', quelle: 'Menachot 10:4' },
-        { wer: 'Weise', sagt: 'erst schlägt man sie aus, dann kommt das Korn in das Abuw', quelle: 'Menachot 10:4', gezeigt: true },
+        {
+          wer: 'Weise',
+          sagt: 'erst schlägt man sie aus, dann kommt das Korn in das Abuw',
+          quelle: 'Menachot 10:4',
+          gezeigt: true,
+        },
       ],
     },
     {
@@ -186,7 +221,7 @@ export default {
       ort: 'omer-platz',
       tut: 'rösten das Korn im Abuw, damit das Feuer es überall erfasst',
       he: 'נְתָנוּהוּ לָאַבּוּב — וְאַבּוּב הָיָה מְנֻקָּב, כְּדֵי שֶׁיְּהֵא הָאוּר שׁוֹלֵט בְּכֻלּוֹ',
-      benutzt: 'abuw',
+      nimmt: 'abuw',
       dauer: 25,
       quelle: 'Menachot 10:4; Rambam, Temidin 7:12',
     },
@@ -205,7 +240,7 @@ export default {
       ort: 'omer-platz',
       tut: 'mahlen die drei Sea grob und sieben daraus mit dreizehn Sieben ein einziges Zehntel. Den Rest löst man aus, und jeder darf ihn essen',
       he: 'נְתָנוּהוּ בְּרֵחַיִם שֶׁל גָּרוֹסוֹת, וְהוֹצִיאוּ מִמֶּנּוּ עִשָּׂרוֹן, שֶׁהוּא מְנֻפֶּה מִשְּׁלֹשׁ עֶשְׂרֵה נָפָה',
-      benutzt: ['muehle', 'siebe'],
+      nimmt: ['muehle', 'siebe'],
       dauer: 62,
       quelle: 'Menachot 10:4; 6:6–7; Rambam, Temidin 7:12',
     },
@@ -281,8 +316,17 @@ export default {
       dauer: 240,
       quelle: 'Rambam, Temidin 9:9; Wajikra 23:12–13; Menachot 89b; Rambam, Maasse HaKorbanot 2:5',
       meinungen: [
-        { wer: 'Rambam, Kapitel 9', sagt: 'der Omer kommt vor seinem Lamm', quelle: 'Rambam, Temidin 9:9', gezeigt: true },
-        { wer: 'Rambam, Kapitel 7', sagt: 'die Handvoll nimmt man nach dem Mussaf und dem Lamm', quelle: 'Rambam, Temidin 7:12' },
+        {
+          wer: 'Rambam, Kapitel 9',
+          sagt: 'der Omer kommt vor seinem Lamm',
+          quelle: 'Rambam, Temidin 9:9',
+          gezeigt: true,
+        },
+        {
+          wer: 'Rambam, Kapitel 7',
+          sagt: 'die Handvoll nimmt man nach dem Mussaf und dem Lamm',
+          quelle: 'Rambam, Temidin 7:12',
+        },
       ],
     },
     {
@@ -303,11 +347,7 @@ export default {
       geschieht: 'Er ist trotzdem tauglich; die Mizwa ist die Nacht.',
       he: 'מִצְוָתוֹ לִקְצוֹר בַּלַּיְלָה, נִקְצַר בַּיּוֹם — כָּשֵׁר',
       art: 'text',
-      quelle: 'Menachot 10:9; Rambam, Temidin 7:7',
-      meinungen: [
-        { wer: 'Mischna und Rambam', sagt: 'bei Tag geschnitten ist er tauglich', quelle: 'Menachot 10:9; Rambam, Temidin 7:7', gezeigt: true },
-        { wer: 'Eine andere Mischna', sagt: 'die ganze Nacht ist recht zum Schneiden des Omer', quelle: 'Megilla 2:6' },
-      ],
+      quelle: 'Menachot 10:9; Rambam, Temidin 7:7; Megilla 2:6',
     },
     nichtreif: {
       name: 'In der Nähe ist nichts reif',
@@ -320,7 +360,8 @@ export default {
     'neue-ernte': {
       name: 'Neue Ernte vor dem Omer',
       wann: 'Jemand bringt vorher eine Mincha oder Erstlinge aus der neuen Ernte.',
-      geschieht: 'Sie sind untauglich. Auch essen darf man vom Neuen erst nach dem Omer; wer weit fort wohnt, ab Mittag.',
+      geschieht:
+        'Sie sind untauglich. Auch essen darf man vom Neuen erst nach dem Omer; wer weit fort wohnt, ab Mittag.',
       he: 'אֵין מְבִיאִין מְנָחוֹת, וּבִכּוּרִים, וּמִנְחַת בְּהֵמָה קֹדֶם לָעֹמֶר; וְאִם הֵבִיא — פָּסוּל',
       art: 'text',
       quelle: 'Menachot 10:6; 10:5; Rambam, Temidin 7:17; Wajikra 23:14',

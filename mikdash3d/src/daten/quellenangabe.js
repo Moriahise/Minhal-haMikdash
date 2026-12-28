@@ -55,6 +55,7 @@ const TANACH = {
   Ezekiel: ['Jecheskel'],
   Zechariah: ['Secharja'],
   Psalms: ['Tehillim'],
+  Proverbs: ['Mischlei'],
   Nehemiah: ['Nechemja'],
   'I Chronicles': ['Divrei HaYamim I', 'I Chronik'],
   'II Chronicles': ['Divrei HaYamim II', 'II Chronik'],

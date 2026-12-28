@@ -181,14 +181,15 @@ export function erzeugeTamid({
 const rund = (v) => Math.round(v * 4096) / 4096;
 /** Für den Rechenkern: die eigene Figur. Sie wird an den Platz des Dienenden gestellt; wartet die Uhr, darf man umhergehen. */
 export function koerper([x, y, , d], herkunft = 'kohen') {
-  const mensch = { [ICH]: { herkunft, anlass: 'dienst', geheiligt: true } };
+  const jisrael = herkunft === 'jisrael',
+    mensch = { [ICH]: { herkunft, anlass: jisrael ? 'korban' : 'dienst', geheiligt: !jisrael } };
   return {
     figuren: [
       {
         id: ICH,
         art: 'spieler',
         steuert: 'spieler',
-        rolle: herkunft === 'kohen' ? 'priest' : 'levi',
+        rolle: { kohen: 'priest', jisrael: 'visitor' }[herkunft] ?? 'levi',
         x: rund(x),
         y: rund(y),
         d: rund(d),

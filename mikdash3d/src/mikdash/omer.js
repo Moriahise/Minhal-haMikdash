@@ -16,7 +16,7 @@
 //   dem Lamm. Gezeigt wird 9:9.
 // ANNAHME: Uhrzeiten und Dauer, wie viele zusehen, Weg vom Feld, Platz der Arbeiten im Südosten des Hofs, wer sie tut, Tisch
 // und Geräte, wer Öl und Lewona reicht. Dass man wartet, bis die Tore der Asara offen sind, ist gefolgert.
-import { ALTAR, HOEHE, talboden } from './masse.js';
+import { HOEHE, talboden } from './masse.js';
 import { BRONZE, F, GOLDM, HOLZ, KALK, MARMOR } from './stoffe.js';
 import { BUESCHEL, FELD, SCHNITTER, bueschel, garbe, kuppa } from './feld.js';
 import { glied } from './blutdienst.js';
@@ -71,7 +71,7 @@ function schnittplan(a) {
             { w: [[dran(k)[0] + 0.5, STEHT + 0.3]], v: 1.8, prop: undefined },
             { h: 1.3, min: 1.2, d: NORD, clip: 'Work', n: 'hebt' + k },
             { w: [[kx - 0.9, ky + 0.8]], v: 2.4 },
-            { h: 0.9, min: 0.8, d: OST - 0.5, clip: 'Work', n: 'legt' + k },
+            { h: 0.9, min: 0.8, d: OST + 0.75, clip: 'Work', n: 'legt' + k },
           ]),
           { w: [[kx, ky + 1.2]] }, // prettier-ignore
           { h: 1.4, d: NORD, clip: 'Work', n: 'nimmt' },
@@ -223,8 +223,8 @@ function nachtplan(a) {
                             [qx - 1.6, qy + 1.6],
                           ],
                         },
-                        { b: mahlt, d: OST - 0.6 },
-                        { b: siebt - 3, d: OST - 0.6, clip: 'Work', n: 'mahlt' },
+                        { b: mahlt, d: OST + 0.78 },
+                        { b: siebt - 3, d: OST + 0.78, clip: 'Work', n: 'mahlt' },
                         { b: siebt + 6, d: OST },
                         { w: [[qx - 2.2, 106], [161, 124], ...HEIM.slice(1)] },
                       ]),
@@ -265,8 +265,8 @@ function nachtplan(a) {
                   { b: siebt - 6, d: WEST - 0.6, clip: 'CarryIdle' },
                   { h: 2, d: WEST - 0.6, clip: 'Work', prop: undefined, n: 'mehl' },
                   { w: [[sx - 2, sy + 1.9]], prop: 'korb' },
-                  { h: 1.6, d: OST - 0.5, clip: 'Work', prop: undefined, n: 'bringt' },
-                  { b: prueft + 4, d: OST - 0.5 },
+                  { h: 1.6, d: OST + 0.75, clip: 'Work', prop: undefined, n: 'bringt' },
+                  { b: prueft + 4, d: OST + 0.75 },
                   { w: [[167, 106], [170.8, 122], VOR_KAMMER, KAMMER] },
                 ]),
           ],
@@ -345,10 +345,10 @@ export function omerNacht({ a }) {
   // Worfeln: Der Wind nimmt die Spreu mit, das Korn fällt zurück.
   const wo = leute[2].zeit.worfelt;
   if (T > wo && T < roestet - 5)
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 44; i++) {
       const u = (((T - wo) * 0.6 + i * 0.27) % 1.3) / 1.3,
         leicht = i % 2;
-      m.ellipsoid(mx + (streu(i) - 0.5) * 0.8 + (leicht ? 2.4 * u * u : 0), my + 0.9 + (streu(i, 2) - 0.5) * 0.7, Z + (leicht ? 2.9 + 0.5 * sin(u * 3) - 1.8 * u * u : 2.4 + 2.2 * u - 3 * u * u), 0.04, 0.025, 0.02, leicht ? '#efe2b8' : KORN, 4, 3); // prettier-ignore
+      m.ellipsoid(mx + (streu(i) - 0.5) * 0.8 + (leicht ? 2.4 * u * u : 0), my + 0.9 + (streu(i, 2) - 0.5) * 0.7, Z + (leicht ? 2.9 + 0.5 * sin(u * 3) - 1.8 * u * u : 2.4 + 2.2 * u - 3 * u * u), 0.026, 0.016, 0.012, leicht ? '#efe2b8' : KORN, 4, 3); // prettier-ignore
     }
 
   // Abuw: ein Rohr aus Kupfer voller Löcher über der Glut
@@ -508,4 +508,3 @@ export const RUNDEN = {
   schnitt: () => ({ ab: 40, dauer: schnittplan(0).bis - 60 }),
   nacht: () => ({ ab: 50, dauer: nachtplan(0).bis - 60 }),
 };
-export { schnittplan, ALTAR };

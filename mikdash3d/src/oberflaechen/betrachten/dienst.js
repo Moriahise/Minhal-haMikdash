@@ -17,6 +17,7 @@ const FESTE = [
   ['erevpesach', 'Erew Pessach'],
   ['pesach', 'Pessach'],
   ['omer', 'Korban HaOmer'],
+  ['pesachsheni', 'Pessach Scheni'],
   ['shavuot', 'Schawuot'],
 ];
 const AUSSCHNITT = 6; // Dienste auf der ersten Seite

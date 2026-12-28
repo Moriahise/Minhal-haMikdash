@@ -87,6 +87,7 @@ for (const [lage, g, w] of [
   ['rambam', RAMBAM, WR],
 ])
   for (const { id, name, pos } of ORTE) {
+    if (id === 'omerfeld') continue; // im Tal, jenseits der Mauern: Dorthin führt noch kein Weg
     let ziel = pos.slice(0, 2);
     if (lage === 'rambam' && id === 'gasit') ziel = [168, -10]; // wie die Schilder in bau.js
     if (lage === 'rambam' && id === 'parwa') ziel = [156, 144];

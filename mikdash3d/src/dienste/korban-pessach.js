@@ -25,7 +25,10 @@ export default {
   ],
   dauerAnnahme: 'Die Quellen nennen keine Dauer; angesetzt ist, was Menschen ohne Hast dafür brauchen.',
   voraussetzungen: [
-    { text: 'Es ist nach Mittag; vorher geschächtet, ist es untauglich', quelle: 'Pessachim 5:3; Rambam, Korban Pesach 1:4' },
+    {
+      text: 'Es ist nach Mittag; vorher geschächtet, ist es untauglich',
+      quelle: 'Pessachim 5:3; Rambam, Korban Pesach 1:4',
+    },
     {
       text: 'Alle, die davon essen, sind vorher zu diesem Tier gezählt',
       quelle: 'Schemot 12:4; Pessachim 5:3; Rambam, Korban Pesach 2:1',
@@ -34,7 +37,10 @@ export default {
       text: 'Weder wer schächtet noch wer sprengt, räuchert oder mitisst, besitzt noch Chamez',
       quelle: 'Rambam, Korban Pesach 1:5; Pessachim 5:4',
     },
-    { text: 'Ein männliches Lamm oder Zicklein, höchstens ein Jahr alt, ohne Makel', quelle: 'Schemot 12:5; Rambam, Korban Pesach 1:1' },
+    {
+      text: 'Ein männliches Lamm oder Zicklein, höchstens ein Jahr alt, ohne Makel',
+      quelle: 'Schemot 12:5; Rambam, Korban Pesach 1:1',
+    },
   ],
   rollen: {
     gruppe: {
@@ -53,7 +59,10 @@ export default {
       name: 'die Kohanim in den Reihen',
       he: 'שׁוּרוֹת שׁוּרוֹת',
       wer: 'kohen',
-      anzahl: { zahl: 36, annahme: 'Wie viele Reihen es waren und wie lang, steht nirgends; gezeigt sind vier zu neun.' },
+      anzahl: {
+        zahl: 36,
+        annahme: 'Wie viele Reihen es waren und wie lang, steht nirgends; gezeigt sind vier zu neun.',
+      },
       zugang: altar,
       quelle: 'Pessachim 5:5–6; Rambam, Korban Pesach 1:13–14',
     },
@@ -99,7 +108,12 @@ export default {
     },
   },
   geraete: {
-    tiere: { name: 'ein Lamm oder Zicklein je Gesellschaft', he: 'הַפֶּסַח', traegt: 'gruppe', quelle: 'Schemot 12:3–5; Rambam, Korban Pesach 1:1' },
+    tiere: {
+      name: 'ein Lamm oder Zicklein je Gesellschaft',
+      he: 'הַפֶּסַח',
+      traegt: 'gruppe',
+      quelle: 'Schemot 12:3–5; Rambam, Korban Pesach 1:1',
+    },
     messer: { name: 'Messer', he: 'סַכִּין', traegt: 'gruppe', quelle: 'Pessachim 66a; Rambam, Korban Pesach 1:19' },
     schalen: {
       name: 'Schalen aus Silber und aus Gold, ohne Fuß',
@@ -107,8 +121,13 @@ export default {
       traegt: 'reihe',
       quelle: 'Pessachim 5:5; Rambam, Korban Pesach 1:13',
     },
-    staebe: { name: 'dünne, glatte Stäbe', he: 'מַקְלוֹת דַּקִּים חֲלָקִים', liegt: 'zwergsaeulen', quelle: 'Pessachim 5:9; Rambam, Korban Pesach 1:14' },
-    magis: { name: 'Magis, die Platte für die Fettteile', he: 'מָגִיס', traegt: 'raeucherer', quelle: 'Pessachim 5:10' },
+    staebe: {
+      name: 'dünne, glatte Stäbe',
+      he: 'מַקְלוֹת דַּקִּים חֲלָקִים',
+      liegt: 'zwergsaeulen',
+      quelle: 'Pessachim 5:9; Rambam, Korban Pesach 1:14',
+    },
+    magis: { name: 'Magis, die Platte für die Fettteile', he: 'מָגִיס', liegt: 'zwergsaeulen', quelle: 'Pessachim 5:10' },
   },
   ablauf: [
     {
@@ -117,6 +136,7 @@ export default {
       ort: 'jisrael',
       tut: 'zieht mit ihren Tieren ein, bis die Asara voll ist',
       he: 'נִכְנְסָה כַּת הָרִאשׁוֹנָה, נִתְמַלֵּאת הָעֲזָרָה',
+      benutzt: 'tiere',
       dauer: 240,
       quelle: 'Pessachim 5:5; Rambam, Korban Pesach 1:11',
     },
@@ -130,8 +150,17 @@ export default {
       dauer: 12,
       quelle: 'Pessachim 5:5; Rambam, Korban Pesach 1:11',
       meinungen: [
-        { wer: 'Abaje', sagt: 'die Tore schließen sich von selbst; man verlässt sich auf ein Wunder', quelle: 'Pessachim 64b' },
-        { wer: 'Rawa', sagt: 'Menschen schließen sie; auf ein Wunder verlässt man sich nicht', quelle: 'Pessachim 64b', gezeigt: true },
+        {
+          wer: 'Abaje',
+          sagt: 'die Tore schließen sich von selbst; man verlässt sich auf ein Wunder',
+          quelle: 'Pessachim 64b',
+        },
+        {
+          wer: 'Rawa',
+          sagt: 'Menschen schließen sie; auf ein Wunder verlässt man sich nicht',
+          quelle: 'Pessachim 64b',
+          gezeigt: true,
+        },
       ],
     },
     {
@@ -195,7 +224,6 @@ export default {
       mit: 'kette',
       tut: 'gibt das Blut mit einer Gabe an den Altar, dem Jesod gegenüber',
       he: 'כֹּהֵן הַקָּרוֹב אֵצֶל הַמִּזְבֵּחַ, זוֹרְקוֹ זְרִיקָה אַחַת כְּנֶגֶד הַיְסוֹד',
-      benutzt: 'schalen',
       dauer: 400,
       quelle: 'Pessachim 5:6; Sewachim 5:8; Rambam, Korban Pesach 1:6',
       meinungen: [
@@ -253,7 +281,8 @@ export default {
       tut: 'brät es ganz, am Feuer, auf einem Spieß aus Granatapfelholz, und isst es in der Nacht mit Mazza und Maror',
       he: 'חָשֵׁכָה, יָצְאוּ וְצָלוּ אֶת פִּסְחֵיהֶן',
       quelle: 'Pessachim 5:10; 7:1; Schemot 12:8–9',
-      annahme: 'Werktags trägt jeder sein Pessach gleich nach Haus (Rambam 1:6). Die Mischna spricht hier vom Schabbat.',
+      annahme:
+        'Werktags trägt jeder sein Pessach gleich nach Haus (Rambam 1:6). Die Mischna spricht hier vom Schabbat.',
     },
   ],
   folgen: {
@@ -263,17 +292,23 @@ export default {
       geschieht:
         'Man tut alles wie am Werktag und wäscht auch den Boden. Aber niemand trägt sein Pessach heim: Die erste Gruppe setzt sich auf den Tempelberg, die zweite in den Chel, die dritte bleibt stehen. Erst wenn es dunkel ist, gehen sie und braten.',
       he: 'כְּמַעֲשֵׂהוּ בַּחֹל כָּךְ מַעֲשֵׂהוּ בַּשַּׁבָּת',
-      art: 'szene',
+      art: 'text',
       quelle: 'Pessachim 5:8; 5:10; 6:1; Rambam, Korban Pesach 1:16–18',
       meinungen: [
         { wer: 'Weise', sagt: 'die Kohanim wuschen am Schabbat den Boden gegen ihren Willen', quelle: 'Pessachim 5:8' },
-        { wer: 'Rambam', sagt: 'es ist erlaubt; im Mikdasch gilt kein Verbot der Schewut', quelle: 'Rambam, Korban Pesach 1:16', gezeigt: true },
+        {
+          wer: 'Rambam',
+          sagt: 'es ist erlaubt; im Mikdasch gilt kein Verbot der Schewut',
+          quelle: 'Rambam, Korban Pesach 1:16',
+          gezeigt: true,
+        },
       ],
     },
     messer: {
       name: 'Das Messer vergessen',
       wann: 'Am Schabbat merkt jemand, dass er kein Messer hat.',
-      geschieht: 'Er steckt es dem Lamm in die Wolle oder dem Zicklein zwischen die Hörner und führt das Tier hinauf; dort heiligt er es.',
+      geschieht:
+        'Er steckt es dem Lamm in die Wolle oder dem Zicklein zwischen die Hörner und führt das Tier hinauf; dort heiligt er es.',
       he: 'נוֹתְנָהּ בֵּין קַרְנֵי הַכֶּבֶשׂ אוֹ בְּצַמְרוֹ',
       art: 'text',
       quelle: 'Rambam, Korban Pesach 1:19; Pessachim 66a',
@@ -284,7 +319,7 @@ export default {
       geschieht:
         'Er bringt es am 14. Ijar. Auch dann singt man beim Darbringen das Hallel, brät es und isst es mit Mazza und Maror. Aber Chamez darf im Haus sein, beim Essen singt man kein Hallel, und es gibt keine Chagiga dazu.',
       he: 'מִי שֶׁהָיָה טָמֵא אוֹ בְּדֶרֶךְ רְחוֹקָה, וְלֹא עָשָׂה אֶת הָרִאשׁוֹן — יַעֲשֶׂה אֶת הַשֵּׁנִי',
-      art: 'szene',
+      art: 'text',
       quelle: 'Pessachim 9:1; 9:3; Bamidbar 9:10–12; Rambam, Korban Pesach 10:15',
       annahme: 'Es kommt nicht in drei Gruppen (Tosefta Pessachim 4:10); gezeigt wird eine.',
     },

@@ -379,6 +379,15 @@ export const ORTE = [
     'Mit dem Bild der Burg Schuschan. Hier zog der Kohen aus, der die Para Aduma bereitete. Die Ostmauer ist niedriger, damit er vom Ölberg über das Tor hinweg auf die Öffnung des Heichal blicken konnte.',
     'Middot 1:3; 2:4; Para 3:6–9',
   ],
+  [
+    'omerfeld',
+    'Feld des Omer',
+    'שְׂדֵה הָעֹמֶר',
+    [588, 212, -50],
+    'Hier schneiden drei Boten des Beit Din in der Nacht zum 16. Nissan die erste Gerste. Der Omer kommt von einem Feld in der Nähe: zur Hälfte gepflügt, zur Hälfte besät, weder gedüngt noch bewässert, ohne Bäume darauf. Die Tosefta nennt das Tal des Kidron; die genaue Stelle ist Annahme.',
+    'Menachot 10:2–3; 85a; Tosefta Menachot 10:5–6; Rambam, Temidin 7:5; 7:10–11',
+    { abstand: 70, yaw: 1.9, pitch: 0.42 },
+  ],
 ].map(([id, name, he, pos, text, quelle, blick]) => ({
   id,
   name,
@@ -386,7 +395,7 @@ export const ORTE = [
   pos,
   text,
   quelle,
-  ...(blick && { blick, lehre: !['hoerner', 'faden', 'jesod', 'kijor', 'siegel'].includes(id) }), // lehre: wird am Altar vorgeführt (blutlehre.js)
+  ...(blick && { blick, lehre: !['hoerner', 'faden', 'jesod', 'kijor', 'siegel', 'omerfeld'].includes(id) }), // lehre: wird am Altar vorgeführt (blutlehre.js)
 }));
 /** Die Mikwen, im Menü auf einer eigenen Seite. Zu Fuß führt daten/mikwen.js hin. */
 export const MIKWENORTE = [

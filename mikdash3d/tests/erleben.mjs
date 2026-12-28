@@ -53,7 +53,12 @@ const TEILE = {
   'Mitdienen Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: mitdienenTelefon },
   Festtage: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: festtage },
   ...Object.fromEntries(
-    ['mussaf-schabbat', 'lechem-hapanim', 'mussaf-rosch-chodesch'].map((id) => [
+    [
+      'mussaf-schabbat',
+      'lechem-hapanim',
+      'mussaf-rosch-chodesch',
+      ...['pessach-reihe', 'pessach-jisrael', 'mussaf-pessach', 'omer-schnitt', 'omer-darbringung'],
+    ].map((id) => [
       `${id} Telefon`,
       { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: (s, p) => festtagTelefon(id)(s, p) },
     ]),
@@ -1543,13 +1548,13 @@ async function mitdienenTelefon(s, pruefe) {
   await warte(s, 500);
   pruefe('Beenden räumt alles weg', !(await s.$('.er-fp')) && !(await s.$('.er-hand')));
 }
-// ---------- Schabbat und Rosch Chodesch ----------
-const FESTTAG = { 'mussaf-schabbat': ['Mussaf am Schabbat', 12, '2026-06-13'], 'lechem-hapanim': ['Lechem HaPanim', 6, '2026-06-13'], 'mussaf-rosch-chodesch': ['Mussaf an Rosch Chodesch', 12, '2026-06-15'] }; // prettier-ignore
+// ---------- Schabbat, Rosch Chodesch und Pessach ----------
+const FESTTAG = { 'mussaf-schabbat': ['Mussaf am Schabbat', 12, '2026-06-13'], 'lechem-hapanim': ['Lechem HaPanim', 6, '2026-06-13'], 'mussaf-rosch-chodesch': ['Mussaf an Rosch Chodesch', 12, '2026-06-15'], 'pessach-reihe': ['Kohen · Korban Pessach', 9, '2027-04-21'], 'pessach-jisrael': ['Jisrael · Mein Pessach', 6, '2027-04-21'], 'mussaf-pessach': ['Kohen · Mussaf an Pessach', 12, '2027-04-22'], 'omer-schnitt': ['Bote des Beit Din', 6, '2027-04-22'], 'omer-darbringung': ['Kohen · Omer', 19, '2027-04-23'] }; // prettier-ignore
 const festtagTelefon = (id) => async (s, pruefe) => {
   const [name, anzahl, iso] = FESTTAG[id];
   await s.evaluate((iso) => P.e.setDay(iso, 7), iso);
   await warte(s, 500);
-  await waehleRolle(s, 'Schabbat und Rosch Chodesch', name, 'Von vorn');
+  await waehleRolle(s, 'Schabbat, Rosch Chodesch und Feste', name, 'Von vorn');
   const r = await alleSchritte(s, id),
     hand = await alleHaende(s, id);
   pruefe(`${name}: alle Schritte im Bild und belegt`, r.n === anzahl && !r.aus.length, r);
@@ -1561,7 +1566,7 @@ async function festtage(s, pruefe) {
     await s.evaluate(() => P.e.setDay('2026-06-10', 10));
     await warte(s, 500);
     await s.click('.bt-ort');
-    await eintrag(s, 'Schabbat und Rosch Chodesch').click();
+    await eintrag(s, 'Schabbat, Rosch Chodesch und Feste').click();
     await warte(s, 200);
     await eintrag(s, name).click();
     await warte(s, 200);

@@ -82,15 +82,15 @@ export function punktzeit(p, tag, opfer) {
     case 'p-frueh':
       return am(0, (um(/^Tamid · Nachmittag/) ?? 14.2) + 30 * SEK, g[0] - 200 * SEK);
     case 'p-einlass':
-      return am(0, g[0] + 2 * SEK, g[0] + 50 * SEK);
+      return am(0, g[0] + 2 * SEK, g[0] + 200 * SEK);
     case 'p-dienst':
-      return am(0, g[0] + 80 * SEK, g[1] - 100 * SEK);
+      return am(0, g[0] + 250 * SEK, g[0] + 1290 * SEK);
     case 'p-zweite':
-      return am(0, g[1] - 66 * SEK, g[1] + 60 * SEK);
+      return am(0, g[1] - 205 * SEK, g[1] + 60 * SEK);
     case 'p-dritte':
-      return am(0, g[2] - 66 * SEK, g[2] + 60 * SEK);
+      return am(0, g[2] - 205 * SEK, g[2] + 60 * SEK);
     case 'p-spuelen':
-      return am(0, 2 * g[2] - g[1] + 125 * SEK, set - 0.6);
+      return am(0, 2 * g[2] - g[1] + 60 * SEK, set - 0.6);
   }
   if (p.phase === 'p-vorbereitung' || ['anlass', 'art', 'm-art', 'k-paar', 'tahara'].includes(p.id))
     return am(-1, 14, 17);

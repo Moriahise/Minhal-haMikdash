@@ -764,7 +764,7 @@ const ortsmenue = (knopf) =>
             },
           ),
           {
-            ...unterseite('Schabbat und Rosch Chodesch', '', gehe, 'festtage', 'Rolle'),
+            ...unterseite('Schabbat, Rosch Chodesch und Feste', '', gehe, 'festtage', 'Rolle'),
             unterzeile: 'Mussaf am Schabbat, Lechem HaPanim, Mussaf an Rosch Chodesch',
           },
           {
@@ -831,10 +831,10 @@ const ortsmenue = (knopf) =>
       personen: { titel: () => 'Als wer kommst du?', inhalt: personen },
       lose: { titel: () => 'Welches Los?', inhalt: lose },
       festtage: {
-        titel: () => 'Schabbat und Rosch Chodesch',
+        titel: () => 'Schabbat, Rosch Chodesch und Feste',
         inhalt: (gehe) =>
           MITDIENEN.filter((d) => d.festtag).map((d) => ({
-            ...unterseite(d.name, '', gehe, d.id, d.id.endsWith('chodesch') ? 'Rosch Chodesch' : 'Schabbat'),
+            ...unterseite(d.name, '', gehe, d.id, d.festtag),
             unterzeile: d.gesperrt(sim.iso) ? `heute nicht; ${d.zusatz}` : d.zusatz,
           })),
       },

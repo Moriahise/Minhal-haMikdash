@@ -30,6 +30,14 @@ export const BLAETTER = [
     ],
   },
   {
+    gruppe: 'Pessach',
+    blaetter: [
+      ['korban-pessach', 'Korban Pessach', () => import('../dienste/korban-pessach.js')],
+      ['mussaf-pessach', 'Mussaf an Pessach', () => import('../dienste/mussaf-pessach.js')],
+      ['omer', 'Omer', () => import('../dienste/omer.js')],
+    ],
+  },
+  {
     gruppe: 'Täglicher Dienst und Wege',
     blaetter: [
       ['vier-lose', 'Die vier Lose', () => import('../dienste/vier-lose.js')],

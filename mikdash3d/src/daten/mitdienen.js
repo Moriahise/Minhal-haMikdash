@@ -10,6 +10,7 @@ import { KOHENWACHE, SEGEN } from './kohanim.js';
 import { ALTARDIENST } from './altardienst.js';
 import { KETORET_HERSTELLEN } from './ketoret.js';
 import { CHAZOZROT, LECHEM_HAPANIM, MUSSAF_ROSCH, MUSSAF_SCHABBAT } from './mussaf.js';
+import { MUSSAF_PESSACH, OMER_DARBRINGUNG, OMER_SCHNITT, PESSACH_JISRAEL, PESSACH_REIHE } from './pessach.js';
 
 /** Was die Schritte über den Tag wissen müssen; auf und zu = ob sich Nikanor heute öffnet und schließt */
 export function tagFuer(iso) {
@@ -23,7 +24,7 @@ export function tagFuer(iso) {
     rosch: feste.has('rc'),
     regulaer: !feste.has('yk'),
     musaf: plan.fest.code.some((c) => /^(shabbat|rc|pesach|shavuot|rh|sukkot|sa)$/.test(c)) || !!plan.fest.shabbat,
-    mussaf: mussafVon(plan)?.map((q) => q.was) ?? null, // nur Schabbat und Rosch Chodesch, sonst null
+    mussaf: mussafVon(plan)?.map((q) => q.was) ?? null, // nur Schabbat, Rosch Chodesch und Pessach, sonst null
     wochentag: new Date(`${iso}T12:00:00Z`).getUTCDay(),
     schir: plan.shir,
     haazinu: plan.haazinu,
@@ -48,19 +49,21 @@ const JOM_KIPPUR = 'An Jom Kippur dient der Kohen Gadol allein (Joma 1:2; Rambam
 
 const ohneJomKippur = (iso) => (tagesplan(iso).fest.code.includes('yk') ? JOM_KIPPUR : null);
 
-/** Der Mussaf des Schabbat oder von Rosch Chodesch; an den Festen ist er noch nicht so ausgearbeitet. */
+/** Der Mussaf des Schabbat, von Rosch Chodesch oder an Pessach; an den übrigen Festen ist er noch nicht so ausgearbeitet. */
 const nurMussaf = (was, sonst) => (iso) => {
-  const { schabbat, rosch, mussaf } = tagFuer(iso);
+  const { mussaf, ...tag } = tagFuer(iso);
   if (mussaf?.includes(was)) return null;
-  if (!(was === 'schabbat' ? schabbat : rosch)) return sonst;
+  if (!tag[was]) return sonst; // an Pessach steht er immer oben: Dann gilt nur »sonst«
   return (
     ohneJomKippur(iso) ??
     'Heute kommt der Mussaf eines Festes dazu; diesen Ablauf gibt es hier noch nicht Schritt für Schritt'
   );
 };
+/** Nur an Tagen mit einer dieser Kennungen (simulation/kalender.js) */
+const nurAm = (feste, sonst) => (iso) => (tagesplan(iso).fest.code.some((c) => feste.includes(c)) ? null : sonst);
 /** Der nächste Tag, an dem es diesen Dienst gibt, oder null */
 export function naechsterTag(dienst, iso) {
-  for (let i = 1, tag = iso; i <= 70; i++) if (!dienst.gesperrt((tag = addDays(tag, 1)))) return tag;
+  for (let i = 1, tag = iso; i <= 800; i++) if (!dienst.gesperrt((tag = addDays(tag, 1)))) return tag;
   return null;
 }
 
@@ -70,7 +73,7 @@ const ANDERS =
 /**
  * name      steht im Menü und in der Leiste; titel = Überschrift der Liste; speicher = wo die Häkchen liegen
  * vorn      steht selbst im Menü der Rollen, nicht erst unter den weiteren Diensten
- * festtag   steht im Menü unter »Schabbat und Rosch Chodesch«
+ * festtag   Überschrift im Menü »Schabbat, Rosch Chodesch und Feste«, unter der er steht
  * ohneTafel der Kasten sagt, wo man ist; die Tafel des Ortes bleibt weg
  * gesperrt  (iso) => Grund, warum es ihn heute nicht gibt, oder null
  */
@@ -205,7 +208,7 @@ export const MITDIENEN = [
   },
   {
     id: 'mussaf-schabbat',
-    festtag: true,
+    festtag: 'Schabbat',
     herkunft: 'kohen',
     name: 'Kohen · Mussaf am Schabbat',
     titel: 'Mussaf am Schabbat',
@@ -219,7 +222,7 @@ export const MITDIENEN = [
   },
   {
     id: 'lechem-hapanim',
-    festtag: true,
+    festtag: 'Schabbat',
     herkunft: 'kohen',
     name: 'Kohen · Lechem HaPanim',
     titel: 'Lechem HaPanim',
@@ -234,7 +237,7 @@ export const MITDIENEN = [
   },
   {
     id: 'mussaf-rosch-chodesch',
-    festtag: true,
+    festtag: 'Rosch Chodesch',
     herkunft: 'kohen',
     name: 'Kohen · Mussaf an Rosch Chodesch',
     titel: 'Mussaf an Rosch Chodesch',
@@ -245,6 +248,86 @@ export const MITDIENEN = [
     ...MUSSAF_ROSCH,
     schritteAm: heutige(MUSSAF_ROSCH),
     gesperrt: nurMussaf('rosch', 'Diesen Mussaf gibt es nur an Rosch Chodesch (Bamidbar 28:11–15)'),
+  },
+  {
+    id: 'pessach-reihe',
+    festtag: 'Pessach',
+    herkunft: 'kohen',
+    name: 'Kohen · Korban Pessach',
+    titel: 'Korban Pessach: in der Reihe',
+    he: 'שׁוּרוֹת שׁוּרוֹת',
+    speicher: 'minhal_3d_pessach_reihe',
+    zusatz: 'goldene Schalen von Hand zu Hand, die Fettteile, zuletzt der Boden',
+    beginn: 'beim Tisch mit den Schalen',
+    ...PESSACH_REIHE,
+    schritteAm: heutige(PESSACH_REIHE),
+    gesperrt: nurAm(
+      ['erevpesach', 'pesachsheni'],
+      'Das Pessach bringt man am 14. Nissan, das zweite am 14. Ijar (Bamidbar 9:2–12)',
+    ),
+  },
+  {
+    id: 'pessach-jisrael',
+    festtag: 'Pessach',
+    herkunft: 'jisrael',
+    name: 'Jisrael · Mein Pessach',
+    titel: 'Korban Pessach: für deine Gesellschaft',
+    he: 'שָׁחַט יִשְׂרָאֵל',
+    speicher: 'minhal_3d_pessach_jisrael',
+    zusatz: 'schächten, an den Haken enthäuten, über der Schulter heimtragen',
+    beginn: 'in der ersten Gruppe',
+    ...PESSACH_JISRAEL,
+    schritteAm: heutige(PESSACH_JISRAEL),
+    gesperrt: nurAm(
+      ['erevpesach', 'pesachsheni'],
+      'Das Pessach bringt man am 14. Nissan, das zweite am 14. Ijar (Bamidbar 9:2–12)',
+    ),
+  },
+  {
+    id: 'mussaf-pessach',
+    festtag: 'Pessach',
+    herkunft: 'kohen',
+    name: 'Kohen · Mussaf an Pessach',
+    titel: 'Mussaf an Pessach',
+    he: 'מוּסַף פֶּסַח',
+    speicher: 'minhal_3d_mussaf_pessach',
+    zusatz: 'an allen sieben Tagen: zwei Stiere, ein Widder, sieben Lämmer und der Bock',
+    beginn: 'auf dem Sowew, mit dem Blut des Bocks',
+    ...MUSSAF_PESSACH,
+    schritteAm: heutige(MUSSAF_PESSACH),
+    gesperrt: nurMussaf('pessach', 'Diesen Mussaf gibt es an den sieben Tagen Pessach (Bamidbar 28:19–24)'),
+  },
+  {
+    id: 'omer-schnitt',
+    festtag: 'Pessach',
+    herkunft: 'jisrael',
+    name: 'Bote des Beit Din · Schnitt des Omer',
+    titel: 'Der Schnitt des Omer',
+    he: 'קְצִירַת הָעֹמֶר',
+    speicher: 'minhal_3d_omer_schnitt',
+    ohneTafel: true,
+    zusatz: 'auf dem Feld im Tal, wenn der erste Festtag zu Ende ist',
+    beginn: 'mit dem Korb am Rand des Feldes',
+    ...OMER_SCHNITT,
+    schritteAm: heutige(OMER_SCHNITT),
+    gesperrt: (iso) =>
+      tagesplan(addDays(iso, 1)).fest.code.includes('omer')
+        ? null
+        : 'Man schneidet in der Nacht, die auf den ersten Tag Pessach folgt (Menachot 10:3)',
+  },
+  {
+    id: 'omer-darbringung',
+    festtag: 'Pessach',
+    herkunft: 'kohen',
+    name: 'Kohen · Omer',
+    titel: 'Der Omer',
+    he: 'מִנְחַת הָעֹמֶר',
+    speicher: 'minhal_3d_omer',
+    zusatz: 'von den Garben bis zur Handvoll im Feuer, dazu das Lamm',
+    beginn: 'vor Tag, mit dem Rohr an der Matte',
+    ...OMER_DARBRINGUNG,
+    schritteAm: heutige(OMER_DARBRINGUNG),
+    gesperrt: nurAm(['omer'], 'Den Omer bringt man am 16. Nissan (Wajikra 23:11; Menachot 65b–66a)'),
   },
   {
     id: 'chazozrot',

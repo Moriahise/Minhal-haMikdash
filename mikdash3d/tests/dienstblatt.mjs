@@ -1044,9 +1044,10 @@ for (const t of ['הר הבית', 'ה׳', 'בני יהודה', 'Jehoschua', 'Ado
   pruefe(!nenntGottesnamen(t), `»${t}« ist erlaubt`);
 pruefe(!nenntGottesnamen('ברוך ה׳ אלקינו', true), 'Ersatzbuchstaben sind im Sprechtext erlaubt');
 for (const [id, o] of Object.entries(ORTE)) {
-  // Vor den Chulda-Toren beginnt der Pilgerweg; alle anderen Orte liegen auf dem Tempelberg.
+  // Vor den Chulda-Toren beginnt der Pilgerweg, der Omer kommt aus dem Tal; alle anderen Orte liegen auf dem Tempelberg.
   pruefe(
-    rang(o.stufe) >= rang(id.endsWith('-aussen') ? 'jerusalem' : 'berg') && Number.isFinite(o.x + o.y),
+    rang(o.stufe) >= rang(id.endsWith('-aussen') ? 'jerusalem' : id === 'omerfeld' ? 'land' : 'berg') &&
+      Number.isFinite(o.x + o.y),
     `Ort ${id} hat Lage und Stufe`,
   );
   // Orte, die auch das Bild kennt, liegen dort, wo das Bild sie zeigt; Heichal und Ulam zeigt es im Ganzen

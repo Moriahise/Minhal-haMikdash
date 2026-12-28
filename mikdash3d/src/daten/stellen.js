@@ -141,9 +141,10 @@ const dienst = {
     ],
   },
   Musafim: {
-    text: 'Nach dem Tamid des Morgens folgen die zusätzlichen Korbanot dieses Tages. Was häufiger vorkommt, geht voran: erst Schabbat, dann Rosch Chodesch, dann Rosch HaSchana. Am Schabbat sind es zwei Lämmer, an Rosch Chodesch zwei Stiere, ein Widder und sieben Lämmer als Ola und ein Ziegenbock als Chatat. Im Bild geschieht jedes Tier für sich; an den übrigen Festen steht dafür noch ein Zeichen.',
+    text: 'Nach dem Tamid des Morgens folgen die zusätzlichen Korbanot dieses Tages. Was häufiger vorkommt, geht voran: erst Schabbat, dann Rosch Chodesch, dann Rosch HaSchana. Am Schabbat sind es zwei Lämmer, an Rosch Chodesch und an jedem der sieben Tage Pessach zwei Stiere, ein Widder und sieben Lämmer als Ola und ein Ziegenbock als Chatat. Im Bild geschieht jedes Tier für sich; an den übrigen Festen steht dafür noch ein Zeichen.',
     stellen: [
       ['Bamidbar 28:9–15', 'die Tiere an Schabbat und Rosch Chodesch'],
+      ['Bamidbar 28:19–24', 'die Tiere an Pessach, jeden Tag gleich'],
       ['Sewachim 10:2', 'das Blut der Chatat vor dem der Ola, die Glieder der Ola vor den Fettteilen der Chatat'],
       ['Rambam Temidin uMusafin 4:9', 'am Schabbat dienen beim Mussaf dieselben wie beim Tamid des Morgens'],
       [
@@ -190,13 +191,45 @@ const dienst = {
     text: 'Bestimmte Familien bringen an festen Tagen Holz für den Altar. Die Mischna zählt neun solche Zeiten im Jahr.',
     stellen: [['Taanit 4:5', 'die neun Zeiten des Holzes mit den Namen der Familien']],
   },
-  'Minchat HaOmer': {
-    text: 'Am 16. Nissan wird das Maß der neuen Gerste geschwungen. Eine Handvoll davon räuchert man auf dem Altar. Die Gerste ist am Ausgang des ersten Festtags geschnitten, geröstet und durch dreizehn Siebe gegeben worden. Den Rest essen die Kohanim.',
+  'Ketzirat HaOmer': {
+    text: 'Am Ausgang des ersten Tages Pessach gehen drei Boten des Beit Din aufs Feld. Aus allen Orten ringsum kommt das Volk zusammen, denn der Omer wird mit großem Aufsehen geschnitten. Dreimal fragt jeder Schnitter nach jedem Ding, und dreimal rufen alle: »Ja!« Das geschieht wegen der Baitusim, die sagten: Der Omer wird nicht am Ausgang des Festtags geschnitten.',
     stellen: [
-      ['Menachot 10:1–4', 'Schneiden am Ausgang des Festtags, Rösten, Mahlen, dreizehn Siebe'],
-      ['Wajikra 23:10–14', 'die erste Garbe, das Schwingen und das Lamm'],
+      ['Menachot 10:3', 'die gebundenen Büschel, das Volk, Fragen und Antworten'],
+      ['Menachot 10:2', 'der Omer kommt aus der Nähe'],
+      ['Tosefta Menachot 10:5–6', 'das Feld im Tal des Kidron'],
+      ['Rambam Temidin uMusafin 7:11', 'drei Sea, drei Männer, drei Körbe und drei Sicheln, auch am Schabbat'],
     ],
-    meinung: ['Rabbi Jischmael und die Weisen streiten über die Menge am Schabbat und am Wochentag (Menachot 10:1).'],
+    meinung: [
+      'Rabbi Jischmael: Am Schabbat kommt er aus drei Sea, am Wochentag aus fünf. Die Weisen: immer aus drei. Rabbi Chanina, der Stellvertreter der Kohanim: am Schabbat ein Mann mit einer Sichel und einem Korb (Menachot 10:1).',
+    ],
+  },
+  'Omer · Zubereitung': {
+    text: 'Die Gerste kommt in den Hof. Man schlägt sie weich mit Rohren aus, röstet sie im durchlöcherten Abuw, breitet sie im Wind aus und mahlt sie grob. Durch dreizehn Siebe gewinnt man daraus ein Zehntel feines Mehl.',
+    stellen: [
+      ['Menachot 10:4', 'Ausschlagen, Abuw, Ausbreiten, Mahlen, dreizehn Siebe'],
+      ['Menachot 8:2', 'der Schatzmeister prüft das Mehl mit der Hand'],
+      ['Rambam Temidin uMusafin 7:12', 'die Reihenfolge der Arbeit'],
+    ],
+    meinung: [
+      'Rabbi Meir: Man röstet im Feuer selbst, um die Mizwa »am Feuer geröstet« zu erfüllen. Die Weisen: Erst schlägt man das Korn aus, dann kommt es ins Abuw (Menachot 10:4).',
+    ],
+  },
+  'Minchat HaOmer': {
+    text: 'Am Morgen des 16. Nissan mischt der Kohen das Mehl der neuen Gerste mit einem Log Öl und legt eine Handvoll Lewona darauf. Er schwingt es hin und zurück, hinauf und hinab, bringt es an die Ecke im Südwesten und nimmt die Handvoll ab. Sie kommt aufs Feuer; den Rest essen die Kohanim. Danach ist die neue Ernte erlaubt.',
+    stellen: [
+      ['Menachot 10:4', 'Öl und Lewona, Tenufa, Hagascha, Kemiza'],
+      ['Wajikra 23:10–14', 'die erste Garbe, das Schwingen und das Lamm'],
+      ['Menachot 5:6', 'der Omer braucht Tenufa und Hagascha'],
+      ['Menachot 10:5', 'ab wann das Neue erlaubt ist'],
+    ],
+  },
+  'Keves HaOmer': {
+    text: 'Zum Omer gehört ein Lamm im ersten Jahr als Ola. Sein Mehl ist doppelt so viel wie sonst: zwei Zehntel. Der Wein bleibt bei einem Viertel Hin.',
+    stellen: [
+      ['Wajikra 23:12–13', 'das Lamm, zwei Zehntel Mehl, ein Viertel Hin Wein'],
+      ['Menachot 9:4', 'das Mehl ist verdoppelt, der Wein nicht'],
+      ['Rambam Temidin uMusafin 7:3', 'das Lamm neben dem Mussaf des Tages'],
+    ],
   },
   'Kelim · Tevila': {
     text: 'Nach dem Fest reinigt man die Asara und taucht die Geräte des Mikdasch unter. Dabei mahnt man: »Gebt acht, dass ihr den Schulchan nicht berührt!« Für jedes Gerät gibt es Ersatz.',
@@ -210,10 +243,26 @@ const dienst = {
     stellen: [['Middot 3:4', 'Kalken zu Pessach und zum Fest, das Heichal einmal zu Pessach; kein Eisen']],
     meinung: ['Rabbi: Jeden Freitag weißt man ihn mit einem Tuch, wegen des Blutes (Middot 3:4).'],
   },
+  'Korban Pesach Sheni': {
+    text: 'Wer am 14. Nissan unrein war oder weit weg, bringt sein Pessach einen Monat später, am 14. Ijar. Auch jetzt singt man beim Schlachten das Hallel. Beim Essen in der Nacht sagt man es nicht, und Chamez darf neben der Mazza im Haus sein. Gezeigt ist eine einzige Gruppe.',
+    stellen: [
+      ['Bamidbar 9:9–13', 'für den Unreinen und den, der fern ist'],
+      ['Pessachim 9:3', 'was das erste vom zweiten unterscheidet'],
+      ['Rambam Korban Pesach 10:15', 'alle Unterschiede und was gleich bleibt'],
+    ],
+  },
   'Korban Pesach': {
-    text: 'Das Pessach wird in drei Gruppen dargebracht. Ist die Asara voll, schließt man die Tore und bläst Tekia, Terua, Tekia. Kohanim stehen in Reihen und reichen silberne und goldene Schalen weiter; dazu wird das Hallel gesprochen.',
-    stellen: [['Pessachim 5:5–7', 'drei Gruppen, Reihen der Kohanim, Hallel']],
-    meinung: ['Rabbi Jehuda: Die dritte Gruppe kam nie bis »Ahawti«, weil sie klein war (Pessachim 5:7).'],
+    text: 'Das Pessach wird in drei Gruppen dargebracht. Ist die Asara voll, schließt man die Tore und bläst Tekia, Terua, Tekia. Jisrael schlachtet, der Kohen empfängt. Die Kohanim stehen in Reihen und reichen silberne und goldene Schalen weiter; der letzte gießt das Blut an den Jesod. Solange man darbringt, singen die Levi’im das Hallel. Der Chalil spielt dazu.',
+    stellen: [
+      ['Pessachim 5:5–7', 'drei Gruppen, Reihen der Kohanim, Hallel'],
+      ['Pessachim 5:9–10', 'Aufhängen, Enthäuten, die Fettteile; danach die nächste Gruppe'],
+      ['Arachin 2:3', 'zwölf Tage im Jahr spielt der Chalil vor dem Altar'],
+      ['Rambam Korban Pesach 1:9–17', 'der ganze Ablauf'],
+    ],
+    meinung: [
+      'Rabbi Jehuda: Die dritte Gruppe kam nie bis »Ahawti«, weil sie klein war (Pessachim 5:7).',
+      'Die Mischna: Der letzte Kohen sprengt das Blut. Rambam: Er gießt es aus (Pessachim 5:6; Korban Pesach 1:6). Gezeigt ist das Gießen.',
+    ],
   },
   'Tamid · Nachmittag': {
     text: 'Nach achteinhalb Stunden des Tages wird das zweite Lamm geschlachtet. Eine Stunde später wird es dargebracht. Vor Pessach geschieht es eine Stunde früher; fällt dieser Tag auf einen Freitag, noch eine Stunde früher.',

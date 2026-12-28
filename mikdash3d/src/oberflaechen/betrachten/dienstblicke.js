@@ -37,6 +37,17 @@ const KIJOR = {
   WASSERTOR = { ziel: [122, 40, 137], abstand: 44, yaw: -1.4, pitch: 0.16 }, // von Norden, aus der Höhe des Bades
   PARWA = { ziel: [156, 37, -3], abstand: 44, yaw: 1.4, pitch: 0.18 }, // von Süden, durch die Öffnung in der Mauer
   HOF = { ziel: [142, 18, 68], abstand: 105, yaw: 0.62, pitch: 0.68 },
+  // Pessach: über die Reihen der Kohanim hinweg, von den Ringen bis zum Jesod
+  REIHEN = {
+    ziel: [150, 17, 38],
+    abstand: 46,
+    yaw: -0.5,
+    pitch: 0.5,
+    hoch: { ziel: [149, 15, 39], abstand: 54, yaw: -0.35 },
+  },
+  FELD = { wie: 'gesamt', ziel: [588.5, -55, 208], abstand: 34, yaw: 1.2, pitch: 0.3 }, // die Schnitter, dahinter die Gerste
+  OMERWERK = { ziel: [165, 17, 111], abstand: 33, yaw: -1.12, pitch: 0.6, hoch: { ziel: [165, 17, 111], abstand: 42 } }, // von Norden, über die Stufen
+  OMERTISCH = { ziel: [170, 18, 75.5], abstand: 24, yaw: 0.9, pitch: 0.42 },
   VORLESUNG = { wie: 'nashim', ziel: [228, 9, 66], abstand: 46, yaw: 0.5, pitch: 0.45 };
 
 /** [Titelanfang, Blick, danach…]; »danach« ist [Sekunden nach Beginn, Blick], wenn der Dienst den Ort wechselt. */
@@ -54,6 +65,11 @@ const BLICKE = [
   [/^Dishun/, TOR, [38, INNEN]],
   [/^Shechitat HaTamid/, RING_FRUEH, [42, ECKE_NO], [62, ECKE_SW], [97, ZURUECK]],
   [/^Tamid · Nachmittag/, RING_ABEND, [28, ECKE_NO], [47, ECKE_SW], [82, ZURUECK]],
+  [/^Korban Pesach/, REIHEN],
+  [/^Ketzirat HaOmer/, FELD],
+  [/^Omer · Zubereitung/, OMERWERK],
+  [/^Minchat HaOmer/, OMERTISCH, [92, ECKE_SW], [118, KIJOR], [150, RAMPE]],
+  [/^Keves HaOmer/, RING_FRUEH, [78, ECKE_NO], [108, NORDEN], [240, RAMPE]],
   [/^Hatavat 2/, NORDEN, [50, INNEN]], // danach bleibt sie drinnen, hinaus führte der Flug durch die Mauer
   [/^Haktarat Ketoret/, KIJOR, [52, TOR], [69, INNEN]],
   [/^Ketoret (?!lifnai)/, FEUER, [36, KIJOR], [66, TOR], [86, INNEN]],

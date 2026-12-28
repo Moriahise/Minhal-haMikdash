@@ -160,7 +160,7 @@ const OBENAUF = {
  * dem, was er hinlegt oder nimmt, und niemand steigt über etwas. n zählt vom zuletzt Hingelegten.
  */
 const ZEILEN = 13;
-function rampenplatz(n, zahl) {
+export function rampenplatz(n, zahl) {
   const k = zahl - 1 - n,
     x = 156.3 - floor(k / ZEILEN) * 1.05,
     y = 107.9 + (k % ZEILEN) * 1.14;

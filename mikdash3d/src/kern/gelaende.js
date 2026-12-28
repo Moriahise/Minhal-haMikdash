@@ -20,12 +20,15 @@ import {
   WAND,
   bergboden,
   standhoehe,
+  talboden,
   SCHALEN,
 } from '../mikdash/masse.js';
 import { baueKammern, kammeroeffnungen, schiroeffnungen } from '../mikdash/kammern.js';
 import { PFORTE, istOffen } from '../mikdash/tore.js';
 
 export const MENSCH = { r: 0.6, h: 3.5, stufe: 1 }; // Halbmesser, Größe, höchste Stufe (Middot 2:6)
+/** So weit kann man um das Feld des Omer gehen; es liegt nach mikdash/feld.js auf x 560 … 622, y 146 … 274 */
+const FELDRAND = { x0: 540, x1: 642, y0: 126, y1: 294 };
 const M = ASARA.mitte,
   FEIN = 1e-6, // Rechenspiel, damit Anliegen nicht als Anstoßen gilt
   ZELLE = 2, // Raster der Hindernisse
@@ -184,7 +187,12 @@ function baue({ torOffen, kammern, simcha }) {
       weit = 2000;
     rand(-weit, weit, -weit, B.y0 - 6);
     rand(-weit, B.x0 - 6, -weit, weit);
-    rand(B.x1 + 6, weit, -weit, weit);
+    // Jenseits der Ostmauer liegt nur das Feld des Omer offen; hin kommt man über das Menü, nicht zu Fuß.
+    const F = FELDRAND;
+    rand(B.x1 + 6, F.x0, -weit, weit);
+    rand(F.x1, weit, -weit, weit);
+    rand(F.x0, F.x1, -weit, F.y0);
+    rand(F.x0, F.x1, F.y1, weit);
     rand(-weit, weit, LANDUNG + MENSCH.r + 0.01, weit);
     let x = -weit;
     for (const [, , t] of CHULDA) {
@@ -527,8 +535,12 @@ function raster(rechtecke, rand) {
  */
 export function erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha = false } = {}) {
   const gelaende = gelaendeAus(baue({ torOffen, kammern, simcha }), (x, y) =>
-    // Außerhalb der Höfe bleibt nur der Hang; die Treppen vor den Toren sind schon als Platten erfasst.
-    y < 0 || y > ASARA.y1 || x < 0 || x > NASHIM.x1 + WAND + 6 ? bergboden(x) : standhoehe(x, y),
+    // Außerhalb der Höfe bleibt nur der Hang, jenseits der Ostmauer das Tal; die Treppen vor den Toren sind schon als Platten erfasst.
+    x > BERG.x1 + 10
+      ? talboden(x, y)
+      : y < 0 || y > ASARA.y1 || x < 0 || x > NASHIM.x1 + WAND + 6
+        ? bergboden(x)
+        : standhoehe(x, y),
   );
   return { ...gelaende, kammern };
 }

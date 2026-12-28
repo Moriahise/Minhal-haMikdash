@@ -4,6 +4,7 @@
 // Belegt ist, womit und wie gehandelt wird, soweit es in daten/tamid.js steht. ANNAHME sind Haltung und Tempo der Hände.
 import { Mesh3D } from '../scene/mesh3d.js';
 import { FRISCH, WEINROT, glied, laib } from './blutdienst.js';
+import { garbe, kuppa } from './feld.js';
 import { FORMEN } from './geraete.js';
 import { GEWUERZE } from '../daten/ketoret.js';
 import { JE_GEWUERZ, WERK } from './ketoretwerk.js';
@@ -102,6 +103,12 @@ const pfanne = (farbe, stoff) => (m) => {
   m.box(-0.3, 0.07, 0.05, 0.6, 0.03, 0.13, farbe, stoff);
   m.beam([0, 0.1, 0.08], [0, 0.07, 0.95], 0.04, farbe, 8, stoff);
   m.ellipsoid(0, 0.95, 0.07, 0.05, 0.05, 0.05, farbe, 8, 6, stoff);
+};
+/** Ohne Fuß: unten spitz */
+const basich = (m, farbe, stoff) => {
+  m.cylinder(0, 0, -0.06, 0.012, 0.18, farbe, 22, 0.23, stoff);
+  m.cylinder(0, 0, 0.12, 0.23, 0.045, farbe, 22, 0.265, stoff);
+  m.cylinder(0, 0, 0.165, 0.235, 0.004, '#7a6a3a', 22, 0.235);
 };
 const EIGENE = {
   ...FORMEN,
@@ -210,6 +217,30 @@ const EIGENE = {
   weihrauch: (m) => {
     for (let i = 0; i < 9; i++) m.ellipsoid(0.15 + 0.06 * Math.sqrt(i / 9) * cos(i * 2.4), 0.07 * Math.sqrt(i / 9) * sin(i * 2.4), 0.235, 0.022, 0.02, 0.018, i % 2 ? '#e8d9a8' : '#d8c284', 6, 4); // prettier-ignore
   },
+  // Pessach (daten/pessach.js): die Schale ohne Fuß (Pessachim 5:5), Sichel, Rohr, Garbe und Korb
+  basich_gold: (m) => basich(m, F.gold, GOLDM),
+  basich_silber: (m) => basich(m, F.silber, SILBER),
+  sichel(m) {
+    m.beam([0, 0, 0.24], [0, 0, -0.1], 0.04, '#7a5230', 8, HOLZ);
+    const P = (i, innen) => {
+      const w = (i / 14) * 2.9,
+        r = innen ? 0.27 : 0.27 + 0.075 * sin((i / 14) * PI) + 0.012;
+      return [-0.27 + r * cos(w), 0, -0.1 - r * sin(w) * 1.25];
+    };
+    for (let i = 0; i < 14; i++) {
+      m.quad(P(i, true), P(i + 1, true), P(i + 1, false), P(i, false), F.silber, SILBER);
+      m.quad(P(i, false), P(i + 1, false), P(i + 1, true), P(i, true), F.silber, SILBER);
+    }
+  },
+  rohr: (m) => m.beam([0, 0, 0.3], [0, 0, -2.1], 0.035, '#b99a55', 8),
+  garbe: (m) => garbe(m, 0, 0, 0, PI, 0.8),
+  kuppa: (m) => kuppa(m, 0, 0, 0, 0),
+  /** Flacher Korb zum Worfeln */
+  worfel(m) {
+    m.cylinder(0, 0, 0, 0.3, 0.14, '#b08a52', 20, 0.44);
+    m.cylinder(0, 0, 0.12, 0.44, 0.04, '#9a7541', 20, 0.45);
+    m.cylinder(0, 0, 0.13, 0.4, 0.05, '#c79a4a', 20, 0.26, KALK);
+  },
   taube: (m) => zeichneTaube(m, 0, 0, -0.13, PI, 'jona', 1.15),
   taube_haengt: (m) => zeichneTaube(m, 0, 0, -0.13, PI, 'jona', 1.15, { kopf: 'haengt' }),
   taubenkopf: (m) => zeichneKopf(m, 0, 0, 0, PI, 'jona', 1.25, true),
@@ -315,6 +346,34 @@ const HANDGRIFF = {
   zusaetze: ['zugeben'],
   teilen: ['umlegen'],
   ausbreiten: ['verteilen'],
+  // Pessach und Omer (daten/pessach.js)
+  'schale-nehmen': ['nehmen', 'basich_gold'],
+  'schale-fuellen': ['empfangen', 'basich_gold'],
+  weitergeben: ['weitergeben'],
+  'nehmen-geben': ['weitergeben'],
+  jesod: ['giessen', 'basich_gold'],
+  fettteile: ['nehmen', 'basach'],
+  spuelen: ['harken', 'magrefa'],
+  haken: ['halten'],
+  haeuten: ['schneiden', 'messer'],
+  'emurim-heraus': ['nehmen', 'basach'],
+  heim: ['schultern'],
+  'korb-stellen': ['abstellen', 'kuppa'],
+  'korb-nehmen': ['aufnehmen', 'kuppa'],
+  fragen: ['vorzeigen', 'sichel'],
+  schneiden: ['ernten', 'sichel'],
+  warum: ['ernten', 'sichel'],
+  'garbe-heben': ['nehmen', 'garbe'],
+  dreschen: ['schlagen', 'rohr'],
+  worfeln: ['worfeln', 'worfel'],
+  abuw: ['drehen'],
+  'korn-ausbreiten': ['verteilen'],
+  mahlen: ['mahlen'],
+  sieben: ['sieben'],
+  pruefen: ['pruefen'],
+  oel: ['giessen', 'krug_gold'],
+  ruehren: ['ruehren'],
+  'omer-tenufa': ['allein-schwingen', 'solet'],
   // Dienst am Tor (daten/leviim.js)
   oeffnen: ['tor'],
   schliessen: ['tor'],
@@ -335,7 +394,12 @@ const NACH_HALTUNG = {
   Stossen: 'stossen',
 };
 /** Erst mit dem Handgriff in der Hand; davor steht es noch da oder ein anderer hält es. */
-const ERST_NEHMEN = new Set(['becken', 'annehmen', 'brote', 'chilluk']);
+const ERST_NEHMEN = new Set([
+  ...['becken', 'annehmen', 'brote', 'chilluk'],
+  ...['schale-nehmen', 'fettteile', 'emurim-heraus', 'garbe-heben', 'korb-nehmen'],
+]);
+/** Hier zählt der eigene Handgriff, nicht die Haltung der Figur. */
+const EIGENER = new Set(['fragen', 'worfeln', 'omer-tenufa']);
 /** Gesalzen, sobald es liegt (Wajikra 2:13) */
 const SALZT = new Set(['rampe', 'oben']);
 /** Nach der Melika der Ola sind Kopf und Leib getrennt. */
@@ -354,7 +418,12 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
   const { auge, d, neige } = kamera,
     { clip } = stand.s,
     griffe = HANDGRIFF[schritt.id],
-    art = tut && !(stand.geht && !IM_GEHEN.has(schritt.id)) ? (NACH_HALTUNG[clip] ?? griffe?.[0]) : null,
+    art =
+      tut && !(stand.geht && !IM_GEHEN.has(schritt.id))
+        ? EIGENER.has(schritt.id)
+          ? griffe[0]
+          : (NACH_HALTUNG[clip] ?? griffe?.[0])
+        : null,
     traegt = [stand.prop ?? []].flat(),
     ding = (traegt.length && schritt.geraet) || traegt[0] || griffe?.[1],
     formen = ding ? (FORM[ding] ?? [ding]).filter((f) => EIGENE[f]) : [];
@@ -415,6 +484,8 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
       glutschicht(m, schritt.schau, 1, 0); // so hat sie der andere eben ausgebreitet
       zeige(P(0, -0.42, 1));
       schale(P(0, -0.42, 1));
+    } else if (form === 'kuppa') {
+      korb(P(0, -1.32 + schwank, 1.3));
     } else if (form === 'glied_kopf') {
       zeige(p);
       beide(P(0, -0.66 + schwank, 1.22), 0.3);
@@ -428,6 +499,12 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
     const q = p.slice();
     q[1] -= 0.07;
     beide(q, breit, false);
+  };
+
+  /** Der große Korb: man fasst ihn am Rand und sieht hinein */
+  const korb = (p) => {
+    halte(m, 'kuppa', p, d, { k: 0.85 });
+    beide([p[0], p[1] + 0.6, p[2]], 0.56);
   };
 
   const TAT = {
@@ -572,7 +649,7 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
         // Der Strahl kommt aus dem Tagesablauf (blutlehre.js, weinguss); dort steht auch die Öffnung des Krugs.
         p = wein ? [auge[0] + sin(d) * 0.72, stand.z + 1.55, auge[2] + cos(d) * 0.72] : P(0.08, -0.38, 1.35);
       zeige(p, { kipp });
-      if (formen[0] === 'misrak') beide([p[0], p[1] + 0.1, p[2]], 0.3);
+      if (/^(misrak|basich)/.test(formen[0])) beide([p[0], p[1] + 0.1, p[2]], 0.3);
       else {
         const am = (seite, hoch) => p.map((w, i) => w + r[i] * seite + (i === 1 ? hoch : 0));
         arme(m, kamera, am(-0.2, 0.05), am(0.24, 0.22), false, { griff: [true, true] });
@@ -808,6 +885,118 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
       if (s < los) halte(m, stufe ? 'gespalten_' + stufe : 'taubenleib', p, d);
       if (s > 3.3 && s < 4.8) salzt(p, 0.2);
       beide(p.map((w, i) => (i === 1 ? w - 0.05 : w)), 0.19 + 0.2 * offen, s < los); // prettier-ignore
+    },
+    // Pessach und Omer: Orte und Takt wie in pessach.js und omer.js
+    /** »Er nimmt die volle und gibt die leere zurück«: Beide Schalen zeichnet pessach.js zwischen den beiden Kohanim. */
+    weitergeben() {
+      const nimmt = cos(d) < 0,
+        w = klemme((s % 1.3) / 1.3),
+        v = 0.3 + 0.4 * weich(w),
+        ort = (seite, weit) => hin([stand.x + seite, stand.y + (nimmt ? -1 : 1) * 3.2 * weit, stand.z + 1.98], 1.7),
+        voll = ort(-0.34, nimmt ? 1 - v : v),
+        leer = ort(0.34, nimmt ? v : 1 - v);
+      arme(m, kamera, nimmt ? voll : leer, nimmt ? leer : voll, false, { griff: [true, true] });
+    },
+    abstellen() {
+      const p = misch(P(0, -1.32, 1.3), hin(schritt.schau, 3.2), weich(s / 1.7));
+      if (s < 2) korb(p);
+      else beide(misch([p[0], p[1] + 0.6, p[2]], P(0, -1.2, 0.7), weich((s - 2) / 1)), 0.56);
+    },
+    aufnehmen() {
+      const p = misch(hin(schritt.schau, 3.2), P(0, -1.32, 1.3), weich((s - 1) / 1.6));
+      if (s > 0.9) korb(p);
+      else beide(misch(P(0, -1.1, 0.8), [p[0], p[1] + 0.6, p[2]], weich(s / 0.9)), 0.56);
+    },
+    /** Das Bündel hängt über der rechten Schulter; beide Hände halten die Enden der Haut vor der Brust. */
+    schultern() {
+      const w = weich(s / 1.4),
+        p = misch(P(0.3, -0.95, 0.8), P(0.3, -0.36 + schwank, 0.72), w);
+      if (w > 0.3) m.beam(p, P(0.62, 0.05, -0.1), 0.085, '#ddd0b8', 9);
+      arme(m, kamera, misch(P(-0.3, -1, 0.8), P(0.14, -0.5 + schwank, 0.8), w), p, false, { griff: [true, true] });
+    },
+    /** Die Sichel hoch, damit alle sie sehen; dann auf den Korb und auf das Feld */
+    vorzeigen() {
+      const teil = min(3, floor((s / schritt.dauer) * 4)),
+        ziel = [P(-0.2, -0.1, 1.45), P(0.12, -0.2, 1.3), P(0.55, -0.62, 1.35), P(0.2, -0.3, 1.4)][teil],
+        u4 = klemme(((s / schritt.dauer) * 4 - teil) * 5),
+        vor = [P(0.3, -0.7, 1), P(-0.2, -0.1, 1.45), P(0.12, -0.2, 1.3), P(0.55, -0.62, 1.35)][teil],
+        p = misch(vor, ziel, weich(u4));
+      zeige(p, { kipp: -0.7 });
+      arme(m, kamera, null, p, false, { griff: [true, true] });
+    },
+    /** Die Linke fasst das Büschel, die Sichel fährt dahinter und zieht her; danach hält die Linke die Halme. */
+    ernten() {
+      const zug = weich((u - 0.3) / 0.35),
+        heim = weich((u - 0.72) / 0.28),
+        halm = hin([schritt.schau[0], schritt.schau[1], schritt.schau[2] - 0.35], 1.75),
+        links = misch(misch(P(-0.3, -0.8, 0.9), halm, weich(u / 0.2)), P(-0.34, -0.62, 1.15), heim),
+        aus = halm.map((w, i) => w + r[i] * 0.46 + f[i] * 0.22 - (i === 1 ? 0.24 : 0)),
+        her = halm.map((w, i) => w + r[i] * 0.2 - f[i] * 0.34 - (i === 1 ? 0.2 : 0)),
+        p = misch(misch(misch(P(0.34, -0.62, 1.1), aus, weich(u / 0.28)), her, zug), P(0.34, -0.62, 1.1), heim);
+      zeige(p, { kipp: 0.2 + 0.25 * (1 - heim) }, d + 0.5 * (1 - zug) * (1 - heim));
+      if (u > 0.55) halte(m, 'garbe', [links[0], links[1] - 0.12, links[2]], d + PI / 2, { k: 0.62, kipp: 0 });
+      arme(m, kamera, links, p, false, { griff: [true, true] });
+    },
+    /** Auf und nieder wie in der Bewegung »Schlagen« */
+    schlagen() {
+      const w = (((zeit / 1.1) % 1) + 1) % 1,
+        hoch = w < 0.55 ? weich(w / 0.55) : 1 - weich((w - 0.55) / 0.2),
+        p = P(0.12, -0.62 + 0.34 * hoch, 1.05);
+      zeige(p, { kipp: 0.38 - 1 * hoch });
+      arme(m, kamera, P(0, -0.66 + 0.4 * hoch, 1.24), p, false, { griff: [true, true] });
+    },
+    worfeln() {
+      const w = (((zeit * 0.6) % 1.3) / 1.3 + 1) % 1,
+        wurf = w < 0.25 ? weich(w / 0.25) : 1 - weich((w - 0.25) / 0.35),
+        p = P(0, -0.6 + 0.26 * wurf, 1.18);
+      zeige(p, { kipp: -0.2 * wurf });
+      beide([p[0], p[1] + 0.1, p[2]], 0.42);
+    },
+    /** An der Stange des Abuw, die auf einen zu ragt */
+    drehen() {
+      const [x, y, z] = schritt.schau,
+        w = s * 1.7,
+        am = (k) => hin([x + 0.42 + 0.16 * k, y + 0.07 * cos(w + k * PI), z + 0.05 * sin(w + k * PI)], 1.7);
+      arme(m, kamera, am(0), am(1), false, { griff: [true, true] });
+    },
+    /** Der Griff steht auf dem Läufer; omer.js dreht ihn im selben Takt. */
+    mahlen() {
+      const [x, y] = schritt.schau,
+        w = s * 2.4;
+      arme(m, kamera, P(-0.36, -0.86, 0.95), hin([x + 0.5 * cos(w), y + 0.5 * sin(w), stand.z + 1.18], 1.9), false, { griff: [false, true] }); // prettier-ignore
+    },
+    sieben() {
+      const [x, y] = schritt.schau,
+        am = (k) => hin([x + 0.13 * sin(zeit * 9) - k * r[0] * -0.42, y, stand.z + 2.1], 1.9);
+      arme(m, kamera, am(-1), am(1), false, { griff: [true, true] });
+    },
+    /** Tief ins Mehl und langsam wieder herauf */
+    pruefen() {
+      const [x, y, z] = schritt.schau,
+        ab_ = weich(s / 1.4),
+        auf = weich((s - 2.8) / 1.6),
+        p = misch(misch(P(0.3, -0.5, 1), hin([x, y, z - 0.02], 1.9), ab_), P(0.12, -0.24, 1.15), auf);
+      arme(m, kamera, null, p, false);
+    },
+    ruehren() {
+      const [x, y, z] = schritt.schau,
+        w = zeit * 3.2;
+      arme(m, kamera, hin([x, y - 0.34, z + 0.04], 1.8), hin([x + 0.15 * cos(w), y + 0.15 * sin(w), z + 0.1], 1.9), false, { griff: [true, false] }); // prettier-ignore
+    },
+    /** Hin und zurück, hinauf und hinab (Menachot 5:6); Takt wie in der Bewegung »Tenufa« */
+    'allein-schwingen'() {
+      const takt = (u * 2) % 1,
+        marken = [[0, 0, 0], [0.12, 0, 0], [0.26, 0.5, 0.03], [0.4, -0.06, 0], [0.5, 0, 0], [0.65, 0.06, 0.42], [0.82, 0.06, -0.2], [1, 0, 0]], // prettier-ignore
+        i = max(
+          1,
+          marken.findIndex(([t]) => t >= takt),
+        ),
+        [a, b] = [marken[i - 1], marken[i]],
+        [, vor, hoch] = misch(a, b, weich((takt - a[0]) / (b[0] - a[0]))),
+        p = P(0.02, -0.56, 1.2 + vor * 0.9);
+      p[1] += hoch;
+      zeige(p);
+      beide([p[0], p[1] + 0.1, p[2]], 0.3);
     },
     // Das Ketoret herstellen: Orte und Takt wie in ketoretwerk.js
     /** Eins nach dem anderen aus seiner Schale auf die Waage */

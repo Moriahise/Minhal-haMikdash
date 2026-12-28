@@ -1087,7 +1087,7 @@ export const PUNKTE_PESSACH = [
     ort: 'p-reihen',
     zeit: 'p-dienst',
     text: 'Von dort, wo man schlachtet, bis zum Altar stehen sie Reihe an Reihe.',
-    quelle: 'Pessachim 5:5–6; Rambam, Korban Pessach 1:14',
+    quelle: 'Pessachim 5:5–6; Rambam, Korban Pessach 1:13',
   },
   {
     id: 'p-gefaesse',
@@ -1097,7 +1097,7 @@ export const PUNKTE_PESSACH = [
     ort: 'p-reihen',
     zeit: 'p-dienst',
     text: 'Eine Reihe ganz aus Silber, eine ganz aus Gold, nie gemischt. Sie haben keinen flachen Boden, damit niemand sie abstellt und das Blut gerinnt.',
-    quelle: 'Pessachim 5:5; Rambam, Korban Pessach 1:14',
+    quelle: 'Pessachim 5:5; Rambam, Korban Pessach 1:13',
   },
   {
     id: 'p-hallel',

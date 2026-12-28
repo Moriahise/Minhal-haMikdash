@@ -256,7 +256,8 @@ function reihenplan(r, j, kitot, ab, bis) {
 function schale(x, y, z, farbe, voll) {
   m.cylinder(x, y, z, 0.03, 0.13, farbe, 14, 0.19, 1);
   m.cylinder(x, y, z + 0.13, 0.19, 0.12, farbe, 14, 0.27, 1);
-  m.cylinder(x, y, z + (voll ? 0.21 : 0.12), voll ? 0.23 : 0.15, 0.01, voll ? '#7d1114' : '#8d8878', 14, voll ? 0.23 : 0.15); // prettier-ignore
+  m.cylinder(x, y, z + 0.25, 0.235, 0.004, voll ? '#7d1114' : '#6f6858', 14, 0.235); // innen: Blut oder die leere Schale
+  // prettier-ignore
 }
 
 // ---------- Zeichnen ----------

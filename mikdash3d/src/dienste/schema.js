@@ -123,7 +123,11 @@ export const TAGE = {
   schabbat: 'Schabbat',
   'rosch-chodesch': 'Rosch Chodesch',
   wallfahrtsfest: 'Wallfahrtsfest',
+  freitag: 'Freitag',
+  'erew-pessach': 'Erew Pessach',
   pessach: 'Pessach',
+  omer: '16. Nissan',
+  'pessach-scheni': 'Pessach Scheni',
   schawuot: 'Schawuot',
   sukkot: 'Sukkot',
   'schemini-azeret': 'Schemini Azeret',
@@ -186,6 +190,8 @@ const ORTSLISTE = {
   'ketoret-trog': ['in der Asara, südlich des Heichal, am Trog', 59.6, 124.6],
   'ketoret-gefaesse': ['in der Asara, südlich des Heichal, an den Gefäßen', 57.1, 124.4],
   'ketoret-tuch': ['in der Asara, südlich des Heichal, am Tuch', 66, 127.6],
+  // Wo der Omer bereitet wird: »in der Asara« (Menachot 10:4); der Platz ist Annahme (omer.js)
+  'omer-platz': ['in der Asara, südöstlich der Rampe', 165.5, 110],
   duchan: ['auf dem Duchan', 174, M],
   chawitin: ['bei der Kammer derer, die die Chawitin bereiten, neben Nikanor', 170.4, 46], // Middot 1:4
   // Ulam und Haus
@@ -229,6 +235,7 @@ const ORTSLISTE = {
   nashim: ['in der Ezrat Naschim', 262, M],
   'chel-ost': ['im Chel, vor dem Osttor der Ezrat Naschim', 334, 73],
   'soreg-ost': ['vor dem Soreg, im Osten', 359, M],
+  omerfeld: ['auf dem Gerstenfeld im Tal des Kidron', 588, 214, 'land'], // Tosefta Menachot 10:5; Eruwin 23b
   'halle-sued': ['in der doppelten Halle, westlich der Chulda-Tore', 60, 340],
   'chulda-ost-aussen': ['draußen vor dem östlichen Chulda-Tor', 190, 391.6],
   'chulda-west-aussen': ['draußen vor dem westlichen Chulda-Tor', 110, 391.6],
