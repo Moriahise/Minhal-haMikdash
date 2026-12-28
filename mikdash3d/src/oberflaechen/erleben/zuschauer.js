@@ -28,7 +28,7 @@ const KOMMEN = zu(131, 125, 160, 130), // die Kohanim kommen aus ihrer Kammer im
   GASIT = zu(170.2, 137.6, 176, 146),
   WAND = zu(181, 368, 190, 381),
   SCHWINGEN = zu(173.6, 66.6, 169.4, 73, -0.08),
-  LESUNG = zu(174.6, 81.4, 169.6, 87.4, -0.06);
+  LESUNG = zu(167.4, 77.4, 169.8, 85, -0.06);
 
 /** [Titelanfang, Platz, danach…]; »danach« ist [Sekunden nach Beginn, Platz]. */
 const PLAETZE = [
@@ -86,10 +86,17 @@ const PLAETZE = [
     /^Backen der/,
     zu(54, -39, 57, -31, -0.1),
     [118, zu(47.5, -36, 48, -30.4, -0.12)],
-    [214, zu(43.6, -11.4, 48, -8.2, -0.1)],
+    [214, zu(45.9, -11.2, 48.6, -7.2, -0.12)],
   ],
   // Mit dem Zug: draußen vor dem Chulda-Tor, auf dem Har HaBajit, dann bei der Lesung und neben dem Altar
-  [/^Bikkurim/, zu(197, 402, 190, 414), [44, zu(196, 352, 188, 368)], [96, zu(300, 60, 325, 67)], [270, LESUNG]],
+  [
+    /^Bikkurim/,
+    zu(195, 389, 190, 408, -0.42),
+    [44, zu(196, 352, 188, 368)],
+    [110, zu(375, 172, 366, 196)],
+    [228, zu(300, 60, 325, 67)],
+    [280, LESUNG],
+  ],
   [/^Korban Pesach/, zu(166, 46, 146, 34, -0.06)],
   [/^Mizbe'ach · Kalk/, zu(175, 86, 166, 68)],
   [/^Terumat HaLishka/, KOMMEN, [18, zu(115, 118, 101, 126)]],

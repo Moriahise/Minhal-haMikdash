@@ -1187,7 +1187,7 @@ function moked(b) {
     m.box(47.98, -7.2, z + 0.4, 0.12, 1, 0.9, DUNKEL, 0);
     m.fuege('flammen', { x: 48.15, y: -6.7, z: z + 0.45, breite: 0.5, hoehe: 0.5, licht: 0.4, raum: MOKED.innen });
   });
-  lampe(b, 47.6, -9.2, z + 6.4, z + MOKED.h, MOKED.innen.slice(0, 4), 0.6);
+  lampe(b, 47.6, -9.2, z + 6.4, z + MOKED.h, MOKED.innen.slice(0, 4), 0.42);
   krug(b, 46, -5.9, z, 0.6, 1.6, '#b8794c', 'Krug mit Wasser');
   // Hürden für die Lämmer
   for (const [x, y, bb, dd] of [
