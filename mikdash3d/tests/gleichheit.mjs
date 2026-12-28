@@ -41,7 +41,16 @@ const STADTTORE = [
 // Belegte Berichtigung im Kalender: Der Widder des Volkes an Jom Kippur ist der des Musaf (Rambam, Awodat Jom HaKippurim 1:1;
 // Joma 70b); 13.1 zählte ihn doppelt.
 const WIDDER = [[`Se'ir laShem + Ayil HaAm", { ayil: 1, seir: 1 }`, `Se'ir laShem", { seir: 1 }`]];
-const alteSeite = [...STADTTORE, ...WIDDER].reduce(
+// Belegte Ergänzung im Tagesplan: Pessach Scheni wird am 14. Ijar mit Hallel dargebracht (Bamidbar 9:9–14; Pessachim 9:3), nicht
+// in drei Gruppen (Tosefta Pessachim 4:10). In 13.1 stand der Tag nur als Festname da.
+const DREI_KITOT = 'Shechita in 3 Kitot (Anzahl laut Chaburot-Register)", info: true, mekor: "Pesachim 5:5–7" });',
+  SCHENI = [
+    [
+      DREI_KITOT,
+      `${DREI_KITOT} if (c.includes("pesachsheni")) items.push({ titel: "Korban Pesach Sheni – eine Gruppe, mit Hallel (für Unreine und Ferne vom 14. Nissan)", info: true, mekor: "Bamidbar 9:9–14; Pesachim 9:1–3; Tosefta Pesachim 4:10" });`,
+    ],
+  ];
+const alteSeite = [...STADTTORE, ...WIDDER, ...SCHENI].reduce(
   (s, [von, nach]) => {
     if (s.split(von).length !== 2) throw Error('in 13.1 nicht genau einmal gefunden: ' + von);
     return s.replace(von, () => nach);
@@ -143,6 +152,25 @@ async function lauf(url, neu) {
         if (shabbat) e = e.filter((v) => !/^Korbanot Yachid/.test(v.title));
       }
       if (shabbat && p.heb.day !== 21) e = e.filter((v) => !/^Arava um/.test(v.title));
+      // Pessach (Paket 5.6 b): Eine Gruppe bekommt Zeit für ihren ganzen Ablauf; Pessach Scheni hat nur eine (Tosefta Pessachim 4:10);
+      // vor der Darbringung des Omer stehen sein Schnitt und die Zubereitung, danach sein Lamm (Menachot 10; Wajikra 23:12).
+      const gruppen = e.filter((v) => /^Korban Pesach · Gruppe/.test(v.title)),
+        dazu = (h, title, desc, source) => e.push({ h, title, site: 'altar', desc, source, type: 'priest' });
+      gruppen.forEach((v, i) => (v.h = gruppen[0].h + i * 0.42)); // simulation/tagesablauf.js, KITA
+      if (p.fest.code.includes('pesachsheni')) {
+        e = e.filter((v) => !gruppen.slice(1).includes(v));
+        Object.assign(gruppen[0], {
+          title: 'Korban Pesach Sheni',
+          desc: 'Eine einzige Gruppe mit Hallel; Besucherzahl und Dauer sind illustrative Modellwerte.',
+          source: 'Bamidbar 9:10–12; Pesachim 9:3; Tosefta Pesachim 4:10',
+        });
+      }
+      if (p.fest.code.includes('omer')) {
+        dazu(rise - 2.6, 'Omer · Zubereitung in der Nacht', 'Schlagen mit Rohren, Rösten im Abuw, Ausbreiten im Wind, Mahlen, dreizehn Siebe: ein Isaron bleibt.', 'Menachot 10:4; Rambam Temidin 7:12'); // prettier-ignore
+        dazu(rise + 2.65, 'Keves HaOmer', 'Das Lamm als Ola, mit doppelter Mincha (zwei Isaron) und einem Viertel Hin Wein.', 'Vayikra 23:12–13; Menachot 89b; Rambam Temidin 9:9'); // prettier-ignore
+      }
+      if (p.heb.month === 'Nisan' && p.heb.day === 15)
+        dazu(set + 0.75, 'Ketzirat HaOmer · Schnitt in der Nacht', 'Drei Boten des Beit Din schneiden mit drei Sicheln in drei Körbe. Auf jede Frage antwortet das Volk dreimal.', 'Menachot 10:1–3; Rambam Temidin 7:10–11'); // prettier-ignore
       for (const v of e) {
         if (v.source === 'Shekalim; Ta’anit 4:5')
           v.source = /^Kurban Etzim/.test(v.title)

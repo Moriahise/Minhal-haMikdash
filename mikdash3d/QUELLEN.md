@@ -543,6 +543,10 @@ Kanals unter dem Pflaster; Zahl und Ordnung der Geräte auf dem Tisch.
   - Jom Kippur: Los, Terumat HaDeschen und Holz ab Mitternacht (Joma 1:8; Rambam, Awodat Jom HaKippurim 4:1); die erste
     Tewila über dem Wassertor, nicht auf der Parwa (Joma 3:3; 19a).
   - Wallfahrtsfeste: Los, Terumat HaDeschen und Holz schon in der Nacht (Joma 1:8; Rambam, Temidin 2:11).
+- Ergänzt im Tagesablauf: Schnitt, Zubereitung und Lamm des Omer (Menachot 10:1–4; Wajikra 23:12). Eine Gruppe am Pessach dauert
+  jetzt 25 statt 20 Minuten, damit ihr Ablauf Platz hat (Annahme); an Pessach Scheni ist es eine Gruppe statt drei.
+- Ergänzt im Tagesplan: Korban Pessach am 14. Ijar, eine Gruppe mit Hallel (Bamidbar 9:9–14; Pessachim 9:3; Tosefta Pessachim
+  4:10).
 - Berichtigte Quellenangaben: Ketoret am Nachmittag (Joma 3:5; Rambam, Temidin 3:1), Schekalim (1:1–3), Terumat HaLischka
   (Schekalim 3:1–4), Holzspende (Taanit 4:5), Terumat Ma’aser (Rambam, Terumot 3:12), Schemitta-Ernte (Rambam, Matnot
   Anijim 6:5; Terumot 2:11), Landschaften (keine Stelle; Jehoschua 21 nennt nur Levitenstädte).
