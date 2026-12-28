@@ -451,6 +451,36 @@ Gewürze, auch dort, wo ihre Deutung strittig ist; dass Salz und Kräuter erst n
 **Mit Absicht nicht dabei:** Umrechnungen in heutige Maße. Wer die Mischung nach ihren Gewichten macht, um daran zu riechen, dem
 droht Karet (Schemot 30:37–38; Rambam, Klei HaMikdasch 2:9).
 
+## Der Mussaf an Schabbat und Rosch Chodesch
+
+Jedes Tier für sich (`src/mikdash/mussaf.js`), vier Rollen zum Mitspielen (`src/daten/mussaf.js`), drei Dienstblätter.
+
+| Was                 | Regel                                                                                                      | Quelle                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Tiere               | Schabbat zwei Lämmer; Rosch Chodesch zwei Stiere, Widder, sieben Lämmer als Ola, ein Ziegenbock als Chatat | Bamidbar 28:9–15; Rambam, Temidin 7:1          |
+| Reihe der Mussafim  | nach dem Tamid; Schabbat vor Rosch Chodesch                                                                | Sewachim 10:1                                  |
+| Blut und Fett       | Blut der Chatat vor dem der Ola; Glieder der Ola vor den Fettteilen der Chatat                             | Sewachim 10:2                                  |
+| Wer dient           | am Schabbat dieselben, die das Tamid des Morgens dargebracht haben                                         | Temidin 4:9                                    |
+| Wie viele           | acht für ein Lamm, elf für einen Widder, vierundzwanzig für einen Stier                                    | Joma 2:5–7; Rambam, Maasse HaKorbanot 6:10–19  |
+| Stier               | enthäutet, ohne ihn aufzuhängen                                                                            | Maasse HaKorbanot 6:5                          |
+| Glieder am Schabbat | untere Hälfte der Rampe, im Osten                                                                          | Temidin 6:3; umgekehrt Schekalim 8:8           |
+| Rosch Chodesch      | oben zwischen Horn und Horn, damit alle es erfahren                                                        | Temidin 6:3; Sukka 55a; »Karkow« Schekalim 8:8 |
+| Mehl und Wein       | zur Ola, nicht zur Chatat; gesalzen, ohne Lewona                                                           | Bamidbar 28:12–14; Maasse HaKorbanot 2:1–4     |
+| Schalen mit Lewona  | nach dem Mussaf, vor seinem Wein; erst dann isst man das Brot                                              | Temidin 4:10–11; 6:11; Joma 34a                |
+| Lechem HaPanim      | neues Brot vom Marmortisch, altes auf den goldenen im Ulam; ziehen und auflegen zugleich                   | Menachot 11:7                                  |
+| Teilen              | sechs Brote die kommende Wache im Norden, sechs die gehende im Süden                                       | Sukka 5:8; Temidin 4:12                        |
+| Trompeten           | neun Töne zum Mussaf zusätzlich, auch wenn zwei zusammenfallen                                             | Sukka 5:5; Rambam, Klei HaMikdasch 7:5         |
+| Lied                | am Schabbat ein Sechstel von Haasinu; an Rosch Chodesch sein Lied, auch am Schabbat                        | Temidin 6:9–10; Rosch HaSchana 31a; Sukka 54b  |
+| Segen               | die gehende Wache segnet beim Morgengebet die kommende                                                     | Temidin 6:4; Berachot 12a                      |
+
+**Gerechnet, nicht überliefert:** An Rosch Chodesch bringen 115 Kohanim die Olot dar: 85 mit den Gliedern, je 15 mit Mehl und Wein.
+
+**Annahmen:** alle Uhrzeiten und Abstände; Tor und Weg der Tiere, welcher Ring und welcher Haken; dass die Tiere einander folgen und
+nicht mehrere zugleich dargebracht werden, und dabei Stiere, Widder, Lämmer wie in der Tora; dass man auch den Bock selbst zuerst
+schächtet, denn belegt ist nur sein Blut; der Umgang rechts herum, wenn man die Glieder oben niederlegt; dass sechzehn sie ins
+Feuer werfen; die kleinen Tische, an denen die Wachen teilen, und die Größe der Stücke; dass man die sechs Brote einer Reihe auf
+einmal schiebt.
+
 ## Geräte, Kijor und Kanal
 
 | Was               | Regel                                                            | Quelle                   |

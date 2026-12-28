@@ -296,7 +296,12 @@ Ketoret am Morgen, Tamid und Ketoret am Nachmittag (`daten/tamid-rollen.js`), Le
 
 **Dann** 5.5 b: Werkstatt in der Asara (`mikdash/ketoretwerk.js`), Rolle mit zehn Schritten und Texte zu den Gewürzen
 (`daten/ketoret.js`), Hände in `mikdash/haende.js`, Bewegung »Stossen« (`werkzeuge/figuren.mjs`), Lehrtafel `ketoret-werk`,
-Dienstblatt und Tafel mit 368 Feldern (`oberflaechen/ketorettafel.js`). Als Nächstes 5.6 a.
+Dienstblatt und Tafel mit 368 Feldern (`oberflaechen/ketorettafel.js`).
+
+**Stand 28. Dezember 2026:** 5.6 a ist fertig: der Mussaf an Schabbat und Rosch Chodesch Tier für Tier (`mikdash/mussaf.js`,
+Gemeinsames mit dem Tamid in `mikdash/ringdienst.js`), vier Rollen (`daten/mussaf.js`), die Brote auf Marmortisch, Schulchan und
+goldenem Tisch und ihre Teilung (`mikdash/festlauf.js`), drei Dienstblätter, Verweise auf die Seiten des Auftraggebers
+(`daten/ausarbeitungen.js`), eigene Probe (`tests/mussaf.mjs`). Als Nächstes 5.6 b, Pessach.
 
 Zwischendurch, auf Wunsch: Wer in »Erleben« einen Dienst wählt, steht sofort mit Blick auf die Handelnden und geht mit dem
 Dienst von Ort zu Ort, bis er selbst losgeht (`erleben/zuschauer.js`). Die beiden Menora-Dienste beginnen dort, wo der Kohen
