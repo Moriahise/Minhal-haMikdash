@@ -17,7 +17,6 @@ import {
   nisuchHaMajim,
   schekalim,
   schalenBrennen,
-  schteiHaLechem,
   simchaNacht,
   terumatHaLischka,
 } from './festlauf.js';
@@ -98,7 +97,8 @@ import { weinguss } from './blutlehre.js';
 import { blutAnHoernern, hoernergang, hornboden, kenJachid, minchaJachid } from './jachid.js';
 import { istGeschnitten, zeigeFeld } from './feld.js';
 import { RUNDEN, istAb, omerBrennt, omerMincha, omerNacht, omerSchnitt } from './omer.js';
-import { omerlamm, mussaf, mussafWein, mussafplan } from './mussaf.js';
+import { brotopfer, omerlamm, mussaf, mussafWein, mussafplan } from './mussaf.js';
+import { RUNDEN as FESTRUNDEN, backeBrote, bikkurimZug, bikkurimzeiten, schteHaLechem } from './schawuot.js';
 import { korbanPessach } from './pessach.js';
 import { siegelkasse } from './siegel.js';
 import { werkgang, werkstatt } from './ketoretwerk.js';
@@ -1669,11 +1669,10 @@ function korbanJachid(ab, bis, fest) {
     vomTier(j, t0, bis, was, id);
   });
 }
-function vomTier(j, t0, bis, was, id) {
-  const art = KORBANART[was],
-    schelamim = was === 'schelamim',
+function vomTier(j, t0, bis, was, id, art = KORBANART[was]) {
+  const schelamim = was === 'schelamim',
     chatat = was === 'chatat',
-    klein = art !== 'cattle', // Schaf und Ziege kommen an die Haken; das Rind wird am Boden zerlegt (Annahme)
+    klein = !['cattle', 'bikkurim'].includes(art), // Schaf und Ziege kommen an die Haken; das Rind wird am Boden zerlegt (Annahme)
     gross = klein ? 1.05 : 1.35,
     ring = schelamim ? OSTPLATZ : [142.1 + ((j * 2) % 3) * 4.6, 37.5 + ((j * 5) % 3) * 6],
     [rx, ry] = ring,
@@ -1687,7 +1686,7 @@ function vomTier(j, t0, bis, was, id) {
     blutzeit = chatat ? 152 : 96,
     offen = zu + blutzeit, // erst nach der Gabe des Blutes (Rambam, Maasse HaKorbanot 5:18)
     fort = offen + 50,
-    nummer = 10 + (j % 5),
+    nummer = id > 3750 ? 19 : 10 + (j % 5),
     // Der Kopf nach Westen; wer aufstützt, steht im Osten und schaut nach Westen (Rambam, Maasse HaKorbanot 3:14).
     tierort = [rx + 0.3, ry - 1.7],
     kopf = [rx + 0.3 - (klein ? 0.85 : 1.45), ry - 1.7],
@@ -2199,6 +2198,30 @@ function regulaererTag(t, feier) {
     leviim(max(lied.blasen - 60, mussafLied.ende + 130), lied.ende + 3, [lied], chalil);
     frei = lied.ende + 4;
   }
+  // Schawuot: nach dem Mussaf, was wegen des Brotes kommt (Temidin 9:9): der Bock und die Olot mit ihrem Wein und Lied, dann die
+  // Brote mit den zwei Lämmern. Geführt wird schon, während das vorige Lied endet.
+  const brottag = t.such(/^Korbanot der Shtei HaLechem/);
+  if (brottag && mussafLied) {
+    const tiere = tagesplan(t.iso).items.find((p) => /^Korbanot der Shtei HaLechem/.test(p.titel)),
+      P = brotopfer(max(brottag.a, frei - 40), t.such(/^Shtei HaLechem/).D * 4, tiere),
+      lied = gesangZeiten(P.lied + 8, max(190, P.zahl * 13)),
+      brote = max(t.such(/^Shtei HaLechem/).a, lied.singen);
+    mussafWein(P, lied.singen);
+    mussaf(P);
+    gesang(lied, false);
+    leviim(max(lied.blasen - 60, mussafLied.ende + 130), lied.ende + 3, [lied], chalil);
+    schteHaLechem({ a: brote });
+    frei = max(lied.ende + 4, brote + FESTRUNDEN.brote().dauer);
+  }
+  // Der Zug mit den Bikkurim, am ersten Werktag nach dem Fest
+  const zug = t.such(/^Bikkurim/);
+  if (zug) {
+    const { lied, ochse, alle } = bikkurimzeiten(max(zug.a, frei + 6));
+    bikkurimZug({ a: max(zug.a, frei + 6) });
+    leviim(max(lied.singen - 50, lieder.at(-1).ende + 130), lied.ende + 3, [lied], false);
+    vomTier(0, ochse - 1, S.nachm.a, 'schelamim', 3760, 'bikkurim'); // der Ochse voraus ist ein Schelamim-Opfer (Bikkurim 3:3)
+    frei = alle + 20;
+  }
 
   const mittag = S.nachm.a - 300;
   gaenge(frei + 30, S.nachm.a - 5);
@@ -2251,7 +2274,7 @@ function regulaererTag(t, feier) {
   tu(/Nisuch HaMayim/, nisuchHaMajim);
   tu(/^Arava/, (d) => arawa(d, heb.day === 21 ? 7 : 1));
   tu(/^Omer · Zubereitung/, omerNacht);
-  tu(/^Shtei HaLechem/, schteiHaLechem);
+  tu(/^Backen der zwei Brote/, backeBrote);
   tu(/Kelim · Tevila/, (d) => kelimTewila(d.a, mittag));
   tu(/Kalkpflege/, (d) => kalkpflege(d.a, S.nachm.a - 25));
   tu(/Kurban Etzim/, (d) => holzspende(d.a, S.nachm.a));
@@ -2312,6 +2335,26 @@ export function zeigeOmer(zeug, zeit, titel) {
       setze({ ab: 48, dauer: P.fertig - 1e5 - 40 });
       mussaf(P);
     }
+  }
+}
+/** Schawuot für die schnellen Stufen: das Backen, die Opfer zu den Broten, die Brote mit den Lämmern, die Bikkurim im Hof */
+export function zeigeSchawuot(zeug, zeit, titel, plan) {
+  const setze = ({ ab, dauer }) => beginne(zeug, { h: (1e5 + ab + (zeit % dauer)) / 3600, speed: 86400 });
+  if (/^Backen/.test(titel)) {
+    setze(FESTRUNDEN.backen());
+    backeBrote({ a: 1e5 });
+  } else if (/^Bikkurim/.test(titel)) {
+    setze(FESTRUNDEN.asara());
+    const { lied } = bikkurimzeiten(1e5);
+    bikkurimZug({ a: 1e5 });
+    leviim(lied.singen - 90, lied.ende + 3, [lied], false);
+  } else if (/^Korbanot der/.test(titel)) {
+    const P = brotopfer(1e5, 2520, plan.items.find((p) => /^Korbanot der Shtei HaLechem/.test(p.titel))); // prettier-ignore
+    setze({ ab: 56, dauer: P.fertig - 1e5 - 50 });
+    mussaf(P);
+  } else {
+    setze(FESTRUNDEN.brote());
+    schteHaLechem({ a: 1e5 });
   }
 }
 export function baueTageslauf(zeug, uhr, liste) {

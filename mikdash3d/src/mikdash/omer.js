@@ -143,8 +143,8 @@ export const PLATZ = {
   muehle: [163, 97.4],
   sieb: [169, 97.2],
 };
-const TUER = [331, 64.5],
-  SIEBZEIT = 2.6;
+const TUER = [331, 64.5];
+export const SIEBZEIT = 2.6; // Sekunden je Sieb
 /** Alles in der Nacht; Zeiten in Bildsekunden ab a */
 function nachtplan(a) {
   return behalte(['omernacht', a].join(), () => {
@@ -307,12 +307,48 @@ const KORN = '#c79a4a',
     const x = sin(i * 12.9898 + k * 78.233) * 43758.5453;
     return x - floor(x);
   };
-function koerner(n, bx, by, x, y, z, farbe = KORN) {
+export function koerner(n, bx, by, x, y, z, farbe = KORN) {
   for (let i = 0; i < n; i++) {
     const a = i * 2.4,
       r = Math.sqrt((i + 0.5) / n);
     m.ellipsoid(x + cos(a) * r * bx, y + sin(a) * r * by, z + 0.02 * streu(i), 0.045, 0.03, 0.022, i % 3 ? farbe : '#e0bd74', 5, 3); // prettier-ignore
   }
+}
+/** Handmühle: zwei Steine, der obere wird gedreht; mehl = 0 bis 1, was ringsum herausfällt */
+export function zeichneMuehle(x, y, z, dreht, mehl) {
+  m.cylinder(x, y, z, 0.95, 0.5, '#8f8778', 22, 0.95);
+  m.cylinder(x, y, z + 0.5, 0.72, 0.36, '#6f6a60', 20, 0.66);
+  m.cylinder(x, y, z + 0.861, 0.13, 0.004, '#201a15', 12, 0.13);
+  m.cylinder(x + cos(dreht) * 0.5, y + sin(dreht) * 0.5, z + 0.86, 0.045, 0.42, '#7a5230', 8, 0.04, HOLZ);
+  if (mehl > 0.05)
+    for (let i = 0; i < 14; i++) m.ellipsoid(x + cos(i * 0.45) * 0.84, y + sin(i * 0.45) * 0.84, z + 0.5, 0.13, 0.13, 0.09 * mehl, '#e6d3a4', 7, 4, KALK); // prettier-ignore
+}
+/**
+ * Marmortisch mit so vielen Sieben, eines feiner als das andere: rechts, was noch kommt, links, was schon dran war. ab = Beginn
+ * des Siebens, voll = in der Schale liegt Mehl. Gibt die Nummer des Siebs zurück, das gerade geschüttelt wird, sonst −1.
+ */
+export function zeichneSiebe(x, y, z, zahl, ab, voll) {
+  m.box(x - 1.7, y - 0.65, z + 1.32, 3.4, 1.3, 0.13, F.marmor, MARMOR);
+  for (const s of [-1.4, 1.2]) m.box(x + s, y - 0.5, z, 0.24, 1, 1.32, F.marmor, MARMOR);
+  const n = floor((T - ab) / SIEBZEIT),
+    gerade = n >= 0 && n < zahl,
+    sieb = (a, b, c, i) => {
+      m.cylinder(a, b, c, 0.4, 0.1, '#a87a45', 18, 0.42, HOLZ);
+      m.cylinder(a, b, c + 0.101, 0.37, 0.003, ['#8d7a58', '#b3a27c', '#cfc2a0'][floor(i / 4.4)], 18, 0.37);
+    };
+  for (let i = 0; i < zahl; i++) {
+    if (gerade && i === n) continue;
+    const fertig = i < n,
+      k = fertig ? i : zahl - 1 - i;
+    sieb(x + (fertig ? -1.2 : 1.2), y, z + 1.45 + k * 0.085, i);
+  }
+  const u = klemme((T - ab) / (zahl * SIEBZEIT));
+  m.cylinder(x, y, z + 1.45, 0.24, 0.18, F.gold, 18, 0.4, GOLDM);
+  if (voll) m.ellipsoid(x, y, z + 1.58, 0.36, 0.36, 0.05 + 0.1 * u, u > 0.6 ? '#f3e8c8' : '#e2cf9f', 14, 5, KALK);
+  if (!gerade) return -1;
+  sieb(x + sin(T * 9) * 0.13, y + 0.1, z + 2.05, n);
+  for (let i = 0; i < 12; i++) m.ellipsoid(x + (streu(i) - 0.5) * 0.5, y + (streu(i, 1) - 0.5) * 0.4, z + 1.68 + 0.36 * (1 - ((T * 2 + i * 0.13) % 1)), 0.014, 0.014, 0.02, '#f3e8c8', 4, 3); // prettier-ignore
+  return n;
 }
 export function omerNacht({ a }) {
   const P = nachtplan(a);
@@ -391,42 +427,15 @@ export function omerNacht({ a }) {
   if (T > P.holt - 20 && T < P.bis) {
     const dreht = T > mahlt && T < siebt - 3 ? (T - mahlt) * 2.4 : 0,
       u = klemme((T - mahlt) / (siebt - mahlt));
-    m.cylinder(qx, qy, Z, 0.95, 0.5, '#8f8778', 22, 0.95);
-    m.cylinder(qx, qy, Z + 0.5, 0.72, 0.36, '#6f6a60', 20, 0.66);
-    m.cylinder(qx, qy, Z + 0.861, 0.13, 0.004, '#201a15', 12, 0.13);
-    m.cylinder(qx + cos(dreht) * 0.5, qy + sin(dreht) * 0.5, Z + 0.86, 0.045, 0.42, '#7a5230', 8, 0.04, HOLZ);
-    const mehl = leute[2].zeit.mehl + 1;
-    if (u > 0.05 && T < mehl)
-      for (let i = 0; i < 14; i++) m.ellipsoid(qx + cos(i * 0.45) * 0.84, qy + sin(i * 0.45) * 0.84, Z + 0.5, 0.13, 0.13, 0.09 * u, '#e6d3a4', 7, 4, KALK); // prettier-ignore
+    zeichneMuehle(qx, qy, Z, dreht, T < leute[2].zeit.mehl + 1 ? u : 0);
     if (dreht) schild(3, 'Grob gemahlen', PLATZ.muehle, 4.4);
   }
   // Dreizehn Siebe, eines feiner als das andere (Menachot 6:7; 76b)
   const [sx, sy] = PLATZ.sieb,
     nimmt = leute[3].zeit.nimmt;
   if (T > P.holt - 20 && T < P.bis) {
-    m.box(sx - 1.7, sy - 0.65, Z + 1.32, 3.4, 1.3, 0.13, F.marmor, MARMOR);
-    for (const s of [-1.4, 1.2]) m.box(sx + s, sy - 0.5, Z, 0.24, 1, 1.32, F.marmor, MARMOR);
-    const n = floor((T - siebt) / SIEBZEIT),
-      siebtGerade = n >= 0 && n < 13,
-      sieb = (x, y, z, i) => {
-        m.cylinder(x, y, z, 0.4, 0.1, '#a87a45', 18, 0.42, HOLZ);
-        m.cylinder(x, y, z + 0.101, 0.37, 0.003, ['#8d7a58', '#b3a27c', '#cfc2a0'][floor(i / 4.4)], 18, 0.37);
-      };
-    for (let i = 0; i < 13; i++) {
-      if (siebtGerade && i === n) continue;
-      const fertig = i < n; // links die groben, die schon dran waren
-      const k = fertig ? i : 12 - i;
-      sieb(sx + (fertig ? -1.2 : 1.2), sy, Z + 1.45 + k * 0.085, i);
-    }
-    const u = klemme((T - siebt) / (13 * SIEBZEIT));
-    m.cylinder(sx, sy, Z + 1.45, 0.24, 0.18, F.gold, 18, 0.4, GOLDM);
-    if (T > leute[2].zeit.bringt + 1 && T < nimmt + 1) m.ellipsoid(sx, sy, Z + 1.58, 0.36, 0.36, 0.05 + 0.1 * u, u > 0.6 ? '#f3e8c8' : '#e2cf9f', 14, 5, KALK); // prettier-ignore
-    if (siebtGerade) {
-      const w = T * 9;
-      sieb(sx + sin(w) * 0.13, sy + 0.1, Z + 2.05, n);
-      for (let i = 0; i < 12; i++) m.ellipsoid(sx + (streu(i) - 0.5) * 0.5, sy + (streu(i, 1) - 0.5) * 0.4, Z + 1.68 + 0.36 * (1 - ((T * 2 + i * 0.13) % 1)), 0.014, 0.014, 0.02, '#f3e8c8', 4, 3); // prettier-ignore
-      schild(4, `Sieb ${n + 1} von 13`, PLATZ.sieb, 4.9);
-    }
+    const n = zeichneSiebe(sx, sy, Z, 13, siebt, T > leute[2].zeit.bringt + 1 && T < nimmt + 1);
+    if (n >= 0) schild(4, `Sieb ${n + 1} von 13`, PLATZ.sieb, 4.9);
     if (T > prueft && T < prueft + 6) schild(4, 'Der Schatzmeister prüft: kein Staub', PLATZ.sieb, 4.9);
   }
 }

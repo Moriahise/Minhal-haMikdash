@@ -38,6 +38,8 @@ const CLIP_ERSATZ = {
   Carry: ['carry', 'carrying', 'Walk'],
   CarryIdle: ['Carry', 'Idle'],
   CarryShoulder: ['Carry', 'Walk'],
+  ShoulderIdle: ['CarryIdle'],
+  FluteWalk: ['Carry', 'Walk'],
   PlayInstrument: ['play', 'playing', 'guitar', 'Idle'],
   Graze: ['graze', 'eat', 'Idle'],
   // Nachtwache: nur kohen.glb und levi.glb haben diese Bewegungen
@@ -56,11 +58,12 @@ const CLIP_ERSATZ = {
 const STEHT = {
     Walk: 'Idle',
     Carry: 'CarryIdle',
-    CarryShoulder: 'CarryIdle',
+    CarryShoulder: 'ShoulderIdle',
+    FluteWalk: 'PlayFlute',
     TorchWalk: 'TorchIdle',
     StaffWalk: 'StaffIdle',
   },
-  GEHT = { Idle: 'Walk', CarryIdle: 'Carry', TorchIdle: 'TorchWalk', StaffIdle: 'StaffWalk' };
+  GEHT = { Idle: 'Walk', CarryIdle: 'Carry', ShoulderIdle: 'CarryShoulder', TorchIdle: 'TorchWalk', StaffIdle: 'StaffWalk' }; // prettier-ignore
 const WEICH = 0.35; // Sekunden der Überblendung, wenn die Figur nichts anderes sagt
 const BILDER = 20; // Zwischenbilder je Sekunde
 

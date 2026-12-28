@@ -255,6 +255,18 @@ function lechemBackTag(shabbatISO) {
   while (isYomTovOrYK(d)) d = addDays(d, -1);
   return d;
 }
+/** Backen der zwei Brote: der Tag vor Schawuot; ist er Schabbat, der Freitag (Menachot 11:9; Rambam, Temidin 8:8–9) */
+function backtagZweiBrote(iso) {
+  const ist = (n) => festInfo(addDays(iso, n)).code.includes('shavuot'),
+    schabbat = (n) => dateOf(addDays(iso, n)).getUTCDay() === 6;
+  return schabbat(0) ? false : ist(1) || (ist(2) && schabbat(1));
+}
+/** Der erste Werktag nach Schawuot; bis dahin nimmt man keine Bikkurim an (Bikkurim 1:3) */
+function bikkurimTag(iso) {
+  const tag = (n) => festInfo(addDays(iso, -n)),
+    werktag = (f) => !f.shabbat && !f.yomTov && !f.code.includes('shavuot');
+  return werktag(tag(0)) && (tag(1).code.includes('shavuot') || (tag(2).code.includes('shavuot') && !werktag(tag(1))));
+}
 
 /* ---------------- Tagesplan: Korbanot Tzibur ---------------- */
 function emptyTotals() {
@@ -855,6 +867,8 @@ export {
   MONTH_DE,
   STATE,
   addDays,
+  backtagZweiBrote,
+  bikkurimTag,
   bereichsplan,
   dateOf,
   dayNum,
@@ -875,7 +889,12 @@ export {
 
 /** Woraus der Mussaf heute besteht, in der Reihenfolge der Darbringung; null an Festen, die noch keinen eigenen Ablauf haben */
 export function mussafVon({ items }) {
-  const was = { 'Musaf Schabbat': 'schabbat', 'Musaf Rosh Chodesh': 'rosch', 'Musaf Pesach': 'pessach' },
+  const was = {
+      'Musaf Schabbat': 'schabbat',
+      'Musaf Rosh Chodesh': 'rosch',
+      'Musaf Pesach': 'pessach',
+      'Musaf Shavuot': 'schawuot',
+    },
     teile = items.filter((p) => /^Musaf/.test(p.titel));
   return teile.length && teile.every((p) => was[p.titel]) ? teile.map((p) => ({ was: was[p.titel], tiere: p })) : null;
 }

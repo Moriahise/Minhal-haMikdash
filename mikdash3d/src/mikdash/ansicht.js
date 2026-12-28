@@ -1,5 +1,5 @@
 // Ansicht »Mikdash · maßstäblich«: Kamera, Dienstfolge, Pilgerweg und Erklärtafel.
-import { addDays, dayNum, esc, festInfo } from '../simulation/kalender.js';
+import { addDays, backtagZweiBrote, dayNum, esc, festInfo } from '../simulation/kalender.js';
 import { $, sunlight } from '../simulation/tagesablauf.js';
 import { activeIndex, elapsed, events, plan, sim } from '../simulation/engine.js';
 import { ANSICHT, DREI, V3, camera3Matrices, drawSoftware3, drawWebGL3, orbit3, scene3d } from '../scene/mesh3d.js';
@@ -64,7 +64,7 @@ function kammerzeiten() {
     abend: wann(/Tamid · Nachmittag/, set - 3),
     nacht: torzeiten(sim.iso).hofZu + 0.6,
     ruhetag: !!(fest.shabbat || fest.yomTov || fest.code.includes('yk')),
-    erev: new Date(sim.iso + 'T12:00Z').getUTCDay() === 5 && !fest.yomTov,
+    erev: new Date(sim.iso + 'T12:00Z').getUTCDay() === 5 && !fest.yomTov && !(sim.h < 12 && backtagZweiBrote(sim.iso)), // vormittags stehen dort die zwei Brote im Ofen (schawuot.js)
     absonderung: [1, 2, 3, 4, 5, 6, 7].some((n) => festInfo(addDays(sim.iso, n)).code.includes('yk')),
   });
 }

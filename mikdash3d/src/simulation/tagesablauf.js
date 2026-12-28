@@ -5,6 +5,8 @@ import {
   DAY,
   STATE,
   addDays,
+  backtagZweiBrote,
+  bikkurimTag,
   dateOf,
   defaultState,
   emptyTotals,
@@ -437,14 +439,23 @@ function schedule(p) {
         'Sukka 4:5',
       );
   }
-  if (c.includes('shavuot'))
+  if (c.includes('shavuot')) {
+    // Erst, was wegen des Tages kommt, dann, was wegen des Brotes kommt (Rambam, Temidin 9:9). Uhrzeiten: Annahme
     put(
-      sr + 2.7,
-      'Shtei HaLechem · öffentlicher Dienst',
+      sr + 2.6,
+      'Korbanot der Shtei HaLechem',
       'altar',
-      'Zwei Weizenbrote am Shavuot. Private Bikkurim-Gaben laufen als eigene Lernreise ab.',
-      'Vayikra 23:17–19; Menachot 11',
+      'Zu den zwei Broten, für sich neben dem Musaf: ein Bock, ein Stier, zwei Widder und sieben Lämmer.',
+      'Vayikra 23:18–19; Rambam Temidin 8:1; 9:9',
     );
+    put(
+      sr + 2.85,
+      'Shtei HaLechem · zwei Brote und zwei Lämmer',
+      'altar',
+      'Tenufa der zwei Brote mit den beiden Lämmern der Shelamim, danach Schechita, zweite Tenufa und das Teilen der Brote.',
+      'Vayikra 23:17–20; Menachot 5:6; Rambam Temidin 8:11',
+    );
+  }
   if (c.includes('omer')) {
     // Gebracht und zubereitet wird er in der Nacht (Menachot 10:4); hier, sobald die Tore der Asara offen stehen. Uhrzeit: Annahme
     put(
@@ -503,6 +514,24 @@ function schedule(p) {
       'altar',
       'Drei Boten des Beit Din schneiden mit drei Sicheln in drei Körbe. Auf jede Frage antwortet das Volk dreimal.',
       'Menachot 10:1–3; Rambam Temidin 7:10–11',
+    );
+  // »Ihr Backen verdrängt weder das Fest noch den Schabbat« (Menachot 11:9; Rambam, Temidin 8:8–9). Uhrzeit: Annahme
+  if (backtagZweiBrote(p.iso))
+    put(
+      sr + 4.5,
+      'Backen der zwei Brote',
+      'altar',
+      'Neuer Weizen: gerieben, gestoßen, gemahlen und durch zwölf Siebe gegeben, dann ein Brot nach dem anderen, mit Sauerteig.',
+      'Menachot 11:1–2; 11:9; Rambam Temidin 8:3–10',
+    );
+  // Private Gelübde bringt man nicht am Fest (Rambam, Chagiga 1:8–10); der Ochse vor dem Zug ist ein Schelamim-Opfer
+  if (bikkurimTag(p.iso))
+    put(
+      sr + 2.75,
+      'Bikkurim · der Zug mit den Erstlingen',
+      'altar',
+      'Der Ochse voraus, die Flöte bis zum Har HaBajit, die Körbe auf der Schulter; im Hof wird gelesen und geschwungen.',
+      'Devarim 26:1–11; Bikkurim 3:2–8; Rambam Bikkurim 3–4',
     );
   if (tomorrow.code.includes('sukkot') && !tomorrow.shabbat && !tomorrow.yomTov)
     put(

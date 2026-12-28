@@ -89,7 +89,7 @@ function male(id, p, o = {}) {
   }
   w.steh(id, p.x, p.y, {
     ...o,
-    clip: geht ? (prop ? 'Carry' : 'Walk') : s.clip || (prop ? 'CarryIdle' : 'Idle'),
+    clip: geht ? (s.gang ?? (prop ? 'Carry' : 'Walk')) : s.clip || (prop ? 'CarryIdle' : 'Idle'),
     ...(s.instrument ? { instrument: s.instrument, clip: undefined } : {}),
     ...(s.phase !== undefined ? { phase: s.phase, takt: 0 } : {}),
     // einmal = Länge der Bewegung: Sie läuft in der Zeit des Schritts genau einmal ab.

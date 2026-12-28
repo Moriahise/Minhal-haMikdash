@@ -1029,6 +1029,27 @@ const stoss = (y) =>
     _hand: { R: griffAn(-0.035, y, 0.46, [-1.45, 0, 0.1]), L: griffAn(0.035, y + 0.2, 0.46, [-1.45, 0, -0.1]) },
   });
 const DIENSTCLIPS = {
+  // Bikkurim: mit dem Korb auf der Schulter stehen; die Flöte im Gehen spielen (Bikkurim 3:3–6)
+  ShoulderIdle: [
+    4,
+    (t) => {
+      const o = { chest: [0.02 + 0.012 * S(t), 0.02 * S(t), 0], head: [0.02, 0.06, 0.1] };
+      arm(o, 'L', [-0.05 + 0.02 * S(t), 0, 0.1], [-0.28, 0, 0]);
+      arm(o, 'R', [-2.1, 0, 0.5], [-1.5, 0, -0.3]);
+      return o;
+    },
+  ],
+  FluteWalk: [
+    1.15,
+    (t) => {
+      const o = gang(t);
+      o.chest = [0.02, -0.04 * S(t), 0];
+      o.head = [0.12, 0.03 * S(t), 0];
+      arm(o, 'L', [-0.85, 0, 0.12], [-1.5, 0, -0.62], [0.08 * S(t, 2), 0, 0]);
+      arm(o, 'R', [-0.62, 0, 0.12], [-1.42, 0, -0.6], [0.08 * S(t, 2, 0.4), 0, 0]);
+      return o;
+    },
+  ],
   // Vor und zurück, ohne Druck und ohne abzusetzen (Chullin 1:1; 2:3)
   Slaughter: [
     5,
@@ -1909,6 +1930,40 @@ function gegenstaende(b, sk, liste) {
       [0, 1.05, 0.4],
       [0, 0, 0],
     ],
+    korb_gold: [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        o.flaeche(
+          'g',
+          (u, v) => {
+            const a = -u * 2 * PI,
+              r = 0.12 + 0.05 * v + 0.005 * sin(a * 16 + Math.floor(v * 8) * PI);
+            return [cos(a) * r, v * 0.16, sin(a) * r];
+          },
+          44,
+          9,
+          fest(0),
+          'gold',
+        );
+        for (let i = 0; i < 11; i++)
+          o.kugel(
+            'p',
+            [
+              cos(i * 2.4) * 0.085 * sqrt(i / 11 + 0.1),
+              0.15 + (i % 3) * 0.012,
+              sin(i * 2.4) * 0.085 * sqrt(i / 11 + 0.1),
+            ],
+            [0.034, 0.032, 0.034],
+            0,
+            ['#7a2d4d', '#a53b30', '#5d7a35', '#c99a3a'][i % 4],
+            9,
+            6,
+          );
+      },
+      [0, 1.05, 0.4],
+      [0, 0, 0],
+    ],
     korb_schulter: [
       'CarryShoulder',
       'handR',
@@ -1924,6 +1979,41 @@ function gegenstaende(b, sk, liste) {
           7,
           fest(0),
           (p, u, v) => ((Math.floor(v * 9) + Math.floor(u * 22)) % 2 ? '#b98d55' : '#99703d'),
+        );
+        for (let i = 0; i < 11; i++)
+          o.kugel(
+            'p',
+            [
+              cos(i * 2.4) * 0.085 * sqrt(i / 11 + 0.1),
+              0.15 + (i % 3) * 0.012,
+              sin(i * 2.4) * 0.085 * sqrt(i / 11 + 0.1),
+            ],
+            [0.034, 0.032, 0.034],
+            0,
+            ['#7a2d4d', '#a53b30', '#5d7a35', '#c99a3a'][i % 4],
+            9,
+            6,
+          );
+      },
+      [-0.26, 1.52, 0.02],
+      [0, 0, 0],
+    ],
+    // »Die Reichen bringen ihre Bikkurim in Körben aus Silber und Gold« (Bikkurim 3:8)
+    korb_schulter_gold: [
+      'CarryShoulder',
+      'handR',
+      (o) => {
+        o.flaeche(
+          'g',
+          (u, v) => {
+            const a = -u * 2 * PI,
+              r = 0.11 + 0.05 * v;
+            return [cos(a) * r, v * 0.16, sin(a) * r];
+          },
+          30,
+          7,
+          fest(0),
+          'gold',
         );
         for (let i = 0; i < 11; i++)
           o.kugel(
@@ -2389,7 +2479,7 @@ const ROLLEN = {
 const DIENST = {
   kohen: ['Slaughter', 'Receive', 'Hold', 'Throw', 'Tenufa', 'Smear', 'Pour', 'Stossen', 'Schlagen'],
   kohen_gadol_weiss: ['Sprengen', 'HornInnen', 'Pour'],
-  pilger: ['Tenufa', 'Slaughter', 'Hold', 'Ernten'], // »ein Jisrael schlachtet« (Pessachim 5:6); die Boten des Beit Din am Omer
+  pilger: ['Tenufa', 'Slaughter', 'Hold', 'Ernten', 'ShoulderIdle', 'FluteWalk'], // »ein Jisrael schlachtet« (Pessachim 5:6); die Boten des Beit Din am Omer
 };
 const PROPS = {
   kohen: [
@@ -2432,6 +2522,8 @@ const PROPS = {
   pilger: [
     'korb',
     'korb_schulter',
+    'korb_schulter_gold',
+    'korb_gold',
     'holz',
     'gefaess',
     'chalil',

@@ -11,7 +11,7 @@ import { ALTAR, ASARA, HOEHE, standhoehe } from './masse.js';
 import { BODEN, plaetzeDerMikwe, zeichneTuch } from './mikwen.js';
 import { fackelflamme } from '../scene/fackel.js';
 import { aufWeg, laenge } from './handlung.js';
-import { WACHT, baueTageslauf, zeigeMussaf, zeigeOmer, zeigeTamid } from './tageslauf.js';
+import { WACHT, baueTageslauf, zeigeMussaf, zeigeOmer, zeigeSchawuot, zeigeTamid } from './tageslauf.js';
 import { istGeschnitten, zeigeFeld } from './feld.js';
 import { zeigePessach } from './pessach.js';
 import { zeigeLehre } from './blutlehre.js';
@@ -331,6 +331,7 @@ function tier(art, id, x, y, dreh, geht = false, z = standhoehe(x, y), { k = 1, 
     goat: ['ziege', '#7d6a52'],
     ram: ['widder', '#e6dcc6'],
     sheep: ['schaf', '#efe6d2'],
+    bikkurim: ['rind_bikkurim', '#8d6a48'], // vergoldete Hörner, Olivenkranz (Bikkurim 3:3)
   }[art];
   if (!tier3(m, modell, x, y, z, k, { gewand, id: 200 + id, dreh, clip: geht ? 'Walk' : 'Idle', ...lage }))
     animal3(m, art, x, y, z, t, 1.05);
@@ -504,8 +505,9 @@ const SZENEN = [
     },
   ],
   [
-    /Evarim|Darbringung|Musaf|Nesachim|Shtei HaLechem|Omer/,
+    /Evarim|Darbringung|Musaf|Nesachim|Shtei HaLechem|Omer|^Backen der zwei Brote|^Bikkurim/,
     (ev) => {
+      if (/Shtei HaLechem|^Backen der|^Bikkurim/.test(ev.title)) return zeigeSchawuot({ m, steh, tier, kammern }, t, ev.title, plan); // prettier-ignore
       if (/^Musaf/.test(ev.title) && zeigeMussaf({ m, steh, tier, kammern }, t, plan)) return;
       if (/Omer/.test(ev.title)) return zeigeOmer({ m, steh, tier, kammern, iso: sim.iso }, t, ev.title);
       altardienst(9, 'gefaess');
