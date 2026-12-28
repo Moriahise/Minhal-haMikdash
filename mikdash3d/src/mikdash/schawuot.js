@@ -66,6 +66,8 @@ const klemme = (v) => max(0, min(1, v)),
 const hoeheVon = (p) => hof(p.x, p.y) + (p.hub ?? 0);
 
 // ---------- Ein Brot ----------
+/** Ein Horn von unten nach oben: [Höhe 0 … 1, halbe Dicke in Ellen], leicht geringelt, wie man Teig zwischen den Fingern zieht */
+const HORN = [[-0.1, 0.1], [0.18, 0.1], [0.24, 0.086], [0.46, 0.084], [0.52, 0.07], [0.74, 0.066], [0.8, 0.052], [0.96, 0.044], [1, 0.0]]; // prettier-ignore
 /**
  * Eines der zwei Brote: sieben Tefachim lang, vier breit, die vier Hörner vier Finger hoch (Menachot 11:4). d = Blickrichtung
  * dessen, der es quer vor sich hält; teig 1 = noch roh; ganz = wie viel davon übrig ist. Dass das Brot flach und vier Finger dick
@@ -124,12 +126,24 @@ export function zweibrot(netz, x, y, z, d, { teig = 0, ganz = 1, k = 1 } = {}) {
     // prettier-ignore
     if (ganz < 0.95 && u > 0) continue;
     // aus dem Teig gezogen: unten breit, oben spitz und ein wenig nach außen
-    for (let i = 0; i < 6; i++) {
-      const q = i / 5,
-        [px, pz, py] = P(u * (L - (0.1 - 0.035 * q) * k), v * (B - (0.1 - 0.035 * q) * k), H * (0.55 + 1 * q)),
-        dick = (0.1 - 0.062 * q) * k;
-      netz.ellipsoid(px, py, pz, dick, dick, 0.05 * k, q > 0.7 ? rand : kruste, 8, 5, KALK);
-    }
+    const E = 8,
+      kranz = HORN.map(([q, r]) =>
+        Array.from({ length: E }, (_, i) => {
+          const a = (i / E) * 2 * PI,
+            weg = (0.1 - 0.035 * q - r * cos(a)) * k;
+          return P(u * (L - weg), v * (B - (0.1 - 0.035 * q - r * sin(a)) * k), H * (0.55 + 1.1 * q));
+        }),
+      );
+    for (let r = 0; r < kranz.length - 1; r++)
+      for (let i = 0; i < E; i++) {
+        const j = (i + 1) % E,
+          a = ((i + 0.5) / E) * 2 * PI,
+          n = P(u * cos(a) * 0.94, v * sin(a) * 0.94, r < kranz.length - 2 ? 0.34 : 0.8).map(
+            (q, s) => q - [x, z, y][s],
+          );
+        const ecken = [kranz[r][i], kranz[r][j], kranz[r + 1][j], kranz[r + 1][i]];
+        netz.quad(...(u * v < 0 ? ecken : ecken.reverse()), r > 3 ? rand : kruste, KALK, n);
+      }
   }
 }
 /** Das Brot vor dem, der es trägt; aus den eigenen Augen zeigen es die Hände (haende.js). weit, hoch: Abstand und Höhe */

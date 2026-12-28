@@ -14,6 +14,7 @@ import {
   rest,
   rumpf,
   schnittblut,
+  stufe,
   wurfspur,
   wurfstrahl,
 } from './blutdienst.js';
@@ -82,6 +83,18 @@ export const flug = (t0) => [t0 + WURF_AB * 2.6, t0 + WURF_AB * 2.6 + FLUG];
  * Das Blut am Mizbeach nach einem Plan mit blutgang(): der Wurf in der Luft, die Winkel an beiden Ecken, der Rest auf dem
  * Jesod. Es trocknet und bleibt; »jeden Vorabend des Schabbat wischt man es mit einem Tuch ab, wegen des Blutes« (Middot 3:4).
  */
+const SPUREN = new Map();
+/** Was an der Wand herabgelaufen ist, ändert nur noch die Farbe: Diese Ecken werden einmal gerechnet und dann angehängt. */
+function trockeneSpur(ecke, alt, saat) {
+  const k = [ecke, alt, saat].join();
+  if (!SPUREN.has(k)) {
+    if (SPUREN.size > 200) SPUREN.clear();
+    const netz = new m.constructor(); // ein leeres Netz derselben Art; so lädt diese Datei auch ohne Browser
+    wurfspur(netz, ecke, 1.5, alt, saat);
+    SPUREN.set(k, new Float32Array(netz.data));
+  }
+  return SPUREN.get(k);
+}
 export function blutAmMisbeach(zeit, saat, trocken = 5400) {
   for (const e of ['nordost', 'suedwest']) {
     const [los, da] = flug(zeit[e]);
@@ -89,7 +102,8 @@ export function blutAmMisbeach(zeit, saat, trocken = 5400) {
     const [x, y] = STAND[e],
       d = blickZu([x, y], ECKEN[e]);
     wurfstrahl(m, e, [x + Math.sin(d) * 1.15, y + Math.cos(d) * 1.15, M_BODEN + 2.45], (T - los) / FLUG);
-    if (T > da) wurfspur(m, e, (T - da) / 1.6, (T - da) / trocken, saat);
+    if (T > da + 2.4) m.haenge(trockeneSpur(e, stufe((T - da) / trocken), saat));
+    else if (T > da) wurfspur(m, e, (T - da) / 1.6, (T - da) / trocken, saat);
   }
   restAmJesod(zeit, trocken);
 }

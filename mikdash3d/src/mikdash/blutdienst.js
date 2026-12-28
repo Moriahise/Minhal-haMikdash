@@ -16,6 +16,8 @@ const { sin, cos, min, max, floor } = Math,
 const TON = ['#8c1216', '#7c1415', '#6c1514', DUNKEL];
 /** Farbe nach Alter: 0 = eben gesprengt, 1 = getrocknet */
 export const ton = (alt) => TON[max(0, min(3, floor(alt * 4)))];
+/** Der Anfang der Farbstufe, zu der dieses Alter gehört */
+export const stufe = (alt) => max(0, min(3, floor(alt * 4))) / 4;
 const klemme = (v) => max(0, min(1, v));
 /** Feste, unregelmäßige Zahl von 0 bis 1 */
 export const wuerfel = (i) => {
