@@ -8,8 +8,9 @@ import { garbe, kuppa } from './feld.js';
 import { FORMEN } from './geraete.js';
 import { GEWUERZE } from '../daten/ketoret.js';
 import { JE_GEWUERZ, WERK } from './ketoretwerk.js';
+import { ALTAR, SCHALEN } from './masse.js';
 import { fruchtkorb, haende as tenufaweg, stoss, zweibrot } from './schawuot.js';
-import { BRONZE, F, GOLDM, HOLZ, KALK, LEUCHT, SILBER } from './stoffe.js';
+import { BRONZE, F, GOLDM, HOLZ, KALK, LEUCHT, SILBER, WASSER } from './stoffe.js';
 import { FLUEGELZEIT, nikanorGriff } from './torzeiten.js';
 import { VOGELWURF, VOGEL_UNTEN, spritzer, tropft, zeichneKopf, zeichneKropf, zeichneTaube } from './vogeldienst.js';
 
@@ -117,6 +118,7 @@ const EIGENE = {
   pfanne_gold: pfanne(F.gold, GOLDM),
   glut: (m) => kohlen(m, -0.24, 0.24, -0.56, 0.03, 0.08),
   blut: (m) => m.cylinder(0, 0, 0.17, 0.235, 0.012, FRISCH, 20, 0.235),
+  wasserspiegel: (m) => m.cylinder(0, 0, 0.5, 0.1, 0.01, '#a9cfe0', 14, 0.1, WASSER),
   weinspiegel: (m) => m.cylinder(0, 0, 0.5, 0.1, 0.01, WEINROT, 14, 0.1),
   /** Schaufel des Altars: Blatt vorn, Stiel zu einem her */
   magrefa(m) {
@@ -246,6 +248,37 @@ const EIGENE = {
   zweibrot: (m) => zweibrot(m, 0, 0, 0, 0),
   zweibrot_roh: (m) => zweibrot(m, 0, 0, 0, 0, { teig: 1 }),
   korb_frucht: (m) => fruchtkorb(0, 0, 0, true, m),
+  // Sukkot (daten/sukkot.js): der lange Zweig für den Altar, Lulaw mit Hadassim und Arawot, Etrog
+  weide(m) {
+    m.beam([0, 0, 0], [0, 6.4, 0], 0.035, '#6d7a45', 6);
+    for (let i = 0; i < 26; i++) {
+      const h = 1.1 + i * 0.2,
+        w = i * 2.4;
+      m.beam([0, h, 0], [0.34 * cos(w), h + 0.42, 0.34 * sin(w)], 0.022, i % 3 ? '#7f9350' : '#93a566', 4);
+    }
+  },
+  lulaw(m) {
+    m.beam([0, -0.12, 0], [0, 1.5, 0], 0.03, '#8b9a4c', 8);
+    for (let i = 0; i < 12; i++) {
+      const w = i * 2.4;
+      m.beam([0, 0.55 + i * 0.05, 0], [0.05 * cos(w), 1.45 + 0.02 * i, 0.05 * sin(w)], 0.013, i % 2 ? '#9cab58' : '#7d8d43', 4); // prettier-ignore
+    }
+    for (const [s, farbe, n] of [
+      [1, '#4f6b35', 3],
+      [-1, '#7f9350', 2],
+    ])
+      for (let k = 0; k < n; k++) {
+        const x = s * (0.05 + k * 0.03);
+        m.beam([x * 0.5, -0.06, k * 0.02], [x * 1.7, 0.72, k * 0.05], 0.014, farbe, 5);
+        for (let i = 0; i < 8; i++)
+          m.ellipsoid(x * (0.7 + i * 0.12) + 0.035 * cos(i * 2.4), k * 0.02 + 0.035 * sin(i * 2.4), 0.1 + i * 0.08, 0.02, 0.02, s > 0 ? 0.035 : 0.055, farbe, 5, 3); // prettier-ignore
+      }
+    for (const h of [0.02, 0.3, 0.55]) m.cylinder(0, 0, h, 0.055, 0.03, '#b9a45a', 10, 0.055);
+  },
+  etrog(m) {
+    m.ellipsoid(0, 0, 0.02, 0.1, 0.1, 0.14, '#e3c93c', 16, 10);
+    m.beam([0, 0.15, 0], [0, 0.2, 0], 0.018, '#8d7a35', 6);
+  },
   taube: (m) => zeichneTaube(m, 0, 0, -0.13, PI, 'jona', 1.15),
   taube_haengt: (m) => zeichneTaube(m, 0, 0, -0.13, PI, 'jona', 1.15, { kopf: 'haengt' }),
   taubenkopf: (m) => zeichneKopf(m, 0, 0, 0, PI, 'jona', 1.25, true),
@@ -295,6 +328,8 @@ const FORM = {
   kaf: ['kaf_voll'],
   kaf_leer: ['kaf'],
   wein: ['krug_gold', 'weinspiegel'],
+  krug_wasser: ['krug_gold', 'wasserspiegel'],
+  arawa: ['weide'],
   holz: ['scheit'],
   misrak_links: ['misrak', 'blut'],
   basach: ['schale', 'fett'],
@@ -401,6 +436,12 @@ const HANDGRIFF = {
   'brot-teilen': ['austeilen'],
   'korb-schwingen': ['allein-schwingen'],
   'korb-hinstellen': ['ablegen', 'korb_frucht'],
+  // Sukkot (daten/sukkot.js)
+  'wasser-schoepfen': ['tauchen', 'krug_wasser'],
+  'wasser-fass': ['tauchen', 'krug_wasser'],
+  'arawa-stellen': ['hinstellen', 'weide'],
+  'leuchter-oel': ['reichen', 'krug_gold'],
+  'leuchter-licht': ['zeigen'],
   // Dienst am Tor (daten/leviim.js)
   oeffnen: ['tor'],
   schliessen: ['tor'],
@@ -521,6 +562,16 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
       const q = P(0, -0.72 + schwank, 1.12);
       zeige(q);
       beide([q[0], q[1] + 0.02, q[2]], 0.56, false);
+    } else if (form === 'weide') {
+      zeige(P(0.26, -0.72 + schwank, 0.9), { kipp: -0.35 });
+      arme(m, kamera, P(0.1, -0.56 + schwank, 1.25), P(0.3, -0.72 + schwank, 0.95), false, { griff: [true, true] });
+    } else if (form === 'lulaw') {
+      // Rechts der Lulaw, links der Etrog (Sukka 37b)
+      const q = P(0.27, -0.72 + schwank, 1.0),
+        e = P(-0.26, -0.6 + schwank, 1.05);
+      zeige(q);
+      halte(m, 'etrog', e, d);
+      arme(m, kamera, [e[0], e[1] - 0.05, e[2]], [q[0], q[1] + 0.05, q[2]], false, { griff: [true, true] });
     } else if (form === 'kuppa') {
       korb(P(0, -1.32 + schwank, 1.3));
     } else if (form === 'glied_kopf') {
@@ -530,6 +581,13 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
       zeige(p);
       beide(P(0, -0.52 + schwank, 1.28), form === 'scheit' ? 0.24 : form === 'teni' ? 0.4 : 0.3);
     }
+  };
+  /** In die silberne Schale: Der Strahl kommt aus dem Tagesablauf (sukkot.js, schalenguss) */
+  const inDieSchale = () => {
+    const p = [stand.x + sin(d) * 0.66, SCHALEN.z + 1.58, stand.y + cos(d) * 0.66];
+    zeige(p, { kipp: 1.25 * weich((u - 0.24) / 0.12) * (1 - weich((u - 0.78) / 0.12)) });
+    const am = (seite, hoch) => p.map((w, i) => w + r[i] * seite + (i === 1 ? hoch : 0));
+    arme(m, kamera, am(-0.2, 0.05), am(0.24, 0.22), false, { griff: [true, true] });
   };
   /** Unter dem Brett mit Broten, Brust und Schenkel, wie es schawuot.js zeichnet */
   const brett = (k, vor, hoch) => {
@@ -688,6 +746,7 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
       beide(q.map((w, i) => (i === 1 ? w + 0.1 : w)), 0.3); // prettier-ignore
     },
     giessen() {
+      if (schritt.guss) return inDieSchale();
       const wein = schritt.id === 'wein',
         kipp =
           1.25 *
@@ -710,6 +769,27 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
         const am = (seite, hoch) => p.map((w, i) => w + r[i] * seite + (i === 1 ? hoch : 0));
         arme(m, kamera, am(-0.2, 0.05), am(0.24, 0.22), false, { griff: [true, true] });
       }
+    },
+    /** Den Krug ins Wasser senken, warten, bis er voll ist, und heben (Sukka 4:9) */
+    tauchen() {
+      const ab = weich((v - 0.04) / 0.22),
+        auf_ = weich((v - 0.68) / 0.24),
+        unten = hin(schritt.schau, 2.3),
+        p = misch(misch(P(0.08, -0.6, 1.1), unten, ab), P(0.02, -0.62, 1.2), auf_),
+        schraeg = 0.9 * ab * (1 - auf_);
+      if (v < 0.4) formen.splice(1);
+      zeige(p, { kipp: schraeg });
+      const am = (seite, hoch) => p.map((w, i) => w + r[i] * seite + (i === 1 ? hoch : 0));
+      arme(m, kamera, am(-0.2, 0.05), am(0.24, 0.22), false, { griff: [true, true] });
+    },
+    /** Den langen Zweig aufrichten und an den Altar lehnen (Sukka 4:5) */
+    hinstellen() {
+      const auf_ = weich(v / 0.7),
+        fuss = misch(P(0.2, -1.5, 1.5), [schritt.schau[0], stand.z + ALTAR.jesod, schritt.schau[1]], auf_);
+      if (v < 0.8) halte(m, 'weide', fuss, d, { kipp: -1.45 + 1.4 * auf_ });
+      arme(m, kamera, P(-0.02, -0.52 + 0.22 * auf_, 1.25), P(0.16, -0.42 + 0.42 * auf_, 1.3), false, {
+        griff: [true, true],
+      });
     },
     /** Über die Seite, damit nichts zu einem her fällt */
     umfuellen() {

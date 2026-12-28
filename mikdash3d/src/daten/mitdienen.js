@@ -1,7 +1,7 @@
 // Die Dienste, die man Schritt für Schritt mittut, an einem Ort: Namen fürs Menü, Schritte des Tages, Schluss.
 // Die Schritte selbst stehen in tamid.js, mussaf.js, leviim.js, kohanim.js und den übrigen Tafeln; wann sie geschehen, rechnet kern/rollen/tamid.js.
 import { nikanorHeute, torzeiten } from '../mikdash/torzeiten.js';
-import { addDays, backtagZweiBrote, bikkurimTag, mussafVon, tagesplan } from '../simulation/kalender.js';
+import { addDays, backtagZweiBrote, bikkurimTag, festInfo, mussafVon, tagesplan } from '../simulation/kalender.js';
 import { sunlight } from '../simulation/tagesablauf.js';
 import * as TAMID from './tamid.js';
 import { KETORET_MORGEN, KETORET_NACHMITTAG, TAMID_NACHMITTAG } from './tamid-rollen.js';
@@ -12,20 +12,31 @@ import { KETORET_HERSTELLEN } from './ketoret.js';
 import { CHAZOZROT, LECHEM_HAPANIM, MUSSAF_ROSCH, MUSSAF_SCHABBAT } from './mussaf.js';
 import { MUSSAF_PESSACH, OMER_DARBRINGUNG, OMER_SCHNITT, PESSACH_JISRAEL, PESSACH_REIHE } from './pessach.js';
 import { BIKKURIM, BROTE_BACKEN, MUSSAF_SCHAWUOT, SCHTE_HALECHEM } from './schawuot.js';
+import { ARAWA_UMGANG, BEIT_HASCHOEWA, MUSSAF_SCHEMINI, MUSSAF_SUKKOT, NISUCH_HAMAJIM } from './sukkot.js';
 
 /** Was die Schritte über den Tag wissen müssen; auf und zu = ob sich Nikanor heute öffnet und schließt */
 export function tagFuer(iso) {
   const plan = tagesplan(iso),
     { auf, zu } = nikanorHeute(iso),
     { hof, hofZu } = torzeiten(iso),
-    feste = new Set(plan.fest.code);
+    feste = new Set(plan.fest.code),
+    morgen = festInfo(addDays(iso, 1)),
+    teile = mussafVon(plan),
+    halb = (f) => f.code.includes('sukkot') && !f.shabbat && !f.yomTov; // Chol HaMoed Sukkot ohne Schabbat
   return {
     schabbat: !!plan.fest.shabbat,
     feste,
     rosch: feste.has('rc'),
     regulaer: !feste.has('yk'),
     musaf: plan.fest.code.some((c) => /^(shabbat|rc|pesach|shavuot|rh|sukkot|sa)$/.test(c)) || !!plan.fest.shabbat,
-    mussaf: mussafVon(plan)?.map((q) => q.was) ?? null, // nur Schabbat, Rosch Chodesch, Pessach und Schawuot, sonst null
+    mussaf: teile?.map((q) => q.was) ?? null, // die ausgearbeiteten Mussafim; an Rosch HaSchana und Jom Kippur null
+    stiere: teile?.find((q) => q.was === 'sukkot')?.tiere.par, // an Sukkot dreizehn bis sieben
+    festtag: feste.has('sukkot') ? plan.heb.day - 14 : undefined,
+    regel: ['pesach', 'shavuot', 'sukkot', 'sa'].some((c) => feste.has(c)),
+    ruesttag: !!morgen.shabbat,
+    // Die Nacht des Wasserschöpfens gehört zum Tag danach; am Morgen darauf blasen zwei mit dem Hahnenruf.
+    simchaAbend: halb(morgen),
+    simchaMorgen: halb(plan.fest),
     wochentag: new Date(`${iso}T12:00:00Z`).getUTCDay(),
     schir: plan.shir,
     haazinu: plan.haazinu,
@@ -95,7 +106,7 @@ export const MITDIENEN = [
     hinweis: 'Der Dienst am Morgen nach Mischna Tamid 2 bis 7. Der Name eines Schritts führt dich hin.',
     grenzen:
       'Die Zeiten sind Annahmen; belegt sind Reihenfolge, Ort und Handgriff, wo eine Quelle dabeisteht. Wo Mischna und Rambam die Reihenfolge verschieden angeben (Temidin 6:1–5), gilt hier die Mischna. Zum Lernen gedacht; über die Ausführung entscheiden die Lehrer der Halacha.',
-    schritteAm: (iso) => TAMID.schritteFuer({ schabbat: !!tagesplan(iso).fest.shabbat }),
+    schritteAm: (iso) => TAMID.schritteFuer(tagFuer(iso)),
     gesperrt: ohneJomKippur,
   },
   {
@@ -393,14 +404,95 @@ export const MITDIENEN = [
         : 'Vor Schawuot nimmt man keine Bikkurim an; hier zieht der Zug am ersten Werktag danach (Bikkurim 1:3)',
   },
   {
+    id: 'mussaf-sukkot',
+    festtag: 'Sukkot',
+    herkunft: 'kohen',
+    name: 'Kohen · Mussaf an Sukkot',
+    titel: 'Mussaf an Sukkot',
+    he: 'מוּסַף הֶחָג',
+    speicher: 'minhal_3d_mussaf_sukkot',
+    zusatz: 'dreizehn Stiere am ersten Tag, sieben am letzten; alle vierundzwanzig Mischmarot dienen zugleich',
+    beginn: 'auf dem Sowew, mit dem Blut des Bocks',
+    ...MUSSAF_SUKKOT,
+    schritteAm: heutige(MUSSAF_SUKKOT),
+    gesperrt: nurMussaf('sukkot', 'Diesen Mussaf gibt es nur an den sieben Tagen Sukkot (Bamidbar 29:12–34)'),
+  },
+  {
+    id: 'nisuch-hamajim',
+    festtag: 'Sukkot',
+    herkunft: 'kohen',
+    name: 'Kohen · Nissuch HaMajim',
+    titel: 'Nissuch HaMajim, das Wasser',
+    he: 'נִסּוּךְ הַמַּיִם',
+    speicher: 'minhal_3d_nisuch_hamajim',
+    zusatz: 'mit dem goldenen Krug vom Schiloach bis in die silberne Schale',
+    beginn: 'auf den Stufen des Schiloach; am Schabbat am goldenen Fass',
+    ...NISUCH_HAMAJIM,
+    schritteAm: heutige(NISUCH_HAMAJIM),
+    gesperrt: nurAm(['sukkot'], 'Wasser gießt man nur an den sieben Tagen Sukkot (Sukka 4:1; Rambam, Temidin 10:6)'),
+  },
+  {
+    id: 'arawa',
+    festtag: 'Sukkot',
+    herkunft: 'kohen',
+    name: 'Kohen · Arawa',
+    titel: 'Die Arawa am Mizbeach',
+    he: 'מִצְוַת עֲרָבָה',
+    speicher: 'minhal_3d_arawa',
+    zusatz: 'Zweige aus Moza an den Mizbeach, dann der Umgang, am siebten Tag siebenmal',
+    beginn: 'an der Nordseite des Mizbeach, mit einem Zweig',
+    ...ARAWA_UMGANG,
+    schritteAm: heutige(ARAWA_UMGANG),
+    gesperrt(iso) {
+      const { festtag, schabbat } = tagFuer(iso);
+      if (!festtag) return 'Die Arawa stellt man nur an Sukkot an den Mizbeach (Sukka 4:5)';
+      return schabbat && festtag !== 7
+        ? 'Am Schabbat nur, wenn der siebte Tag darauf fällt (Sukka 4:3; Rambam, Lulaw 7:21)'
+        : null;
+    },
+  },
+  {
+    id: 'beit-haschoewa',
+    festtag: 'Sukkot',
+    herkunft: 'kohen',
+    name: 'Kohen · Beit HaSchoewa',
+    titel: 'Simchat Beit HaSchoewa',
+    he: 'שִׂמְחַת בֵּית הַשּׁוֹאֵבָה',
+    speicher: 'minhal_3d_beit_haschoewa',
+    zusatz: 'mit dem Hahnenruf die Trompeten, am Abend das Öl für die goldenen Leuchter',
+    beginn: 'am Tor Nikanor, wenn der Hahn ruft; am Abend des ersten Tages bei den Leuchtern',
+    ...BEIT_HASCHOEWA,
+    schritteAm: heutige(BEIT_HASCHOEWA),
+    gesperrt(iso) {
+      const { simchaAbend, simchaMorgen } = tagFuer(iso);
+      return simchaAbend || simchaMorgen
+        ? null
+        : 'Nur in den Nächten von Chol HaMoed Sukkot, nicht am Schabbat und nicht am Jom Tow (Sukka 5:1)';
+    },
+  },
+  {
+    id: 'mussaf-schemini-azeret',
+    festtag: 'Schemini Azeret',
+    herkunft: 'kohen',
+    name: 'Kohen · Mussaf an Schemini Azeret',
+    titel: 'Mussaf an Schemini Azeret',
+    he: 'מוּסַף שְׁמִינִי עֲצֶרֶת',
+    speicher: 'minhal_3d_mussaf_schemini',
+    zusatz: 'ein Stier, ein Widder, sieben Lämmer und der Bock: das kleine Mahl',
+    beginn: 'auf dem Sowew, mit dem Blut des Bocks',
+    ...MUSSAF_SCHEMINI,
+    schritteAm: heutige(MUSSAF_SCHEMINI),
+    gesperrt: nurMussaf('schemini', 'Diesen Mussaf gibt es nur an Schemini Azeret (Bamidbar 29:35–38)'),
+  },
+  {
     id: 'chazozrot',
     herkunft: 'kohen',
     name: 'Kohen · Silberne Trompeten',
     titel: 'Die silbernen Trompeten',
     he: 'חֲצוֹצְרוֹת',
     speicher: 'minhal_3d_chazozrot',
-    zusatz: 'neun Töne zum Tamid, neun weitere zum Mussaf',
-    beginn: 'auf dem Marmortisch neben der Rampe',
+    zusatz: 'an den Toren, zum Tamid und zum Mussaf; am Freitag sechs weitere von der Mauer',
+    beginn: 'vor dem Tor Nikanor, auf den Ruf Ben Gevers',
     ...CHAZOZROT,
     schritteAm: heutige(CHAZOZROT),
     gesperrt: (iso) => (tagesplan(iso).fest.code.includes('yk') ? ANDERS : null),

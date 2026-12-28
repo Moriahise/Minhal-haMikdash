@@ -60,7 +60,7 @@ const HINAUFZUG = [[200, 624.4], [214, 619], [206, 560], [193, 440], [190, 418],
 export function wasserplan(giesst, schabbat, frueh = -Infinity) {
   return behalte(['wasser', giesst, schabbat, frueh].join(), () => {
     const vomTor = laenge([[122, 131.6], ...VOM_TOR]) / 2.8,
-      ruf = giesst - vomTor - 14,
+      ruf = giesst - vomTor - 26, // so verklingt es, ehe die beiden auf dem Marmortisch rufen
       d = blickZu(SCHALEN.wasser.stand, SCHALEN.wasser),
       weg = laenge([SCHOEPFORT, ...HINAUFZUG, [122, 131.6]]) / 2.9,
       ab = max(frueh, ruf - weg - 34);
@@ -201,12 +201,12 @@ export function arawa({ a, D }, runden) {
     for (let i = 0; i < 30; i++) {
       const s = floor(i / 10), // Osten, Norden, Westen; im Süden liegt die Rampe
         u = 62.6 + (i % 10) * 3.05,
-        [x, y, dx, dy] = [
-          [ALTAR.x1 + 0.5, u, -1, 0],
-          [u + 73, ALTAR.y0 - 0.5, 0, 1],
-          [ALTAR.x0 - 0.5, u, 1, 0],
+        // Auf dem Jesod (Sukka 45a); im Osten, wo er fehlt (Middot 3:1), auf dem Boden
+        [x, y, dx, dy, z] = [
+          [ALTAR.x1 - 0.4, u, -1, 0, ALTAR.z],
+          [u + 73, ALTAR.y0 + 0.5, 0, 1, ALTAR.z + ALTAR.jesod],
+          [ALTAR.x0 + 0.5, u, 1, 0, ALTAR.z + ALTAR.jesod],
         ][s],
-        z = HOEHE.kohanim,
         h = 11 * min(1, max(0, (T - gelegt + 12 - (i % 7)) / 5)); // elf Ellen hoch (Sukka 45a)
       if (h < 0.4) continue;
       m.beam([x, z, y], [x + dx * 0.3, z + h * 0.86, y + dy * 0.3], 0.07, '#6d7a45', 5);
@@ -223,6 +223,7 @@ export function arawa({ a, D }, runden) {
       { h: 3, min: 3, d: aufWeg(KREIS, s)[2], prop: ['lulaw', 'etrog'] },
       { b: los, d: aufWeg(KREIS, s)[2] },
       { w: bogen(s, s + runden * lang), v: 2.6, n: 'umgang' },
+      { h: 8, min: 5, d: aufWeg(KREIS, s)[2] + OST, n: 'abschied' }, // »Schönheit dir, Altar!«
       { w: [...bogen(s, lang), VOR_KAMMER, KAMMER], v: 2.6 },
     ]);
   });

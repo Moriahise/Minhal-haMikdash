@@ -6,6 +6,7 @@
 //   bei   { jetzt: true } = genau zu »um«, wo immer der Dienende dann steht
 //   nur   (tag) => gibt es den Schritt heute; texte (tag) => was heute anders lautet
 // tag kommt aus daten/mitdienen.js: { schabbat, feste: Set, rosch, musaf, schir, haazinu, chalil, auf, zu }
+import { festlied } from './sukkot.js';
 
 /** Warum gerade dieser Psalm: nach Rabbi Akiwa im Lehrhaus (Rosch HaSchana 31a) */
 const WARUM = [
@@ -22,6 +23,13 @@ export const PSALMENTAG = ['ersten', 'zweiten', 'dritten', 'vierten', 'fünften'
 // ---------- Der Sänger ----------
 const S = 3001, // einer der Zwölf, im Norden des Duchan; von dort sieht man am Altar vorbei zum Ulam
   ZWOELF = 'einer der zwölf Sänger';
+
+/** Chol HaMoed Sukkot: jeden Tag ein anderes Lied zum Mussaf (daten/sukkot.js) */
+const chol = (lied) => ({
+  titel: `Das Lied zum Mussaf: ${lied.replace('Tehillim', 'Psalm').replace(/,.*/, '')}`,
+  dabei: `Heute ${lied}. An Chol HaMoed Sukkot hat jeder Tag sein eigenes Lied; fällt ein Schabbat hinein, entfällt das letzte.`,
+  quelle: 'Sukka 55a; 5:5; Rambam, Temidin 10:11; Klei HaMikdasch 7:5',
+});
 
 export const SAENGER = {
   KAPITEL: [
@@ -239,9 +247,10 @@ export const SAENGER = {
       dabei: 'Fallen mehrere Mussafim auf einen Tag, bleibt es bei neun Tönen für alle zusammen.',
       spruch: 'וּבַמּוּסָפִין הָיוּ מוֹסִיפִין עוֹד תֵּשַׁע',
       quelle: 'Sukka 5:5; Rambam, Klei HaMikdasch 7:5; Temidin 6:9',
-      texte: ({ schabbat, feste, rosch, haazinu, mussaf }) => ({
+      texte: ({ schabbat, feste, rosch, haazinu, mussaf, ...tag }) => ({
         // An Schabbat und Rosch Chodesch gießen ihn eigene Kohanim (mikdash/mussaf.js).
-        ...(mussaf ? { nach: 6650 } : null),
+        ...(mussaf ? { nach: feste.has('sukkot') ? 11800 : 6650 } : null),
+        ...(feste.has('sukkot') && !schabbat && tag.festtag > 1 ? chol(festlied({ schabbat, ...tag })) : null),
         ...(mussaf && schabbat ? { um: ['^Lechem HaPanim ·', 60] } : null), // nach den Schalen mit Lewona (Rambam, Temidin 6:11)
         ...(feste.has('rh')
           ? {

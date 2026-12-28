@@ -867,6 +867,21 @@ export const SCHRITTE = [
       'Du beugst dich, der Segan schwenkt die Tücher, Ben Arza schlägt das Becken, und die Levi’im beginnen zu singen.',
     spruch: 'שָׁחָה לְנַסֵּךְ, וְהֵנִיף הַסְּגַן בַּסּוּדָרִין, וְהִקִּישׁ בֶּן אַרְזָא בַּצִּלְצָל, וְדִבְּרוּ הַלְוִיִּם בַּשִּׁיר',
     quelle: 'Tamid 7:3; Bamidbar 28:7; Rambam, Maasse HaKorbanot 2:1',
+    // An Sukkot in die östliche der beiden Schalen, zugleich mit dem Wasser (mikdash/sukkot.js)
+    texte: ({ feste }) =>
+      feste?.has('sukkot')
+        ? {
+            um: ['Magrefa-Signal', 0],
+            schau: [136.95, 90.35, 24.9],
+            platz: undefined,
+            guss: true,
+            text: 'An der Südwestecke stehen heute zwei silberne Schalen. Neben dir wartet der Kohen mit dem Wasser aus dem Schiloach.',
+            dabei:
+              'Deine Schale ist die östliche. Ihr Loch ist weiter als das der anderen, darum werden beide zugleich leer.',
+            spruch: 'מַעֲרָבִי שֶׁל מַיִם, מִזְרָחִי שֶׁל יַיִן',
+            quelle: 'Sukka 4:9; 48b; Rambam, Temidin 10:6–7; Bamidbar 28:7',
+          }
+        : null,
   },
   {
     id: 'lied',
@@ -896,8 +911,8 @@ export const SCHLUSS = {
 };
 
 /** Die Schritte für diesen Tag; am Schabbat lauten einige anders. */
-export const schritteFuer = ({ schabbat = false } = {}) =>
+export const schritteFuer = ({ schabbat = false, feste } = {}) =>
   SCHRITTE.map((s, i) => {
-    const { schabbat: anders, ...rest } = s;
-    return { ...rest, ...(schabbat ? anders : null), nr: i + 1 };
+    const { schabbat: anders, texte, ...rest } = s;
+    return { ...rest, ...(schabbat ? anders : null), ...texte?.({ schabbat, feste }), nr: i + 1 };
   });

@@ -753,7 +753,7 @@ function zeigeFest(P) {
   if (emurim[0]) brennt('basach', T - emurim[0].zeit.wirft - 1.3, 155.4, 77, 200);
   mehl.forEach((p, i) => {
     male(ids.mehl + i, stelle(p, T));
-    brennt('solet', T - p.zeit.wirft - 1.3, 155.2 + (i % 2), i % 2 ? 76 : 80, 40);
+    brennt('solet', T - p.zeit.wirft - 1.3, 155.2 + (i % 2), i % 2 ? 74 : 77.6, 40);
   });
 }
 
