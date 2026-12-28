@@ -69,6 +69,9 @@ const browser = await pw.chromium.launch({
 const s = await browser.newPage({ viewport: { width: 400, height: 225 } });
 const skript = [];
 s.on('pageerror', (e) => skript.push(e.message));
+// Die Seite beginnt mit der Uhrzeit in Jerusalem. Feste Zeit: 28. Dezember 2026, 14 Uhr, ein Werktag nach den Korbanot der Einzelnen,
+// denn mit ihnen kämen auch Rind und Ziege.
+await s.clock.install({ time: new Date(process.env.UHR || '2026-12-28T12:00:00Z') });
 await s.goto(process.env.URL_NEU || 'http://127.0.0.1:5199/?ansicht=erleben');
 await s.waitForFunction(() => document.body.dataset.oberflaeche === 'erleben' && globalThis.ritualReady, null, {
   timeout: 60000,
@@ -106,6 +109,9 @@ const erg = await s.evaluate(async () => {
       if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 30) n++;
     return n;
   };
+  // Das Feuer flackert mit der Uhr des Browsers; für den Vergleich zweier Bilder steht sie still
+  const jetzt = performance.now();
+  performance.now = () => jetzt;
   // Dasselbe Bild mit und ohne die Regel »hinter Mauern verborgen«
   let liste = [];
   const setze = F.setze;
