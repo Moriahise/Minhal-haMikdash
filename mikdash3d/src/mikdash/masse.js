@@ -215,9 +215,12 @@ export function talboden(x, y) {
 /** Standhöhe an jedem Ort des Modells, für Figuren und Wege. */
 export function standhoehe(x, y) {
   if (x > BERG.x1 + 10) return talboden(x, y); // jenseits der Ostmauer
-  if (y > BERG.y1 + 6)
-    // vor den Chulda-Toren die Stufen hinab, daneben und darunter das Tal
-    return Math.max(talboden(x, y), bergboden(x) - ((y - BERG.y1 - 6) * (bergboden(x) + 16)) / 24);
+  if (y > BERG.y1 + 6) {
+    // vor den Chulda-Toren die Stufen hinab, daneben und darunter das Tal; der Fuß wechselt an der Kante von Stufe zu Stufe
+    const t = y - BERG.y1 - 6.5,
+      stufen = Math.floor(t) + Math.min(1, (t - Math.floor(t)) / 0.6);
+    return Math.max(talboden(x, y), bergboden(x) - (Math.max(0, stufen) * (bergboden(x) + 16)) / 24);
+  }
   if (x > MOKED.x0 && x < MOKED.x1 && y > MOKED.y0 && y < 0) return MOKED.z;
   if (Math.abs(x - MOKED.tor.x) < 9 && y <= MOKED.y0 && y > MOKED.y0 - 6)
     return Math.max(bergboden(x), MOKED.z - Math.ceil((MOKED.y0 - y) / 0.5) * 0.5); // zwölf Stufen zum Chel

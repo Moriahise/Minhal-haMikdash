@@ -12,7 +12,7 @@ import { naechsterDienst } from '../../simulation/zeit.js';
 import { H, W } from '../../ui/karte.js';
 import { begleitung } from '../erklaerung.js';
 import { themenname } from '../themen/themen.js';
-import { einstieg, fuerSchirm, stationen } from './dienstblicke.js';
+import { einstieg, fuerSchirm, nurAmEnde, stationen } from './dienstblicke.js';
 
 const HOCHKANT = matchMedia('(max-width: 700px) and (orientation: portrait)');
 const FLACH = matchMedia('(orientation: landscape) and (max-height: 500px)');
@@ -152,7 +152,7 @@ function fahreZu(e) {
     loeseFahrt();
     return zeigeBlick(vorhanden);
   }
-  const nr = liste.findLastIndex((s) => s.ab <= seit + 1);
+  const nr = sim.speed < NACH_UHR && nurAmEnde(e) ? liste.length - 1 : liste.findLastIndex((s) => s.ab <= seit + 1);
   fahrt = { e, liste, nr: Math.max(0, nr) };
   fliegeZu(liste[fahrt.nr].blick);
 }

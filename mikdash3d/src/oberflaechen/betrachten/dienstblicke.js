@@ -105,6 +105,8 @@ const EINSTIEG = [
   [/^Omer · Zubereitung/, 72],
 ];
 export const einstieg = (e) => EINSTIEG.find(([muster]) => muster.test(e.title))?.[1] ?? 0;
+/** In den schnellen Stufen spielt die geraffte Szene dieser Dienste nur am letzten Ort; dort steht man dann von Anfang an. */
+export const nurAmEnde = (e) => /^Bikkurim/.test(e.title);
 /** Stationen eines Dienstes: [{ ab: Sekunden, blick }]; leer, wenn der vorhandene Blick genügt. */
 export function stationen(e, vorhanden) {
   const zeile = BLICKE.find(([muster]) => muster.test(e.title.replace(/[’‘`]/g, "'")));

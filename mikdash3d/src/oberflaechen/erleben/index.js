@@ -46,6 +46,7 @@ import { roomView } from '../../ui/raumpanel.js';
 import { begleitung } from '../erklaerung.js';
 import { erzeugeAnsicht } from '../betrachten/index.js';
 import { neu, schreibe, seitenmenue, unterseite } from '../betrachten/hilfen.js';
+import { nurAmEnde } from '../betrachten/dienstblicke.js';
 import { dienstname, gezeigt, inDenMikdash, setzeBegleiter, setzeFolge, stelleUhr } from '../betrachten/szene.js';
 import { wechsle } from '../rahmen.js';
 import { erzeugeFahrplanspiel, gemerkt, opfertag, punktzeit } from './fahrplan.js';
@@ -657,7 +658,9 @@ const offenerPlatz = (ort) =>
 /** Welcher Platz gerade gilt. Im Zeitraffer wechselt er nicht, sonst ginge es im Sekundentakt hin und her. */
 const platzNr = (liste, e) =>
   sim.speed < NACH_UHR
-    ? 0
+    ? nurAmEnde(e)
+      ? liste.length - 1
+      : 0
     : Math.max(
         0,
         liste.findLastIndex((p) => p.ab <= (sim.h - e.h) * 3600 + 0.5),
