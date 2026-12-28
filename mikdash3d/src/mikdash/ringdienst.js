@@ -44,7 +44,7 @@ export const WURF = { clip: 'Throw', einmal: 2.6 },
   WURF_AB = 0.34,
   FLUG = 0.42;
 /** Vom Ring aus empfangen, an zwei Ecken sprengen, den Rest auf den südlichen Jesod gießen: Schritte des Trägers */
-export const blutgang = (rx, ry, ab, bis, weiter = null) => {
+export const blutgang = (rx, ry, ab, bis, weiter = null, gassen = false) => {
   const [ex, ey, ed] = amRing([rx, ry]).empfaengt,
     ne = STAND.nordost,
     sw = STAND.suedwest;
@@ -57,7 +57,9 @@ export const blutgang = (rx, ry, ab, bis, weiter = null) => {
     ...(weiter ?? [
       {
         w:
-        ry > 95
+          gassen
+          ? [[rx - 2.6, ry + 2], [rx - 2.6, 55.6], [163, 56.4], ne] // zwischen den Tieren an den anderen Ringen hindurch
+          : ry > 95
           ? [[161, 98.6], [168.4, 98.6], [168.4, 60], ne]
           : rx > 150
           ? [[166.8, 50], ne]

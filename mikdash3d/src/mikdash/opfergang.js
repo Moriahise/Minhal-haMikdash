@@ -335,7 +335,7 @@ export function erzeugeOpfergang() {
           const [x, y] = aufDerRampe(g);
           steh(ID + 1 + i, x + (g % 2 ? 1.5 : -1.1), y + 0.3, { dreh: g % 2 ? WEST : OST, clip: 'Work' });
         });
-      const aufstieg = [[146, 119], [148.6, 104], [151, 92], [152.2, 82]]; // prettier-ignore
+      const aufstieg = [[146, 119], [148.6, 104], [151, 92], [151.9, 78]]; // prettier-ignore
       if (traegt && bei(traegt) && th >= 0)
         teile.forEach((g, i) => {
           const w = unterwegs(aufstieg, (th - i * 2.4 - 1) * 2.4);
@@ -345,12 +345,11 @@ export function erzeugeOpfergang() {
         const lang = 3.6,
           i = Math.min(teile.length - 1, Math.floor(tw / lang)),
           u = tw - i * lang;
-        if (tw < teile.length * lang + 2) steh(ID + 1 + i, 152.2, 81 - (i % 3), { dreh: OST, clip: 'Throw', seit: Math.min(2.6, u), prop: u < 1.2 ? GLIEDER[teile[i]] : undefined }); // prettier-ignore
+        if (tw < teile.length * lang + 2) steh(ID + 1 + i, 151.9, 78 - (i % 3) * 1.6, { dreh: OST, clip: 'Throw', seit: Math.min(2.6, u), prop: u < 1.2 ? GLIEDER[teile[i]] : undefined }); // prettier-ignore
       }
       teile.forEach((g, i) => {
         const u = tw - i * 3.6 - 1.4;
-        if (u > 0 && u < 400)
-          glied(m, GLIEDER[g], 155.4, 80.6 - (i % 3) * 1.2, FEUER, Math.max(0.3, 1 - u / 60), false);
+        if (u > 0 && u < 400) glied(m, GLIEDER[g], 155.4, 78 - (i % 3) * 1.6, FEUER, Math.max(0.3, 1 - u / 60), false);
       });
     }
 
@@ -371,10 +370,10 @@ export function erzeugeOpfergang() {
       aufDenAltar('melicha', 'holaa', 'haktara', ganz ? [0, 1, 2, 3, 4, 5] : [5]);
       if (['mincha', 'solet', 'schemen', 'mincha-salz'].some(bei)) mincha();
       if (bei('mincha-haktara') && s >= 0) {
-        const w = unterwegs([[149, 116], [150.6, 100], [152.2, 82]], (s - 0.8) * 2.4), // prettier-ignore
+        const w = unterwegs([[149, 116], [150.6, 100], [151.9, 77]], (s - 0.8) * 2.4), // prettier-ignore
           u = s - 15.6;
         steh(ID + 1, w.x, w.y, u > 0 ? { dreh: OST, clip: 'Throw', seit: Math.min(2.6, u), prop: u < 1.2 ? 'solet' : undefined } : { dreh: w.d, geht: w.geht, prop: 'solet' }); // prettier-ignore
-        if (u > 1.4) glied(m, 'solet', 155.4, 80, FEUER, Math.max(0.25, 1 - u / 40), false);
+        if (u > 1.4) glied(m, 'solet', 155.4, 77, FEUER, Math.max(0.25, 1 - u / 40), false);
       }
       if (bei('nisuch') && s >= 0) {
         const [px, py] = WEINORT.stand,

@@ -3,11 +3,11 @@
 // bringen acht ein Lamm, elf einen Widder, vierundzwanzig einen Stier, und liegen die Glieder da, wo sie liegen sollen? Dazu die
 // Verweise auf die Dienstblätter und die ausgearbeiteten Seiten.
 // Start: npm run test:mussaf   (NETZ=1 ruft auch die Seiten auf)
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { BLATTNAME, blaetterZumDienst, seitenZumBlatt, seitenZumDienst } from '../src/daten/ausarbeitungen.js';
 import { restguss } from '../src/mikdash/blutdienst.js';
 import { weinguss } from '../src/mikdash/blutlehre.js';
-import { ALTAR, LOECHER } from '../src/mikdash/masse.js';
+import { ALTAR, LOECHER, MAARACHA } from '../src/mikdash/masse.js';
 import {
   KOHANIM,
   LAST,
@@ -191,6 +191,34 @@ for (const [stufe, D] of [
     if (liest !== undefined) steigt([schultert, bekennt, senkt, t, liest, ab], `Bikkurim ${i}: Schulter, erster Satz, Tenufa, Lesung, hinstellen (Bikkurim 3:6)`); // prettier-ignore
   }
   pruefe(Z.leute.filter((p) => p.zeit.liest === undefined).length === 2, 'Bikkurim: Frauen bringen und lesen nicht (Bikkurim 1:5)'); // prettier-ignore
+}
+
+// ---------- Was ins Feuer geworfen wird, landet auf dem Holzstoß und nicht daneben ----------
+{
+  const [x0, y0, x1, y1] = MAARACHA,
+    drauf = ([x, y]) => x > x0 + 0.6 && x < x1 - 0.6 && y > y0 + 0.6 && y < y1 - 0.6,
+    suche = (o, name, tief = 0) => {
+      if (!o || typeof o !== 'object' || tief > 7) return;
+      if (
+        o.id &&
+        Array.isArray(o.schau) &&
+        o.schau[2] >= 27.9 &&
+        o.schau[2] < 29 &&
+        /^(wirft|feuer|raeuchert)/.test(o.bei?.n ?? '')
+      )
+        pruefe(drauf(o.schau), `${name}, ${o.id}: ${o.schau} liegt neben dem Feuer`);
+      for (const w of Object.values(o)) suche(w, name, tief + 1);
+    };
+  const vorher = gut;
+  for (const name of ['altardienst', 'mussaf', 'pessach', 'schawuot', 'sukkot', 'tamid', 'tamid-nachmittag'])
+    if (existsSync(new URL(`../src/daten/${name}.js`, import.meta.url))) suche({ ...(await import(`../src/daten/${name}.js`)) }, name); // prettier-ignore
+  pruefe(gut - vorher > 8, `nur ${gut - vorher} Würfe ins Feuer gefunden`);
+  // und das, was die Figuren im Tagesablauf werfen
+  for (const f of ['jachid', 'mussaf', 'opfergang', 'opfergang-gaben', 'tageslauf']) {
+    const text = readFileSync(new URL(`../src/mikdash/${f}.js`, import.meta.url), 'utf8');
+    for (const [, x, y] of text.matchAll(/(?:glied\(m, [^,]+, |- 1\.3, )(155\.4), (\d+(?:\.\d+)?)[ ,]/g))
+      pruefe(drauf([+x, +y]), `${f}: ${x}, ${y} liegt neben dem Feuer`);
+  }
 }
 
 // ---------- Ausgießen: Wein und der Rest des Blutes treffen die zwei Löcher auf dem Jesod (Middot 3:2; Rambam, Maasse 2:1) ----------

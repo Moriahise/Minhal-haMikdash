@@ -109,11 +109,11 @@ export function zeichneGabe(m, o) {
     if (bei('m-hagascha')) hagascha();
     if (['m-kemiza', 'm-kli', 'm-schirajim'].some(bei)) kemiza();
     if (bei('m-haktara') && s >= 0) {
-      const w = unterwegs([[149, 116], [150.6, 100], [152.2, 82]], (s - 0.6) * 2.4), // prettier-ignore
+      const w = unterwegs([[149, 116], [150.6, 100], [151.9, 77]], (s - 0.6) * 2.4), // prettier-ignore
         u = s - 15.6;
       steh(ID, w.x, w.y, u > 0 ? { dreh: OST, clip: 'Throw', seit: min(2.6, u), prop: u < 1.2 ? 'solet' : undefined } : { dreh: w.d, geht: w.geht, prop: 'solet' }); // prettier-ignore
       if (u > 1.4) {
-        glied(m, 'solet', 155.4, 80, FEUER, max(0.25, 1 - u / 40), false);
+        glied(m, 'solet', 155.4, 77, FEUER, max(0.25, 1 - u / 40), false);
       }
     }
   }

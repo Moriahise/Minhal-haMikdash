@@ -79,7 +79,7 @@ const TUER = [331, 64.5], // hier betritt der Eigentümer das Bild: Tor der Esra
   NIMMT = [175.2, 78],
   ZUM_OSTEN = [VOR_KAMMER, [170.4, 124], [170.4, 78], NIMMT],
   NACH_WESTEN = [[170.4, 78], [170.4, 124], [160, 127.2], [131.6, 126]], // prettier-ignore
-  FEUERPLATZ = [152.2, 80];
+  FEUERPLATZ = [151.9, 77];
 /** Der Eigentümer bringt etwas bis an den Hof der Kohanim und gibt es dem Kohen. */
 function eigentuemer(id, t0, prop, gibt) {
   const hin = [[318, 65.5], [206, M], [189, M], [184, M], [177.2, 71]], // prettier-ignore
@@ -129,7 +129,7 @@ export function zeigeKemiza(id, { setzt, kemiza, kidusch, fort, wirft }) {
     hin = klemme((T - kidusch + 1) / 2);
   if (u > 0 && hin < 1) m.ellipsoid(136.4 + 1.6 * hin, 108.5, z + 0.3 + 0.3 * u - 0.3 * hin, 0.1, 0.09, 0.07, '#f2e6c4', 10, 6); // prettier-ignore
   const liegt = T - wirft - 1.3;
-  if (liegt > 0 && liegt < 200) glied(m, 'solet', 155.4, 80, FEUER, max(0.25, 1 - liegt / 40), false);
+  if (liegt > 0 && liegt < 200) glied(m, 'solet', 155.4, 77, FEUER, max(0.25, 1 - liegt / 40), false);
   // Ein zweiter steht dabei und trägt das Übrige zum Essen fort (Sewachim 6:1).
   const zweiter = planen(
     KAMMER,

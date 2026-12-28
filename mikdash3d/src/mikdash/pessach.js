@@ -103,7 +103,7 @@ function einTier(nr, q, da, haeuten) {
       { w: [VOR_KAMMER, [169, 124], [169, 27.2], [h.tisch[0] + 1.2, 26.2]] },
       { b: offen, d: NORD },
       { h: 3, d: NORD, clip: 'Work', n: 'nimmt' }, // Rambam 1:14: In ein Gefäß, gesalzen
-      { w: [[166, 27.4], [170.8, 31], [170.8, 124], [160, 126.4], ...HINAUF, [152.6, 88], [152.2 - (q % 2), q % 2 ? 76 : 80]], prop: 'basach' }, // prettier-ignore
+      { w: [[166, 27.4], [170.8, 31], [170.8, 124], [160, 126.4], ...HINAUF, [152.6, 88], [152 - (q % 2) * 0.7, q % 2 ? 74 : 77.6]], prop: 'basach' }, // prettier-ignore
       { h: 1.7, min: 1.5, d: OST, ...WURF, n: 'wirft' },
       { h: 2, d: OST, prop: undefined },
       { w: [[147, 90.4], ...HINAB, ...HEIM] },
@@ -332,7 +332,7 @@ function zeigeKita(k) {
     male(EMURIM + ((nr % 2) * 18 + q), stelle(p, T));
     const liegt = T - p.zeit.wirft - 1.3;
     if (liegt > 0 && liegt < 240)
-      kleinglied(m, 'basach', 155.2 + (q % 4) * 1.2, 74 + (q % 5) * 1.3, M_BODEN + ALTAR.maaracha + 3.1, 1 - liegt / 400); // prettier-ignore
+      kleinglied(m, 'basach', 155.2 + (q % 4) * 1.2, 73.6 + (q % 5) * 1.1, M_BODEN + ALTAR.maaracha + 3.1, 1 - liegt / 400); // prettier-ignore
   }
 }
 /** Die Schalen auf dem Weg von Hand zu Hand, und was sie an den Fuß des Altars gießen */

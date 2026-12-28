@@ -22,6 +22,8 @@ import {
   standhoehe,
   talboden,
   SCHALEN,
+  SCHILOACH,
+  TEKIAHAUS,
 } from '../mikdash/masse.js';
 import { baueKammern, kammeroeffnungen, schiroeffnungen } from '../mikdash/kammern.js';
 import { PFORTE, istOffen } from '../mikdash/tore.js';
@@ -29,6 +31,8 @@ import { PFORTE, istOffen } from '../mikdash/tore.js';
 export const MENSCH = { r: 0.6, h: 3.5, stufe: 1 }; // Halbmesser, Größe, höchste Stufe (Middot 2:6)
 /** So weit kann man um das Feld des Omer gehen; es liegt nach mikdash/feld.js auf x 560 … 622, y 146 … 274 */
 const FELDRAND = { x0: 540, x1: 642, y0: 126, y1: 294 };
+/** Ebenso um den Teich Schiloach (mikdash/schiloach.js) */
+const TEICHRAND = { x0: 156, x1: 244, y0: 606, y1: 664 };
 const M = ASARA.mitte,
   FEIN = 1e-6, // Rechenspiel, damit Anliegen nicht als Anstoßen gilt
   ZELLE = 2, // Raster der Hindernisse
@@ -193,13 +197,27 @@ function baue({ torOffen, kammern, simcha }) {
     rand(F.x1, weit, -weit, weit);
     rand(F.x0, F.x1, -weit, F.y0);
     rand(F.x0, F.x1, F.y1, weit);
-    rand(-weit, weit, LANDUNG + MENSCH.r + 0.01, weit);
+    // Südlich der Treppen ebenso nur der Teich Schiloach
+    const S0 = LANDUNG + MENSCH.r + 0.01,
+      Q = TEICHRAND;
+    rand(-weit, weit, S0, Q.y0);
+    rand(-weit, Q.x0, Q.y0, weit);
+    rand(Q.x1, weit, Q.y0, weit);
+    rand(Q.x0, Q.x1, Q.y1, weit);
+    quader('Mauer am Schiloach', SCHILOACH.x0 - 2, SCHILOACH.x0, SCHILOACH.y0, SCHILOACH.y1, -60, SCHILOACH.z + 5.8);
     let x = -weit;
     for (const [, , t] of CHULDA) {
-      rand(x, t - TOR.b / 2, B.y1 + 6, weit);
+      rand(x, t - TOR.b / 2, B.y1 + 6, S0 + 1);
       x = t + TOR.b / 2;
     }
-    rand(x, weit, B.y1 + 6, weit);
+    rand(x, weit, B.y1 + 6, S0 + 1);
+    // Oben auf der Mauer, wo man am Rüsttag des Schabbat bläst
+    const H = TEKIAHAUS;
+    platte(B.x0 - 6, B.x0, H.turm, B.y1 + 6, H.z);
+    quader('Aufgang auf der Mauer', B.x0 - 6, B.x0, H.turm - 7, H.turm, H.z, H.z + 8);
+    quader('Brüstung', B.x0 - 6, B.x0 - 5.3, H.turm, B.y1 + 6, H.z, H.z + 1.5);
+    quader('Brüstung', B.x0 - 6, B.x0, B.y1 + 5.3, B.y1 + 6, H.z, H.z + 1.5);
+    quader('Brüstung', B.x0 - 0.5, B.x0, H.turm, B.y1 + 6, H.z, H.z + 1.5);
     // »Stoa innerhalb der Stoa« (Pessachim 13b): je zwei Säulenreihen, Abstand 12, bau.js
     const halle = (quer, a, b, fest, r) => {
       for (let u = a + 6; u <= b - 6; u += 12)
@@ -538,9 +556,11 @@ export function erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha =
     // Außerhalb der Höfe bleibt nur der Hang, jenseits der Ostmauer das Tal; die Treppen vor den Toren sind schon als Platten erfasst.
     x > BERG.x1 + 10
       ? talboden(x, y)
-      : y < 0 || y > ASARA.y1 || x < 0 || x > NASHIM.x1 + WAND + 6
-        ? bergboden(x)
-        : standhoehe(x, y),
+      : y > BERG.y1 + 60
+        ? standhoehe(x, y)
+        : y < 0 || y > ASARA.y1 || x < 0 || x > NASHIM.x1 + WAND + 6
+          ? bergboden(x)
+          : standhoehe(x, y),
   );
   return { ...gelaende, kammern };
 }

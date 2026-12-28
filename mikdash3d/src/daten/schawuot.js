@@ -451,7 +451,7 @@ export const SCHTE_HALECHEM = {
       bei: { n: 'wirft', halt: 0.02 },
       vor: 5,
       dauer: 3.4,
-      schau: [155.4, 80, 27.9],
+      schau: [155.4, 77.4, 27.9],
       text: 'Die Tenufa ist getan. Du stehst mit den gesalzenen Fettteilen oben am Feuer.',
       tat: 'Ins Feuer geben',
       dabei: 'Das übrige Fleisch gehört den Kohanim. Die Männer essen es in der Asara, heute und bis Mitternacht.',

@@ -1,6 +1,6 @@
 // Der Mussaf in wirklicher Zeit: jedes Tier einzeln, vom Niederlegen bis ins Feuer. Bisher für Schabbat, Rosch Chodesch, die
-// sieben Tage Pessach und Schawuot; die Zahl der Tiere kommt aus dem Tagesplan (Bamidbar 28:9–31), damit die übrigen Feste
-// darauf aufbauen können.
+// sieben Tage Pessach, Schawuot, Sukkot und Schemini Azeret; die Zahl der Tiere kommt aus dem Tagesplan (Bamidbar 28:9–29:38),
+// damit die übrigen Feste darauf aufbauen können.
 //
 // Belegt:
 // - Reihenfolge: nach dem Tamid; Schabbat vor Rosch Chodesch, das Häufigere zuerst (Sewachim 10:1; Rambam, Temidin 9:2).
@@ -18,9 +18,14 @@
 // - Schawuot: der Mussaf mit denselben Tieren (Rambam, Temidin 8:1) und danach, für sich, die Opfer zu den zwei Broten: ein
 //   Stier, zwei Widder, sieben Lämmer und ein zweiter Bock (Wajikra 23:18–19). »Was wegen des Tages kommt, geht dem voran, was
 //   wegen des Brotes kommt« (Temidin 9:9). Die beiden Lämmer der Schelamim stehen in schawuot.js.
+// - Sukkot: dreizehn Stiere am ersten Tag und jeden Tag einer weniger, dazu immer zwei Widder, vierzehn Lämmer und ein Bock
+//   (Bamidbar 29:12–34; Rambam, Temidin 10:3–4). Alle vierundzwanzig Mischmarot dienen: je eine an jedem Stier, an jedem Widder
+//   und am Bock, die übrigen teilen sich die Lämmer (Sukka 5:6). Darum folgt hier ein Tier dichter auf das andere.
+// - Schemini Azeret: ein Stier, ein Widder, sieben Lämmer, ein Bock, ein Mussaf für sich (Temidin 10:5); man lost neu (Sukka 5:6).
 // - Für ein Lamm acht, für einen Widder elf, für einen Stier vierundzwanzig (Joma 2:5–7; Rambam, Maasse HaKorbanot 6:10–19).
 //   An Rosch Chodesch und an Pessach ergibt das 115, die gerechnet sind, nicht überliefert; der Bock kommt hinzu.
-// ANNAHME: Tor und Weg der Tiere, welcher Ring und Haken, wer das Tier hält, alle Abstände und das Tempo; dass man mit den
+// ANNAHME: dass jede Mischmar an Sukkot einen Ring hat (vierundzwanzig Ringe, vierundzwanzig Wachen; Bilgas Ring ist
+// festgemacht, Sukka 5:8); dass die Glieder dann mehrfach übereinander liegen. Tor und Weg der Tiere, welcher Ring und Haken, wer das Tier hält, alle Abstände und das Tempo; dass man mit den
 // Gliedern oben im Kreis geht, folgt dem Gang bei der Chatat (Sewachim 5:3; 6:3).
 import { HAKEN, WEINORT, amBoden, amRing, blickZu, fell, glied, kleinglied, salz } from './blutdienst.js';
 import { weinguss } from './blutlehre.js';
@@ -73,6 +78,16 @@ export const TIERE = 6400, // je Tier sechs: +0 schächtet, +1 empfängt, +2 fü
   WEIN = 6650,
   OMERLAMM = 900, // so viel weiter zählt, wer am Lamm des Omer dient
   ZUM_BROT = OMERLAMM; // ebenso an den Opfern zu den zwei Broten: Beides gibt es nie am selben Tag
+/** Nummern eines Plans; an Sukkot sind es so viele, dass sie eigene brauchen */
+const NUMMERN = (basis = 0) => ({
+  tiere: TIERE + basis,
+  traeger: TRAEGER + basis,
+  werfer: WERFER + basis,
+  emurim: EMURIM + basis,
+  mehl: MEHL + basis,
+  wein: WEIN + basis,
+});
+export const SUKKOT = { tiere: 11000, traeger: 11200, werfer: 11600, emurim: 11680, mehl: 11700, wein: 11800 };
 const OBEN = M_BODEN + ALTAR.maaracha,
   FEUER = OBEN + 3.1,
   ZURUECK = [[166, 29.4], [170.8, 31], [170.8, 124], VOR_KAMMER, KAMMER], // prettier-ignore
@@ -164,12 +179,15 @@ const OBENAUF = {
  * Spalten von Osten nach Westen, in jeder von oben nach unten gefüllt; genommen wird umgekehrt. So steht jeder westlich von
  * dem, was er hinlegt oder nimmt, und niemand steigt über etwas. n zählt vom zuletzt Hingelegten.
  */
-const ZEILEN = 13;
+const ZEILEN = 13,
+  SPALTEN = 9;
 export function rampenplatz(n, zahl) {
   const k = zahl - 1 - n,
-    x = 156.3 - floor(k / ZEILEN) * 1.05,
-    y = 107.9 + (k % ZEILEN) * 1.14;
-  return { steht: [x - 1.25, y], liegt: [x, y], d: OST };
+    lagen = Math.ceil(zahl / (ZEILEN * SPALTEN)), // an Sukkot liegt mehr übereinander, als nebeneinander Platz hat
+    x = 156.3 - floor(k / (ZEILEN * lagen)) * 1.05,
+    y = 107.9 + (k % ZEILEN) * 1.14,
+    lage = floor(k / ZEILEN) % lagen;
+  return { steht: [x - 1.25, y], liegt: [x, y], d: OST, hoch: lage * 0.3, drauf: lagen - 1 - lage };
 }
 const AM_FEUER = [[151.3, 73], [151.6, 77], [151.9, 81], [152.3, 84.6]]; // prettier-ignore
 const AUF_DER_RAMPE = {
@@ -179,7 +197,7 @@ const AUF_DER_RAMPE = {
   hin: ({ steht: [x, y] }) => [[x, 124.8], [x, y]], // prettier-ignore
   weg: ({ steht: [x, y] }) => [[x - 1.3, y], [x - 1.3, 125.2], ...HEIM], // prettier-ignore
   herauf: ({ steht: [x, y] }) => [VOR_KAMMER, [160, 127], [x, 124.8], [x, y]],
-  feuer: ({ steht: [x] }, n) => ({ weg: [[x, 105.8], [152.8, 101], [152.8, 88], AM_FEUER[n % 4]], d: OST }), // prettier-ignore
+  feuer: ({ steht: [x] }, n) => ({ weg: [[x, 105.8], [152.8, 101], [152.8, 88], AM_FEUER[n % 4]], d: blickZu(AM_FEUER[n % 4], { x: 157, y: 75 }) }), // prettier-ignore
   naechster: (n, von, { steht: [x, y] }) => [[149, 86], [146.5, 90.4], ...HINAB, [147.4, 127.4], [x, 125], [x, y]], // prettier-ignore
   ende: () => [[149, 86], [146.5, 90.4], ...HINAB, ...HEIM], // prettier-ignore
   boden: ([x, y]) => hoehe(x, y) + 0.02,
@@ -189,9 +207,14 @@ const AUF_DER_RAMPE = {
 /**
  * Ein Tier von der Tür bis an die Haken. da = Schechita, bis = zerlegt (auch als Funktion der Zeit, zu der das Blut
  * gegeben ist); chatat = vier Hörner statt zweier Ecken. nr zählt die Tiere des Tages. von = das Tier steht schon im Hof:
- * { ort, weg, vorher }, vorher = was sein Führer bis dahin tut; er beginnt bei von.ab.
+ * { ort, weg, vorher }, vorher = was sein Führer bis dahin tut; er beginnt bei von.ab. gassen = rings um die Ringe liegen andere
+ * Tiere: Man geht nur in den Gassen dazwischen.
  */
-export function tierdienst(nr, tier, { ring, haken, da, dauer, basis = 0, von = null }) {
+export function tierdienst(
+  nr,
+  tier,
+  { ring, haken, da, dauer, basis = 0, von = null, gassen = false, ids = NUMMERN(basis) },
+) {
   const art = ART[tier],
     klein = tier !== 'par', // »ein Stier wird enthäutet, ohne ihn aufzuhängen«
     chatat = tier === 'seir',
@@ -203,16 +226,17 @@ export function tierdienst(nr, tier, { ring, haken, da, dauer, basis = 0, von = 
     start = von?.ort ?? KORBANTOR,
     tierweg = [...weg, tierort],
     los = da - 17 - laenge([start, ...tierweg]) / 2.3,
-    id = TIERE + basis + nr * 6;
+    id = ids.tiere + nr * 6,
+    seite = gassen ? 2.9 : 3.4;
   const blut = planen(
       KAMMER,
       [
         { w: [VOR_KAMMER, ...SILBERTISCH] },
         { h: 3, min: 1, d: NORD, clip: 'Work' }, // ein Becken vom Silbertisch (Schekalim 6:4)
-        { w: [[133, 118], [131.2, 100], [131.2, 30], [rx - 3.4, 30]], prop: 'misrak' }, // prettier-ignore
+        { w: [[133, 118], [131.2, 100], [131.2, 30], [rx - seite, 30]], prop: 'misrak' }, // prettier-ignore
         { b: da - 9, d: SUED },
-        { w: [[rx - 3.4, ry + 1.4]] },
-        ...blutgang(rx, ry, da + 0.5, da + 12, chatat ? hoernergang() : null),
+        { w: [[rx - seite, ry + 1.4]] },
+        ...blutgang(rx, ry, da + 0.5, da + 12, chatat ? hoernergang() : null, gassen),
         { w: [[133, 112], [133, 118], [137.5, 116.6]] }, // prettier-ignore
         { h: 3, d: NORD, clip: 'Work', prop: undefined },
         { w: [[134, 122], ...HEIM] },
@@ -226,11 +250,25 @@ export function tierdienst(nr, tier, { ring, haken, da, dauer, basis = 0, von = 
     [
       { w: [...NACH_NORDEN, [rx + 3.4, 28.4]] },
       { b: da - 7, d: WEST },
-      { w: [...(ry > 40 ? [[rx + 2.3, 34]] : []), lager.schochet.slice(0, 2)], v: 1.8, prop: 'messer' },
+      {
+        w: [
+          ...(gassen
+            ? [
+                [rx + 2.3, 30],
+                [rx + 2.3, ry - 1.6],
+              ]
+            : ry > 40
+              ? [[rx + 2.3, 34]]
+              : []),
+          lager.schochet.slice(0, 2),
+        ],
+        v: 1.8,
+        prop: 'messer',
+      },
       { b: da, d: WEST },
       { h: 6, min: 5, d: WEST, clip: 'Slaughter', einmal: 5, n: 'schechita' },
       { h: 5, d: WEST },
-      { w: [[rx + 2.3, 28.8], ...ZURUECK], prop: undefined },
+      { w: [...(gassen ? [[rx + 2.3, ry - 1.6]] : []), [rx + 2.3, 28.8], ...ZURUECK], prop: undefined }, // prettier-ignore
     ],
     da - 74,
   );
@@ -242,7 +280,7 @@ export function tierdienst(nr, tier, { ring, haken, da, dauer, basis = 0, von = 
         ...(von && !i ? [...von.vorher, { b: los }] : []),
         i ? { w: [...NACH_NORDEN, [rx + 1.6, 28.4]] } : { w: [...weg.map(([a, b]) => [a + 1.4, b - 1]), [rx - 2.2, ry - 2.6]], v: 2.3 }, // prettier-ignore
         { b: da - 12, d: i ? SUED : OST },
-        { w: i ? [[rx, ry - 4.6], [x, y]] : [[x, y]], v: 1.8 }, // prettier-ignore
+        { w: i ? [...(gassen ? [[rx + 2.3, 30]] : []), [rx + (gassen ? 2.3 : 0), ry - 4.6], [x, y]] : [[x, y]], v: 1.8 }, // prettier-ignore
         { b: da - 3, d },
         { b: da + 14, d, clip: 'Hold' },
         ...(klein
@@ -254,7 +292,7 @@ export function tierdienst(nr, tier, { ring, haken, da, dauer, basis = 0, von = 
               { w: [[haken.x + 1.3, 17], [haken.x + 1.3, 26.2]], n: 'fertig' }, // prettier-ignore
               { h: 5 + i, d: NORD, clip: 'Work' },
             ]
-          : [{ b: offen, d }, { b: bis, d, clip: 'Work' }, { h: 0, n: 'fertig' }, { w: [[gasse + i * 4.6, 28.8]] }]),
+          : [{ b: offen, d }, { b: bis, d, clip: 'Work' }, { h: 0, n: 'fertig' }, { w: [...(gassen ? [[gasse + i * 4.6, ry - 1.6]] : []), [gasse + i * 4.6, 28.8]] }]), // prettier-ignore
         { w: ZURUECK },
       ],
       i ? da - 74 : (von?.ab ?? los - 1),
@@ -282,9 +320,9 @@ export function tierdienst(nr, tier, { ring, haken, da, dauer, basis = 0, von = 
   };
 }
 /** Zeichnet das Tier und die vier, die daran dienen; fort(i) = wann das Teil i vom Tisch genommen wird */
-export function zeigeTierdienst(t, fort, juengste) {
+export function zeigeTierdienst(t, fort, juengste, zweite = false) {
   const { nr, tier, art, klein, chatat, ring, haken, da, los, start, tierweg, lager, id, blut, schochet, halter, offen, bis } = t, // prettier-ignore
-    nummer = 40 + nr + (id >= TIERE + OMERLAMM ? 20 : 0),
+    nummer = 40 + nr + (id >= TIERE + OMERLAMM && id < SUKKOT.tiere ? 20 : 0),
     gross = klein ? (tier === 'keves' || tier === 'schelamim' ? 0.92 : 1.05) : 1.35;
   if (T < min(los, da - 80, halter[0].ab)) return;
   if (T > blut.zeit.traegt) {
@@ -318,7 +356,7 @@ export function zeigeTierdienst(t, fort, juengste) {
   const teile = LAST[tier] ?? ['basach', R];
   teile.forEach((teil, i) => {
     if (T > offen + (bis - offen) * (FELL_AB + 0.2 + (i / teile.length) * 0.4) && T < fort(i))
-      kleinglied(m, teil, haken.tisch[0] + 0.55 + (i % 4) * 0.62, haken.tisch[1] + 0.45 + floor(i / 4) * 0.7, M_BODEN + 1.82); // prettier-ignore
+      kleinglied(m, teil, haken.tisch[0] + 0.55 + (i % 4) * 0.62, haken.tisch[1] + 0.45 + floor(i / 4) * 0.7, M_BODEN + (zweite ? 2.14 : 1.82)); // prettier-ignore
   });
 }
 
@@ -504,12 +542,24 @@ function brennt(teil, liegt, x, y, lang, klein = false) {
 
 // ---------- Rosch Chodesch und die Feste ----------
 const RINGE = { seir: [[146.7, 37.5]], par: [[137.5, 43.5], [160.5, 43.5]], ayil: [[151.3, 37.5], [146.7, 37.5]], keves: [[142.1, 37.5], [146.7, 37.5], [151.3, 37.5], [155.9, 37.5]] }; // prettier-ignore
+/** An Sukkot dienen alle Mischmarot nebeneinander: die Stiere an den Ringen näher am Altar, die übrigen Tiere in der Reihe davor. */
+const WACHRINGE = [
+    ...[0, 2, 4, 1, 3, 5].flatMap((i) => [[137.5 + i * 4.6, 49.5], [137.5 + ((i + 1) % 6) * 4.6, 43.5]]), // prettier-ignore
+    [137.5, 37.5],
+  ],
+  KLEINE = [1, 3, 5, 2, 4].map((i) => [137.5 + i * 4.6, 37.5]);
+/** Sekunden von einem zum nächsten: Tiere, Träger, Mehl; wie viele zugleich ins Feuer werfen und in welchem Abstand sie beginnen */
+const EINZELN = { par: 36, ayil: 30, keves: 24, traegt: 1.7, mehl: 3.2, beginnt: 1.7 },
+  WACHEN = { par: 17, ayil: 15, keves: 13, traegt: 1.05, mehl: 1.75, beginnt: 0.95, viele: 40 };
 /**
- * Bock, zwei Stiere, Widder und sieben Lämmer. eng 0 … 1: wie viel Zeit zwischen den Tieren bleibt (in der Stufe Ruhig ist
+ * Bock, Stiere, Widder und Lämmer. wachen = an Sukkot, vierundzwanzig Mischmarot zugleich. eng 0 … 1: wie viel Zeit zwischen den Tieren bleibt (in der Stufe Ruhig ist
  * die Stunde nur sechs Minuten lang). ort = wo die Glieder liegen, ehe sie ins Feuer kommen.
  */
-function festplan(a, tiere, eng, ort, basis = 0) {
-  const abstand = (n) => n * (0.62 + 0.38 * eng),
+function festplan(a, tiere, eng, ort, basis = 0, wachen = false) {
+  const takt = wachen ? WACHEN : EINZELN,
+    ids = wachen ? SUKKOT : NUMMERN(basis),
+    viele = takt.viele ?? ort.viele,
+    abstand = (n) => n * (0.62 + 0.38 * eng),
     zerlegt = 46 + 34 * eng,
     zahl = {},
     liste = [];
@@ -520,28 +570,33 @@ function festplan(a, tiere, eng, ort, basis = 0) {
   const frei = {}; // Haken und Tisch sind wieder leer
   const nimm = (tier) => {
     const n = (zahl[tier] = (zahl[tier] ?? 0) + 1) - 1,
-      ringe = RINGE[tier],
+      ringe = !wachen ? RINGE[tier] : tier === 'par' ? WACHRINGE : KLEINE,
+      platz = wachen && tier !== 'par' ? (zahl.klein = (zahl.klein ?? 0) + 1) - 1 : n,
       // Der zweite Widder kommt an den Haken neben dem ersten.
       h = tier === 'par' ? null : tier === 'keves' ? haken++ % 7 : 7 - n;
     da = max(da, (frei[h] ?? -Infinity) - 28);
     const t = tierdienst(nr++, tier, {
-      ring: ringe[n % ringe.length],
+      ring: ringe[platz % ringe.length],
+      gassen: wachen,
+      ids,
       haken: h === null ? null : HAKEN(h),
       da,
       basis,
       dauer: tier === 'par' ? zerlegt * 1.5 : tier === 'seir' ? 46 : zerlegt,
     });
-    for (const _ of LAST[tier] ?? []) holt = max(holt + 1.7, t.bis + 5);
-    if (h !== null && LAST[tier]) frei[h] = holt + 3;
+    for (const _ of LAST[tier] ?? []) holt = max(holt + takt.traegt, t.bis + 5);
+    // Dicht an dicht wartet niemand, bis der Tisch leer ist: Die Teile des zweiten Lamms kommen dazu.
+    if (h !== null) frei[h] = wachen ? t.bis + 3 : LAST[tier] ? holt + 3 : -Infinity;
+    t.zweite = tier === 'keves' && wachen && n >= 7;
     liste.push(t);
     return t;
   };
   // Erst der Bock: Sein Blut geht dem Blut der Olot voraus (Sewachim 10:2; Rambam, Temidin 9:5–6).
   for (let i = 0; i < (tiere.seir ?? 0); i++) da = nimm('seir').blut.zeit.rest - 18;
-  for (let i = 0; i < (tiere.par ?? 0); i++, da += abstand(36)) nimm('par');
+  for (let i = 0; i < (tiere.par ?? 0); i++, da += abstand(takt.par)) nimm('par');
   // Der Widder braucht den Haken, an dem der Bock hing.
-  for (let i = 0; i < (tiere.ayil ?? 0); i++, da += abstand(30)) nimm('ayil');
-  for (let i = 0; i < (tiere.keves ?? 0); i++, da += abstand(24)) nimm('keves');
+  for (let i = 0; i < (tiere.ayil ?? 0); i++, da += abstand(takt.ayil)) nimm('ayil');
+  for (let i = 0; i < (tiere.keves ?? 0); i++, da += abstand(takt.keves)) nimm('keves');
 
   // Die Glieder: 18 je Stier, 7 je Widder, 6 je Lamm, einer hinter dem anderen
   const olot = liste.filter((t) => LAST[t.tier]),
@@ -550,7 +605,7 @@ function festplan(a, tiere, eng, ort, basis = 0) {
     platz = Array.from({ length: n }, (_, k) => ort.platz(k, n));
   let geht = 0;
   const traeger = teile.map(({ t, prop, i }, k) => {
-    geht = max(geht + 1.7, t.bis + 5);
+    geht = max(geht + takt.traegt, t.bis + 5);
     const hier = platz[n - 1 - k], // die Ersten gehen am weitesten, so steigt niemand über etwas
       [bx, by] = t.ring,
       holt = t.klein
@@ -559,10 +614,18 @@ function festplan(a, tiere, eng, ort, basis = 0) {
     return planen(
       KAMMER,
       [
-        { w: [...NACH_NORDEN, ...(t.klein ? [] : [[bx - 2.3, 28.4]]), holt] },
+        { w: [...NACH_NORDEN, ...(t.klein ? [] : [[bx - 2.3, 28.4], ...(wachen ? [[bx - 2.3, by - 4]] : [])]), holt] }, // prettier-ignore
         { b: geht, d: t.klein ? NORD : SUED },
         { h: 1.4, min: 1, d: t.klein ? NORD : SUED, clip: 'Work', n: 'nimmt' },
-        { w: [...(t.klein ? [] : [[bx + 2.3, 31]]), ...ZURUECK.slice(0, 3), [160, 126.4], ...ort.hin(hier)], prop },
+        {
+          w: [
+            ...(t.klein ? [] : [...(wachen ? [[bx + 2.3, by - 4]] : []), [bx + 2.3, 31]]),
+            ...ZURUECK.slice(0, 3),
+            [160, 126.4],
+            ...ort.hin(hier),
+          ],
+          prop,
+        },
         { h: 1.8, min: 1.4, d: hier.d, clip: 'Work', prop: undefined, n: 'legt' },
         ...(k ? [] : [{ h: 3.4, min: 2.6, d: hier.d, clip: 'Work' }]), // der Erste salzt gleich, was er hingelegt hat
         { w: ort.weg(hier) },
@@ -573,10 +636,10 @@ function festplan(a, tiere, eng, ort, basis = 0) {
   const gelegt = max(...traeger.map((p) => p.zeit.legt)) + 6;
   // Danach ins Feuer: Einige nehmen reihum, was daliegt.
   const wirft = [],
-    werfer = Array.from({ length: min(ort.viele, n) }, (_, s) => {
+    werfer = Array.from({ length: min(viele, n) }, (_, s) => {
       const schritte = [],
         meine = [];
-      for (let k = s; k < n; k += ort.viele) meine.push(k);
+      for (let k = s; k < n; k += viele) meine.push(k);
       meine.forEach((k, r) => {
         const feuer = ort.feuer(platz[k], k);
         schritte.push(
@@ -588,7 +651,7 @@ function festplan(a, tiere, eng, ort, basis = 0) {
         );
       });
       schritte.push({ w: ort.ende(platz[meine.at(-1)]) });
-      const p = planen(KAMMER, schritte, gelegt - ort.vorher + s * 1.7);
+      const p = planen(KAMMER, schritte, gelegt - ort.vorher + s * takt.beginnt);
       for (const k of meine) wirft[k] = { nimmt: p.zeit['nimmt' + k], wirft: p.zeit['wirft' + k] };
       return p;
     });
@@ -604,7 +667,7 @@ function festplan(a, tiere, eng, ort, basis = 0) {
           [
             { w: [...NACH_NORDEN, [x - 1, 26.2]] },
             { h: 3, min: 1, d: NORD, clip: 'Work', n: 'nimmt' },
-            { w: [...ZURUECK.slice(0, 3), [160, 126.4], ...HINAUF, [152.6, 88], [152.2, 80]], prop: 'basach' }, // prettier-ignore
+            { w: [...ZURUECK.slice(0, 3), [160, 126.4], ...HINAUF, [152.6, 88], [151.9, 77]], prop: 'basach' }, // prettier-ignore
             { b: letzter + 8, d: OST },
             { h: 1.7, min: 1.5, d: OST, ...WURF, n: 'wirft' },
             { h: 2, d: OST, prop: undefined },
@@ -630,18 +693,18 @@ function festplan(a, tiere, eng, ort, basis = 0) {
         [
           { w: [VOR_KAMMER, SILBERTISCH[0], [136.4 + (i % 3) * 1.1, 116.6]] },
           { h: 3, min: 1, d: NORD, clip: 'Work' },
-          { w: [[137.5, 118], [146, 127], ...HINAUF, [152.6, 88], [152.4 - (i % 2), i % 2 ? 76 : 80]], prop: 'solet' }, // prettier-ignore
-          { b: mehlAb + i * 3.2, d: OST },
+          { w: [[137.5, 118], [146, 127], ...HINAUF, [152.6, 88], [152.1 - (i % 2) * 0.7, i % 2 ? 74 : 77.6]], prop: 'solet' }, // prettier-ignore
+          { b: mehlAb + i * takt.mehl, d: OST },
           { h: 1.7, min: 1.5, d: OST, ...WURF, n: 'wirft' },
           { h: 1.4, d: OST, prop: undefined },
           { w: [[147, 90.4], ...HINAB, ...HEIM] },
         ],
-        mehlAb + i * 3.2 - 54,
+        mehlAb + i * takt.mehl - 54,
       ),
     );
   return {
     a,
-    basis,
+    ids,
     liste,
     teile,
     platz,
@@ -651,13 +714,13 @@ function festplan(a, tiere, eng, ort, basis = 0) {
     wirft,
     emurim,
     mehl,
-    frei: mehlAb + mehl.length * 3.2 + 4,
+    frei: mehlAb + mehl.length * takt.mehl + 4,
   };
 }
 /** Der Haken eines Tiers als Nummer 0 … 7 */
 const HAKENNR = (t) => Math.round((t.haken.x - 131.8) / 5.2);
 function zeigeFest(P) {
-  const { liste, teile, platz, boden, traeger, werfer, wirft, emurim, mehl, basis } = P,
+  const { liste, teile, platz, boden, traeger, werfer, wirft, emurim, mehl, ids } = P,
     n = teile.length;
   if (T < P.a - 20) return;
   let k = 0;
@@ -666,36 +729,45 @@ function zeigeFest(P) {
   for (const t of liste) {
     const erste = k;
     if (!t.chatat) k += LAST[t.tier].length;
-    zeigeTierdienst(t, t.chatat ? (i) => emurim[i % 2].zeit.nimmt + 1 : (i) => traeger[erste + i].zeit.nimmt + 1, juengste.has(t)); // prettier-ignore
+    zeigeTierdienst(t, t.chatat ? (i) => emurim[i % 2].zeit.nimmt + 1 : (i) => traeger[erste + i].zeit.nimmt + 1, juengste.has(t), t.zweite); // prettier-ignore
   }
   if (T > P.frei + 400) return;
+  // Liegt das Teil an der Stelle k gerade da? Auf der Rampe liegt k − ZEILEN über k.
+  const legt = (k) => T > traeger[n - 1 - k]?.zeit.legt + 0.9 && T < wirft[k].nimmt + 0.7;
   traeger.forEach((p, i) => {
-    male(TRAEGER + basis + i, stelle(p, T));
+    male(ids.traeger + i, stelle(p, T));
     // gesalzen, bis man es nimmt
     const k = n - 1 - i,
       z = wirft[k];
     if (T > p.zeit.legt + 0.9 && T < z.nimmt + 0.7) {
-      const { liegt } = platz[k];
-      kleinglied(m, teile[i].prop, ...liegt, boden(liegt), 0.95, true);
+      const { liegt, hoch = 0, drauf = 0 } = platz[k];
+      // Was unter anderem liegt, sieht man nur vom Rand her: ein Körper genügt.
+      if (drauf && legt(k - ZEILEN))
+        m.ellipsoid(...liegt, boden(liegt) + hoch + 0.09, 0.32, 0.36, 0.1, '#b0675a', 6, 3);
+      else kleinglied(m, teile[i].prop, ...liegt, boden(liegt) + hoch, 0.95, true);
     }
     brennt(teile[i].prop, T - z.wirft - 1.3, 154.6 + (k % 5) * 1.5, 71.6 + (k % 7), 60, true);
   });
-  werfer.forEach((p, i) => male(WERFER + basis + i, stelle(p, T)));
-  emurim.forEach((p, i) => male(EMURIM + basis + i, stelle(p, T)));
-  if (emurim[0]) brennt('basach', T - emurim[0].zeit.wirft - 1.3, 155.4, 79, 200);
+  werfer.forEach((p, i) => male(ids.werfer + i, stelle(p, T)));
+  emurim.forEach((p, i) => male(ids.emurim + i, stelle(p, T)));
+  if (emurim[0]) brennt('basach', T - emurim[0].zeit.wirft - 1.3, 155.4, 77, 200);
   mehl.forEach((p, i) => {
-    male(MEHL + basis + i, stelle(p, T));
+    male(ids.mehl + i, stelle(p, T));
     brennt('solet', T - p.zeit.wirft - 1.3, 155.2 + (i % 2), i % 2 ? 76 : 80, 40);
   });
 }
 
 // ---------- Der ganze Mussaf ----------
 /** Der Wein: hinauf, zum Horn im Südwesten, einer nach dem anderen; auf demselben Weg zurück (Sewachim 6:2–3) */
-const TAKT_WEIN = 8.6,
-  dw = blickZu(WEINORT.stand, WEINORT);
+const dw = blickZu(WEINORT.stand, WEINORT);
+/** Sekunden von einem Krug zum nächsten; an Sukkot sind es bis zu siebenundfünfzig */
+const weintakt = (zahl) => (zahl > 30 ? 5.7 : 8.6);
+/** So lange dauert der ganze Wein; so lange reicht auch das Lied */
+export const weindauer = (zahl) => zahl * weintakt(zahl);
 const weinplan = (ab, zahl) =>
   Array.from({ length: zahl }, (_, i) => {
-    const gibt = ab + i * TAKT_WEIN;
+    const gibt = ab + i * weintakt(zahl),
+      dicht = zahl > 30;
     return planen(
       KAMMER,
       [
@@ -705,28 +777,36 @@ const weinplan = (ab, zahl) =>
         { b: gibt - 2.6, d: WEST },
         { w: [[139, 89], WEINORT.stand] },
         { b: gibt, d: dw },
-        { h: 6, min: 5, d: dw, ...GUSS, n: 'giesst' },
+        { h: dicht ? 4.2 : 6, min: dicht ? 4 : 5, d: dw, ...GUSS, n: 'giesst' },
         { w: [[137.4, 90.2], [141.6, 90.6], [144.6, 96], [144.6, 126], ...HEIM] }, // prettier-ignore
       ],
       gibt - 48,
     );
   });
 /**
- * Der Plan des Tages. teile = [{ was: 'schabbat' | 'rosch' | 'pessach' | 'schawuot', tiere: { par, ayil, keves, seir } }] in der Reihenfolge der
+ * Der Plan des Tages. teile = [{ was: 'schabbat' | 'rosch' | 'pessach' | 'schawuot' | 'sukkot' | 'schemini', tiere: { par, ayil, keves, seir } }] in der Reihenfolge der
  * Darbringung; schalen = wann die beiden Schalen mit Lewona brennen (nur am Schabbat), vorher gibt es keinen Wein.
  */
 export function mussafplan({ a, D }, teile, schalen = null) {
-  return behalte(['mussaf', a, D, schalen, teile.map((t) => t.was)].join(), () => {
+  return behalte(['mussaf', a, D, schalen, teile.map((t) => t.was + t.tiere.par)].join(), () => {
     const eng = klemme((D - 250) / 1400);
     let ab = a + 4;
     const p = {};
     for (const { was, tiere } of teile) {
       p[was] =
-        was === 'schabbat' ? schabbatplan(ab) : festplan(ab, tiere, eng, was === 'rosch' ? OBENAUF : AUF_DER_RAMPE);
+        was === 'schabbat'
+          ? schabbatplan(ab)
+          : festplan(ab, tiere, eng, was === 'rosch' ? OBENAUF : AUF_DER_RAMPE, 0, was === 'sukkot');
       ab = p[was].frei + 6;
     }
     const zahl = teile.reduce((n, { tiere }) => n + nesachimZahl(['par', 'ayil', 'keves'].flatMap((t) => Array(tiere[t] ?? 0).fill(t))), 0); // prettier-ignore
-    return { ...p, fest: p.rosch ?? p.pessach ?? p.schawuot, zahl, fertig: ab, lied: max(ab, schalen ?? 0) };
+    return {
+      ...p,
+      fest: p.rosch ?? p.pessach ?? p.schawuot ?? p.sukkot ?? p.schemini,
+      zahl,
+      fertig: ab,
+      lied: max(ab, schalen ?? 0),
+    };
   });
 }
 /**
@@ -756,7 +836,7 @@ export function mussaf(P) {
   if (P.fest) zeigeFest(P.fest);
   P.wein?.forEach((p, i) => {
     const q = stelle(p, T);
-    male(WEIN + (P.basis ?? 0) + i, q);
+    male((P.sukkot ? SUKKOT.wein : WEIN + (P.basis ?? 0)) + i, q);
     const u = q?.s.n === 'giesst' ? q.vor / q.dauer : 0;
     if (u > 0.36 && u < 0.78) weinguss(m);
   });

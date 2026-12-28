@@ -2225,6 +2225,79 @@ function gegenstaende(b, sk, liste) {
       [-0.05, 1.1, 0.34],
       [0.1, 0, 0],
     ],
+    // Rechts der Lulaw mit drei Hadassim und zwei Zweigen der Arawa, links der Etrog (Sukka 3:4; Rambam, Lulaw 7:9)
+    lulaw: [
+      'CarryIdle',
+      'handR',
+      (o) => {
+        o.rohr(
+          'p',
+          [
+            [0, -0.14, 0],
+            [0, 0.3, 0],
+            [0.008, 0.78, 0],
+          ],
+          [0.017, 0.014, 0.003],
+          0,
+          '#8fa14d',
+          7,
+          8,
+        );
+        for (const s of [-1, 1])
+          for (let i = 0; i < 9; i++)
+            o.kugel(
+              'p',
+              [s * 0.012, 0.08 + i * 0.072, 0],
+              [0.009, 0.075, 0.02],
+              0,
+              i % 2 ? '#9fb05a' : '#7f9345',
+              5,
+              4,
+            );
+        const zweig = (x, z, hoch, blatt, farbe, schmal) => {
+          o.rohr(
+            'p',
+            [
+              [x * 0.4, -0.12, z],
+              [x, hoch * 0.6, z],
+              [x * 1.7, hoch, z * 1.4],
+            ],
+            [0.005, 0.003],
+            0,
+            '#6b5a36',
+            5,
+            5,
+          );
+          for (let i = 0; i < blatt; i++) {
+            const v = (i + 1) / blatt,
+              w = i * 2.4;
+            o.kugel(
+              'p',
+              [x * (0.5 + 1.2 * v) + cos(w) * 0.02, hoch * v, z * (1 + 0.4 * v) + sin(w) * 0.02],
+              schmal ? [0.008, 0.045, 0.008] : [0.015, 0.024, 0.01],
+              0,
+              farbe[i % 2],
+              5,
+              4,
+            );
+          }
+        };
+        for (const z of [-0.022, 0, 0.022]) zweig(0.034, z, 0.3, 12, ['#3f6b3a', '#527f48'], false);
+        for (const z of [-0.014, 0.014]) zweig(-0.034, z, 0.27, 9, ['#8aa45c', '#6f8c48'], true);
+      },
+      [-0.12, 1.12, 0.34],
+      [0.12, 0, 0.1],
+    ],
+    etrog: [
+      'CarryIdle',
+      'handL',
+      (o) => {
+        o.kugel('p', [0, 0.035, 0.03], [0.036, 0.05, 0.036], 0, '#e2c93c', 12, 9);
+        o.kugel('p', [0, 0.092, 0.03], [0.008, 0.014, 0.008], 0, '#b09a3a', 6, 5);
+      },
+      [0.12, 1.12, 0.34],
+      [0, 0, 0],
+    ],
     brot: [
       'CarryIdle',
       'handR',
@@ -2494,6 +2567,8 @@ const PROPS = {
     'sudar',
     'korb',
     'arawa',
+    'lulaw',
+    'etrog',
     'brot',
     'brotstueck',
     'fackelhand',

@@ -11,7 +11,7 @@ import { ALTAR, ASARA, HOEHE, standhoehe } from './masse.js';
 import { BODEN, plaetzeDerMikwe, zeichneTuch } from './mikwen.js';
 import { fackelflamme } from '../scene/fackel.js';
 import { aufWeg, laenge } from './handlung.js';
-import { WACHT, baueTageslauf, zeigeMussaf, zeigeOmer, zeigeSchawuot, zeigeTamid } from './tageslauf.js';
+import { WACHT, baueTageslauf, zeigeMussaf, zeigeOmer, zeigeSchawuot, zeigeSukkot, zeigeTamid } from './tageslauf.js';
 import { istGeschnitten, zeigeFeld } from './feld.js';
 import { zeigePessach } from './pessach.js';
 import { zeigeLehre } from './blutlehre.js';
@@ -527,62 +527,7 @@ const SZENEN = [
     },
   ],
   [/Shir shel Yom|Hallel|Korban Pesach/, (ev) => gesang(ev)],
-  [
-    /Nisuch HaMayim/,
-    () => {
-      // Einzug durch das Wassertor mit Tekia, Terua, Tekia (Sukka 4:9)
-      geh(
-        3400,
-        [
-          [122, 142],
-          [122, 128],
-          [143, 126],
-          [143, 96],
-          [139, 90.4],
-          [136.4, 90.2],
-        ],
-        0,
-        { einmal: false, tempo: 2.2, prop: 'gefaess' },
-      );
-      for (const i of [0, 1, 2])
-        steh(3410 + i, 114 + i * 2, 127, {
-          clip: 'Trumpet',
-          prop: 'chazozra',
-          dreh: OST,
-        });
-      leviim(true, true);
-      altardienst(3, 'gefaess');
-    },
-  ],
-  [
-    /Arava/,
-    () => {
-      const W = [
-        [130, 57],
-        [168, 57],
-        [168, 97],
-        [160, 124],
-        [138, 124],
-        [130, 97],
-        [130, 57],
-      ];
-      reihe(3400, 34, (id, i) =>
-        geh(id, W, (i * laenge(W)) / 34, {
-          tempo: 2.4,
-          prop: i % 2 ? 'arawa' : undefined,
-          clip: i % 2 ? 'Carry' : 'Walk',
-        }),
-      );
-      for (const i of [0, 1, 2])
-        steh(3440 + i, 135.4 + i * 1.7, 110, {
-          z: HOEHE.kohanim + (i < 2 ? 2 : 0),
-          clip: 'Trumpet',
-          prop: 'chazozra',
-          dreh: OST,
-        });
-      leviim(true, true);
-    },
-  ],
+  [/^Nisuch HaMayim|^Arava|^Erev Shabbat ·/, (ev) => zeigeSukkot({ m, steh, tier, kammern }, t, ev.title, plan)],
   [
     /Lechem HaPanim/,
     () => {
@@ -957,7 +902,9 @@ export function baueDienst(zeit, ev, liste, lage = 'mischna', uhr = sim, lehre =
     if (!/Simchat/.test(ev.title)) volk(feier);
     if (
       !jk &&
-      !/Shir|Pesach|Mayim|Arava|Evarim|Darbringung|Musaf|Nesachim|Omer|Lechem HaPanim ·/.test(ev.title) &&
+      !/Shir|Pesach|Mayim|Arava|^Erev Shabbat ·|Evarim|Darbringung|Musaf|Nesachim|Omer|Lechem HaPanim ·/.test(
+        ev.title,
+      ) &&
       h > sonne.rise + 1.2
     )
       leviim(false);

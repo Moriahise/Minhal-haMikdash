@@ -500,7 +500,7 @@ export function brotplan(a) {
         KAMMER,
         [
           ...holt(i, 'basach', 0.4),
-          { w: [[166, 28.4], [170.8, 31], [170.8, 124], [160, 126.4], ...HINAUF, [152.6, 88 - i], [152.2, 80 - i * 3]], prop: 'basach' }, // prettier-ignore
+          { w: [[166, 28.4], [170.8, 31], [170.8, 124], [160, 126.4], ...HINAUF, [152.6, 88 - i], [151.9, 77.6 - i * 3]], prop: 'basach' }, // prettier-ignore
           { b: stellt + 3 + i * 3, d: OST },
           { h: 1.7, min: 1.5, d: OST, ...WURF, n: 'wirft' },
           { h: 2, d: OST, prop: undefined },

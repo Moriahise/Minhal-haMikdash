@@ -7,19 +7,27 @@
 import { addDays, mussafVon, tagesplan } from '../simulation/kalender.js';
 import { schedule, sunlight } from '../simulation/tagesablauf.js';
 import {
-  arawa,
   holzspende,
   jomKippur,
   kalkpflege,
   kelimTewila,
   lechemHaPanim,
   mischmarWechsel,
-  nisuchHaMajim,
   schekalim,
   schalenBrennen,
-  simchaNacht,
   terumatHaLischka,
 } from './festlauf.js';
+import {
+  VOR_DEM_LIED,
+  arawa,
+  arawaEnde,
+  festtoene,
+  nisuchHaMajim,
+  rufeVorSchabbat,
+  schalenwein,
+  simchaNacht,
+  wasserplan,
+} from './sukkot.js';
 import {
   AUGE,
   AUS_DEM_HAUS,
@@ -75,7 +83,18 @@ import { lage } from './geraetelage.js';
 import { ALTAR } from './masse.js';
 import { FLUEGELZEIT, nikanorHeute, torzeiten } from './torzeiten.js';
 import { WACHT } from './wacht.js';
-import { amBoden, GLIEDER, HAKEN, WEINORT, amRing, aufDerRampe, blickZu, glied, rampenglieder } from './blutdienst.js';
+import {
+  SCHALEN,
+  amBoden,
+  GLIEDER,
+  HAKEN,
+  WEINORT,
+  amRing,
+  aufDerRampe,
+  blickZu,
+  glied,
+  rampenglieder,
+} from './blutdienst.js';
 import {
   FELL_AB,
   KEULEN_AB,
@@ -97,7 +116,7 @@ import { weinguss } from './blutlehre.js';
 import { blutAnHoernern, hoernergang, hornboden, kenJachid, minchaJachid } from './jachid.js';
 import { istGeschnitten, zeigeFeld } from './feld.js';
 import { RUNDEN, istAb, omerBrennt, omerMincha, omerNacht, omerSchnitt } from './omer.js';
-import { brotopfer, omerlamm, mussaf, mussafWein, mussafplan } from './mussaf.js';
+import { brotopfer, omerlamm, mussaf, mussafWein, mussafplan, weindauer } from './mussaf.js';
 import { RUNDEN as FESTRUNDEN, backeBrote, bikkurimZug, bikkurimzeiten, schteHaLechem } from './schawuot.js';
 import { korbanPessach } from './pessach.js';
 import { siegelkasse } from './siegel.js';
@@ -115,8 +134,11 @@ function dienste(iso) {
   return tage.get(iso);
 }
 /** Ein Tag mit den Beginnzeiten seiner Dienste in Bildsekunden, von heute aus gerechnet. */
+const RUFE = /^Erev Shabbat ·/;
 function tagVon(iso, liste, v) {
-  const z = liste.map((ev, i) => ({ ev, a: ev.h * f + v, e: (liste[i + 1]?.h ?? 24) * f + v }));
+  // Die Rufe am Rüsttag des Schabbat kommen von der Mauer und kürzen keinen Dienst im Hof.
+  const folgt = (i) => liste.slice(i + 1).find((ev) => !RUFE.test(ev.title))?.h ?? 24,
+    z = liste.map((ev, i) => ({ ev, a: ev.h * f + v, e: folgt(i) * f + v }));
   for (const d of z) d.D = d.e - d.a;
   const such = (r) => z.find((d) => r.test(d.ev.title));
   return {
@@ -1291,11 +1313,11 @@ function ketoret(z, { weiter, segenAb, segenBis, nachmittags = false }) {
  * wirft sich nieder: jedes Mal Tekia, Terua, Tekia, zusammen die neun Töne des Tamid (Bartenura zu Sukka 5:5). Die drei auf
  * dem Marmortisch rufen nur zum Hinsehen und zählen nicht mit (Tosafot Jom Tow zu Tamid 7:3). Länge der Abschnitte: Annahme.
  */
-function gesangZeiten(a, D, abschnitte = 3) {
+function gesangZeiten(a, D, abschnitte = 3, ganz = 0) {
   const blasen = a,
     los = a + 8,
     singen = los + (D > 300 ? 42 : 23),
-    lang = max(9, min(75, (D - (singen - a) - 24) / abschnitte - 11)),
+    lang = ganz ? ganz / abschnitte - 11 : max(9, min(75, (D - (singen - a) - 24) / abschnitte - 11)),
     teile = [];
   for (let i = 0; i < abschnitte; i++) teile.push([singen + i * (lang + 11), singen + i * (lang + 11) + lang]);
   return { blasen, los, singen, teile, ende: teile.at(-1)[1] + 11 };
@@ -1316,7 +1338,10 @@ export function tekiaZeit(iso) {
   return morgenlied({ a, D: (liste[k + 1]?.h ?? 24) * 3600 - a }).teile[0][1] / 3600;
 }
 const WEIN_VOR = 27; // so lange vor dem Lied wird der Wein von der Rampe genommen
-/** wein: der eine Krug des Tamid; beim Mussaf gießt für jedes Tier ein eigener (mussaf.js) */
+/**
+ * wein: der eine Krug des Tamid; beim Mussaf gießt für jedes Tier ein eigener (mussaf.js). g.schale: An Sukkot kommt er in die
+ * östliche Schale, zugleich mit dem Wasser und schon vor dem Lied (sukkot.js; Rambam, Temidin 10:6–7).
+ */
 function gesang(g, wein = true) {
   if (T < g.blasen - 45 || T > g.ende + 45) return;
   const pausen = g.teile.flatMap(([, e], k) => [
@@ -1355,21 +1380,24 @@ function gesang(g, wein = true) {
   ]);
   // Er nimmt den Wein von der Rampe, ein Viertel Hin für das Lamm (Bamidbar 28:7), und gießt ihn an der Ecke auf den Jesod;
   // von dort fließt er in die Schitin (Rambam, Maase HaKorbanot 2:1; Sukka 4:9).
-  const dw = blickZu(WEINORT.stand, WEINORT),
+  const ziel = g.schale ? SCHALEN.wein : WEINORT,
+    giesst = g.singen - (g.schale ? VOR_DEM_LIED : 0),
+    dw = blickZu(ziel.stand, ziel),
     zum = [143, 96],
     p =
       wein &&
-      zeige(3605, g.singen - 48, Infinity, KAMMER, [
+      zeige(3605, giesst - 48, Infinity, KAMMER, [
         { w: [VOR_KAMMER, [146, 126], [145.4, 114.4]], v: 3.4 },
-        { b: g.singen - WEIN_VOR, d: WEST, clip: 'Work' },
-        { w: [[143.4, 112], zum, [142.4, 89.6], [139, 89], WEINORT.stand], prop: 'wein', v: 3 },
-        { b: g.singen, d: dw },
+        { b: giesst - WEIN_VOR, d: WEST, clip: 'Work' },
+        { w: [[143.4, 112], zum, [142.4, 89.6], [139, 89], ziel.stand], prop: 'wein', v: 3 },
+        { b: giesst, d: dw },
         { h: 14, min: 9, d: dw, ...GUSS, n: 'giesst' },
         { h: 8, min: 3, d: dw },
         { w: [[139, 89], [142.4, 89.6], zum, [143, 126], ...HEIM] },
       ]),
     u = p && p.s.n === 'giesst' ? p.vor / p.dauer : 0;
-  if (u > 0.36 && u < 0.78) weinguss(m);
+  if (g.schale) schalenwein(u);
+  else if (u > 0.36 && u < 0.78) weinguss(m);
   for (const [, e] of g.teile) if (T > e + 1 && T < e + 11) verneige(max(0.001, min(0.999, (T - e - 1) / 10)));
 }
 const LEVITUER = [192.4, 89.6], // Kammern unter Esrat Jisrael, zur Esrat Naschim offen: dort liegen die Instrumente (Middot 2:6)
@@ -1769,7 +1797,7 @@ function vomTier(j, t0, bis, was, id, art = KORBANART[was]) {
   const last = { ola: ['glied_brust', 'glied_beine'], chatat: ['basach', 'glied_beine'], ascham: ['basach', 'glied_beine'], schelamim: ['basach', 'glied_brust'] }[was]; // prettier-ignore
   const zwei = [0, 1].map((i) => {
     const [x, y, d] = lager.haelt[i * 2],
-      feuer = [152.2, 81 - i * 2],
+      feuer = [151.9, 77.6 - i * 2],
       wege = schelamim ? [[168.4, 96], [168.4, 124]] : [[166, 28], [170.4, 31], [170.4, 124]]; // prettier-ignore
     return behalte(['jachid', t0, i].join(), () =>
       planen(
@@ -1820,7 +1848,7 @@ function vomTier(j, t0, bis, was, id, art = KORBANART[was]) {
     if (p.zeit.wirft === undefined) return;
     const liegt = T - p.zeit.wirft - 1.3; // im Feuer
     if (liegt > 0 && T < t0 + 540)
-      glied(m, last[i], 155.4, 80 - i * 2, M_BODEN + ALTAR.maaracha + 3.1, max(0.2, 1 - liegt / 300), false);
+      glied(m, last[i], 155.4, 77.6 - i * 2, M_BODEN + ALTAR.maaracha + 3.1, max(0.2, 1 - liegt / 300), false);
   });
   if (was === 'ola' || schelamim) nesachim(id, zwei[0].zeit.wirft + 6, bis); // Chatat und Ascham haben keine Nesachim (Menachot 9:6)
   if (!klein) {
@@ -1841,14 +1869,14 @@ function nesachim(id, ab, bis) {
   const mehl = zeige(id + 7, ab - 52, bis, KAMMER, [
     { w: [VOR_KAMMER, ...tisch] },
     nimmt,
-    { w: [[137.5, 118], [146, 127], ...HINAUF, [152.6, 88], [152.2, 80]], prop: 'solet' }, // prettier-ignore
+    { w: [[137.5, 118], [146, 127], ...HINAUF, [152.6, 88], [151.9, 77]], prop: 'solet' }, // prettier-ignore
     { b: ab },
     { h: 1.7, min: 1.5, d: OST, ...WURF },
     { h: 2, d: OST, prop: undefined },
     { w: [[147, 90.4], ...HINAB, ...HEIM] },
   ]);
   const liegt = T - ab - 1.3;
-  if ((mehl || liegt < 60) && liegt > 0) glied(m, 'solet', 155.4, 81, M_BODEN + ALTAR.maaracha + 3.1, max(0.25, 1 - liegt / 40), false); // prettier-ignore
+  if ((mehl || liegt < 60) && liegt > 0) glied(m, 'solet', 155.4, 77, M_BODEN + ALTAR.maaracha + 3.1, max(0.25, 1 - liegt / 40), false); // prettier-ignore
   const dw = blickZu(WEINORT.stand, WEINORT),
     // Der Wein: Sie steigen hinauf und kehren auf der Ferse um (Sewachim 6:3).
     p = zeige(id + 8, ab - 40, bis, KAMMER, [
@@ -1959,26 +1987,30 @@ function torschluss(iso, a) {
  * (Rambam, Klei HaMikdasch 7:3; Sukka 5:5). Er nimmt innen den Riegel weg. Wo sie stehen und wie sie kommen: Annahme.
  */
 function toroeffnung(iso) {
-  const { auf } = nikanorHeute(iso);
-  if (auf === null) return;
-  const an = auf * f;
-  if (T < an - 140 || T > an + 160) return;
+  const { auf } = nikanorHeute(iso),
+    // Nach den Nächten des Wasserschöpfens steht Nikanor noch offen; geblasen wird für die übrigen Tore. Die drei am oberen und
+    // am unteren Tor bliesen dort schon die beiden vom Hahnenruf.
+    an = (auf ?? torzeiten(iso).hof) * f,
+    regel = auf !== null && tagesplan(iso).fest.code.some((c) => /^(pesach|shavuot|sukkot|sa)$/.test(c));
+  if (T < an - 140 || T > an + (regel ? 360 : 160)) return;
   const hin = [VOR_MOKED, [122, 8], [160, 5.6], [170.4, 9], [170.4, 64], [179.6, M]],
     zurueck = [...hin.slice(0, -1).reverse(), MOKED];
-  zeige(3790, an - 130, Infinity, MOKED, [
-    { w: [...hin, VOR_NIKANOR] },
-    { b: an - 22, d: OST },
-    { h: 8, min: 8, d: OST, clip: 'Work' },
-    { w: [[181.6, M]], v: 1.6 },
-    { b: an + FLUEGELZEIT + 6, d: OST },
-    { w: [[179.6, M], ...zurueck] },
-  ]);
+  if (auf !== null)
+    zeige(3790, an - 130, Infinity, MOKED, [
+      { w: [...hin, VOR_NIKANOR] },
+      { b: an - 22, d: OST },
+      { h: 8, min: 8, d: OST, clip: 'Work' },
+      { w: [[181.6, M]], v: 1.6 },
+      { b: an + FLUEGELZEIT + 6, d: OST },
+      { w: [[179.6, M], ...zurueck] },
+    ]);
   for (const [i, s] of [-1, 1].entries())
     zeige(3793 + i, an - 126 + i * 1.5, Infinity, MOKED, [
       { w: [...hin.slice(0, -1), [178.6, M + s * 5], [182.4, M + s * 5]], prop: 'chazozra' },
       { b: an - 9, d: OST },
       { h: 8, min: 8, d: OST, clip: 'Trumpet', klang: 'tekiot', n: 'blaest' },
       { b: an + FLUEGELZEIT + 8 + i, d: OST },
+      ...(regel ? festtoene(s, an + FLUEGELZEIT + 8) : []),
       { w: [[178.6, M + s * 5], ...zurueck] },
     ]);
 }
@@ -2124,7 +2156,9 @@ function regulaererTag(t, feier) {
     segenBis = segenAb + min(60, max(14, S.segen.D * 0.2)),
     evarimAb = max(S.evarim.a, segenBis + 8),
     evarimBis = evarimAb + max(60, min(240, S.evarim.D * 0.8)),
-    lied = morgenlied(S.schir);
+    wasser = t.such(/^Nisuch HaMayim/),
+    lied = { ...morgenlied(S.schir), schale: !!wasser };
+  if (wasser) nisuchHaMajim(lied.singen - VOR_DEM_LIED, shabbat, t.licht - 60);
   const teil = S.lampen.a + max(S.lampen.D * 0.6, S.lampen.D - 330);
   tamid(
     S.bringen.a + S.bringen.D * 0.45,
@@ -2133,7 +2167,10 @@ function regulaererTag(t, feier) {
     S.schma.a + 8,
     'nw',
     !shabbat,
-    (i) => (i < 8 ? gliedplan(evarimAb, evarimBis, i, 1.6).zeit.nimmt + 1 : lied.singen - WEIN_VOR),
+    (i) =>
+      i < 8
+        ? gliedplan(evarimAb, evarimBis, i, 1.6).zeit.nimmt + 1
+        : lied.singen - WEIN_VOR - (wasser ? VOR_DEM_LIED : 0),
   );
   barkai(S.barkai);
   dischun(S.dischun.a, S.dischun.D);
@@ -2160,7 +2197,12 @@ function regulaererTag(t, feier) {
     const brot = t.such(/Lechem HaPanim ·/),
       P = mussafplan(S.musaf, mussafTeile, brot ? schalenBrennen(brot) + 8 : null),
       spaet = brot ? brot.D : S.musaf.D;
-    mussafLied = gesangZeiten(P.lied + (spaet > 1000 ? 30 : 8), min(300, max(190, P.zahl * 13)));
+    // An Sukkot sind es bis zu siebenundfünfzig Krüge: So lange singt man in längeren Abschnitten.
+    const lang = weindauer(P.zahl) + 12;
+    mussafLied =
+      lang > 200
+        ? gesangZeiten(P.lied + (spaet > 1000 ? 30 : 8), lang + 47, 3, lang)
+        : gesangZeiten(P.lied + (spaet > 1000 ? 30 : 8), min(300, max(190, P.zahl * 13)));
     mussafWein(P, mussafLied.singen);
     mussaf(P);
     frei = brot ? P.fertig : mussafLied.ende + 4;
@@ -2224,6 +2266,15 @@ function regulaererTag(t, feier) {
     frei = alle + 20;
   }
 
+  // Die Arawa zu ihrer Zeit, doch erst nach dem Mussaf (Sukka 4:5)
+  const zweige = t.such(/^Arava/);
+  if (zweige) {
+    const runden = tagesplan(t.iso).heb.day === 21 ? 7 : 1,
+      d = { a: max(zweige.a, frei + 10), D: zweige.D };
+    arawa(d, runden);
+    if (d.a > zweige.a) frei = arawaEnde(d, runden);
+  }
+
   const mittag = S.nachm.a - 300;
   gaenge(frei + 30, S.nachm.a - 5);
   if (!shabbat && !WACHT.opfert) korbanJachid(max(S.jachid.a, frei + 40), S.nachm.a, yomTov); // Private Korbanot verdrängen den Schabbat nicht (Temura 2:1)
@@ -2265,15 +2316,19 @@ function regulaererTag(t, feier) {
   }
 
   // Schabbat, Feste, besondere Tage
-  const { heb, fest } = tagesplan(t.iso),
+  const { fest } = tagesplan(t.iso),
     tu = (r, fn) => {
       const d = t.such(r);
       if (d) fn(d);
     };
   tu(/Lechem HaPanim ·/, lechemHaPanim);
   tu(/Mishmar-Wechsel/, mischmarWechsel);
-  tu(/Nisuch HaMayim/, nisuchHaMajim);
-  tu(/^Arava/, (d) => arawa(d, heb.day === 21 ? 7 : 1));
+  tu(/^Erev Shabbat · Ruf/, (d) => {
+    // Die letzten drei erst, wenn das Lied zum Tamid verklungen ist
+    const { a } = t.such(/^Erev Shabbat · Shabbat/),
+      still = lied2 && lied2.blasen < a + 12 ? lied2.ende + 5 : a;
+    rufeVorSchabbat(d.a, max(a, still));
+  });
   tu(/^Omer · Zubereitung/, omerNacht);
   tu(/^Backen der zwei Brote/, backeBrote);
   tu(/Kelim · Tevila/, (d) => kelimTewila(d.a, mittag));
@@ -2356,6 +2411,26 @@ export function zeigeSchawuot(zeug, zeit, titel, plan) {
   } else {
     setze(FESTRUNDEN.brote());
     schteHaLechem({ a: 1e5 });
+  }
+}
+/** Sukkot für die schnellen Stufen: der Zug mit dem Wasser bis zum Altar, der Umgang, die Rufe vor dem Schabbat */
+export function zeigeSukkot(zeug, zeit, titel, plan) {
+  const setze = ({ ab, dauer }) => beginne(zeug, { h: (1e5 + ab + (zeit % dauer)) / 3600, speed: 86400 }),
+    runden = plan.heb.day === 21 ? 7 : 1;
+  if (/^Nisuch/.test(titel)) {
+    const giesst = 1e5 + 500,
+      { ab, ruf } = wasserplan(giesst, plan.fest.shabbat),
+      von = plan.fest.shabbat ? ruf - 14 : ab - 4;
+    setze({ ab: von - 1e5, dauer: giesst + 24 - von });
+    nisuchHaMajim(giesst, plan.fest.shabbat);
+    gesang({ blasen: giesst - 40, los: giesst - 32, singen: giesst + VOR_DEM_LIED, teile: [[giesst + VOR_DEM_LIED, giesst + 60]], ende: giesst + 70, schale: true }); // prettier-ignore
+  } else if (/^Arava/.test(titel)) {
+    const d = { a: 1e5, D: 400 };
+    setze({ ab: 4, dauer: arawaEnde(d, runden) - 1e5 - 30 });
+    arawa(d, runden);
+  } else {
+    setze({ ab: -30, dauer: 110 });
+    rufeVorSchabbat(1e5, 1e5 + 60);
   }
 }
 export function baueTageslauf(zeug, uhr, liste) {

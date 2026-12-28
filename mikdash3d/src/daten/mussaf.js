@@ -14,7 +14,7 @@ const MUSAF = '^Musaf',
   ECKE_NO = [163.4, 62.2, 18.8],
   ECKE_SW = [134.6, 90.8, 18.8],
   JESOD = [133.6, 91.8, 16.8],
-  FEUER = [155.4, 80, 27.9];
+  FEUER = [155.4, 77, 27.9];
 /** Der Wein kommt am Schabbat erst nach den Schalen mit Lewona, sonst gleich nach dem Mehl. */
 const beimWein = (sek) => (tag) => (tag.schabbat && tag.mussaf ? [BROT, 60] : [MUSAF, sek]);
 

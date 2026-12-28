@@ -11,7 +11,7 @@ const PESSACH = '^Korban Pesach',
   NACHT = '^Omer · Zubereitung',
   MINCHA = '^Minchat HaOmer',
   LAMM = '^Keves HaOmer',
-  FEUER = [155.4, 80, 27.9],
+  FEUER = [155.4, 77, 27.9],
   scheni = ({ feste }) => feste.has('pesachsheni');
 
 // ---------- 14. Nissan: der Kohen in der Reihe ----------

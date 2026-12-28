@@ -894,7 +894,12 @@ export function mussafVon({ items }) {
       'Musaf Rosh Chodesh': 'rosch',
       'Musaf Pesach': 'pessach',
       'Musaf Shavuot': 'schawuot',
+      'Musaf Sukkot': 'sukkot', // dahinter stehen der Tag und die Zahl der Stiere
+      'Musaf Shemini Atzeret': 'schemini',
     },
+    welcher = (titel) => was[titel.replace(/ Tag \d.*/, '')],
     teile = items.filter((p) => /^Musaf/.test(p.titel));
-  return teile.length && teile.every((p) => was[p.titel]) ? teile.map((p) => ({ was: was[p.titel], tiere: p })) : null;
+  return teile.length && teile.every((p) => welcher(p.titel))
+    ? teile.map((p) => ({ was: welcher(p.titel), tiere: p }))
+    : null;
 }

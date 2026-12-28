@@ -33,7 +33,7 @@ export function erzeugeTorklang({ ton, ruf = () => {} }) {
     for (const [id, k] of jetzt) {
       erklungen.add(id);
       if (k.art === 'magrefa' && performance.now() - magrefa < NOCHMAL) continue;
-      ton.einmal(k.art, { x: k.x, y: k.y, z: k.z });
+      ton.einmal(k.art, { x: k.x, y: k.y, z: k.z, ...(k.laut && { laut: k.laut }) });
     }
   }
   const uhren = new Set();

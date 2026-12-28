@@ -90,7 +90,7 @@ function male(id, p, o = {}) {
     still = !s.clip && !p.geht,
     d = p.d + (still && s.d !== null && !s.starr && p.dauer > 6 ? schau(id, T) : 0);
   if (s.klang)
-    KLAENGE.push({ art: s.klang, seit: p.vor - (s.klangNach ?? 0.6), beginn: T - p.vor, x: p.x, y: p.y, z: hoehe(p.x, p.y) + p.hub + 3 }); // prettier-ignore
+    KLAENGE.push({ art: s.klang, seit: p.vor - (s.klangNach ?? 0.6), beginn: T - p.vor, x: p.x, y: p.y, z: (o.boden ?? hoehe(p.x, p.y)) + p.hub + 3, laut: s.laut }); // prettier-ignore
   // Gleich wird geblasen oder geworfen: Der Klang wird schon gerechnet.
   else if (prop === 'chazozra') KLAENGE.push({ art: 'tekiot' }, { art: 'tekia' });
   else if (prop === 'magrefa') KLAENGE.push({ art: 'magrefa' });

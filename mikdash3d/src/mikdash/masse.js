@@ -201,9 +201,31 @@ export function talhoehe(x, y) {
     nord = s(0, 200, BERG.y0 - y);
   let z = -8 - 52 * ost - 30 * sued - 14 * west * (1 - s(150, 420, BERG.x0 - x)) - 4 * nord;
   z += 128 * s(210, 520, x - BERG.x1) * (0.82 + 0.18 * Math.cos((y - 120) / 260));
+  // Um den Teich Schiloach ist der Boden eben.
+  const [px0, px1, py0, py1] = SCHILOACH.platz,
+    weg = Math.hypot(Math.max(px0 - x, 0, x - px1), Math.max(py0 - y, 0, y - py1)),
+    eben = 1 - s(0, 30, weg);
   z += d > 20 ? 3 * Math.sin(x * 0.021) * Math.cos(y * 0.017) + 1.6 * Math.sin(x * 0.051 + y * 0.043) : 0;
-  return z;
+  return z + (SCHILOACH.z - z) * eben;
 }
+/**
+ * Der Teich Schiloach südlich des Berges: Hier füllt man an Sukkot den goldenen Krug (Sukka 4:9). Stufen führen im Norden,
+ * Osten und Süden hinab; im Westen tritt das Wasser der Gichonquelle aus (II Könige 20:20; II Chronik 32:30).
+ * ANNAHME: Umriss, Zahl der Stufen und Ort. In Wirklichkeit liegt er mehr als doppelt so weit vom Berg entfernt.
+ */
+export const SCHILOACH = { x0: 176, x1: 224, y0: 626, y1: 646, z: -36, tritt: 1.2, stufen: 5, hoch: 0.5, tief: 3.6, wasser: 2.2, platz: [170, 230, 620, 650] }; // prettier-ignore
+/** Tiefe unter dem Platz ringsum, oder null, wo kein Becken ist */
+export function schiloachtiefe(x, y) {
+  const S = SCHILOACH;
+  if (x < S.x0 || x > S.x1 || y < S.y0 || y > S.y1) return null;
+  const stufe = Math.floor(Math.min(S.x1 - x, y - S.y0, S.y1 - y) / S.tritt) + 1;
+  return stufe > S.stufen ? S.tief : stufe * S.hoch;
+}
+/** Wo jemand das Wasser schöpft: auf der vierten Stufe, eine Handbreit über dem Wasserspiegel */
+export const SCHOEPFORT = [200, 630.3];
+/** Die Südwestecke der Mauer des Berges, hoch über der Stadt: »Zum Haus der Tekia« (Inschrift; Josephus, Bell. 4,9,12) */
+export const TEKIAHAUS = { x: BERG.x0 - 3, y: BERG.y1 + 3, z: 44, turm: BERG.y1 - 42 };
+
 /** Höhe des gezeichneten Talbodens: Er besteht aus Dreiecken über einem Netz von 30 Ellen. */
 export function talboden(x, y) {
   const x0 = -640 + 30 * Math.floor((x + 640) / 30),
@@ -218,7 +240,9 @@ export function standhoehe(x, y) {
   if (y > BERG.y1 + 6) {
     // vor den Chulda-Toren die Stufen hinab, daneben und darunter das Tal; der Fuß wechselt an der Kante von Stufe zu Stufe
     const t = y - BERG.y1 - 6.5,
-      stufen = Math.floor(t) + Math.min(1, (t - Math.floor(t)) / 0.6);
+      stufen = Math.floor(t) + Math.min(1, (t - Math.floor(t)) / 0.6),
+      becken = schiloachtiefe(x, y);
+    if (becken !== null) return SCHILOACH.z - becken;
     return Math.max(talboden(x, y), bergboden(x) - (Math.max(0, stufen) * (bergboden(x) + 16)) / 24);
   }
   if (x > MOKED.x0 && x < MOKED.x1 && y > MOKED.y0 && y < 0) return MOKED.z;
@@ -291,6 +315,8 @@ export const WEINPLATZ = [134.4, 88.85];
  * östlich für den Wein (Sukka 4:9). Durch ihre »Nase« läuft es auf den Altar und in
  * ein Loch (Raschi, Sukka 48b). Der tägliche Wein wird über den Rand zu den Löchern auf dem Jesod gegossen.
  */
+/** Der Holzstoß der großen Maaracha, im Osten auf dem Altar: [x0, y0, x1, y1] (Tamid 2:4). Größe: Annahme */
+export const MAARACHA = [153, 70, 162, 79];
 export const SCHALEN = {
   wasser: { x: 136.15, y: 90.35, stand: [136.0, 89.1] },
   wein: { x: 136.95, y: 90.35, stand: [137.5, 89.1] },

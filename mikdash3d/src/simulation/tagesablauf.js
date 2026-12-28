@@ -425,7 +425,7 @@ function schedule(p) {
       sr + 1.85,
       'Nisuch HaMayim',
       'altar',
-      'Wasser aus dem Shiloach: 3 Log im beigefügten Datenmodell.',
+      'Wasser aus dem Shiloach: 3 Log im beigefügten Datenmodell. Gegossen wird es zugleich mit dem Wein des Tamid am Morgen.',
       'Sukka 4:9',
       'priest',
     );
@@ -507,6 +507,25 @@ function schedule(p) {
     'guard',
   );
   const tomorrow = festInfo(addDays(p.iso, 1));
+  // »Am Rüsttag des Schabbat fügt man sechs hinzu« (Sukka 5:5; Rambam, Klei HaMikdasch 7:6). Uhrzeiten: Annahme
+  if (tomorrow.shabbat) {
+    put(
+      ss - 1.5,
+      'Erev Shabbat · Ruf zur Ruhe',
+      'watch',
+      'Drei Tekiot von der Mauer: Auf den Feldern hört man auf, die Läden schließen, man zündet die Lichter an.',
+      'Sukka 5:5; Shabbat 35b; Rambam Klei HaMikdash 7:6',
+      'priest',
+    );
+    put(
+      ss - 0.3,
+      'Erev Shabbat · Shabbat beginnt',
+      'watch',
+      'Tekia, Terua, Tekia, um Heiliges und Alltägliches zu trennen; dann ruht man.',
+      'Sukka 5:5; Shabbat 35b; Rambam Klei HaMikdash 7:6',
+      'priest',
+    );
+  }
   if (tomorrow.code.includes('omer'))
     put(
       ss + 0.75,

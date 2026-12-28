@@ -336,6 +336,10 @@ const HANDGRIFF = {
   becken: ['nehmen', 'misrak'],
   annehmen: ['nehmen', 'solet'],
   hagascha: ['beruehren'],
+  // Ist der Inhalt im Feuer, bleibt die leere Schale in den Händen.
+  ...Object.fromEntries(
+    ['komez-feuer', 'mehl', 'emurim', 'emurim-laemmer', 'fett-feuer'].map((id) => [id, [undefined, 'schale']]),
+  ),
   kemiza: ['kemiza'],
   'kidusch-komez': ['kidusch'],
   melika: ['melika'],
@@ -455,7 +459,7 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
   if (schritt.id === 'teni') formen.splice(0, 9, 'teni_leer');
   if (ERST_NEHMEN.has(schritt.id) && !tut) formen.splice(0);
   if (schritt.id === 'mehl') formen.splice(2); // zu Mehl der Nesachim gehört keine Lewona (Rambam, Maasse HaKorbanot 2:1)
-  if (schritt.id === 'komez-feuer') formen.splice(1, 2, 'komez_unten');
+  if (schritt.id === 'komez-feuer' && formen.length > 1) formen.splice(1, 2, 'komez_unten');
   if (GETEILT.has(schritt.id) && formen[0] === 'taube') formen[0] = 'taubenleib';
   if (['hasaa', 'mizui'].includes(schritt.id) && formen[0] === 'taube') formen[0] = 'taube_haengt';
   // Teni und Kus stehen noch da, bis man sie nimmt (Tamid 6:1).

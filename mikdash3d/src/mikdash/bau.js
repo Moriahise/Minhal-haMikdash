@@ -11,6 +11,7 @@ import {
   KELIM,
   KIDRON,
   LOECHER,
+  MAARACHA,
   MOKED,
   NASHIM,
   REIHE,
@@ -26,6 +27,7 @@ import {
 } from './masse.js';
 import { baueMikwen, freiVonBaeumen } from './mikwen.js';
 import { baueFeld, freiFuersFeld } from './feld.js';
+import { baueSchiloach, baueTekiahaus, freiFuersWasser, imSchiloach } from './schiloach.js';
 import { RESTORT, SCHALEN } from './blutdienst.js';
 import { KIJOR } from './geraetekarten.js';
 import { ORTE } from './orte.js';
@@ -252,6 +254,7 @@ function gelaende(m) {
     for (let j = 0; j < Y.length - 1; j++) {
       const [x, u, y, v] = [X[i], X[i + 1], Y[j], Y[j + 1]];
       if (x > BERG.x0 + 5 && u < BERG.x1 - 5 && y > BERG.y0 + 5 && v < BERG.y1 - 5) continue;
+      if (imSchiloach(x + 1, y + 1)) continue;
       const E = [
           [x, y],
           [x, v],
@@ -271,6 +274,7 @@ function gelaende(m) {
       }
     }
   baueFeld(m);
+  baueSchiloach(m);
   let s = 5;
   const z = () => ((s = (s * 16807) % 2147483647), s / 2147483647);
   for (let i = 0; i < 300; i++) {
@@ -297,7 +301,7 @@ function gelaende(m) {
       seed: 400 + i,
       k: 1.8 + z() * 0.9,
     };
-    if (!freiVonBaeumen(x, y)) m.fuege('baeume', baum);
+    if (!freiVonBaeumen(x, y) && !freiFuersWasser(x, y)) m.fuege('baeume', baum);
   }
 }
 
@@ -339,6 +343,7 @@ function tempelberg(m, { torOffen }) {
     tor(m, false, x, B.y1, 6, bergboden(x), -1, { offen: auf(x < 150 ? 'chulda-west' : 'chulda-ost') });
     treppe(m, x - 30, x + 30, B.y1 + 6, B.y1 + 30, -16, bergboden(x), 'n', 24);
   }
+  baueTekiahaus(m);
   tor(m, true, M, B.x0 - 6, 6, 10, 1, { offen: auf('kiponos') });
   tor(m, true, M, B.x1, 6, 0, -1, { offen: auf('schuschan') });
   // Tadi: zwei aneinander lehnende Steine statt eines Sturzes (Middot 2:3)
@@ -955,7 +960,7 @@ function altar(m, offen) {
   // Maarachot: Tapuach in der Mitte, große Maaracha im Osten, zweite im Südwesten (Tamid 2:2–5)
   const top = z + A.maaracha;
   m.ellipsoid(147, 76.5, top, 4, 4, 1.8, '#a59d92', 16, 7);
-  holzstoss(m, 153, 70, top, 9, 9, 4, '#7d5a3a');
+  holzstoss(m, MAARACHA[0], MAARACHA[1], top, MAARACHA[2] - MAARACHA[0], MAARACHA[3] - MAARACHA[1], 4, '#7d5a3a');
   holzstoss(m, 139.5, 84, top, 4, 4, 3, '#7d5a3a');
   holzstoss(m, 141, 64.5, top, 3, 3, 2, '#7d5a3a');
   // Marmortisch für die Glieder, Silbertisch für die Geräte, westlich der Rampe (Schekalim 6:4)

@@ -10,7 +10,7 @@ export const horn = (sx, sy) => ({
 });
 const TAG = '^Korbanot Yachid',
   BLUT = 'der das Blut empfängt',
-  FEUER = [155.4, 80.4, 27.9],
+  FEUER = [155.4, 77, 27.9],
   MAARACHA = [159.8, 78.3, 28.9], // wohin vom Sowew aus geworfen wird
   // Die Flecken an der Wand, wie in mikdash/vogeldienst.js; oben tritt man an den Rand des Sowew, sonst sieht man die Wand nur von der Kante.
   WAND_SW = [134, 91.5, 17.95],
