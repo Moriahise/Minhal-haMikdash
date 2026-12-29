@@ -2,6 +2,7 @@
 // Aufruf: node tests/wege.mjs (ohne Browser)
 import { erzeugeGelaende } from '../src/kern/gelaende.js';
 import { ausweichen, baueWege, erzeugeWege } from '../src/kern/wege.js';
+import * as K from '../src/mikdash/masse.js';
 import { ORTE } from '../src/mikdash/orte.js';
 import * as Z from '../src/mikdash/szene.js';
 
@@ -87,8 +88,8 @@ for (const [lage, g, w] of [
   ['rambam', RAMBAM, WR],
 ])
   for (const { id, name, pos } of ORTE) {
-    // im Tal, unten in der Stadt und hoch auf der Mauer: Dorthin führt noch kein Weg
-    if (['omerfeld', 'schiloach', 'tekiahaus'].includes(id)) continue;
+    // im Tal und hoch auf der Mauer: Dorthin führt noch kein Weg
+    if (['omerfeld', 'tekiahaus'].includes(id)) continue;
     let ziel = pos.slice(0, 2);
     if (lage === 'rambam' && id === 'gasit') ziel = [168, -10]; // wie die Schilder in bau.js
     if (lage === 'rambam' && id === 'parwa') ziel = [156, 144];
@@ -96,6 +97,13 @@ for (const [lage, g, w] of [
     if (hin) pruefe(`${name}: Ende am Ort`, Math.hypot(hin.at(-1)[0] - ziel[0], hin.at(-1)[1] - ziel[1]) < 3.5);
   }
 gehe('auf den Sowew, rings um den Altar', Z.CHULDA_O, [149, 61.5]);
+// Die Straße hinab zum Schiloach und zurück, um das Becken herum, quer über die Treppe
+gehe('vom Schiloach in den Hof', K.SCHOEPFORT, [122, 120]);
+gehe('vom Schiloach auf die andere Seite', K.SCHOEPFORT, [172, 1782]);
+gehe('vom Berg auf die Südwestseite des Teichs', [190, 380], [55, 1760]);
+gehe('quer über die Treppe', [165, 420], [215, 420]);
+gehe('von der Treppe auf die Straße', [165, 420], [190, 900]);
+gehe('vom westlichen Chulda-Tor auf die Straße', [110, 392], [190, 1000]);
 // Das Kodesch HaKodaschim bleibt verschlossen.
 for (const ziel of [[38, 67.5], [30, 60], [45, 75]]) pruefe('kein Weg ins Kodesch HaKodaschim', W.weg(Z.CHULDA_O, ziel) === null && !W.erreichbar([60, 67.5], ziel)); // prettier-ignore
 

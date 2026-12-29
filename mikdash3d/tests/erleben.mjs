@@ -60,7 +60,7 @@ const TEILE = {
       'mussaf-rosch-chodesch',
       ...['pessach-reihe', 'pessach-jisrael', 'mussaf-pessach', 'omer-schnitt', 'omer-darbringung'],
       ...['mussaf-schawuot', 'brote-backen', 'schte-halechem', 'bikkurim'],
-      ...['mussaf-sukkot', 'nisuch-hamajim', 'arawa', 'beit-haschoewa', 'mussaf-schemini-azeret'],
+      ...['mussaf-sukkot', 'nisuch-hamajim', 'goldenes-fass', 'arawa', 'beit-haschoewa', 'mussaf-schemini-azeret'],
     ].map((id) => [
       `${id} Telefon`,
       { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: (s, p) => festtagTelefon(id)(s, p) },
@@ -1619,7 +1619,7 @@ async function mitdienenTelefon(s, pruefe) {
   pruefe('Beenden räumt alles weg', !(await s.$('.er-fp')) && !(await s.$('.er-hand')));
 }
 // ---------- Schabbat, Rosch Chodesch, Pessach und Schawuot ----------
-const FESTTAG = { 'mussaf-schabbat': ['Mussaf am Schabbat', 12, '2026-06-13'], 'lechem-hapanim': ['Lechem HaPanim', 6, '2026-06-13'], 'mussaf-rosch-chodesch': ['Mussaf an Rosch Chodesch', 12, '2026-06-15'], 'pessach-reihe': ['Kohen · Korban Pessach', 9, '2027-04-21'], 'pessach-jisrael': ['Jisrael · Mein Pessach', 6, '2027-04-21'], 'mussaf-pessach': ['Kohen · Mussaf an Pessach', 12, '2027-04-22'], 'omer-schnitt': ['Bote des Beit Din', 6, '2027-04-22'], 'omer-darbringung': ['Kohen · Omer', 19, '2027-04-23'], 'mussaf-schawuot': ['Kohen · Mussaf an Schawuot', 12, '2027-06-11'], 'brote-backen': ['Kohen · Die zwei Brote backen', 8, '2027-06-10'], 'schte-halechem': ['Kohen · Schte HaLechem', 8, '2027-06-11'], bikkurim: ['Jisrael · Bikkurim', 7, '2027-06-13'], 'mussaf-sukkot': ['Kohen · Mussaf an Sukkot', 12, '2026-09-26'], 'nisuch-hamajim': ['Kohen · Nissuch HaMajim', 2, '2026-09-26'], arawa: ['Kohen · Arawa', 3, '2026-09-27'], 'beit-haschoewa': ['Kohen · Beit HaSchoewa', 2, '2026-09-26'], 'mussaf-schemini-azeret': ['Kohen · Mussaf an Schemini Azeret', 12, '2026-10-03'] }; // prettier-ignore
+const FESTTAG = { 'mussaf-schabbat': ['Mussaf am Schabbat', 12, '2026-06-13'], 'lechem-hapanim': ['Lechem HaPanim', 6, '2026-06-13'], 'mussaf-rosch-chodesch': ['Mussaf an Rosch Chodesch', 12, '2026-06-15'], 'pessach-reihe': ['Kohen · Korban Pessach', 9, '2027-04-21'], 'pessach-jisrael': ['Jisrael · Mein Pessach', 6, '2027-04-21'], 'mussaf-pessach': ['Kohen · Mussaf an Pessach', 12, '2027-04-22'], 'omer-schnitt': ['Bote des Beit Din', 6, '2027-04-22'], 'omer-darbringung': ['Kohen · Omer', 19, '2027-04-23'], 'mussaf-schawuot': ['Kohen · Mussaf an Schawuot', 12, '2027-06-11'], 'brote-backen': ['Kohen · Die zwei Brote backen', 8, '2027-06-10'], 'schte-halechem': ['Kohen · Schte HaLechem', 8, '2027-06-11'], bikkurim: ['Jisrael · Bikkurim', 7, '2027-06-13'], 'mussaf-sukkot': ['Kohen · Mussaf an Sukkot', 12, '2026-09-26'], 'nisuch-hamajim': ['Kohen · Nissuch HaMajim', 2, '2026-09-26'], 'goldenes-fass': ['Kohen · das goldene Fass', 4, '2026-09-25'], arawa: ['Kohen · Arawa', 3, '2026-09-27'], 'beit-haschoewa': ['Kohen · Beit HaSchoewa', 3, '2026-09-26'], 'mussaf-schemini-azeret': ['Kohen · Mussaf an Schemini Azeret', 12, '2026-10-03'] }; // prettier-ignore
 const festtagTelefon = (id) => async (s, pruefe) => {
   const [name, anzahl, iso] = FESTTAG[id];
   await s.evaluate((iso) => P.e.setDay(iso, 7), iso);

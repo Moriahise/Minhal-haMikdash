@@ -8,6 +8,8 @@ import {
   BERG,
   HEICHAL,
   HOEHE,
+  LEITER,
+  LEUCHTER,
   KELIM,
   KIDRON,
   LOECHER,
@@ -27,7 +29,14 @@ import {
 } from './masse.js';
 import { baueMikwen, freiVonBaeumen } from './mikwen.js';
 import { baueFeld, freiFuersFeld } from './feld.js';
-import { baueSchiloach, baueTekiahaus, freiFuersWasser, imSchiloach } from './schiloach.js';
+import {
+  baueChuldatreppe,
+  baueSchiloach,
+  baueStrasse,
+  baueTekiahaus,
+  freiFuersWasser,
+  imSchiloach,
+} from './schiloach.js';
 import { RESTORT, SCHALEN } from './blutdienst.js';
 import { KIJOR } from './geraetekarten.js';
 import { ORTE } from './orte.js';
@@ -242,7 +251,7 @@ function gelaende(m) {
   const X = [],
     Y = [];
   for (let v = -640; v <= 1150; v += 30) X.push(v);
-  for (let v = -640; v <= 1000; v += 30) Y.push(v);
+  for (let v = -640; v <= 2060; v += 30) Y.push(v);
   const farbe = (x, y, z) => (z < -45 ? '#b9b281' : '#c4b78a'),
     N = (x, y) => {
       const a = talhoehe(x + 4, y) - talhoehe(x - 4, y),
@@ -273,8 +282,34 @@ function gelaende(m) {
         [q, r, s].forEach((e, k) => m.data.splice(start + k * 10 + 3, 3, ...n[e]));
       }
     }
+  // Ringsum läuft das Land weit hinaus und dort auf eine Höhe; sonst ragte der Rand als Klippe auf.
+  const tief = Math.min(...X.flatMap((x) => Y.map((y) => talhoehe(x, y)))),
+    aussen = (x, y) => [255 + (x - 255) * 5, tief, 710 + (y - 710) * 4],
+    saum = (x, y, u, v) => {
+      const start = m.data.length;
+      m.quad(
+        [x, talhoehe(x, y), y],
+        aussen(x, y),
+        aussen(u, v),
+        [u, talhoehe(u, v), v],
+        farbe(x, y, -50),
+        BODEN,
+        [0, 1, 0],
+      );
+      const n = [N(x, y), [0, 1, 0], [0, 1, 0], N(x, y), [0, 1, 0], N(u, v)];
+      n.forEach((e, k) => m.data.splice(start + k * 10 + 3, 3, ...e));
+    };
+  for (let i = 0; i < X.length - 1; i++) {
+    saum(X[i + 1], Y[0], X[i], Y[0]);
+    saum(X[i], Y.at(-1), X[i + 1], Y.at(-1));
+  }
+  for (let j = 0; j < Y.length - 1; j++) {
+    saum(X[0], Y[j], X[0], Y[j + 1]);
+    saum(X.at(-1), Y[j + 1], X.at(-1), Y[j]);
+  }
   baueFeld(m);
   baueSchiloach(m);
+  baueStrasse(m);
   let s = 5;
   const z = () => ((s = (s * 16807) % 2147483647), s / 2147483647);
   for (let i = 0; i < 300; i++) {
@@ -302,6 +337,13 @@ function gelaende(m) {
       k: 1.8 + z() * 0.9,
     };
     if (!freiVonBaeumen(x, y) && !freiFuersWasser(x, y)) m.fuege('baeume', baum);
+  }
+  // Auf den Hängen zu beiden Seiten des Tals, das zum Schiloach hinabführt
+  for (let i = 0; i < 150; i++) {
+    const x = -420 + z() * 1150,
+      y = 800 + z() * 1120,
+      baum = { art: z() < 0.8 ? 'olive' : 'rund', x, y, z: talhoehe(x, y) - 0.3, seed: 500 + i, k: 1.8 + z() };
+    if (!freiFuersWasser(x, y)) m.fuege('baeume', baum);
   }
 }
 
@@ -341,7 +383,7 @@ function tempelberg(m, { torOffen }) {
   mauer(m, true, B.y0, B.y1, B.x1, 6, -70, 21.5, [[M, 10, 0, 20]]);
   for (const x of [110, 190]) {
     tor(m, false, x, B.y1, 6, bergboden(x), -1, { offen: auf(x < 150 ? 'chulda-west' : 'chulda-ost') });
-    treppe(m, x - 30, x + 30, B.y1 + 6, B.y1 + 30, -16, bergboden(x), 'n', 24);
+    baueChuldatreppe(m, x);
   }
   baueTekiahaus(m);
   tor(m, true, M, B.x0 - 6, 6, 10, 1, { offen: auf('kiponos') });
@@ -1410,10 +1452,7 @@ export function baueMikdash(o) {
   heichal(m, o);
   if (o.simcha) {
     // Goldene Leuchter mit vier Schalen und vier Leitern (Sukka 5:2)
-    for (const [x, y] of [
-      [250, 45],
-      [250, 90],
-    ]) {
+    for (const [x, y] of LEUCHTER) {
       const z = HOEHE.nashim;
       m.cylinder(x, y, z, 1.4, 1, F.gold, 14, 0.7, GOLDM);
       m.cylinder(x, y, z, 0.45, 50, F.gold, 12, 0.32, GOLDM);
@@ -1423,26 +1462,19 @@ export function baueMikdash(o) {
           s = Math.sin(a);
         m.beam([x, z + 47, y], [x + c * 3.2, z + 49.5, y + s * 3.2], 0.2, F.gold, 7, GOLDM);
         m.cylinder(x + c * 3.2, y + s * 3.2, z + 49.4, 0.5, 1, F.gold, 14, 1.2, GOLDM);
-        m.fuege('flammen', {
-          x: x + c * 3.2,
-          y: y + s * 3.2,
-          z: z + 50.1,
-          breite: 2.6,
-          hoehe: 4.6,
-          licht: i ? 0 : 13,
-        });
+        m.cylinder(x + c * 3.2, y + s * 3.2, z + 50.4, 1.06, 0.01, '#4a3510', 14, 1.06); // innen
         for (const q of [-0.5, 0.5])
           m.beam(
-            [x + c * 7 - s * q, z, y + s * 7 + c * q],
-            [x + c * 3.9 - s * q, z + 49.4, y + s * 3.9 + c * q],
+            [x + c * LEITER.unten - s * q, z, y + s * LEITER.unten + c * q],
+            [x + c * LEITER.oben - s * q, z + LEITER.hoch, y + s * LEITER.oben + c * q],
             0.09,
             F.zeder,
             5,
             HOLZ,
           );
-        for (let k = 0; k < 32; k++) {
-          const u = (k + 0.5) / 32,
-            r = 7 - 3.1 * u;
+        for (let k = 0; k < LEITER.sprossen; k++) {
+          const u = (k + 0.5) / LEITER.sprossen,
+            r = LEITER.unten - (LEITER.unten - LEITER.oben) * u;
           m.beam(
             [x + c * r - s * 0.5, z + 49.4 * u, y + s * r + c * 0.5],
             [x + c * r + s * 0.5, z + 49.4 * u, y + s * r - c * 0.5],

@@ -8,8 +8,9 @@ import { garbe, kuppa } from './feld.js';
 import { FORMEN } from './geraete.js';
 import { GEWUERZE } from '../daten/ketoret.js';
 import { JE_GEWUERZ, WERK } from './ketoretwerk.js';
-import { ALTAR, SCHALEN } from './masse.js';
+import { ALTAR, HOEHE, LEITER, SCHALEN } from './masse.js';
 import { fruchtkorb, haende as tenufaweg, stoss, zweibrot } from './schawuot.js';
+import { deckelort } from './sukkot.js';
 import { BRONZE, F, GOLDM, HOLZ, KALK, LEUCHT, SILBER, WASSER } from './stoffe.js';
 import { FLUEGELZEIT, nikanorGriff } from './torzeiten.js';
 import { VOGELWURF, VOGEL_UNTEN, spritzer, tropft, zeichneKopf, zeichneKropf, zeichneTaube } from './vogeldienst.js';
@@ -440,8 +441,11 @@ const HANDGRIFF = {
   'wasser-schoepfen': ['tauchen', 'krug_wasser'],
   'wasser-fass': ['tauchen', 'krug_wasser'],
   'arawa-stellen': ['hinstellen', 'weide'],
-  'leuchter-oel': ['reichen', 'krug_gold'],
-  'leuchter-licht': ['zeigen'],
+  'leuchter-oel': ['klettern', 'krug_gold'],
+  'leuchter-schale': ['giessen', 'krug_gold'],
+  'leuchter-licht': ['docht'],
+  'fass-fuellen': ['giessen', 'krug_wasser'],
+  'fass-deckel': ['deckel'],
   // Dienst am Tor (daten/leviim.js)
   oeffnen: ['tor'],
   schliessen: ['tor'],
@@ -765,7 +769,9 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
         p =
           wein || rest
             ? [mund[0] - sin(dorthin) * weit, mund[2] - 0.12, mund[1] - cos(dorthin) * weit]
-            : P(0.08, -0.38, 1.35);
+            : schritt.id === 'leuchter-schale'
+              ? P(0.08, -0.26, 0.98) // darunter ist gleich die Schale
+              : P(0.08, -0.38, 1.35);
       zeige(p, { kipp }, dorthin);
       if (/^(misrak|basich)/.test(formen[0])) beide([p[0], p[1] + 0.1, p[2]], 0.3);
       else {
@@ -1295,6 +1301,40 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
         breit = haeuft ? 0.95 - 0.5 * w : 0.3 + 0.65 * w,
         hand = (k) => hin([x + k * breit, y + 0.35 + 0.12 * cos(zeit * 2.4), z + (haeuft ? 0.22 : 0.1)], 2.05);
       arme(m, kamera, hand(-1), hand(1), false);
+    },
+    /** Die Linke greift von Sprosse zu Sprosse, die Rechte trägt den Krug (Sukka 52b) */
+    klettern() {
+      const paar = (2 * LEITER.hoch) / LEITER.sprossen,
+        n = (stand.z - HOEHE.nashim) / paar,
+        weiter = weich((n - Math.floor(n) - 0.7) / 0.3),
+        [f, y] = [0.62, HOEHE.nashim + (Math.floor(n) + weiter) * paar + paar * 1.75],
+        am = [stand.x + sin(d) * f - r[0] * 0.3, y, stand.y + cos(d) * f - r[2] * 0.3],
+        krug = P(0.36, -0.7 + schwank, 0.85);
+      zeige(krug);
+      arme(m, kamera, am, [krug[0], krug[1] + 0.1, krug[2]], false, { griff: [true, true] });
+    },
+    /** Den Docht aus abgetragenen Gürteln der Kohanim in das Öl legen (Sukka 5:3) */
+    docht() {
+      const w = weich(s / 2.2),
+        fort = weich((s - 4) / 1.4),
+        p = misch(
+          P(0.18, -0.6, 1),
+          hin(
+            schritt.schau.map((v, i) => v + (i === 2 ? 0.5 : 0)),
+            3.4,
+          ),
+          w,
+        );
+      if (s < 4) m.beam([p[0], p[1] - 0.34, p[2]], [p[0], p[1] + 0.05, p[2]], 0.035, '#e9e2cf', 6);
+      arme(m, kamera, null, misch(p, P(0.4, -1, 0.7), fort), false, { griff: [true, true] });
+    },
+    /** Den Deckel vom Boden nehmen und auf das goldene Fass legen; ihn selbst zeichnet sukkot.js */
+    deckel() {
+      const [x, y, z] = deckelort(s),
+        w = weich(s / 0.7),
+        weg = weich((s - 3.3) / 1.2),
+        am = (k) => misch(misch(P(k * 0.3, -1, 0.8), [x + r[0] * k * 0.44, z + 0.08, y + r[2] * k * 0.44], w), P(k * 0.4, -1.1, 0.6), weg); // prettier-ignore
+      arme(m, kamera, am(-1), am(1), false);
     },
     zeigen() {
       const w = weich(s / 0.8);

@@ -3,6 +3,8 @@
 //
 // ziel [Ost, Höhe, Süd] in Ellen wie in mikdash/orte.js; yaw 0 = von Osten, π/2 = von Süden.
 // hoch: was auf hochkant gehaltenen Schirmen anders ist.
+import { strassenhoehe } from '../../mikdash/masse.js';
+
 const KIJOR = {
     ziel: [133, 18, 113],
     abstand: 42,
@@ -57,9 +59,10 @@ const KIJOR = {
   OSTSEITE = { wie: 'gesamt', ziel: [364, 12, 210], abstand: 80, yaw: 2.75, pitch: 0.4 }, // den Weg im Osten hinauf
   FRAUENHOF = { wie: 'nashim', ziel: [262, 9, 67.5], abstand: 60, yaw: 0.35, pitch: 0.5 },
   // Sukkot: am Teich, am Wassertor von innen, an den silbernen Schalen; die Arawa von oben über alle vier Seiten
-  SCHILOACH = { wie: 'gesamt', ziel: [203, -36, 629], abstand: 34, yaw: 0.5, pitch: 0.36, hoch: { abstand: 42 } },
-  TALWEG = { wie: 'gesamt', ziel: [203, -30, 545], abstand: 70, yaw: 0.45, pitch: 0.3, hoch: { abstand: 90 } },
-  AUFWEG = { wie: 'gesamt', ziel: [196, -14, 442], abstand: 62, yaw: 0.6, pitch: 0.3, hoch: { abstand: 80 } },
+  SCHILOACH = { wie: 'gesamt', ziel: [172, -202, 1738], abstand: 34, yaw: 0.5, pitch: 0.36, hoch: { abstand: 42 } },
+  STRASSENBLICK = (y) => ({ wie: 'gesamt', ziel: [190, strassenhoehe(y) + 3, y], abstand: 76, yaw: 0.45, pitch: 0.24, hoch: { abstand: 96 } }), // prettier-ignore
+  STRASSE = [1590, 1290, 990, 690].map(STRASSENBLICK),
+  AUFWEG = { wie: 'gesamt', ziel: [192, -6, 425], abstand: 62, yaw: 0.6, pitch: 0.3, hoch: { abstand: 80 } },
   CHELWEG = { ziel: [230, 8, 162], abstand: 80, yaw: 1.2, pitch: 0.42, hoch: { abstand: 100 } },
   EMPFANG = { ziel: [126, 19, 133], abstand: 26, yaw: -0.95, pitch: 0.42, hoch: { abstand: 32 } },
   SCHALE = { ziel: [138, 26, 89], abstand: 20, yaw: 1.95, pitch: 0.42, hoch: { abstand: 25 } },
@@ -95,13 +98,29 @@ const BLICKE = [
   [
     /^Nisuch HaMayim/,
     SCHILOACH,
-    [36, TALWEG],
-    [74, AUFWEG],
-    [112, HALLE],
-    [178, OSTSEITE],
-    [286, CHELWEG],
-    [350, EMPFANG],
-    [398, SCHALE],
+    [44, STRASSE[0]],
+    [130, STRASSE[1]],
+    [234, STRASSE[2]],
+    [337, STRASSE[3]],
+    [440, AUFWEG],
+    [499, HALLE],
+    [565, OSTSEITE],
+    [673, CHELWEG],
+    [737, EMPFANG],
+    [785, SCHALE],
+  ],
+  [
+    /^Millui HeChavit/,
+    SCHILOACH,
+    [66, STRASSE[0]],
+    [167, STRASSE[1]],
+    [278, STRASSE[2]],
+    [390, STRASSE[3]],
+    [500, AUFWEG],
+    [556, HALLE],
+    [630, OSTSEITE],
+    [745, CHELWEG],
+    [812, EMPFANG],
   ],
   [/^Arava/, ARAWA],
   [/^Erev Shabbat ·/, MAUER],

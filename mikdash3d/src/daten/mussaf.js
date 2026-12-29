@@ -855,7 +855,8 @@ export const CHAZOZROT = {
       schau: [136.4, 90.3, 26],
       text: 'An Sukkot steht ihr auch oben. Neben euch fließen Wasser und Wein zugleich durch die silbernen Schalen.',
       tat: 'Blasen',
-      dabei: 'Drei Töne, während man das Wasser gießt.',
+      dabei:
+        'Drei Töne, während man das Wasser gießt. So zählt Rabbi Elieser ben Jaakow, und so entscheidet der Rambam.',
       spruch: 'וְתוֹקְעִין שָׁלֹשׁ עַל גַּבֵּי הַמִּזְבֵּחַ בְּשָׁעָה שֶׁמְּנַסְּכִין הַמַּיִם',
       quelle: 'Rambam, Klei HaMikdasch 7:6; Sukka 5:5',
       annahme: 'an welcher Stelle ihr dort steht',
@@ -968,7 +969,8 @@ export const CHAZOZROT = {
         'Auf den Feldern lässt man Pflug und Hacke liegen. Wer nah wohnt, wartet auf die, die weiter weg sind, und alle gehen zusammen hinein.',
       spruch: 'תְּקִיעָה רִאשׁוֹנָה נִמְנְעוּ הָעוֹמְדִים בַּשָּׂדוֹת מִלַּחֲרשׁ וּמִלַּעֲדֹר',
       quelle: 'Schabbat 35b; Rambam, Schabbat 5:18–19; Klei HaMikdasch 7:6',
-      annahme: 'der Ort: An dieser Ecke fand man einen Stein mit der Inschrift »Zum Haus der Tekia«',
+      annahme:
+        'der Ort, erschlossen: Unter dieser Ecke lag ein Stein mit der Inschrift »Zum Haus der Tekia«; verlangt ist nur eine Höhe, von der alle es hören',
     },
     {
       id: 'mauer-lichter',

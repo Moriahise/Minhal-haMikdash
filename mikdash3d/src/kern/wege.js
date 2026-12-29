@@ -3,7 +3,7 @@
 // Über den Berg liegt ein Netz von Wegpunkten, einer je zwei Ellen im Quadrat: dort, wo in seinem Feld am meisten Platz
 // ist. Verbunden sind Nachbarn, zwischen denen man gerade gehen kann. Gesucht wird mit A*; Entfernungen zu wenigen festen
 // Marken, einmal beim Aufbau berechnet, halten die Suche kurz. Danach wird geglättet. Wer wo stehen darf, steht hier nicht.
-import { BERG } from '../mikdash/masse.js';
+import { BERG, SCHILOACH, STRASSE } from '../mikdash/masse.js';
 import { MENSCH } from './gelaende.js';
 
 const FELD = 2, // Ellen
@@ -19,6 +19,7 @@ const FELD = 2, // Ellen
   MARKEN = 7,
   INSEL = 20, // so wenige Wegpunkte in einem engen Winkel zählen nur, wenn sonst keiner zu erreichen ist
   EILE = 1.05, // unter gleich guten Wegen geradewegs zum Ziel; kostet höchstens fünf Hundertstel an Länge
+  SCHWELLE = [190, 392], // oberste Stufe vor dem östlichen Chulda-Tor
   NAH = 3.5; // so weit darf ein Ziel in einem Hindernis stecken (Kammertür, Gerät), damit der Platz davor gilt
 // Nachbarn, je zwei gegenüberliegende hintereinander
 const RICHTUNG = [
@@ -433,10 +434,62 @@ export function* baueWege(G) {
   }
 
   /**
+   * Draußen vor dem Chulda-Tor liegt kein Netz: Dort geht man die Treppe und die Straße hinab bis zum Teich, geradeaus oder
+   * um eine Ecke des Beckens. Liefert die Punkte von p bis zur obersten Stufe vor dem Tor; hinab = über den Fuß der Treppe.
+   */
+  function herauf(p, hinab = false) {
+    const Q = SCHILOACH,
+      ecken = [[Q.x1 + 8, Q.y0 - 8], [Q.x1 + 8, Q.y1 + 8], [Q.x0 - 8, Q.y1 + 8], [Q.x0 - 8, Q.y0 - 8]], // prettier-ignore
+      fuss = [190, STRASSE.y1 + 4],
+      frei = (a, b) => linie(...a, ...b, MENSCH.r) < Infinity;
+    const oben = [190, STRASSE.y0 + 4];
+    if (!hinab && frei(p, SCHWELLE)) return [p, SCHWELLE];
+    if (p[1] < STRASSE.y1 && frei(p, oben)) return [p, oben, SCHWELLE];
+    let best = frei(p, fuss) ? [p] : null,
+      kurz = best ? Math.hypot(p[0] - fuss[0], p[1] - fuss[1]) : Infinity;
+    if (!best)
+      for (let i = 0; i < 4; i++) {
+        if (!frei(p, ecken[i])) continue;
+        for (const s of [1, -1]) {
+          const w = [p];
+          let j = i;
+          for (; ; j = (j + s + 4) % 4) {
+            w.push(ecken[j]);
+            if (frei(ecken[j], fuss) || w.length > 5) break;
+          }
+          const l = strecke([...w, fuss]);
+          if (w.length < 6 && l < kurz) [best, kurz] = [w, l];
+        }
+      }
+    return best && [...best, fuss, oben, SCHWELLE];
+  }
+  const draussen = ([, y]) => y > SCHWELLE[1] + 1;
+  /**
    * Weg von a nach b als Punkte [x, y], begehbar mit bewege; null, wenn es keinen gibt. Liegt ein Ende knapp in einem
    * Hindernis (Kammertür, Gerät), beginnt oder endet der Weg davor.
    */
   function weg(a, b) {
+    if (!draussen(a) && !draussen(b)) return wegOben(a, b);
+    const [p, q] = [platzBei(a), platzBei(b)];
+    if (!p || !q) return null;
+    if (draussen(a) && draussen(b)) {
+      if (linie(...p, ...q, MENSCH.r) < Infinity) return [p, q];
+      const [u, v] = [herauf(p, true), herauf(q, true)];
+      if (!u || !v) return null;
+      // bis zur ersten Ecke, die beide Wege gemeinsam haben
+      const gleich = (e, g) => e[0] === g[0] && e[1] === g[1],
+        k = u.findIndex((e) => v.some((g) => gleich(e, g))),
+        l = v.findIndex((g) => gleich(u[k], g));
+      return glaette([...u.slice(0, k + 1), ...v.slice(0, l).reverse()]);
+    }
+    const hinauf = draussen(a),
+      aussen = herauf(hinauf ? p : q),
+      innen = aussen && wegOben(SCHWELLE, hinauf ? q : p);
+    if (!innen) return null;
+    const w = [...aussen, ...innen.slice(1)];
+    return hinauf ? w : w.reverse();
+  }
+  function wegOben(a, b) {
     const p = platzBei(a),
       q = p && platzBei(b);
     if (!q) return null;
@@ -468,6 +521,7 @@ export function* baueWege(G) {
     return punkte;
   }
   function erreichbar(a, b) {
+    if (draussen(a) || draussen(b)) return !!weg(a, b);
     const p = platzBei(a),
       q = p && platzBei(b);
     if (!q) return false;

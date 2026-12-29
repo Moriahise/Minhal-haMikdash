@@ -188,9 +188,11 @@ const FLAECHEN = {
   nashim: ({ x, y }) => stufe(x, y) === 'nashim' && 28,
   soreg: ({ x, y }) => hofBei(x, y) === 'berg' && 45,
   siegel: ({ x, y }) => Math.hypot(376.5 - x, 115 - y) < 16 && 10,
-  stoa: ({ x, y }) => Math.min(x + 100, 400 - x, y + 115, 385 - y) < 32 && 20,
+  stoa: ({ x, y }) => y < 392 && Math.min(x + 100, 400 - x, y + 115, 385 - y) < 32 && 20,
 };
 function ortVorAugen({ auge: [x, , y], d }) {
+  // draußen im Süden: auf der Treppe und der oberen Straße das Tor, weiter unten der Teich
+  if (y > 392 && x > 30 && x < 250) return ORT.get(y < 1080 ? 'chulda' : 'schiloach');
   const hier = hofBei(x, y);
   const geraet = geraetVor([x, y], d);
   if (geraet) return geraet;

@@ -248,7 +248,7 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
         [399, 407, 60, 75], // Osttor des Berges
         [42, 50, -14, -4.5], // Kammer, in der die zwei Brote gebacken werden (Middot 1:6)
         [185, 195, 464, 476], // Weg aus dem Süden herauf zum Chulda-Tor: Bikkurim
-        [196, 220, 616, 631], // am Schiloach: Die Stadt ringsum ist noch nicht gebaut
+        [170, 198, 1706, 1742], // am Schiloach: Die Stadt ringsum ist noch nicht gebaut
         [550, 562, 376, 392], // Weg vom Gerstenfeld im Tal des Kidron zur Stadt
       ];
       // rand: Zwischen zwei Abtastungen (0,5 s) geht eine Figur bis zu drei Ellen weit.

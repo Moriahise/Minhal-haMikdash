@@ -405,11 +405,15 @@ ihr Tier; am achten Tag steht ein Stier allein. Am Werktag schöpft ein Kohen am
 Schabbat aus dem goldenen Fass am Wassertor. Wasser und Wein fließen zugleich durch die zwei silbernen Schalen
 (`mikdash/sukkot.js`). Die Arawa steht rings um den Altar, einmal am Tag geht man herum, am siebten Tag siebenmal. In den Nächten
 tanzt man bis zum Hahnenruf. Die Tekiot zählen wie beim Rambam: 21 am gewöhnlichen Tag, 42 an Chol HaMoed, 48 am Rüsttag des
-Schabbat in Sukkot. Neu sind fünf Rollen (`daten/sukkot.js`), sieben weitere Orte für die Trompeten, sechs Dienstblätter und zwei
+Schabbat in Sukkot. Am Rüsttag dieses Schabbat füllt man am Schiloach das goldene Fass und trägt es zugedeckt an einer Stange in die
+Kammer; vor jeder Nacht des Wasserschöpfens steigen acht junge Kohanim mit Öl auf die Leitern der Leuchter. Neu sind sechs Rollen (`daten/sukkot.js`), sieben weitere Orte für die Trompeten, sechs Dienstblätter und zwei
 Orte, der Schiloach und das Haus der Tekia. Belegtes und Annahmen: [`QUELLEN.md`](QUELLEN.md), »Sukkot und Schemini Azeret«.
 
-**Für später notiert:** das Füllen des goldenen Fasses am Rüsttag; der Schiloach an seinem wirklichen Ort und der Weg zu Fuß dorthin,
-sobald es die Stadt gibt. Ebenso die Heiligung des Neumonds mit den Zeugen in Bet Jaasek (Rosch HaSchana 2:5–7), sobald es die Stadt
+**Schiloach an seinem Ort:** Der Teich liegt jetzt rund 630 Meter südlich der Mauer und gut hundert Meter tiefer. Eine Straße mit
+Stufen führt von ihm zur Treppe am östlichen Chulda-Tor; man kann sie ganz gehen (`mikdash/schiloach.js`, `kern/wege.js`).
+
+**Für später notiert:** die Häuser zu beiden Seiten der Straße, sobald es die Stadt gibt; in der Welt des künftigen Tempels der Strom
+unter der Schwelle (Jecheskel 47; Middot 2:6). Ebenso die Heiligung des Neumonds mit den Zeugen in Bet Jaasek (Rosch HaSchana 2:5–7), sobald es die Stadt
 gibt.
 
 ### Regeln für jeden Mussaf

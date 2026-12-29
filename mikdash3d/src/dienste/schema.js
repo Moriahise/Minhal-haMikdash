@@ -240,7 +240,7 @@ const ORTSLISTE = {
   'chel-ost': ['im Chel, vor dem Osttor der Ezrat Naschim', 334, 73],
   'soreg-ost': ['vor dem Soreg, im Osten', 359, M],
   omerfeld: ['auf dem Gerstenfeld im Tal des Kidron', 588, 214, 'land'], // Tosefta Menachot 10:5; Eruwin 23b
-  // Sukkot (schiloach.js, sukkot.js): der Teich liegt im Bild näher am Berg als in Wirklichkeit
+  // Sukkot (schiloach.js, sukkot.js): der Teich am Ende der Stufenstraße, rund 630 m vor den Chulda-Toren
   schiloach: ['auf den Stufen des Schiloach, unten in der Stadt', ...SCHOEPFORT, 'jerusalem'], // Sukka 4:9
   schalen: ['oben auf dem Altar, an der südwestlichen Ecke, bei den zwei silbernen Schalen', ...SCHALEN.wasser.stand],
   'altar-seiten': ['an den Seiten des Altars', 148.4, 57.4], // Sukka 4:5

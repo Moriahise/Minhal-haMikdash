@@ -61,6 +61,7 @@ export const DIENSTE = [
   [/^Backen der/, li('K:NIG-20')],
   [/^Bikkurim/, li('K:NIG-137 bikkurim')],
   [/Nisuch HaMayim/, li('G:SED-68 N:SUK-08')],
+  [/^Millui HeChavit/, li('G:SED-68 N:SUK-08')],
   [/^Arava/, li('G:SED-69 N:SUK-09')],
   [/Simchat Beit HaSho/, li('G:SED-71')],
   [/^Erev Shabbat ·/, li('G:SED-46')], // die sechs Töne am Rüsttag (Sukka 5:5)

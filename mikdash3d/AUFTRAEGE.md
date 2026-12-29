@@ -315,8 +315,12 @@ Karten, Lieder, Blicke und Plätze.
 **Danach** 5.6 d: Sukkot und Schemini Azeret (`mikdash/sukkot.js`, `mikdash/schiloach.js`), fünf Rollen (`daten/sukkot.js`), die
 Trompeten auch an den Toren, beim Wasser und am Rüsttag des Schabbat, sechs Dienstblätter (`mussaf-sukkot`, `nisuch-hamajim`,
 `arawa`, `simchat-beit-haschoewa`, `mussaf-schemini-azeret`, `tekiot`), zwei Orte, Karten, Blicke und Plätze. Die Zahl der Töne prüft
-`tests/mussaf.mjs`: 21, 27, 30, 42 und 48. Beim Mincha-Opfer landet die Handvoll jetzt im Feuer. Als Nächstes 5.6 e, Rosch HaSchana
-und Jom Kippur.
+`tests/mussaf.mjs`: 21, 27, 30, 42 und 48. Beim Mincha-Opfer landet die Handvoll jetzt im Feuer.
+
+**Nachtrag zu 5.6 d, am dritten Tempel ausgerichtet** (Auftrag vom 28. Dezember 2026): der Schiloach an seinem Ort mit der begehbaren
+Stufenstraße; das goldene Fass am Rüsttag als eigener Dienst und eigene Rolle; das Öl auf den Leitern der Leuchter mit der neuen
+Bewegung `Klettern`; drei Töne auf dem Altar als Entscheidung nach dem Rambam statt als Annahme; der Ort der sechs Töne als
+erschlossen bezeichnet, mit seinen zwei Zeugnissen. Als Nächstes 5.6 e, Rosch HaSchana und Jom Kippur.
 
 **Berichtigung vom 28. Dezember 2026: Ausgießen und Trompeten.** Der Wein fällt in das vordere der zwei Löcher auf dem Jesod, der
 Rest des Blutes in das hintere (`masse.js`, `LOECHER`); vorher landete der Strahl gut zwei Ellen daneben. An Sukkot läuft es aus

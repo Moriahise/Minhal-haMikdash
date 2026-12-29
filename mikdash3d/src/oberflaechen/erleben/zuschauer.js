@@ -27,6 +27,8 @@ const KOMMEN = zu(131, 125, 160, 130), // die Kohanim kommen aus ihrer Kammer im
   HOLZ = zu(290, 33, 300, 20),
   GASIT = zu(170.2, 137.6, 176, 146),
   WAND = zu(181, 368, 190, 381),
+  /** Am Rand der Straße vom Schiloach, den Heraufkommenden zugewandt */
+  AN_DER_STRASSE = (y) => zu(196, y - 14, 190, y + 14, -0.12),
   SCHALEN = zu(124, 112, 138, 90, 0.2), // die silbernen Schalen oben an der Südwestecke
   SCHWINGEN = zu(173.6, 66.6, 169.4, 73, -0.08),
   LESUNG = zu(167.4, 77.4, 169.8, 85, -0.06);
@@ -62,7 +64,8 @@ const PLAETZE = [
   [/^Mishmar/, zu(133, 31, 117, 14), [70, zu(127, 113, 112, 126)]],
   // Sukkot: am Teich, dann am Wassertor und unten an der Südwestecke; an der Arawa, wo sie hereinkommen, und im Nordosten
   [/^Nisuch HaMayim · Schabbat/, zu(130, 120, 121, 131), [18, SCHALEN]],
-  [/^Nisuch HaMayim/, zu(209, 622, 200, 630, -0.1), [36, zu(186.2, 391.6, 199, 425, -0.3)], [120, zu(200, 356, 192, 366)], [350, zu(130, 120, 124, 131)], [396, SCHALEN]], // prettier-ignore
+  [/^Nisuch HaMayim/, zu(184, 1734, 172, 1741, -0.1), [48, AN_DER_STRASSE(1560)], [120, AN_DER_STRASSE(1200)], [240, AN_DER_STRASSE(850)], [360, AN_DER_STRASSE(500)], [468, zu(186.2, 391.6, 199, 425, -0.3)], [507, zu(200, 356, 192, 366)], [737, zu(130, 120, 124, 131)], [783, SCHALEN]], // prettier-ignore
+  [/^Millui HeChavit/, zu(184, 1734, 172, 1741, -0.1), [66, AN_DER_STRASSE(1560)], [140, AN_DER_STRASSE(1200)], [270, AN_DER_STRASSE(850)], [400, AN_DER_STRASSE(500)], [520, zu(186.2, 391.6, 199, 425, -0.3)], [562, zu(200, 356, 192, 366)], [800, zu(130, 120, 121, 132)]], // prettier-ignore
   [/^Arava/, zu(139, 119, 126, 130), [30, zu(125, 109, 131, 85)], [92, zu(179, 46, 165, 63)]],
   [/^Erev Shabbat ·/, zu(-72, 354, -103, 388, 0.7)],
   [/^Simchat/, zu(285, 67.5, 200, 67.5)],

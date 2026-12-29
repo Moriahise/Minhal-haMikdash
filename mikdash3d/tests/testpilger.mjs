@@ -196,8 +196,8 @@ const ZIELE = (kammern) => [
   ...MUSS.map(([name, x, y, , wo]) => [name, x, y, wo === 'haus']),
   ...ORTE_ZU_FUSS.map((o) => ['Erleben: ' + o.name, o.ort[0], o.ort[1], imHaus(...o.ort)]),
   ...Object.entries(ORTE)
-    // das Tauchbad liegt unter dem Beit HaMoked, das Feld des Omer im Tal, der Teich in der Stadt, das Haus der Tekia oben
-    // auf der Mauer; dorthin führt kein Weg
+    // das Tauchbad liegt unter dem Beit HaMoked, das Feld des Omer im Tal, das Haus der Tekia oben
+    // auf der Mauer; dorthin führt kein Weg. Den Weg zum Schiloach, südlich dieser Karte, geht tests/wege.mjs.
     .filter(([id]) => !GESCHLOSSEN[id] && !['tewila', 'omerfeld', 'schiloach', 'tekiahaus'].includes(id))
     .map(([id, o]) => ['Dienstblatt: ' + id, o.x, o.y, imHaus(o.x, o.y)]),
 ];
@@ -441,7 +441,8 @@ function erkunde(
     const [x, y] = L.xy(p),
       w = inMauer(x, y, offen);
     if (w) S.melde('Mauer', `${ort(x, y)}: Ein Mensch kann in »${w}« stehen, Boden ${n2(L.hoch[p])}`, w);
-    if (x < BERG.x0 - 8 || x > BERG.x1 + 8 || y < BERG.y0 - 8 || y > BERG.y1 + 8)
+    const treppe = y > BERG.y1 && x > 160 && x < 220; // am östlichen Chulda-Tor geht es hinab in die Stadt
+    if (x < BERG.x0 - 8 || x > BERG.x1 + 8 || y < BERG.y0 - 8 || (y > BERG.y1 + 8 && !treppe))
       S.melde('Hinaus', `${ort(x, y)} liegt außerhalb des Modells und ist begehbar`, gegend(x, y));
   }
 

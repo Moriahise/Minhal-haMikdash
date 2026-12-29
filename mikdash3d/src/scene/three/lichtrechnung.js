@@ -27,21 +27,32 @@ export function raster(ab, bis, z) {
 export function dichte(orte, { ab, z, n }) {
   const flaeche = new Float32Array(n[0] * n[1] * n[2]),
     [nx, ny, nz] = n;
-  for (let i = 0; i < orte.length; i += 9) {
-    const ax = orte[i],
-      ay = orte[i + 1],
-      az = orte[i + 2],
-      ux = orte[i + 3] - ax,
-      uy = orte[i + 4] - ay,
-      uz = orte[i + 5] - az,
-      vx = orte[i + 6] - ax,
-      vy = orte[i + 7] - ay,
-      vz = orte[i + 8] - az;
+  const bis = n.map((k, a) => ab[a] + k * z),
+    daneben = (a, p, q, r) => Math.max(p, q, r) < ab[a] || Math.min(p, q, r) > bis[a];
+  /** Verteilt ein Dreieck auf die Zellen. Was neben dem Raster liegt, fällt weg; großes Gelände wird dafür geviertelt. */
+  function lege(ax, ay, az, bx, by, bz, cx, cy, cz) {
+    if (daneben(0, ax, bx, cx) || daneben(1, ay, by, cy) || daneben(2, az, bz, cz)) return;
+    const ux = bx - ax,
+      uy = by - ay,
+      uz = bz - az,
+      vx = cx - ax,
+      vy = cy - ay,
+      vz = cz - az;
     const F = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
-    if (F < 1e-6) continue;
+    if (F < 1e-6) return;
     const lang = Math.max(Math.hypot(ux, uy, uz), Math.hypot(vx, vy, vz), Math.hypot(ux - vx, uy - vy, uz - vz)),
-      k = Math.max(1, Math.ceil(lang / (z * 0.45))),
-      stueck = F / (k * k) / (z * z);
+      k = Math.max(1, Math.ceil(lang / (z * 0.45)));
+    if (k > 200) {
+      const [dx, dy, dz] = [(ax + bx) / 2, (ay + by) / 2, (az + bz) / 2],
+        [ex, ey, ez] = [(bx + cx) / 2, (by + cy) / 2, (bz + cz) / 2],
+        [gx, gy, gz] = [(cx + ax) / 2, (cy + ay) / 2, (cz + az) / 2];
+      lege(ax, ay, az, dx, dy, dz, gx, gy, gz);
+      lege(dx, dy, dz, bx, by, bz, ex, ey, ez);
+      lege(gx, gy, gz, ex, ey, ez, cx, cy, cz);
+      lege(dx, dy, dz, ex, ey, ez, gx, gy, gz);
+      return;
+    }
+    const stueck = F / (k * k) / (z * z);
     // Schwerpunkte der k² Teildreiecke
     for (let a = 0; a < k; a++)
       for (let b = 0; b < k - a; b++)
@@ -54,6 +65,8 @@ export function dichte(orte, { ab, z, n }) {
           if (x >= 0 && y >= 0 && q >= 0 && x < nx && y < ny && q < nz) flaeche[x + nx * (y + ny * q)] += stueck;
         }
   }
+  for (let i = 0; i < orte.length; i += 9)
+    lege(orte[i], orte[i + 1], orte[i + 2], orte[i + 3], orte[i + 4], orte[i + 5], orte[i + 6], orte[i + 7], orte[i + 8]); // prettier-ignore
   // Eine Fläche quer durch die Zelle deckt sie ganz; Kleinteile dämpfen nur.
   for (let i = 0; i < flaeche.length; i++) flaeche[i] = flaeche[i] > 0.6 ? 1 : flaeche[i] * flaeche[i] * 1.6;
   return flaeche;

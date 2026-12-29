@@ -19,10 +19,13 @@ import {
   ULAMSTUFEN,
   WAND,
   bergboden,
+  chuldahoehe,
   standhoehe,
   talboden,
   SCHALEN,
+  CHULDATREPPE,
   SCHILOACH,
+  STRASSE,
   TEKIAHAUS,
 } from '../mikdash/masse.js';
 import { baueKammern, kammeroeffnungen, schiroeffnungen } from '../mikdash/kammern.js';
@@ -31,13 +34,13 @@ import { PFORTE, istOffen } from '../mikdash/tore.js';
 export const MENSCH = { r: 0.6, h: 3.5, stufe: 1 }; // Halbmesser, Größe, höchste Stufe (Middot 2:6)
 /** So weit kann man um das Feld des Omer gehen; es liegt nach mikdash/feld.js auf x 560 … 622, y 146 … 274 */
 const FELDRAND = { x0: 540, x1: 642, y0: 126, y1: 294 };
-/** Ebenso um den Teich Schiloach (mikdash/schiloach.js) */
-const TEICHRAND = { x0: 156, x1: 244, y0: 606, y1: 664 };
+/** Ebenso um den Teich Schiloach (mikdash/schiloach.js); hinab führen die Treppe am östlichen Chulda-Tor und die Straße. */
+const TEICHRAND = { x0: 40, x1: 240, y0: 1692, y1: 1830 };
 const M = ASARA.mitte,
   FEIN = 1e-6, // Rechenspiel, damit Anliegen nicht als Anstoßen gilt
   ZELLE = 2, // Raster der Hindernisse
   VORRAT = 1, // so weit reicht jede Rasterzelle über sich hinaus: bis zu diesem Halbmesser genügt eine Zelle
-  LANDUNG = BERG.y1 + 7; // oberste Stufe vor den Chulda-Toren; weiter hinaus reicht das begehbare Modell nicht
+  LANDUNG = BERG.y1 + 7; // oberste Stufe vor den Chulda-Toren; vor dem westlichen reicht das begehbare Modell nicht weiter
 const HIMMEL = 200; // höher als alles Gebaute
 /** Wer an einer Kante zurückgehalten wird, die höher ist als eine Stufe, berührt nichts Gebautes, sondern diese Kante. */
 export const KANTE = Object.freeze({ art: 'kante', was: 'Absatz, höher als eine Stufe' });
@@ -178,16 +181,17 @@ function baue({ torOffen, kammern, simcha }) {
     mauer(w, true, B.y0, B.y1, B.x0 - 6, 6, -60, hoch, [[M, TOR.b, 10, 30]]);
     mauer(w, true, B.y0, B.y1, B.x1, 6, -70, ost, [[M, TOR.b, 0, 20]]);
     for (const [id, name, x] of CHULDA) {
-      platte(x - TOR.b / 2, x + TOR.b / 2, B.y1 + 6, LANDUNG + 1, bergboden(x)); // oberste Stufe der Treppe draußen
+      if (x < 150)
+        platte(x - TOR.b / 2, x + TOR.b / 2, B.y1 + 6, LANDUNG + 1, bergboden(x)); // oberste Stufe der Treppe draußen
+      else platte(x - CHULDATREPPE.halb, x + CHULDATREPPE.halb, B.y1 + 6, CHULDATREPPE.y0, bergboden(x));
       tor(id, name, false, x, B.y1, 6, bergboden(x), -1);
     }
     tor('kiponos', 'Tor Kiponos', true, M, B.x0 - 6, 6, 10, 1);
     tor('schuschan', 'Osttor · Schuschan', true, M, B.x1, 6, 0, -1);
     tor('tadi', 'Tor Tadi', false, 150, B.y0 - 6, 6, 9, 1, { sonst: false }); // »ohne gewöhnlichen Gebrauch«, Middot 1:3
     platte(145, 155, B.y0, B.y0 + 1, bergboden(150)); // die Schwelle liegt hier eine Elle tiefer unter dem Pflaster
-    // Rand des Modells. Vor den Chulda-Toren führen im Bild 24 Stufen von mehr als einer Elle hinab; begehbar ist nur die
-    // oberste vor der Öffnung, denn dort erscheinen die Pilger.
-    const rand = (x0, x1, y0, y1) => quader('Rand des Modells', x0, x1, y0, y1, -HIMMEL, HIMMEL),
+    // Rand des Modells. Vor dem westlichen Chulda-Tor ist nur die oberste Stufe vor der Öffnung begehbar.
+    const rand = (x0, x1, y0, y1) => quader('Rand des Modells', x0, x1, y0, y1, -2 * HIMMEL, HIMMEL), // der Teich liegt über zweihundert Ellen tiefer
       weit = 2000;
     rand(-weit, weit, -weit, B.y0 - 6);
     rand(-weit, B.x0 - 6, -weit, weit);
@@ -197,20 +201,72 @@ function baue({ torOffen, kammern, simcha }) {
     rand(F.x1, weit, -weit, weit);
     rand(F.x0, F.x1, -weit, F.y0);
     rand(F.x0, F.x1, F.y1, weit);
-    // Südlich der Treppen ebenso nur der Teich Schiloach
+    // Im Süden führt vom östlichen Tor die Treppe hinab, dann die Straße bis zum Teich Schiloach.
     const S0 = LANDUNG + MENSCH.r + 0.01,
-      Q = TEICHRAND;
-    rand(-weit, weit, S0, Q.y0);
+      Q = TEICHRAND,
+      C = CHULDATREPPE;
+    rand(-weit, 190 - C.halb, S0, C.y1);
+    rand(190 + C.halb, weit, S0, C.y1);
+    rand(-weit, STRASSE.x0, C.y1, Q.y0);
+    rand(STRASSE.x1, weit, C.y1, Q.y0);
     rand(-weit, Q.x0, Q.y0, weit);
     rand(Q.x1, weit, Q.y0, weit);
     rand(Q.x0, Q.x1, Q.y1, weit);
-    quader('Mauer am Schiloach', SCHILOACH.x0 - 2, SCHILOACH.x0, SCHILOACH.y0, SCHILOACH.y1, -60, SCHILOACH.z + 5.8);
+    quader(
+      'Mauer am Schiloach',
+      SCHILOACH.x0 - 2,
+      SCHILOACH.x0,
+      SCHILOACH.y0,
+      SCHILOACH.y1,
+      SCHILOACH.z - 20,
+      SCHILOACH.z + 5.8,
+    );
+    // Wangen der Treppe und Brüstungen der Straße, abgestuft wie gezeichnet (mikdash/schiloach.js)
+    for (let y = B.y1 + 6; y < C.y1 - 0.1; y += 6) {
+      const bis = Math.min(C.y1, y + 6);
+      for (const [t, seite] of [
+        [190, 0],
+        [190, 1],
+        [110, 1],
+      ]) {
+        // prettier-ignore
+        const a = seite ? t + C.halb : t - C.halb - 1.6;
+        quader('Wange der Treppe', a, a + 1.6, y, bis, STRASSE.oben - 8, chuldahoehe(t, y + 0.01) + 1.6);
+      }
+    }
+    quader(
+      'Vorplatz der Treppe',
+      190 - C.halb - 1.6,
+      STRASSE.x0,
+      C.y1,
+      C.y1 + 1.4,
+      STRASSE.oben - 6,
+      STRASSE.oben + 1.6,
+    );
+    quader(
+      'Vorplatz der Treppe',
+      STRASSE.x1,
+      190 + C.halb + 1.6,
+      C.y1,
+      C.y1 + 1.4,
+      STRASSE.oben - 6,
+      STRASSE.oben + 1.6,
+    );
+    const paar = 1 / STRASSE.gefaelle;
+    for (let n = 0; STRASSE.y1 - n * paar > STRASSE.y0 + 0.01; n++) {
+      const unten = STRASSE.y1 - n * paar,
+        z = SCHILOACH.z + n + 1;
+      for (const a of [STRASSE.x0 - 1.4, STRASSE.x1])
+        quader('Brüstung der Straße', a, a + 1.4, Math.max(STRASSE.y0, unten - paar), unten, z - 4, z + 2);
+    }
     let x = -weit;
     for (const [, , t] of CHULDA) {
-      rand(x, t - TOR.b / 2, B.y1 + 6, S0 + 1);
-      x = t + TOR.b / 2;
+      const halb = t < 150 ? TOR.b / 2 : C.halb;
+      rand(x, t - halb, B.y1 + 6, S0 + 1);
+      x = t + halb;
     }
     rand(x, weit, B.y1 + 6, S0 + 1);
+    rand(110 - TOR.b / 2, 110 + TOR.b / 2, S0, S0 + 1);
     // Oben auf der Mauer, wo man am Rüsttag des Schabbat bläst
     const H = TEKIAHAUS;
     platte(B.x0 - 6, B.x0, H.turm, B.y1 + 6, H.z);
@@ -557,7 +613,7 @@ export function erzeugeGelaende({ torOffen = true, kammern = 'mischna', simcha =
     // Außerhalb der Höfe bleibt nur der Hang, jenseits der Ostmauer das Tal; die Treppen vor den Toren sind schon als Platten erfasst.
     x > BERG.x1 + 10
       ? talboden(x, y)
-      : y > BERG.y1 + 60
+      : y > BERG.y1 + 8
         ? standhoehe(x, y)
         : y < 0 || y > ASARA.y1 || x < 0 || x > NASHIM.x1 + WAND + 6
           ? bergboden(x)

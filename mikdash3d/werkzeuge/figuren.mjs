@@ -677,7 +677,7 @@ function greife(sk, [oben, mitte, ende], ziel, pol, vorn, lage) {
 }
 /**
  * Fertige Haltung. pose wie in CLIPS, dazu _hand: { L|R: { ort, lage, pol } } und _fuesse: Knie zeigen so weit nach
- * außen; die Füße stehen dann flach an ihrem Platz.
+ * außen; die Füße stehen dann flach an ihrem Platz, oder mit _fuss: { L|R: Ort } dort.
  */
 function haltung(pose) {
   const sk = PROBE;
@@ -690,7 +690,7 @@ function haltung(pose) {
       greife(
         sk,
         ['thigh' + s, 'shin' + s, 'foot' + s],
-        V(...sk.b['foot' + s].welt),
+        pose._fuss?.[s] ?? V(...sk.b['foot' + s].welt),
         V(pose._fuesse * x, 1, 1),
         1,
         dreh(),
@@ -1081,6 +1081,37 @@ const DIENSTCLIPS = {
         0.05,
       ),
     8,
+  ],
+  // Auf der Leiter, den Krug in der Rechten vor der Brust, die Linke an den Sprossen. In einem Durchgang geht es zwei Sprossen
+  // hinauf, das sind 74 Zentimeter; Fuß und Hand an der Sprosse bleiben dabei stehen, während der Leib steigt.
+  Klettern: [
+    2.4,
+    (t) => {
+      const HUB = 0.74,
+        an = (versatz, fest) => {
+          const u = (t + versatz) % 1;
+          return u < fest ? (0.5 - u / fest) * HUB * fest : (stufe(0, 1, (u - fest) / (1 - fest)) - 0.5) * HUB * fest;
+        },
+        fuss = (s, x, versatz) => {
+          const u = (t + versatz) % 1,
+            y0 = PROBE.b['foot' + s].welt[1];
+          return V(x, y0 + 0.24 + an(versatz, 0.62), 0.24 - (u > 0.62 ? 0.1 * sin(((u - 0.62) / 0.38) * PI) : 0));
+        },
+        zug = (t * 1) % 1;
+      const o = haltung({
+        _fuesse: 0.35,
+        _fuss: { L: fuss('L', 0.1, 0), R: fuss('R', -0.1, 0.5) },
+        spine: [0.06, 0.03 * S(t)],
+        chest: [0.04, 0.05],
+        head: [-0.22, 0, 0],
+        _hand: {
+          L: griffAn(0.17, 1.5 + an(0.45, 0.72), zug > 0.27 && zug < 0.55 ? 0.33 : 0.37, [-1.5, 0, -0.05]),
+          R: haendeAm([-0.07, 1.1, 0.3], 0, 0.15).R,
+        },
+      });
+      return { ...o, _fuesse: undefined };
+    },
+    24,
   ],
   // Zerika: aus dem Gefäß, schräg nach oben gegen die Ecke
   Throw: [
@@ -2550,7 +2581,7 @@ const ROLLEN = {
 };
 /** Wer welche Bewegung des Opferdienstes braucht: Der Eigentümer schwingt mit, der Kohen Gadol sprengt im Haus. */
 const DIENST = {
-  kohen: ['Slaughter', 'Receive', 'Hold', 'Throw', 'Tenufa', 'Smear', 'Pour', 'Stossen', 'Schlagen'],
+  kohen: ['Slaughter', 'Receive', 'Hold', 'Throw', 'Tenufa', 'Smear', 'Pour', 'Stossen', 'Schlagen', 'Klettern', 'ShoulderIdle'], // prettier-ignore
   kohen_gadol_weiss: ['Sprengen', 'HornInnen', 'Pour'],
   pilger: ['Tenufa', 'Slaughter', 'Hold', 'Ernten', 'ShoulderIdle', 'FluteWalk'], // »ein Jisrael schlachtet« (Pessachim 5:6); die Boten des Beit Din am Omer
 };

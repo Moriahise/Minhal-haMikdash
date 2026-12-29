@@ -508,6 +508,16 @@ function schedule(p) {
     'guard',
   );
   const tomorrow = festInfo(addDays(p.iso, 1));
+  // Fällt der Schabbat in Sukkot, füllt man am Rüsttag ein goldenes Fass (Sukka 4:10). Uhrzeit: Annahme
+  if (tomorrow.shabbat && tomorrow.code.includes('sukkot'))
+    put(
+      13,
+      'Millui HeChavit · Wasser für den Schabbat',
+      'altar',
+      'Ein goldenes Fass, das kein geheiligtes Gerät ist, wird am Shiloach gefüllt, zugedeckt und in die Kammer am Wassertor gestellt.',
+      'Sukka 4:10; Rambam Temidin 10:9',
+      'priest',
+    );
   // »Am Rüsttag des Schabbat fügt man sechs hinzu« (Sukka 5:5; Rambam, Klei HaMikdasch 7:6). Uhrzeiten: Annahme
   if (tomorrow.shabbat) {
     put(
@@ -569,7 +579,7 @@ function schedule(p) {
     const lied = e.find((x) => /Shir shel Yom/.test(x.title)),
       wasser = e.find((x) => /^Nisuch HaMayim/.test(x.title)),
       { h } = lied;
-    Object.assign(wasser, { anfang: wasser.h, h: h - (f.shabbat ? 4 : 372) / 3600 });
+    Object.assign(wasser, { anfang: wasser.h, h: h - (f.shabbat ? 4 : 759) / 3600 });
     Object.assign(lied, { anfang: h, h: h + 76 / 3600 });
   }
   return e;

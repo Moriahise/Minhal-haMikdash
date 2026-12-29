@@ -119,11 +119,15 @@ export default {
       meinungen: [
         {
           wer: 'Rabbi Elieser ben Jaakow, die Mischna und Rambam',
-          sagt: 'drei auf dem Altar',
+          sagt: 'drei auf dem Altar. Zum Öffnen der Tore hat man schon geblasen, und die zehnte Stufe ist kein Tor. So entscheidet der Rambam, und so gilt es auch für den künftigen Dienst',
           quelle: 'Sukka 54a; 5:5; Rambam, Klei HaMikdasch 7:6',
           gezeigt: true,
         },
-        { wer: 'die Weisen', sagt: 'statt dieser drei die auf der zehnten Stufe', quelle: 'Sukka 54a; 5:4' },
+        {
+          wer: 'die Weisen',
+          sagt: 'statt dieser drei die auf der zehnten Stufe. Zum Wasser hat man ja schon am Tor geblasen',
+          quelle: 'Sukka 54a; 5:4',
+        },
       ],
     },
     {
@@ -171,7 +175,7 @@ export default {
       dauer: 60,
       quelle: 'Sukka 5:5; Schabbat 35b; Rambam, Schabbat 5:18–20',
       annahme:
-        'Der Ort. Josephus nennt ein Dach am Heiligtum (Krieg 4,582), und unter der südwestlichen Ecke der Mauer lag ein Stein mit der Inschrift »Zum Haus der Tekia«.',
+        'Der Ort. Verlangt ist nur eine Höhe, von der alle es hören. Für diese Ecke sprechen Josephus, der ein Dach am Heiligtum nennt (Krieg 4,582), und der Stein mit der Inschrift »Zum Haus der Tekia«, der unter ihr lag. Für den künftigen Tempel nennt keine Quelle einen Platz.',
     },
     {
       id: 'heilig-und-alltag',

@@ -16,11 +16,11 @@
 // ANNAHME: wer mitgeht und wo man wartet; der Platz der Bläser auf dem Altar; dass die Tekiot kommen, bevor die Levi’im
 // anheben; der Ort der sechs am Eck der Mauer (Inschrift »Zum Haus der Tekia«); alle Uhrzeiten.
 import { SCHALEN, WEINROT, blickZu, guss } from './blutdienst.js';
-import { ALTAR, HOEHE, SCHOEPFORT, TEKIAHAUS } from './masse.js';
+import { ALTAR, HOEHE, LEITER, LEUCHTER, SCHILOACH, SCHOEPFORT, TEKIAHAUS, leiterwinkel } from './masse.js';
 import { blaeser } from './festlauf.js';
 import { GUSS, behalte } from './ringdienst.js';
 import { GOLDM, WASSER } from './stoffe.js';
-import { aufWeg, laenge, planen, stelle } from './handlung.js';
+import { aufWeg, hoehe as hoeheBei, laenge, planen, stelle } from './handlung.js';
 import {
   AUGE,
   CHULDA_O,
@@ -52,8 +52,9 @@ import {
 export const WASSERTRAEGER = 3860;
 /** So viele Sekunden vor dem Lied beginnt an Sukkot das Gießen, damit die Tekiot auf dem Altar vor dem Gesang erklingen */
 export const VOR_DEM_LIED = 13;
-/** Vom Schiloach zu den Chulda-Toren, über den Berg zur Öffnung des Soreg im Osten und durch den Chel zum Wassertor */
-const HINAUFZUG = [[200, 624.4], [214, 619], [206, 560], [193, 440], [190, 418], CHULDA_O, [188.4, 376], [188.4, 362], [206, 340], [361, 180], [361, 80], [357, M], [345, M], [345, 158], [340, 162.5], [124, 162.5], [122, 156], [122, 147.5], [122, 139.5]], // prettier-ignore
+/** Vom Schiloach die Straße und die Treppe hinauf zu den Chulda-Toren, über den Berg zur Öffnung des Soreg und durch den Chel zum Wassertor */
+const STRASSE_HINAUF = [[176, 1721], [184, 1708], [190, 1696], [190, 441], CHULDA_O], // prettier-ignore
+  HINAUFZUG = [...STRASSE_HINAUF, [188.4, 376], [188.4, 362], [206, 340], [361, 180], [361, 80], [357, M], [345, M], [345, 158], [340, 162.5], [124, 162.5], [122, 156], [122, 147.5], [122, 139.5]], // prettier-ignore
   VOM_TOR = [[122, 129], [131, 127.4], [145, 126], [145, 92], [141, 90.3], [139, 88.4], SCHALEN.wasser.stand], // hinauf und nach links
   ZURUECK = [[139, 88.4], [141, 90.3], [145, 92], [145, 126], ...HEIM],
   FASS = [118.6, 131.4]; // in der Kammer am Wassertor; hier steht es offen, damit man es sieht
@@ -64,9 +65,9 @@ export function wasserplan(giesst, schabbat, frueh = -Infinity) {
       ruf = giesst - vomTor - 26, // so verklingt es, ehe die beiden auf dem Marmortisch rufen
       d = blickZu(SCHALEN.wasser.stand, SCHALEN.wasser),
       weg = laenge([SCHOEPFORT, ...HINAUFZUG, [122, 131.6]]) / 2.9,
-      ab = max(frueh, ruf - weg - 34);
+      ab = max(frueh, ruf - weg - 42);
     const traeger = planen(
-      schabbat ? MAJIM : [204, 622.6],
+      schabbat ? MAJIM : [174, 1714],
       [
         ...(schabbat
           ? [
@@ -77,7 +78,7 @@ export function wasserplan(giesst, schabbat, frueh = -Infinity) {
             ]
           : [
               { b: ab, d: SUED },
-              { w: [[200, 625], SCHOEPFORT], v: 1.8 },
+              { w: [[172, 1722], SCHOEPFORT], v: 1.9 },
               { h: 12, min: 8, d: SUED, clip: 'Work', n: 'schoepft' },
               { h: 3, min: 2, d: SUED, prop: 'wein', n: 'gefuellt' },
               { w: [...HINAUFZUG, [122, 131.6]], v: 2.9, n: 'zieht' }, // goldener Krug von drei Log
@@ -108,15 +109,14 @@ export const schalenwein = (u) => schalenguss(SCHALEN.wein, WEINROT, u);
 export function nisuchHaMajim(giesst, schabbat, frueh) {
   const P = wasserplan(giesst, schabbat, frueh),
     { ruf } = P;
-  if (T < min(P.ab - 95, ruf - 60) || T > giesst + 700) return;
   if (schabbat && T < giesst + 60) {
-    // Das goldene Fass, kein heiliges Gerät (Rambam, Temidin 10:9)
-    const [x, y] = FASS;
-    m.cylinder(x, y, HOEHE.kohanim, 0.55, 0.25, '#c79a35', 18, 0.72, GOLDM);
-    m.cylinder(x, y, HOEHE.kohanim + 0.25, 0.72, 1.05, '#d8ab42', 18, 0.78, GOLDM);
-    m.cylinder(x, y, HOEHE.kohanim + 1.3, 0.78, 0.3, '#c79a35', 18, 0.6, GOLDM);
-    m.cylinder(x, y, HOEHE.kohanim + 1.55, 0.52, 0.01, '#8fbcc4', 18, 0.52, WASSER);
+    // Zugedeckt stand es über Nacht; zum Füllen des Krugs nimmt man den Deckel ab.
+    const { fass: t } = P.traeger.zeit,
+      auf = T > t + 0.8 && T < t + 5.6;
+    goldfass(...FASS, HOEHE.kohanim, { deckel: !auf, voll: 1 });
+    if (auf) deckel(FASS[0] + 0.2, FASS[1] + 1, HOEHE.kohanim);
   }
+  if (T < min(P.ab - 95, ruf - 60) || T > giesst + 700) return;
   if (!schabbat)
     // Wer den Krug am Wassertor empfängt: zwei mit Trompeten (Sukka 4:9)
     for (const i of [0, 1])
@@ -150,8 +150,8 @@ export function nisuchHaMajim(giesst, schabbat, frueh) {
   if (!schabbat)
     reihe(12, (i) => {
       const quer = ((i % 3) - 1) * 2.1,
-        versetzt = HINAUFZUG.slice(0, -4).map(([x, y]) => (y > 385 && y < 420 ? [x + quer * 0.8, y] : [x + quer, y + (y < 170 ? quer * 0.5 : 0)])), // prettier-ignore
-        steht = [207 + (i % 6) * 2.4 - (i % 2), 623.4 - floor(i / 6) * 2.2],
+        versetzt = HINAUFZUG.slice(0, -4).map(([x, y]) => (y > 385 ? [x + quer * 0.8, y] : [x + quer, y + (y < 170 ? quer * 0.5 : 0)])), // prettier-ignore
+        steht = [181 + (i % 6) * 2.4 - (i % 2), 1713.4 - floor(i / 6) * 2.2],
         los = P.traeger.zeit.zieht + 3 + floor(i / 3) * 1.1;
       zeige(
         3900 + i,
@@ -167,6 +167,132 @@ export function nisuchHaMajim(giesst, schabbat, frueh) {
         { role: 'visitor', frau: i % 4 === 1 },
       );
     });
+}
+
+/** Das goldene Fass, kein heiliges Gerät (Rambam, Temidin 10:9); voll = Stand des Wassers, wenn der Deckel fehlt */
+function goldfass(x, y, z, { deckel: zu = true, voll = 0 } = {}) {
+  m.cylinder(x, y, z, 0.4, 0.2, '#c79a35', 18, 0.52, GOLDM);
+  m.cylinder(x, y, z + 0.2, 0.52, 0.8, '#d8ab42', 18, 0.56, GOLDM);
+  m.cylinder(x, y, z + 1, 0.56, 0.2, '#c79a35', 18, 0.44, GOLDM);
+  if (zu) deckel(x, y, z + 1.2);
+  else
+    m.cylinder(x, y, z + 1.2, 0.38, 0.01, voll > 0.05 ? '#8fbcc4' : '#6b4f1c', 18, 0.38, voll > 0.05 ? WASSER : GOLDM);
+}
+function deckel(x, y, z) {
+  m.cylinder(x, y, z, 0.47, 0.08, '#e0b650', 18, 0.42, GOLDM);
+  m.cylinder(x, y, z + 0.08, 0.1, 0.12, '#c79a35', 10, 0.07, GOLDM);
+}
+// ---------- Das Fass am Rüsttag ----------
+export const FASSTRAEGER = 3912; // der vordere; der hintere +1, der mit dem Krug +2
+const ABSTAND = 5.2, // zwischen den beiden an der Stange
+  AM_TEICH = [172, 1741.2],
+  IN_DIE_KAMMER = [...HINAUFZUG, [122, 133.4]];
+/**
+ * »Am Rüsttag des Schabbat füllte man ein goldenes Fass aus dem Schiloach und stellte es in die Kammer« (Sukka 4:10). Zwei tragen es
+ * an einer Stange, einer schöpft; danach liegt ein Deckel darauf, denn Wasser, das offen stand, ist für den Altar untauglich.
+ * ANNAHME: die Stunde, wer trägt und wie; wie oft man schöpft. Geblasen wird nicht: Die Tekiot gelten dem Wasser, das man heute gießt.
+ */
+export function fassplan(a) {
+  return behalte('fass|' + a, () => {
+    const zug = [[172, 1736], ...IN_DIE_KAMMER],
+      weg = laenge([AM_TEICH, ...zug]) / 2.7,
+      gefuellt = a + 40;
+    return {
+      a,
+      gefuellt,
+      los: gefuellt + 12,
+      da: gefuellt + 12 + weg,
+      ende: gefuellt + weg + 60,
+      zug: [AM_TEICH, ...zug],
+    };
+  });
+}
+const FASSORT = [AM_TEICH[0], AM_TEICH[1] - 0.6, SCHILOACH.z - 5];
+/** Wo der Deckel ist, u Sekunden nachdem man nach ihm greift: vom Boden im Bogen auf das Fass */
+export function deckelort(u) {
+  const w = min(1, max(0, (u - 0.7) / 2.3)),
+    k = w * w * (3 - 2 * w);
+  return [FASSORT[0] - 1.1 * (1 - k), FASSORT[1] - 0.6 * (1 - k), FASSORT[2] + 1.2 * k + 0.7 * Math.sin(Math.PI * k)];
+}
+export function fassFuellen(a) {
+  const P = fassplan(a),
+    lang = laenge(P.zug),
+    { gefuellt, los, da } = P;
+  if (T < a - 60) return;
+  const [fx, fy] = FASS,
+    unterwegs = T >= los && T < da,
+    s = min(lang, max(0, (T - los) * 2.7)), // so weit ist der Vordere
+    schulter = 2.62;
+  // Die beiden Träger: Am Teich stehen sie nebeneinander, das Fass zwischen ihnen auf der Stufe.
+  for (const i of [0, 1]) {
+    const id = FASSTRAEGER + i,
+      amTeich = [AM_TEICH[0] + (i ? 2.6 : -2.6), AM_TEICH[1] - 0.4];
+    if (T < los - 5)
+      zeige(id, a - 60 + i, los - 5, amTeich, [{ b: a, d: SUED }, { r: 1, d: i ? WEST : OST }]); // prettier-ignore
+    else if (T < los + 4)
+      zeige(id, los - 5, los + 4, amTeich, [{ w: [aufWeg(P.zug, i ? 0 : ABSTAND).slice(0, 2)], v: 2.2 }, { b: los + 4, d: NORD, clip: 'ShoulderIdle' }]); // prettier-ignore
+    else if (T < da) {
+      const q = min(lang, s - 4 * 2.7 + (i ? 0 : ABSTAND)),
+        [x, y, d] = aufWeg(P.zug, max(i ? 0 : ABSTAND, q));
+      male(id, { x, y, d, hub: 0, geht: q < lang, dauer: 0, vor: T - los, s: { gang: 'CarryShoulder', clip: 'ShoulderIdle', n: 'traegt' } }); // prettier-ignore
+    } else
+      zeige(id, da, Infinity, aufWeg(P.zug, i ? lang - ABSTAND : lang).slice(0, 2), [
+        { h: 5, min: 5, d: WEST, clip: 'Work', n: 'setzt' },
+        { h: 4, d: WEST },
+        { w: i ? [MAJIM] : [[122, 131], MAJIM], v: 2 },
+      ]);
+  }
+  // Er schöpft mit dem Krug und gießt ein, viermal, dann legt er den Deckel auf.
+  const runde = 8.5,
+    k = zeige(
+      FASSTRAEGER + 2,
+      a - 60,
+      Infinity,
+      [173.8, 1739.6],
+      [
+        { b: a, d: SUED, prop: 'gefaess' },
+        ...[0, 1, 2, 3].flatMap((n) => [
+          { w: [[173.6, 1741.4]], v: 2.4 },
+          { h: 3.4, min: 3.4, d: SUED, clip: 'Work', n: 'schoepft' + n },
+          { w: [[173.1, 1740.6]], v: 2.4 },
+          { b: a + (n + 1) * runde, d: WEST - 0.35, clip: 'Pour', einmal: 5, n: 'giesst' + n },
+        ]),
+        { h: 4, min: 4, d: WEST - 0.35, clip: 'Work', prop: undefined, n: 'deckel' },
+        { b: los + 9, d: NORD },
+        { w: IN_DIE_KAMMER.slice(0, -1), v: 2.72, n: 'folgt' },
+        { w: [[125, 131], [122.4, 133]], v: 2 }, // prettier-ignore
+        { h: 7, d: WEST, n: 'kammer' },
+        { w: [MAJIM], v: 2 },
+      ],
+    ),
+    voll = T > a + runde * 0.6 ? 1 : 0;
+  if (k?.s.n?.startsWith('giesst') && k.vor / k.dauer > 0.35 && k.vor / k.dauer < 0.8)
+    guss(
+      m,
+      [172.35, 1740.75, SCHILOACH.z - 5 + 1.75],
+      [AM_TEICH[0], AM_TEICH[1] - 0.6, SCHILOACH.z - 5 + 1.1],
+      '#a9cfe0',
+    );
+  if (T < los + 4) {
+    const u = T - (a + 4 * runde); // seit er den Krug abgestellt hat
+    goldfass(...FASSORT, { deckel: u > 3, voll });
+    if (u <= 3) deckel(...deckelort(u));
+  } else if (unterwegs) {
+    // Es hängt in der Mitte der Stange, die auf beiden rechten Schultern liegt.
+    const q = max(ABSTAND, min(lang, s - 4 * 2.7 + ABSTAND)),
+      [v, h] = [aufWeg(P.zug, q), aufWeg(P.zug, max(0, q - ABSTAND))],
+      auf = ([x, y, d]) => [x - Math.cos(d) * 0.42, hoeheBei(x, y) + schulter, y + Math.sin(d) * 0.42],
+      [p, r] = [auf(v), auf(h)],
+      mitte = p.map((c, j) => (c + r[j]) / 2),
+      ueber = p.map((c, j) => c + (c - r[j]) * 0.13),
+      hinter = r.map((c, j) => c + (c - p[j]) * 0.13);
+    m.beam(ueber, hinter, 0.07, '#7a5a34', 7);
+    const z = mitte[1] - 1.75;
+    goldfass(mitte[0], mitte[2], z);
+    for (const w of [-0.5, 0.5]) m.beam([mitte[0] + w, z + 1.05, mitte[2]], mitte, 0.025, '#cbb68a', 5);
+  } else {
+    goldfass(fx, fy, HOEHE.kohanim);
+  }
 }
 
 // ---------- Die Arawa ----------
@@ -287,6 +413,74 @@ export function rufeVorSchabbat(arbeit, beginnt) {
   }
 }
 
+// ---------- Die goldenen Leuchter ----------
+/** Das Öl in den Schalen: hundertzwanzig Log an jedem Leuchter */
+function oelspiegel() {
+  for (const [x, y] of LEUCHTER)
+    for (let i = 0; i < 4; i++) {
+      const w = leiterwinkel(i);
+      m.cylinder(x + Math.cos(w) * LEITER.schale, y + Math.sin(w) * LEITER.schale, HOEHE.nashim + 50.41, 1.04, 0.01, '#b8922a', 14, 1.04, WASSER); // prettier-ignore
+    }
+}
+/** Sie brennen, sobald die Dochte im Öl liegen. */
+export function leuchterflammen() {
+  for (const [x, y] of LEUCHTER)
+    for (let i = 0; i < 4; i++) {
+      const w = leiterwinkel(i);
+      m.fuege('flammen', { x: x + Math.cos(w) * LEITER.schale, y: y + Math.sin(w) * LEITER.schale, z: HOEHE.nashim + 50.1, breite: 2.6, hoehe: 4.6, licht: i ? 0 : 13 }); // prettier-ignore
+    }
+}
+export const OELTRAEGER = 3920;
+/**
+ * Vier junge Kohanim an jedem Leuchter, jeder auf seiner Leiter und mit einem Krug von dreißig Log (Sukka 5:2; 52b). Oben gießen sie
+ * das Öl in die Schale und legen den Docht ein, dann steigen sie herab. ANNAHME: eine Sprosse je gut einer Sekunde.
+ */
+export function leuchteroel(a) {
+  const { unten, oben, hoch, sprossen } = LEITER,
+    steigen = ((hoch - 1.1) / hoch) * (sprossen / 2) * 2.4, // Sekunden: zwei Sprossen in einem Durchgang der Bewegung
+    u = (hoch - 1.1) / hoch,
+    vor = 0.72; // so weit steht der Leib vor den Sprossen
+  reihe(8, (i) => {
+    const [cx, cy] = LEUCHTER[floor(i / 4)],
+      w = leiterwinkel(i % 4),
+      [c, s] = [Math.cos(w), Math.sin(w)],
+      bei = (r) => [cx + c * r, cy + s * r],
+      fuss = bei(unten + vor),
+      kopf = bei(unten - (unten - oben) * u + vor),
+      d = Math.atan2(-c, -s),
+      innen = cy < M ? 57.4 : 77.6, // zwischen den Leuchtern hindurch
+      zum = [
+        ...[[180.2, 91.5], [180.2, M + 2], [189, M + 2], [206, M + 2]], // prettier-ignore
+        [c < 0 ? 236 : 262, innen],
+        [c < 0 ? 238 : 262, cy + s * 10],
+        bei(unten + 2.6),
+        fuss,
+      ].filter(([x, y], k, p) => !k || Math.hypot(x - p[k - 1][0], y - p[k - 1][1]) > 0.05);
+    const p = zeige(
+      OELTRAEGER + i,
+      a - 268 + i * 1.6,
+      a + 240,
+      [184, 91.5],
+      [
+        { w: zum, prop: 'gefaess', v: 3 },
+        { b: a - 98 - steigen + (i % 4), d, n: 'unten' },
+        { w: [kopf], hub: hoch * u, v: Math.hypot(kopf[0] - fuss[0], kopf[1] - fuss[1]) / steigen, blick: d, gang: 'Klettern', n: 'steigt' }, // prettier-ignore
+        { h: 7, min: 7, d, hub: hoch * u, clip: 'Pour', einmal: 5, n: 'oel' },
+        { h: 20, min: 16, d, hub: hoch * u, clip: 'Work', prop: undefined, n: 'docht' },
+        { w: [fuss], hub: 0.01, v: Math.hypot(kopf[0] - fuss[0], kopf[1] - fuss[1]) / (steigen * 0.8), blick: d, gang: 'Klettern', n: 'herab' }, // prettier-ignore
+        { w: [...zum.slice(0, -1).reverse(), [184, 91.5]], v: 3, hub: 0 },
+      ],
+    );
+    if (p?.s.n === 'oel' && p.vor > 1.9 && p.vor < 4.2)
+      guss(
+        m,
+        [...bei(LEITER.schale + 0.55), HOEHE.nashim + hoch * u + 2.5],
+        [...bei(LEITER.schale), HOEHE.nashim + 50],
+        '#e2c04a',
+      );
+  });
+}
+
 // ---------- Die Nächte des Wasserschöpfens ----------
 /** Freude des Wasserschöpfens: die Nacht hindurch in der Esrat Naschim bis zum Hahnenruf (Sukka 5:2–4; 51b). */
 export function simchaNacht({ a }, ruf) {
@@ -295,35 +489,9 @@ export function simchaNacht({ a }, ruf) {
     vorher = a - min(400, f * 0.55); // so früh kommen die Ersten, damit der Hof zu Beginn voll ist
   if (T < vorher - 20 || T > ende + 800) return;
   const z = HOEHE.nashim;
-  // Vier junge Kohanim mit Ölkrügen an die Leitern der goldenen Leuchter
-  reihe(4, (i) =>
-    zeige(
-      3920 + i,
-      a - 60 + i * 2,
-      a + 200,
-      [184, 91.5],
-      [
-        {
-          w: [
-            [180.2, 91.5],
-            [180.2, M + 2],
-            [189, M + 2],
-            [206, M + 2],
-            i < 2 ? [240, 60] : [240, 77],
-            i % 2 ? [242.4, i < 2 ? 45 : 90] : [250, i < 2 ? 52.6 : 82.4], // zwischen den Leitern
-          ],
-          prop: 'gefaess',
-          v: 3,
-        },
-        { h: 26, min: 14, d: i % 2 ? OST : i < 2 ? NORD : SUED, clip: 'Work' },
-        {
-          w: [i < 2 ? [240, 60] : [240, 77], [206, M + 2], [189, M + 2], [180.2, M + 2], [180.2, 91.5], [184, 91.5]],
-          prop: undefined,
-          v: 3,
-        },
-      ],
-    ),
-  );
+  leuchteroel(a);
+  if (T > a - 95 && T < ende + 300) oelspiegel();
+  if (T > a - 82 && T < ende + 300) leuchterflammen();
   // Levi’im auf den fünfzehn Stufen
   reihe(40, (i) => {
     const r = 10.4 + (i % 5) * 1.5,

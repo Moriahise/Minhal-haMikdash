@@ -557,7 +557,7 @@ ersten Werktag nach dem Fest kommt, denn Gelübde eines Einzelnen bringt man nic
 
 ## Sukkot und Schemini Azeret
 
-Wasser, Arawa, Nächte und Tekiot (`src/mikdash/sukkot.js`), Mussaf (`src/mikdash/mussaf.js`), fünf Rollen (`src/daten/sukkot.js`),
+Wasser, Arawa, Nächte und Tekiot (`src/mikdash/sukkot.js`), Mussaf (`src/mikdash/mussaf.js`), sechs Rollen (`src/daten/sukkot.js`),
 sechs Dienstblätter.
 
 | Was             | Regel                                                                                                                               | Quelle                                   |
@@ -576,14 +576,38 @@ sechs Dienstblätter.
 | Zahl der Töne   | 21 am Tag, 9 zum Mussaf, 6 am Rüsttag des Schabbat, höchstens 48                                                                    | Sukka 5:5; Rambam, Klei HaMikdasch 7:5–6 |
 | Rüsttag         | erst die Felder, dann die Läden, dann die Lichter; nach einer Wartezeit Tekia, Terua, Tekia                                         | Schabbat 35b; Rambam, Schabbat 5:18–20   |
 
-**Meinungen:** Drei Tekiot erklingen auf dem Altar, wie die Mischna und der Rambam zählen (Rabbi Elieser ben Jaakow, Sukka 54a); die
-Weisen dort zählen stattdessen drei auf der zehnten Stufe. Um den Altar geht man mit dem Lulaw (Rambam, Lulaw 7:23); nach anderen mit der
+**Entschieden nach dem Rambam, auch für den künftigen Dienst:** Drei Tekiot erklingen auf dem Altar, während man das Wasser gießt
+(Klei HaMikdasch 7:6). So zählt die Mischna, nach Rabbi Elieser ben Jaakow: Beim Öffnen der Tore hat man schon geblasen, und die
+zehnte Stufe ist kein Tor. Die Weisen zählen stattdessen drei auf der zehnten Stufe, weil man zum Wasser schon am Wassertor blies
+(Sukka 54a). Diese Meinung steht in den Dienstblättern `tekiot` und `simchat-beit-haschoewa`.
+
+**Erschlossen: der Ort der sechs Töne am Rüsttag.** Die Halacha verlangt nur eine Höhe, von der alle es hören (Schabbat 35b; Rambam,
+Schabbat 5:18–20). Für die Südwestecke der Mauer sprechen zwei Zeugnisse: Josephus nennt ein Dach am Heiligtum, auf dem ein Kohen den
+Schabbat ankündigte (Krieg 4,582), und unter dieser Ecke lag ein Stein mit der Inschrift »Zum Haus der Tekia, um …«. Für den
+künftigen Tempel nennt keine Quelle einen Platz.
+
+**Schiloach und Straße:** Der Teich liegt rund 630 Meter südlich der Mauer und gut hundert Meter tiefer (Elle zu 48 cm). Ausgegraben
+sind drei Läufe von je fünf Stufen mit Absätzen dazwischen und eine Straße, die in Stufenpaaren zum Tempelberg hinaufführt. Man kann
+sie ganz gehen, vom Wasser über die Treppe am östlichen Chulda-Tor bis in den Hof.
+
+**Das goldene Fass:** Am Rüsttag des Schabbat in Sukkot füllt man es am Schiloach und deckt es zu, denn offenes Wasser ist für den
+Altar untauglich. Geheiligt ist es nicht, sonst würde das Wasser über Nacht untauglich (Sukka 4:10; 50a; Rambam, Temidin 10:9–10).
+
+**Die Leuchter:** Vier junge Kohanim steigen an jedem auf ihre Leiter, mit je dreißig Log Öl, zusammen hundertzwanzig. Der Leuchter
+ist fünfzig Ellen hoch (Sukka 5:2; 52b).
+
+**Im künftigen Tempel:** Der Wasserguss ist Halacha an Mosche vom Sinai (Rambam, Temidin 10:6) und gilt auch dann. Rabbi Elieser ben
+Jaakow sagt vom Wassertor, hier werde einst das Wasser unter der Schwelle des Hauses hervorkommen (Middot 2:6; Jecheskel 47:1–12;
+Secharja 14:8). Dieser Strom gehört in die eigene Welt des künftigen Tempels (Etappe 8).
+
+**Meinungen:** Um den Altar geht man mit dem Lulaw (Rambam, Lulaw 7:23); nach anderen mit der
 Arawa (Sukka 43b). Die Tekiot bei der Arawa zählen nicht mit.
 
-**Annahmen:** Uhrzeiten; Form des Teichs, der näher am Berg liegt als in Wirklichkeit; Weg und Begleiter; in welcher Kammer das Fass
-stand; der Platz der Trompeten auf dem Altar; wie viele Zweige und wer sie stellt; der Ort der sechs Töne an der Südwestecke der Mauer,
-wo ein Stein mit der Inschrift »Zum Haus der Tekia« lag. Die Leitern der Leuchter besteigt niemand. Die Töne am Marmortisch (Tamid
-7:3) erklingen, zählen aber nicht zu den 48.
+**Annahmen:** Uhrzeiten; der Umriss des Teichs, wo er nicht ausgegraben ist, und sein Wasserstand; dass man das Wasser über diese
+Straße trug, und wer mitging; Verlauf und Zahl ihrer Stufen im Einzelnen; das Gelände daneben, solange die Stadt fehlt; wer das
+Fass füllt und trägt und in welcher Kammer es stand; der Platz der Trompeten auf dem Altar; wie viele Zweige und wer sie stellt;
+dass es zwei Leuchter sind, und Abstand und Sprossen ihrer Leitern. Die Töne am Marmortisch (Tamid 7:3) erklingen, zählen aber nicht
+zu den 48.
 
 ## Geräte, Kijor und Kanal
 

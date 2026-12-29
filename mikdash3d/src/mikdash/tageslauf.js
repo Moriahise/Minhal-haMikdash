@@ -22,6 +22,8 @@ import {
   arawa,
   arawaEnde,
   festtoene,
+  fassFuellen,
+  fassplan,
   nisuchHaMajim,
   rufeVorSchabbat,
   schalenwein,
@@ -134,9 +136,9 @@ function dienste(iso) {
   return tage.get(iso);
 }
 /** Ein Tag mit den Beginnzeiten seiner Dienste in Bildsekunden, von heute aus gerechnet. */
-const RUFE = /^Erev Shabbat ·/;
+const RUFE = /^(Erev Shabbat|Millui HeChavit) ·/;
 function tagVon(iso, liste, v) {
-  // Die Rufe am Rüsttag des Schabbat kommen von der Mauer und kürzen keinen Dienst im Hof.
+  // Die Rufe am Rüsttag des Schabbat kommen von der Mauer, das Fass füllt man am Schiloach: Beides kürzt keinen Dienst im Hof.
   const ab = (ev) => ev?.anfang ?? ev?.h ?? 24,
     folgt = (i) => ab(liste.slice(i + 1).find((ev) => !RUFE.test(ev.title))),
     z = liste.map((ev, i) => ({ ev, a: ab(ev) * f + v, e: folgt(i) * f + v }));
@@ -2330,6 +2332,7 @@ function regulaererTag(t, feier) {
       still = lied2 && lied2.blasen < a + 12 ? lied2.ende + 5 : a;
     rufeVorSchabbat(d.a, max(a, still));
   });
+  tu(/^Millui HeChavit/, (d) => fassFuellen(d.a));
   tu(/^Omer · Zubereitung/, omerNacht);
   tu(/^Backen der zwei Brote/, backeBrote);
   tu(/Kelim · Tevila/, (d) => kelimTewila(d.a, mittag));
@@ -2425,6 +2428,9 @@ export function zeigeSukkot(zeug, zeit, titel, plan) {
     setze({ ab: von - 1e5, dauer: giesst + 24 - von });
     nisuchHaMajim(giesst, plan.fest.shabbat);
     gesang({ blasen: giesst - 40, los: giesst - 32, singen: giesst + VOR_DEM_LIED, teile: [[giesst + VOR_DEM_LIED, giesst + 60]], ende: giesst + 70, schale: true }); // prettier-ignore
+  } else if (/^Millui/.test(titel)) {
+    setze({ ab: -4, dauer: fassplan(1e5).ende - 1e5 });
+    fassFuellen(1e5);
   } else if (/^Arava/.test(titel)) {
     const d = { a: 1e5, D: 400 };
     setze({ ab: 4, dauer: arawaEnde(d, runden) - 1e5 - 30 });

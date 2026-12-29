@@ -13,6 +13,7 @@ import { fackelflamme } from '../scene/fackel.js';
 import { aufWeg, laenge } from './handlung.js';
 import { WACHT, baueTageslauf, zeigeMussaf, zeigeOmer, zeigeSchawuot, zeigeSukkot, zeigeTamid } from './tageslauf.js';
 import { istGeschnitten, zeigeFeld } from './feld.js';
+import { leuchterflammen } from './sukkot.js';
 import { zeigePessach } from './pessach.js';
 import { zeigeLehre } from './blutlehre.js';
 import { parochetspur, zeichneStaender } from './innenblut.js';
@@ -527,7 +528,10 @@ const SZENEN = [
     },
   ],
   [/Shir shel Yom|Hallel|Korban Pesach/, (ev) => gesang(ev)],
-  [/^Nisuch HaMayim|^Arava|^Erev Shabbat ·/, (ev) => zeigeSukkot({ m, steh, tier, kammern }, t, ev.title, plan)],
+  [
+    /^Nisuch HaMayim|^Arava|^Erev Shabbat ·|^Millui HeChavit/,
+    (ev) => zeigeSukkot({ m, steh, tier, kammern }, t, ev.title, plan),
+  ],
   [
     /Lechem HaPanim/,
     () => {
@@ -696,6 +700,7 @@ function chalilTag() {
   );
 }
 function simcha() {
+  leuchterflammen();
   const z = HOEHE.nashim;
   // Levi’im mit Instrumenten auf den fünfzehn Stufen (Sukka 5:4)
   reihe(3700, 40, (id, i) => {
@@ -902,7 +907,7 @@ export function baueDienst(zeit, ev, liste, lage = 'mischna', uhr = sim, lehre =
     if (!/Simchat/.test(ev.title)) volk(feier);
     if (
       !jk &&
-      !/Shir|Pesach|Mayim|Arava|^Erev Shabbat ·|Evarim|Darbringung|Musaf|Nesachim|Omer|Lechem HaPanim ·/.test(
+      !/Shir|Pesach|Mayim|Arava|^Erev Shabbat ·|^Millui|Evarim|Darbringung|Musaf|Nesachim|Omer|Lechem HaPanim ·/.test(
         ev.title,
       ) &&
       h > sonne.rise + 1.2

@@ -24,16 +24,18 @@ const FELD = 0.25, // Kantenlänge einer Zelle, zugleich die Feinheit in der Hö
   Z0 = -2,
   NX = 524 / FELD,
   NY = 526 / FELD,
-  // Der Berg zuerst, dann die Orte weit darüber und darunter, jeder mit eigener Sohle: die Mauer am Haus der Tekia, der Schiloach
+  // Der Berg zuerst, dann die Orte weit darüber und darunter, jeder mit eigener Sohle: die Mauer am Haus der Tekia, die
+  // Treppe am östlichen Chulda-Tor, ein Stück der Straße, der Schiloach
   GEBIETE = [
     [X0, Y0, NX, NY, Z0],
     [K.BERG.x0 - 7, K.TEKIAHAUS.turm - 9, 9 / FELD, 59 / FELD, K.TEKIAHAUS.z - 6],
-    [150, 600, 100 / FELD, 70 / FELD, -46],
+    [150, 392, 80 / FELD, 62 / FELD, -18],
+    [176, 1000, 28 / FELD, 60 / FELD, Math.floor(K.strassenhoehe(1060)) - 6],
+    [38, 1688, 206 / FELD, 146 / FELD, K.SCHILOACH.z - 14],
   ].map(([x0, y0, nx, ny, z0]) => ({ x0, y0, nx, ny, z0, ab: 0 })),
-  gebiet = (x, y, f) =>
-    GEBIETE.findLast(
-      (g) => f >= g.z0 && f < g.z0 + 28 && x > g.x0 && y > g.y0 && x < g.x0 + g.nx * FELD && y < g.y0 + g.ny * FELD,
-    ) ?? GEBIETE[0],
+  liegtIn = (g, x, y, f) =>
+    f >= g.z0 && f < g.z0 + 28 && x > g.x0 && y > g.y0 && x < g.x0 + g.nx * FELD && y < g.y0 + g.ny * FELD,
+  gebiet = (x, y, f) => GEBIETE.findLast((g) => liegtIn(g, x, y, f)) ?? GEBIETE[0],
   zelle = (x, y, g) => g.ab + Math.floor((y - g.y0) / FELD) * g.nx + Math.floor((x - g.x0) / FELD);
 for (let i = 1; i < GEBIETE.length; i++) GEBIETE[i].ab = GEBIETE[i - 1].ab + GEBIETE[i - 1].nx * GEBIETE[i - 1].ny;
 const ZELLEN = GEBIETE.reduce((s, g) => s + g.nx * g.ny, 0),
@@ -218,6 +220,8 @@ function vergleiche(name, bild, gelaende) {
         py = y + ny * 0.61;
       if (!frei(G, px, py)) continue;
       const f = G.boden(px, py);
+      // Die Straße hinab ist überall gleich gebaut; geprüft wird das Stück, das eingetragen ist.
+      if (y > Y0 + NY * FELD - 1 && !GEBIETE.some((g) => liegtIn(g, x, y, f))) continue;
       if (q.z0 >= f + KOPF || q.z1 <= f + (q.niedrig ? 0.1 : KNIE)) continue;
       geprueft++;
       gesehen.add(q.was);
@@ -234,7 +238,7 @@ function vergleiche(name, bild, gelaende) {
   const schief = sammle(),
     masse = sammle();
   geprueft = 0;
-  for (const [bx0, by0, nx, ny] of [[-106, -121, 520 * 2, 508 * 2], [152, 602, 92 * 2, 64 * 2]]) bodenvergleich(bx0, by0, nx, ny); // prettier-ignore
+  for (const [bx0, by0, nx, ny] of [[-106, -121, 520 * 2, 508 * 2], [158, 388, 64 * 2, 56 * 2], [180, 430, 20 * 2, 1264 * 2], [42, 1692, 196 * 2, 136 * 2]]) bodenvergleich(bx0, by0, nx, ny); // prettier-ignore
   function bodenvergleich(bx0, by0, nx, ny) {
     const gx = (i) => bx0 + i * 0.5 + 0.23,
       gy = (j) => by0 + j * 0.5 + 0.23,

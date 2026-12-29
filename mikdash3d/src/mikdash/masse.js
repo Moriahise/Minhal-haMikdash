@@ -201,28 +201,79 @@ export function talhoehe(x, y) {
     nord = s(0, 200, BERG.y0 - y);
   let z = -8 - 52 * ost - 30 * sued - 14 * west * (1 - s(150, 420, BERG.x0 - x)) - 4 * nord;
   z += 128 * s(210, 520, x - BERG.x1) * (0.82 + 0.18 * Math.cos((y - 120) / 260));
-  // Um den Teich Schiloach ist der Boden eben.
-  const [px0, px1, py0, py1] = SCHILOACH.platz,
-    weg = Math.hypot(Math.max(px0 - x, 0, x - px1), Math.max(py0 - y, 0, y - py1)),
-    eben = 1 - s(0, 30, weg);
   z += d > 20 ? 3 * Math.sin(x * 0.021) * Math.cos(y * 0.017) + 1.6 * Math.sin(x * 0.051 + y * 0.043) : 0;
-  return z + (SCHILOACH.z - z) * eben;
+  // Nach Süden fällt das Land bis zum Schiloach; das Tal, durch das die Straße führt, am tiefsten, die Hügel zu beiden Seiten weniger
+  const G = STRASSE,
+    neben = Math.max(G.tal[0] - x, 0, x - G.tal[1]),
+    grund = G.oben - G.gefaelle * Math.max(0, y - G.y0); // Sohle dieses Tals
+  z += (grund - G.oben) * (1 - 0.4 * s(0, 420, neben));
+  const imTal = (1 - s(0, 60, neben)) * s(BERG.y1 + 5, G.y0, y),
+    [px0, px1, py0, py1] = SCHILOACH.platz,
+    weg = Math.hypot(Math.max(px0 - x, 0, x - px1), Math.max(py0 - y, 0, y - py1));
+  z += (grund - z) * imTal;
+  return z + (SCHILOACH.z - z) * (1 - s(0, 30, weg)); // Um den Teich ist der Boden eben.
 }
 /**
- * Der Teich Schiloach südlich des Berges: Hier füllt man an Sukkot den goldenen Krug (Sukka 4:9). Stufen führen im Norden,
- * Osten und Süden hinab; im Westen tritt das Wasser der Gichonquelle aus (II Könige 20:20; II Chronik 32:30).
- * ANNAHME: Umriss, Zahl der Stufen und Ort. In Wirklichkeit liegt er mehr als doppelt so weit vom Berg entfernt.
+ * Die Straße vom Schiloach hinauf zum Berg, in Stufen gepflastert: zwei Stufen, dann ein langer Absatz, und so fort, sechzehn
+ * Ellen breit. Reste davon liegen im Stadttal, vom Teich bis an die Mauer des Berges. Dort sind es etwa 630 Meter und rund
+ * hundert Meter Höhe; die Elle zu 48 Zentimetern gerechnet, sind das die Maße hier. ANNAHME: Sie führt gerade nach Süden, und die
+ * Stadt ringsum fehlt noch. tal = von x bis x ist der Grund des Tals eben.
  */
-export const SCHILOACH = { x0: 176, x1: 224, y0: 626, y1: 646, z: -36, tritt: 1.2, stufen: 5, hoch: 0.5, tief: 3.6, wasser: 2.2, platz: [170, 230, 620, 650] }; // prettier-ignore
+export const STRASSE = {
+  x0: 182,
+  x1: 198,
+  y0: 440,
+  y1: 1700,
+  oben: -16,
+  gefaelle: 184 / 1260,
+  tritt: 1.1,
+  tal: [45, 235],
+};
+const PAAR = 1 / STRASSE.gefaelle; // Länge von zwei Stufen samt Absatz
+/** Höhe der Straße, wo sie liegt: Jede Stufe ist eine halbe Elle hoch. */
+export function strassenhoehe(y) {
+  const G = STRASSE,
+    n = Math.max(0, Math.ceil((G.y1 - y) / PAAR - 1e-9)), // so viele Paare liegen noch vor einem
+    rest = G.y1 - (n - 1) * PAAR - y; // von der Unterkante dieses Paares herauf
+  return SCHILOACH.z + n - (rest <= G.tritt ? 0.5 : 0);
+}
+/** Vor den Chulda-Toren führen 52 Stufen hinab, je eine halbe Elle hoch (Middot 2:3), mit kurzen und langen Tritten im Wechsel. */
+export const CHULDATREPPE = {
+  stufen: 52,
+  y0: BERG.y1 + 8.5,
+  y1: STRASSE.y0,
+  halb: 30,
+  paar: (STRASSE.y0 - BERG.y1 - 8.5) / 26,
+};
+/** Höhe auf der Treppe vor dem Chulda-Tor, dessen Mitte bei x liegt */
+export const chuldahoehe = (x, y) =>
+  bergboden(x) - ((bergboden(x) - STRASSE.oben) * chuldastufen(y)) / CHULDATREPPE.stufen;
+/** So viele dieser Stufen ist man an dieser Stelle schon hinabgestiegen */
+export function chuldastufen(y) {
+  const { y0, paar, stufen } = CHULDATREPPE,
+    t = y - y0;
+  if (t <= 0) return 0;
+  const n = Math.floor(t / paar);
+  return Math.min(stufen, 2 * n + (t - n * paar > paar / 4 ? 2 : 1));
+}
+/**
+ * Der Teich Schiloach südlich des Berges: Hier füllt man an Sukkot den goldenen Krug (Sukka 4:9). Dreimal fünf Stufen führen im
+ * Norden, Osten und Süden hinab, dazwischen liegen Absätze; so fand man sie, die Seite über 140 Ellen lang. Im Westen tritt das
+ * Wasser der Gichonquelle aus (II Könige 20:20; II Chronik 32:30). ANNAHME: Umriss, Wasserstand und der Ort auf zwei Dutzend Ellen.
+ */
+export const SCHILOACH = { x0: 64, x1: 207, y0: 1722, y1: 1800, z: -200, tritt: 1.2, stufen: 5, laeufe: 3, absatz: 4, hoch: 0.5, tief: 8.6, wasser: 5.2, platz: [50, 230, 1700, 1820] }; // prettier-ignore
 /** Tiefe unter dem Platz ringsum, oder null, wo kein Becken ist */
 export function schiloachtiefe(x, y) {
   const S = SCHILOACH;
   if (x < S.x0 || x > S.x1 || y < S.y0 || y > S.y1) return null;
-  const stufe = Math.floor(Math.min(S.x1 - x, y - S.y0, S.y1 - y) / S.tritt) + 1;
-  return stufe > S.stufen ? S.tief : stufe * S.hoch;
+  const lang = S.stufen * S.tritt + S.absatz,
+    innen = Math.min(S.x1 - x, y - S.y0, S.y1 - y),
+    lauf = Math.floor(innen / lang);
+  if (lauf >= S.laeufe) return S.tief;
+  return (lauf * S.stufen + Math.min(S.stufen, Math.floor((innen - lauf * lang) / S.tritt) + 1)) * S.hoch;
 }
-/** Wo jemand das Wasser schöpft: auf der vierten Stufe, eine Handbreit über dem Wasserspiegel */
-export const SCHOEPFORT = [200, 630.3];
+/** Wo jemand das Wasser schöpft: auf dem zweiten Absatz, eine Handbreit über dem Wasserspiegel */
+export const SCHOEPFORT = [172, 1741];
 /** Die Südwestecke der Mauer des Berges, hoch über der Stadt: »Zum Haus der Tekia« (Inschrift; Josephus, Bell. 4,9,12) */
 export const TEKIAHAUS = { x: BERG.x0 - 3, y: BERG.y1 + 3, z: 45, turm: BERG.y1 - 42 };
 
@@ -238,12 +289,13 @@ export function talboden(x, y) {
 export function standhoehe(x, y) {
   if (x > BERG.x1 + 10) return talboden(x, y); // jenseits der Ostmauer
   if (y > BERG.y1 + 6) {
-    // vor den Chulda-Toren die Stufen hinab, daneben und darunter das Tal; der Fuß wechselt an der Kante von Stufe zu Stufe
-    const t = y - BERG.y1 - 6.5,
-      stufen = Math.floor(t) + Math.min(1, (t - Math.floor(t)) / 0.6),
-      becken = schiloachtiefe(x, y);
-    if (becken !== null) return SCHILOACH.z - becken;
-    return Math.max(talboden(x, y), bergboden(x) - (Math.max(0, stufen) * (bergboden(x) + 16)) / 24);
+    const T = CHULDATREPPE,
+      G = STRASSE,
+      tor = [110, 190].find((t) => Math.abs(x - t) <= T.halb);
+    if (tor && y <= T.y1) return Math.max(talboden(x, y), chuldahoehe(tor, y));
+    if (x >= G.x0 && x <= G.x1 && y <= G.y1) return y < G.y0 ? G.oben : strassenhoehe(y);
+    const becken = schiloachtiefe(x, y);
+    return becken === null ? talboden(x, y) : SCHILOACH.z - becken;
   }
   if (x > MOKED.x0 && x < MOKED.x1 && y > MOKED.y0 && y < 0) return MOKED.z;
   if (Math.abs(x - MOKED.tor.x) < 9 && y <= MOKED.y0 && y > MOKED.y0 - 6)
@@ -325,3 +377,10 @@ export const SCHALEN = {
   z: ALTAR.z + ALTAR.maaracha,
   loch: 0.4, // so weit südlich der Schale ist das Loch im Altar
 };
+
+/** Die goldenen Leuchter in der Esrat Naschim an Sukkot, fünfzig Ellen hoch, jeder mit vier Schalen und vier Leitern (Sukka 5:2; 52b) */
+export const LEUCHTER = [[250, 45], [250, 90]]; // prettier-ignore
+/** Eine ihrer Leitern: Abstand ihres Fußes und ihres oberen Endes von der Mitte, Höhe, Zahl der Sprossen; Schale bei schale */
+export const LEITER = { unten: 7, oben: 3.9, hoch: 49.4, sprossen: 64, schale: 3.2 };
+/** Richtung der Leiter i an einem Leuchter */
+export const leiterwinkel = (i) => (i / 4) * 2 * Math.PI + Math.PI / 4;

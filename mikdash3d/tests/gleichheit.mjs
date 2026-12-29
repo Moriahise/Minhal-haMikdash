@@ -157,7 +157,7 @@ async function lauf(url, neu) {
         const lied = finde(/Shir shel Yom/),
           wasser = finde(/^Nisuch HaMayim/);
         if (shabbat) wasser.schabbat = true;
-        Object.assign(wasser, { anfang: wasser.h, h: lied.h - (shabbat ? 4 : 372) / 3600, desc: 'Wasser aus dem Shiloach: 3 Log im beigefügten Datenmodell. Gegossen wird es zugleich mit dem Wein des Tamid am Morgen.' }); // prettier-ignore
+        Object.assign(wasser, { anfang: wasser.h, h: lied.h - (shabbat ? 4 : 759) / 3600, desc: 'Wasser aus dem Shiloach: 3 Log im beigefügten Datenmodell. Gegossen wird es zugleich mit dem Wein des Tamid am Morgen.' }); // prettier-ignore
         Object.assign(lied, { anfang: lied.h, h: lied.h + 76 / 3600 });
       }
       // Pessach (Paket 5.6 b): Eine Gruppe bekommt Zeit für ihren ganzen Ablauf; Pessach Scheni hat nur eine (Tosefta Pessachim 4:10);
@@ -192,6 +192,9 @@ async function lauf(url, neu) {
         dazu(set - 0.3, 'Erev Shabbat · Shabbat beginnt', 'Tekia, Terua, Tekia, um Heiliges und Alltägliches zu trennen; dann ruht man.', 'Sukka 5:5; Shabbat 35b; Rambam Klei HaMikdash 7:6'); // prettier-ignore
         for (const v of e.slice(-2)) v.site = 'watch';
       }
+      const morgen = N('festInfo')(N('addDays')(p.iso, 1));
+      if (morgen.shabbat && morgen.code.includes('sukkot'))
+        dazu(13, 'Millui HeChavit · Wasser für den Schabbat', 'Ein goldenes Fass, das kein geheiligtes Gerät ist, wird am Shiloach gefüllt, zugedeckt und in die Kammer am Wassertor gestellt.', 'Sukka 4:10; Rambam Temidin 10:9'); // prettier-ignore
       const schawuot = (n) => N('festInfo')(N('addDays')(p.iso, n)).code.includes('shavuot'),
         wochentag = (n) => new Date(N('addDays')(p.iso, n) + 'T12:00Z').getUTCDay(),
         frei = p.fest.shabbat || p.fest.yomTov || p.fest.code.includes('shavuot');

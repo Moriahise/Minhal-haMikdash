@@ -354,6 +354,15 @@ const dienst = {
     ],
     meinung: ['Rabbi Jehuda: Er gießt mit einem Log, und zwar an allen acht Tagen (Sukka 4:9).'],
   },
+  'Millui HeChavit · Wasser für den Schabbat': {
+    text: 'Am Schabbat trägt man kein Wasser durch die Stadt. Darum füllt man am Rüsttag am Schiloach ein goldenes Fass, deckt es zu und stellt es in die Kammer. Geheiligt ist es nicht: Ein geheiligtes Gerät würde das Wasser heiligen, und dann wäre es über Nacht untauglich.',
+    stellen: [
+      ['Sukka 4:10', 'das goldene Fass, am Rüsttag gefüllt'],
+      ['Sukka 50a', 'warum es kein geheiligtes Gerät ist'],
+      ['Rambam Temidin uMusafin 10:9–10', 'so auch der Rambam; stand es offen, füllt man aus dem Kijor'],
+    ],
+    annahme: ['Die Stunde, wer trägt und wie, und welche Kammer: hier die am Wassertor.'],
+  },
   'Erev Shabbat · Ruf zur Ruhe': {
     text: 'Drei Tekiot am Rüsttag des Schabbat. Bei der ersten hört man auf den Feldern auf, bei der zweiten schließen die Läden, bei der dritten stellt man das Essen warm und zündet die Lichter an.',
     stellen: [
@@ -362,7 +371,7 @@ const dienst = {
       ['Rambam Schabbat 5:18–20', 'von einem hohen Ort, damit alle es hören'],
     ],
     annahme: [
-      'Der Ort an der Südwestecke der Mauer, wo ein Stein mit der Inschrift »Zum Haus der Tekia« lag, und die Uhrzeit.',
+      'Die Uhrzeit, und der Ort: Verlangt ist nur eine Höhe, von der alle es hören. Für die Südwestecke sprechen Josephus (Krieg 4,582) und der Stein mit der Inschrift »Zum Haus der Tekia«, der dort lag.',
     ],
   },
   'Erev Shabbat · Shabbat beginnt': {
@@ -372,7 +381,7 @@ const dienst = {
       ['Schabbat 35b', 'die Wartezeit und die letzten drei Töne'],
       ['Rambam Schabbat 5:19–20', 'der Wortlaut für die Städte Jisraels'],
     ],
-    annahme: ['Der Ort an der Südwestecke der Mauer.'],
+    annahme: ['Der Ort an der Südwestecke der Mauer, erschlossen aus Josephus und dem Stein »Zum Haus der Tekia«.'],
   },
   'Simchat Beit HaSho’eva': {
     text: 'In der Ezrat Naschim brennen goldene Leuchter, und Fromme tanzen mit Fackeln vor dem Volk. Auf den fünfzehn Stufen spielen die Levi’im ohne Zahl. Kein Hof in Jeruschalajim blieb ohne dieses Licht. Um den Hahnenschrei blasen zwei Kohanim und ziehen zum Osttor.',

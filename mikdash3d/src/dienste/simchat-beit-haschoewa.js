@@ -82,7 +82,8 @@ export default {
       benutzt: 'oel',
       dauer: 15,
       quelle: 'Sukka 5:2; 52b',
-      annahme: 'Die Baraita nennt fünfzig Ellen Höhe (Sukka 52b). Im Bild steigt niemand auf die Leitern.',
+      annahme:
+        'Die Baraita nennt fünfzig Ellen Höhe und dreißig Log für jeden Krug (Sukka 52b). Im Bild stehen zwei Leuchter; ihre Zahl ist nicht genannt.',
     },
     {
       id: 'anzuenden',

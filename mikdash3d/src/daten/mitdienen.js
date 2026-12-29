@@ -12,7 +12,14 @@ import { KETORET_HERSTELLEN } from './ketoret.js';
 import { CHAZOZROT, LECHEM_HAPANIM, MUSSAF_ROSCH, MUSSAF_SCHABBAT } from './mussaf.js';
 import { MUSSAF_PESSACH, OMER_DARBRINGUNG, OMER_SCHNITT, PESSACH_JISRAEL, PESSACH_REIHE } from './pessach.js';
 import { BIKKURIM, BROTE_BACKEN, MUSSAF_SCHAWUOT, SCHTE_HALECHEM } from './schawuot.js';
-import { ARAWA_UMGANG, BEIT_HASCHOEWA, MUSSAF_SCHEMINI, MUSSAF_SUKKOT, NISUCH_HAMAJIM } from './sukkot.js';
+import {
+  ARAWA_UMGANG,
+  BEIT_HASCHOEWA,
+  GOLDENES_FASS,
+  MUSSAF_SCHEMINI,
+  MUSSAF_SUKKOT,
+  NISUCH_HAMAJIM,
+} from './sukkot.js';
 
 /** Was die Schritte über den Tag wissen müssen; auf und zu = ob sich Nikanor heute öffnet und schließt */
 export function tagFuer(iso) {
@@ -430,6 +437,25 @@ export const MITDIENEN = [
     ...NISUCH_HAMAJIM,
     schritteAm: heutige(NISUCH_HAMAJIM),
     gesperrt: nurAm(['sukkot'], 'Wasser gießt man nur an den sieben Tagen Sukkot (Sukka 4:1; Rambam, Temidin 10:6)'),
+  },
+  {
+    id: 'goldenes-fass',
+    festtag: 'Sukkot',
+    herkunft: 'kohen',
+    name: 'Kohen · das goldene Fass',
+    titel: 'Das goldene Fass',
+    he: 'חָבִית שֶׁל זָהָב',
+    speicher: 'minhal_3d_goldenes_fass',
+    zusatz: 'am Rüsttag: Wasser vom Schiloach für den Schabbat, zugedeckt in die Kammer',
+    beginn: 'am Teich Schiloach, mit dem Krug neben dem Fass',
+    ...GOLDENES_FASS,
+    schritteAm: heutige(GOLDENES_FASS),
+    gesperrt(iso) {
+      const morgen = festInfo(addDays(iso, 1));
+      return morgen.shabbat && morgen.code.includes('sukkot')
+        ? null
+        : 'Das Fass füllt man nur am Rüsttag des Schabbat, der in die sieben Tage Sukkot fällt (Sukka 4:10)';
+    },
   },
   {
     id: 'arawa',

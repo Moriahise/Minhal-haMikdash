@@ -92,7 +92,8 @@ export default {
       benutzt: 'krug',
       dauer: 20,
       quelle: 'Middot 2:6; Sukka 4:9',
-      annahme: 'Der Weg durch das Chulda-Tor und um den Hof ist nicht überliefert.',
+      annahme:
+        'Der Weg ist nicht überliefert. Gezeigt ist die Stufenstraße, die man zwischen dem Teich und dem Tempelberg ausgegraben hat, dann das Chulda-Tor und der Weg um den Hof.',
     },
     {
       id: 'am-wassertor',
@@ -175,6 +176,15 @@ export default {
       he: 'אֶלָּא שֶׁהָיָה מְמַלֵּא מֵעֶרֶב שַׁבָּת חָבִית שֶׁל זָהָב שֶׁאֵינָהּ מְקֻדֶּשֶׁת מִן הַשִּׁילוֹחַ, וּמַנִּיחָהּ בַּלִּשְׁכָּה',
       art: 'text',
       quelle: 'Sukka 4:10; Rambam, Temidin 10:9',
+    },
+    kuenftig: {
+      name: 'Im künftigen Tempel',
+      wann: 'Man fragt, woher das Wasser dann kommt.',
+      geschieht:
+        'Der Guss ist Halacha an Mosche vom Sinai und gilt auch dann. Rabbi Elieser ben Jaakow verbindet mit dem Wassertor noch mehr: Hier wird einst das Wasser sprudeln, das der Prophet unter der Schwelle des Hauses hervorkommen sieht. Dann ziehen auch die Völker Jahr für Jahr zu Sukkot herauf. Geschöpft wird im Bild weiter am Schiloach, wie die Mischna es sagt.',
+      he: 'וּבוֹ הַמַּיִם מְפַכִּים וַעֲתִידִין לִהְיוֹת יוֹצְאִין מִתַּחַת מִפְתַּן הַבַּיִת',
+      art: 'text',
+      quelle: 'Middot 2:6; Jecheskel 47:1–12; Secharja 14:8; 14:16; Rambam, Temidin 10:6',
     },
     verschuettet: {
       name: 'Das Wasser ist verschüttet oder stand offen',

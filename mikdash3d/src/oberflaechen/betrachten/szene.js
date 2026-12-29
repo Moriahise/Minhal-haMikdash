@@ -41,6 +41,7 @@ const DIENSTNAMEN = [
   [/^Shtei HaLechem/, 'Schte HaLechem · Tenufa'],
   [/^Bikkurim/, 'Bikkurim'],
   [/^Nisuch HaMayim/, 'Nissuch HaMajim · Wasser'],
+  [/^Millui HeChavit/, 'Das goldene Fass für den Schabbat'],
   [/^Arava/, 'Arawa am Altar'],
   [/^Simchat Beit/, 'Simchat Beit HaSchoewa'],
   [/^Erev Shabbat · Ruf/, 'Erew Schabbat · die ersten drei Tekiot'],

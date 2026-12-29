@@ -343,7 +343,7 @@ export function blaetterZumDienst(titel, plan) {
   if (/Omer/.test(titel)) return ['omer'];
   if (/Shtei HaLechem|^Backen der/.test(titel)) return ['schte-halechem'];
   if (/^Bikkurim/.test(titel)) return ['bikkurim'];
-  if (/^Nisuch HaMayim/.test(titel)) return ['nisuch-hamajim'];
+  if (/^(Nisuch HaMayim|Millui HeChavit)/.test(titel)) return ['nisuch-hamajim'];
   if (/^Arava/.test(titel)) return ['arawa'];
   if (/^Simchat Beit/.test(titel)) return ['simchat-beit-haschoewa'];
   if (/^Erev Shabbat ·/.test(titel)) return ['tekiot'];

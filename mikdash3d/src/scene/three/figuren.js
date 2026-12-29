@@ -40,6 +40,7 @@ const CLIP_ERSATZ = {
   CarryShoulder: ['Carry', 'Walk'],
   ShoulderIdle: ['CarryIdle'],
   FluteWalk: ['Carry', 'Walk'],
+  Klettern: ['Carry'],
   PlayInstrument: ['play', 'playing', 'guitar', 'Idle'],
   Graze: ['graze', 'eat', 'Idle'],
   // Nachtwache: nur kohen.glb und levi.glb haben diese Bewegungen
