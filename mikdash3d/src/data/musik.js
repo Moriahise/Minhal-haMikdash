@@ -63,6 +63,7 @@ export const DIENSTE = [
   [/Nisuch HaMayim/, li('G:SED-68 N:SUK-08')],
   [/^Arava/, li('G:SED-69 N:SUK-09')],
   [/Simchat Beit HaSho/, li('G:SED-71')],
+  [/^Erev Shabbat ·/, li('G:SED-46')], // die sechs Töne am Rüsttag (Sukka 5:5)
   [/^Musafim/, []], // je nach Tag, siehe TAGE
   [/Lechem HaPanim/, li('G:SED-20 K:NIG-21 S:NIG-54 haazinu')],
   [/Mishmar-Wechsel/, li('G:SED-44 G:SED-21 N:MSH-22')],

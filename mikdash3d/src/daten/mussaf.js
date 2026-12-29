@@ -742,7 +742,7 @@ export const CHAZOZROT = {
       bei: { n: 'blaest', halt: 0.02 },
       vor: 8,
       dauer: 8,
-      schau: [189.6, 67.5, 24],
+      schau: [189.6, 67.5, 17.5],
       text: 'Ben Gever hat gerufen: Erst auf sein Wort öffnet man die Tore, und erst auf seines blast ihr.',
       dabei: 'Tekia, Terua, Tekia: die ersten drei der einundzwanzig Töne jedes Tages.',
       spruch: 'בְּכָל יוֹם הָיוּ שָׁם עֶשְׂרִים וְאַחַת תְּקִיעוֹת: שָׁלֹשׁ לִפְתִיחַת שְׁעָרִים',

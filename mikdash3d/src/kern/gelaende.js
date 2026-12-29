@@ -217,7 +217,8 @@ function baue({ torOffen, kammern, simcha }) {
     quader('Aufgang auf der Mauer', B.x0 - 6, B.x0, H.turm - 7, H.turm, H.z, H.z + 8);
     quader('Brüstung', B.x0 - 6, B.x0 - 5.3, H.turm, B.y1 + 6, H.z, H.z + 1.5);
     quader('Brüstung', B.x0 - 6, B.x0, B.y1 + 5.3, B.y1 + 6, H.z, H.z + 1.5);
-    quader('Brüstung', B.x0 - 0.5, B.x0, H.turm, B.y1 + 6, H.z, H.z + 1.5);
+    quader('Brüstung', B.x0 - 0.5, B.x0, H.turm, B.y1, H.z, H.z + 1.5);
+    quader('Rand des Modells', B.x0 - 0.5, B.x0, B.y1, B.y1 + 6, H.z, H.z + 6); // die Südmauer weiter nach Osten
     // »Stoa innerhalb der Stoa« (Pessachim 13b): je zwei Säulenreihen, Abstand 12, bau.js
     const halle = (quer, a, b, fest, r) => {
       for (let u = a + 6; u <= b - 6; u += 12)

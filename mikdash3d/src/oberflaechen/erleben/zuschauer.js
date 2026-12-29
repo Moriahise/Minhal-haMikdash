@@ -62,7 +62,7 @@ const PLAETZE = [
   [/^Mishmar/, zu(133, 31, 117, 14), [70, zu(127, 113, 112, 126)]],
   // Sukkot: am Teich, dann am Wassertor und unten an der Südwestecke; an der Arawa, wo sie hereinkommen, und im Nordosten
   [/^Nisuch HaMayim · Schabbat/, zu(130, 120, 121, 131), [18, SCHALEN]],
-  [/^Nisuch HaMayim/, zu(209, 622, 200, 630, -0.1), [36, zu(196, 400, 200, 425, -0.2)], [120, zu(200, 356, 192, 366)], [350, zu(130, 120, 124, 131)], [396, SCHALEN]], // prettier-ignore
+  [/^Nisuch HaMayim/, zu(209, 622, 200, 630, -0.1), [36, zu(186.2, 391.6, 199, 425, -0.3)], [120, zu(200, 356, 192, 366)], [350, zu(130, 120, 124, 131)], [396, SCHALEN]], // prettier-ignore
   [/^Arava/, zu(139, 119, 126, 130), [30, zu(125, 109, 131, 85)], [92, zu(179, 46, 165, 63)]],
   [/^Erev Shabbat ·/, zu(-72, 354, -103, 388, 0.7)],
   [/^Simchat/, zu(285, 67.5, 200, 67.5)],

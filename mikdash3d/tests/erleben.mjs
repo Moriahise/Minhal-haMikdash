@@ -1630,24 +1630,26 @@ const festtagTelefon = (id) => async (s, pruefe) => {
   pruefe(`${name}: alle Schritte im Bild und belegt`, r.n === anzahl && !r.aus.length, r);
   pruefe(`${name}: Hände ohne Fehler`, hand.n === r.n * 5 && !hand.aus.length, hand);
 };
-const festtage = (von, bis) => async (s, pruefe) => {
-  // Am Werktag gesperrt, mit Grund; ein Knopf führt zum nächsten Tag, an dem es den Dienst gibt
-  for (const [id, [name, , iso]] of Object.entries(FESTTAG).slice(von, bis)) {
-    await s.evaluate(() => P.e.setDay('2026-06-10', 10));
-    await warte(s, 500);
-    await s.click('.bt-ort');
-    await eintrag(s, 'Schabbat, Rosch Chodesch und Feste').click();
-    await warte(s, 200);
-    await eintrag(s, name).click();
-    await warte(s, 200);
-    pruefe(`${name}: am Werktag gesperrt`, (await eintrag(s, 'Heute nicht').count()) === 1);
-    await eintrag(s, 'Zum nächsten Tag mit diesem Dienst').click();
-    await s.waitForFunction(() => document.querySelector('.er-aufgabe')?.dataset.lage);
-    pruefe(`${name}: am ${iso}`, (await s.evaluate(() => P.e.sim.iso)) === iso, await s.evaluate(() => P.e.sim.iso));
-    pruefe(`${name}: die Rolle beginnt`, await s.evaluate((id) => P.a.mikdash.fuss.kern && document.querySelectorAll('.er-fp-hin').length > 0 && !!id, id)); // prettier-ignore
-    pruefe(`${name}: man wartet auf den Griff`, await bisMorgen(s, 'wartet', 'frage'), await morgen(s));
-  }
-};
+function festtage(von, bis) {
+  return async (s, pruefe) => {
+    // Am Werktag gesperrt, mit Grund; ein Knopf führt zum nächsten Tag, an dem es den Dienst gibt
+    for (const [id, [name, , iso]] of Object.entries(FESTTAG).slice(von, bis)) {
+      await s.evaluate(() => P.e.setDay('2026-06-10', 10));
+      await warte(s, 500);
+      await s.click('.bt-ort');
+      await eintrag(s, 'Schabbat, Rosch Chodesch und Feste').click();
+      await warte(s, 200);
+      await eintrag(s, name).click();
+      await warte(s, 200);
+      pruefe(`${name}: am Werktag gesperrt`, (await eintrag(s, 'Heute nicht').count()) === 1);
+      await eintrag(s, 'Zum nächsten Tag mit diesem Dienst').click();
+      await s.waitForFunction(() => document.querySelector('.er-aufgabe')?.dataset.lage);
+      pruefe(`${name}: am ${iso}`, (await s.evaluate(() => P.e.sim.iso)) === iso, await s.evaluate(() => P.e.sim.iso));
+      pruefe(`${name}: die Rolle beginnt`, await s.evaluate((id) => P.a.mikdash.fuss.kern && document.querySelectorAll('.er-fp-hin').length > 0 && !!id, id)); // prettier-ignore
+      pruefe(`${name}: man wartet auf den Griff`, await bisMorgen(s, 'wartet', 'frage'), await morgen(s));
+    }
+  };
+}
 // ---------- Ketoret am Morgen und am Nachmittag, Tamid am Nachmittag ----------
 const HAUPTDIENSTE = { 'ketoret-morgen': ['Ketoret am Morgen', 13], 'tamid-nachmittag': ['Tamid am Nachmittag', 18], 'ketoret-nachmittag': ['Ketoret am Nachmittag', 11], 'ketoret-herstellen': ['Ketoret herstellen', 10] }; // prettier-ignore
 async function ketoretTelefon(s, pruefe) {

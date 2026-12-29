@@ -224,7 +224,7 @@ export function schiloachtiefe(x, y) {
 /** Wo jemand das Wasser schöpft: auf der vierten Stufe, eine Handbreit über dem Wasserspiegel */
 export const SCHOEPFORT = [200, 630.3];
 /** Die Südwestecke der Mauer des Berges, hoch über der Stadt: »Zum Haus der Tekia« (Inschrift; Josephus, Bell. 4,9,12) */
-export const TEKIAHAUS = { x: BERG.x0 - 3, y: BERG.y1 + 3, z: 44, turm: BERG.y1 - 42 };
+export const TEKIAHAUS = { x: BERG.x0 - 3, y: BERG.y1 + 3, z: 45, turm: BERG.y1 - 42 };
 
 /** Höhe des gezeichneten Talbodens: Er besteht aus Dreiecken über einem Netz von 30 Ellen. */
 export function talboden(x, y) {

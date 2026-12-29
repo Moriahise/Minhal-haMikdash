@@ -24,11 +24,31 @@ const FELD = 0.25, // Kantenlänge einer Zelle, zugleich die Feinheit in der Hö
   Z0 = -2,
   NX = 524 / FELD,
   NY = 526 / FELD,
-  zelle = (x, y) => Math.floor((y - Y0) / FELD) * NX + Math.floor((x - X0) / FELD);
-/** Trägt das Netz in Zellen ein: zeichnet[4 * Zelle] ff. = 128 Höhenstufen ab Z0, in denen etwas gezeichnet ist. */
+  // Der Berg zuerst, dann die Orte weit darüber und darunter, jeder mit eigener Sohle: die Mauer am Haus der Tekia, der Schiloach
+  GEBIETE = [
+    [X0, Y0, NX, NY, Z0],
+    [K.BERG.x0 - 7, K.TEKIAHAUS.turm - 9, 9 / FELD, 59 / FELD, K.TEKIAHAUS.z - 6],
+    [150, 600, 100 / FELD, 70 / FELD, -46],
+  ].map(([x0, y0, nx, ny, z0]) => ({ x0, y0, nx, ny, z0, ab: 0 })),
+  gebiet = (x, y, f) =>
+    GEBIETE.findLast(
+      (g) => f >= g.z0 && f < g.z0 + 28 && x > g.x0 && y > g.y0 && x < g.x0 + g.nx * FELD && y < g.y0 + g.ny * FELD,
+    ) ?? GEBIETE[0],
+  zelle = (x, y, g) => g.ab + Math.floor((y - g.y0) / FELD) * g.nx + Math.floor((x - g.x0) / FELD);
+for (let i = 1; i < GEBIETE.length; i++) GEBIETE[i].ab = GEBIETE[i - 1].ab + GEBIETE[i - 1].nx * GEBIETE[i - 1].ny;
+const ZELLEN = GEBIETE.reduce((s, g) => s + g.nx * g.ny, 0),
+  sohle = (nr) => GEBIETE.findLast((g) => nr >= g.ab).z0;
+/** Trägt das Netz in Zellen ein: zeichnet[4 * Zelle] ff. = 128 Höhenstufen ab der Sohle, in denen etwas gezeichnet ist. */
 function trageEin(netz) {
+  const zeichnet = new Uint32Array(ZELLEN * 4);
+  for (const g of GEBIETE) trageGebietEin(netz, zeichnet, g);
+  return zeichnet;
+}
+function trageGebietEin(netz, zeichnet, g) {
   const v = netz.vertices,
-    zeichnet = new Uint32Array(NX * NY * 4),
+    Z0 = g.z0,
+    X1 = g.x0 + g.nx * FELD,
+    Y1 = g.y0 + g.ny * FELD,
     zMax = Z0 + 128 * FELD - 0.01;
   for (let i = 0; i < v.length; i += 30) {
     const a = [v[i], v[i + 2], v[i + 1]],
@@ -37,13 +57,15 @@ function trageEin(netz) {
     const lo = Math.min(a[2], b[2], c[2]),
       hi = Math.max(a[2], b[2], c[2]);
     if (hi < Z0 || lo > zMax) continue;
+    if (Math.max(a[0], b[0], c[0]) < g.x0 || Math.min(a[0], b[0], c[0]) > X1) continue;
+    if (Math.max(a[1], b[1], c[1]) < g.y0 || Math.min(a[1], b[1], c[1]) > Y1) continue;
     if (hi - lo < 0.001 && lo < 24 && flaeche(a, b, c) > 200) continue; // große Böden prüft der Bodenvergleich
     // Dreieck in waagerechte Streifen, jeden Streifen in Punkte zerlegen
     const e = [a, b, c].sort((p, q) => p[2] - q[2]),
       punkt = (x, y, z) => {
-        if (x <= X0 || y <= Y0 || x >= X0 + 524 || y >= Y0 + 526) return;
+        if (x <= g.x0 || y <= g.y0 || x >= X1 || y >= Y1) return;
         const s = Math.floor((z - Z0) / FELD);
-        zeichnet[zelle(x, y) * 4 + (s >> 5)] |= 1 << (s & 31);
+        zeichnet[zelle(x, y, g) * 4 + (s >> 5)] |= 1 << (s & 31);
       },
       strecke = (p, q) => {
         const m = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.2) || 1;
@@ -65,13 +87,13 @@ function trageEin(netz) {
     for (let z = Math.max(lo, Z0) + 0.05; z < Math.min(hi, zMax); z += 0.2)
       strecke(auf(e[0], e[2], z), z < e[1][2] ? auf(e[0], e[1], z) : auf(e[1], e[2], z));
   }
-  return zeichnet;
 }
 function flaeche(a, b, c) {
   return Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])) / 2;
 }
 /** Ist in der Zelle etwas zwischen den Höhen a und b gezeichnet? */
 function gezeichnet(z, nr, a, b) {
+  const Z0 = sohle(nr);
   for (let s = Math.max(0, Math.ceil((a - Z0) / FELD)); s < Math.min(128, Math.floor((b - Z0) / FELD)); s++)
     if (z[nr * 4 + (s >> 5)] & (1 << (s & 31))) return true;
   return false;
@@ -110,11 +132,14 @@ const BODEN_ANDERS = [
   { was: 'Duchan', x: [172.2, 175], y: [0, 135], hoechstens: 1 },
   // Man steigt über die Bügel der 24 Ringe; sie sind niedriger als eine Stufe.
   { was: 'Ringe', x: [136, 162], y: [31, 50], hoechstens: 0.85 },
+  // Im Schiloach steht man auf den Stufen unter dem Wasser.
+  { was: 'Schiloach', x: [K.SCHILOACH.x0, K.SCHILOACH.x1], y: [K.SCHILOACH.y0, K.SCHILOACH.y1], hoechstens: 1.4 },
   { was: 'Asche neben der Rampe', x: [159, 162], y: [120.5, 123.5], hoechstens: 0.4 },
 ];
 // Laub und Trauben des goldenen Weinstocks hängen lückenhaft; das Hindernis ist ihr Umriss.
 // Die silbernen Schalen (36 Hundertstel hoch) enden unter der ersten Rasterschicht, die hier zählt.
 const LUECKENHAFT = new Set(['Goldener Weinstock', 'Silberne Schale']);
+const imTeich = (x, y) => K.schiloachtiefe(x, y) !== null;
 const amDuchan = (x) => x > 174.8 && x < 175.3;
 
 function vergleiche(name, bild, gelaende) {
@@ -142,18 +167,20 @@ function vergleiche(name, bild, gelaende) {
   // 1. Netz → Hindernis: Was neben einem Stehenden zwischen Knie und Kopf gezeichnet ist, ist auch ein Hindernis.
   const fehlt = sammle();
   let geprueft = 0;
-  for (let j = 1; j < NY - 1; j++)
-    for (let i = 1; i < NX - 1; i++) {
-      const nr = j * NX + i;
+  const suche = (g) => {
+    for (let k = 0; k < g.nx * g.ny; k++) {
+      const nr = g.ab + k;
       if (!(z[nr * 4] | z[nr * 4 + 1] | z[nr * 4 + 2] | z[nr * 4 + 3])) continue;
-      const x = X0 + (i + 0.5) * FELD,
-        y = Y0 + (j + 0.5) * FELD;
-      if (x < K.BERG.x0 - 6 || x > K.BERG.x1 + 6 || y < K.BERG.y0 - 6 || y > K.BERG.y1 + 7) continue;
+      const x = g.x0 + ((k % g.nx) + 0.5) * FELD,
+        y = g.y0 + (Math.floor(k / g.nx) + 0.5) * FELD;
+      if (g === GEBIETE[0] && (x < K.BERG.x0 - 6 || x > K.BERG.x1 + 6 || y < K.BERG.y0 - 6 || y > K.BERG.y1 + 7))
+        continue;
       const boeden = new Set();
       if (frei(G, x, y)) boeden.add(G.boden(x, y));
       for (const [c, s] of DREHUNG)
         if (frei(G, x + c * 0.8, y + s * 0.8)) boeden.add(G.boden(x + c * 0.8, y + s * 0.8));
       for (const f of boeden) {
+        if (gebiet(x, y, f) !== g || (imTeich(x, y) && f < K.SCHILOACH.z)) continue; // im Teich ist es das Wasser
         if (!gezeichnet(z, nr, f + KNIE, f + KOPF)) continue;
         geprueft++;
         const da = (in4.get(Math.floor(x / 4) * 1000 + Math.floor(y / 4)) || []).some(
@@ -162,6 +189,8 @@ function vergleiche(name, bild, gelaende) {
         if (!da && !(amDuchan(x) && f === 14.5)) fehlt.melde('kein Hindernis', x, y, 'Boden ' + f.toFixed(2));
       }
     }
+  };
+  GEBIETE.forEach(suche);
   pruefe(`${name}: jedes gezeichnete Bauteil ist ein Hindernis (${geprueft} Stellen)`, !fehlt.alle.size && geprueft > 9e3, fehlt.text()); // prettier-ignore
 
   // 2. Hindernis → Netz: Wo ein Hindernis einen Stehenden aufhält, ist dort auch etwas zu sehen.
@@ -194,61 +223,63 @@ function vergleiche(name, bild, gelaende) {
       gesehen.add(q.was);
       let da = false;
       for (let u = -2; u <= 2 && !da; u++)
-        for (let v = -2; v <= 2 && !da; v++) da = gezeichnet(z, zelle(x + u * 0.2, y + v * 0.2), f + 0.2, f + KOPF);
+        for (let v = -2; v <= 2 && !da; v++)
+          da = gezeichnet(z, zelle(x + u * 0.2, y + v * 0.2, gebiet(x, y, f)), f + 0.2, f + KOPF);
       if (!da && !LUECKENHAFT.has(q.was)) leer.melde(q.was, x, y, 'Boden ' + f.toFixed(2));
     }
   }
   pruefe(`${name}: jedes Hindernis ist gezeichnet (${geprueft} Stellen, ${gesehen.size} Arten)`, !leer.alle.size && geprueft > 9e3, leer.text()); // prettier-ignore
 
   // 3. Boden: Wo man stehen kann, steht man auf dem obersten gezeichneten Stück bis Kniehöhe.
-  const nx = 520 * 2,
-    ny = 508 * 2,
-    gx = (i) => -106 + i * 0.5 + 0.23,
-    gy = (j) => -121 + j * 0.5 + 0.23,
-    soll = new Float32Array(nx * ny).fill(-99),
-    ist = new Float32Array(nx * ny).fill(-99),
-    v = netz.vertices;
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (frei(G, gx(i), gy(j))) soll[j * nx + i] = G.boden(gx(i), gy(j)); // prettier-ignore
-  for (let i = 0; i < v.length; i += 30) {
-    const [ax, az, ay, bx, bz, by, cx, cz, cy] = [0, 1, 2, 10, 11, 12, 20, 21, 22].map((k) => v[i + k]);
-    const det = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
-    if (Math.abs(det) < 1e-6 || Math.min(az, bz, cz) > 30) continue;
-    const i0 = Math.max(0, Math.ceil((Math.min(ax, bx, cx) + 106 - 0.23) * 2)),
-      i1 = Math.min(nx - 1, Math.floor((Math.max(ax, bx, cx) + 106 - 0.23) * 2)),
-      j0 = Math.max(0, Math.ceil((Math.min(ay, by, cy) + 121 - 0.23) * 2)),
-      j1 = Math.min(ny - 1, Math.floor((Math.max(ay, by, cy) + 121 - 0.23) * 2));
-    for (let j = j0; j <= j1; j++)
-      for (let k = i0; k <= i1; k++) {
-        const x = gx(k),
-          y = gy(j),
-          s = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) / det,
-          t = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / det;
-        if (s < 0 || t < 0 || s + t > 1) continue;
-        const h = az + s * (bz - az) + t * (cz - az),
-          nr = j * nx + k;
-        if (h <= soll[nr] + KNIE && h > ist[nr]) ist[nr] = h;
-      }
-  }
   const schief = sammle(),
     masse = sammle();
   geprueft = 0;
-  for (let j = 0; j < ny; j++)
-    for (let i = 0; i < nx; i++) {
-      const nr = j * nx + i,
-        x = gx(i),
-        y = gy(j);
-      if (soll[nr] < -90) continue;
-      geprueft++;
-      const d = ist[nr] - soll[nr];
-      // Die halbrunden Stufen sind im Bild Vielecke: Auf der Kante zählt auch die Stufe daneben.
-      const kante = Math.abs(d) > 0.15 && DREHUNG.some(([c, s]) => Math.abs(G.boden(x + c * 0.06, y + s * 0.06) - ist[nr]) < 0.12); // prettier-ignore
-      if (Math.abs(d) > 0.15 && !kante) {
-        const a = BODEN_ANDERS.find((e) => x > e.x[0] && x < e.x[1] && y > e.y[0] && y < e.y[1]);
-        if (!a || d < 0 || d > a.hoechstens + 0.05) schief.melde('Boden', x, y, `gezeichnet ${ist[nr].toFixed(2)}, gerechnet ${soll[nr].toFixed(2)}`); // prettier-ignore
-      }
-      const alt = K.standhoehe(x, y);
-      if (Math.abs(alt - ist[nr]) > 0.12) masse.melde('standhoehe', x, y, `${alt.toFixed(2)} statt ${ist[nr].toFixed(2)}`); // prettier-ignore
+  for (const [bx0, by0, nx, ny] of [[-106, -121, 520 * 2, 508 * 2], [152, 602, 92 * 2, 64 * 2]]) bodenvergleich(bx0, by0, nx, ny); // prettier-ignore
+  function bodenvergleich(bx0, by0, nx, ny) {
+    const gx = (i) => bx0 + i * 0.5 + 0.23,
+      gy = (j) => by0 + j * 0.5 + 0.23,
+      soll = new Float32Array(nx * ny).fill(-99),
+      ist = new Float32Array(nx * ny).fill(-99),
+      v = netz.vertices;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) if (frei(G, gx(i), gy(j))) soll[j * nx + i] = G.boden(gx(i), gy(j)); // prettier-ignore
+    for (let i = 0; i < v.length; i += 30) {
+      const [ax, az, ay, bx, bz, by, cx, cz, cy] = [0, 1, 2, 10, 11, 12, 20, 21, 22].map((k) => v[i + k]);
+      const det = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+      if (Math.abs(det) < 1e-6 || Math.min(az, bz, cz) > K.TEKIAHAUS.z + 2) continue;
+      const i0 = Math.max(0, Math.ceil((Math.min(ax, bx, cx) - bx0 - 0.23) * 2)),
+        i1 = Math.min(nx - 1, Math.floor((Math.max(ax, bx, cx) - bx0 - 0.23) * 2)),
+        j0 = Math.max(0, Math.ceil((Math.min(ay, by, cy) - by0 - 0.23) * 2)),
+        j1 = Math.min(ny - 1, Math.floor((Math.max(ay, by, cy) - by0 - 0.23) * 2));
+      for (let j = j0; j <= j1; j++)
+        for (let k = i0; k <= i1; k++) {
+          const x = gx(k),
+            y = gy(j),
+            s = ((x - ax) * (cy - ay) - (cx - ax) * (y - ay)) / det,
+            t = ((bx - ax) * (y - ay) - (x - ax) * (by - ay)) / det;
+          if (s < 0 || t < 0 || s + t > 1) continue;
+          const h = az + s * (bz - az) + t * (cz - az),
+            nr = j * nx + k;
+          if (h <= soll[nr] + KNIE && h > ist[nr]) ist[nr] = h;
+        }
     }
+    for (let j = 0; j < ny; j++)
+      for (let i = 0; i < nx; i++) {
+        const nr = j * nx + i,
+          x = gx(i),
+          y = gy(j);
+        if (soll[nr] < -90) continue;
+        geprueft++;
+        const d = ist[nr] - soll[nr];
+        // Die halbrunden Stufen sind im Bild Vielecke: Auf der Kante zählt auch die Stufe daneben.
+        const kante = Math.abs(d) > 0.15 && DREHUNG.some(([c, s]) => Math.abs(G.boden(x + c * 0.06, y + s * 0.06) - ist[nr]) < 0.12); // prettier-ignore
+        if (Math.abs(d) > 0.15 && !kante) {
+          const a = BODEN_ANDERS.find((e) => x > e.x[0] && x < e.x[1] && y > e.y[0] && y < e.y[1]);
+          if (!a || d < 0 || d > a.hoechstens + 0.05) schief.melde('Boden', x, y, `gezeichnet ${ist[nr].toFixed(2)}, gerechnet ${soll[nr].toFixed(2)}`); // prettier-ignore
+        }
+        const alt = K.standhoehe(x, y);
+        if (Math.abs(alt - ist[nr]) > 0.12) masse.melde('standhoehe', x, y, `${alt.toFixed(2)} statt ${ist[nr].toFixed(2)}`); // prettier-ignore
+      }
+  }
   pruefe(`${name}: der Boden ist der gezeichnete (${geprueft} Stellen)`, !schief.alle.size && geprueft > 5e5, schief.text()); // prettier-ignore
   if (process.env.MASSE) for (const e of masse.alle.values()) console.log('standhoehe', e.x.toFixed(2), e.y.toFixed(2), e.mehr, e.anzahl); // prettier-ignore
 }
