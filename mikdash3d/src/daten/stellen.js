@@ -148,11 +148,12 @@ const dienst = {
       ['Rambam Chagiga 1:1–8', 'die drei Gebote, ihre Tage und was sie verdrängen'],
       ['Beiza 20a', 'Hillel stützt am Jom Tow auf'],
     ],
-    annahme:
-      'Welches Opfer wann an der Reihe ist und wie viele gleichzeitig kommen, ist Annahme; in Wirklichkeit waren es sehr viele.',
+    annahme: [
+      'Welches Opfer wann an der Reihe ist und wie viele gleichzeitig kommen; in Wirklichkeit waren es sehr viele.',
+    ],
   },
   Musafim: {
-    text: 'Nach dem Tamid des Morgens folgen die zusätzlichen Korbanot dieses Tages. Was häufiger vorkommt, geht voran: erst Schabbat, dann Rosch Chodesch, dann Rosch HaSchana. Am Schabbat sind es zwei Lämmer, an Rosch Chodesch und an jedem der sieben Tage Pessach zwei Stiere, ein Widder und sieben Lämmer als Ola und ein Ziegenbock als Chatat. Im Bild geschieht jedes Tier für sich; an den übrigen Festen steht dafür noch ein Zeichen.',
+    text: 'Nach dem Tamid des Morgens folgen die zusätzlichen Korbanot dieses Tages. Was häufiger vorkommt, geht voran: erst Schabbat, dann Rosch Chodesch, dann Rosch HaSchana. Am Schabbat sind es zwei Lämmer, an Rosch Chodesch und an jedem der sieben Tage Pessach zwei Stiere, ein Widder und sieben Lämmer als Ola und ein Ziegenbock als Chatat. Im Bild geschieht jedes Tier für sich.',
     stellen: [
       ['Bamidbar 28:9–15', 'die Tiere an Schabbat und Rosch Chodesch'],
       ['Bamidbar 28:19–24', 'die Tiere an Pessach, jeden Tag gleich'],

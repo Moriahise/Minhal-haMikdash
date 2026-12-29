@@ -374,8 +374,7 @@ Festopfer-Katalog mit 95 Positionen und 312 Zuordnungen zu deinen Liederseiten; 
 **Abgleich mit dem Modell:** Die Tierzahlen aller Feste stimmen schon mit dem Katalog überein, Tag für Tag auch an Sukkot. An
 Jom Kippur zählte das Modell den Widder des Volkes doppelt; berichtigt auf 15 Tiere (Rambam, Awodat Jom HaKippurim 1:1; Joma
 70b). **Zu sehen** ist der Mussaf an Schabbat und Rosch Chodesch ganz, Tier für Tier (Teil a, fertig am 28. Dezember 2026), dazu
-Pessach mit Omer und Pessach Scheni (Teil b, fertig am 28. Dezember 2026). An den übrigen Festen werden bisher nur Glieder hinaufgetragen und Wein gegossen; die Tiere selbst, ihre Schechita, ihr Blut und die
-Chatat fehlen dort noch.
+Pessach mit Omer und Pessach Scheni (Teil b, fertig am 28. Dezember 2026). Die Teile c bis f sind am 28. und 29. Dezember 2026 dazugekommen; damit ist jedes Fest mit seinem Ablauf zu sehen.
 
 **Teil a im Einzelnen:** Der Ablauf steht in `mikdash/mussaf.js` und nimmt die Tiere aus dem Tagesplan; die Feste b bis e geben ihm
 nur noch ihre Zahlen. Vier Rollen zum Mitspielen (`daten/mussaf.js`): Mussaf am Schabbat (zwölf Schritte), Lechem HaPanim
