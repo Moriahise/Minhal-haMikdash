@@ -1559,7 +1559,7 @@ function menora(m, x, y, b) {
   // Stein mit drei Stufen (Tamid 3:9)
   for (let i = 0; i < 3; i++) m.box(x + 0.7, y - 0.6, b + i * 0.3, 1.2 - i * 0.4, 1.2, 0.3, F.marmor, MARMOR);
 }
-function schulchan(m, x, y, b) {
+export function schulchan(m, x, y, b) {
   const T = 1 / 6,
     g = F.gold,
     l = 2, // 12 Tefachim, Ost–West

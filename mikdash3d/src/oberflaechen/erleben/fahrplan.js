@@ -2,6 +2,7 @@
 // Oben im Kasten öffnet die Zeile »Fahrplan« die ganze Liste: ankreuzen, zu einem Punkt gehen, vergleichen. Was die Punkte
 // sagen: daten/fahrplan.js; wohin sie führen: kern/rollen/fahrplan.js; was man sieht: mikdash/opfergang.js.
 import { MERKMALE, OPFER, OPFERART, TIERNAME, phasenFuer } from '../../daten/fahrplan.js';
+import { MERKMALE_REGEL, REGEL, REGELOPFER, dienstart, regeltage, ruesttag, tagChagiga14, werktagDanach } from '../../daten/fahrplan-regel.js'; // prettier-ignore
 import { ICH, istFern } from '../../kern/rollen/fahrplan.js';
 import { regelZu } from '../../kern/zugang.js';
 import { addDays, tagesplan } from '../../simulation/kalender.js';
@@ -12,7 +13,7 @@ import { erzeugeAufgabe } from './aufgabe.js';
 // ---- Speichern ----
 
 const SPEICHER = 'minhal_3d_fahrplan';
-/** Der gemerkte Stand: { opfer, art, frau, nr, getan: [Kennungen], selbst } oder null */
+/** Der gemerkte Stand: { opfer, art, frau, nr, getan: [Kennungen], selbst, tag (nur bei den Opfern der Pilger) } oder null */
 export function gemerkt() {
   try {
     const w = JSON.parse(localStorage.getItem(SPEICHER)),
@@ -41,8 +42,14 @@ const gewoehnlich = (iso) => {
 /**
  * Der Tag, an dem dieses Opfer dargebracht wird, frühestens iso. Ein gewöhnliches Opfer verdrängt den Schabbat nicht (Temura
  * 2:1); auch der Tag davor und die zwei danach sind gewöhnlich, weil man da untertaucht, isst und heimgeht. Pessach: der 14. Nissan.
+ * Die Opfer der Pilger: der erste Tag des Festes, an dem es noch geht.
  */
 export function opfertag(iso, opfer) {
+  if (opfer === 'chagiga14') return tagChagiga14(iso);
+  if (REGEL.has(opfer)) {
+    const { tage } = regeltage(iso);
+    return (tage.find((t) => !t.zu && t.iso >= iso) ?? tage.findLast((t) => !t.zu)).iso;
+  }
   for (let i = 0; i < 1200; i++) {
     const tag = addDays(iso, i),
       code = tagesplan(tag).fest.code;
@@ -64,11 +71,14 @@ export function punktzeit(p, tag, opfer) {
     um = (muster) => liste.find((e) => muster.test(e.title))?.h,
     am = (versatz, von, bis) => ({ iso: addDays(tag, versatz), von, bis });
   const jachid = um(/^Korbanot Yachid/) ?? 9.4,
-    spaet = opfer === 'schelamim' ? 2 : 1; // Schelamim: verbrannt am dritten Tag
+    amRegel = REGEL.has(opfer),
+    vortag = amRegel ? ruesttag(tag) : -1,
+    tage = dienstart(opfer) === 'schelamim' ? 2 : 1, // Schelamim: verbrannt am dritten Tag
+    spaet = amRegel ? werktagDanach(tag, tage) : tage;
   const g = [1, 2, 3].map((n) => um(new RegExp(`Korban Pesach · Gruppe ${n}`)) ?? 15.5 + n * 0.33);
   switch (p.zeit) {
     case 'daemmerung':
-      return am(-1, set + 0.2, set + 0.7);
+      return am(vortag, set + 0.2, set + 0.7);
     case 'nachmittag':
       return am(0, set - 2.6, set - 0.5);
     case 'abend':
@@ -92,15 +102,18 @@ export function punktzeit(p, tag, opfer) {
     case 'p-spuelen':
       return am(0, 2 * g[2] - g[1] + 60 * SEK, set - 0.6);
   }
+  if (amRegel && p.phase === 'vorbereitung' && !p.zeit) return am(vortag, 14, 17);
   if (p.phase === 'p-vorbereitung' || ['anlass', 'art', 'm-art', 'k-paar', 'tahara'].includes(p.id))
     return am(-1, 14, 17);
   if (p.phase === 'vorbereitung') return am(0, Math.max(rise + 1.6, jachid - 0.8), jachid - 0.1);
-  return am(0, jachid + 0.1, 15.2);
+  // Nach dem Tamid des Nachmittags kommt nichts mehr dazu (Rambam, Temidin 1:3); am 14. Nissan ist es früher.
+  return am(0, jachid + 0.1, Math.min(15.2, (um(/^Tamid · Nachmittag/) ?? 15.4) - 0.2));
 }
 
 // ---- Dauer der Szenen in Sekunden ----
 
-const dauer = (id, { opfer }) => {
+const dauer = (id, { opfer: name }) => {
+  const opfer = dienstart(name);
   const ganz = opfer === 'ola';
   return (
     {
@@ -122,6 +135,7 @@ const dauer = (id, { opfer }) => {
       'mincha-haktara': 19,
       nisuch: 8,
       hischtachawaja: 9,
+      'r-tisch': 13,
       'm-mass': 9,
       'm-belila': 8,
       'm-lischa': 9,
@@ -168,7 +182,7 @@ const KNOEPFE = {
 /**
  * @param o.gang aus gehen.js mit den Regeln des Fahrplans im Kern
  * @param o.regeln Ergebnis von erzeugeFahrplan()
- * @param o.wahl { opfer, art, frau, selbst }
+ * @param o.wahl { opfer, art, frau, selbst, tag: nur bei den Opfern der Pilger }
  * @param o.zeit (stand) => boolean: Zeit eines Punktes; ohne stand nur fragen, ob die Uhr gestellt werden muss
  * @param o.anderesTier (art, stand) => void: beginnt mit einem anderen Tier am selben Punkt
  * @param o.jetzt () => Sekunden der Darstellung
@@ -195,7 +209,7 @@ export function erzeugeFahrplanspiel({ eltern, gang, regeln, wahl, uhr, anderesT
   const sekunden = () => (z()?.phase === 'da' ? jetzt() - ab : -1);
   const speichere = () => {
     const f = z();
-    merke({ opfer: wahl.opfer, art: wahl.art, frau: wahl.frau, nr: f?.nr ?? 0, getan: Object.keys(f?.getan ?? {}), selbst }); // prettier-ignore
+    merke({ opfer: wahl.opfer, art: wahl.art, frau: wahl.frau, tag: wahl.tag, nr: f?.nr ?? 0, getan: Object.keys(f?.getan ?? {}), selbst }); // prettier-ignore
   };
 
   function tue(was) {
@@ -292,9 +306,10 @@ export function erzeugeFahrplanspiel({ eltern, gang, regeln, wahl, uhr, anderesT
       });
       inhalt.append(h, ol);
     }
+    const [arten, merkmale] = REGEL.has(wahl.opfer) ? [REGELOPFER, MERKMALE_REGEL] : [OPFER, MERKMALE];
     const tafel = neu('table', ''),
       zeile = (art, erste, zellen) => {
-        const tr = neu('tr', '', neu('th', '', erste), ...zellen.map((c, i) => neu(art, OPFER[i].id === wahl.opfer ? 'er-fp-dieses' : '', c))); // prettier-ignore
+        const tr = neu('tr', '', neu('th', '', erste), ...zellen.map((c, i) => neu(art, arten[i].id === wahl.opfer ? 'er-fp-dieses' : '', c))); // prettier-ignore
         return tr;
       };
     tafel.append(
@@ -304,10 +319,10 @@ export function erzeugeFahrplanspiel({ eltern, gang, regeln, wahl, uhr, anderesT
         zeile(
           'th',
           '',
-          OPFER.map((o) => o.name),
+          arten.map((o) => o.name),
         ),
       ),
-      neu('tbody', '', ...MERKMALE.map((m, i) => zeile('td', m, OPFER.map((o) => o.tabelle[i]))), zeile('td', 'Quelle', OPFER.map((o) => o.quelle))), // prettier-ignore
+      neu('tbody', '', ...merkmale.map((m, i) => zeile('td', m, arten.map((o) => o.tabelle[i]))), zeile('td', 'Quelle', arten.map((o) => o.quelle))), // prettier-ignore
     );
     const vergleich = neu('details', '', neu('summary', '', 'Die Opfer im Vergleich'), neu('div', 'er-fp-tafel', tafel)); // prettier-ignore
     const leeren = neu('button', 'er-fp-leeren', 'Alle Häkchen löschen');

@@ -340,7 +340,8 @@ export default {
       he: 'אֵימָתַי מֵבִיא חֲגִיגָה עִמּוֹ? בִּזְמַן שֶׁהוּא בָּא בַּחֹל בְּטַהֲרָה וּבְמֻעָט',
       art: 'text',
       quelle: 'Pessachim 6:3–4; 70a; Rambam, Korban Pesach 10:12–14',
-      annahme: 'Ihr Dienst ist der eines Schelamim und steht dort; hier ist sie nur erklärt.',
+      annahme:
+        'Ihr Dienst ist der eines Schelamim und steht dort; zum Selbergehen gibt es einen eigenen Fahrplan (Opfer der Pilger).',
     },
   },
   meinungen: [

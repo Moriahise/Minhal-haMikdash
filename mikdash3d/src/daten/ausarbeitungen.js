@@ -63,6 +63,36 @@ const SEITEN = {
     'Korbanot baMikdash',
     'korbanot-bamikdash/הַשָּׂמַת לֶחֶם הַפָּנִים-Shabbat_baMikdash_Lieder_XX-XXI_Hausstil.html#song-20',
   ],
+  'K:NIG-11': [
+    'Sein Angesicht sehen, das Opfer des Erscheinens',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/הַקָּרְבָּנוֹת — עוֹלַת רְאִיָּה-Korbanot_Lieder_I-V_Yetzirah_Hausstil.html#song-1',
+  ],
+  'K:NIG-12': [
+    'Freude des Festes, die Chagiga',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/הַקָּרְבָּנוֹת — שַׁלְמֵי חֲגִיגָה-Korbanot_Lieder_I-V_Yetzirah_Hausstil.html#song-2',
+  ],
+  'K:NIG-13': [
+    'Wahre Freude, das Freudenopfer',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/הַקָּרְבָּנוֹת — שַׁלְמֵי שִׂמְחָה-Korbanot_Lieder_I-V_Yetzirah_Hausstil.html#song-3',
+  ],
+  'G:HIL-28': [
+    'Die Festopfer in der Halacha',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/קׇרְבְּנוֹת הֶחָג-Hilchata_Lieder_Korbanot_I-IV.html#song-4',
+  ],
+  'N:SUK-11': [
+    'Re’ija, Chagiga und Simcha an Sukkot',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/חַג הַסֻּכּוֹת — עוֹלַת רְאִיָּה · שַׁלְמֵי חֲגִיגָה · שַׁלְמֵי שִׂמְחָה-Sukkoth_III-2_Chesed_Korbenot_HaRegel.html',
+  ],
+  'B:DEV-04': [
+    'Paraschat Re’eh',
+    'Shirei Torah u-Nevi’im B',
+    'Shirei-Torah-u-Nevi-im-Part-B/פָּרָשַׁת רְאֵה-Parashat_Reeh.html',
+  ],
   'K:NIG-10': [
     'Das Pessachopfer',
     'Korbanot baMikdash',
@@ -494,6 +524,7 @@ const BLATT = {
   'lechem-hapanim': 'G:SED-20 K:NIG-21 K:NIG-72',
   'korban-pessach':
     'G:SED-49 K:NIG-101 K:NIG-10 G:SED-50 K:NIG-102 G:SED-51 K:NIG-103 G:HIL-27 G:HIL-37 A:SCHEM-03 B:BAM-03',
+  'opfer-der-pilger': 'K:NIG-11 K:NIG-12 K:NIG-13 G:HIL-28 N:SUK-11 B:DEV-04 K:NIG-103 G:SED-51',
   'mussaf-pessach': 'G:SED-52 K:NIG-104 G:SED-38 K:NIG-90 K:NIG-25 B:BAM-08',
   omer: 'G:SED-53 K:NIG-105 K:NIG-19 A:WAJ-08',
   'mussaf-schawuot': 'K:NIG-133 K:NIG-134 K:NIG-135 B:BAM-08',
@@ -518,6 +549,7 @@ export const seitenZumBlatt = (id) => (BLATT[id] ? BLATT[id].split(' ').map(seit
 /** Welche Dienstblätter zu einem Dienst im Tagesplan gehören. plan: Tagesplan mit fest.code */
 export function blaetterZumDienst(titel, plan) {
   if (/^Lechem HaPanim/.test(titel)) return ['lechem-hapanim'];
+  if (/^Korbanot Yachid · Olat/.test(titel)) return ['opfer-der-pilger'];
   if (/^Korban Pesach/.test(titel)) return ['korban-pessach'];
   if (/Omer/.test(titel)) return ['omer'];
   if (/Shtei HaLechem|^Backen der/.test(titel)) return ['schte-halechem'];

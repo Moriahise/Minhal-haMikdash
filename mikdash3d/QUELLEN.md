@@ -662,6 +662,32 @@ Tor des Berges zu sehen; was danach geschieht, steht nur im Text.
 Stier am Nordwesten des Altars steht; das Tor, durch das man Bock und Fleisch hinausbringt; wer ihm Kaf, Rolle und Gefäß reicht. An kurzen
 Tagen gehen alle etwas rascher, damit der Dienst vor der Nacht endet.
 
+## Die Opfer der Pilger
+
+Vier Fahrpläne (`src/daten/fahrplan-regel.js`), ein Dienstblatt (`src/dienste/opfer-der-pilger.js`). Tage und Wege geprüft in
+`tests/fahrplan.mjs`.
+
+| Was               | Regel                                                                                                                 | Quelle                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Drei Gebote       | erscheinen mit einer Ola, feiern mit Schelamim, sich freuen mit noch mehr Schelamim                                   | Devarim 16:14–16; Rambam, Chagiga 1:1                 |
+| Mindestmaß        | nach Beit Hillel die Ola eine Maa Silber, die Chagiga zwei; für die Freude keines                                     | Chagiga 1:2; Rambam, Chagiga 1:2–3                    |
+| Wer               | Re’ija und Chagiga der Mann, der hinaufgehen kann; zur Freude ist auch die Frau verpflichtet                          | Chagiga 1:1; Rambam, Chagiga 1:1; 2:1–4               |
+| Kind              | wer an der Hand des Vaters von Jerusalem auf den Berg gehen kann, geht mit                                            | Chagiga 1:1; Rambam, Chagiga 2:3                      |
+| Tage              | am ersten; sonst an allen übrigen, an Sukkot bis zum achten, nach Schawuot noch sechs                                 | Chagiga 1:6; Rambam, Chagiga 1:4–7                    |
+| Schabbat, Jom Tow | den Jom Tow verdrängen sie, den Schabbat nicht; Gelübde bringt man am Jom Tow nicht dar, also keine an Rosch HaSchana | Beiza 2:4; Rambam, Chagiga 1:8–10                     |
+| Semicha           | auch am Jom Tow, mit ganzer Kraft                                                                                     | Chagiga 2:3; Beiza 20a; Rambam, Chagiga 1:9           |
+| Stunde            | zwischen den beiden Tamid                                                                                             | Rambam, Temidin 1:3                                   |
+| Goldener Tisch    | man hebt ihn hoch und zeigt den Pilgern die Brote, noch warm; anrühren soll ihn niemand                               | Chagiga 3:8; 26b; Joma 21a–b                          |
+| Gäste             | der Levit, der Fremde, die Waise, die Witwe                                                                           | Devarim 16:14; Rambam, Chagiga 2:14                   |
+| Übriges           | verbrannt am dritten Tag, am Schabbat und Jom Tow nicht                                                               | Wajikra 7:17; Rambam, Pessulei HaMukdaschin 19:4–5    |
+| 14. Nissan        | nur am Werktag, in Reinheit und wenn wenig auf jeden fällt; vor dem Pessach gegessen                                  | Pessachim 6:3–4; 70a; Rambam, Korban Pessach 10:12–14 |
+
+**Meinungen:** Beit Schammai bringt am Jom Tow keine Ola und stützt nicht auf; gezeigt ist Beit Hillel. Ob die Frau ein eigenes Opfer der
+Freude schuldet, ist umstritten (Rambam; Abaje, Kidduschin 34b; Raawad); im Fahrplan darf sie es bringen.
+
+**Annahmen:** alle Uhrzeiten; dass man das Tier am Tag davor kauft; dass die Einzelnen nach dem Mussaf kommen; wie viele den Tisch tragen,
+wie weit und wann; die Gestalt der Sukka im Hof; wo das Kind wartet, während der Vater im Hof der Kohanim ist.
+
 ## Geräte, Kijor und Kanal
 
 | Was               | Regel                                                            | Quelle                   |
@@ -696,6 +722,8 @@ Kanals unter dem Pflaster; Zahl und Ordnung der Geräte auf dem Tisch.
   jetzt 25 statt 20 Minuten, damit ihr Ablauf Platz hat (Annahme); an Pessach Scheni ist es eine Gruppe statt drei.
 - Ergänzt im Tagesablauf: die Opfer zu den zwei Broten als eigener Dienst, das Backen am Vortag und der Zug der Bikkurim (Wajikra
   23:18; Menachot 11:9; Bikkurim 3).
+- An Rosch HaSchana keine privaten Korbanot; an den drei Wallfahrtsfesten heißen sie nach dem, was man da bringt: Olat Re’ija, Chagiga,
+  Simcha (Rambam, Chagiga 1:1; 1:8).
 - Ergänzt im Tagesplan: Korban Pessach am 14. Ijar, eine Gruppe mit Hallel (Bamidbar 9:9–14; Pessachim 9:3; Tosefta Pessachim
   4:10).
 - Berichtigte Quellenangaben: Ketoret am Nachmittag (Joma 3:5; Rambam, Temidin 3:1), Schekalim (1:1–3), Terumat HaLischka

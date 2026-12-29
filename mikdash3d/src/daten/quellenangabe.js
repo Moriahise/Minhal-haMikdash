@@ -59,6 +59,7 @@ const TANACH = {
   Psalms: ['Tehillim'],
   Proverbs: ['Mischlei'],
   Nehemiah: ['Nechemja'],
+  Ecclesiastes: ['Kohelet'],
   'I Chronicles': ['Divrei HaYamim I', 'I Chronik'],
   'II Chronicles': ['Divrei HaYamim II', 'II Chronik'],
 };
@@ -70,6 +71,7 @@ const BARAITA = {
   'Tosefta Pesachim': ['Tosefta Pessachim'],
   'Sifrei Devarim': ['Sifrei Devarim', 'Sifrei Dewarim'],
   'Tractate Semachot': ['Semachot'],
+  'Pirkei Avot': ['Awot'],
 };
 const RAMBAM = {
   'Admission into the Sanctuary': ['Biat HaMikdasch'],
@@ -84,6 +86,9 @@ const RAMBAM = {
   'Daily Offerings and Additional Offerings': ['Temidin uMusafin', 'Temidin'],
   'Service on the Day of Atonement': ['Awodat Jom HaKippurim', 'Avodat Yom HaKippurim'],
   'Vessels of the Sanctuary and Those who Serve Therein': ['Klei HaMikdasch', 'Klei HaMikdash'],
+  'Festival Offering': ['Chagiga'],
+  'Rest on a Holiday': ['Jom Tow'],
+  'Those Who Defile Bed or Seat': ['Metamei Mischkaw'],
   'Paschal Offering': ['Korban Pessach', 'Korban Pesach'],
   'Sanctification of the New Month': ['Kiddusch HaChodesch'],
   'Gifts to the Poor': ['Matnot Anijim'],

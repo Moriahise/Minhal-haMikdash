@@ -18,6 +18,7 @@ export const BLAETTER = [
       ['toda', 'Toda', () => import('../dienste/toda.js')],
       ['mincha', 'Mincha', () => import('../dienste/mincha.js')],
       ['ken', 'Tauben', () => import('../dienste/ken.js')],
+      ['opfer-der-pilger', 'Opfer der Pilger', () => import('../dienste/opfer-der-pilger.js')],
     ],
   },
   {

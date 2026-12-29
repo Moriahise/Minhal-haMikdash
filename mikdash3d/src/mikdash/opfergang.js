@@ -5,6 +5,7 @@
 //
 // ANNAHME sind Zahl und Haltung der Helfenden, die Plätze außer den belegten und alles im Hof in Jerusalem.
 import { ICH, platzFuer } from '../kern/rollen/fahrplan.js';
+import { dienstart } from '../daten/fahrplan-regel.js';
 import { DINGE, HOF, imHof } from '../kern/unterkunft.js';
 import { tier3 } from '../scene/agenten.js';
 import { human3 } from '../scene/figuren3d.js';
@@ -40,7 +41,8 @@ import {
 import { weinguss } from './blutlehre.js';
 import { arme } from './haende.js';
 import { aufWeg, laenge } from './handlung.js';
-import { ALTAR, HOEHE, standhoehe } from './masse.js';
+import { schulchan } from './bau.js';
+import { ALTAR, ASARA, HOEHE, standhoehe } from './masse.js';
 import { WASSER } from './stoffe.js';
 import { zeichneGabe } from './opfergang-gaben.js';
 import { zeichneMeinSiegel } from './siegel.js';
@@ -51,6 +53,7 @@ const K = 1.13,
   OST = Math.PI / 2,
   WEST = -Math.PI / 2,
   NORD = Math.PI,
+  KLEIN = 0.62, // ein Kind
   TIER = {
     cattle: ['rind', '#9a7650'],
     goat: ['ziege', '#7d6a52'],
@@ -73,15 +76,18 @@ const unterwegs = (weg, s) => {
 
 /** Merkt sich, wo das Tier am Strick gerade läuft; gehört nur zum Bild, nicht zum Kern. */
 export function erzeugeOpfergang() {
-  let leine = null;
+  let leine = null,
+    kind = null;
 
   /**
    * @param m Netz der bewegten Schicht
    * @param o.zustand Zustand des Kerns; o.punkte aus erzeugeFahrplan(); o.s Sekunden seit der Ankunft, −1 unterwegs
    * @param o.zeit Sekunden der Darstellung; o.kamera { auge, d, neige }; o.boden (x, y) => Höhe; o.nacht
+   * @param o.mazza in den Tagen von Pessach; o.sukka in den sieben Tagen Sukkot
    */
-  return function zeichne(m, { zustand, punkte, s, zeit, kamera, boden, nacht }) {
-    const { opfer, art: gewaehlteArt, frau, nr, phase } = zustand.fahrplan,
+  return function zeichne(m, { zustand, punkte, s, zeit, kamera, boden, nacht, mazza = false, sukka = false }) {
+    const { opfer: name, art: gewaehlteArt, frau, nr, phase } = zustand.fahrplan,
+      opfer = dienstart(name), // die Opfer der Pilger sind am Altar eine Ola oder Schelamim
       art = opfer === 'ascham' ? 'ram' : gewaehlteArt, // ein Widder (Wajikra 5:15)
       ich = zustand.figuren[ICH],
       gross = art === 'cattle',
@@ -98,7 +104,7 @@ export function erzeugeOpfergang() {
     };
     const bei = (id) => phase !== 'ende' && punkte[nr].id === (nummer.has(vor + id) ? vor + id : id);
 
-    const steh = (id, x, y, { role = 'priest', z = standhoehe(x, y), geht = false, clip, ...rest } = {}) =>
+    const steh = (id, x, y, { role = 'priest', z = standhoehe(x, y), geht = false, clip, k = 1, ...rest } = {}) =>
       human3(
         m,
         { id, role, barfuss: true, weich: 0.35, clip: clip ?? (geht ? (rest.prop ? 'Carry' : 'Walk') : rest.prop ? 'CarryIdle' : 'Idle'), frau: false, ...rest }, // prettier-ignore
@@ -106,7 +112,7 @@ export function erzeugeOpfergang() {
         y,
         z,
         { moving: geht, working: !!clip && clip !== 'Idle' },
-        K,
+        K * k,
         zeit,
         clip === 'Sit',
       );
@@ -121,6 +127,8 @@ export function erzeugeOpfergang() {
     if (imHof(ich.y)) return void hof();
     const mitTier = pessach ? 'ohne-semicha' : 'positionieren';
     if (t(mitTier) < 0) amStrick();
+    if (name === 'reija') mitKind();
+    if (bei('r-tisch')) brotezeigen();
     if (pessach) pessachdienst();
     else dienst();
 
@@ -131,7 +139,10 @@ export function erzeugeOpfergang() {
         steh,
         zeit,
         nacht,
-        pessach,
+        seder: pessach || name === 'chagiga14',
+        mazza,
+        sukka,
+        kinder: name === 'chagiga' || name === 'simcha',
         gross,
         nesachim: !abends && ['ola', 'schelamim', 'toda'].includes(opfer),
         brote: !abends && opfer === 'toda',
@@ -151,11 +162,13 @@ export function erzeugeOpfergang() {
                 : null,
         mahl: abends && (schelamim || pessach) && t(pessach ? 'zusammen' : 'achila') >= 0 && t(pessach ? 'notar' : 'lina') < 0, // prettier-ignore
       });
+      if (name === 'reija' && t('aufstieg') >= 0) mitKind();
+      if (bei('r-gaeste')) gaeste();
       if (abends) return;
       // Bis man es an den Strick nimmt, steht das Tier im Gehege; nach der Wahl das gewählte ganz vorn.
       const { x, y } = DINGE.gehege,
         gewaehlt = t('tier') >= 0,
-        geholt = pessach ? t('mumim') >= VORBEI : t('beschaffen') >= 0;
+        geholt = pessach ? t('mumim') >= VORBEI : t(name === opfer ? 'beschaffen' : 'aufstieg') >= 0;
       (pessach
         ? ['sheep', 'goat', 'sheep']
         : opfer === 'ascham'
@@ -169,6 +182,55 @@ export function erzeugeOpfergang() {
       );
       if (geholt) amStrick();
       else if (gewaehlt) tier(1, x + 2.7, y + 1.2, HOF.z, { dreh: OST });
+    }
+    /** Vor dem Hoftor stehen, die man einlädt: ein Levi, ein Fremder, eine Witwe und eine Waise (Devarim 16:14) */
+    function gaeste() {
+      [
+        [187.2, 440.6, 'levi', false, 1],
+        [189.2, 440.1, 'visitor', false, 1],
+        [190.9, 440.7, 'visitor', true, 1],
+        [190.2, 441.5, 'visitor', false, KLEIN],
+      ].forEach(([x, y, role, w, k], i) => steh(ID + 40 + i, x, y, { role, frau: w, k, z: HOF.z, dreh: Math.atan2(ich.x - x, ich.y - y) })); // prettier-ignore
+    }
+    /** Das Kind an der Hand: Bis zum Schlachtort geht es mit, dann wartet es im Hof Jisraels (Chagiga 1:1) */
+    function mitKind() {
+      if (t('schlachtort') >= 0 && t('hischtachawaja') < 0) {
+        kind = null;
+        return steh(ID + 45, 181.6, 72.6, { role: 'visitor', k: KLEIN, dreh: WEST });
+      }
+      // links und einen Schritt voraus, damit man es sieht
+      const [quer, voraus] = bei('aufstieg') ? [1.9, 3.7] : [1.7, 2.9],
+        zx = ich.x + Math.cos(ich.d) * quer + Math.sin(ich.d) * voraus,
+        zy = ich.y - Math.sin(ich.d) * quer + Math.cos(ich.d) * voraus;
+      if (!kind || Math.hypot(kind.x - ich.x, kind.y - ich.y) > 9) kind = { x: zx, y: zy, d: ich.d, geht: 0 };
+      const dx = zx - kind.x,
+        dy = zy - kind.y,
+        weit = Math.hypot(dx, dy);
+      if (weit > 0.7) {
+        kind.x += (dx * (weit - 0.7)) / weit;
+        kind.y += (dy * (weit - 0.7)) / weit;
+        kind.d = Math.atan2(dx, dy);
+        kind.geht = zeit;
+      }
+      const laeuft = zeit - kind.geht < 0.25;
+      steh(ID + 45, kind.x, kind.y, { role: 'visitor', k: KLEIN, z: boden(kind.x, kind.y), dreh: laeuft ? kind.d : ich.d, geht: laeuft }); // prettier-ignore
+    }
+    /** Vier Kohanim tragen den goldenen Tisch aus dem Ulam und heben ihn hoch (Chagiga 26b) */
+    function brotezeigen() {
+      const u = Math.max(0, s),
+        x = 102 + Math.min(1, u / 8) * 12,
+        y = ASARA.mitte,
+        hoch = 0.55 + klemme((u - 8.5) / 1.8) * 1.1,
+        z = standhoehe(x, y);
+      schulchan(m, x, y, z + hoch);
+      for (const [i, [dx, dy]] of [
+        [-1.15, -1.15],
+        [1.15, -1.15],
+        [-1.15, 1.15],
+        [1.15, 1.15],
+      ].entries())
+        steh(ID + 30 + i, x + dx, y + dy, { dreh: OST, geht: u < 8, clip: u < 8 ? 'Carry' : 'CarryIdle' });
+      steh(ID + 35, 116.2, y + 4.2, { dreh: OST + 0.5, clip: u > 9 ? 'Point' : 'Idle' });
     }
     /** Das Tier folgt am Strick: Es geht nach, sobald der Strick sich spannt. */
     function amStrick() {
@@ -355,7 +417,7 @@ export function erzeugeOpfergang() {
 
     // ---------- Die fünf gewöhnlichen Opfer ----------
     function dienst() {
-      if (bei('aussen') && ['ola', 'schelamim', 'toda'].includes(opfer)) siegel();
+      if (bei('aussen') && ['ola', 'schelamim', 'toda'].includes(name)) siegel(); // am Fest hat man alles schon
       if (bei('pruefung') || bei('hekdesch')) {
         steh(ID + 5, 178.4, 53.6, { role: 'scholar', dreh: 0.7, clip: bei('pruefung') ? 'Work' : 'Idle' });
         steh(ID + 6, 180.6, 52.6, { role: 'scholar', dreh: 0.3 });

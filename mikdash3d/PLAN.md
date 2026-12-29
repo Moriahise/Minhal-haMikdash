@@ -389,7 +389,7 @@ Hofs; an Pessach Scheni ist es eine. Der Omer (`mikdash/omer.js`) beginnt auf de
 (`mikdash/feld.js`), geht nachts im Hof weiter und endet mit der Handvoll auf dem Feuer und seinem Lamm. Der Mussaf kommt an allen
 sieben Tagen. Fünf Rollen (`daten/pessach.js`): der Kohen in der Reihe (neun Schritte), ein Jisrael mit seinem Pessach (sechs),
 der Mussaf (zwölf), ein Bote des Beit Din beim Schnitt (sechs), der Kohen des Omer (neunzehn). Drei Dienstblätter. Die Chagiga
-des 14. Nissan steht mit ihren Bedingungen im Dienstblatt; als Szene kommt sie mit den Opfern der Pilger in Teil f. Belegtes und
+des 14. Nissan steht mit ihren Bedingungen im Dienstblatt; zum Selbergehen gibt es sie seit Teil f als Fahrplan. Belegtes und
 Annahmen: [`QUELLEN.md`](QUELLEN.md), »Pessach, Omer und Pessach Scheni«.
 
 **Teil c im Einzelnen:** Am Tag vor Schawuot backt man die zwei Brote (`mikdash/schawuot.js`): im Chel reiben, stoßen, mahlen und
@@ -422,6 +422,13 @@ Tekia (`mikdash/neujahr.js`). An Jom Kippur tut der Kohen Gadol den ganzen Diens
 fünfzehn Tiere in der Reihenfolge des Rambam (`mikdash/kippur.js`, `simulation/kippurtag.js`). Man begleitet ihn in drei Rollen: der Kohen
 an seiner Seite (sechs Schritte), der Segan (vier) und der Beauftragte mit dem Bock (vier); an Rosch HaSchana kommen der Mussaf (zwölf) und das
 Schofar (vier) dazu. Drei neue Dienstblätter. Belegtes und Annahmen: [`QUELLEN.md`](QUELLEN.md), »Rosch HaSchana« und »Jom Kippur«.
+
+**Teil f im Einzelnen** (fertig am 29. Dezember 2026): Vier Fahrpläne zum Abhaken unter »Mit einem Opfer«, »Opfer der Pilger«
+(`daten/fahrplan-regel.js`): Olat Re’ija (60 Punkte), Schalme Chagiga (66), Schalme Simcha (66, für eine Frau 65) und die Chagiga des 14. Nissan (63). Man wählt das Fest und den Tag; nachholen kann man an Pessach und Schawuot bis zum siebten, an Sukkot bis zum achten
+Tag, am Schabbat nie. Das Kind geht an der Hand des Vaters mit, vier Kohanim zeigen den goldenen Tisch mit den Broten, vor dem
+Mahl lädt man den Leviten, den Fremden, die Waise und die Witwe ein. An Pessach liegen Mazzot auf dem Tisch, an Sukkot sitzt man in
+der Sukka. Ein Dienstblatt (`opfer-der-pilger`). Im Tagesablauf heißen die Opfer der Einzelnen an den Wallfahrtsfesten jetzt so; an
+Rosch HaSchana entfallen sie. Belegtes und Annahmen: [`QUELLEN.md`](QUELLEN.md), »Die Opfer der Pilger«.
 
 ### Regeln für jeden Mussaf
 

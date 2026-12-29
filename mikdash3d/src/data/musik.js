@@ -71,6 +71,7 @@ export const DIENSTE = [
   [/Lechem HaPanim/, li('G:SED-20 K:NIG-21 S:NIG-54 haazinu')],
   [/Mishmar-Wechsel/, li('G:SED-44 G:SED-21 N:MSH-22')],
   // Tagsüber und Abend
+  [/Korbanot Yachid · Olat/, li('K:NIG-11 N:SUK-11 K:NIG-02 K:NIG-01 B:DEV-04')],
   [/Korbanot Yachid/, li('K:NIG-01 K:NIG-02 K:NIG-03 K:NIG-04 K:NIG-05 K:NIG-16 A:WAJ-01')],
   [/Lishkot & Werk/, li('N:MSH-19 N:MSH-20 N:MSH-18')],
   [/^Tamid · Nachmittag/, li('G:SED-17 G:SED-30 G:SED-31 G:SED-32')],

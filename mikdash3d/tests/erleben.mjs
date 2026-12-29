@@ -47,6 +47,20 @@ const TEILE = {
     optionen: { viewport: { width: 390, height: 844 }, ...TELEFON },
     ablauf: (s, pruefe) => fahrplanTelefon('Korban Pessach', 44, s, pruefe),
   },
+  Regel: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: opferDerPilger },
+  ...Object.fromEntries(
+    [
+      ['Olat Re’ija', 60],
+      ['Schalme Chagiga', 66],
+      ['Chagiga des 14. Nissan', 63],
+    ].map(([name, anzahl]) => [
+      `${name} Telefon`,
+      {
+        optionen: { viewport: { width: 390, height: 844 }, ...TELEFON },
+        ablauf: (s, p) => fahrplanTelefon(name, anzahl, s, p, ['Opfer der Pilger']),
+      },
+    ]),
+  ),
   Tamid: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: tamid },
   'Tamid Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: tamidTelefon },
   Mitdienen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: mitdienen },
@@ -1316,6 +1330,92 @@ async function fahrplan(s, pruefe) {
   pruefe('die Uhr verstellt: frei auf dem Berg', z.nr === undefined && z.y < 400, z);
   pruefe('die Häkchen bleiben', await s.evaluate(() => JSON.parse(localStorage.minhal_3d_fahrplan).getan.includes('zerika'))); // prettier-ignore
 }
+/** Die Opfer der Pilger: Fest und Tag wählen, nachholen, und jeder Punkt am rechten Tag (Paket 5.6 f) */
+async function opferDerPilger(s, pruefe) {
+  // 2025 ist der achte Tag ein Dienstag, 2026 ein Schabbat
+  await s.evaluate(() => P.e.setDay('2025-10-01', 9));
+  await s.click('.bt-ort');
+  const tippe = async (...namen) => {
+    for (const n of namen) {
+      await eintrag(s, n).click();
+      await warte(s, 250);
+    }
+  };
+  const gesperrt = (name) => eintrag(s, name).evaluate((e) => e.disabled || e.getAttribute('aria-disabled') === 'true');
+  await tippe('Mit einem Opfer', 'Opfer der Pilger', '. Tischri');
+  const acht = await s.locator('.ob-menue:not([inert]) .ob-eintrag', { hasText: 'Tischri' }).allInnerTexts();
+  pruefe('acht Tage, bis Schemini Azeret', acht.length === 8 && /22\. Tischri[^]*Schemini Azeret/.test(acht[7]), acht);
+  await s.keyboard.press('Escape');
+  await s.evaluate(() => P.e.setDay('2026-09-23', 9));
+  await s.click('.bt-ort');
+  await tippe('Mit einem Opfer', 'Opfer der Pilger');
+  // 2026 ist der 15. Tischri ein Schabbat
+  pruefe('von selbst Sukkot, der erste offene Tag', /16\. Tischri, Sonntag/.test(await eintrag(s, '. Tischri').innerText())); // prettier-ignore
+  await tippe('. Tischri');
+  const tage = await s.locator('.ob-menue:not([inert]) .ob-eintrag', { hasText: 'Tischri' }).allInnerTexts();
+  pruefe(
+    'Schabbat gesperrt, mit Grund',
+    (await gesperrt('15. Tischri')) && /Rambam, Chagiga 1:8/.test(tage[0]),
+    tage[0],
+  );
+  await tippe('18. Tischri', 'Eine Frau');
+  pruefe('Re’ija und Chagiga bringt der Mann', (await gesperrt('Olat Re’ija')) && (await gesperrt('Schalme Chagiga')) && !(await gesperrt('Schalme Simcha'))); // prettier-ignore
+  await tippe('Ein Mann', 'Olat Re’ija');
+  await s.waitForFunction(() => document.querySelector('.er-aufgabe')?.dataset.lage);
+  let z = await planlage(s);
+  pruefe('beginnt am Rüsttag im Hof', z.nr === 0 && z.zahl === '0 von 60' && z.iso === '2026-09-28' && z.y > 430, z);
+  await s.click('.er-fp-kopf');
+  const kopf = await s.evaluate(() => [...document.querySelectorAll('.er-fp thead th')].map((t) => t.textContent));
+  pruefe('der Vergleich zeigt die vier Opfer der Pilger', kopf.length === 5 && /Simcha/.test(kopf.join()), kopf);
+  const ids = await s.evaluate(async () => (await import('/src/daten/fahrplan.js')).fahrplanFuer({ opfer: 'reija' }).map((p) => [p.id, p.titel])); // prettier-ignore
+  const zu = async (id) => {
+    const nr = ids.findIndex((p) => p[0] === id);
+    if (!(await s.evaluate(() => document.querySelector('.er-fp').open))) await s.click('.er-fp-kopf');
+    await s.locator('.er-fp-hin', { hasText: ids[nr][1] }).first().click();
+    pruefe(`${id}: angekommen`, await amPunkt(s, nr), await planlage(s));
+    return planlage(s);
+  };
+  z = await zu('aufstieg');
+  pruefe('hinauf am Morgen des Tages, den man gewählt hat', z.iso === '2026-09-29' && z.h > 5 && z.h < 11, z);
+  z = await zu('zerika');
+  pruefe('das Blut zwischen den beiden Tamid', z.iso === '2026-09-29' && z.h > 8 && z.h < 15.3, z);
+  await zu('r-tisch');
+  await druecke(s);
+
+  // Neu laden: Der Tag bleibt.
+  const vorher = await planlage(s);
+  await s.reload();
+  await s.waitForFunction(() => document.body.dataset.oberflaeche === 'erleben' && globalThis.ritualReady);
+  await s.evaluate(async () => {
+    window.P = { e: await import('/src/simulation/engine.js'), a: await import('/src/mikdash/ansicht.js') };
+  });
+  await s.waitForFunction(() => P.a.mikdash.camera.ich);
+  await waehleRolle(s, 'Mit einem Opfer', 'Opfer der Pilger', 'Weitermachen');
+  z = await planlage(s);
+  pruefe('Tag und Häkchen überstehen das Neuladen', z.iso === '2026-09-29' && z.nr === vorher.nr && z.getan.join() === vorher.getan.join(), [vorher, z]); // prettier-ignore
+
+  // Die Chagiga des 14. Nissan: fertig vor dem Tamid des Nachmittags, gegessen am Sederabend
+  await waehleRolle(s, 'Mit einem Opfer', 'Opfer der Pilger', 'Chagiga des 14. Nissan');
+  const vierzehn = await s.evaluate(async () => {
+    const { fuss } = P.a.mikdash,
+      { kern } = fuss,
+      { fahrplanFuer } = await import('/src/daten/fahrplan.js'),
+      punkte = fahrplanFuer({ opfer: 'chagiga14' }),
+      aus = {};
+    for (const id of ['zerika', 'achila']) {
+      kern.befehl({ art: 'fahrplan', wer: 'ich', was: 'zu', wert: punkte.findIndex((p) => p.id === id) });
+      fuss.bild(0.05);
+      kern.befehl({ art: 'fahrplan', wer: 'ich', was: 'voraus' });
+      for (let i = 0; i < 100; i++) fuss.bild(0.05);
+      await new Promise((r) => setTimeout(r, 600));
+      aus[id] = [P.e.sim.iso, P.e.sim.h, P.e.events.find((e) => /^Tamid · Nachmittag/.test(e.title))?.h];
+    }
+    return aus;
+  });
+  const { zerika, achila } = vierzehn;
+  pruefe('vor dem Tamid des Nachmittags', zerika[0] === '2027-04-21' && zerika[1] < zerika[2], vierzehn);
+  pruefe('und am Abend desselben Tages gegessen', achila[0] === '2027-04-21' && achila[1] > 18, vierzehn);
+}
 /** Das Tamid am Morgen: was der Kasten und der Kern sagen */
 const morgen = (s) =>
   s.evaluate(() => {
@@ -1758,9 +1858,9 @@ async function mitdienen(s, pruefe) {
   pruefe('zurück führt zu den Diensten', (await eintrag(s, MITTUN.torhueter).count()) === 1);
 }
 /** Jeder Punkt hat auf dem Telefon Platz, ist belegt und spielt zur rechten Zeit. */
-async function fahrplanTelefon(name, anzahl, s, pruefe) {
+async function fahrplanTelefon(name, anzahl, s, pruefe, weg = []) {
   {
-    await waehleRolle(s, 'Mit einem Opfer', 'Ein Mann', name);
+    await waehleRolle(s, 'Mit einem Opfer', ...weg, 'Ein Mann', name);
     const r = await s.evaluate(async () => {
       const { fuss } = P.a.mikdash,
         { kern } = fuss,

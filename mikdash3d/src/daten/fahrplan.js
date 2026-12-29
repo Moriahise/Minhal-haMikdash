@@ -7,6 +7,7 @@
 // taucht, bevor man den Hof betritt, Joma 3:3), die Übernachtung vor dem Verbrennen des Übriggebliebenen (das geschieht
 // erst am Tag danach).
 
+import { REGELOPFER, punkteRegel } from './fahrplan-regel.js';
 import { GABEN, GABENNAME, PHASEN_KEN, PHASEN_MINCHA, PUNKTE_KEN, PUNKTE_MINCHA } from './fahrplan-gaben.js';
 
 /** Die acht Opferarten und worin sie sich unterscheiden; Mincha und Tauben stehen in fahrplan-gaben.js */
@@ -82,7 +83,8 @@ export const OPFER = [
   },
   ...GABEN,
 ];
-export const OPFERART = new Map(OPFER.map((o) => [o.id, o]));
+/** dazu die Opfer der Pilger, die nur an den Wallfahrtsfesten kommen (fahrplan-regel.js) */
+export const OPFERART = new Map([...OPFER, ...REGELOPFER].map((o) => [o.id, o]));
 export const MERKMALE = ['Semicha', 'Schlachtort', 'Auf den Altar', 'Für die Kohanim', 'Für den Eigentümer', 'Begleitopfer', 'Brote', 'Verzehr']; // prettier-ignore
 export const TIERNAME = { sheep: 'Schaf', goat: 'Ziege', cattle: 'Rind', ...GABENNAME };
 
@@ -1410,5 +1412,6 @@ const LISTEN = {
   pessach: { punkte: PUNKTE_PESSACH, phasen: PHASEN_PESSACH },
   mincha: { punkte: mitGemeinsamen(PUNKTE_MINCHA), phasen: PHASEN_MINCHA },
   ken: { punkte: mitGemeinsamen(PUNKTE_KEN), phasen: PHASEN_KEN },
+  ...Object.fromEntries(REGELOPFER.map(({ id }) => [id, { punkte: punkteRegel(id, PUNKTE), phasen: PHASEN }])),
 };
 export const phasenFuer = (opfer) => LISTEN[opfer]?.phasen ?? PHASEN;

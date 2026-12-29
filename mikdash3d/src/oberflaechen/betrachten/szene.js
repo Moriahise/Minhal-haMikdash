@@ -35,6 +35,7 @@ const DIENSTNAMEN = [
   [/^Birkat Kohanim/, 'Birkat Kohanim'],
   [/^Ha'ala'at Evarim/, 'Haalaat Evarim'],
   [/Shir shel Yom/, 'Schir schel Jom'],
+  [/^Korbanot Yachid · Olat/, 'Opfer der Pilger'],
   [/^Korbanot Yachid/, 'Korbanot Jachid'],
   [/^Musafim/, 'Mussaf'],
   [/^Korbanot der Shtei HaLechem/, 'Opfer zu den zwei Broten'],

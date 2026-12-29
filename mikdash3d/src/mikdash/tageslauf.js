@@ -1691,7 +1691,7 @@ function gaenge(ab, bis, takt = 55) {
  * Private Korbanot, jedes nach seiner Art (Sewachim 5–6; Menachot 5; Dienstblätter ola, chatat, ascham, schelamim, mincha, ken):
  * Ola, Chatat und Ascham im Norden, die Schelamim im Südosten; der Eigentümer stützt auf und tritt zurück – zur Semicha und Tenufa
  * darf er in den Hof der Kohanim (Kelim 1:8). Alle paar Minuten eines; Reihenfolge, Abstand und Zahl der Helfer: Annahme.
- * Am Fest nur Ola und Schelamim (Beiza 2:4; 19a).
+ * Am Jom Tow nur Ola und Schelamim, die Opfer der Pilger (Beiza 2:4; 19a; Rambam, Chagiga 1:8); an Rosch HaSchana keine.
  */
 const KORBANOT = ['ola', 'schelamim', 'chatat', 'mincha', 'ken', 'ascham'], // altardienst.js zählt auf die ersten fünf
   KORBANART = { ola: 'sheep', schelamim: 'cattle', chatat: 'goat', ascham: 'ram' },
@@ -2142,7 +2142,8 @@ function regulaererTag(t, feier) {
       darbringung: t.such(/Darbringung · Nachmittag/),
       abend: t.such(/Ketoret & Menora/),
     },
-    { shabbat, yomTov } = tagesplan(t.iso).fest;
+    { shabbat, yomTov, code } = tagesplan(t.iso).fest,
+    neujahr = code.includes('rh');
 
   // Morgen
   // An den Wallfahrtsfesten liegt das Entaschen Stunden vor dem Morgen; das Holz ist dann längst geordnet, und einer schürt.
@@ -2294,7 +2295,7 @@ function regulaererTag(t, feier) {
 
   const mittag = S.nachm.a - 300;
   gaenge(frei + 30, S.nachm.a - 5);
-  if (!shabbat && !WACHT.opfert) korbanJachid(max(S.jachid.a, frei + 40), S.nachm.a, yomTov); // Private Korbanot verdrängen den Schabbat nicht (Temura 2:1)
+  if (!shabbat && !neujahr && !WACHT.opfert) korbanJachid(max(S.jachid.a, frei + 40), S.nachm.a, yomTov); // Private Korbanot verdrängen den Schabbat nicht (Temura 2:1)
   if (!shabbat && !yomTov) siegelkasse(S.schma.a, [S.segen.a, S.nachm.a - 60], t.nacht, t.iso, !WACHT.opfert); // Kein Handel am Fest
   if (S.lischkot) holzarbeit(S.lischkot.a, mittag);
 

@@ -325,7 +325,13 @@ erschlossen bezeichnet, mit seinen zwei Zeugnissen.
 **Danach** 5.6 e: Rosch HaSchana und Jom Kippur (`mikdash/neujahr.js`, `mikdash/kippur.js`, `simulation/kippurtag.js`), fünf Rollen
 (`daten/neujahr.js`, `daten/kippur.js`), drei Dienstblätter (`mussaf-rosch-haschana`, `schofar-rosch-haschana`, `awodat-jom-kippur`), Karten,
 Lieder, Blicke und Plätze. `tests/kippur.mjs` prüft zehn Jahre: Reihenfolge, Gewänder, zehnmal Hände und Füße, jedes Tier einmal, fertig vor der
-Nacht. Als Nächstes 5.6 f, die Opfer der Pilger.
+Nacht.
+
+**Zuletzt** 5.6 f (29. Dezember 2026): die Opfer der Pilger. Vier Fahrpläne (`daten/fahrplan-regel.js`) auf dem Unterbau des
+Fahrplans aus 5.3 b, Wahl von Fest und Tag im Menü, Kind, goldener Tisch, Gäste, Mazzot und Sukka (`mikdash/opfergang.js`,
+`mikdash/unterkunft.js`), Dienstblatt `opfer-der-pilger`. `tests/fahrplan.mjs` geht alle vier zu Fuß ab und prüft die Tage der drei
+Feste in vierzehn Jahren; `tests/erleben.mjs` prüft das Menü und drei der Fahrpläne auf dem Telefon. Damit ist 5.6 fertig. Als
+Nächstes 5.7, ein ganzer Tag je Rolle.
 
 **Berichtigung vom 28. Dezember 2026: Ausgießen und Trompeten.** Der Wein fällt in das vordere der zwei Löcher auf dem Jesod, der
 Rest des Blutes in das hintere (`masse.js`, `LOECHER`); vorher landete der Strahl gut zwei Ellen daneben. An Sukkot läuft es aus

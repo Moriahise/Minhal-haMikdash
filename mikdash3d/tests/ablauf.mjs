@@ -31,6 +31,7 @@ const ARTEN = [
     ['2026-06-16', 'Rosch Chodesch'],
     ['2026-04-18', 'Rosch Chodesch am Schabbat'],
     ['2026-09-25', 'Erev Sukkot, das goldene Fass'],
+    ['2025-10-07', 'Sukkot, erster Tag am Werktag'],
     ['2026-09-27', 'Sukkot, zweiter Tag'],
     ['2026-09-28', 'Sukkot'],
     ['2026-10-02', 'Hoschana Rabba'],

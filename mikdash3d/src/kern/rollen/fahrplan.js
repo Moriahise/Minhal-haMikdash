@@ -5,6 +5,7 @@
 //   punkt { nr } (macht sich dorthin auf) · da { nr, d, neige } · platz { d, neige } · haken { nr, an } · voraus { nr } · angehalten { regel }
 //   · ende
 import { fahrplanFuer } from '../../daten/fahrplan.js';
+import { dienstart } from '../../daten/fahrplan-regel.js';
 import { GEHEN } from '../kern.js';
 import { HOFORTE, imHof, mitHof, wegeMitHof } from '../unterkunft.js';
 import { mitZugang, zugangsregel } from '../zugang.js';
@@ -19,7 +20,7 @@ export const RING = [160.5, 43.5],
   OSTPLATZ = [163.5, 103.5],
   PESSACHPLATZ = [163.6, 36];
 export const platzFuer = (opfer) =>
-  opfer === 'pessach' ? PESSACHPLATZ : opfer === 'schelamim' || opfer === 'toda' ? OSTPLATZ : RING;
+  opfer === 'pessach' ? PESSACHPLATZ : ['schelamim', 'toda'].includes(dienstart(opfer)) ? OSTPLATZ : RING;
 
 /** Feste Stationen: [x, y, Blick, Neigung]; mehrere Plätze eines Punkts als { ab: Sekunden, ort } */
 const FEST = {
@@ -51,6 +52,9 @@ const FEST = {
   'p-hof': zu(177, 58, 150, 48, 0.02),
   'p-reihen': zu(163.4, 40.5, 150, 42, -0.06),
   'p-duchan': zu(181, 86, 174, 66, 0.04),
+  // Der Pilger am Fest: der Weg rechts herum, und nördlich des Altars, wo man den goldenen Tisch sieht
+  'r-rechts': zu(372, 176, 361, 90, 0.05),
+  'r-tisch': zu(134.6, 55.5, 116, 67.5, 0.1),
   'p-jesod': zu(164.6, 50.5, 159.4, 59.6, -0.12),
 };
 /** Stationen, die vom Platz des Tiers oder von seiner Größe abhängen */

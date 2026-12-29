@@ -172,7 +172,14 @@ async function lauf(url, neu) {
           [/Payis 1$/, /Terumat HaDeshen$/, /^Sidur Ma.aracha/].forEach((r, i) =>
             Object.assign(finde(r), { h: [0.1, 0.35, 0.6][i], source: 'Yoma 1:8; Rambam Temidin 2:11' }),
           );
-        if (shabbat) e = e.filter((v) => !/^Korbanot Yachid/.test(v.title));
+        // Auch an Rosch HaSchana bringt niemand sein eigenes dar, an den Wallfahrtsfesten nur das Opfer des Festes (Paket 5.6 f).
+        if (shabbat || p.fest.code.includes('rh')) e = e.filter((v) => !/^Korbanot Yachid/.test(v.title));
+        else if (p.fest.regel)
+          Object.assign(finde(/^Korbanot Yachid/), {
+            title: "Korbanot Yachid · Olat Re'ija, Chagiga, Simcha",
+            desc: 'Die Opfer der Pilger: eine Ola fürs Erscheinen, Schelamim der Chagiga und der Freude. Wer den ersten Tag versäumt hat, holt es am Fest nach.',
+            source: 'Chagiga 1:2; 1:6; Rambam Chagiga 1:1–8',
+          });
       }
       if (shabbat && p.heb.day !== 21) e = e.filter((v) => !/^Arava um/.test(v.title));
       // Rosch HaSchana (Paket 5.6 e): das Schofar mit den zwei Trompeten

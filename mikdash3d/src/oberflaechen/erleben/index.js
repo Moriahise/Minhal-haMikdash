@@ -17,6 +17,7 @@ import { ICH, erzeugeTamid, koerper } from '../../kern/rollen/tamid.js';
 import { standVon } from '../../mikdash/begleiten.js';
 import { POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
 import { OPFER, OPFERART } from '../../daten/fahrplan.js';
+import { REGALIM, REGEL, REGELOPFER, regeltage, tagChagiga14 } from '../../daten/fahrplan-regel.js';
 import { MIKWE, MIKWEN, SONST } from '../../daten/mikwen.js';
 import { DIENST, MITDIENEN, naechsterTag } from '../../daten/mitdienen.js';
 import { blaetterEintrag } from '../dienstblaetter.js';
@@ -440,6 +441,9 @@ function beginneFahrplan(wahl) {
         kamera: auge,
         boden: g.kern.gelaende.boden,
         nacht: sim.h < rise - 0.2 || sim.h > set + 0.1,
+        mazza: plan.fest.code.includes('pesach'),
+        // Am Rüsttag steht sie schon
+        sukka: [plan, tagesplan(addDays(sim.iso, 1))].some((t) => t.fest.code.includes('sukkot')),
       });
     },
   });
@@ -452,7 +456,7 @@ function beginneFahrplan(wahl) {
     eltern: huelle.eltern,
     gang,
     regeln,
-    wahl: { opfer, art, frau, selbst },
+    wahl: { opfer, art, frau, selbst, ...(REGEL.has(opfer) && { tag }) },
     uhr,
     jetzt: () => elapsed,
     anderesTier: (neues, stand) => beginneFahrplan({ opfer, art: neues, frau, tag, ...stand }),
@@ -461,42 +465,115 @@ function beginneFahrplan(wahl) {
   spiel.tafel.zeige();
   return tag;
 }
-function wahlFahrplan() {
-  const w = gemerkt(),
-    frau = alsFrau();
+const weitermachen = (passt) => {
+  const w = gemerkt();
+  return w && passt(w.opfer) && (w.nr > 0 || w.getan.length)
+    ? [
+        {
+          text: 'Weitermachen',
+          unterzeile: `${OPFERART.get(w.opfer).name}, ${w.getan.length} Punkte abgehakt`,
+          gruppe: 'Dein Fahrplan',
+          handlung: true,
+          wahl: () => beginneFahrplan(w),
+        },
+      ]
+    : [];
+};
+const werBringt = () =>
+  [
+    ['mann', 'Ein Mann'],
+    ['frau', 'Eine Frau'],
+  ].map(([id, text]) => ({
+    text,
+    unterzeile: id === 'frau' ? 'ohne Semicha; die Tenufa macht der Kohen' : null,
+    gruppe: 'Wer bringt es?',
+    aktiv: (id === 'frau') === alsFrau(),
+    bleibtOffen: true,
+    wahl: () => (bringt = id),
+  }));
+const alsDatum = (iso, wie = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('de', { ...wie, timeZone: 'UTC' });
+function bringeDar(opfer, tag) {
+  const o = OPFERART.get(opfer);
+  tag = beginneFahrplan({ opfer, art: o.tiere[0], frau: alsFrau(), selbst: gemerkt()?.selbst, tag });
+  bringt = null;
+  toast(`Dein Tag im Mikdasch: ${alsDatum(tag)}.`);
+}
+/** Die Opfer der Pilger: erst das Fest und der Tag, dann das Opfer. Schabbat ist gesperrt, mit dem Grund. */
+let festwahl = {}; // { regel, tag }, sonst das nächste Fest und sein erster offener Tag
+const festtag = () => {
+  const { regel, tage } = regeltage(sim.iso, festwahl.regel),
+    offen = tage.filter((t) => !t.zu);
+  return { regel, tage, gewaehlt: offen.find((t) => t.iso === festwahl.tag) ?? offen.find((t) => t.iso >= sim.iso) ?? offen.at(-1) }; // prettier-ignore
+};
+const tagesname = (t) => `${t.datum}, ${wochentag(t.iso)}`,
+  wochentag = (iso) => alsDatum(iso, { weekday: 'long' }).replace('Samstag', 'Schabbat'),
+  tageswort = (t) =>
+    t.zu ??
+    (t.tag === 1
+      ? 'der erste Tag, wie es am besten ist'
+      : t.tag === 8
+        ? 'Schemini Azeret: der letzte Tag zum Nachholen'
+        : 'nachholen');
+function wahlRegeltag(gehe) {
+  const { regel, tage, gewaehlt } = festtag();
+  return tage.map((t) => ({
+    text: tagesname(t),
+    unterzeile: tageswort(t),
+    gruppe: null,
+    gesperrt: !!t.zu,
+    aktiv: t === gewaehlt,
+    bleibtOffen: true,
+    wahl: () => {
+      festwahl = { regel, tag: t.iso };
+      gehe('regel');
+    },
+  }));
+}
+function wahlRegel(gehe) {
+  const { regel, gewaehlt } = festtag(),
+    kurz = { weekday: 'long', day: 'numeric', month: 'long' };
   return [
-    ...(w && (w.nr > 0 || w.getan.length)
-      ? [
-          {
-            text: 'Weitermachen',
-            unterzeile: `${OPFERART.get(w.opfer).name}, ${w.getan.length} Punkte abgehakt`,
-            gruppe: 'Dein Fahrplan',
-            handlung: true,
-            wahl: () => beginneFahrplan(w),
-          },
-        ]
-      : []),
-    ...[
-      ['mann', 'Ein Mann'],
-      ['frau', 'Eine Frau'],
-    ].map(([id, text]) => ({
-      text,
-      unterzeile: id === 'frau' ? 'ohne Semicha; die Tenufa macht der Kohen' : null,
-      gruppe: 'Wer bringt es?',
-      aktiv: (id === 'frau') === frau,
+    ...weitermachen((o) => REGEL.has(o)),
+    ...REGALIM.map((r) => ({
+      text: r.name,
+      unterzeile: `ab ${alsDatum(regeltage(sim.iso, r.id).erster, { day: 'numeric', month: 'long', year: 'numeric' })}`,
+      gruppe: 'Zu welchem Fest?',
+      aktiv: r.id === regel,
       bleibtOffen: true,
-      wahl: () => (bringt = id),
+      wahl: () => (festwahl = { regel: r.id }),
     })),
+    { ...unterseite(tagesname(gewaehlt), '', gehe, 'regeltag', 'An welchem Tag?'), unterzeile: tageswort(gewaehlt) },
+    ...werBringt(),
+    ...REGELOPFER.map((o) => {
+      const vierzehn = o.id === 'chagiga14',
+        zu = alsFrau() && o.nurMann;
+      return {
+        text: `${o.name} · ${o.deutsch}`,
+        unterzeile: zu || (vierzehn ? `${o.kurz}; ${alsDatum(tagChagiga14(sim.iso), kurz)}` : o.kurz),
+        gruppe: 'Welches Opfer?',
+        gesperrt: !!zu,
+        handlung: true,
+        wahl: () => bringeDar(o.id, vierzehn ? undefined : gewaehlt.iso),
+      };
+    }),
+    blaetterEintrag('Vorher nachlesen'),
+  ];
+}
+function wahlFahrplan(gehe) {
+  return [
+    ...weitermachen(() => true),
+    {
+      ...unterseite('Opfer der Pilger', '', gehe, 'regel', 'An den Wallfahrtsfesten'),
+      unterzeile: 'Re’ija, Chagiga und Freude an Pessach, Schawuot und Sukkot; mit Nachholen',
+    },
+    ...werBringt(),
     ...OPFER.map((o) => ({
       text: `${o.name} · ${o.deutsch}`,
       unterzeile: o.kurz,
       gruppe: 'Welches Opfer?',
       handlung: true,
-      wahl: () => {
-        const tag = beginneFahrplan({ opfer: o.id, art: o.tiere[0], frau: alsFrau(), selbst: gemerkt()?.selbst });
-        bringt = null;
-        toast(`Dein Tag im Mikdasch: ${new Date(`${tag}T12:00:00Z`).toLocaleDateString('de', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}.`); // prettier-ignore
-      },
+      wahl: () => bringeDar(o.id),
     })),
     blaetterEintrag('Vorher nachlesen'),
   ];
@@ -831,6 +908,8 @@ const ortsmenue = (knopf) =>
         ],
       },
       fahrplan: { titel: () => 'Mit einem Opfer', inhalt: wahlFahrplan },
+      regel: { titel: () => 'Opfer der Pilger', zurueck: 'fahrplan', inhalt: wahlRegel },
+      regeltag: { titel: () => 'An welchem Tag?', zurueck: 'regel', inhalt: wahlRegeltag },
       personen: { titel: () => 'Als wer kommst du?', inhalt: personen },
       lose: { titel: () => 'Welches Los?', inhalt: lose },
       festtage: {

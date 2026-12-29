@@ -341,7 +341,17 @@ function schedule(p) {
       'altar',
     ];
     steps.slice(0, 17).forEach((text, i) => {
-      if (i === 16 && f.shabbat) return; // private Korbanot verdrängen den Schabbat nicht (Temura 2:1)
+      // Private Korbanot verdrängen den Schabbat nicht (Temura 2:1), Gelübde und Gaben auch den Jom Tow nicht (Rambam,
+      // Chagiga 1:8). An den Wallfahrtsfesten bringt man die Opfer des Festes dar, an Rosch HaSchana keine.
+      if (i === 16 && (f.shabbat || c.includes('rh'))) return;
+      if (i === 16 && f.regel)
+        return put(
+          hours[i],
+          "Korbanot Yachid · Olat Re'ija, Chagiga, Simcha",
+          sites[i],
+          'Die Opfer der Pilger: eine Ola fürs Erscheinen, Schelamim der Chagiga und der Freude. Wer den ersten Tag versäumt hat, holt es am Fest nach.',
+          'Chagiga 1:2; 1:6; Rambam Chagiga 1:1–8',
+        );
       if (i === 15 && !p.items.some((it) => it.titel.startsWith('Musaf'))) return;
       put(
         hours[i],

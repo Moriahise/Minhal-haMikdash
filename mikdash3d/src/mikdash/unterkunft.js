@@ -140,8 +140,8 @@ function feuer(m, { was, zeit }) {
     m.beam([x - 0.4, Z + 0.62, y + 0.1], [x + 0.3, Z + 0.78, y - 0.1], 0.05, '#cbb893', 6);
   }
 }
-/** Das Mahl: Man sitzt um einen niedrigen Tisch. brote = Mazzot, wenn Pessach ist; maror = Bitterkraut */
-function mahl(m, { steh, gedeckt, pessach, nacht, gaeste }) {
+/** Das Mahl: Man sitzt um einen niedrigen Tisch. mazza = an Pessach nur Mazzot; seder = dazu Bitterkraut */
+function mahl(m, { steh, gedeckt, seder, mazza, nacht, gaeste, kinder }) {
   const { x, y, b, t } = DINGE.mahl,
     h = 0.95;
   m.box(x - b, y - t, Z, 2 * b, 2 * t, 0.05, '#8d4b3c', 0); // Teppich
@@ -155,8 +155,8 @@ function mahl(m, { steh, gedeckt, pessach, nacht, gaeste }) {
   if (gedeckt) {
     m.cylinder(x, y, Z + h, 0.5, 0.1, TON, 18, 0.72);
     for (const [dx, dy, k] of [[-0.2, 0, 1], [0.24, 0.1, 0.8], [0.02, -0.22, 0.7]]) m.ellipsoid(x + dx, y + dy, Z + h + 0.17, 0.27 * k, 0.19 * k, 0.12 * k, '#95573a', 10, 6); // prettier-ignore
-    for (const dx of [-1.2, -0.95, 1.05]) brot(m, x + dx, y - 0.25, Z + h, pessach);
-    if (pessach) for (let i = 0; i < 6; i++) m.ellipsoid(x + 1 + (i % 3) * 0.16, y + 0.35 + (i % 2) * 0.12, Z + h + 0.08, 0.13, 0.07, 0.07, i % 2 ? '#5f8a3d' : '#7ba04e', 7, 4); // prettier-ignore
+    for (const dx of [-1.2, -0.95, 1.05]) brot(m, x + dx, y - 0.25, Z + h, seder || mazza);
+    if (seder) for (let i = 0; i < 6; i++) m.ellipsoid(x + 1 + (i % 3) * 0.16, y + 0.35 + (i % 2) * 0.12, Z + h + 0.08, 0.13, 0.07, 0.07, i % 2 ? '#5f8a3d' : '#7ba04e', 7, 4); // prettier-ignore
     krug(m, x - 0.95, y + 0.45, Z + h, 0.62, '#7a3040');
   }
   if (gaeste)
@@ -169,18 +169,45 @@ function mahl(m, { steh, gedeckt, pessach, nacht, gaeste }) {
     ].forEach(([dx, dy, dreh, role, frau], i) =>
       steh(6200 + i, x + dx, y + dy, { role, frau, dreh, z: Z + 0.05, clip: 'Sit' }),
     );
+  if (gaeste && kinder)
+    for (const [i, dx] of [-0.95, 0.95].entries())
+      steh(6210 + i, x + dx, y + 1.65, {
+        role: 'visitor',
+        frau: !!i,
+        k: 0.62,
+        dreh: Math.PI,
+        z: Z + 0.05,
+        clip: 'Sit',
+      });
 }
-function lager(m) {
+/** Eine Sukka: drei Wände, vorn offen, darüber Laub, durch das man den Himmel sieht (Sukka 1:1; 2:9) */
+function sukka(m, { x, y, b, t }) {
+  const h = 5.2;
+  for (const u of [-1, 1]) for (const v of [-1, 1]) m.box(x + u * b - 0.1, y + v * t - 0.1, Z, 0.2, 0.2, h, HOLZ, 0);
+  for (const u of [-1, 1]) m.box(x + u * b - 0.05, y - t, Z, 0.1, 2 * t, h - 0.9, '#d8ccb2', 0);
+  m.box(x - b, y + t - 0.05, Z, 2 * b, 0.1, h - 0.9, '#d8ccb2', 0);
+  for (const v of [-1, 1]) m.box(x - b, y + v * t - 0.08, Z + h - 0.16, 2 * b, 0.16, 0.16, DUNKEL, 0);
+  const n = Math.round(b * 3.4);
+  for (let i = 0; i < n; i++) {
+    const u = x - b + ((i + 0.5) * 2 * b) / n,
+      s = ((i * 7) % 5) * 0.05;
+    m.box(u - 0.17, y - t - 0.4 - s, Z + h + (i % 2) * 0.05, 0.34, 2 * t + 0.7 + s, 0.07, ['#5f7d3a', '#74904a', '#4f6d33'][i % 3], 0); // prettier-ignore
+  }
+}
+function lager(m, laub) {
   const { x, y, b, t } = DINGE.lager;
-  // ein Zelt aus Wolle, vorn offen, mit einer Matte
+  // ein Zelt aus Wolle, vorn offen, mit einer Matte; an Sukkot eine Sukka
   const h = 4.4,
     p = (dx, dz, dy) => [x + dx, Z + dz, y + dy];
-  m.quad(p(-b, 0.6, -t), p(-b, 0.6, t), p(0, h, t), p(0, h, -t), '#6e5a45', 0);
-  m.quad(p(0, h, -t), p(0, h, t), p(b, 0.6, t), p(b, 0.6, -t), '#7b664f', 0);
-  m.quad(p(0, h, -t), p(0, h, t), p(-b, 0.6, t), p(-b, 0.6, -t), '#5d4b39', 0);
-  m.quad(p(b, 0.6, -t), p(b, 0.6, t), p(0, h, t), p(0, h, -t), '#665340', 0);
-  m.tri(p(-b, 0.6, t), p(b, 0.6, t), p(0, h, t), '#5a4836', 0);
-  for (const dy of [-t, t]) m.box(x - 0.1, y + dy - 0.1, Z, 0.2, 0.2, h, HOLZ, 0);
+  if (laub) sukka(m, DINGE.lager);
+  else {
+    m.quad(p(-b, 0.6, -t), p(-b, 0.6, t), p(0, h, t), p(0, h, -t), '#6e5a45', 0);
+    m.quad(p(0, h, -t), p(0, h, t), p(b, 0.6, t), p(b, 0.6, -t), '#7b664f', 0);
+    m.quad(p(0, h, -t), p(0, h, t), p(-b, 0.6, t), p(-b, 0.6, -t), '#5d4b39', 0);
+    m.quad(p(b, 0.6, -t), p(b, 0.6, t), p(0, h, t), p(0, h, -t), '#665340', 0);
+    m.tri(p(-b, 0.6, t), p(b, 0.6, t), p(0, h, t), '#5a4836', 0);
+    for (const dy of [-t, t]) m.box(x - 0.1, y + dy - 0.1, Z, 0.2, 0.2, h, HOLZ, 0);
+  }
   m.box(x - 1.1, y - 1.6, Z, 2.2, 4, 0.22, '#a98b62', 0);
   m.box(x - 1, y + 0.4, Z + 0.22, 2, 1.9, 0.12, '#8a4f3f', 0);
   m.ellipsoid(x, y - 1.1, Z + 0.34, 0.8, 0.38, 0.16, '#d8ccb2', 12, 6);
@@ -188,7 +215,7 @@ function lager(m) {
 
 /**
  * Zeichnet den Hof. o: { zeit, nacht, nesachim, brote, gross, gabe: 'mincha' | 'ken', herd: null | 'topf' | 'spiess' | 'rest' | 'chametz', mahl,
- * pessach, lehrer, steh }
+ * seder, mazza, sukka, kinder, lehrer, steh }
  */
 export function zeichneHof(m, o) {
   mauern(m);
@@ -197,7 +224,8 @@ export function zeichneHof(m, o) {
   vorrat(m, o);
   feuer(m, { was: o.herd, zeit: o.zeit });
   mahl(m, { ...o, gedeckt: o.mahl, gaeste: o.mahl });
-  lager(m);
+  if (o.sukka) sukka(m, { ...DINGE.mahl, b: 4.4, t: 2.9 });
+  lager(m, o.sukka);
   // Eine Bank für den Gelehrten
   const l = DINGE.lehrer;
   m.box(l.x - 0.3, l.y - 1.4, Z, 1.2, 2.8, 1.05, WAND, STEIN);

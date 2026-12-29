@@ -140,6 +140,17 @@ const dienst = {
       ['Rambam Temidin uMusafin 1:3', 'nichts vor dem Morgen-Tamid, nichts nach dem Nachmittags-Tamid außer Pessach'],
     ],
   },
+  "Korbanot Yachid · Olat Re'ija, Chagiga, Simcha": {
+    text: 'Dreimal im Jahr kommt ganz Jisrael hinauf, und jeder bringt drei Opfer mit: die Ola fürs Erscheinen, die Schelamim der Chagiga und die der Freude. Am besten am ersten Tag; wer ihn versäumt hat, holt es an den übrigen nach, an Sukkot bis Schemini Azeret, nach Schawuot noch sechs Tage. Am Schabbat bringt man sie nicht dar, am Jom Tow schon, und Gelübde warten bis nach dem Jom Tow.',
+    stellen: [
+      ['Chagiga 1:1–6', 'wer verpflichtet ist, wie viel, und das Nachholen'],
+      ['Devarim 16:14–17', 'erscheinen, feiern, sich freuen, »jeder nach der Gabe seiner Hand«'],
+      ['Rambam Chagiga 1:1–8', 'die drei Gebote, ihre Tage und was sie verdrängen'],
+      ['Beiza 20a', 'Hillel stützt am Jom Tow auf'],
+    ],
+    annahme:
+      'Welches Opfer wann an der Reihe ist und wie viele gleichzeitig kommen, ist Annahme; in Wirklichkeit waren es sehr viele.',
+  },
   Musafim: {
     text: 'Nach dem Tamid des Morgens folgen die zusätzlichen Korbanot dieses Tages. Was häufiger vorkommt, geht voran: erst Schabbat, dann Rosch Chodesch, dann Rosch HaSchana. Am Schabbat sind es zwei Lämmer, an Rosch Chodesch und an jedem der sieben Tage Pessach zwei Stiere, ein Widder und sieben Lämmer als Ola und ein Ziegenbock als Chatat. Im Bild geschieht jedes Tier für sich; an den übrigen Festen steht dafür noch ein Zeichen.',
     stellen: [
