@@ -150,9 +150,9 @@ const erg = await s.evaluate(async () => {
   e.setDay('2026-06-10', 9);
   zeichne(2);
   const wieder = scene3d.mesh;
-  // Jom Kippur: Der Kohen Gadol tritt auf, erst dann kommt sein Modell
+  // Jom Kippur, beim Los: Der Kohen Gadol steht in Weiß da, erst dann kommt dieses Modell
   const vorher = !!F.geholt.kohen_gadol_weiss;
-  e.setDay('2026-09-21', 8);
+  e.setDay('2026-09-21', 10);
   for (let i = 0; i < 100 && !F.modelle.kohen_gadol_weiss; i++) {
     zeichne();
     await warte(100);
