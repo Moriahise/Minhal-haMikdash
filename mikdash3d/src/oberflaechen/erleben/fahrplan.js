@@ -2,7 +2,8 @@
 // Oben im Kasten öffnet die Zeile »Fahrplan« die ganze Liste: ankreuzen, zu einem Punkt gehen, vergleichen. Was die Punkte
 // sagen: daten/fahrplan.js; wohin sie führen: kern/rollen/fahrplan.js; was man sieht: mikdash/opfergang.js.
 import { MERKMALE, OPFER, OPFERART, TIERNAME, phasenFuer } from '../../daten/fahrplan.js';
-import { MERKMALE_REGEL, REGEL, REGELOPFER, dienstart, regeltage, ruesttag, tagChagiga14, werktagDanach } from '../../daten/fahrplan-regel.js'; // prettier-ignore
+import { MERKMALE_REGEL, REGEL, REGELOPFER, dienstart } from '../../daten/fahrplan-regel.js';
+import { regeltage, ruesttag, tagChagiga14, werktagDanach } from '../../simulation/regeltage.js';
 import { ICH, istFern } from '../../kern/rollen/fahrplan.js';
 import { regelZu } from '../../kern/zugang.js';
 import { addDays, tagesplan } from '../../simulation/kalender.js';

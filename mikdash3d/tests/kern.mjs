@@ -23,6 +23,10 @@ const dateien = [
   '../mikdash/kammern.js',
   '../mikdash/mikwen.js',
   '../mikdash/stoffe.js',
+  // und die Fahrpläne samt dem, was sie mitbringen
+  '../daten/fahrplan.js',
+  '../daten/fahrplan-gaben.js',
+  '../daten/fahrplan-regel.js',
 ];
 for (const datei of dateien) {
   const text = readFileSync(new URL(datei, ordner), 'utf8')
@@ -36,7 +40,7 @@ for (const datei of dateien) {
     .map((m) => new URL(m[1], new URL(datei, ordner)).pathname.split('/src/')[1] ?? m[1])
     .filter(
       (p) =>
-        !/^(kern|dienste)\/|^mikdash\/(masse|kedusha|tore|kammern|mikwen|stoffe)\.js$|^daten\/(quellenangabe|fahrplan|tamid|mikwen)\.js$/.test(
+        !/^(kern|dienste)\/|^mikdash\/(masse|kedusha|tore|kammern|mikwen|stoffe)\.js$|^daten\/(quellenangabe|fahrplan(-gaben|-regel)?|tamid|mikwen)\.js$/.test(
           p,
         ),
     );

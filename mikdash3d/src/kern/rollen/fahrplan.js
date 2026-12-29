@@ -4,8 +4,7 @@
 // Reine Rechnung. Alles, was sich die Rolle merkt, steht in k.zustand.fahrplan. Ereignisse:
 //   punkt { nr } (macht sich dorthin auf) · da { nr, d, neige } · platz { d, neige } · haken { nr, an } · voraus { nr } · angehalten { regel }
 //   · ende
-import { fahrplanFuer } from '../../daten/fahrplan.js';
-import { dienstart } from '../../daten/fahrplan-regel.js';
+import { dienstart, fahrplanFuer } from '../../daten/fahrplan.js';
 import { GEHEN } from '../kern.js';
 import { HOFORTE, imHof, mitHof, wegeMitHof } from '../unterkunft.js';
 import { mitZugang, zugangsregel } from '../zugang.js';

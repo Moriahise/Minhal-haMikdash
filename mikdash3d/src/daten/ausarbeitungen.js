@@ -509,6 +509,7 @@ export const BLATTNAME = {
   'mussaf-rosch-haschana': 'Mussaf an Rosch HaSchana',
   'schofar-rosch-haschana': 'Das Schofar im Mikdasch',
   'awodat-jom-kippur': 'Awodat Jom HaKippurim',
+  'opfer-der-pilger': 'Die Opfer der Pilger',
   'jom-kippur-blut': 'Jom Kippur · Das Blut im Haus',
   'mussaf-sukkot': 'Mussaf an Sukkot',
   'nisuch-hamajim': 'Nissuch HaMajim',

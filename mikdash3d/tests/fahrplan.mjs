@@ -11,15 +11,7 @@ import {
   fahrplanFuer,
   phasenFuer,
 } from '../src/daten/fahrplan.js';
-import {
-  MERKMALE_REGEL,
-  REGALIM,
-  REGELOPFER,
-  regeltage,
-  ruesttag,
-  tagChagiga14,
-  werktagDanach,
-} from '../src/daten/fahrplan-regel.js';
+import { MERKMALE_REGEL, REGELOPFER } from '../src/daten/fahrplan-regel.js';
 import { nenntGottesnamen, quellenFehler } from '../src/dienste/schema.js';
 import { erzeugeGelaende } from '../src/kern/gelaende.js';
 import { SCHRITT, erzeugeKern } from '../src/kern/kern.js';
@@ -28,6 +20,7 @@ import { imHof } from '../src/kern/unterkunft.js';
 import { ausweichen, baueWege } from '../src/kern/wege.js';
 import { haelt, zugangsstufe } from '../src/kern/zugang.js';
 import { setSTATE } from '../src/simulation/kalender.js';
+import { REGALIM, regeltage, ruesttag, tagChagiga14, werktagDanach } from '../src/simulation/regeltage.js';
 
 setSTATE({ settings: { refShabbat: '2026-01-03', refMishmar: 0 } }); // der Kalender ohne Seite: die Vorgaben genügen
 
