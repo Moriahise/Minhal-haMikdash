@@ -574,6 +574,7 @@ html.bt-an #toast {
   box-sizing: border-box;
   width: max-content;
   max-width: min(480px, 100vw - 32px);
+  white-space: normal;
   padding: 11px 18px;
   border: 1px solid #d3b2763d;
   border-radius: 12px;

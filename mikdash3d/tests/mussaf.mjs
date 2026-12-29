@@ -1,12 +1,14 @@
-// Prüft den Mussaf an Schabbat, Rosch Chodesch, Pessach und Schawuot, das Lamm des Omer, die zwei Brote und die Bikkurim ohne
+// Prüft den Mussaf an Schabbat, Rosch Chodesch, Pessach, Schawuot, Sukkot und Schemini Azeret, das Lamm des Omer, die zwei Brote und die Bikkurim ohne
 // Bild: Stimmen die Tiere mit Bamidbar 28 überein, halten Blut, Glieder, Fettteile, Mehl, Lewona und Wein ihre Reihenfolge ein,
 // bringen acht ein Lamm, elf einen Widder, vierundzwanzig einen Stier, und liegen die Glieder da, wo sie liegen sollen? Dazu die
 // Verweise auf die Dienstblätter und die ausgearbeiteten Seiten.
 // Start: npm run test:mussaf   (NETZ=1 ruft auch die Seiten auf)
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { LIEDER } from '../src/data/lieder.js';
 import { BLATTNAME, blaetterZumDienst, seitenZumBlatt, seitenZumDienst } from '../src/daten/ausarbeitungen.js';
 import { restguss } from '../src/mikdash/blutdienst.js';
 import { weinguss } from '../src/mikdash/blutlehre.js';
+import { standVon } from '../src/mikdash/begleiten.js';
 import { ALTAR, LOECHER, MAARACHA } from '../src/mikdash/masse.js';
 import {
   KOHANIM,
@@ -31,7 +33,7 @@ const steigt = (l, was) => pruefe(l.every((z, i) => Number.isFinite(z) && (!i ||
 const ordne = (o) => ['par', 'ayil', 'keves', 'seir'].map((k) => o?.[k] ?? 0);
 
 // ---------- Die Tiere: drei Jahre, jeder Tag (Bamidbar 28:9–24) ----------
-const zahl = { schabbat: 0, rosch: 0, beide: 0, pessach: 0, schawuot: 0, sieben: new Set() };
+const zahl = { schabbat: 0, rosch: 0, beide: 0, pessach: 0, schawuot: 0, sukkot: 0, schemini: 0, sieben: new Set() };
 for (let i = 0; i < 1096; i++) {
   const iso = addDays('2026-01-01', i),
     plan = tagesplan(iso),
@@ -39,7 +41,9 @@ for (let i = 0; i < 1096; i++) {
     teile = mussafVon(plan),
     pessach = code.includes('pesach'), // die sieben Tage, 15. bis 21. Nissan
     schawuot = code.includes('shavuot'),
-    nur = pessach || schawuot || code.every((c) => c === 'shabbat' || c === 'rc'),
+    sukkot = code.includes('sukkot'),
+    schemini = code.includes('sa'),
+    nur = pessach || schawuot || sukkot || schemini || code.every((c) => c === 'shabbat' || c === 'rc'),
     da = (teile ?? []).map((t) => t.was);
   if (!nur) continue;
   if (pessach) zahl.sieben.add(plan.heb.day);
@@ -48,22 +52,64 @@ for (let i = 0; i < 1096; i++) {
     code.includes('rc') && 'rosch',
     pessach && 'pessach',
     schawuot && 'schawuot',
+    sukkot && 'sukkot',
+    schemini && 'schemini',
   ].filter(Boolean);
   gleich(da, soll, `${iso}: Mussaf, Schabbat vor dem Fest (Sewachim 10:1)`);
   for (const { was, tiere } of teile ?? []) {
     zahl[was]++;
-    gleich(ordne(tiere), was === 'schabbat' ? [0, 0, 2, 0] : [2, 1, 7, 1], `${iso}: Tiere ${was}`);
+    gleich(
+      ordne(tiere),
+      { schabbat: [0, 0, 2, 0], sukkot: [28 - plan.heb.day, 2, 14, 1], schemini: [1, 1, 7, 1] }[was] ?? [2, 1, 7, 1],
+      `${iso}: Tiere ${was}`,
+    );
   }
-  if (da.length === 2 && !pessach && !schawuot) zahl.beide++;
-  gleich(blaetterZumDienst('Musafim', plan), soll.map((w) => ({ schabbat: 'mussaf-schabbat', rosch: 'mussaf-rosch-chodesch', pessach: 'mussaf-pessach', schawuot: 'mussaf-schawuot' })[w]), `${iso}: Dienstblätter`); // prettier-ignore
+  if (da.length === 2 && da[1] === 'rosch') zahl.beide++;
+  gleich(blaetterZumDienst('Musafim', plan), soll.map((w) => ({ schabbat: 'mussaf-schabbat', rosch: 'mussaf-rosch-chodesch', pessach: 'mussaf-pessach', schawuot: 'mussaf-schawuot', sukkot: 'mussaf-sukkot', schemini: 'mussaf-schemini-azeret' })[w]), `${iso}: Dienstblätter`); // prettier-ignore
 }
 pruefe(zahl.schabbat > 80 && zahl.rosch > 25 && zahl.beide > 2, `zu wenige Tage geprüft: ${JSON.stringify(zahl)}`);
 gleich([zahl.pessach, [...zahl.sieben].sort().join()], [21, '15,16,17,18,19,20,21'], 'sieben Tage Pessach in drei Jahren (Bamidbar 28:24)'); // prettier-ignore
 gleich(zahl.schawuot, 3, 'ein Tag Schawuot im Jahr (Bamidbar 28:26)');
+gleich([zahl.sukkot, zahl.schemini], [21, 3], 'sieben Tage Sukkot, dann Schemini Azeret (Bamidbar 29:12–38)');
 
 // ---------- Wie viele Kohanim (Joma 2:5–7; Rambam, Maasse HaKorbanot 6:10–19) ----------
 for (const [tier, n] of Object.entries(KOHANIM)) gleich(LAST[tier].length + 2 * nesachimZahl([tier]), n, `Kohanim für ${tier}`); // prettier-ignore
 gleich(2 * KOHANIM.par + KOHANIM.ayil + 7 * KOHANIM.keves, 115, 'alle Olot von Rosch Chodesch');
+
+// ---------- Die Tekiot eines Tages (Sukka 5:5; Rambam, Klei HaMikdasch 7:5–6) ----------
+// Je einer der beiden Blasenden an jedem Ort; was am Marmortisch geblasen wird (Tamid 7:3), gehört nicht zu den gezählten.
+{
+  const toene = (iso) => {
+    const plaene = new Map();
+    for (const [id, von, bis] of [
+      [3793, 3, 7],
+      [3930, 3, 7],
+      [3862, 8, 10],
+      [3864, 8, 10],
+      [3600, 7, 20],
+      [3868, 15, 20],
+    ])
+      // prettier-ignore
+      for (let h = von; h < bis; h += 0.01) {
+        const plan = standVon(id, iso, h * 3600)?.plan;
+        if (plan) plaene.set(`${id} ${Math.round(plan.ab)}`, plan);
+      }
+    let n = 0;
+    for (const { teile } of plaene.values())
+      for (const { s } of teile)
+        if (s.klang === 'tekia') n += 1;
+        else if (s.klang === 'tekiot' && s.n !== 'blasen') n += 3;
+    return n;
+  };
+  for (const [iso, n, was] of [
+    ['2026-06-10', 21, 'an einem gewöhnlichen Tag'],
+    ['2026-06-13', 30, 'am Schabbat mit Mussaf'],
+    ['2026-06-12', 27, 'am Rüsttag des Schabbat'],
+    ['2026-09-28', 42, 'an Chol HaMoed Sukkot'],
+    ['2026-10-02', 48, 'am Rüsttag des Schabbat in Sukkot'],
+  ])
+    gleich(toene(iso), n, `Tekiot ${was} (${iso})`);
+}
 
 // ---------- Der Ablauf ----------
 const SCHABBAT = { was: 'schabbat', tiere: { keves: 2 } },
@@ -127,6 +173,28 @@ for (const [stufe, D] of [
       }
     }
     steigt([P.lied, ...wein.map((p) => p.zeit.giesst)], `${wo}: Wein nach allem anderen`);
+  }
+
+// ---------- Sukkot und Schemini Azeret (Bamidbar 29:12–38; Sukka 5:6) ----------
+for (const D of [252, 2520])
+  for (let tag = 1; tag <= 8; tag++) {
+    const tiere = tag < 8 ? { par: 14 - tag, ayil: 2, keves: 14, seir: 1 } : { par: 1, ayil: 1, keves: 7, seir: 1 },
+      P = mussafplan({ a: 1e5, D }, [{ was: tag < 8 ? 'sukkot' : 'schemini', tiere }], null),
+      { liste, traeger, wirft, mehl, emurim } = P.fest,
+      [bock, ...olot] = liste,
+      wein = mussafWein(P, P.lied + 30),
+      wo = `${tag < 8 ? 'Sukkot, Tag ' + tag : 'Schemini Azeret'} (${D})`,
+      je = (art, n) => Array(n).fill(art);
+    gleich(liste.map((t) => t.tier), ['seir', ...je('par', tiere.par), ...je('ayil', tiere.ayil), ...je('keves', tiere.keves)], `${wo}: Reihe der Tiere`); // prettier-ignore
+    steigt(['suedost', 'nordost', 'nordwest', 'suedwest'].map((h) => bock.blut.zeit[h]), `${wo}: vier Hörner (Sewachim 5:3)`); // prettier-ignore
+    steigt([bock.blut.zeit.suedwest, ...olot.map((t) => t.blut.zeit.nordost)], `${wo}: das Blut der Chatat zuerst (Sewachim 10:2)`); // prettier-ignore
+    for (const t of olot) steigt([t.da, t.blut.zeit.nordost, t.blut.zeit.suedwest, t.offen, t.bis], `${wo}: ${t.tier}, Blut vor dem Enthäuten`); // prettier-ignore
+    const glieder = olot.reduce((n, t) => n + LAST[t.tier].length, 0);
+    gleich([traeger.length, mehl.length], [glieder, nesachimZahl(olot.map((t) => t.tier))], `${wo}: Glieder und Mehl`);
+    const feuer = wirft.map((z) => z.wirft);
+    pruefe(feuer.length === glieder && feuer.every(Number.isFinite), `${wo}: jedes Glied ins Feuer`);
+    pruefe(Math.max(...traeger.map((p) => p.zeit.legt)) < Math.min(...feuer), `${wo}: ins Feuer, ehe alles oben liegt`);
+    steigt([Math.max(...feuer), emurim[0].zeit.wirft, ...mehl.map((p) => p.zeit.wirft), P.lied, ...wein.map((p) => p.zeit.giesst)], `${wo}: Glieder, Fettteile, Mehl, Wein`); // prettier-ignore
   }
 
 // ---------- Das Lamm des Omer: zwei Zehntel Mehl, doch nur ein Viertel Hin Wein (Wajikra 23:12–13; Menachot 9:4) ----------
@@ -243,13 +311,17 @@ for (const [name, giesse] of Object.entries({ Wein: weinguss, 'Rest des Blutes':
 // ---------- Verweise ----------
 const blaetter = readdirSync(new URL('../src/dienste/', import.meta.url)),
   zuordnung = JSON.parse(readFileSync(new URL('../unterlagen/Festopfer_HTML_Zuordnungen_2026-12-27.json', import.meta.url), 'utf8')), // prettier-ignore
-  bekannt = new Set(zuordnung.assignments.map((a) => decodeURI(a.url)));
+  bekannt = new Set(zuordnung.assignments.map((a) => decodeURI(a.url))),
+  inLiedern = (adresse) => Object.values(LIEDER).some((l) => l[4] && decodeURI(adresse).endsWith(decodeURI(new URL(l[4], 'https://x.de/').pathname))); // prettier-ignore
 for (const id of Object.keys(BLATTNAME)) {
   pruefe(blaetter.includes(`${id}.js`), `${id}: kein Dienstblatt`);
   const seiten = seitenZumBlatt(id);
-  pruefe(seiten.length >= 3, `${id}: nur ${seiten.length} Seiten`);
+  pruefe(seiten.length >= ({ tekiot: 0, 'simchat-beit-haschoewa': 2 }[id] ?? 3), `${id}: nur ${seiten.length} Seiten`);
   for (const s of seiten) {
-    pruefe(bekannt.has(decodeURI(s.adresse)), `${id}: »${s.titel}« steht nicht in der Zuordnung`);
+    pruefe(
+      bekannt.has(decodeURI(s.adresse)) || inLiedern(s.adresse),
+      `${id}: »${s.titel}« steht nicht in der Zuordnung`,
+    );
     if (!process.env.NETZ) continue;
     const a = await fetch(s.adresse);
     pruefe(a.ok, `${id}: »${s.titel}« antwortet mit ${a.status}`);

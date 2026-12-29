@@ -318,8 +318,10 @@ export const WEINPLATZ = [134.4, 88.85];
 /** Der Holzstoß der großen Maaracha, im Osten auf dem Altar: [x0, y0, x1, y1] (Tamid 2:4). Größe: Annahme */
 export const MAARACHA = [153, 70, 162, 79];
 export const SCHALEN = {
-  wasser: { x: 136.15, y: 90.35, stand: [136.0, 89.1] },
-  wein: { x: 136.95, y: 90.35, stand: [137.5, 89.1] },
+  // mund = wo die Öffnung des Krugs ist, wenn man selbst gießt: Er neigt sich von der Seite, damit man die Schale sieht
+  wasser: { x: 136.15, y: 90.35, stand: [136.0, 89.1], mund: [135.86, 90.3], seite: 1 },
+  wein: { x: 136.95, y: 90.35, stand: [137.5, 89.1], mund: [137.24, 90.3], seite: -1 },
+  hoch: 1.35, // so hoch über dem Altar ist sie dann
   z: ALTAR.z + ALTAR.maaracha,
   loch: 0.4, // so weit südlich der Schale ist das Loch im Altar
 };

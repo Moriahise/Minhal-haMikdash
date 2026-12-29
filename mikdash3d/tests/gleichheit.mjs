@@ -152,6 +152,14 @@ async function lauf(url, neu) {
         if (shabbat) e = e.filter((v) => !/^Korbanot Yachid/.test(v.title));
       }
       if (shabbat && p.heb.day !== 21) e = e.filter((v) => !/^Arava um/.test(v.title));
+      // Sukkot (Paket 5.6 d): Der Dienst des Wassers beginnt am Schiloach, das Lied nach dem Gießen; am Rüsttag des Schabbat sechs Töne.
+      if (p.fest.code.includes('sukkot')) {
+        const lied = finde(/Shir shel Yom/),
+          wasser = finde(/^Nisuch HaMayim/);
+        if (shabbat) wasser.schabbat = true;
+        Object.assign(wasser, { anfang: wasser.h, h: lied.h - (shabbat ? 4 : 372) / 3600, desc: 'Wasser aus dem Shiloach: 3 Log im beigefügten Datenmodell. Gegossen wird es zugleich mit dem Wein des Tamid am Morgen.' }); // prettier-ignore
+        Object.assign(lied, { anfang: lied.h, h: lied.h + 76 / 3600 });
+      }
       // Pessach (Paket 5.6 b): Eine Gruppe bekommt Zeit für ihren ganzen Ablauf; Pessach Scheni hat nur eine (Tosefta Pessachim 4:10);
       // vor der Darbringung des Omer stehen sein Schnitt und die Zubereitung, danach sein Lamm (Menachot 10; Wajikra 23:12).
       const gruppen = e.filter((v) => /^Korban Pesach · Gruppe/.test(v.title)),
@@ -178,6 +186,11 @@ async function lauf(url, neu) {
           desc: 'Tenufa der zwei Brote mit den beiden Lämmern der Shelamim, danach Schechita, zweite Tenufa und das Teilen der Brote.',
           source: 'Vayikra 23:17–20; Menachot 5:6; Rambam Temidin 8:11',
         });
+      }
+      if (new Date(p.iso + 'T12:00Z').getUTCDay() === 5) {
+        dazu(set - 1.5, 'Erev Shabbat · Ruf zur Ruhe', 'Drei Tekiot von der Mauer: Auf den Feldern hört man auf, die Läden schließen, man zündet die Lichter an.', 'Sukka 5:5; Shabbat 35b; Rambam Klei HaMikdash 7:6'); // prettier-ignore
+        dazu(set - 0.3, 'Erev Shabbat · Shabbat beginnt', 'Tekia, Terua, Tekia, um Heiliges und Alltägliches zu trennen; dann ruht man.', 'Sukka 5:5; Shabbat 35b; Rambam Klei HaMikdash 7:6'); // prettier-ignore
+        for (const v of e.slice(-2)) v.site = 'watch';
       }
       const schawuot = (n) => N('festInfo')(N('addDays')(p.iso, n)).code.includes('shavuot'),
         wochentag = (n) => new Date(N('addDays')(p.iso, n) + 'T12:00Z').getUTCDay(),

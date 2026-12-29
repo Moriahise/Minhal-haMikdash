@@ -193,6 +193,11 @@ const SEITEN = {
     'Ge’ulla & Mikdasch',
     'Ge-ulla-Mikdasch/עֲרָבָה סְבִיב הַמִּזְבֵּחַ-Haschlamot_34-39_Jom_Kippur_Sukkot.html#song-39',
   ],
+  'K:NIG-121': [
+    'Elf Ellen hoch, die Spitzen über den Altar gebeugt',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/עֲרָבָה סְבִיב הַמִּזְבֵּחַ-Haschlamot_34-39_Jom_Kippur_Sukkot.html#song-39',
+  ],
   'N:SUK-09': [
     'Die Arawa und die Umgänge',
     'Nigunei HaMo’adim',
@@ -207,6 +212,11 @@ const SEITEN = {
     'Die Freude des Wasserschöpfens',
     'Ge’ulla & Mikdasch',
     'Ge-ulla-Mikdasch/שִׂמְחַת בֵּית הַשּׁוֹאֵבָה-Haschlamot_40-45_Sukkot_Chutz_LaLuach.html#song-41',
+  ],
+  'K:NIG-123': [
+    'Vier goldene Leuchter',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/שִׂמְחַת בֵּית הַשּׁוֹאֵבָה-Haschlamot_40-45_Sukkot_Chutz_LaLuach.html#song-41',
   ],
   'N:SMT-02': [
     'Der Mussaf von Schemini Azeret',
@@ -317,8 +327,8 @@ const BLATT = {
   bikkurim: 'K:NIG-137 K:NIG-30 B:DEV-07',
   'mussaf-sukkot': 'G:SED-67 K:NIG-119 N:SUK-03 N:SUK-04 N:SUK-05 N:SUK-06 N:SUK-07 G:SED-38 K:NIG-25 B:BAM-08',
   'nisuch-hamajim': 'G:SED-68 K:NIG-120 N:SUK-08',
-  arawa: 'G:SED-69 N:SUK-09 N:SMT-07',
-  'simchat-beit-haschoewa': 'G:SED-71',
+  arawa: 'G:SED-69 K:NIG-121 N:SUK-09 N:SMT-07',
+  'simchat-beit-haschoewa': 'G:SED-71 K:NIG-123',
   'mussaf-schemini-azeret': 'G:SED-72 K:NIG-124 N:SMT-02 N:SMT-03 N:SMT-04 B:BAM-08',
 };
 const seite = (id) => {

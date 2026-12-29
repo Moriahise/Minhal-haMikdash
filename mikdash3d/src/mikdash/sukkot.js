@@ -22,6 +22,7 @@ import { GUSS, behalte } from './ringdienst.js';
 import { GOLDM, WASSER } from './stoffe.js';
 import { aufWeg, laenge, planen, stelle } from './handlung.js';
 import {
+  AUGE,
   CHULDA_O,
   HEIM,
   HEREIN,
@@ -75,6 +76,7 @@ export function wasserplan(giesst, schabbat, frueh = -Infinity) {
               { b: ruf + 3, d: NORD },
             ]
           : [
+              { b: ab, d: SUED },
               { w: [[200, 625], SCHOEPFORT], v: 1.8 },
               { h: 12, min: 8, d: SUED, clip: 'Work', n: 'schoepft' },
               { h: 3, min: 2, d: SUED, prop: 'wein', n: 'gefuellt' },
@@ -87,17 +89,18 @@ export function wasserplan(giesst, schabbat, frueh = -Infinity) {
         { h: 4, min: 1, d, prop: undefined },
         { w: ZURUECK },
       ],
-      schabbat ? ruf - 12 : ab,
+      schabbat ? ruf - 12 : ab - 90, // so lange warten sie schon am Teich
     );
-    return { ruf, ab: traeger.ab, traeger, giesst, schabbat };
+    return { ruf, ab: schabbat ? traeger.ab : ab, traeger, giesst, schabbat };
   });
 }
 /** Wasser oder Wein in der silbernen Schale: Aus ihrer »Nase« läuft es in das Loch im Altar; beide werden zugleich leer. */
 export function schalenguss(schale, farbe, u) {
   const { stand } = schale,
-    d = blickZu(stand, schale);
+    d = blickZu(stand, schale),
+    ich = AUGE.steht && AUGE.stand && Math.hypot(AUGE.stand.x - stand[0], AUGE.stand.y - stand[1]) < 0.4;
   if (u > 0.36 && u < 0.78)
-    guss(m, [stand[0] + Math.sin(d) * 1.0, stand[1] + Math.cos(d) * 1.0, SCHALEN.z + 1.7], [schale.x, schale.y, SCHALEN.z + 0.35], farbe); // prettier-ignore
+    guss(m, ich ? [...schale.mund, SCHALEN.z + SCHALEN.hoch] : [stand[0] + Math.sin(d) * 1.0, stand[1] + Math.cos(d) * 1.0, SCHALEN.z + 1.7], [schale.x, schale.y, SCHALEN.z + 0.35], farbe); // prettier-ignore
   if (u > 0.42 && u < 0.96)
     m.beam([schale.x, SCHALEN.z + 0.13, schale.y + 0.36], [schale.x, SCHALEN.z, schale.y + SCHALEN.loch], 0.035, farbe, 6, WASSER); // prettier-ignore
 }
@@ -105,7 +108,7 @@ export const schalenwein = (u) => schalenguss(SCHALEN.wein, WEINROT, u);
 export function nisuchHaMajim(giesst, schabbat, frueh) {
   const P = wasserplan(giesst, schabbat, frueh),
     { ruf } = P;
-  if (T < min(P.ab, ruf - 60) || T > giesst + 420) return;
+  if (T < min(P.ab - 95, ruf - 60) || T > giesst + 700) return;
   if (schabbat && T < giesst + 60) {
     // Das goldene Fass, kein heiliges Gerät (Rambam, Temidin 10:9)
     const [x, y] = FASS;
@@ -126,14 +129,18 @@ export function nisuchHaMajim(giesst, schabbat, frueh) {
       ]);
   // Zwei auf dem Altar, während man gießt (Rambam, Klei HaMikdasch 7:6)
   for (const i of [0, 1]) {
-    const ort = [141.6 + i * 1.7, 86.4 - i * 0.7],
+    const ort = [136.6 + i * 1.7, 83.6 - i * 0.9], // westlich der Holzordnung für das Ketoret
       d = blickZu(ort, SCHALEN.wasser);
     zeige(3864 + i, giesst - 44 + i, Infinity, KAMMER, [
-      { w: [VOR_KAMMER, [147.6, 126], [147.6, 93], ort], prop: 'chazozra', v: 3 },
+      {
+        w: [VOR_KAMMER, [147.6, 126], [147.6, 93], [141, 90], [139.4, 88.6], [139.4, 85], ort],
+        prop: 'chazozra',
+        v: 3,
+      },
       { b: giesst + 2, d },
       { h: 9, min: 9, d, clip: 'Trumpet', klang: 'tekiot', n: 'altar' },
       { h: 4, d },
-      { w: [[145, 91], [145, 126], ...HEIM] },
+      { w: [[139.4, 85], [139.4, 88.6], [141, 90], [145, 91], [145, 126], ...HEIM] },
     ]);
   }
   const p = male(WASSERTRAEGER, stelle(P.traeger, T));
@@ -148,14 +155,14 @@ export function nisuchHaMajim(giesst, schabbat, frueh) {
         los = P.traeger.zeit.zieht + 3 + floor(i / 3) * 1.1;
       zeige(
         3900 + i,
-        P.ab,
+        P.ab - 90 + i * 0.4,
         Infinity,
         steht,
         [
           { b: los, d: WEST + 0.6 },
-          { w: [...versetzt.slice(1), [132 + (i % 6) * 2.3, 159.4 + floor(i / 6) * 2.4]], v: 2.9 },
+          { w: [...versetzt.slice(1), [131, 162.2], [125.4 + (i % 4) * 2.6, 158.6 - floor(i / 4) * 2.7]], v: 2.9 },
           { b: giesst + 24 + i, d: NORD },
-          { w: [[340, 162], [345, 150], [345, M + 1], [361, M + 1], ...spur(HERUM, i)], v: 2.7 },
+          { w: [[131, 162.2], [340, 162], [345, 150], [345, M + 1], [361, M + 1], ...spur(HERUM, i)], v: 2.7 },
         ],
         { role: 'visitor', frau: i % 4 === 1 },
       );
@@ -282,9 +289,9 @@ export function rufeVorSchabbat(arbeit, beginnt) {
 
 // ---------- Die Nächte des Wasserschöpfens ----------
 /** Freude des Wasserschöpfens: die Nacht hindurch in der Esrat Naschim bis zum Hahnenruf (Sukka 5:2–4; 51b). */
-export function simchaNacht({ a }, morgen) {
-  const ruf = morgen - min(300, f * 0.1), // Hahnenruf vor dem ersten Dienst
-    ende = ruf + 78,
+export function simchaNacht({ a }, ruf) {
+  // ruf = Hahnenruf am Morgen; die Tore der Asara hat man da schon geöffnet (Joma 1:8; Sukka 5:5)
+  const ende = ruf + 78,
     vorher = a - min(400, f * 0.55); // so früh kommen die Ersten, damit der Hof zu Beginn voll ist
   if (T < vorher - 20 || T > ende + 800) return;
   const z = HOEHE.nashim;
@@ -303,12 +310,12 @@ export function simchaNacht({ a }, morgen) {
             [189, M + 2],
             [206, M + 2],
             i < 2 ? [240, 60] : [240, 77],
-            [i % 2 ? 242 : 246, i < 2 ? 51 : 84],
+            i % 2 ? [242.4, i < 2 ? 45 : 90] : [250, i < 2 ? 52.6 : 82.4], // zwischen den Leitern
           ],
           prop: 'gefaess',
           v: 3,
         },
-        { h: 26, min: 14, d: i < 2 ? NORD : SUED, clip: 'Work' },
+        { h: 26, min: 14, d: i % 2 ? OST : i < 2 ? NORD : SUED, clip: 'Work' },
         {
           w: [i < 2 ? [240, 60] : [240, 77], [206, M + 2], [189, M + 2], [180.2, M + 2], [180.2, 91.5], [184, 91.5]],
           prop: undefined,

@@ -9,7 +9,7 @@
 //   PILGER=5         fünfmal so viele Läufe und Stöße
 //   STARTWERT=17     andere Zufallsreihe; jeder Fund nennt Ort, Startwert und Schritt
 //   AUSFUEHRLICH=1   alle Beispiele statt der ersten sechs
-import { ALTAR, ASARA, BERG, HEICHAL, HOEHE, TOR, TORE_NORD, TORE_SUED } from '../src/mikdash/masse.js';
+import { ALTAR, ASARA, BERG, HEICHAL, HOEHE, TEKIAHAUS, TOR, TORE_NORD, TORE_SUED } from '../src/mikdash/masse.js';
 import { PFORTE, TORSTAND } from '../src/mikdash/tore.js';
 import { ORTE } from '../src/dienste/schema.js';
 import { kammerliste } from '../src/mikdash/kammern.js';
@@ -86,6 +86,8 @@ const MAUERN = [
 
 /** In welcher Mauer steht die Mitte einer Figur? offen(id) sagt, ob ein Tor offen ist. Name oder null. */
 function inMauer(x, y, offen) {
+  // Oben auf der Mauer, am Haus der Tekia, steht man wirklich; hinauf führt noch kein Weg.
+  if (x > BERG.x0 - 6 && x < BERG.x0 && y > TEKIAHAUS.turm && y < BERG.y1 + 6) return null;
   for (const w of MAUERN) {
     if (x <= w.x0 + 0.01 || x >= w.x1 - 0.01 || y <= w.y0 + 0.01 || y >= w.y1 - 0.01) continue;
     const s = w.quer ? y : x,
@@ -194,8 +196,9 @@ const ZIELE = (kammern) => [
   ...MUSS.map(([name, x, y, , wo]) => [name, x, y, wo === 'haus']),
   ...ORTE_ZU_FUSS.map((o) => ['Erleben: ' + o.name, o.ort[0], o.ort[1], imHaus(...o.ort)]),
   ...Object.entries(ORTE)
-    // das Tauchbad liegt unter dem Beit HaMoked, das Feld des Omer im Tal; dorthin führt kein Weg
-    .filter(([id]) => !GESCHLOSSEN[id] && id !== 'tewila' && id !== 'omerfeld')
+    // das Tauchbad liegt unter dem Beit HaMoked, das Feld des Omer im Tal, der Teich in der Stadt, das Haus der Tekia oben
+    // auf der Mauer; dorthin führt kein Weg
+    .filter(([id]) => !GESCHLOSSEN[id] && !['tewila', 'omerfeld', 'schiloach', 'tekiahaus'].includes(id))
     .map(([id, o]) => ['Dienstblatt: ' + id, o.x, o.y, imHaus(o.x, o.y)]),
 ];
 

@@ -584,8 +584,11 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
   };
   /** In die silberne Schale: Der Strahl kommt aus dem Tagesablauf (sukkot.js, schalenguss) */
   const inDieSchale = () => {
-    const p = [stand.x + sin(d) * 0.66, SCHALEN.z + 1.58, stand.y + cos(d) * 0.66];
-    zeige(p, { kipp: 1.25 * weich((u - 0.24) / 0.12) * (1 - weich((u - 0.78) / 0.12)) });
+    const { mund, seite } =
+        stand.x < (SCHALEN.wasser.stand[0] + SCHALEN.wein.stand[0]) / 2 ? SCHALEN.wasser : SCHALEN.wein,
+      dorthin = 1.25 * seite,
+      p = [mund[0] - sin(dorthin) * 0.42, SCHALEN.z + SCHALEN.hoch - 0.12, mund[1] - cos(dorthin) * 0.42];
+    zeige(p, { kipp: 1.25 * weich((u - 0.24) / 0.12) * (1 - weich((u - 0.78) / 0.12)) }, dorthin);
     const am = (seite, hoch) => p.map((w, i) => w + r[i] * seite + (i === 1 ? hoch : 0));
     arme(m, kamera, am(-0.2, 0.05), am(0.24, 0.22), false, { griff: [true, true] });
   };
@@ -774,10 +777,20 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
     tauchen() {
       const ab = weich((v - 0.04) / 0.22),
         auf_ = weich((v - 0.68) / 0.24),
-        unten = hin(schritt.schau, 2.3),
+        teich = schritt.id === 'wasser-schoepfen', // sonst aus dem goldenen Fass
+        unten = hin(schritt.schau, teich ? 2.35 : 2.3),
         p = misch(misch(P(0.08, -0.6, 1.1), unten, ab), P(0.02, -0.62, 1.2), auf_),
         schraeg = 0.9 * ab * (1 - auf_);
       if (v < 0.4) formen.splice(1);
+      if (teich && v > 0.2 && v < 0.95) {
+        // Ringe auf dem Wasser, wo der Krug eintaucht
+        const [x, wz, y] = [unten[0], schritt.schau[2] + 0.012, unten[2]];
+        for (let i = 0; i < 3; i++) {
+          const w = ((s * 0.45 + i / 3) % 1) * 1.1 + 0.2;
+          m.cylinder(x, y, wz + 0.004 * (3 - i), w + 0.035, 0.002, '#a9cbd1', 26, w + 0.035, WASSER);
+          m.cylinder(x, y, wz + 0.004 * (3 - i) + 0.002, w, 0.002, '#6fa3ad', 26, w, WASSER);
+        }
+      }
       zeige(p, { kipp: schraeg });
       const am = (seite, hoch) => p.map((w, i) => w + r[i] * seite + (i === 1 ? hoch : 0));
       arme(m, kamera, am(-0.2, 0.05), am(0.24, 0.22), false, { griff: [true, true] });

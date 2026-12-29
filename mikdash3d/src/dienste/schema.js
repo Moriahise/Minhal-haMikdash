@@ -19,7 +19,7 @@
 //   was sie offen lässt.
 import { zerlege } from '../daten/quellenangabe.js';
 import { rang, stufe, STUFEN } from '../mikdash/kedusha.js';
-import { ALTAR, ASARA, BERG, HEICHAL, SCHALEN, SCHOEPFORT } from '../mikdash/masse.js';
+import { ALTAR, ASARA, BERG, HEICHAL, SCHALEN, SCHOEPFORT, TEKIAHAUS } from '../mikdash/masse.js';
 
 /**
  * @typedef {object} Beleg      Steht an allem, was etwas behauptet; mindestens eines von beiden.
@@ -248,7 +248,7 @@ const ORTSLISTE = {
   'nikanor-innen': ['am Tor Nikanor, dem oberen Tor', 184, M],
   'ost-innen': ['am unteren Tor, das nach Osten hinausführt', 318, M], // Sukka 5:4
   leuchter: ['in der Ezrat Naschim, bei den goldenen Leuchtern', 262, 44], // Sukka 5:2
-  tekiahaus: ['oben auf der Mauer, am südwestlichen Eck des Tempelbergs', BERG.x0 + 4, BERG.y1 - 4, 'berg'],
+  tekiahaus: ['oben auf der Mauer, am südwestlichen Eck des Tempelbergs', TEKIAHAUS.x, TEKIAHAUS.y, 'berg'],
   'halle-sued': ['in der doppelten Halle, westlich der Chulda-Tore', 60, 340],
   'chulda-ost-aussen': ['draußen vor dem östlichen Chulda-Tor', 190, 391.6],
   'chulda-west-aussen': ['draußen vor dem westlichen Chulda-Tor', 110, 391.6],

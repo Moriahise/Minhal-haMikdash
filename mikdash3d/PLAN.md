@@ -400,7 +400,16 @@ Am ersten Werktag danach zieht der Zug mit den Bikkurim herauf, mit Ochse, Flöt
 (`daten/schawuot.js`): der Mussaf (zwölf Schritte), das Backen (acht), Schte HaLechem (acht), ein Jisrael mit seinem Korb
 (sieben). Drei Dienstblätter. Belegtes und Annahmen: [`QUELLEN.md`](QUELLEN.md), »Schawuot und Bikkurim«.
 
-**Für später notiert:** die Heiligung des Neumonds mit den Zeugen in Bet Jaasek (Rosch HaSchana 2:5–7), sobald es die Stadt
+**Teil d im Einzelnen:** An Sukkot opfern die vierundzwanzig Wachen die siebzig Stiere, die Widder und die Lämmer nebeneinander, jede
+ihr Tier; am achten Tag steht ein Stier allein. Am Werktag schöpft ein Kohen am Schiloach drei Log in den goldenen Krug, am
+Schabbat aus dem goldenen Fass am Wassertor. Wasser und Wein fließen zugleich durch die zwei silbernen Schalen
+(`mikdash/sukkot.js`). Die Arawa steht rings um den Altar, einmal am Tag geht man herum, am siebten Tag siebenmal. In den Nächten
+tanzt man bis zum Hahnenruf. Die Tekiot zählen wie beim Rambam: 21 am gewöhnlichen Tag, 42 an Chol HaMoed, 48 am Rüsttag des
+Schabbat in Sukkot. Neu sind fünf Rollen (`daten/sukkot.js`), sieben weitere Orte für die Trompeten, sechs Dienstblätter und zwei
+Orte, der Schiloach und das Haus der Tekia. Belegtes und Annahmen: [`QUELLEN.md`](QUELLEN.md), »Sukkot und Schemini Azeret«.
+
+**Für später notiert:** das Füllen des goldenen Fasses am Rüsttag; der Schiloach an seinem wirklichen Ort und der Weg zu Fuß dorthin,
+sobald es die Stadt gibt. Ebenso die Heiligung des Neumonds mit den Zeugen in Bet Jaasek (Rosch HaSchana 2:5–7), sobald es die Stadt
 gibt.
 
 ### Regeln für jeden Mussaf

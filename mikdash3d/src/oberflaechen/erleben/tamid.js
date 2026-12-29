@@ -280,7 +280,10 @@ export function erzeugeTamidspiel({ eltern, dienst, kern, gang, stelle, ton, sel
         geht: letzter.geht && !steht,
         ruht: z.phase === 'wartet',
         handelt: `${z.nr} ${z.phase}`,
-        haltung: tut && !letzter.geht ? ({ kijor: 'waschen', teni: 'buecken' }[q.id] ?? letzter.s.clip) : null,
+        haltung:
+          tut && !letzter.geht
+            ? ({ kijor: 'waschen', teni: 'buecken', 'wasser-schoepfen': 'schoepfen' }[q.id] ?? letzter.s.clip)
+            : null,
         // »dann«: Mitten in der Handlung wendet man sich, etwa zum Feuer, und sieht dem Wurf nach.
         schau: tut && q.dann && uhr - z.ab > q.dann.ab ? q.dann.schau : dort && z.phase !== 'danach' ? (q.blick ?? q.schau) : null, // prettier-ignore
         blickt: q.blickt && tut, // auch im Gehen

@@ -555,6 +555,36 @@ liest er nicht.
 Zahl der Stöße; das Brett bei der zweiten Tenufa; zwölf Pilger, darunter zwei Frauen, zu zweit nebeneinander; dass der Zug am
 ersten Werktag nach dem Fest kommt, denn Gelübde eines Einzelnen bringt man nicht an Jom Tow (Rambam, Chagiga 1:8–10); die Fürsten ziehen in der Mischna vor die Stadt hinaus, die Handwerker grüßen in der Stadt, hier ist beides am Chulda-Tor gezeigt; der Weg des Ochsen durch den Chel zum Tor der Erstlinge.
 
+## Sukkot und Schemini Azeret
+
+Wasser, Arawa, Nächte und Tekiot (`src/mikdash/sukkot.js`), Mussaf (`src/mikdash/mussaf.js`), fünf Rollen (`src/daten/sukkot.js`),
+sechs Dienstblätter.
+
+| Was             | Regel                                                                                                                               | Quelle                                   |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Stiere          | 13, 12, 11, 10, 9, 8, 7, zusammen siebzig; dazu täglich 2 Widder, 14 Lämmer, 1 Bock                                                 | Bamidbar 29:12–34; Sukka 55b             |
+| Wachen          | alle vierundzwanzig opfern; keine bringt an zwei Tagen hintereinander einen Stier                                                   | Sukka 5:6                                |
+| Achter Tag      | 1 Stier, 1 Widder, 7 Lämmer, 1 Bock; ein Fest für sich, mit neuem Los                                                               | Bamidbar 29:35–38; Sukka 47b–48a; 55b    |
+| Wasser          | drei Log aus dem Schiloach im goldenen Krug, sieben Tage, zugleich mit dem Wein des Tamid am Morgen                                 | Sukka 4:9; Rambam, Temidin 10:6–7        |
+| Schalen         | zwei silberne mit feinem Loch; im Westen Wasser, im Osten Wein                                                                      | Sukka 4:9; Temidin 10:7                  |
+| Hebe deine Hand | so ruft man dem Gießenden zu                                                                                                        | Sukka 4:9; Temidin 10:8                  |
+| Am Schabbat     | am Vortag in ein goldenes Fass, das nicht geheiligt ist, und in die Kammer                                                          | Sukka 4:10; Temidin 10:9                 |
+| Arawa           | aus Moza, elf Ellen hoch, an die Seiten des Altars; täglich ein Umgang, am siebten Tag sieben                                       | Sukka 4:5; 45a; Rambam, Lulaw 7:21–23    |
+| Am Schabbat     | nur, wenn der siebte Tag darauf fällt                                                                                               | Sukka 4:3; 4:6                           |
+| Nächte          | goldene Leuchter mit vier Schalen und vier Leitern, Fackeltanz, Levi’im auf fünfzehn Stufen; nicht am Schabbat und nicht am Jom Tow | Sukka 5:1–4; Rambam, Lulaw 8:12–14       |
+| Hahnenruf       | Tekiot am oberen und am unteren Tor, das Gesicht nach Westen                                                                        | Sukka 5:4                                |
+| Zahl der Töne   | 21 am Tag, 9 zum Mussaf, 6 am Rüsttag des Schabbat, höchstens 48                                                                    | Sukka 5:5; Rambam, Klei HaMikdasch 7:5–6 |
+| Rüsttag         | erst die Felder, dann die Läden, dann die Lichter; nach einer Wartezeit Tekia, Terua, Tekia                                         | Schabbat 35b; Rambam, Schabbat 5:18–20   |
+
+**Meinungen:** Drei Tekiot erklingen auf dem Altar, wie die Mischna und der Rambam zählen (Rabbi Elieser ben Jaakow, Sukka 54a); die
+Weisen dort zählen stattdessen drei auf der zehnten Stufe. Um den Altar geht man mit dem Lulaw (Rambam, Lulaw 7:23); nach anderen mit der
+Arawa (Sukka 43b). Die Tekiot bei der Arawa zählen nicht mit.
+
+**Annahmen:** Uhrzeiten; Form des Teichs, der näher am Berg liegt als in Wirklichkeit; Weg und Begleiter; in welcher Kammer das Fass
+stand; der Platz der Trompeten auf dem Altar; wie viele Zweige und wer sie stellt; der Ort der sechs Töne an der Südwestecke der Mauer,
+wo ein Stein mit der Inschrift »Zum Haus der Tekia« lag. Die Leitern der Leuchter besteigt niemand. Die Töne am Marmortisch (Tamid
+7:3) erklingen, zählen aber nicht zu den 48.
+
 ## Geräte, Kijor und Kanal
 
 | Was               | Regel                                                            | Quelle                   |

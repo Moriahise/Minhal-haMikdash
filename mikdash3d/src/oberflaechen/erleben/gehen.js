@@ -50,7 +50,7 @@ const AUGE = 3.25, // Augenhöhe eines Menschen von 3½ Ellen
     'schaufel-zurueck': -0.8,
   },
   // Dasselbe für die Haltungen des Tagesablaufs, wenn man einem Dienenden folgt
-  TIEF_BEI = { Slaughter: 1.1, Receive: 1.15, Hold: 1, Prostrate: 2.55, waschen: 1, buecken: 0.6 };
+  TIEF_BEI = { Slaughter: 1.1, Receive: 1.15, Hold: 1, Prostrate: 2.55, waschen: 1, buecken: 0.6, schoepfen: 1.3 };
 
 const TASTEN = {
   KeyW: 'vor',

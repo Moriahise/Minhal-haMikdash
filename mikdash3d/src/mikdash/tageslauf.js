@@ -81,7 +81,7 @@ import { GASIT } from './kammern.js';
 import { PUNKT } from './kedusha.js';
 import { lage } from './geraetelage.js';
 import { ALTAR } from './masse.js';
-import { FLUEGELZEIT, nikanorHeute, torzeiten } from './torzeiten.js';
+import { FLUEGELZEIT, hahnenruf, nikanorHeute, torzeiten } from './torzeiten.js';
 import { WACHT } from './wacht.js';
 import {
   SCHALEN,
@@ -2292,9 +2292,9 @@ function regulaererTag(t, feier) {
   const zug2 = S.darbringung.a + 1,
     zug2Bis = zug2 + max(56, S.darbringung.D * 0.9);
   // Für das Ketoret lost man am Nachmittag neu (Joma 26a; Rambam, Temidin 4:8). Uhrzeit des Loses: Annahme
-  const los2 = S.nachm.a + 600;
+  const los2 = S.nachm.a + min(600, S.nachm.D * 0.17);
   payis(los2, los2 + 30, los2 + 100, los2 + 170, 'Payis');
-  dischun(S.nachm.a + 1000, 400, true);
+  dischun(S.nachm.a + min(1000, S.nachm.D * 0.29), min(400, S.nachm.D * 0.6), true);
   ketoret(K2, { weiter: K2.fertig, nachmittags: true });
   lampen(K2.fertig + 18, 150);
   const platz = S.abend.D - (K2.fertig - S.abend.a),
@@ -2463,7 +2463,7 @@ export function baueTageslauf(zeug, uhr, liste) {
     [heute, morgen],
   ]) {
     const simcha = abend.such(/Simchat Beit/);
-    if (simcha) simchaNacht(simcha, frueh.erster);
+    if (simcha) simchaNacht(simcha, hahnenruf(frueh.iso) * f + frueh.v);
     const schnitt = abend.such(/^Ketzirat HaOmer/);
     if (schnitt) {
       const P = omerSchnitt(schnitt);

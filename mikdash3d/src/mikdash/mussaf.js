@@ -697,7 +697,7 @@ function festplan(a, tiere, eng, ort, basis = 0, wachen = false) {
           { b: mehlAb + i * takt.mehl, d: OST },
           { h: 1.7, min: 1.5, d: OST, ...WURF, n: 'wirft' },
           { h: 1.4, d: OST, prop: undefined },
-          { w: [[147, 90.4], ...HINAB, ...HEIM] },
+          { w: [[152.4, 84], [147, 90.4], ...HINAB, ...HEIM] },
         ],
         mehlAb + i * takt.mehl - 54,
       ),

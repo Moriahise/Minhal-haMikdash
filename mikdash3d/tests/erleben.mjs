@@ -51,7 +51,8 @@ const TEILE = {
   'Tamid Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: tamidTelefon },
   Mitdienen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: mitdienen },
   'Mitdienen Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: mitdienenTelefon },
-  Festtage: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: festtage },
+  Festtage: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: festtage(0, 12) },
+  Sukkot: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: festtage(12) },
   ...Object.fromEntries(
     [
       'mussaf-schabbat',
@@ -59,6 +60,7 @@ const TEILE = {
       'mussaf-rosch-chodesch',
       ...['pessach-reihe', 'pessach-jisrael', 'mussaf-pessach', 'omer-schnitt', 'omer-darbringung'],
       ...['mussaf-schawuot', 'brote-backen', 'schte-halechem', 'bikkurim'],
+      ...['mussaf-sukkot', 'nisuch-hamajim', 'arawa', 'beit-haschoewa', 'mussaf-schemini-azeret'],
     ].map((id) => [
       `${id} Telefon`,
       { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: (s, p) => festtagTelefon(id)(s, p) },
@@ -1617,7 +1619,7 @@ async function mitdienenTelefon(s, pruefe) {
   pruefe('Beenden räumt alles weg', !(await s.$('.er-fp')) && !(await s.$('.er-hand')));
 }
 // ---------- Schabbat, Rosch Chodesch, Pessach und Schawuot ----------
-const FESTTAG = { 'mussaf-schabbat': ['Mussaf am Schabbat', 12, '2026-06-13'], 'lechem-hapanim': ['Lechem HaPanim', 6, '2026-06-13'], 'mussaf-rosch-chodesch': ['Mussaf an Rosch Chodesch', 12, '2026-06-15'], 'pessach-reihe': ['Kohen · Korban Pessach', 9, '2027-04-21'], 'pessach-jisrael': ['Jisrael · Mein Pessach', 6, '2027-04-21'], 'mussaf-pessach': ['Kohen · Mussaf an Pessach', 12, '2027-04-22'], 'omer-schnitt': ['Bote des Beit Din', 6, '2027-04-22'], 'omer-darbringung': ['Kohen · Omer', 19, '2027-04-23'], 'mussaf-schawuot': ['Kohen · Mussaf an Schawuot', 12, '2027-06-11'], 'brote-backen': ['Kohen · Die zwei Brote backen', 8, '2027-06-10'], 'schte-halechem': ['Kohen · Schte HaLechem', 8, '2027-06-11'], bikkurim: ['Jisrael · Bikkurim', 7, '2027-06-13'] }; // prettier-ignore
+const FESTTAG = { 'mussaf-schabbat': ['Mussaf am Schabbat', 12, '2026-06-13'], 'lechem-hapanim': ['Lechem HaPanim', 6, '2026-06-13'], 'mussaf-rosch-chodesch': ['Mussaf an Rosch Chodesch', 12, '2026-06-15'], 'pessach-reihe': ['Kohen · Korban Pessach', 9, '2027-04-21'], 'pessach-jisrael': ['Jisrael · Mein Pessach', 6, '2027-04-21'], 'mussaf-pessach': ['Kohen · Mussaf an Pessach', 12, '2027-04-22'], 'omer-schnitt': ['Bote des Beit Din', 6, '2027-04-22'], 'omer-darbringung': ['Kohen · Omer', 19, '2027-04-23'], 'mussaf-schawuot': ['Kohen · Mussaf an Schawuot', 12, '2027-06-11'], 'brote-backen': ['Kohen · Die zwei Brote backen', 8, '2027-06-10'], 'schte-halechem': ['Kohen · Schte HaLechem', 8, '2027-06-11'], bikkurim: ['Jisrael · Bikkurim', 7, '2027-06-13'], 'mussaf-sukkot': ['Kohen · Mussaf an Sukkot', 12, '2026-09-26'], 'nisuch-hamajim': ['Kohen · Nissuch HaMajim', 2, '2026-09-26'], arawa: ['Kohen · Arawa', 3, '2026-09-27'], 'beit-haschoewa': ['Kohen · Beit HaSchoewa', 2, '2026-09-26'], 'mussaf-schemini-azeret': ['Kohen · Mussaf an Schemini Azeret', 12, '2026-10-03'] }; // prettier-ignore
 const festtagTelefon = (id) => async (s, pruefe) => {
   const [name, anzahl, iso] = FESTTAG[id];
   await s.evaluate((iso) => P.e.setDay(iso, 7), iso);
@@ -1628,9 +1630,9 @@ const festtagTelefon = (id) => async (s, pruefe) => {
   pruefe(`${name}: alle Schritte im Bild und belegt`, r.n === anzahl && !r.aus.length, r);
   pruefe(`${name}: Hände ohne Fehler`, hand.n === r.n * 5 && !hand.aus.length, hand);
 };
-async function festtage(s, pruefe) {
+const festtage = (von, bis) => async (s, pruefe) => {
   // Am Werktag gesperrt, mit Grund; ein Knopf führt zum nächsten Tag, an dem es den Dienst gibt
-  for (const [id, [name, , iso]] of Object.entries(FESTTAG)) {
+  for (const [id, [name, , iso]] of Object.entries(FESTTAG).slice(von, bis)) {
     await s.evaluate(() => P.e.setDay('2026-06-10', 10));
     await warte(s, 500);
     await s.click('.bt-ort');
@@ -1645,7 +1647,7 @@ async function festtage(s, pruefe) {
     pruefe(`${name}: die Rolle beginnt`, await s.evaluate((id) => P.a.mikdash.fuss.kern && document.querySelectorAll('.er-fp-hin').length > 0 && !!id, id)); // prettier-ignore
     pruefe(`${name}: man wartet auf den Griff`, await bisMorgen(s, 'wartet', 'frage'), await morgen(s));
   }
-}
+};
 // ---------- Ketoret am Morgen und am Nachmittag, Tamid am Nachmittag ----------
 const HAUPTDIENSTE = { 'ketoret-morgen': ['Ketoret am Morgen', 13], 'tamid-nachmittag': ['Tamid am Nachmittag', 18], 'ketoret-nachmittag': ['Ketoret am Nachmittag', 11], 'ketoret-herstellen': ['Ketoret herstellen', 10] }; // prettier-ignore
 async function ketoretTelefon(s, pruefe) {

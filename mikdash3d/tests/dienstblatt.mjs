@@ -1046,7 +1046,8 @@ pruefe(!nenntGottesnamen('ברוך ה׳ אלקינו', true), 'Ersatzbuchstaben 
 for (const [id, o] of Object.entries(ORTE)) {
   // Vor den Chulda-Toren beginnt der Pilgerweg, der Omer kommt aus dem Tal; alle anderen Orte liegen auf dem Tempelberg.
   pruefe(
-    rang(o.stufe) >= rang(id.endsWith('-aussen') ? 'jerusalem' : id === 'omerfeld' ? 'land' : 'berg') &&
+    rang(o.stufe) >=
+      rang(id.endsWith('-aussen') ? 'jerusalem' : ({ omerfeld: 'land', schiloach: 'jerusalem' }[id] ?? 'berg')) &&
       Number.isFinite(o.x + o.y),
     `Ort ${id} hat Lage und Stufe`,
   );
