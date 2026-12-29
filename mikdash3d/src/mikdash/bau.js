@@ -1181,19 +1181,7 @@ function heichal(m, o) {
   // Zwei Pförtchen: durch das südliche ging nie ein Mensch (Middot 4:2)
   for (const s of [-1, 1]) m.box(H.torwand[1] + 0.12, M + s * 11.5 - 1.5, b, 0.12, 3, 7, '#c99632', GOLDM);
   weinstock(m, H.torwand[1] + 0.7, b);
-  // Leuchte der Königin Helene (Joma 3:10)
-  m.ellipsoid(H.torwand[1] + 1, M, b + 31.5, 0.6, 1.8, 1.8, F.gold, 18, 10, GOLDM);
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * 2 * Math.PI;
-    m.beam(
-      [H.torwand[1] + 1, b + 31.5 + Math.sin(a) * 1.8, M + Math.cos(a) * 1.8],
-      [H.torwand[1] + 1, b + 31.5 + Math.sin(a) * 3, M + Math.cos(a) * 3],
-      0.14,
-      F.gold,
-      5,
-      GOLDM,
-    );
-  }
+  haengeleuchte(m, b);
   // Innenraum
   innenraum(m, o);
   // Stufen des Ulam (Middot 3:6)
@@ -1204,45 +1192,233 @@ function heichal(m, o) {
     p -= t;
   });
 }
-function weinstock(m, x, b) {
-  const gold = '#e2ae3c',
-    ast = (y0, z0, y1, z1, r) => {
-      const n = 7;
-      for (let i = 0; i < n; i++) {
-        const p = (t) => [
-          x + 0.25 * Math.sin(t * 9 + y0),
-          z0 + (z1 - z0) * t + 0.35 * Math.sin(t * 7),
-          y0 + (y1 - y0) * t + 0.35 * Math.sin(t * 11),
-        ];
-        m.beam(p(i / n), p((i + 1) / n), r * (1 - (i / n) * 0.4), gold, 6, GOLDM);
-      }
-    };
-  for (const s of [-1, 1]) {
-    ast(M + s * 6.4, b, M + s * 6.6, b + 21.6, 0.34);
-    ast(M + s * 6.6, b + 21.6, M - s * 5, b + 23.6, 0.26);
-    ast(M + s * 6.6, b + 21.6, M + s * 11, b + 26.5, 0.22);
+// Nevreschet (Joma 3:10, 37b). Aufhängung, Silhouette und Zahl der Schalen sind Modellannahmen.
+// Lage der Schalenränder zugleich Bezug für die Glanzlichter. Maße in Ellen ab Mitte und Boden des Tors.
+const LEUCHTE_X = HEICHAL.torwand[1] + 2.45;
+const LEUCHTENSCHALEN = [
+  [-3.05, 32.65],
+  [-1.52, 31.52],
+  [1.52, 31.52],
+  [3.05, 32.65],
+];
+const POLIERT = '#ffdf86',
+  ALTGOLD = '#b47524';
+
+// Kleine, zusammenhängende Goldschmiedearbeiten in der Ebene der Torwand.
+function goldarbeit(m, x, b) {
+  const ort = (u, h, tiefe = 0) => [x + tiefe, b + h, M + u];
+  function bogen(punkt, n, radius, farbe = F.gold) {
+    let von = punkt(0);
+    for (let i = 1; i <= n; i++) {
+      const bis = punkt(i / n);
+      m.beam(von, bis, radius, farbe, 5, GOLDM);
+      von = bis;
+    }
   }
-  for (let i = 0; i < 46; i++) {
-    const s = i % 2 ? 1 : -1,
-      oben = i > 22,
-      y = oben ? M - 11 + ((i * 7.3) % 22) : M + s * (6.5 + 0.9 * Math.sin(i * 2)),
-      z = oben ? b + 21.4 + ((i * 3.1) % 5.4) : b + 2 + ((i * 1.7) % 19);
-    if (i % 3) m.ellipsoid(x + 0.3, y, z, 0.1, 0.62, 0.52, '#f0c561', 7, 4, GOLDM);
-    else
-      for (let k = 0; k < 7; k++)
+  return { ort, bogen };
+}
+function haengeleuchte(m, b) {
+  const x = LEUCHTE_X,
+    { ort, bogen } = goldarbeit(m, x, b);
+  const ring = (u, h, r, hoehe, oben, farbe) => m.cylinder(x, M + u, b + h, r, hoehe, farbe, 16, oben, GOLDM);
+  const perle = (u, h, r, lang = r) => m.ellipsoid(x, M + u, b + h, r, r, lang, POLIERT, 8, 5, GOLDM);
+
+  // Wandkonsole, Öse und drei Ketten, die den Korpus tragen.
+  m.beam(ort(0, 37.6, -2.3), ort(0, 37.6), 0.14, ALTGOLD, 8, GOLDM);
+  m.beam(ort(0, 38.55, -2.3), ort(0, 37.6), 0.08, F.gold, 6, GOLDM);
+  ring(0, 37.22, 0.56, 0.38, 0.19, F.gold);
+  ring(0, 37.13, 0.57, 0.1, 0.57, POLIERT);
+  bogen((t) => ort(0.23 * Math.cos(t * 2 * Math.PI), 36.88 + 0.32 * Math.sin(t * 2 * Math.PI)), 12, 0.065);
+  for (const s of [-1, 0, 1]) {
+    const kette = (t) => ort(s * (0.12 + 1.51 * t), 36.65 - (s ? 6.7 : 3.35) * t, s ? -1.02 * t : -0.07);
+    bogen(kette, 1, 0.046, ALTGOLD);
+    const n = s ? 13 : 7;
+    for (let i = 0; i < n; i++) {
+      const [a, h, y] = kette((i + 0.5) / n);
+      m.ellipsoid(a, y, h, 0.075, 0.084, 0.12, POLIERT, 5, 3, GOLDM);
+    }
+  }
+  // Gedrehte Spindel, abgesetzte Ränder, getriebene Schale und hängender Tropfen.
+  ring(0, 29.8, 0.37, 3.55, 0.12, ALTGOLD);
+  perle(0, 32.58, 0.44, 0.7);
+  for (const h of [31.3, 31.75, 33.25]) ring(0, h, 0.36, 0.13, 0.36, POLIERT);
+  ring(0, 28.88, 0.36, 0.9, 1.92, F.gold);
+  ring(0, 29.78, 1.92, 0.2, 1.99, ALTGOLD);
+  ring(0, 29.98, 2.03, 0.105, 2.03, POLIERT);
+  for (let i = 0; i < 20; i++) {
+    const a = (i * Math.PI) / 10;
+    const rippe = (t) => ort((0.36 + 1.56 * t) * Math.sin(a), 28.88 + 0.9 * t, (0.36 + 1.56 * t) * Math.cos(a));
+    bogen(rippe, 1, 0.046, POLIERT);
+  }
+  perle(0, 28.79, 0.42, 0.27);
+  ring(0, 27.42, 0.05, 0.75, 0.33, POLIERT);
+  ring(0, 28.17, 0.33, 0.43, 0.12, F.gold);
+  for (const [u, h] of LEUCHTENSCHALEN) {
+    const aussen = Math.abs(u) > 2;
+    bogen(
+      (t) => ort(u * Math.sin((t * Math.PI) / 2), 30.27 + (h - 30.86) * t * t - 0.42 * Math.sin(Math.PI * t)),
+      13,
+      aussen ? 0.12 : 0.09,
+    );
+    perle(u, h - 0.64, 0.18);
+    ring(u, h - 0.56, 0.16, 0.42, 0.6, F.gold);
+    ring(u, h - 0.14, 0.61, 0.15, 0.63, POLIERT);
+    ring(u, h + 0.01, 0.56, 0.02, 0.52, ALTGOLD);
+  }
+}
+
+// Nur Reflexe auf den nach Osten gewandten Rändern. Keine Lichtquelle, keine Änderung der Tageszeit.
+// Licht und Blick müssen zwischen den zurückgezogenen Vorhängen und unter dem Sturz hindurchgehen.
+export function leuchtenglanz(m, sonne, auge) {
+  if (!sonne || sonne.x <= 0 || sonne.y <= 0 || sonne.y >= 0.115) return;
+  const x = LEUCHTE_X + 0.64,
+    ost = auge[0] - x;
+  if (ost <= 0) return;
+  for (const [u, h] of LEUCHTENSCHALEN) {
+    const y = M + u,
+      z = HEICHAL.boden + h - 0.07;
+    const frei = (hoch, quer) => {
+      const vorhang = HEICHAL.ulamwand[0] + 1 - x,
+        aussen = HEICHAL.x1 - x;
+      return Math.abs(u + quer * vorhang) < 6 && Math.abs(u + quer * aussen) < 10 && h + hoch * aussen < 40;
+    };
+    if (!frei(sonne.y / sonne.x, sonne.z / sonne.x) || !frei((auge[1] - z) / ost, (auge[2] - y) / ost)) continue;
+    // Wandernder Lichtpunkt auf dem gewölbten Rand, je nach Sonnenhöhe und Blickwinkel.
+    const winkel = (Math.atan2(sonne.z, sonne.x) + Math.atan2(auge[2] - y, ost)) / 2;
+    const maximum = 0.043 + u * 0.009;
+    const glanz = Math.sin((Math.PI * sonne.y) / 0.115) * Math.exp(-(((sonne.y - maximum) / 0.026) ** 2));
+    if (glanz < 0.03) continue;
+    const punkt = (du, dh) => [LEUCHTE_X + 0.67 * Math.cos(winkel + du), z + dh, y + 0.67 * Math.sin(winkel + du)];
+    m.quad(
+      punkt(-0.39 * glanz, 0),
+      punkt(0, 0.075 * glanz),
+      punkt(0.39 * glanz, 0),
+      punkt(0, -0.075 * glanz),
+      '#fff4bd',
+      LEUCHT,
+    );
+  }
+}
+
+// Gefen schel Sahav (Middot 3:8). Verlauf der Ranken und Verteilung der Gaben sind Modell.
+// Die Standfläche bleibt innerhalb des vorhandenen Hindernisses am jeweiligen Türpfosten.
+function weinstock(m, x, b) {
+  const { ort, bogen } = goldarbeit(m, x, b);
+  function blatt(u, h, winkel, r) {
+    const c = Math.cos(winkel) * r,
+      s = Math.sin(winkel) * r;
+    const p = (a, v, d) => ort(u + c * a - s * v, h + s * a + c * v, d);
+    const herz = p(0, 0.31, 0.46);
+    m.beam(ort(u, h), herz, 0.042, POLIERT, 4, GOLDM);
+    for (const seite of [-1, 1]) {
+      let vor = p(0, 0, 0.25);
+      for (const [a, v] of [
+        [0.24, -0.12],
+        [0.48, -0.06],
+        [0.61, 0.16],
+        [0.41, 0.24],
+        [0.68, 0.32],
+        [0.78, 0.53],
+        [0.54, 0.61],
+        [0.51, 0.73],
+        [0.28, 0.64],
+        [0.34, 0.87],
+        [0.16, 1.02],
+        [0, 1.22],
+      ]) {
+        const rand = p(seite * a, v, 0.27 + 0.09 * v);
+        m.tri(herz, vor, rand, seite < 0 ? '#dca438' : '#f6c75c', GOLDM);
+        if (a === 0.78 || a === 0.61 || (!a && seite === 1)) m.beam(herz, rand, 0.029, POLIERT, 4, GOLDM);
+        vor = rand;
+      }
+    }
+  }
+  function traube(u, h, r) {
+    m.beam(ort(u, h), ort(u, h - 0.58 * r, 0.27), 0.065, ALTGOLD, 5, GOLDM);
+    let i = 0;
+    for (const [reihe, n] of [3, 4, 3, 2, 1].entries())
+      for (let j = 0; j < n; j++) {
+        const v = (j - (n - 1) / 2) * 0.4 * r;
+        const farbe = [POLIERT, F.gold, '#d89934', '#f2bf57'][i++ % 4];
         m.ellipsoid(
-          x + 0.35,
-          y + [0, -0.22, 0.22, 0, -0.11, 0.11, 0][k],
-          z - [0, 0, 0, 0.26, 0.48, 0.48, 0.72][k],
-          0.17,
-          0.17,
-          0.17,
-          '#e8b53e',
-          6,
-          4,
+          x + 0.22 + 0.11 * Math.cos(2.4 * i) - 0.1 * Math.abs(v),
+          M + u + v + 0.046 * r * Math.sin(i + u),
+          b + h - (0.63 + 0.35 * reihe + 0.04 * Math.sin(i - u)) * r,
+          0.23 * r,
+          0.222 * r,
+          0.255 * r,
+          farbe,
+          r < 0.8 ? 5 : 7,
+          r < 0.8 ? 3 : 4,
           GOLDM,
         );
+      }
   }
+  function ranke(u, h, s) {
+    bogen(
+      (t) => {
+        const a = 2.8 * Math.PI * t,
+          r = 0.73 - 0.64 * t;
+        return ort(u + s * r * Math.sin(a), h + 0.73 - r * Math.cos(a), 0.13);
+      },
+      21,
+      0.048,
+      POLIERT,
+    );
+  }
+  const stamm = (h) => 6.65 + 0.47 * Math.sin(h * 0.76);
+  for (const s of [-1, 1]) {
+    const y = M + 6.65 * s;
+    m.cylinder(x - 0.2, y, b, 0.45, 0.63, ALTGOLD, 10, 0.29, GOLDM);
+    m.cylinder(x - 0.2, y, b + 0.63, 0.16, 23.55, F.zeder, 9, 0.16, HOLZ);
+    for (const h of [0.6, 7, 14, 21, 24]) m.cylinder(x - 0.2, y, b + h, 0.265, 0.19, POLIERT, 10, 0.265, GOLDM);
+    const seite = (h) => s * stamm(h);
+    bogen((t) => ort(seite(24 * t), 0.1 + 23.9 * t, 0.12 * Math.cos(24 * t * 0.76)), 58, 0.21, ALTGOLD);
+    bogen(
+      (t) => ort(seite(24 * t) + 0.15 * Math.sin(37 * t), 0.1 + 23.9 * t, 0.15 + 0.12 * Math.cos(24 * t * 0.76)),
+      72,
+      0.075,
+      POLIERT,
+    );
+    for (let i = 0; i < 8; i++) {
+      const h = 3 + 2.6 * i + (s > 0 ? 0.35 : 0),
+        d = i % 2 ? s : -s;
+      blatt(seite(h), h, -d * 1.04, 0.68);
+      if (i % 2 === 1) traube(seite(h), h, 0.68);
+      else if (i > 0) m.ellipsoid(x + 0.25, M + seite(h), b + h - 0.18, 0.18, 0.18, 0.21, POLIERT, 6, 4, GOLDM);
+    }
+    const a = seite(24);
+    bogen((t) => ort(a + s * 4.4 * t, 24 + 2.3 * t + 0.38 * Math.sin(2 * Math.PI * t)), 18, 0.14);
+    ranke(a + s * 1.8, 25.15, s);
+    blatt(a + s * 3.9, 25.8, -s * 0.7, 1);
+  }
+  const stammEnde = stamm(24);
+  const krone = (u) => 25.25 + 0.42 * Math.cos(u * 1.78) - 1.35 * (u / stammEnde) ** 2;
+  bogen(
+    (t) => {
+      const u = (2 * t - 1) * stammEnde;
+      return ort(u, krone(u));
+    },
+    52,
+    0.21,
+    ALTGOLD,
+  );
+  bogen(
+    (t) => {
+      const u = (2 * t - 1) * stammEnde;
+      return ort(u, krone(u) + 0.14 * Math.sin(44 * t), 0.15);
+    },
+    64,
+    0.074,
+    POLIERT,
+  );
+  for (const u of [-5.4, -2.8, 0, 2.8, 5.4]) {
+    const h = krone(u),
+      r = 1.48 - 0.095 * Math.abs(u);
+    traube(u, h, r);
+    for (const s of [-1, 1]) blatt(u + 0.13 * s, h, -s * 0.88, 1.06);
+  }
+  for (const u of [-4.25, -1.35, 1.35, 4.25]) ranke(u, krone(u), Math.sign(u));
 }
 function innenraum(m, o) {
   const H = HEICHAL,
