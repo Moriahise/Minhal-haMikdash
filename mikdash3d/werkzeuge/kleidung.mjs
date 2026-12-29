@@ -67,11 +67,15 @@ const falten =
       rund = 1 - 1.9 * abs(sin(w / 2)) ** 1.35, // runde Rücken, enge Täler
       tief = 0.72 + 0.28 * sin(a * 3 + ph * 2 + 1),
       oben = 0.011 * stufe(1.1, 1.16, y) * stufe(1.42, 1.24, y) * sin(a * n * 1.0 + 2 * sin(y * 9 + a));
-    return t * st * tief * rund + oben;
+    // Feine Schrägzüge zum Awnet und flachere Nebenfalten zwischen den langen Falten.
+    const zug = 0.023 * glocke(y, 1.18, 0.097) * sin(76 * y + 5 * sin(a * 2 + 0.5) + cos(7 * a)),
+      neben = 0.021 * t * cos(2 * w + 2 * sin(4 * y + a));
+    return t * st * tief * rund + oben + neben + zug;
   };
 /** Kutonet und die Hemdkleider: bis über die Ferse; bausch: über dem Gürtel etwas weiter */
 export function kutte(b, name, { saum = 0.07, col = 'leinen', weite = 1, st = 0.075, webart = false, bausch = true }) {
-  const v = bausch ? 1 : 0,
+  const fall = falten(10, st),
+    v = bausch ? 1 : 0,
     r = [
       [saum, 0.215, 0.18],
       [0.25, 0.202, 0.17],
@@ -82,8 +86,8 @@ export function kutte(b, name, { saum = 0.07, col = 'leinen', weite = 1, st = 0.
       [1.165, 0.158 + 0.008 * v, 0.116 + 0.012 * v],
       [1.22, 0.168 + 0.005 * v, 0.119 + 0.008 * v],
       [1.3, 0.184, 0.122],
-      [1.38, 0.19, 0.108],
-      [1.435, 0.142, 0.086],
+      [1.38, 0.197, 0.113],
+      [1.435, 0.153, 0.09],
       [1.47, 0.078, 0.07],
       [1.5, 0.06, 0.062],
     ];
@@ -93,8 +97,16 @@ export function kutte(b, name, { saum = 0.07, col = 'leinen', weite = 1, st = 0.
     60,
     rumpfGewicht,
     // Kästchen (Taschbez) deutet die Stoffkarte an; hier nur ein Hauch heller und dunkler
-    webart ? (p, u) => (Math.floor(u * 60) % 2 ? '#f6f1e6' : '#efe9db') : col,
-    { falten: falten(10, st), unterteil: 2, mu: 5, mv: 7, fern: [20, 12] },
+    webart
+      ? (p, u) => {
+          const y = p[1],
+            tiefe = fall(-2 * PI * u, y);
+          if (y < saum + 0.003 || y > 1.485) return '#e0d6c5';
+          if (tiefe < -0.032 || abs(y - 1.11) < 0.049) return '#dfd6c8';
+          return tiefe > 0.012 ? '#faf7f0' : '#f1ecdf';
+        }
+      : col,
+    { falten: fall, unterteil: 2, mu: 5, mv: 7, fern: [20, 12] },
   );
 }
 /** Ärmel: eigens gewebt und angenäht, bis zur Handwurzel, so weit wie die Hand (Rambam, Klei HaMikdasch 8:16–17) */
@@ -120,7 +132,7 @@ export function aermel(b, name, { ende = 0.865, col = 'leinen', weit = 1 }) {
       {
         // Querzüge in der Ellenbeuge, sonst lange weiche Falten
         falten: (a, y) =>
-          0.045 * cos(a * 4 + y * 9 + x) + 0.03 * cos(a * 7 - y * 14) + 0.05 * glocke(y, 1.12, 0.075) * sin(y * 105 + 2 * sin(a)), // prettier-ignore
+          0.045 * cos(a * 4 + y * 9 + x) + 0.03 * cos(a * 7 - y * 14) + 0.085 * glocke(y, 1.12, 0.093) * sin(y * 85 + 2 * sin(a)) + 0.035 * glocke(y,0.93,0.06) * sin(y*94 + 3*a), // prettier-ignore
         unterteil: 3,
         mu: 2,
         mv: 5,
@@ -165,9 +177,9 @@ export function guertel(b, col) {
  * Die herabhängenden Enden nach Josephus, Altertümer 3,7,2.
  */
 export function awnet(b, bunt) {
-  const M = ['#f1ece0', 'techelet', 'argaman', 'schani'],
+  const M = ['#ede3cc', '#36518a', '#703358', '#9c3834'],
     muster = (p, u, v) =>
-      bunt ? M[(Math.floor(u * 72) + Math.floor(v * 6)) % 4] : v % 0.34 < 0.17 ? '#efe8d8' : '#e6decb';
+      bunt ? M[[1, 0, 3, 2, 0, 1][Math.min(5, Math.floor(v * 6))]] : v % 0.34 < 0.17 ? '#efe8d8' : '#e6decb';
   b.ringe(
     'fest',
     [
@@ -184,7 +196,15 @@ export function awnet(b, bunt) {
     muster,
     { unterteil: 1, hart: true, fern: [20, 3] },
   );
-  b.kugel('fest', [0.02, 1.127, 0.142], [0.034, 0.03, 0.022], fest('spine'), bunt ? 'argaman' : '#e9e1d0', 12, 8);
+  b.kugel(
+    'fest',
+    [0.02, 1.127, 0.142],
+    [0.036, 0.033, 0.019],
+    fest('spine'),
+    bunt ? (p, u, v) => M[[1, 0, 2, 3, 0, 1][Math.min(5, Math.floor(6 * v))]] : '#e9e1d0',
+    12,
+    8,
+  );
   for (const [x, l] of [
     [-0.004, 0.96],
     [0.05, 0.99],
@@ -199,11 +219,11 @@ export function awnet(b, bunt) {
           0.15 + 0.05 * v + 0.007 * sin(v * 9 + x * 40) + 0.006 * cos(s * PI * 2) * (1 - v * 0.6),
         ];
       },
-      4,
-      32,
+      6,
+      24,
       rockGewicht,
       (p, u, v) =>
-        bunt ? M[(Math.floor(v * 32) + Math.floor(u * 3.9)) % 4] : v % 0.12 < 0.06 ? '#efe8d8' : '#e9e1d0', // prettier-ignore
+        bunt ? M[[1,0,2,3,0,1][Math.min(5,Math.floor(u*6))]] : v % 0.12 < 0.06 ? '#efe8d8' : '#e9e1d0', // prettier-ignore
       { zu: false, hart: true, fern: [2, 10] },
     );
 }
@@ -213,7 +233,10 @@ export function awnet(b, bunt) {
  */
 export function wickel(b, name, { hoch, breit = 1, col = 'leinen', spitz = 0, lagen = 6, kreuz = false, ab = 1.676 }) {
   const lage = (a, v) => {
-    const q = v * lagen + (kreuz ? 0.9 * (1 - abs(sin(a / 2 - PI / 4))) * (1 - v) : -a / (2 * PI)),
+    const q =
+        v * lagen +
+        0.14 * sin(a * 2 + v * 5) * sin(PI * v) +
+        (kreuz ? 0.9 * (1 - abs(sin(a / 2 - PI / 4))) * (1 - v) : -a / (2 * PI)),
       i = q - Math.floor(q);
     return [i, (4 * i * (1 - i)) ** 0.6];
   };
@@ -223,12 +246,12 @@ export function wickel(b, name, { hoch, breit = 1, col = 'leinen', spitz = 0, la
       const a = -u * 2 * PI,
         h = v * PI * 0.5,
         [, wulst] = lage(a, v),
-        w = 1 + 0.06 * (wulst - 0.35) * (1 - v * 0.55),
+        w = 1 + 0.032 * (wulst - 0.35) * (1 - v * 0.55) + 0.007 * sin(9 * a + 3 * v),
         r = max(0.001, cos(h) ** (0.55 + spitz * 0.6)),
         saum = v < 0.03 ? 0.93 : 1;
       return [
         cos(a) * 0.089 * breit * w * r * saum,
-        ab + sin(h) * hoch + 0.012 * sin(a) * (1 - v) + 0.004 * wulst * v,
+        ab + sin(h) * hoch + 0.012 * sin(a) * (1 - v) + 0.002 * wulst * v + 0.007 * sin(a + 5 * v) * (1 - v),
         0.006 + sin(a) * 0.107 * breit * w * r * saum,
       ];
     },

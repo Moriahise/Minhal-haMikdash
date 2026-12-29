@@ -1218,6 +1218,9 @@ function heichal(m, o) {
       m.box(H.torwand[1] - 5, s < 0 ? M - 5 : M + 4.65, b, 5, 0.35, 20, F.gold, GOLDM);
       m.box(wand - 0.35, s < 0 ? y0 : M + 5, b, 0.35, 5, 20, F.gold, GOLDM);
     } else for (const x of [H.torwand[1] - 0.4, wand]) m.box(x, s < 0 ? M - 5 : M, b, 0.35, 5, 20, F.gold, GOLDM);
+    if (auf) tuerrelief(m, H.torwand[1] - 2.5, M + s * 4.65, b, 0, -s);
+    else tuerrelief(m, H.torwand[1] - 0.05, M + s * 2.5, b, 1, 0);
+    tuerrelief(m, auf ? wand - 0.35 : wand, M + s * (auf ? 7.5 : 2.5), b, -1, 0);
   }
   m.box(wand - 0.15, y0, b + 20, 0.15, y1 - y0, 20, F.gold, GOLDM);
   // Zwei Pförtchen: durch das südliche ging nie ein Mensch (Middot 4:2)
@@ -1234,6 +1237,198 @@ function heichal(m, o) {
     p -= t;
   });
 }
+// Jecheskel 41,18–20.25. Die zwei Gesichter jedes Keruw blicken zu den Seiten.
+// Flügel, Haltung und zwei Bildfelder je Tür sind Modell, offene Blüten nach 1 Kön 6,32.35.
+// Nur die im jeweiligen Torstand sichtbare Schauseite. u nach rechts, h nach oben, d zum Betrachter.
+function tuerrelief(m, x, y, b, dx, dy) {
+  const punkt = (u, h, d) => [x + dx * d + dy * u, b + h, y + dy * d - dx * u],
+    grund = '#99541b',
+    schatten = '#713712',
+    warm = '#d49032',
+    hell = '#ffdb77',
+    glanz = '#ffe8a3';
+  // Die gepunzten Kanten sind echte Facetten. Weder Türblatt noch Anschlag werden versetzt.
+  function treiben(rand, mitte, d, farbe, hub = 0.023) {
+    const p = punkt(...mitte, d + hub);
+    for (let i = 0; i < rand.length; i++) {
+      const a = rand[i],
+        c = rand[(i + 1) % rand.length];
+      const kreuz = (a[0] - mitte[0]) * (c[1] - mitte[1]) - (c[0] - mitte[0]) * (a[1] - mitte[1]);
+      if (Math.abs(kreuz) < 1e-8) continue;
+      m.tri(p, punkt(...(kreuz > 0 ? a : c), d), punkt(...(kreuz > 0 ? c : a), d), farbe, GOLDM);
+    }
+  }
+  function feld(u, h, r, t, d, farbe, hub = 0.01) {
+    treiben(
+      [
+        [u - r, h - t],
+        [u + r, h - t],
+        [u + r, h + t],
+        [u - r, h + t],
+      ],
+      [u, h],
+      d,
+      farbe,
+      hub,
+    );
+  }
+  function feder(u, h, v, k, r, d, farbe, bogen = 0) {
+    const a = Math.atan2(k - h, v - u),
+      s = -Math.sin(a),
+      c = Math.cos(a),
+      p = (t) => [(u + v) / 2 + s * t, (h + k) / 2 + c * t];
+    treiben([[u, h], p(bogen + r), [v, k], p(bogen - r)], p(bogen), d, farbe);
+  }
+  feld(0, 10, 2.38, 9.87, 0.004, grund, 0);
+  for (const s of [-1, 1]) {
+    feld(s * 2.35, 10, 0.065, 9.9, 0.009, hell, 0.036);
+    feld(s * 2.19, 10, 0.025, 9.6, 0.008, warm);
+  }
+  for (const h of [0.28, 1.61, 9.32, 10.68, 18.39, 19.72]) feld(0, h, 2.28, 0.055, 0.008, hell, 0.032);
+  for (const h of [0.94, 10, 19.06]) {
+    for (const u of [-1.4, 0, 1.4]) {
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        feder(u, h, u + 0.54 * Math.cos(a), h + 0.54 * Math.sin(a), 0.103, 0.019, i % 2 ? warm : hell);
+      }
+      feld(u, h, 0.11, 0.11, 0.044, glanz, 0.035);
+    }
+  }
+  for (const z of [1.73, 10.8]) {
+    // Dattelpalme mit den schuppenförmigen Ansätzen der alten Wedel.
+    feld(0, z + 2.94, 0.113, 2.7, 0.016, warm);
+    for (let i = 0; i < 13; i++) {
+      const h = z + 0.3 + i * 0.4;
+      feder(0, h, 0, h + 0.59, 0.155, 0.028, hell);
+    }
+    feder(0, z + 5.52, 0, z + 7.36, 0.15, 0.045, hell);
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 5; i++)
+        feder(
+          0,
+          z + 5.62,
+          s * [0.85, 1.55, 2.05, 1.98, 1.23][i],
+          z + 7.23 - 0.45 * i,
+          0.137,
+          0.023,
+          i % 2 ? warm : hell,
+          s * 0.28,
+        );
+      for (let i = 0; i < 3; i++)
+        feder(s * (0.24 + i * 0.13), z + 5.6, s * (0.32 + i * 0.14), z + 4.96 + 0.085 * i, 0.092, 0.048, glanz);
+      // Ein Körper mit zwei Profilen. Gestaffelte, nach unten gefächerte Schwungfedern.
+      const u = s * 1.25;
+      for (const r of [-1, 1]) {
+        for (let i = 0; i < 5; i++)
+          feder(
+            u + r * 0.22,
+            z + 3.46 - i * 0.12,
+            u + r * (0.87 - i * 0.103),
+            z + 3.99 - i * 0.56,
+            0.127,
+            0.02,
+            i % 2 ? warm : hell,
+            r * 0.12,
+          );
+        feder(u + r * 0.14, z + 1.6, u + r * 0.18, z + 0.25, 0.103, 0.022, warm);
+        feld(u + r * 0.25, z + 0.24, 0.17, 0.066, 0.026, hell);
+        feder(u, z + 3.65, u + r * 0.73, z + 4.14, 0.112, 0.045, glanz);
+      }
+      treiben(
+        [
+          [-0.32, 3.54],
+          [0, 3.75],
+          [0.32, 3.54],
+          [0.22, 2.84],
+          [0.4, 0.85],
+          [0, 0.72],
+          [-0.4, 0.85],
+          [-0.22, 2.84],
+        ].map(([a, h]) => [u + a, z + h]),
+        [u, z + 2.8],
+        0.044,
+        warm,
+        0.042,
+      );
+      for (const r of [-1, 0, 1]) feder(u + r * 0.12, z + 2.84, u + r * 0.28, z + 0.88, 0.067, 0.076, hell);
+      feld(u, z + 2.87, 0.23, 0.069, 0.093, glanz);
+      feder(u, z + 3.78, u, z + 3.15, 0.26, 0.08, hell);
+      // Mensch links, junger Löwe rechts. Die Profile teilen sich Hals und Hinterkopf.
+      const profil = (punkte, mitte, d, farbe) =>
+        treiben(
+          punkte.map(([a, h]) => [u + a, z + 4.39 + h]),
+          [u + mitte, z + 4.39],
+          d,
+          farbe,
+          0.03,
+        );
+      profil(
+        [
+          [-0.5, 0.19],
+          [-0.36, 0.39],
+          [-0.09, 0.47],
+          [0.18, 0.38],
+          [0.37, 0.16],
+          [0.2, -0.5],
+          [0, -0.76],
+          [-0.21, -0.55],
+        ],
+        0,
+        0.035,
+        warm,
+      );
+      profil(
+        [
+          [-0.055, 0.25],
+          [-0.28, 0.32],
+          [-0.48, 0.21],
+          [-0.5, 0.06],
+          [-0.61, -0.085],
+          [-0.51, -0.12],
+          [-0.52, -0.205],
+          [-0.45, -0.33],
+          [-0.29, -0.34],
+          [-0.14, -0.57],
+          [-0.02, -0.49],
+        ],
+        -0.26,
+        0.067,
+        hell,
+      );
+      profil(
+        [
+          [0.016, -0.47],
+          [0.04, 0.19],
+          [0.12, 0.42],
+          [0.24, 0.43],
+          [0.29, 0.26],
+          [0.45, 0.17],
+          [0.54, -0.01],
+          [0.74, -0.14],
+          [0.68, -0.3],
+          [0.45, -0.39],
+          [0.26, -0.37],
+          [0.14, -0.54],
+        ],
+        0.29,
+        0.067,
+        hell,
+      );
+      for (const r of [-1, 1]) {
+        const a = u + r * 0.382;
+        feder(a - 0.078, z + 4.435, a + 0.078, z + 4.435, 0.046, 0.103, schatten);
+        feder(a - r * 0.155, z + 4.555, a + r * 0.114, z + 4.52, 0.031, 0.104, warm);
+      }
+      feder(u + 0.55, z + 4.274, u + 0.753, z + 4.24, 0.071, 0.104, schatten);
+      feder(u + 0.31, z + 4.16, u + 0.67, z + 4.122, 0.023, 0.102, schatten);
+      feder(u - 0.51, z + 4.196, u - 0.356, z + 4.21, 0.018, 0.103, schatten);
+      feder(u + 0.125, z + 4.73, u + 0.204, z + 4.535, 0.05, 0.103, warm);
+      for (let i = 0; i < 4; i++)
+        feder(u - 0.4 + i * 0.124, z + 4.68, u - 0.21 + i * 0.08, z + 4.8, 0.058, 0.099, warm);
+    }
+  }
+}
+
 // Nevreschet (Joma 3:10, 37b). Aufhängung, Silhouette und Zahl der Schalen sind Modellannahmen.
 // Lage der Schalenränder zugleich Bezug für die Glanzlichter. Maße in Ellen ab Mitte und Boden des Tors.
 const LEUCHTE_X = HEICHAL.torwand[1] + 2.45;
