@@ -609,6 +609,59 @@ Fass füllt und trägt und in welcher Kammer es stand; der Platz der Trompeten a
 dass es zwei Leuchter sind, und Abstand und Sprossen ihrer Leitern. Die Töne am Marmortisch (Tamid 7:3) erklingen, zählen aber nicht
 zu den 48.
 
+## Rosch HaSchana
+
+Mussaf (`src/mikdash/mussaf.js`), Schofar (`src/mikdash/neujahr.js`), zwei Rollen (`src/daten/neujahr.js`), zwei Dienstblätter.
+
+| Was         | Regel                                                                               | Quelle                                       |
+| ----------- | ----------------------------------------------------------------------------------- | -------------------------------------------- |
+| Tiere       | 1 Stier, 1 Widder, 7 Lämmer, 1 Bock als Chatat, dazu der Mussaf von Rosch Chodesch  | Bamidbar 29:1–6; Rambam, Temidin 9:1         |
+| Reihenfolge | Schabbat, dann Rosch Chodesch, dann der Tag                                         | Temidin 9:2; Sewachim 10:1                   |
+| Trompeten   | neun Töne für alle Mussafim zusammen                                                | Rambam, Klei HaMikdasch 7:5                  |
+| Lied        | Psalm 81; am Donnerstag am Morgen ein anderer Teil, damit er nicht doppelt kommt    | Rosch HaSchana 30b; Temidin 6:9              |
+| Schofar     | eines in der Mitte, zwei silberne Trompeten an den Seiten; es klingt länger als sie | Rosch HaSchana 3:3; Rambam, Schofar 1:2      |
+| Töne        | dreimal Tekia, Terua, Tekia, nach Malchujot, Sichronot und Schofarot                | Rosch HaSchana 4:5; 4:9                      |
+| Das Horn    | gebogen, vom Widder; kein Gold, wo der Mund anliegt                                 | Rambam, Schofar 1:1; Rosch HaSchana 26b; 27a |
+| Am Schabbat | im Mikdasch bläst man                                                               | Rosch HaSchana 4:1                           |
+
+**Meinungen:** Die Mischna nennt ein gerades Horn vom Ja’el, dem Steinbock (3:3). Gezeigt ist das gebogene, wie Rabbi Jehuda und der
+Rambam entscheiden.
+
+**Annahmen:** dass man nach dem Mussaf und seinem Lied bläst, vor dem Tor Nikanor, und dass ein Kohen das Schofar bläst; Tempo und Tonhöhe.
+Der zweite Tag hat hier keinen Mussaf: Im Mikdasch, wo das Beit Din den Monat heiligt, sind zwei Tage nur dann heilig, wenn die Zeugen erst
+nach dem Tamid des Nachmittags kommen (Rosch HaSchana 4:4; 30b).
+
+## Jom Kippur
+
+Dienst des Tages (`src/mikdash/kippur.js`), Reihenfolge und Uhrzeiten (`src/simulation/kippurtag.js`), drei Rollen
+(`src/daten/kippur.js`), zwei Dienstblätter. Geprüft an zehn Jahren (`tests/kippur.mjs`).
+
+| Was           | Regel                                                                                                                       | Quelle                               |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Wer dient     | allen Dienst des Tages tut der Kohen Gadol, vom Tamid bis zu den Lampen                                                     | Rambam, Awodat Jom HaKippurim 1:2    |
+| Tiere         | fünfzehn, und der Bock, der fortgeht; am Schabbat zwei Lämmer mehr                                                          | Awodat JK 1:1; Bamidbar 28:9         |
+| Fünf Tewilot  | zehnmal Hände und Füße aus dem goldenen Krug; Gold, Weiß, Gold, Weiß, Gold                                                  | Joma 3:3–6; 4:5; 7:3–4; Rambam 2:2–5 |
+| Reihenfolge   | Tamid, Stier und Lämmer des Mussaf; Stier und Böcke; Lesung; Bock des Mussaf, Widder, Tamid des Nachmittags; Kaf und Pfanne | Rambam 4:1–2                         |
+| Die Lose      | aus der Kalpi, rasch mit beiden Händen; rechts der Segan, links das Haupt des Beit Aw                                       | Joma 3:9; 4:1; Rambam 3:1–3          |
+| Rote Wolle    | dem einen Bock an den Kopf, dem anderen an den Hals                                                                         | Joma 4:2; 41b; Rambam 3:4            |
+| Blut          | dreiundvierzig Mal: im Innersten, gegen die Parochet, auf den goldenen Altar                                                | Joma 5:3–6; Rambam 3:5–6             |
+| Der Bock geht | ein Beauftragter führt ihn; Angesehene begleiten ihn zur ersten Hütte                                                       | Joma 6:3–5; Rambam 3:7               |
+| Fleisch       | Stier und Bock, ineinander geflochten, an Stangen zum Beit HaDeschen                                                        | Joma 6:7; Rambam 3:7                 |
+| Lesung        | erst, wenn der Bock die Wüste erreicht hat; zwei Abschnitte aus der Rolle, der dritte auswendig, acht Berachot              | Joma 6:8; 7:1; Rambam 3:8–11         |
+
+**Rote Wolle:** Die Mischna sagt »und dem, der geschächtet wird, bei der Stelle, wo man ihn schächtet«. Die Gemara (41b) schließt, dass man
+auch ihm rote Wolle umbindet, damit man die Böcke nicht verwechselt.
+
+**Meinungen:** wann die sieben Lämmer kommen (Rabbi Elieser, Rabbi Akiwa, Joma 7:3); gezeigt ist der Rambam. Welche weiteren Meinungen es gibt,
+steht im Dienstblatt `awodat-jom-kippur`.
+
+**Verhüllt oder nur Text:** Hinter der Parochet wird nichts gezeigt. Der Name wird weder gesprochen noch geschrieben. Der Weg des Bocks ist bis zum
+Tor des Berges zu sehen; was danach geschieht, steht nur im Text.
+
+**Annahmen:** alle Uhrzeiten; Ringe, Haken, Wege und Tempo; dass andere enthäuten, zerlegen und die Glieder bis zu ihm tragen; dass sein
+Stier am Nordwesten des Altars steht; das Tor, durch das man Bock und Fleisch hinausbringt; wer ihm Kaf, Rolle und Gefäß reicht. An kurzen
+Tagen gehen alle etwas rascher, damit der Dienst vor der Nacht endet.
+
 ## Geräte, Kijor und Kanal
 
 | Was               | Regel                                                            | Quelle                   |

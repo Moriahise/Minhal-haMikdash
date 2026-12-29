@@ -487,7 +487,7 @@ export function simchaNacht({ a }, ruf) {
   // ruf = Hahnenruf am Morgen; die Tore der Asara hat man da schon geöffnet (Joma 1:8; Sukka 5:5)
   const ende = ruf + 78,
     vorher = a - min(400, f * 0.55); // so früh kommen die Ersten, damit der Hof zu Beginn voll ist
-  if (T < vorher - 20 || T > ende + 800) return;
+  if (T < min(vorher, a - 250) - 20 || T > ende + 800) return; // die Kohanim mit dem Öl kommen vor allen anderen
   const z = HOEHE.nashim;
   leuchteroel(a);
   if (T > a - 95 && T < ende + 300) oelspiegel();

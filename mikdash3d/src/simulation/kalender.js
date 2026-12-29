@@ -887,11 +887,12 @@ export {
   todayISO,
 };
 
-/** Woraus der Mussaf heute besteht, in der Reihenfolge der Darbringung; null an Festen, die noch keinen eigenen Ablauf haben */
+/** Woraus der Mussaf heute besteht, in der Reihenfolge der Darbringung; null an Jom Kippur, dessen Mussaf der Kohen Gadol darbringt */
 export function mussafVon({ items }) {
   const was = {
       'Musaf Schabbat': 'schabbat',
       'Musaf Rosh Chodesh': 'rosch',
+      'Musaf Rosh HaShana': 'neujahr',
       'Musaf Pesach': 'pessach',
       'Musaf Shavuot': 'schawuot',
       'Musaf Sukkot': 'sukkot', // dahinter stehen der Tag und die Zahl der Stiere

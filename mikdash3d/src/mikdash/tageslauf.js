@@ -8,7 +8,6 @@ import { addDays, mussafVon, tagesplan } from '../simulation/kalender.js';
 import { schedule, sunlight } from '../simulation/tagesablauf.js';
 import {
   holzspende,
-  jomKippur,
   kalkpflege,
   kelimTewila,
   lechemHaPanim,
@@ -120,6 +119,8 @@ import { istGeschnitten, zeigeFeld } from './feld.js';
 import { RUNDEN, istAb, omerBrennt, omerMincha, omerNacht, omerSchnitt } from './omer.js';
 import { brotopfer, omerlamm, mussaf, mussafWein, mussafplan, weindauer } from './mussaf.js';
 import { RUNDEN as FESTRUNDEN, backeBrote, bikkurimZug, bikkurimzeiten, schteHaLechem } from './schawuot.js';
+import { SCHOFAR_RUNDE, schofarEnde, schofarblasen } from './neujahr.js';
+import { jomKippur, kippurlieder, kippurplan } from './kippur.js';
 import { korbanPessach } from './pessach.js';
 import { siegelkasse } from './siegel.js';
 import { werkgang, werkstatt } from './ketoretwerk.js';
@@ -1334,8 +1335,12 @@ export function tekiaZeit(iso) {
   const liste = dienste(iso),
     i = liste.findIndex((e) => e.type === 'gadol' && /Vidui 1/.test(e.desc)),
     k = liste.findIndex((e) => /Shir shel Yom/.test(e.title));
-  // Vorher geht der Kohen Gadol zur zweiten Tewila, kleidet sich weiß und kommt zum Stier (festlauf.js, 3).
-  if (i >= 0) return liste[i].h + 107 / 3600;
+  // Vorher geht der Kohen Gadol zur zweiten Tewila, kleidet sich weiß und kommt zum Stier (kippur.js, 3).
+  if (i >= 0) {
+    const A = liste.filter((e) => e.type === 'gadol').map((e) => e.h * 3600),
+      { zeit } = kippurplan(A, true).teile.find((p) => p.zeit.widui1);
+    return (zeit.widui1 + 15) / 3600;
+  }
   if (k < 0) return null;
   const a = (liste[k].anfang ?? liste[k].h) * 3600;
   return morgenlied({ a, D: (liste[k + 1]?.h ?? 24) * 3600 - a }).teile[0][1] / 3600;
@@ -1377,7 +1382,7 @@ function gesang(g, wein = true) {
   zeige(3604, g.singen - 45, Infinity, KAMMER, [
     { w: [VOR_KAMMER, [147, 126], [147, 96], [141, 90.2]], prop: 'sudar', v: 3 },
     { b: g.singen - 1, d: SUED + 0.4 },
-    { h: 4, min: 4, d: OST, clip: 'Wave' },
+    { h: 4, min: 4, d: OST, clip: 'Wave', n: 'winkt' },
     { b: g.teile[0][1], d: OST },
     { w: [[145, 92], [145, 126], ...HEIM] },
   ]);
@@ -2269,6 +2274,15 @@ function regulaererTag(t, feier) {
     frei = alle + 20;
   }
 
+  // Das Schofar mit den zwei Trompeten, wenn das Lied des Mussaf verklungen ist (Rosch HaSchana 3:3). Am Schabbat kommen Wein
+  // und Lied erst nach den Schalen mit Lewona: Dann bläst man schon, sobald die Glieder im Feuer sind.
+  const schofar = t.such(/^Tekiat Schofar/);
+  if (schofar) {
+    const a = max(schofar.a, frei + 2);
+    schofarblasen(a);
+    frei = max(frei, schofarEnde(a));
+  }
+
   // Die Arawa zu ihrer Zeit, doch erst nach dem Mussaf (Sukka 4:5)
   const zweige = t.such(/^Arava/);
   if (zweige) {
@@ -2417,6 +2431,29 @@ export function zeigeSchawuot(zeug, zeit, titel, plan) {
     schteHaLechem({ a: 1e5 });
   }
 }
+/** Der Plan des Kohen Gadol an diesem Tag; in der Stufe Ruhig sind die Pausen kurz. */
+const kippurHeute = (t) =>
+  kippurplan(
+    t.z.filter((d) => d.ev.type === 'gadol').map((d) => d.a),
+    kammern !== 'rambam',
+    f < 1200,
+    new Date(`${t.iso}T12:00:00Z`).getUTCDay() === 6,
+  );
+/** Jom Kippur für die schnellen Stufen: der Dienst i des Kohen Gadol, in wirklicher Bewegung und danach von vorn */
+export function zeigeKippur(zeug, zeit, i) {
+  kammern = zeug.kammern;
+  const P = kippurplan(Array(14).fill(1e5).concat(1e5), kammern !== 'rambam'),
+    { Z } = P,
+    ab = Z['dienst' + i],
+    bis = Z['dienst' + (i + 1)] ?? Z.ende;
+  beginne(zeug, { h: (ab + (zeit % (bis - ab))) / 3600, speed: 86400 });
+  jomKippur(P, 2e5);
+}
+/** Das Schofar für die schnellen Stufen */
+export function zeigeSchofar(zeug, zeit) {
+  beginne(zeug, { h: (1e5 + SCHOFAR_RUNDE.ab + (zeit % SCHOFAR_RUNDE.dauer)) / 3600, speed: 86400 });
+  schofarblasen(1e5);
+}
 /** Sukkot für die schnellen Stufen: der Zug mit dem Wasser bis zum Altar, der Umgang, die Rufe vor dem Schabbat */
 export function zeigeSukkot(zeug, zeit, titel, plan) {
   const setze = ({ ab, dauer }) => beginne(zeug, { h: (1e5 + ab + (zeit % dauer)) / 3600, speed: 86400 }),
@@ -2459,7 +2496,14 @@ export function baueTageslauf(zeug, uhr, liste) {
     lage.tisch = T > heute.licht && T < heute.nacht ? 8 : 0;
     // Los, Entaschen und Holz ab Mitternacht wie an jedem Tag (Joma 1:8; Rambam, Awodat Jom HaKippurim 4:1)
     morgendienst(heute, 0.4 * f);
-    jomKippur(heute, zeug.kammern !== 'rambam');
+    const P = kippurHeute(heute);
+    jomKippur(P, heute.nacht);
+    // Zum Wein des Tamid und des Mussaf bläst man, und die Levi’im singen (Tamid 7:3–4; Rambam, Klei HaMikdasch 7:5).
+    kippurlieder(P).forEach((singen) => {
+      const g = gesangZeiten(singen - 31, 190);
+      gesang(g, false);
+      leviim(g.blasen - 90, g.ende + 3, [g], false);
+    });
     pilger(heute.licht, heute.nacht, 120);
     volk(heute.licht, heute.nacht, true);
   } else ({ feuerAb } = regulaererTag(heute, zeug.feier));

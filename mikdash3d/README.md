@@ -69,6 +69,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:mitdienen`  | alle weiteren Dienste zum Mittun, auch die der Festtage: ebenso                          |
 | `npm run test:ketoret`    | Ketoret herstellen: Gewichte, Stellen, Wege in der Werkstatt, an welchen Tagen           |
 | `npm run test:mussaf`     | Mussaf aller fertigen Feste, Omer, zwei Brote, Bikkurim: Tiere, Reihenfolge und Verweise |
+| `npm run test:kippur`     | Jom Kippur in zehn Jahren: Reihenfolge, Gewänder, fünfzehn Tiere, fertig vor der Nacht   |
 | `npm run test:blaetter`   | Leseseite der Dienstblätter auf PC und Telefon: vollständig, belegt, nichts zu breit     |
 | `npm run test:mikwen`     | Mikwen: Schritte belegt, Lage und Maße, jeder Platz erreichbar, Untertauchen verhüllt    |
 | `npm run test:kohen`      | Kohen: vier Lose nachgerechnet, Asche in der Folge der Mischna, wer wann wo sein darf    |

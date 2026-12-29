@@ -294,6 +294,176 @@ const SEITEN = {
     'Shirei Torah u-Nevi’im B',
     'Shirei-Torah-u-Nevi-im-Part-B/פָּרָשַׁת בְּהַעֲלֹתְךָ-Parashat_Behaalotcha.html',
   ],
+  'G:SED-54': [
+    'Mussaf von Rosch HaSchana',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/מוּסַף רֹאשׁ הַשָּׁנָה — וּמִלְּבַד וּמִלְּבַד-Haschlamot_24-28_Rosch_Haschana_Jom_Kippur.html#song-24',
+  ],
+  'G:SED-55': [
+    'Das Blasen des Schofars im Tempel',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/תְּקִיעַת שׁוֹפָר בַּמִּקְדָּשׁ-Haschlamot_24-28_Rosch_Haschana_Jom_Kippur.html#song-25',
+  ],
+  'G:SED-56': [
+    'Königsherrschaften · Gedenken · Schofarot',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/מַלְכֻיּוֹת · זִכְרוֹנוֹת · שׁוֹפָרוֹת-Haschlamot_24-28_Rosch_Haschana_Jom_Kippur.html#song-26',
+  ],
+  'G:SED-57': [
+    'Die siebentägige Absonderung',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/פְּרִישַׁת שִׁבְעַת יָמִים-Haschlamot_24-28_Rosch_Haschana_Jom_Kippur.html#song-27',
+  ],
+  'G:SED-58': [
+    'Fünf Tauchbäder und zehn Waschungen',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/חָמֵשׁ טְבִילוֹת וַעֲשָׂרָה קִדּוּשִׁין-Haschlamot_24-28_Rosch_Haschana_Jom_Kippur.html#song-28',
+  ],
+  'G:SED-59': [
+    'Der Stier des Kohen und das erste Sündenbekenntnis',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/פַּר הַכֹּהֵן וּוִדּוּי רִאשׁוֹן-Haschlamot_29-33_Awodat_Jom_HaKippurim.html#song-29',
+  ],
+  'G:SED-60': [
+    'Die Lose',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/הַגּוֹרָלוֹת-Haschlamot_29-33_Awodat_Jom_HaKippurim.html#song-30',
+  ],
+  'G:SED-61': [
+    'Räucherwerk im Allerheiligsten',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/קְטֹרֶת בְּקֹדֶשׁ הַקֳּדָשִׁים-Haschlamot_29-33_Awodat_Jom_HaKippurim.html#song-31',
+  ],
+  'G:SED-62': [
+    'Die Besprengungen — eine und eine, eine und zwei',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/הַזָּאוֹת — אַחַת וְאַחַת, אַחַת וּשְׁתַּיִם-Haschlamot_29-33_Awodat_Jom_HaKippurim.html#song-32',
+  ],
+  'G:SED-63': [
+    'Der Ziegenbock für Asasel',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/שָׂעִיר לַעֲזָאזֵל-Haschlamot_29-33_Awodat_Jom_HaKippurim.html#song-33',
+  ],
+  'G:SED-64': [
+    'Das Gebet des Hohepriesters',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/תְּפִלַּת כֹּהֵן גָּדוֹל-Haschlamot_34-39_Jom_Kippur_Sukkot.html#song-34',
+  ],
+  'G:SED-65': [
+    'Die Toralesung',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/קְרִיאַת הַתּוֹרָה-Haschlamot_34-39_Jom_Kippur_Sukkot.html#song-35',
+  ],
+  'G:SED-66': [
+    'Das Mussaf-Opfer von Jom Kippur',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/מוּסַף יוֹם הַכִּפּוּרִים-Haschlamot_34-39_Jom_Kippur_Sukkot.html#song-36',
+  ],
+  'K:NIG-106': [
+    'Und dazu das des neuen Monats',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/מוּסַף רֹאשׁ הַשָּׁנָה — וּמִלְּבַד וּמִלְּבַד-Haschlamot_24-28_Rosch_Haschana_Jom_Kippur.html#song-24',
+  ],
+  'K:NIG-107': [
+    'Ein Schofar, zwei Trompeten',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/תְּקִיעַת שׁוֹפָר בַּמִּקְדָּשׁ-Haschlamot_24-28_Rosch_Haschana_Jom_Kippur.html#song-25',
+  ],
+  'K:NIG-118': [
+    'Der Mussaf von Jom Kippur',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/מוּסַף יוֹם הַכִּפּוּרִים-Haschlamot_34-39_Jom_Kippur_Sukkot.html#song-36',
+  ],
+  'N:RSH-04': [
+    'Par, Ayil und sieben Kevasim · Das Krönungs-Olah',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/רֹאשׁ הַשָּׁנָה — מוּסַף עוֹלָה-RoschHaschana_II-1_Tiferet_Musaf_Olah.html',
+  ],
+  'N:RSH-05': [
+    'Mehlopfer mit Öl gemischt · zu jedem Tier',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/רֹאשׁ הַשָּׁנָה — מִנְחָה בְּלוּלָה בַשֶּׁמֶן-RoschHaschana_II-2_Chesed_Minchah.html',
+  ],
+  'N:RSH-06': [
+    'Ein Ziegenbock als Chatat',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/רֹאשׁ הַשָּׁנָה — שְׂעִיר עִזִּים לְחַטָּאת-RoschHaschana_II-4_Gevurah_Sair_Chatat.html',
+  ],
+  'N:RSH-07': [
+    'Schofar-Blasen im Beit HaMikdash · flankiert von zwei Chatzotzrot',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/רֹאשׁ הַשָּׁנָה — תְּקִיעַת שׁוֹפָר בַּמִּקְדָּשׁ-RoschHaschana_III-1_Keter_Tekiat_Schofar.html',
+  ],
+  'N:RSH-08': [
+    'Die Bracha der Königs-Erklärung · zehn Pesukim',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/רֹאשׁ הַשָּׁנָה — בִּרְכַּת מַלְכֻיּוֹת-RoschHaschana_III-2_Malchut_Malchuyot.html',
+  ],
+  'N:RSH-09': [
+    'Die Bracha der Erinnerungen · zehn Pesukim',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/רֹאשׁ הַשָּׁנָה — בִּרְכַּת זִכְרוֹנוֹת-RoschHaschana_III-3_Chochma_Zichronot.html',
+  ],
+  'N:RSH-10': [
+    'Die Bracha der Schofar-Klänge · zehn Pesukim · Vor-Klang des Maschiach',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/רֹאשׁ הַשָּׁנָה — בִּרְכַּת שׁוֹפָרוֹת-RoschHaschana_III-4_Jesod_Schofrot.html',
+  ],
+  'N:RSH-12': [
+    'Ich und mein Haus · die Söhne Aharons · das ganze Haus Israel',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/יוֹם הַכִּפּוּרִים — שְׁלֹשָׁה וִדּוּיִים-JomKippur_I-3_Binah_Widuj.html',
+  ],
+  'N:KIP-01': [
+    'Der Stier für ihn und sein Haus',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/יוֹם הַכִּפּוּרִים — פַּר חַטָּאת שֶׁל כֹּהֵן גָּדוֹל-JomKippur_I-2_Gevurah_Par_Chatat.html',
+  ],
+  'N:KIP-02': [
+    'Zwei Ziegenböcke – das Losverfahren',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/יוֹם הַכִּפּוּרִים — שְׁנֵי שְׂעִירֵי עִזִּים-JomKippur_I-4_Chochma_Hagralot.html',
+  ],
+  'N:KIP-03': [
+    'Das Räucherwerk im Allerheiligsten',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/יוֹם הַכִּפּוּרִים — קְטֹרֶת לִפְנַי וְלִפְנִים-JomKippur_II-1_Keter_Ketoret_lifnai_velifnim.html',
+  ],
+  'N:KIP-04': [
+    'Der Bock, dessen Blut hineingeht',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/יוֹם הַכִּפּוּרִים — שָׂעִיר לַאדֹנָי-JomKippur_II-2_Gevurah_Sair_LaAdonai.html',
+  ],
+  'N:KIP-05': [
+    'Der Bock, der hinausgeht',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/יוֹם הַכִּפּוּרִים — שָׂעִיר לַעֲזָאזֵל-JomKippur_II-3_Hod_Sair_LaAzazel.html',
+  ],
+  'N:KIP-06': [
+    'Zwei Abschnitte aus der Rolle, einer auswendig',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/יוֹם הַכִּפּוּרִים — קְרִיאַת הַכֹּהֵן הַגָּדוֹל-JomKippur_III-1_Tiferet_Kriat_HaKohen_HaGadol.html',
+  ],
+  'N:KIP-08': [
+    'Sein eigener Widder',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/יוֹם הַכִּפּוּרִים — אַיִל לְעֹלָה שֶׁל כֹּהֵן גָּדוֹל-JomKippur_IV-1_Chesed_Ayil_Kohen_Gadol.html',
+  ],
+  'N:KIP-09': [
+    'Der Widder der Gemeinde',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/יוֹם הַכִּפּוּרִים — אַיִל לְעֹלָה שֶׁל הָעָם-JomKippur_IV-2_Netzach_Ayil_HaAm.html',
+  ],
+  'N:KIP-10': [
+    'Das Opfer am Versöhnungstag – ein Stier, ein Widder, sieben Schafe',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/יוֹם הַכִּפּוּרִים — מוּסַף יוֹם הַכִּפּוּרִים-JomKippur_IV-3_Tiferet_Musaf.html',
+  ],
+  'N:KIP-13': [
+    'Das Nachmittagstamid und die Ne’ilah',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/יוֹם הַכִּפּוּרִים — תָּמִיד שֶׁל בֵּין הָעַרְבָּיִם-JomKippur_IV-6_Hod_Tamid_BeinHaArbayim_Neilah.html',
+  ],
 };
 /** Namen der Dienstblätter, wie sie auf Knöpfen stehen */
 export const BLATTNAME = {
@@ -306,6 +476,10 @@ export const BLATTNAME = {
   'mussaf-schawuot': 'Mussaf an Schawuot',
   'schte-halechem': 'Schte HaLechem',
   bikkurim: 'Bikkurim',
+  'mussaf-rosch-haschana': 'Mussaf an Rosch HaSchana',
+  'schofar-rosch-haschana': 'Das Schofar im Mikdasch',
+  'awodat-jom-kippur': 'Awodat Jom HaKippurim',
+  'jom-kippur-blut': 'Jom Kippur · Das Blut im Haus',
   'mussaf-sukkot': 'Mussaf an Sukkot',
   'nisuch-hamajim': 'Nissuch HaMajim',
   arawa: 'Arawa',
@@ -325,6 +499,11 @@ const BLATT = {
   'mussaf-schawuot': 'K:NIG-133 K:NIG-134 K:NIG-135 B:BAM-08',
   'schte-halechem': 'K:NIG-20 K:NIG-132 K:NIG-136 K:NIG-135 A:WAJ-08',
   bikkurim: 'K:NIG-137 K:NIG-30 B:DEV-07',
+  'mussaf-rosch-haschana': 'G:SED-54 K:NIG-106 N:RSH-04 N:RSH-05 N:RSH-06 B:BAM-08',
+  'schofar-rosch-haschana': 'G:SED-55 K:NIG-107 N:RSH-07 G:SED-56 N:RSH-08 N:RSH-09 N:RSH-10',
+  'awodat-jom-kippur':
+    'G:SED-57 G:SED-58 N:KIP-10 G:SED-66 K:NIG-118 N:RSH-12 G:SED-59 N:KIP-01 G:SED-60 N:KIP-02 G:SED-61 N:KIP-03 G:SED-64 G:SED-63 N:KIP-05 G:SED-65 N:KIP-06 N:KIP-08 N:KIP-09 N:KIP-13',
+  'jom-kippur-blut': 'G:SED-62 N:KIP-04',
   'mussaf-sukkot': 'G:SED-67 K:NIG-119 N:SUK-03 N:SUK-04 N:SUK-05 N:SUK-06 N:SUK-07 G:SED-38 K:NIG-25 B:BAM-08',
   'nisuch-hamajim': 'G:SED-68 K:NIG-120 N:SUK-08',
   arawa: 'G:SED-69 K:NIG-121 N:SUK-09 N:SMT-07',
@@ -345,13 +524,18 @@ export function blaetterZumDienst(titel, plan) {
   if (/^Bikkurim/.test(titel)) return ['bikkurim'];
   if (/^(Nisuch HaMayim|Millui HeChavit)/.test(titel)) return ['nisuch-hamajim'];
   if (/^Arava/.test(titel)) return ['arawa'];
+  if (/^Tekiat Schofar/.test(titel)) return ['schofar-rosch-haschana'];
+  if (/^Haza'(at Dam|ot auf)|^Shechitat Se'ir laShem/.test(titel)) return ['jom-kippur-blut', 'awodat-jom-kippur'];
+  if (/^Musaf des Tages|^Tevila [1-5]|^Goral über|^Vidui [23]|^Ketoret lifnai|^Kriat HaTorah \(Acharei/.test(titel))
+    return ['awodat-jom-kippur'];
   if (/^Simchat Beit/.test(titel)) return ['simchat-beit-haschoewa'];
   if (/^Erev Shabbat ·/.test(titel)) return ['tekiot'];
   if (!/^Musaf/.test(titel)) return [];
   const code = plan?.fest?.code ?? [];
   return [
     code.includes('shabbat') && 'mussaf-schabbat',
-    code.includes('rc') && 'mussaf-rosch-chodesch',
+    (code.includes('rc') || code.includes('rh')) && 'mussaf-rosch-chodesch',
+    code.includes('rh') && 'mussaf-rosch-haschana',
     code.includes('pesach') && 'mussaf-pessach',
     code.includes('shavuot') && 'mussaf-schawuot',
     code.includes('sukkot') && 'mussaf-sukkot',

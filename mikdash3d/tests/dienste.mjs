@@ -79,6 +79,8 @@ const { szenen, maengel, ohne } = await page.evaluate(async () => {
           if (!m.agenten.length) melde('keine Figuren', ev);
           if (m.vertices.some((v) => Number.isNaN(v))) melde('NaN im Netz', ev);
           const ketoret = /Ketoret/.test(ev.title) && !/Kaf/.test(ev.title);
+          // Beim Ketoret im Innersten verlässt man nur den Heichal, nicht den Platz davor (Joma 44a; Rambam, Awodat Jom HaKippurim 4:2).
+          const innerstes = /lifnai veLifnim/.test(ev.title);
           for (const a of m.agenten) {
             if (![a.x, a.y, a.z].every(Number.isFinite)) melde('keine Zahl', ev, a);
             const inAsara = a.x > 0 && a.x < 187 && a.y > 0 && a.y < 135;
@@ -86,7 +88,7 @@ const { szenen, maengel, ohne } = await page.evaluate(async () => {
               melde('steckt im Boden', ev, a);
             if (a.x > 31 && a.x < 51 && a.y > 57 && a.y < 78) melde('Figur im Kodesch HaKodaschim', ev, a);
             // Zwischen Ulam und Altar geht während des Ketoret niemand (Kelim 1:9; Tamid 6:3)
-            if (ketoret && a.x > 111 && a.x < 133 && a.y > 57.5 && a.y < 95.5)
+            if (ketoret && !innerstes && a.x > 111 && a.x < 133 && a.y > 57.5 && a.y < 95.5)
               melde('zwischen Ulam und Altar beim Ketoret', ev, a);
             // Mauern der Asara
             if (a.x > 187.5 && a.x < 191.5 && Math.abs(a.y - 67.5) > 9 && a.y > 0 && a.y < 135 && a.z < 40)

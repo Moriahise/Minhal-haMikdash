@@ -210,6 +210,8 @@ const ORTSLISTE = {
   schulchan: ['am Schulchan', 77, 63],
   kodaschim: ['im Kodesch HaKodaschim', (HEICHAL.kodaschim[0] + HEICHAL.kodaschim[1]) / 2, M],
   // Kammern und Tore der Asara
+  // »alle im Heiligen, auf dem Beit HaParwa« (Joma 3:3); die Seite wechselt mit der Lage der Kammern, hier wie Middot 5:3
+  'parwa-dach': ['auf dem Dach des Beit HaParwa', 168.4, -10.6, 'kohanim'],
   // halb Kodesch, halb Chol, Middot 1:6. Geschlafen und gesessen wird im profanen Teil, im Norden (Rosch zu Tamid 26b)
   moked: ['im Beit HaMoked, im profanen Teil', 32, -19, 'chel'],
   tewila: ['im Tauchbad unter dem Beit HaMoked', ...MOKED, 'berg'], // die Gänge sind nicht geheiligt, Rambam 8:7

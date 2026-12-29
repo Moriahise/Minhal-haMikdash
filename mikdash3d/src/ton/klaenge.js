@@ -478,29 +478,13 @@ export function magrefa(rate, zufall) {
   }
   return fertig(d, rate, 1, { an: 0.001, aus: 0.5 });
 }
-/**
- * Zwei silberne Trompeten: ein gerades Rohr ohne Grifflöcher, also Naturtöne auf einer Höhe. folge: 't' = Tekia, ein langer
- * Ton; 'r' = Terua, gebrochene kurze Töne. Zwei Bläser sind nie ganz gleich. ANNAHME: Tonhöhe und Klangfarbe.
- */
-function trompeten(rate, zufall, folge) {
-  const toenePlan = [];
-  let t = 0.03;
-  for (const was of folge) {
-    if (was === 't') {
-      toenePlan.push([t, 1.55, 1]);
-      t += 1.75;
-    } else
-      for (let i = 0; i < 9; i++) {
-        toenePlan.push([t, 0.13, 0.9]);
-        t += i === 8 ? 0.38 : 0.175;
-      }
-  }
-  const d = leer(rate, t + 0.1);
-  for (const [stimme, spaet] of [
+/** Zwei Trompeten nach einem Plan [[ab, Dauer, Stärke], …] in d */
+const zweiTrompeten = (d, rate, zufall, plan) =>
+  [
     [1, 0],
     [1.0045, 0.022],
-  ])
-    for (const [ab, dauer, staerke] of toenePlan) {
+  ].forEach(([stimme, spaet]) => {
+    for (const [ab, dauer, staerke] of plan) {
       const n = Math.round(dauer * rate),
         lebt = wandern(n, rate, 7, zufall);
       let phase = zufall() * 6;
@@ -521,6 +505,26 @@ function trompeten(rate, zufall, folge) {
       }
       stoss(d, rate, ab + spaet, { von: 700, bis: 3600, an: 0.006, abkling: 0.02, staerke: 0.5 }, zufall);
     }
+  });
+/**
+ * Zwei silberne Trompeten: ein gerades Rohr ohne Grifflöcher, also Naturtöne auf einer Höhe. folge: 't' = Tekia, ein langer
+ * Ton; 'r' = Terua, gebrochene kurze Töne. Zwei Bläser sind nie ganz gleich. ANNAHME: Tonhöhe und Klangfarbe.
+ */
+function trompeten(rate, zufall, folge) {
+  const toenePlan = [];
+  let t = 0.03;
+  for (const was of folge) {
+    if (was === 't') {
+      toenePlan.push([t, 1.55, 1]);
+      t += 1.75;
+    } else
+      for (let i = 0; i < 9; i++) {
+        toenePlan.push([t, 0.13, 0.9]);
+        t += i === 8 ? 0.38 : 0.175;
+      }
+  }
+  const d = leer(rate, t + 0.1);
+  zweiTrompeten(d, rate, zufall, toenePlan);
   filtere(d, rate, 'tief', 3600);
   return fertig(d, rate, 1, { an: 0.004, aus: 0.08 });
 }
@@ -528,3 +532,41 @@ function trompeten(rate, zufall, folge) {
 export const tekiot = (rate, zufall) => trompeten(rate, zufall, 'trt');
 /** Eine Tekia beim Abschnitt des Liedes (Tamid 7:3) */
 export const tekia = (rate, zufall) => trompeten(rate, zufall, 't');
+/**
+ * Rosch HaSchana: Tekia, Terua, Tekia. »Das Schofar lang, die Trompeten kurz« (Rosch HaSchana 3:3): Sie beginnen zugleich, und
+ * wenn die Trompeten schweigen, steht der Ton des Schofars noch. ANNAHME: Tonhöhe, Klangfarbe und Dauer.
+ */
+export function schofar(rate, zufall) {
+  const lang = [
+      [0.03, 2.9],
+      [5.35, 3.2],
+    ],
+    kurz = Array.from({ length: 9 }, (_, i) => [3.2 + i * 0.2, 0.15]),
+    d = leer(rate, 8.75);
+  zweiTrompeten(d, rate, zufall, [
+    ...lang.map(([ab]) => [ab, 1.3, 0.4]),
+    ...kurz.slice(0, 5).map(([ab]) => [ab, 0.11, 0.36]),
+  ]);
+  // Das Horn: rauer als Metall, der Ton springt unten an und rutscht hinauf; am Ende einer Tekia hebt er sich noch einmal.
+  for (const [ab, dauer] of [...lang, ...kurz]) {
+    const n = Math.round(dauer * rate),
+      lebt = wandern(n, rate, 11, zufall),
+      rauh = wandern(n, rate, 60, zufall),
+      an = dauer > 1 ? 0.09 : 0.02;
+    let phase = zufall() * 6;
+    for (let i = 0, p = Math.round(ab * rate); i < n && p < d.length; i++, p++) {
+      const s = i / rate,
+        rest = dauer - s,
+        f = 311 * (1 - (dauer > 1 ? 0.2 : 0.1) * Math.exp(-s / an)) * (1 + 0.007 * lebt[i]) * (dauer > 1 ? 1 + 0.05 * Math.exp(-rest / 0.12) : 1), // prettier-ignore
+        h = Math.min(1, s / an) * Math.min(1, rest / 0.04) * (0.9 + 0.1 * rauh[i]);
+      phase += (2 * Math.PI * f) / rate;
+      let y = 0;
+      for (let k = 1; k <= 12 && k * f < rate * 0.45; k++)
+        y += Math.sin(k * phase + 0.7 * k) * k ** -0.75 * (k % 2 ? 1 : 0.72) * (k > 7 ? 0.5 : 1);
+      d[p] += y * h;
+    }
+    stoss(d, rate, ab, { von: 350, bis: 2400, an: 0.01, abkling: 0.05, staerke: 0.6 }, zufall);
+  }
+  filtere(d, rate, 'tief', 3200);
+  return fertig(d, rate, 1, { an: 0.004, aus: 0.08 });
+}

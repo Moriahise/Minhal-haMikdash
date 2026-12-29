@@ -12,6 +12,8 @@ import { KETORET_HERSTELLEN } from './ketoret.js';
 import { CHAZOZROT, LECHEM_HAPANIM, MUSSAF_ROSCH, MUSSAF_SCHABBAT } from './mussaf.js';
 import { MUSSAF_PESSACH, OMER_DARBRINGUNG, OMER_SCHNITT, PESSACH_JISRAEL, PESSACH_REIHE } from './pessach.js';
 import { BIKKURIM, BROTE_BACKEN, MUSSAF_SCHAWUOT, SCHTE_HALECHEM } from './schawuot.js';
+import { MUSSAF_NEUJAHR, SCHOFAR_BLASEN } from './neujahr.js';
+import { HELFER_KIPPUR, ISCH_ITI, SEGAN_KIPPUR } from './kippur.js';
 import {
   ARAWA_UMGANG,
   BEIT_HASCHOEWA,
@@ -36,7 +38,7 @@ export function tagFuer(iso) {
     rosch: feste.has('rc'),
     regulaer: !feste.has('yk'),
     musaf: plan.fest.code.some((c) => /^(shabbat|rc|pesach|shavuot|rh|sukkot|sa)$/.test(c)) || !!plan.fest.shabbat,
-    mussaf: teile?.map((q) => q.was) ?? null, // die ausgearbeiteten Mussafim; an Rosch HaSchana und Jom Kippur null
+    mussaf: teile?.map((q) => q.was) ?? null, // die ausgearbeiteten Mussafim; an Jom Kippur null
     stiere: teile?.find((q) => q.was === 'sukkot')?.tiere.par, // an Sukkot dreizehn bis sieben
     festtag: feste.has('sukkot') ? plan.heb.day - 14 : undefined,
     regel: ['pesach', 'shavuot', 'sukkot', 'sa'].some((c) => feste.has(c)),
@@ -65,6 +67,7 @@ const heutige = (d) => (iso) => {
   }));
 };
 const JOM_KIPPUR = 'An Jom Kippur dient der Kohen Gadol allein (Joma 1:2; Rambam, Awodat Jom HaKippurim 1:2)';
+const NUR_KIPPUR = 'Diesen Dienst gibt es nur an Jom Kippur (Wajikra 16)';
 
 const ohneJomKippur = (iso) => (tagesplan(iso).fest.code.includes('yk') ? JOM_KIPPUR : null);
 
@@ -409,6 +412,76 @@ export const MITDIENEN = [
       bikkurimTag(iso)
         ? null
         : 'Vor Schawuot nimmt man keine Bikkurim an; hier zieht der Zug am ersten Werktag danach (Bikkurim 1:3)',
+  },
+  {
+    id: 'mussaf-rosch-haschana',
+    festtag: 'Rosch HaSchana',
+    herkunft: 'kohen',
+    name: 'Kohen · Mussaf an Rosch HaSchana',
+    titel: 'Mussaf an Rosch HaSchana',
+    he: 'מוּסַף רֹאשׁ הַשָּׁנָה',
+    speicher: 'minhal_3d_mussaf_rosch_haschana',
+    zusatz: 'nach dem Mussaf von Rosch Chodesch: ein Bock, ein Stier, ein Widder, sieben Lämmer',
+    beginn: 'auf dem Sowew, mit dem Blut des Bocks',
+    ...MUSSAF_NEUJAHR,
+    schritteAm: heutige(MUSSAF_NEUJAHR),
+    gesperrt: nurMussaf('neujahr', 'Diesen Mussaf gibt es nur am ersten Tischri (Bamidbar 29:1–6)'),
+  },
+  {
+    id: 'schofar-rosch-haschana',
+    festtag: 'Rosch HaSchana',
+    herkunft: 'kohen',
+    name: 'Kohen · Schofar an Rosch HaSchana',
+    titel: 'Das Schofar',
+    he: 'תְּקִיעַת שׁוֹפָר',
+    speicher: 'minhal_3d_schofar',
+    zusatz: 'ein Schofar und zwei silberne Trompeten, dreimal Tekia, Terua, Tekia',
+    beginn: 'vor dem Tor Nikanor, zwischen den beiden mit den Trompeten',
+    ...SCHOFAR_BLASEN,
+    schritteAm: heutige(SCHOFAR_BLASEN),
+    gesperrt: nurAm(['rh'], 'Das Schofar mit den zwei Trompeten bläst man am ersten Tischri (Rosch HaSchana 3:3)'),
+  },
+  {
+    id: 'helfer-jom-kippur',
+    festtag: 'Jom Kippur',
+    herkunft: 'kohen',
+    name: 'Kohen · an der Seite des Kohen Gadol',
+    titel: 'Dem Kohen Gadol zur Hand',
+    he: 'סֵדֶר הָעֲבוֹדָה',
+    speicher: 'minhal_3d_helfer_kippur',
+    zusatz: 'vollenden, Blut rühren, Kaf reichen, Gefäß halten, hinaustragen',
+    beginn: 'am Ring des Tamid, mit dem Messer',
+    ...HELFER_KIPPUR,
+    schritteAm: heutige(HELFER_KIPPUR),
+    gesperrt: nurAm(['yk'], NUR_KIPPUR),
+  },
+  {
+    id: 'segan-jom-kippur',
+    festtag: 'Jom Kippur',
+    herkunft: 'kohen',
+    name: 'Segan an Jom Kippur',
+    titel: 'Der Segan',
+    he: 'הַסְּגָן בִּימִינוֹ',
+    speicher: 'minhal_3d_segan_kippur',
+    zusatz: 'das Tuch beim Wein, die beiden Lose, die Rolle',
+    beginn: 'am Horn des Mizbeach, mit dem Tuch in der Hand',
+    ...SEGAN_KIPPUR,
+    schritteAm: heutige(SEGAN_KIPPUR),
+    gesperrt: nurAm(['yk'], NUR_KIPPUR),
+  },
+  {
+    id: 'isch-iti',
+    festtag: 'Jom Kippur',
+    herkunft: 'kohen',
+    name: 'Der Beauftragte · der Bock für die Wüste',
+    titel: 'Der Bock, der hinausgeht',
+    he: 'אִישׁ עִתִּי',
+    speicher: 'minhal_3d_isch_iti',
+    zusatz: 'das Bekenntnis, die Übergabe, der Weg bis zum Tor des Berges',
+    beginn: 'neben dem Bock mit der roten Wolle',
+    ...ISCH_ITI,
+    schritteAm: heutige(ISCH_ITI),
+    gesperrt: nurAm(['yk'], NUR_KIPPUR),
   },
   {
     id: 'mussaf-sukkot',

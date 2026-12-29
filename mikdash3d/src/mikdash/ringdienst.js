@@ -19,7 +19,7 @@ import {
   wurfstrahl,
 } from './blutdienst.js';
 import { stelle } from './handlung.js';
-import { ALTAR, HOEHE } from './masse.js';
+import { HOEHE } from './masse.js';
 import { NORD, SUED, T, m, w } from './szene.js';
 
 export const M_BODEN = HOEHE.kohanim;

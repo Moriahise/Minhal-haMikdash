@@ -139,7 +139,30 @@ async function lauf(url, neu) {
             type: 'priest',
           }),
         );
-        finde(/^Tevila 1$/).site = 'altar';
+        // Die Dienste des Kohen Gadol folgen seit Paket 5.6 e Rambam, Awodat Jom HaKippurim 4:1–2; davor lagen sie in gleichen Abständen und
+        // ohne den Mussaf. [Stunden nach Sonnenaufgang, Titel, Ort, Beschreibung, 0 = wie der Titel, Quelle]
+        const k = Math.min(1, (set - rise) / 12.1),
+          nacht = e.find((v) => v.type === 'gadol');
+        e = e.filter((v) => v.type !== 'gadol');
+        e.push({ ...nacht, h: 3, source: 'Yoma 1:6–7' });
+        // prettier-ignore
+        for (const [h, title, site, desc, source] of [
+          [-1.15, "Tevila 1", "altar", "Tevila 1 – Bigdei Zahav: Tamid shel Shachar, Ketoret, Nerot", "Yoma 3:1–5; R 4:1"],
+          [0.05, "Musaf des Tages · Par und sieben Kevasim", "altar", "Musaf des Tages – Bigdei Zahav: Par und sieben Kevasim als Ola, dazu Mincha und Wein", "Bamidbar 29:7–11; R 4:1"],
+          [2.95, "Tevila 2", "roofbath", "Tevila 2 – Bigdei Lavan: Vidui 1 über Par (sich & Haus)", "Yoma 3:6–8; R 4:1"],
+          [3.35, "Goral über die 2 Se'irim (Kalpi, Ostrita/Gold)", "altar", 0, "Yoma 3:9; 4:1–2; R 3:1–4"],
+          [3.5, "Vidui 2 über Par (Kohanim), Shechitat HaPar", "altar", 0, "Yoma 4:2–3; R 4:1"],
+          [3.8, "Ketoret lifnai veLifnim (Melo Chofnav), Gebet im Heichal", "inner", 0, "Yoma 4:3–5:1; R 4:1"],
+          [4.42, "Haza'at Dam HaPar (1 nach oben, 7 nach unten) vor dem Aron/Even Shtiya", "inner", 0, "Yoma 5:3; R 3:5; 4:2"],
+          [4.78, "Shechitat Se'ir laShem, Haza'at Dam lifnai veLifnim", "inner", 0, "Yoma 5:4; R 4:2"],
+          [5.15, "Haza'ot auf die Parochet, dann Mizbe'ach HaZahav", "heichal", 0, "Yoma 5:4–6; R 3:5–6; 4:2"],
+          [5.62, "Vidui 3 über Se'ir laAzazel", "altar", "Vidui 3 über Se'ir laAzazel – Shilu'ach ins Midbar (Ish Iti); danach Emurim von Par und Se'ir, ihr Fleisch zum Beit HaDeshen", "Yoma 6:2–8; R 3:7; 4:2"],
+          [6.63, "Kriat HaTorah (Acharei Mot, Be'asor) in Ezrat Nashim", "women", 0, "Yoma 6:8; 7:1–2; R 3:8–11"],
+          [7.27, "Tevila 3", "roofbath", "Tevila 3 – Bigdei Zahav: Se'ir HaMusaf, Eilo, Eil HaAm, Emurim, Tamid shel Bein HaArbayim", "Yoma 7:3; R 4:2"],
+          [9.95, "Tevila 4", "roofbath", "Tevila 4 – Bigdei Lavan: Herausnahme Kaf & Machta", "Yoma 7:4; R 4:2"],
+          [10.6, "Tevila 5", "roofbath", "Tevila 5 – Bigdei Zahav: Ketoret shel Bein HaArbayim, Nerot; Geleit nach Hause", "Yoma 7:4; R 4:2"],
+        ])
+          e.push({ h: rise + (h > 0 ? h * k : h), title, site, desc: desc || title, source: source.replace('R ', 'Rambam Avodat Yom HaKippurim '), type: 'gadol' });
       } else {
         finde(/^'Barkai'/).h = rise - 0.45;
         finde(/^Bringen des Tamid/).h = rise - 0.25;
@@ -152,6 +175,16 @@ async function lauf(url, neu) {
         if (shabbat) e = e.filter((v) => !/^Korbanot Yachid/.test(v.title));
       }
       if (shabbat && p.heb.day !== 21) e = e.filter((v) => !/^Arava um/.test(v.title));
+      // Rosch HaSchana (Paket 5.6 e): das Schofar mit den zwei Trompeten
+      if (p.fest.code.includes('rh'))
+        e.push({
+          h: rise + 3.4,
+          title: 'Tekiat Schofar · mit zwei Chazozrot',
+          site: 'women',
+          desc: 'Nach dem Mussaf, vor dem Tor Nikanor: in der Mitte das Schofar, an den Seiten zwei silberne Trompeten. Dreimal Tekia, Terua, Tekia; auch am Schabbat. Uhrzeit und Platz sind Annahmen.',
+          source: 'Rosch HaSchana 3:3; 4:1; 4:9; Rambam Schofar 1:2',
+          type: 'priest',
+        });
       // Sukkot (Paket 5.6 d): Der Dienst des Wassers beginnt am Schiloach, das Lied nach dem Gießen; am Rüsttag des Schabbat sechs Töne.
       if (p.fest.code.includes('sukkot')) {
         const lied = finde(/Shir shel Yom/),

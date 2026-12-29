@@ -208,7 +208,20 @@ const roh = await page.evaluate(async () => {
       };
     },
     aus = {};
-  for (const art of ['stab', 'rad', 'wasser', 'tuch', 'tor', 'torauf', 'hahn', 'grille', 'magrefa', 'tekia', 'tekiot'])
+  for (const art of [
+    'stab',
+    'rad',
+    'wasser',
+    'tuch',
+    'tor',
+    'torauf',
+    'hahn',
+    'grille',
+    'magrefa',
+    'tekia',
+    'tekiot',
+    'schofar',
+  ])
     aus[art] = mass(K[art](48000, K.zufallsfolge(3)));
   for (const grund of Object.keys(K.GRUND))
     for (const eile of [0, 1])
@@ -282,6 +295,7 @@ const fall = [
   ['magrefa', ['magrefa', { x: 0, y: 4, z: 0 }], 5, [-12, -1], [500, 2600], 2200],
   ['tekia', ['tekia', { x: 0, y: 2, z: 5 }], 3, [-16, -3], [500, 2200], 1900],
   ['tekiot', ['tekiot', { x: 0, y: 2, z: 5 }], 7, [-16, -3], [500, 2200], 6000],
+  ['schofar', ['schofar', { x: 0, y: 2, z: 5 }], 10, [-16, -2], [400, 2200], 8700],
 ];
 for (const [name, ruf, dauer, [von, bis], [tief, hoch], zeit] of fall) {
   const r = await rechne({ dauer, ablauf: [hoerer, hof, [0, 'einmal', ...ruf]] }),

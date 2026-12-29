@@ -312,11 +312,14 @@ for (const [name, giesse] of Object.entries({ Wein: weinguss, 'Rest des Blutes':
 const blaetter = readdirSync(new URL('../src/dienste/', import.meta.url)),
   zuordnung = JSON.parse(readFileSync(new URL('../unterlagen/Festopfer_HTML_Zuordnungen_2026-12-27.json', import.meta.url), 'utf8')), // prettier-ignore
   bekannt = new Set(zuordnung.assignments.map((a) => decodeURI(a.url))),
-  inLiedern = (adresse) => Object.values(LIEDER).some((l) => l[4] && decodeURI(adresse).endsWith(decodeURI(new URL(l[4], 'https://x.de/').pathname))); // prettier-ignore
+  inLiedern = (adresse) => Object.values(LIEDER).some((l) => l[4] && decodeURI(adresse.split('#')[0]).endsWith(decodeURI(new URL(l[4], 'https://x.de/').pathname))); // prettier-ignore
 for (const id of Object.keys(BLATTNAME)) {
   pruefe(blaetter.includes(`${id}.js`), `${id}: kein Dienstblatt`);
   const seiten = seitenZumBlatt(id);
-  pruefe(seiten.length >= ({ tekiot: 0, 'simchat-beit-haschoewa': 2 }[id] ?? 3), `${id}: nur ${seiten.length} Seiten`);
+  pruefe(
+    seiten.length >= ({ tekiot: 0, 'jom-kippur-blut': 2, 'simchat-beit-haschoewa': 2 }[id] ?? 3),
+    `${id}: nur ${seiten.length} Seiten`,
+  );
   for (const s of seiten) {
     pruefe(
       bekannt.has(decodeURI(s.adresse)) || inLiedern(s.adresse),

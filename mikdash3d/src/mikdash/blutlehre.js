@@ -2,7 +2,7 @@
 // der anderen; ebenso Tenufa, Mincha und Weinopfer. Text und Quelle stehen in orte.js, hier nur Orte und Zeichnen.
 //
 // Belegt sind Ort, Zahl und Reihenfolge (Sewachim 5–6; Menachot 5; Joma 5). ANNAHME sind Größe und Umriss der Spuren.
-import { ALTAR, AMMA, ASARA, BERG, HOEHE, KIDRON } from './masse.js';
+import { ALTAR, AMMA, ASARA, BERG, KIDRON } from './masse.js';
 import { hoehe } from './handlung.js';
 import { restImWesten } from './innenblut.js';
 import { WERK, WERKDAUER, werkplan, werkstatt } from './ketoretwerk.js';

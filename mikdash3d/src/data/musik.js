@@ -13,9 +13,10 @@ export const DIENSTE = [
   [/Wachbleiben, Lernen/, li('G:SED-57')], // Absonderung; »er wandte sich ab und weinte« (Joma 1:5)
   [/^Tevila 1$/, li('G:SED-58 N:RSH-11')], // danach Goldgewänder und Tamid (Joma 3:4)
   [/^Tevila 2$/, li('N:MSH-10 G:SED-58')], // weiße Gewänder (Joma 3:6)
-  [/^Tevila 3$/, li('N:KIP-08 N:KIP-09 G:SED-66 N:KIP-10')], // danach die Widder (Joma 7:3–4)
+  [/^Musaf des Tages/, li('G:SED-66 N:KIP-10')], // Stier und sieben Lämmer am Morgen (Rambam, Awodat Jom HaKippurim 4:1)
+  [/^Tevila 3$/, li('N:KIP-08 N:KIP-09 N:KIP-13')], // danach die Widder und das Tamid des Nachmittags (Joma 7:3; Rambam 4:2)
   [/^Tevila 4$/, li('G:SED-58')], // Kaf und Machta werden herausgeholt (Joma 7:4)
-  [/^Tevila 5$/, li('N:KIP-13')], // danach Tamid des Nachmittags (Joma 7:4)
+  [/^Tevila 5$/, li('G:SED-58 G:SED-18 G:SED-19 licht')], // danach Ketoret und Lampen, dann das Geleit (Joma 7:4)
   [/Goral über/, li('G:SED-60 N:KIP-02')],
   [/Vidui 2 über Par/, li('N:RSH-12 G:SED-59 N:KIP-01')],
   [/Ketoret lifnai/, li('G:SED-61 N:KIP-03 G:SED-64')],
@@ -66,6 +67,7 @@ export const DIENSTE = [
   [/Simchat Beit HaSho/, li('G:SED-71')],
   [/^Erev Shabbat ·/, li('G:SED-46')], // die sechs Töne am Rüsttag (Sukka 5:5)
   [/^Musafim/, []], // je nach Tag, siehe TAGE
+  [/^Tekiat Schofar/, li('G:SED-55 N:RSH-07 G:SED-56 N:RSH-08 N:RSH-09 N:RSH-10')],
   [/Lechem HaPanim/, li('G:SED-20 K:NIG-21 S:NIG-54 haazinu')],
   [/Mishmar-Wechsel/, li('G:SED-44 G:SED-21 N:MSH-22')],
   // Tagsüber und Abend
@@ -91,11 +93,7 @@ export const TAGE = [
   ['rh', /Shechitat HaTamid/, li('N:RSH-01')],
   ['rh', /^Haktarat Ketoret/, li('N:RSH-03')],
   ['rh', /^Tamid · Nachmittag/, li('N:RSH-02')],
-  [
-    'rh',
-    /^Musafim/,
-    li('G:SED-54 N:RSH-04 N:RSH-05 N:NIG-01 N:RSH-06 G:SED-55 N:RSH-07 G:SED-56 N:RSH-08 N:RSH-09 N:RSH-10'),
-  ],
+  ['rh', /^Musafim/, li('G:SED-54 N:RSH-04 N:RSH-05 N:NIG-01 N:RSH-06')],
   ['sukkot', /Shechitat HaTamid/, li('N:SUK-01')],
   ['sukkot', /^Tamid · Nachmittag/, li('N:SUK-02')],
   ['sukkot', /^Musafim/, li('N:SUK-03'), (h) => h.day === 15],

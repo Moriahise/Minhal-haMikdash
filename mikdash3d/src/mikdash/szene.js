@@ -93,6 +93,7 @@ function male(id, p, o = {}) {
     KLAENGE.push({ art: s.klang, seit: p.vor - (s.klangNach ?? 0.6), beginn: T - p.vor, x: p.x, y: p.y, z: (o.boden ?? hoehe(p.x, p.y)) + p.hub + 3, laut: s.laut }); // prettier-ignore
   // Gleich wird geblasen oder geworfen: Der Klang wird schon gerechnet.
   else if (prop === 'chazozra') KLAENGE.push({ art: 'tekiot' }, { art: 'tekia' });
+  else if (prop === 'schofar') KLAENGE.push({ art: 'schofar' });
   else if (prop === 'magrefa') KLAENGE.push({ art: 'magrefa' });
   if (id === AUGE.id) {
     AUGE.stand = { ...p, prop, t: T, z: (o.boden ?? hoehe(p.x, p.y)) + p.hub };

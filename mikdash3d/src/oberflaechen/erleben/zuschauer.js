@@ -20,6 +20,8 @@ const KOMMEN = zu(131, 125, 160, 130), // die Kohanim kommen aus ihrer Kammer im
   SCHULCHAN = zu(88, 70, 77, 61),
   PAR = zu(142, 45, 132, 57), // Jom Kippur: der Stier zwischen Ulam und Misbeach
   SEIRIM = zu(150, 38, 164, 48), // Jom Kippur: die zwei Böcke
+  ABSATZ = zu(127.4, 89, 121.6, 80.6, 0.08), // Jom Kippur: der vierte Absatz vor dem Heichal, wo man das Blut rührt
+  HAUSTOR = zu(127, 55, 108, 68, 0.2), // zwischen Ulam und Misbeach, das große Tor im Blick
   DACHBAD = zu(157, 31, 165, 3),
   PARWA = zu(156, 40, 156, 2, 0.4), // hinauf zur Öffnung über dem Dach der Lischkat HaParwa
   WASSERTOR = zu(127.6, 107, 122, 135, 0.62), // hinauf zum Bad über dem Wassertor (Joma 19a)
@@ -69,6 +71,8 @@ const PLAETZE = [
   [/^Arava/, zu(139, 119, 126, 130), [30, zu(125, 109, 131, 85)], [92, zu(179, 46, 165, 63)]],
   [/^Erev Shabbat ·/, zu(-72, 354, -103, 388, 0.7)],
   [/^Simchat/, zu(285, 67.5, 200, 67.5)],
+  // Rosch HaSchana: unter dem Volk, von unten zu den dreien auf der obersten Stufe
+  [/^Tekiat Schofar/, zu(214, 72, 201, 67.5, 0.24)],
   [/^Lishkot/, zu(268, 60, 225, 62), [42, HOLZ]],
   [/^Kurban Etzim/, zu(268, 60, 225, 62), [42, HOLZ], [205, zu(284, 54, 299, 45)]],
   [/^Ketzirat HaOmer/, zu(598, 214, 588.5, 207, -0.05)],
@@ -119,29 +123,22 @@ const PLAETZE = [
   [/^Tore & Nachtwachen/, WAND],
   // Jom Kippur. Hinter die Parochet führt kein Platz; man bleibt im Heichal, bis der Kohen Gadol herauskommt.
   [/^Nacht: Wachbleiben/, zu(123, 111, 114, 122)],
-  [
-    /^Tevila 1/,
-    WASSERTOR,
-    [62, VORUEBER],
-    [84, RING_FRUEH],
-    [117, ECKE_NO],
-    [144, ECKE_SW],
-    [172, INNEN],
-    [262, VORUEBER],
-    [283, RAMPE],
-  ],
-  [/^Tevila 2/, DACHBAD, [8, PARWA], [62, DACHBAD], [86, PAR]],
+  // Wenn er im Innersten räuchert, verlässt das Volk den Heichal, und beim Räuchern und Sprengen im Heichal auch den Platz zwischen Ulam und Misbeach
+  // (Wajikra 16:17; Joma 44a; Rambam, Awodat Jom HaKippurim 4:2). Darum steht hier niemand im Haus.
+  [/^Tevila 1/, WASSERTOR, [50, VORUEBER], [64, RING_FRUEH], [112, ECKE_NO], [143, ECKE_SW], [180, RAMPE], [222, VORUEBER], [376, RAMPE], [426, ECKE_SW]], // prettier-ignore
+  [/^Musaf des Tages/, RING_FRUEH, [38, ECKE_NO], [70, ECKE_SW], [98, NORDEN], [890, RAMPE], [1060, ECKE_SW]],
+  [/^Tevila 2/, DACHBAD, [8, PARWA], [56, DACHBAD], [84, PAR]],
   [/^Goral/, SEIRIM],
-  [/^Vidui 2/, PAR, [90, KIJOR]],
-  [/^Ketoret lifnai/, RAMPE, [60, VORUEBER], [77, TOR], [94, INNEN], [206, TOR], [224, KIJOR]],
-  [/^Haza'at Dam HaPar/, KIJOR, [9, TOR], [30, INNEN], [130, TOR]],
-  [/^Shechitat Se'ir/, SEIRIM, [35, TOR], [52, INNEN]],
-  [/^Haza'ot auf die Parochet/, INNEN, [92, TOR]],
-  [/^Vidui 3/, SEIRIM, [118, RAMPE]],
+  [/^Vidui 2/, PAR, [82, ABSATZ]],
+  [/^Ketoret lifnai/, RAMPE, [80, ABSATZ], [134, HAUSTOR]],
+  [/^Haza'at Dam HaPar/, ABSATZ, [12, HAUSTOR]],
+  [/^Shechitat Se'ir/, SEIRIM, [42, HAUSTOR]],
+  [/^Haza'ot auf die Parochet/, VORUEBER],
+  [/^Vidui 3/, SEIRIM, [110, PAR]],
   [/^Kriat HaTorah/, zu(246, 75, 228, 66)],
-  [/^Tevila 3/, DACHBAD, [8, PARWA], [60, DACHBAD], [86, RING_FRUEH], [114, VORUEBER], [142, RAMPE], [192, VORUEBER]],
-  [/^Tevila 4/, DACHBAD, [8, PARWA], [60, DACHBAD], [90, TOR], [112, INNEN], [214, TOR], [226, VORUEBER]],
-  [/^Tevila 5/, DACHBAD, [8, PARWA], [60, DACHBAD], [88, RING_ABEND], [116, ECKE_NO], [139, ECKE_SW], [172, INNEN]],
+  [/^Tevila 3/, DACHBAD, [8, PARWA], [56, DACHBAD], [84, RING_FRUEH], [148, RAMPE], [286, NORDEN], [620, RAMPE], [694, ECKE_SW], [742, RING_ABEND], [792, ECKE_NO], [823, ECKE_SW], [850, NORDEN], [986, RAMPE], [1036, ECKE_SW]], // prettier-ignore
+  [/^Tevila 4/, DACHBAD, [8, PARWA], [56, DACHBAD], [84, HAUSTOR], [232, VORUEBER]],
+  [/^Tevila 5/, DACHBAD, [8, PARWA], [56, DACHBAD], [84, RAMPE], [168, VORUEBER], [396, zu(236, 76, 206, 67.5, 0.1)]],
 ];
 const zeile = (e) => {
   const titel = (e?.title ?? '').replace(/[’‘`]/g, "'") + (e?.schabbat ? ' · Schabbat' : '');

@@ -12,7 +12,20 @@ export const DAUERND = 10, // Fackeln und Feuer zugleich hörbar
   EINMALIG = 5; // Schritte, Stoß, Tor … zugleich, dazu eines, das gerade verdrängt wird; zusammen höchstens 16
 const SEITE = 0.75, // auch das abgewandte Ohr hört noch etwas
   RATE = 24000, // für lange Klänge: 12 kHz genügen, halber Speicher
-  GROB = new Set(['fackel', 'feuer', 'wind', 'tor', 'torauf', 'rad', 'wasser', 'hahn', 'magrefa', 'tekia', 'tekiot']),
+  GROB = new Set([
+    'fackel',
+    'feuer',
+    'wind',
+    'tor',
+    'torauf',
+    'rad',
+    'wasser',
+    'hahn',
+    'magrefa',
+    'tekia',
+    'tekiot',
+    'schofar',
+  ]),
   FASSUNGEN = 7; // verschiedene Schritte je Untergrund und Gangart
 
 /** pegel: Spitze (Einmalgeräusche) oder RMS × 10 (Schleifen) in der Entfernung »nah«; hall: Anteil im Raum */
@@ -30,6 +43,7 @@ const ARTEN = {
   magrefa: { pegel: 0.75, nah: 14, reich: 900, hall: 0.8 },
   tekia: { pegel: 0.5, nah: 12, reich: 900, hall: 0.7 },
   tekiot: { pegel: 0.5, nah: 12, reich: 900, hall: 0.7 },
+  schofar: { pegel: 0.6, nah: 12, reich: 1000, hall: 0.7 },
   grille: { pegel: 0.012, nah: 60, reich: 400, hall: 0.3 },
 };
 const DAUER = new Set(['fackel', 'feuer']);

@@ -18,7 +18,6 @@ export const BLAETTER = [
       ['toda', 'Toda', () => import('../dienste/toda.js')],
       ['mincha', 'Mincha', () => import('../dienste/mincha.js')],
       ['ken', 'Tauben', () => import('../dienste/ken.js')],
-      ['jom-kippur-blut', 'Das Blut an Jom Kippur', () => import('../dienste/jom-kippur-blut.js')],
     ],
   },
   {
@@ -43,6 +42,15 @@ export const BLAETTER = [
       ['mussaf-schawuot', 'Mussaf an Schawuot', () => import('../dienste/mussaf-schawuot.js')],
       ['schte-halechem', 'Schte HaLechem, die zwei Brote', () => import('../dienste/schte-halechem.js')],
       ['bikkurim', 'Bikkurim', () => import('../dienste/bikkurim.js')],
+    ],
+  },
+  {
+    gruppe: 'Rosch HaSchana und Jom Kippur',
+    blaetter: [
+      ['mussaf-rosch-haschana', 'Mussaf an Rosch HaSchana', () => import('../dienste/mussaf-rosch-haschana.js')],
+      ['schofar-rosch-haschana', 'Das Schofar im Mikdasch', () => import('../dienste/schofar-rosch-haschana.js')],
+      ['awodat-jom-kippur', 'Jom Kippur, der ganze Tag', () => import('../dienste/awodat-jom-kippur.js')],
+      ['jom-kippur-blut', 'Jom Kippur, das Blut im Haus', () => import('../dienste/jom-kippur-blut.js')],
     ],
   },
   {

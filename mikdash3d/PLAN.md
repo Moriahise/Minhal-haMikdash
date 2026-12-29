@@ -416,6 +416,13 @@ Stufen führt von ihm zur Treppe am östlichen Chulda-Tor; man kann sie ganz geh
 unter der Schwelle (Jecheskel 47; Middot 2:6). Ebenso die Heiligung des Neumonds mit den Zeugen in Bet Jaasek (Rosch HaSchana 2:5–7), sobald es die Stadt
 gibt.
 
+**Teil e im Einzelnen:** An Rosch HaSchana folgt der Mussaf des Tages auf den von Rosch Chodesch, am Schabbat sind es drei
+(`mikdash/mussaf.js`). Danach steht vor Nikanor einer mit dem Schofar zwischen zwei silbernen Trompeten und bläst dreimal Tekia, Terua,
+Tekia (`mikdash/neujahr.js`). An Jom Kippur tut der Kohen Gadol den ganzen Dienst selbst, von der ersten Tewila bis zu den Lampen,
+fünfzehn Tiere in der Reihenfolge des Rambam (`mikdash/kippur.js`, `simulation/kippurtag.js`). Man begleitet ihn in drei Rollen: der Kohen
+an seiner Seite (sechs Schritte), der Segan (vier) und der Beauftragte mit dem Bock (vier); an Rosch HaSchana kommen der Mussaf (zwölf) und das
+Schofar (vier) dazu. Drei neue Dienstblätter. Belegtes und Annahmen: [`QUELLEN.md`](QUELLEN.md), »Rosch HaSchana« und »Jom Kippur«.
+
 ### Regeln für jeden Mussaf
 
 - **Reihenfolge:** Tamid, dann Schabbat, dann Rosch Chodesch, dann das Fest (Sewachim 10:1; Rambam, Temidin 9:2). Das Blut der

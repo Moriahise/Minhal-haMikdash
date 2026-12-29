@@ -44,6 +44,7 @@
     "test:blaetter": "node tests/blaetter.mjs",
     "test:ketoret": "node tests/ketoret.mjs",
     "test:mussaf": "node tests/mussaf.mjs",
+    "test:kippur": "node tests/kippur.mjs",
     "test:siegel": "node tests/siegel.mjs",
     "test:mikwen": "node tests/mikwen.mjs",
     "test:dienstblatt": "node werkzeuge/dienstpruefung.mjs --kurz && node tests/dienstblatt.mjs",

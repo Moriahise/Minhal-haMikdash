@@ -330,6 +330,21 @@ const dienst = {
       'Womit man umgeht: Nach Rambam (Schofar, Sukka weLulaw 7:23) mit dem Lulaw; im Talmud (Sukka 43b) ist strittig, ob mit dem Lulaw oder mit der Arawa.',
     ],
   },
+  'Tekiat Schofar': {
+    text: 'Im Mikdasch bläst man an Rosch HaSchana ein Schofar zwischen zwei silbernen Trompeten. Das Schofar tönt lang, die Trompeten kurz, denn das Gebot des Tages ist das Schofar. Dreimal Tekia, Terua, Tekia: nach Malchujot, nach Sichronot und nach Schofarot.',
+    stellen: [
+      ['Rosch HaSchana 3:3', 'ein Schofar in der Mitte, zwei Trompeten an den Seiten'],
+      ['Rosch HaSchana 4:1', 'im Mikdasch auch am Schabbat'],
+      ['Rosch HaSchana 4:5', 'nach welchen Berachot man bläst'],
+      ['Rosch HaSchana 4:9', 'drei Reihen zu je drei Tönen'],
+      ['Rosch HaSchana 27a', 'Schofar und Trompeten zusammen nur im Mikdasch'],
+      ['Rambam Schofar 1:1–2', 'das gebogene Horn eines Widders, dazu zwei Trompeten'],
+    ],
+    meinung: [
+      'Das Horn: Nach der Mischna das gerade eines Ja’el, mit Gold belegt; nach Rabbi Jehuda und Rambam das gebogene eines Widders (Rosch HaSchana 26b).',
+      'Rabbi Jochanan ben Nuri: Man bläst nach der Heiligung des Tages, nach Sichronot und nach Schofarot (Rosch HaSchana 4:5).',
+    ],
+  },
   'Magrefa-Signal': {
     text: 'Der Klang der Magrefa ruft die Levi’im zum Gesang. Zum Weinguss singen sie den Psalm des Tages. Zwei Kohanim blasen Tekia, Terua, Tekia auf silbernen Trompeten, und Ben Arsa schlägt die Zimbel. An jedem Abschnitt wirft sich das Volk nieder.',
     stellen: [
@@ -406,6 +421,19 @@ const dienst = {
     ],
     annahme: ['Der genaue Platz des Tauchbads über dem Wassertor ist nicht überliefert.'],
   },
+  'Musaf des Tages': {
+    text: 'Nach dem Wein des Tamid bringt er den Stier und die sieben Lämmer des Mussaf, noch in den goldenen Gewändern. Er schächtet, fängt das Blut auf und sprengt es selbst. Oben am Feuer reicht man ihm die Glieder, und er wirft sie hinein.',
+    stellen: [
+      ['Bamidbar 29:7–11', 'Stier, Widder, sieben Lämmer und ein Bock'],
+      ['Rambam Awodat Jom HaKippurim 4:1', 'Stier und Lämmer am Morgen, vor der zweiten Tewila'],
+      ['Joma 3:4', 'er schächtet das meiste, ein anderer vollendet'],
+      ['Tamid 7:3', 'man reicht ihm die Glieder'],
+    ],
+    meinung: [
+      'Wann der Mussaf dargebracht wird: So wie hier Rambam. Rabbi Elieser: mit den Widdern nach der dritten Tewila. Rabbi Akiwa: die Lämmer mit dem Tamid des Morgens, Stier und äußerer Bock mit dem des Nachmittags (Joma 7:3).',
+    ],
+    annahme: ['Dass andere enthäuten, zerlegen und die Glieder bis zu ihm tragen.'],
+  },
   'Tevila 2': {
     text: 'Zum zweiten Mal taucht er unter; in weißem Leinen spricht er das erste Bekenntnis. Er stützt beide Hände auf seinen Stier zwischen Ulam und Altar und bekennt für sich und sein Haus. Das Volk antwortet: »Baruch schem kewod malchuto leolam waed.«',
     stellen: [
@@ -462,10 +490,11 @@ const dienst = {
     meinung: ['Rabbi Elieser: Er bleibt an einem Platz stehen und erreicht von dort alle vier Ecken (Joma 5:5).'],
   },
   'Vidui 3': {
-    text: 'Über dem Bock für Asasel bekennt er für ganz Jisrael. Dann wird dieser in die Wüste geführt. Hören Kohanim und Volk den Namen aus seinem Mund, knien sie, werfen sich nieder und fallen auf ihr Angesicht.',
+    text: 'Über dem Bock für Asasel bekennt er für ganz Jisrael. Dann wird dieser in die Wüste geführt. Er nimmt die Fettteile von Stier und Bock heraus; ihr Fleisch trägt man hinaus und verbrennt es im Beit HaDeschen. Hören Kohanim und Volk den Namen aus seinem Mund, knien sie, werfen sich nieder und fallen auf ihr Angesicht.',
     stellen: [
       ['Joma 6:2', 'das dritte Bekenntnis und die Antwort des Volkes'],
       ['Joma 6:3–6', 'der Weg in die Wüste mit zehn Hütten'],
+      ['Joma 6:7', 'die Fettteile; das Fleisch zum Beit HaDeschen'],
       ['Wajikra 16:21–22', 'das Gebot'],
     ],
   },
@@ -477,9 +506,10 @@ const dienst = {
     ],
   },
   'Tevila 3': {
-    text: 'Nach der dritten Tewila bringt er in goldenen Gewändern die beiden Widder dar. Der eine ist sein eigener, der andere der des Volkes.',
+    text: 'Nach der dritten Tewila trägt er wieder Gold. Er bringt den Bock des Mussaf dar, dann seinen Widder und den des Volkes, darauf die Fettteile von Stier und Bock. Danach folgt das Tamid des Nachmittags.',
     stellen: [
       ['Joma 7:3', 'dritte Tewila, die beiden Widder'],
+      ['Rambam Awodat Jom HaKippurim 4:2', 'Bock, Widder, Fettteile, Tamid des Nachmittags'],
       ['Rambam Awodat Jom HaKippurim 2:2', 'die fünf Tewilot der Reihe nach'],
     ],
     meinung: [
@@ -497,7 +527,7 @@ const dienst = {
     text: 'Nach der fünften Tewila bringt er das Ketoret des Nachmittags dar und versorgt die Lampen. Danach bekommt er seine eigenen Kleider, und man begleitet ihn nach Hause. Weil er in Frieden herauskam, feiert er mit seinen Freunden.',
     stellen: [['Joma 7:4', 'fünfte Tewila, Ketoret und Lampen, Geleit nach Hause']],
     meinung: [
-      'Tamid des Nachmittags: Nach Rambam (Awodat Jom HaKippurim 2:2) wird er schon vor der vierten Tewila dargebracht; das Modell zeigt ihn bei der fünften.',
+      'Das Tamid des Nachmittags zeigt das Modell nach Rambam (Awodat Jom HaKippurim 4:2) schon vor der vierten Tewila.',
     ],
   },
 };

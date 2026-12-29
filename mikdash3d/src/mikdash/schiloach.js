@@ -20,7 +20,6 @@ import {
   chuldahoehe,
   chuldastufen,
   schiloachtiefe,
-  strassenhoehe,
 } from './masse.js';
 import { F, MARMOR, PFLASTER, QUADER, WASSER } from './stoffe.js';
 

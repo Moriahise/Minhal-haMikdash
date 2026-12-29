@@ -41,6 +41,8 @@ const ARTEN = [
     ['2026-05-21', 'Backen der zwei Brote'],
     ['2026-05-22', 'Schawuot'],
     ['2026-05-24', 'Bikkurim'],
+    ['2028-09-21', 'Rosch HaSchana', true],
+    ['2026-09-12', 'Rosch HaSchana am Schabbat'],
     ['2026-09-21', 'Jom Kippur', true],
     ['2026-03-04', 'Schekalim'],
     ['2026-03-19', 'Holz und Terumat HaLischka'],
@@ -204,6 +206,9 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
         for (let i = 0; i < v.length; i += 30) {
           const [a, b, c] = [0, 10, 20].map((o) => [v[i + o], v[i + o + 1], v[i + o + 2]]);
           if (Math.max(a[1], b[1], c[1]) < 0.5 || Math.min(a[1], b[1], c[1]) > 26) continue;
+          // Straße, Teich und Berge reichen weit über das Raster hinaus; was ganz draußen liegt, zählt nicht.
+          if (Math.max(a[0], b[0], c[0]) < X0 || Math.min(a[0], b[0], c[0]) > X0 + N * R) continue;
+          if (Math.max(a[2], b[2], c[2]) < Y0 || Math.min(a[2], b[2], c[2]) > Y0 + N * R) continue;
           const n = Math.ceil(Math.max(l(a, b), l(a, c)) / 0.4),
             k = Math.ceil(l(b, c) / 0.4);
           for (let u = 0; u <= n; u++) {
@@ -271,7 +276,8 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
         merke = (was, id, h) => {
           if (!ereignisse.has(was)) ereignisse.set(was, []);
           const l = ereignisse.get(was);
-          l.push([h * f, id]);
+          // Rund um den Beginn eines Dienstes wird zweimal abgetastet; dasselbe zählt nur einmal.
+          if (!l.some(([s, k]) => k === id && Math.abs(s - h * f) < 0.6)) l.push([h * f, id]);
         };
       let vor = new Map(),
         vorS = -1,
@@ -308,7 +314,8 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
             tisch = a.x > 134.5 && a.x < 140.5 && a.y > 107 && a.y < 111, // Marmortisch
             stein = a.x > 75.5 && a.x < 80.5 && a.y > 73 && a.y < 77, // Stein vor der Menora
             schritt = a.x > 138.7 && a.x < 141.5 && a.y > 90.9 && a.y < 91.5 && a.z > 21.8; // vom Sowew hinauf auf die Rampe (jachid.js)
-          if (!oben && !schritt) {
+          const leiter = a.id >= 3920 && a.id <= 3927 && a.x > 238 && a.x < 272; // an den Leuchtern (sukkot.js, leuchteroel)
+          if (!oben && !schritt && !leiter) {
             if (a.z < boden - 0.3) melde('im Boden', ev, a, h);
             // Ein liegendes Tier dreht sich um seine Fußlinie, ein getragenes oder hängendes ist wirklich über dem Boden.
             // Die zwei Lämmer von Schawuot werden mit den Broten gehoben und geschwungen (Menachot 5:6).
@@ -383,7 +390,7 @@ async function wirklich(page, iso, speed, ausfuehrlich) {
         const a = e.events[i].h * f,
           b = (e.events[i + 1]?.h ?? 24) * f;
         vorS = -1;
-        const lang = Math.min(b - a, /^Arava/.test(e.events[i].title) ? 1000 : dichtBis);
+        const lang = Math.min(b - a, /^Arava|^Tekiat Schofar/.test(e.events[i].title) ? 1000 : dichtBis);
         for (let S = a; S < a + lang; S += dicht) probe(S);
         for (let S = a + lang; S < b - 30; S += ruheTakt * (0.7 + ((S * 0.618) % 0.6))) {
           vorS = -1;
@@ -438,20 +445,25 @@ function einmaliges(name, r) {
       }
     },
     wellen = (l) => l.map((x) => x[0]).filter((s, i, a) => !i || s - a[i - 1] > 6).length;
+  // In der Stufe Ruhig dauern die zwei oder drei Mussafim so lange, dass man erst am Nachmittag bläst; gezählt wird in Echtzeit.
+  if (/^Rosch HaSchana/.test(name) && r.speed === 86400)
+    for (const id of [3990, 3991, 3992])
+      zahl('drei Reihen von Nr. ' + id, liste('Trumpet kohen', [id], beginnt(/^Tekiat Schofar/)).length, 3);
   if (r.speed === 86400) return fehler; // dort nur in Stichproben abgetastet
   // In der Stufe Ruhig wird fast der ganze Tag dicht abgetastet; hier zählt jedes Ereignis.
   if (name === 'Jom Kippur') {
     zahl('Terumat HaDeschen', liste('auf den Altar: machta_leer', [3500]).length, 1);
     je('Holz auf den Altar', liste('auf den Altar: holz'), von(3520, 3527));
-    zahl('Bekenntnisse mit je drei Verneigungen', wellen(liste('Prostrate kohen', [3964])), 9);
-    zahl('Kohlen vom Altar', liste('auf den Altar: machta', [3900]).length, 1);
-    zahl('Kaf und Pfanne herausgebracht', liste('gibt ab: machta,kaf', [3900]).length, 1);
+    zahl('Bekenntnisse mit je drei Verneigungen', wellen(liste('Prostrate kohen', [3964])), 10); // und einmal beim Los (Joma 39b)
+    zahl('Kohlen vom Altar: morgens, fürs Innerste, abends', liste('auf den Altar: machta', [3900]).length, 3);
+    zahl('Kaf und Pfanne abgelegt: morgens, herausgebracht, abends', liste('gibt ab: machta,kaf', [3900]).length, 3);
     zahl('Lose gezogen und gehoben', liste('Wave kohen_gadol_weiss', [3900]).length, 1);
-    // fünf Tewilot, viermal ins Innerste (Ketoret, Blut des Stiers, Blut des Bocks, Herausnahme), eigene Kleider, nach Hause
+    // fünf Tewilot, viermal ins Innerste (Ketoret, Blut des Stiers, Blut des Bocks, Herausnahme), eigene Kleider. Zu Hause kommt
+    // er erst nach dem dicht abgetasteten Teil an.
     zahl(
       'Tewilot und Gänge hinein',
       ['kohen_gadol', 'kohen_gadol_weiss', 'gelehrter'].reduce((n, k) => n + liste('weg ' + k, [3900]).length, 0),
-      11,
+      10,
     );
     return fehler;
   }

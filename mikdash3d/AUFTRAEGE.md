@@ -320,7 +320,12 @@ Trompeten auch an den Toren, beim Wasser und am Rüsttag des Schabbat, sechs Die
 **Nachtrag zu 5.6 d, am dritten Tempel ausgerichtet** (Auftrag vom 28. Dezember 2026): der Schiloach an seinem Ort mit der begehbaren
 Stufenstraße; das goldene Fass am Rüsttag als eigener Dienst und eigene Rolle; das Öl auf den Leitern der Leuchter mit der neuen
 Bewegung `Klettern`; drei Töne auf dem Altar als Entscheidung nach dem Rambam statt als Annahme; der Ort der sechs Töne als
-erschlossen bezeichnet, mit seinen zwei Zeugnissen. Als Nächstes 5.6 e, Rosch HaSchana und Jom Kippur.
+erschlossen bezeichnet, mit seinen zwei Zeugnissen.
+
+**Danach** 5.6 e: Rosch HaSchana und Jom Kippur (`mikdash/neujahr.js`, `mikdash/kippur.js`, `simulation/kippurtag.js`), fünf Rollen
+(`daten/neujahr.js`, `daten/kippur.js`), drei Dienstblätter (`mussaf-rosch-haschana`, `schofar-rosch-haschana`, `awodat-jom-kippur`), Karten,
+Lieder, Blicke und Plätze. `tests/kippur.mjs` prüft zehn Jahre: Reihenfolge, Gewänder, zehnmal Hände und Füße, jedes Tier einmal, fertig vor der
+Nacht. Als Nächstes 5.6 f, die Opfer der Pilger.
 
 **Berichtigung vom 28. Dezember 2026: Ausgießen und Trompeten.** Der Wein fällt in das vordere der zwei Löcher auf dem Jesod, der
 Rest des Blutes in das hintere (`masse.js`, `LOECHER`); vorher landete der Strahl gut zwei Ellen daneben. An Sukkot läuft es aus

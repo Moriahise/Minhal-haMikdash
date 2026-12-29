@@ -255,8 +255,10 @@ export const SAENGER = {
         ...(feste.has('rh')
           ? {
               titel: 'Das Lied zum Mussaf: Psalm 81',
-              dabei: 'An Rosch HaSchana singt ihr zum Mussaf »Harninu«, Psalm 81.',
+              dabei:
+                'An Rosch HaSchana singt ihr zum Mussaf »Harninu«, Psalm 81; neun Töne für alle Mussafim zusammen.',
               spruch: 'הַרְנִינוּ לֵאלֹקִים עוּזֵּנוּ',
+              quelle: 'Rosch HaSchana 30b; Rambam, Temidin 6:9; Klei HaMikdasch 7:5',
             }
           : rosch && schabbat
             ? {

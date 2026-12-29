@@ -1,4 +1,5 @@
 // Orte im Tempelbezirk und Ablauf eines Diensttags
+import { kippurtag } from './kippurtag.js';
 import './kalender.js'; // legt die Auswertungsreihenfolge fest – muss der erste Import bleiben
 import { DATA } from '../data/stammdaten.js';
 import {
@@ -297,24 +298,7 @@ function schedule(p) {
           'Yoma 1:8; Rambam Avodat Yom HaKippurim 4:1',
         ),
       );
-    DATA.checklisten.yomKippur.schritte.slice(2, 16).forEach((text, i) => {
-      const h = 3 + (i * (ss - 3)) / 14,
-        inner = [5, 6, 7, 12].includes(i),
-        site = inner
-          ? 'inner'
-          : /Parochet/.test(text)
-            ? 'heichal'
-            : /Torah/.test(text)
-              ? 'women'
-              : /Tevila 1 /.test(text)
-                ? 'altar' // nicht auf der Parwa, sondern über dem Wassertor (Joma 3:3; 19a); danach der Dienst des Morgens
-                : /Nacht/.test(text)
-                  ? 'moked'
-                  : /Tevila/.test(text)
-                    ? 'roofbath'
-                    : 'altar';
-      put(h, text.split(' – ')[0], site, text, DATA.checklisten.yomKippur.mekor, 'gadol');
-    });
+    for (const d of kippurtag(sr, ss)) put(d.h, d.title, d.site, d.desc, d.source, 'gadol');
   } else {
     const steps = DATA.checklisten.tamid.schritte;
     // An den Wallfahrtsfesten kommt so viel auf den Altar, dass man schon in der Nacht entascht: nach der Mischna ab der
@@ -440,6 +424,14 @@ function schedule(p) {
         'Sukka 4:5',
       );
   }
+  if (c.includes('rh'))
+    put(
+      sr + 3.4,
+      'Tekiat Schofar · mit zwei Chazozrot',
+      'women',
+      'Nach dem Mussaf, vor dem Tor Nikanor: in der Mitte das Schofar, an den Seiten zwei silberne Trompeten. Dreimal Tekia, Terua, Tekia; auch am Schabbat. Uhrzeit und Platz sind Annahmen.',
+      'Rosch HaSchana 3:3; 4:1; 4:9; Rambam Schofar 1:2',
+    );
   if (c.includes('shavuot')) {
     // Erst, was wegen des Tages kommt, dann, was wegen des Brotes kommt (Rambam, Temidin 9:9). Uhrzeiten: Annahme
     put(

@@ -1609,7 +1609,7 @@ function gegenstaende(b, sk, liste) {
     schofar: [
       'Trumpet',
       'handL',
-      (o) =>
+      (o) => {
         o.rohr(
           'p',
           [
@@ -1623,7 +1623,10 @@ function gegenstaende(b, sk, liste) {
           '#b89a6c',
           10,
           12,
-        ),
+        );
+        // Mit Gold belegt, aber nicht dort, wo der Mund anliegt (Rosch HaSchana 27a)
+        o.rohr('g', [[0, 0, 0.045], [0, 0, 0.085]], [0.0135, 0.0145], 0, 'gold', 12, 1); // prettier-ignore
+      },
       [0, 1.595, 0.12],
       [0.05, 0, 0],
     ],
@@ -2582,7 +2585,9 @@ const ROLLEN = {
 /** Wer welche Bewegung des Opferdienstes braucht: Der Eigentümer schwingt mit, der Kohen Gadol sprengt im Haus. */
 const DIENST = {
   kohen: ['Slaughter', 'Receive', 'Hold', 'Throw', 'Tenufa', 'Smear', 'Pour', 'Stossen', 'Schlagen', 'Klettern', 'ShoulderIdle'], // prettier-ignore
-  kohen_gadol_weiss: ['Sprengen', 'HornInnen', 'Pour'],
+  // An Jom Kippur schächtet, empfängt und sprengt er selbst (Rambam, Awodat Jom HaKippurim 1:2; 4:1).
+  kohen_gadol: ['Slaughter', 'Receive', 'Throw', 'Smear', 'Pour'],
+  kohen_gadol_weiss: ['Sprengen', 'HornInnen', 'Pour', 'Slaughter', 'Receive'],
   pilger: ['Tenufa', 'Slaughter', 'Hold', 'Ernten', 'ShoulderIdle', 'FluteWalk'], // »ein Jisrael schlachtet« (Pessachim 5:6); die Boten des Beit Din am Omer
 };
 const PROPS = {
@@ -2595,6 +2600,7 @@ const PROPS = {
     'fackel',
     'kaf',
     'chazozra',
+    'schofar',
     'sudar',
     'korb',
     'arawa',
@@ -2622,8 +2628,8 @@ const PROPS = {
     'basich_silber',
     'basich_gold',
   ],
-  kohen_gadol: ['kaf', 'gefaess', 'machta'],
-  kohen_gadol_weiss: ['kaf', 'gefaess', 'machta', 'rolle', 'misrak', 'blut', 'misrak_links'],
+  kohen_gadol: ['kaf', 'gefaess', 'machta', 'messer', 'misrak', 'blut', 'misrak_links', 'glied_kopf', 'glied_beine', 'glied_huefte', 'glied_brust', 'glied_seiten', 'basach', 'solet', 'chawitin', 'wein'], // prettier-ignore
+  kohen_gadol_weiss: ['kaf', 'gefaess', 'machta', 'rolle', 'misrak', 'blut', 'misrak_links', 'messer'],
   levi: ['kinor', 'nevel', 'chalil', 'zelazal', 'chazozra', 'fackel', 'korb', 'fackelhand', 'stab:wache'],
   pilger: [
     'korb',

@@ -162,6 +162,41 @@ const EIGENE = {
     for (let i = 0; i < 7; i++)
       for (let k = 0; k < 20; k++) m.quad(ring(i, k), ring(i + 1, k), ring(i + 1, k + 1), ring(i, k + 1), F.silber, SILBER); // prettier-ignore
   },
+  /** Das gebogene Horn des Widders, die schmale Öffnung am Ursprung; der goldene Ring sitzt hinter den Lippen (Rosch HaSchana 27a) */
+  schofar(m) {
+    const punkt = (u) => [
+        0.03 * sin(u * 5),
+        0.02 * u + 0.62 * max(0, u - 0.45) ** 1.6 * 1.7,
+        -1.15 * u + 0.25 * u ** 4,
+      ],
+      ring = (i, k) => {
+        const u = i / 14,
+          [x, y, z] = punkt(u),
+          r = 0.03 + 0.085 * u ** 1.4,
+          w = (k / 14) * 2 * PI,
+          neigt = max(0, u - 0.45) * 1.5;
+        return [x + r * cos(w), y + r * sin(w) * cos(neigt), z + r * sin(w) * sin(neigt)];
+      };
+    for (let i = 0; i < 14; i++)
+      for (let k = 0; k < 14; k++)
+        m.quad(ring(i, k), ring(i + 1, k), ring(i + 1, k + 1), ring(i, k + 1), i < 2 ? '#8a6a41' : i % 5 === 3 ? '#a5854f' : '#b8996a'); // prettier-ignore
+    m.beam([0.01, 0.002, -0.1], [0.02, 0.004, -0.2], 0.046, F.gold, 12, GOLDM);
+  },
+  /** Das Tuch des Segan, oben in der Hand gerafft und in Falten nach unten weit (Tamid 7:3) */
+  sudar(m) {
+    const punkt = (i, k) => {
+      const u = k / 12 - 0.5,
+        v = i / 12,
+        weit = 0.14 + 0.86 * v ** 0.7;
+      return [u * weit, 0.08 - 0.95 * v, (0.02 + 0.05 * v) * sin(u * 19 + v * 2)];
+    };
+    for (let i = 0; i < 12; i++)
+      for (let k = 0; k < 12; k++) {
+        const e = [punkt(i, k), punkt(i + 1, k), punkt(i + 1, k + 1), punkt(i, k + 1)];
+        m.quad(...e, '#f4efe4');
+        m.quad(...e.reverse(), '#ebe5d7');
+      }
+  },
   /** Der Löffel mit dem gehäuft vollen Basach darin (Tamid 5:4) */
   kaf_voll(m) {
     FORMEN.kaf(m);
@@ -458,6 +493,7 @@ const NACH_HALTUNG = {
   Receive: 'empfangen',
   Throw: 'sprengen',
   Pour: 'giessen',
+  Wave: 'schwenken',
   Prostrate: 'niederwerfen',
   Bless: 'segnen',
   Trumpet: 'blasen',
@@ -545,9 +581,12 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
     } else if (form.startsWith('pfanne')) {
       zeige(P(0.12, -0.62 + schwank, 1.55));
       arme(m, kamera, P(0, -0.66 + schwank, 0.95), P(0.13, -0.6 + schwank, 0.72), false, { griff: [true, true] });
-    } else if (form === 'chazozra') {
+    } else if (form === 'chazozra' || form === 'schofar') {
       zeige(P(0.3, -0.5 + schwank, 0.9), { kipp: -0.5 });
       arme(m, kamera, null, P(0.3, -0.52 + schwank, 1), false, { griff: [true, true] });
+    } else if (form === 'sudar') {
+      zeige(P(0.34, -0.36 + schwank, 1.2));
+      arme(m, kamera, null, P(0.34, -0.36 + schwank, 1.2), false, { griff: [true, true] });
     } else if (EINHAENDIG.has(form)) {
       const q = P(0.34, -0.62 + schwank, 1.25);
       zeige(q);
@@ -1350,6 +1389,15 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
       const w = weich(s / 1.5),
         hand = (k) => misch(P(k * 0.35, -0.9, 0.8), [auge[0] + r[0] * k * 0.2 + sin(d) * 1.15, auge[1] + 0.42, auge[2] + r[2] * k * 0.2 + cos(d) * 1.15], w); // prettier-ignore
       arme(m, kamera, hand(-1), hand(1), false);
+    },
+    /** Das Tuch hoch und hin und her (Tamid 7:3) */
+    schwenken() {
+      if (formen[0] !== 'sudar') return trage();
+      const hoch = weich(s / 0.8) * (1 - weich((v - 0.85) / 0.15)),
+        w = hoch * sin(s * 5.2),
+        q = P(0.3 + 0.3 * w, -0.36 + 0.34 * hoch - 0.06 * w * w, 1.2);
+      zeige(q, { roll: 0.75 * hoch * sin(s * 5.2 - 0.7), kipp: 0.15 * hoch * sin(s * 5.2 - 1.2) });
+      arme(m, kamera, null, q, false, { griff: [true, true] });
     },
     blasen() {
       const w = weich(min(s / 0.7, (schritt.dauer - s) / 0.7)),

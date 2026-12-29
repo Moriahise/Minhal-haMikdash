@@ -32,7 +32,13 @@ const KIJOR = {
   // Zwischen Misbeach und Ulam. Die Kamera dreht immer den kürzeren Weg: Mit yaw unter 1.19 führt er vom Kijor über
   // Osten hierher, sonst durch die Mauer des Ulam.
   TOR = { ziel: [118, 21, 70], abstand: 46, yaw: 1.12, pitch: 0.52, hoch: { ziel: [118, 22, 69], abstand: 48 } },
-  NORDWEST = { ziel: [140, 17, 50], abstand: 46, yaw: -0.65, pitch: 0.5 }, // Kohen Gadol an Jom Kippur
+  // Jom Kippur: sein Stier zwischen Ulam und Misbeach, die Böcke im Nordosten, der vierte Absatz vor dem Heichal und
+  // die Parochet von Osten her. Hinter die Parochet geht die Kamera nie.
+  STIERRING = { ziel: [136, 16, 44], abstand: 27, yaw: 0.6, pitch: 0.42, hoch: { abstand: 34 } },
+  STIER = { ziel: [134.4, 18, 57.6], abstand: 24, yaw: 2.6, pitch: 0.42, hoch: { abstand: 30 } },
+  LOSE = { ziel: [161, 18, 48.6], abstand: 25, yaw: -0.95, pitch: 0.42, hoch: { abstand: 32 } },
+  ABSATZ = { ziel: [121.6, 21, 81], abstand: 24, yaw: 1.1, pitch: 0.42, hoch: { abstand: 30 } },
+  PAROCHET = { wie: 'innen', ziel: [60, 23, 68], abstand: 26, yaw: 0.22, pitch: 0.26, hoch: { ziel: [58, 23, 68] } },
   STUFEN = { ziel: [114, 24, 70], abstand: 56, yaw: 0.8, pitch: 0.5, hoch: { abstand: 60, yaw: 1.15 } },
   DUCHAN = { ziel: [172, 18, 72], abstand: 34, yaw: 1.85, pitch: 0.4 },
   INNEN = { wie: 'innen', ziel: [79, 24, 69], abstand: 21, yaw: 1.12, pitch: 0.36, hoch: { ziel: [80, 24, 69] } },
@@ -68,6 +74,7 @@ const KIJOR = {
   SCHALE = { ziel: [138, 26, 89], abstand: 20, yaw: 1.95, pitch: 0.42, hoch: { abstand: 25 } },
   ARAWA = { ziel: [148, 18, 74], abstand: 78, yaw: -0.75, pitch: 0.72, hoch: { abstand: 92 } },
   MAUER = { wie: 'gesamt', ziel: [-102, 46, 387], abstand: 34, yaw: 2.35, pitch: 0.22, hoch: { abstand: 40 } },
+  SCHOFAR = { wie: 'nashim', ziel: [201, 17, 67.5], abstand: 21, yaw: 1.1, pitch: 0.16, hoch: { abstand: 26 } },
   VORLESUNG = { wie: 'nashim', ziel: [228, 9, 66], abstand: 46, yaw: 0.5, pitch: 0.45 };
 
 /** [Titelanfang, Blick, danach…]; »danach« ist [Sekunden nach Beginn, Blick], wenn der Dienst den Ort wechselt. */
@@ -77,11 +84,20 @@ const BLICKE = [
   [/^(Payis|Kriat Shma)/, KREIS],
   [/^Bringen des Tamid/, KIJOR],
   // Jom Kippur: das Leinentuch über dem Wassertor und über der Parwa, danach der Dienst, zu dem er umgekleidet kommt
-  [/^Tevila 1/, WASSERTOR, [84, RING_FRUEH], [117, ECKE_NO], [144, ECKE_SW], [172, INNEN]],
-  [/^Tevila 2/, PARWA, [70, NORDWEST]],
-  [/^Tevila 3/, PARWA, [70, RING_FRUEH], [110, HOF]],
-  [/^Tevila 4/, PARWA, [70, HOF]],
-  [/^Tevila 5/, PARWA, [70, RING_ABEND], [116, ECKE_NO], [139, ECKE_SW], [172, INNEN]],
+  [/^Tevila 1/, WASSERTOR, [64, RING_FRUEH], [110, ECKE_NO], [141, ECKE_SW], [185, FEUER], [230, TOR], [264, INNEN], [376, FEUER], [428, ECKE_SW]], // prettier-ignore
+  [/^Musaf des Tages/, STIERRING, [36, ECKE_NO], [70, ECKE_SW], [96, NORDEN], [890, FEUER], [1062, ECKE_SW]],
+  [/^Tevila 2/, PARWA, [62, STIER]],
+  [/^Goral/, LOSE],
+  [/^Vidui 2/, STIER, [82, ABSATZ]],
+  [/^Ketoret lifnai/, FEUER, [80, ABSATZ], [134, TOR]],
+  [/^Haza'at Dam HaPar/, ABSATZ, [12, TOR]],
+  [/^Shechitat Se'ir/, LOSE, [42, TOR]],
+  // Er steht im Heichal vor der Parochet, dann am goldenen Altar; danach gießt er den Rest an den westlichen Jesod.
+  [/^Haza'ot auf die Parochet/, PAROCHET, [86, INNEN], [164, ABSATZ]],
+  [/^Vidui 3/, LOSE, [110, STIER]],
+  [/^Tevila 3/, PARWA, [62, RING_FRUEH], [152, FEUER], [286, NORDEN], [620, FEUER], [694, ECKE_SW], [742, RING_ABEND], [792, ECKE_NO], [823, ECKE_SW], [850, NORDEN], [986, FEUER], [1036, ECKE_SW]], // prettier-ignore
+  [/^Tevila 4/, PARWA, [62, TOR]],
+  [/^Tevila 5/, PARWA, [62, FEUER], [176, TOR], [206, INNEN], [318, KIJOR], [360, HOF]],
   [/^Dishun/, TOR, [38, INNEN]],
   [/^Shechitat HaTamid/, RING_FRUEH, [42, ECKE_NO], [62, ECKE_SW], [97, ZURUECK]],
   [/^Tamid · Nachmittag/, RING_ABEND, [28, ECKE_NO], [47, ECKE_SW], [82, ZURUECK]],
@@ -123,6 +139,7 @@ const BLICKE = [
     [812, EMPFANG],
   ],
   [/^Arava/, ARAWA],
+  [/^Tekiat Schofar/, SCHOFAR],
   [/^Erev Shabbat ·/, MAUER],
   [/^Hatavat 2/, NORDEN, [50, INNEN]], // danach bleibt sie drinnen, hinaus führte der Flug durch die Mauer
   [/^Haktarat Ketoret/, KIJOR, [52, TOR], [69, INNEN]],
@@ -130,9 +147,6 @@ const BLICKE = [
   [/^Birkat Kohanim/, STUFEN],
   [/^(Ha'ala'at|Darbringung)/, RAMPE],
   [/Shir shel Yom/, DUCHAN],
-  // Jom Kippur: Hinter die Parochet geht die Kamera nie; man sieht den Kohen Gadol im Hof.
-  [/^(Goral|Vidui|Haza'|Shechitat Se'ir)/, NORDWEST],
-  [/^Ketoret lifnai/, KIJOR],
   [/^Kriat HaTorah/, VORLESUNG],
 ];
 /**

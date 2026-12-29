@@ -4,19 +4,27 @@ import { Mesh3D } from '../scene/mesh3d.js';
 import { human3 } from '../scene/figuren3d.js';
 import { animal3 } from '../scene/stadt3d.js';
 import { sunlight } from '../simulation/tagesablauf.js';
-import { gewandJomKippur, tier3 } from '../scene/agenten.js';
+import { tier3 } from '../scene/agenten.js';
 import { plan, sim } from '../simulation/engine.js';
 import { GASIT } from './kammern.js';
 import { ALTAR, ASARA, HOEHE, standhoehe } from './masse.js';
-import { BODEN, plaetzeDerMikwe, zeichneTuch } from './mikwen.js';
 import { fackelflamme } from '../scene/fackel.js';
 import { aufWeg, laenge } from './handlung.js';
-import { WACHT, baueTageslauf, zeigeMussaf, zeigeOmer, zeigeSchawuot, zeigeSukkot, zeigeTamid } from './tageslauf.js';
+import {
+  WACHT,
+  baueTageslauf,
+  zeigeMussaf,
+  zeigeOmer,
+  zeigeSchawuot,
+  zeigeKippur,
+  zeigeSchofar,
+  zeigeSukkot,
+  zeigeTamid,
+} from './tageslauf.js';
 import { istGeschnitten, zeigeFeld } from './feld.js';
 import { leuchterflammen } from './sukkot.js';
 import { zeigePessach } from './pessach.js';
 import { zeigeLehre } from './blutlehre.js';
-import { parochetspur, zeichneStaender } from './innenblut.js';
 import { lage as geraetelage } from './geraete.js';
 import { POSTEN } from '../dienste/nachtwache.js';
 import { ORTE } from '../dienste/schema.js';
@@ -527,6 +535,7 @@ const SZENEN = [
       leviim(false);
     },
   ],
+  [/^Tekiat Schofar/, () => zeigeSchofar({ m, steh, tier, kammern }, t)],
   [/Shir shel Yom|Hallel|Korban Pesach/, (ev) => gesang(ev)],
   [
     /^Nisuch HaMayim|^Arava|^Erev Shabbat ·|^Millui HeChavit/,
@@ -772,94 +781,6 @@ function simcha() {
   });
 }
 
-// ---------- Jom Kippur (Joma 1–7) ----------
-function jomKippur(ev, liste) {
-  const w = gewandJomKippur(liste, ev),
-    kg = (x, y, o = {}) => steh(3900, x, y, { role: 'gadol', weiss: w, ...o }),
-    d = ev.desc;
-  if (/Wachbleiben/.test(d)) {
-    // Die Ältesten lesen und lernen mit ihm; er steht auf dem Pflaster (Joma 1:6–7)
-    steh(3901, 121, 121, { role: 'scholar', dreh: OST });
-    kreis(3910, 7, 121, 121, 4.4, (i) => ({
-      role: i % 2 ? 'scholar' : 'priest',
-      prop: i % 4 === 1 ? 'rolle' : undefined,
-      clip: i % 4 === 1 ? 'CarryIdle' : 'Idle',
-    }));
-  } else if (/^Tevila/.test(ev.title) && !/Kaf/.test(d)) {
-    // Dach der Parwa, beim ersten Mal über dem Wassertor (Joma 3:3; 19a). Ein Leinentuch zwischen ihm und dem Volk (3:4, 3:6)
-    const ort = /^Tevila 1$/.test(ev.title) ? 'majim' : 'parwa',
-      P = plaetzeDerMikwe(ort, kammern);
-    zeichneTuch(m, ort, kammern, 1);
-    for (const [i, wo] of ['eins', 'zwei'].entries()) {
-      const [x, y, dreh] = P[wo];
-      steh(3902 + i, x, y, { z: BODEN[ort], dreh });
-    }
-    const [x, y] = P.gadolBecken;
-    m.label('tewila', 'Tewila & Kiddusch Jadajim weRaglajim', x, y, BODEN[ort] + 10, 'mikdash', 'mikwe-' + ort);
-  } else if (/Goral/.test(d)) {
-    // Im Osten des Hofs, nördlich des Altars: Segan rechts, Haupt des Beit Aw links (Joma 3:9)
-    kg(166, 48, { clip: 'Work', dreh: WEST });
-    m.box(164.2, 47.4, HOEHE.kohanim, 1, 1.2, 1.9, '#d9a531', 5);
-    for (const s of [-1, 1]) {
-      tier('goat', 3 + s, 161, 48 + s * 2.4, OST);
-      steh(3903 + s, 166.4, 48 + s * 2.6, { dreh: WEST });
-    }
-  } else if (/Vidui [12]/.test(d) || (/Tevila 2/.test(d) && w)) {
-    // Der Stier steht zwischen Ulam und Altar, Haupt nach Süden; der Kohen Gadol im Osten, Blick nach Westen (Joma 3:8)
-    tier('cattle', 1, 129.4, 56.6, SUED);
-    kg(131.4, 58.2, { clip: 'Work', dreh: WEST });
-    niederwerfen = (t % 16) / 16 || 0.001;
-  } else if (ev.site === 'inner') {
-    // Niemand sonst ist im Heichal oder zwischen Ulam und Altar (Wajikra 16:17; Kelim 1:9); das Innerste bleibt verhüllt.
-    reihe(3930, 24, (id, i) =>
-      steh(id, 167.4 + (i % 2) * 2, 34 + Math.floor(i / 2) * 5.2, {
-        clip: 'Pray',
-        dreh: WEST,
-      }),
-    );
-  } else if (/Haza.ot auf die Parochet/.test(d)) {
-    // Außen gegen die Parochet: einmal nach oben und siebenmal nach unten (Joma 5:4)
-    const u = t % 24;
-    kg(51.6, M, { clip: 'Sprengen', seit: Math.min(19.19, u) % 2.4, prop: 'misrak_links', dreh: WEST });
-    parochetspur(m, 1, Math.min(8, Math.floor((u + 0.65) / 2.4)));
-    zeichneStaender(m, 0, false);
-    zeichneStaender(m, 1, true);
-  } else if (/Vidui 3/.test(d)) {
-    tier('goat', 1, 168, 52, WEST);
-    m.ellipsoid(169, 52, HOEHE.kohanim + 2.35, 0.3, 0.3, 0.1, '#c0262b', 8, 4); // Zunge aus karmesinroter Wolle
-    kg(166, 52, { clip: 'Work', dreh: OST });
-    steh(3907, 170.6, 53.6, { role: 'visitor', frau: false, dreh: WEST });
-    niederwerfen = (t % 16) / 16 || 0.001; // Joma 6:2: Sie knien, werfen sich nieder und fallen auf ihr Angesicht
-  } else if (/Kriat HaTorah/.test(d)) {
-    kg(236, M, { clip: 'CarryIdle', prop: 'rolle', dreh: OST });
-    reihe(3930, 5, (id, i) =>
-      steh(id, 233 - (i % 2) * 2, M - 6 + i * 3, {
-        role: i % 2 ? 'scholar' : 'priest',
-        dreh: OST,
-      }),
-    );
-    reihe(3940, 48, (id, i) =>
-      steh(id, 246 + Math.floor(i / 12) * 4, M - 20 + (i % 12) * 3.6, {
-        role: 'visitor',
-        frau: false,
-        dreh: WEST,
-        clip: 'Idle',
-      }),
-    );
-  } else {
-    kg(149, 88, { clip: 'Carry', prop: 'gefaess', dreh: NORD });
-    altardienst(3);
-  }
-  reihe(3960, 14, (id, i) =>
-    steh(id, 112 + i * 2.4 + 16, 128, {
-      dreh: NORD,
-      clip: niederwerfen ? 'Prostrate' : 'Idle',
-      phase: niederwerfen || undefined,
-      takt: niederwerfen ? 0 : undefined,
-    }),
-  );
-}
-
 /** Ab dieser Stufe (Sekunden je Tag) läuft der Dienst in wirklicher Zeit: Echtzeit und Ruhig. */
 export const WIRKLICH = 8640;
 /**
@@ -900,7 +821,7 @@ export function baueDienst(zeit, ev, liste, lage = 'mischna', uhr = sim, lehre =
     asche: /Terumat HaDeshen/.test(ev.title),
     kijor: tag || /Terumat HaDeshen|Sidur|Payis/.test(ev.title),
   });
-  if (jk) jomKippur(ev, liste);
+  if (jk) zeigeKippur({ m, steh, tier, kammern }, t, liste.filter((e) => e.type === 'gadol').indexOf(ev));
   else (SZENEN.find(([r]) => r.test(ev.title)) || SZENEN.find(([r]) => r.test('Korbanot Yachid')))[1](ev);
   if (tag) {
     pilger(feier ? 120 : 64);
