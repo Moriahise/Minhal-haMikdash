@@ -71,13 +71,13 @@ function ohr(b, stoff, von, ri, hohl, lang, breit, aussen, innen) {
       (u, v) => {
         const s = (u - 0.5) * 2,
           w = breit * sqrt(max(0, sin(PI * min(1, 0.16 + v * 0.84)))) * (1 - 0.25 * v),
-          t = breit * 0.75 * (s * s - 1) * (1 - 0.6 * v) - dick * breit * 0.16 * (1 - s * s) * (1 - v);
+          t = breit * 0.91 * (s * s - 1) * (1 - 0.6 * v) - dick * breit * 0.16 * (1 - s * s) * (1 - v);
         return von.map((x, i) => x + d[i] * lang * v + q[i] * s * w + h[i] * t);
       },
       6,
       8,
       fest('head'),
-      dick ? aussen : innen,
+      dick ? aussen : (p, u, v) => (abs(u - 0.5) > 0.32 || v > 0.88 ? aussen : innen),
       { zu: false, umkehr: !!dick },
     );
 }
@@ -240,17 +240,19 @@ export function tier(b, { L, H, k, art, schmuck, rot, gehoernt }) {
         zl = z / L;
       if (schaf) {
         const l = locke(a, z / L);
-        return grau((nah ? 0.83 + 0.15 * l : 0.89) - 0.1 * unten, 1);
+        return grau((nah ? 0.8 + 0.2 * l : 0.89) - 0.1 * unten, 1);
       }
       let g = 0.93 + 0.035 * sin(a * 3 + zl * 17) + 0.03 * sin(zl * 41 + a * 5);
       if (esel) {
         // Aalstrich und Schulterkreuz, heller Bauch
-        g = 0.86 + 0.14 * unten;
+        g = 0.81 + 0.19 * unten;
         g -= 0.42 * glocke(sin(a), 1, 0.012) * stufe(-0.5, -0.45, zl);
         g -= 0.36 * glocke(zl, 0.3, 0.022) * stufe(-0.2, 0.2, sin(a));
       }
       if (rind) g -= 0.1 * unten * (rot ? 0 : 1) + 0.1 * stufe(0.38, 0.52, zl) * (rot ? 0 : 1);
-      if (ziege) g -= 0.16 * glocke(sin(a), 1, 0.05);
+      if (ziege) g -= 0.2 * glocke(sin(a), 1, 0.065);
+      // Schulter und Flanke. Die Para behält ihre durchgehende rote Fellfarbe.
+      if (!rot) g -= 0.077 * glocke(zl, 0.19, 0.117) * glocke(sin(a), -0.24, 0.6);
       return grau(g, rot ? 1 : 0.8);
     };
   schlauch(
@@ -275,11 +277,12 @@ export function tier(b, { L, H, k, art, schmuck, rot, gehoernt }) {
       const zl = v - 0.5;
       // Schulterblatt und Keule treten hervor
       const seite = glocke(sin(a), -0.32, 0.55) * (glocke(v, 0.63, 0.08) + 1.15 * glocke(v, 0.25, 0.085));
-      if (schaf) return (nah ? 0.1 : 0.04) * (locke(a, zl * 1.1) - 0.3) * stufe(1, 0.86, v) + 0.04 * seite;
-      const rest = rind || esel ? 0.17 * seite : 0.16 * seite;
+      if (schaf) return (nah ? 0.135 : 0.04) * (locke(a, zl * 1.1) - 0.3) * stufe(1, 0.86, v) + 0.04 * seite;
+      const flanke = glocke(v, 0.43, 0.15) * glocke(sin(a), 0, 0.56),
+        rest = (rind || esel ? 0.18 : 0.16) * seite - flanke * (0.05 + 0.012 * cos(86 * v + sin(a) * 3));
       // Wamme des Rinds, Rippen und Flanke nur angedeutet, Zotteln der Ziege
-      if (rind) return rest + 0.16 * glocke(sin(a), -1, 0.06) * glocke(v, 0.78, 0.13);
-      return rest + (ziege ? 0.04 * abs(sin(a * 6 + v * 7)) * stufe(0.2, -0.7, sin(a)) : 0);
+      if (rind) return rest + 0.2 * glocke(sin(a), -1, 0.08) * glocke(v, 0.78, 0.13);
+      return rest + (ziege ? 0.065 * abs(sin(a * 6 + v * 7)) * stufe(0.2, -0.7, sin(a)) : 0);
     },
     schaf ? 4 : 3,
     4,
@@ -295,16 +298,24 @@ export function tier(b, { L, H, k, art, schmuck, rot, gehoernt }) {
     nah ? 26 : 16,
     h,
     (p, a, v) => {
+      const s = sin(a);
+      if (abs(s + 0.47) < 0.095 && v > 0.68) return rot ? '#ad705e' : '#715449';
       if (v > (esel ? 0.72 : 0.84)) return maul;
-      // Maulspalte und Augengegend dunkler
-      return abs(sin(a) + 0.42) < 0.12 && v > 0.62 ? '#a08c7c' : gesicht;
+      if (rot) return gesicht;
+      // Schatten am Augenrand, dunkler Nasenrücken der Ziege, hellere Eselsbrille
+      if (abs(v - 0.37) < 0.096 && abs(s - 0.28) < 0.36) return esel ? '#fff9ed' : schaf ? '#ab9481' : '#c6afa0';
+      if (ziege && v > 0.31 && s > 0.48 && s < 0.92) return '#a39380';
+      return s < -0.75 ? '#cab7a4' : gesicht;
     },
     (a, v) =>
-      -0.05 * glocke(abs(cos(a)), 1, 0.3) * glocke(v, 0.36, 0.09) + 0.05 * glocke(sin(a), 0.45, 0.25) * glocke(v, 0.27, 0.07), // prettier-ignore
+      -0.083 * glocke(sin(a), 0.28, 0.29) * glocke(v, 0.37, 0.082) +
+      0.089 * glocke(sin(a), 0.61, 0.26) * glocke(v, 0.33, 0.095) +
+      0.068 * glocke(sin(a), -0.16, 0.41) * glocke(v, 0.46, 0.094) -
+      0.09 * glocke(sin(a), -0.47, 0.09) * stufe(0.65, 0.77, v),
   );
   if (schaf)
     b.kugel('gewand', [0, H * 1.045, L * 0.572], [k * 0.4, k * 0.36, k * 0.4], h, '#f2eee6', 18, 12, (p) => {
-      const l = 0.94 + 0.16 * locke(Math.atan2(p[2], p[0]), p[1] * 0.25);
+      const l = 0.92 + 0.2 * locke(Math.atan2(p[2], p[0]), p[1] * 0.25);
       return p.map((q) => q * l);
     });
   for (const x of [-1, 1]) {
@@ -312,15 +323,28 @@ export function tier(b, { L, H, k, art, schmuck, rot, gehoernt }) {
       an = (v) => mass([weich(K, v)])[0],
       [ay, az, ar] = an(0.37);
     if (nah) {
-      b.kugel('auge', [x * ar * 0.9, ay + k * 0.1, az], [k * 0.05, k * 0.068, k * 0.08], h, '#1c1410', 9, 7);
+      // Querovale Pupille mit irisfarbenem Saum und kleinem Glanz an der Hornhaut.
+      const auge = ay + k * 0.1;
+      b.kugel(
+        'auge',
+        [x * ar * 0.916, auge, az],
+        [k * 0.055, k * 0.062, k * 0.086],
+        h,
+        ([px, py, pz]) => {
+          if (py > auge + k * 0.031 && x * px > ar * 0.99 && pz > az) return '#c7ae89';
+          return abs(py - auge) < k * 0.021 && abs(pz - az) < k * 0.064 ? '#130d0a' : ziege ? '#a5793f' : '#563722';
+        },
+        10,
+        8,
+      );
       // Lider: schmaler Wulst um das Auge
       b.rohr(
         'fest',
         Array.from({ length: 9 }, (_, i) => {
           const w = (i / 8) * 2 * PI;
-          return [x * (ar * 0.93 + k * 0.004), ay + k * 0.1 + sin(w) * k * 0.072, az + cos(w) * k * 0.092];
+          return [x * (ar * 0.943 + k * 0.004), ay + k * 0.1 + sin(w) * k * 0.064, az + cos(w) * k * 0.092];
         }),
-        [k * 0.016],
+        [k * 0.014],
         h,
         rot ? '#8f3c28' : esel ? '#e9e3d8' : '#6d5b4d',
         5,
@@ -329,12 +353,13 @@ export function tier(b, { L, H, k, art, schmuck, rot, gehoernt }) {
       const [ny, nz, nr] = an(rind ? 0.89 : 0.9);
       b.kugel(
         'fest',
-        [x * nr * 0.55, ny + k * 0.07, nz + k * 0.055],
-        [k * 0.032, k * 0.042, k * 0.03],
+        [x * nr * 0.68, ny + k * 0.078, nz + k * 0.066],
+        [k * 0.052, k * 0.031, k * 0.045],
         h,
-        rot ? '#6b2c1e' : '#3c2f29',
-        7,
+        (p, u, v) => (rot ? '#602312' : v > 0.77 ? '#4a3228' : '#211815'),
+        8,
         5,
+        ([a, c, d]) => [a, c + x * a * 0.49, d - x * a * 0.58],
       );
     }
     const [oy, oz, or] = an(0.15);
@@ -370,7 +395,7 @@ export function tier(b, { L, H, k, art, schmuck, rot, gehoernt }) {
             r = k * (0.46 - 0.2 * u);
           return [x * k * (0.17 + 0.52 * u ** 0.8), oy + k * 0.02 + Math.sin(w) * r, oz - k * 0.12 + Math.cos(w) * r];
         }),
-        Array.from({ length: 7 }, (_, i) => k * (0.15 - 0.021 * i)),
+        Array.from({ length: 7 }, (_, i) => k * (0.15 - 0.021 * i) * (1 + 0.08 * cos(PI * i))),
         h,
         (p, u, v) => (Math.floor(v * 30) % 2 ? '#a08b6c' : '#85714f'),
         8,
@@ -429,7 +454,7 @@ export function tier(b, { L, H, k, art, schmuck, rot, gehoernt }) {
           ],
           nah ? 9 : 6,
           fest(v + '2' + s),
-          rot ? '#8a3f2a' : '#3f362e',
+          (p) => (rot ? '#8a3f2a' : p[1] > H * 0.04 ? '#675747' : p[1] < H * 0.012 ? '#302924' : '#493c32'),
           { unterteil: 1 },
         );
     }

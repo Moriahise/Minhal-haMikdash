@@ -61,8 +61,8 @@ function relief(x, y, w) {
       glocke(a, 0.0125, 0.0055) * glocke(y, -0.0345, 0.0075) * 0.0075 * n +
       glocke(a, 0, 0.02) * glocke(y, -0.026, 0.02) * 0.003;
   const brau = glocke(y, 0.0205, 0.0085) * stufe(0.062, 0.03, a) * (w ? 0.0022 : 0.0048),
-    hoehle = glocke(a, 0.0315, 0.0165) * glocke(y, 0.003, 0.0105) * 0.0098 + glocke(a, 0.0135, 0.007) * glocke(y, 0.004, 0.011) * 0.0045, // prettier-ignore
-    wange = glocke(a, 0.046, 0.018) * glocke(y, -0.017, 0.014) * 0.0042,
+    hoehle = glocke(a, 0.0265, 0.0145) * glocke(y, 0.003, 0.0095) * 0.0109 + glocke(a, 0.0135, 0.007) * glocke(y, 0.004, 0.011) * 0.0045, // prettier-ignore
+    wange = glocke(a, 0.046, 0.018) * glocke(y, -0.017, 0.014) * 0.0052,
     hohl = glocke(a, 0.044, 0.016) * glocke(y, -0.05, 0.016) * (w ? 0.001 : 0.0026);
   // Mund: Rinne, Ober- und Unterlippe, Spalt, Kinn
   const mund = stufe(w ? 0.0225 : 0.0265, w ? 0.009 : 0.011, a),
@@ -74,7 +74,18 @@ function relief(x, y, w) {
       glocke(a, 0, 0.0035) * glocke(y, -0.05, 0.005) * 0.0012,
     kinn =
       glocke(a, 0, 0.018) * glocke(y, -0.1, 0.013) * 0.0065 - glocke(a, 0, 0.02) * glocke(y, -0.083, 0.006) * 0.0025;
-  return nase + brau - hoehle + wange - hohl + mundform + kinn;
+  // Unterlid, Wangenbogen und die Falte vom Nasenflügel zum Mundwinkel
+  const lid = glocke(a, 0.032, 0.015) * glocke(y, -0.0065, 0.0045) * 0.0026,
+    falte = glocke(a, 0.019 + 0.31 * (-y - 0.037), 0.0033) * glocke(y, -0.049, 0.016),
+    nasenloch = glocke(a, 0.008, 0.004) * glocke(y, -0.041, 0.0027);
+  // Die Haut am inneren Augenwinkel muss hinter dem beweglichen Lid liegen.
+  const knochen = nase + brau - hoehle + wange - hohl + mundform + kinn + lid - 0.0016 * falte - 0.003 * nasenloch,
+    auge = Math.hypot(a - AUGE.x, (y - (AUGE.y - MITTE[1])) * 1.48);
+  if (auge >= 0.018) return knochen;
+  const [breite, tiefe] = ring(y),
+    hauttiefe = MITTE[2] + tiefe * sqrt(max(0, 1 - (a / breite) ** 2)),
+    hinterLid = AUGE.z + 0.0077 - 0.0045 * (auge / 0.013) ** 2;
+  return mische(knochen, hinterLid - hauttiefe, stufe(0.018, 0.01, auge));
 }
 /** Haut des Gesichts vorn: Tiefe an der Stelle (x, y über der Mitte) */
 export function haut(x, y, w = false) {
@@ -103,7 +114,7 @@ export function kopf(b, { bart = 0, frau = false }) {
   const K = () => [['head', 1]],
     nah = b.detail === 1,
     [, my, mz] = MITTE,
-    zeilen = 42,
+    zeilen = 46,
     // Frauengesicht: unter der Nase kürzer und schmaler
     kurz = (y) => (frau && y < -0.03 ? -0.03 + (y + 0.03) * 0.88 : y),
     lang = (y) => (frau && y < -0.03 ? -0.03 + (y + 0.03) / 0.88 : y),
@@ -136,7 +147,7 @@ export function kopf(b, { bart = 0, frau = false }) {
         z = s > 0 ? vo * s + relief(x, nah || y < -0.076 ? y : max(-0.05, y), frau) * stufe(0.02, 0.45, s) : hi * s;
       return [x * schmal(y), my + kurz(y), mz + z];
     },
-    44,
+    48,
     zeilen,
     K,
     ([x, yy, z]) => {
@@ -145,13 +156,16 @@ export function kopf(b, { bart = 0, frau = false }) {
         vorn = stufe(0.03, 0.07, z - mz),
         // Vertiefungen dunkler, Wangen und Nase durchblutet, Lippen rot
         tief = vorn * ((nah ? 0.2 : 0.5) * glocke(a, 0.03, 0.016) * glocke(y, 0.006, 0.01) + (nah ? 0.3 : 0) * glocke(a, 0.0065, 0.004) * glocke(y, -0.0435, 0.003) + 0.12 * glocke(a, 0, 0.022) * glocke(y, -0.0835, 0.005)) + 0.18 * stufe(-0.1, -0.121, y), // prettier-ignore
-        rot = vorn * (0.045 * glocke(a, 0.045, 0.02) * glocke(y, -0.024, 0.017) + 0.05 * glocke(a, 0, 0.012) * glocke(y, -0.03, 0.01)), // prettier-ignore
+        rot = vorn * (0.091 * glocke(a, 0.045, 0.02) * glocke(y, -0.024, 0.017) + 0.084 * glocke(a, 0, 0.012) * glocke(y, -0.03, 0.01)), // prettier-ignore
         breit = frau ? 0.0045 : 0,
         lippe = vorn * stufe(0.027 - breit, 0.02 - breit, a) * stufe(-0.0555, -0.0585, y) * stufe(-0.0765, -0.0735, y),
         spalt = vorn * stufe(0.027 - breit, 0.023 - breit, a) * glocke(y, -0.0645, 0.0016),
-        h = 1 - tief;
+        // Kühle Augenhöhlen, wärmere Schläfen, Schatten unter der Kopfbedeckung
+        augenring = glocke(a, 0.031, 0.019) * glocke(y, -0.007, 0.006),
+        nasenloch = glocke(a, 0.0075, 0.0046) * glocke(y, -0.041, 0.003),
+        h = 1 - tief - vorn * (0.1 * augenring + 0.52 * nasenloch + 0.16 * stufe(0.029, 0.063, y));
       const k = [h, h * (1 - rot), h * (1 - rot * 1.1)].map((q, i) =>
-        mische(q, [0.86, 0.66, 0.63][i], lippe * (nah ? 0.75 : 0.25)),
+        mische(q, [0.8, 0.56, 0.54][i], lippe * (nah ? 0.75 : 0.25)),
       );
       return hex(...k.map((q) => q * (1 - spalt * (nah ? 0.55 : 0))));
     },
@@ -200,11 +214,11 @@ export function kopf(b, { bart = 0, frau = false }) {
     // Auge: Pupille, Iris, Rand der Iris, Weiß; die Reihen liegen genau auf den Farbgrenzen
     const RINGE = [
       [0, '#0d0907'],
-      [0.17, '#0d0907'],
-      [0.2, '#5a3d28'],
-      [0.38, '#7b5535'],
+      [0.18, '#090604'],
+      [0.23, '#4d3021'],
+      [0.37, '#875e39'],
       [0.43, '#2a1c14'],
-      [0.48, '#e9e0d6'],
+      [0.49, '#e0cfbd'],
       [0.9, '#e6d9cf'],
       [1.35, '#d3b9ad'],
     ];
@@ -220,7 +234,12 @@ export function kopf(b, { bart = 0, frau = false }) {
       16,
       RINGE.length - 1,
       K,
-      (p, u, v) => RINGE[Math.round(v * (RINGE.length - 1))][1],
+      (p, u, v) => {
+        const i = Math.round(v * (RINGE.length - 1));
+        if (i === 2 && u === 0.125) return '#f2e6d3';
+        if (i === 3 && u < 0.5) return '#452c1d';
+        return RINGE[i][1];
+      },
     );
     for (const oben of [true, false])
       b.flaeche(
@@ -237,9 +256,9 @@ export function kopf(b, { bart = 0, frau = false }) {
       'haar',
       (u, v) => {
         const s = 0.011 + v * 0.04,
-          mitte = (frau ? 0.0268 : 0.0242) + (frau ? 0.0042 : 0.0022) * sin(v * PI * 0.72) - 0.0068 * stufe(0.55, 1, v),
+          mitte = (frau ? 0.023 : 0.0178) + (frau ? 0.0042 : 0.0022) * sin(v * PI * 0.72) - 0.0068 * stufe(0.55, 1, v),
           d = (frau ? 0.0018 : 0.0037) * (1 - 0.8 * v ** 2) * stufe(-0.3, 0.3, v);
-        return auf(x * s, mitte + (u - 0.5) * 2 * d, 0.0016 * sin(u * PI) + 0.0007);
+        return auf(x * s, mitte + (u - 0.5) * 2 * d, 0.001 * sin(u * PI) + 0.00065);
       },
       4,
       14,
@@ -249,25 +268,39 @@ export function kopf(b, { bart = 0, frau = false }) {
     );
   }
   if (bart) {
-    const n = nah ? 50 : 20,
+    const n = nah ? 68 : 20,
       WEIT = 1.62,
-      strang = (u) => zufall(Math.round(u * 50));
+      // Stetig zwischen den Strähnen interpolieren, damit die Normalen ihnen folgen.
+      strang = (u) => {
+        const t = u * n,
+          i = Math.floor(t);
+        return mische(zufall(i), zufall(i + 1), t - i);
+      };
     // Vollbart: folgt der Haut, hängt unter dem Kinn frei; jede Spalte ist eine Strähne
     b.flaeche(
       'haar',
       (u, v) => {
-        const a = (u - 0.5) * 2 * WEIT,
+        const welle = sin(17 * u + 13 * v) + 0.4 * sin(85 * u + 17 * v),
+          a = (u - 0.5) * 2 * WEIT + 0.027 * welle * v,
           q = abs(a) / WEIT,
           st = strang(u),
           // Oberer Rand: unter der Unterlippe, neben dem Mund hinauf zur Wange, dann zur Schläfe
-          oben = -0.0795 + 0.03 * stufe(0.14, 0.34, q) + 0.022 * stufe(0.45, 0.8, q) + 0.036 * stufe(0.8, 1, q),
-          unten = -0.112 - bart * 0.06 * cos(a * 0.62) ** 1.4 * (0.93 + 0.14 * st + 0.08 * sin(u * 37)) - 0.003 * st,
+          oben =
+            -0.0795 +
+            0.004 * (st - 0.5) +
+            0.03 * stufe(0.14, 0.34, q) +
+            0.022 * stufe(0.45, 0.8, q) +
+            0.036 * stufe(0.8, 1, q),
+          unten =
+            -0.112 -
+            bart * 0.054 * max(0, cos(a * 0.72)) ** 1.55 * (0.84 + 0.21 * st + 0.085 * sin(u * 37)) -
+            0.003 * st,
           y = oben + (unten - oben) * v,
           yr = max(y, -0.084),
           frei = max(0, -0.084 - y), // unter dem Kinn
           [br, vo] = ring(yr),
-          eng = 1 - 2.6 * frei - 9 * frei * frei,
-          dick = 0.0012 + (0.0105 + 0.006 * bart * (1 - q)) * sin(min(1, v * 1.5) * PI * 0.5) * (1 - 0.55 * q) + 0.0016 * (st - 0.5) * stufe(0, 0.3, v), // prettier-ignore
+          eng = 1 - 2.95 * frei - 13 * frei * frei,
+          dick = 0.00185 + glocke(y,-0.099,0.014)*0.0045 + (0.0105 + 0.006 * bart * (1 - q)) * sin(min(1, v * 1.5) * PI * 0.5) * (1 - 0.55 * q) + (0.0046*(st-0.5)+0.002*sin(94*u+10*v)+0.0015*welle)*stufe(0,0.23,v), // prettier-ignore
           s = sin(a),
           c = cos(a),
           x = s * (br * eng + dick),
@@ -278,26 +311,26 @@ export function kopf(b, { bart = 0, frau = false }) {
       nah ? 13 : 7,
       K,
       (p, u, v) => {
-        const h = 0.74 + 0.26 * strang(u) - 0.14 * stufe(0.7, 1, v) + 0.07 * sin(u * 113);
+        const h = 0.62 + 0.34 * strang(u) - 0.14 * stufe(0.7, 1, v) + 0.08 * sin(u * 113 + 11 * v);
         return hex(h, h * 0.985, h * 0.965);
       },
-      { zu: false, umkehr: true, mu: 9, mv: 0.35 },
+      { zu: false, umkehr: true, mu: 7, mv: 1.4 },
     );
     // Schnurrbart: zwei Flügel von der Rinne über die Mundwinkel in den Bart
     for (const x of [-1, 1])
       b.flaeche(
         'haar',
         (u, v) => {
-          const s = -0.001 + 0.0385 * v,
-            mitte = -0.0525 - 0.004 * v - 0.027 * v ** 2.2,
-            hoch = 0.0075 * (1 - 0.3 * v);
+          const s = -0.0006 + 0.041 * v,
+            mitte = -0.0525 - 0.004 * v - 0.032 * v ** 2.35,
+            hoch = 0.009 * (1 - 0.32 * v);
           return auf(
             x * (s + 0.004 * (u - 0.5) * v),
             mitte + (0.5 - u) * 2 * hoch * 0.8,
-            0.0004 + 0.0072 * sin(u * PI) ** 0.8 * (1 - 0.35 * v) + 0.0006 * sin(u * 25),
+            0.0014 + 0.0083 * sin(u * PI) ** 0.8 * (1 - 0.35 * v) + 0.0006 * sin(u * 25 + v * 3),
           );
         },
-        nah ? 7 : 3,
+        nah ? 9 : 3,
         nah ? 12 : 5,
         K,
         (p, u, v) => {
@@ -332,7 +365,7 @@ export function kopf(b, { bart = 0, frau = false }) {
         const a = -u * 2 * PI,
           s = sin(a),
           c = cos(a),
-          y = 0.119 - v * (0.119 + mische(0.075, -0.05, stufe(0.08, 0.34, s))),
+          y = 0.119 - v * (0.119 + mische(0.075, -0.065, stufe(0.12, 0.32, s))),
           [br, vo, hi] = ring(y),
           st = zufall(Math.round(u * 36)),
           d = 1.045 + 0.02 * st;
