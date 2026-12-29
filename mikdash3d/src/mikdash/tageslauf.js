@@ -137,8 +137,9 @@ function dienste(iso) {
 const RUFE = /^Erev Shabbat ·/;
 function tagVon(iso, liste, v) {
   // Die Rufe am Rüsttag des Schabbat kommen von der Mauer und kürzen keinen Dienst im Hof.
-  const folgt = (i) => liste.slice(i + 1).find((ev) => !RUFE.test(ev.title))?.h ?? 24,
-    z = liste.map((ev, i) => ({ ev, a: ev.h * f + v, e: folgt(i) * f + v }));
+  const ab = (ev) => ev?.anfang ?? ev?.h ?? 24,
+    folgt = (i) => ab(liste.slice(i + 1).find((ev) => !RUFE.test(ev.title))),
+    z = liste.map((ev, i) => ({ ev, a: ab(ev) * f + v, e: folgt(i) * f + v }));
   for (const d of z) d.D = d.e - d.a;
   const such = (r) => z.find((d) => r.test(d.ev.title));
   return {
@@ -1334,7 +1335,7 @@ export function tekiaZeit(iso) {
   // Vorher geht der Kohen Gadol zur zweiten Tewila, kleidet sich weiß und kommt zum Stier (festlauf.js, 3).
   if (i >= 0) return liste[i].h + 107 / 3600;
   if (k < 0) return null;
-  const a = liste[k].h * 3600;
+  const a = (liste[k].anfang ?? liste[k].h) * 3600;
   return morgenlied({ a, D: (liste[k + 1]?.h ?? 24) * 3600 - a }).teile[0][1] / 3600;
 }
 const WEIN_VOR = 27; // so lange vor dem Lied wird der Wein von der Rampe genommen

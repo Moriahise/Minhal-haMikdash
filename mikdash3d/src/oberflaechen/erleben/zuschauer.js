@@ -27,6 +27,7 @@ const KOMMEN = zu(131, 125, 160, 130), // die Kohanim kommen aus ihrer Kammer im
   HOLZ = zu(290, 33, 300, 20),
   GASIT = zu(170.2, 137.6, 176, 146),
   WAND = zu(181, 368, 190, 381),
+  SCHALEN = zu(124, 112, 138, 90, 0.2), // die silbernen Schalen oben an der Südwestecke
   SCHWINGEN = zu(173.6, 66.6, 169.4, 73, -0.08),
   LESUNG = zu(167.4, 77.4, 169.8, 85, -0.06);
 
@@ -59,8 +60,11 @@ const PLAETZE = [
   [/^Korbanot Yachid/, zu(131, 31, 106, 9), [32, zu(152, 45, 139, 34)]],
   [/^Lechem HaPanim/, KOMMEN, [22, VORUEBER], [33, TOR], [58, SCHULCHAN], [112, TOR]],
   [/^Mishmar/, zu(133, 31, 117, 14), [70, zu(127, 113, 112, 126)]],
-  [/^Nisuch HaMayim/, zu(128, 117, 114, 128), [30, zu(124, 112, 138, 90, 0.2)]],
-  [/^Arava/, zu(139, 119, 126, 130), [16, zu(125, 109, 131, 85)], [42, zu(179, 46, 165, 63)]],
+  // Sukkot: am Teich, dann am Wassertor und unten an der Südwestecke; an der Arawa, wo sie hereinkommen, und im Nordosten
+  [/^Nisuch HaMayim · Schabbat/, zu(130, 120, 121, 131), [18, SCHALEN]],
+  [/^Nisuch HaMayim/, zu(209, 622, 200, 630, -0.1), [36, zu(196, 400, 200, 425, -0.2)], [120, zu(200, 356, 192, 366)], [350, zu(130, 120, 124, 131)], [396, SCHALEN]], // prettier-ignore
+  [/^Arava/, zu(139, 119, 126, 130), [30, zu(125, 109, 131, 85)], [92, zu(179, 46, 165, 63)]],
+  [/^Erev Shabbat ·/, zu(-72, 354, -103, 388, 0.7)],
   [/^Simchat/, zu(285, 67.5, 200, 67.5)],
   [/^Lishkot/, zu(268, 60, 225, 62), [42, HOLZ]],
   [/^Kurban Etzim/, zu(268, 60, 225, 62), [42, HOLZ], [205, zu(284, 54, 299, 45)]],
@@ -137,7 +141,7 @@ const PLAETZE = [
   [/^Tevila 5/, DACHBAD, [8, PARWA], [60, DACHBAD], [88, RING_ABEND], [116, ECKE_NO], [139, ECKE_SW], [172, INNEN]],
 ];
 const zeile = (e) => {
-  const titel = (e?.title ?? '').replace(/[’‘`]/g, "'");
+  const titel = (e?.title ?? '').replace(/[’‘`]/g, "'") + (e?.schabbat ? ' · Schabbat' : '');
   return PLAETZE.find(([muster]) => muster.test(titel));
 };
 /** Plätze eines Dienstes: [{ ab: Sekunden, platz }] */

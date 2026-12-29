@@ -19,7 +19,7 @@
 //   was sie offen lässt.
 import { zerlege } from '../daten/quellenangabe.js';
 import { rang, stufe, STUFEN } from '../mikdash/kedusha.js';
-import { ALTAR, ASARA, BERG, HEICHAL } from '../mikdash/masse.js';
+import { ALTAR, ASARA, BERG, HEICHAL, SCHALEN, SCHOEPFORT } from '../mikdash/masse.js';
 
 /**
  * @typedef {object} Beleg      Steht an allem, was etwas behauptet; mindestens eines von beiden.
@@ -240,6 +240,15 @@ const ORTSLISTE = {
   'chel-ost': ['im Chel, vor dem Osttor der Ezrat Naschim', 334, 73],
   'soreg-ost': ['vor dem Soreg, im Osten', 359, M],
   omerfeld: ['auf dem Gerstenfeld im Tal des Kidron', 588, 214, 'land'], // Tosefta Menachot 10:5; Eruwin 23b
+  // Sukkot (schiloach.js, sukkot.js): der Teich liegt im Bild näher am Berg als in Wirklichkeit
+  schiloach: ['auf den Stufen des Schiloach, unten in der Stadt', ...SCHOEPFORT, 'jerusalem'], // Sukka 4:9
+  schalen: ['oben auf dem Altar, an der südwestlichen Ecke, bei den zwei silbernen Schalen', ...SCHALEN.wasser.stand],
+  'altar-seiten': ['an den Seiten des Altars', 148.4, 57.4], // Sukka 4:5
+  'majim-innen': ['am Wassertor, innen', 124, 130],
+  'nikanor-innen': ['am Tor Nikanor, dem oberen Tor', 184, M],
+  'ost-innen': ['am unteren Tor, das nach Osten hinausführt', 318, M], // Sukka 5:4
+  leuchter: ['in der Ezrat Naschim, bei den goldenen Leuchtern', 262, 44], // Sukka 5:2
+  tekiahaus: ['oben auf der Mauer, am südwestlichen Eck des Tempelbergs', BERG.x0 + 4, BERG.y1 - 4, 'berg'],
   'halle-sued': ['in der doppelten Halle, westlich der Chulda-Tore', 60, 340],
   'chulda-ost-aussen': ['draußen vor dem östlichen Chulda-Tor', 190, 391.6],
   'chulda-west-aussen': ['draußen vor dem westlichen Chulda-Tor', 110, 391.6],

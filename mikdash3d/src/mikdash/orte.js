@@ -388,6 +388,24 @@ export const ORTE = [
     'Menachot 10:2–3; 85a; Tosefta Menachot 10:5–6; Rambam, Temidin 7:5; 7:10–11',
     { abstand: 70, yaw: 1.9, pitch: 0.42 },
   ],
+  [
+    'schiloach',
+    'Schiloach',
+    'הַשִּׁילוֹחַ',
+    [204, 632, -30],
+    'Der Teich unten in der Stadt. Das Wasser der Gichonquelle kommt durch den Tunnel, den König Chiskijahu graben ließ. An Sukkot schöpft man hier mit einem goldenen Krug drei Log für den Altar. In Wirklichkeit liegt der Teich weiter vom Berg entfernt; seine Form im Bild ist Annahme.',
+    'Sukka 4:9; Rambam, Temidin 10:7; II Melachim 20:20; Jeschajahu 8:6',
+    { ziel: [205, -37, 632], abstand: 62, yaw: 0.9, pitch: 0.5 },
+  ],
+  [
+    'tekiahaus',
+    'Haus der Tekia',
+    'בֵּית הַתְּקִיעָה',
+    [-103, 388, 54],
+    'Am Rüsttag des Schabbat bläst man sechs Töne: drei, damit das Volk die Arbeit lässt, und drei, um Heiliges und Alltägliches zu trennen. Dass man es an diesem Eck tat, ist Annahme: Josephus nennt ein Dach am Heiligtum, und unter der südwestlichen Ecke der Mauer lag ein Stein mit der Inschrift »Zum Haus der Tekia«.',
+    'Sukka 5:5; Schabbat 35b; Rambam, Klei HaMikdasch 7:6; Rambam, Schabbat 5:18–20',
+    { ziel: [-102, 44, 386], abstand: 52, yaw: 2.35, pitch: 0.3 },
+  ],
 ].map(([id, name, he, pos, text, quelle, blick]) => ({
   id,
   name,
@@ -395,7 +413,10 @@ export const ORTE = [
   pos,
   text,
   quelle,
-  ...(blick && { blick, lehre: !['hoerner', 'faden', 'jesod', 'kijor', 'siegel', 'omerfeld'].includes(id) }), // lehre: wird am Altar vorgeführt (blutlehre.js)
+  ...(blick && {
+    blick,
+    lehre: !['hoerner', 'faden', 'jesod', 'kijor', 'siegel', 'omerfeld', 'schiloach', 'tekiahaus'].includes(id),
+  }), // lehre: wird am Altar vorgeführt (blutlehre.js)
 }));
 /** Die Mikwen, im Menü auf einer eigenen Seite. Zu Fuß führt daten/mikwen.js hin. */
 export const MIKWENORTE = [

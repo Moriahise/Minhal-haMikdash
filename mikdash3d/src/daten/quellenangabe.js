@@ -52,6 +52,7 @@ const TANACH = {
   'I Samuel': ['I Schmuel'],
   'II Samuel': ['II Schmuel'],
   'I Kings': ['I Melachim'],
+  'II Kings': ['II Melachim'],
   Isaiah: ['Jeschajahu'],
   Ezekiel: ['Jecheskel'],
   Zechariah: ['Secharja'],
@@ -147,8 +148,8 @@ function findeBuch(name, vorher) {
     return b && { art, titel: b[0], name: (art === 'rambam' ? 'Rambam ' : '') + b[1] };
   };
   if (rambam) return k ? treffer('rambam') : { ...findeBuch('Rambam Beit HaBechira') };
-  // »Rambam Ma’aser 3; Terumot 3:23«: das zweite Buch gehört noch zu Rambam
-  if (vorher?.art === 'rambam' && !mischna && BUECHER.rambam.has(k)) return treffer('rambam');
+  // »Rambam Ma’aser 3; Terumot 3:23«: das zweite Buch gehört noch zu Rambam. Nur »Schabbat« allein meint immer den Traktat.
+  if (vorher?.art === 'rambam' && !mischna && k !== 'schabbat' && BUECHER.rambam.has(k)) return treffer('rambam');
   return treffer('mischna') || (!mischna && (treffer('tanach') || treffer('baraita')));
 }
 const sefaria = (titel, stelle) =>

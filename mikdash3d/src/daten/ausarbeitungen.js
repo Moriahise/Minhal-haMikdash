@@ -138,6 +138,101 @@ const SEITEN = {
     'Korbanot baMikdash',
     'korbanot-bamikdash/בִּכּוּרִים-Korbanot_Lieder_VIII-X_Beriah_Hausstil.html#song-10',
   ],
+  'N:SUK-03': [
+    'Der Mussaf des ersten Tages',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/חַג הַסֻּכּוֹת — מוּסַף יוֹם רִאשׁוֹן-Sukkoth_I-3_Chesed_Musaf_Jom_Rischon.html',
+  ],
+  'N:SUK-04': [
+    'Die Mussafim der Tage zwei bis sieben',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/חַג הַסֻּכּוֹת — מוּסְפֵי יָמִים ב׳–ז׳-Sukkoth_I-4_Tiferet_Musafim_Jamim_2-7.html',
+  ],
+  'N:SUK-05': [
+    'Der Ziegenbock als Chatat',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/חַג הַסֻּכּוֹת — שְׂעִיר עִזִּים אֶחָד לְחַטָּאת-Sukkoth_I-5_Gevurah_Sair_Chatat.html',
+  ],
+  'G:SED-67': [
+    'Siebzig Stiere',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/שִׁבְעִים פָּרִים-Haschlamot_34-39_Jom_Kippur_Sukkot.html#song-37',
+  ],
+  'K:NIG-119': [
+    'Von dreizehn hinab bis sieben',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/שִׁבְעִים פָּרִים-Haschlamot_34-39_Jom_Kippur_Sukkot.html#song-37',
+  ],
+  'N:SUK-06': [
+    'Mehl mit Öl an Sukkot',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/חַג הַסֻּכּוֹת — מִנְחָה בְּלוּלָה בַּשֶּׁמֶן-Sukkoth_II-1_Bina_Minchah.html',
+  ],
+  'N:SUK-07': [
+    'Der Wein auf dem Altar',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/חַג הַסֻּכּוֹת — נְסָכִים — נֶסֶךְ הַיַּיִן עַל הַמִּזְבֵּחַ-Sukkoth_II-2_Chochma_Nesachim.html',
+  ],
+  'N:SUK-08': [
+    'Wasser aus dem Schiloach',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/חַג הַסֻּכּוֹת — נִסּוּךְ הַמַּיִם — מִן הַשִּׁלּוֹחַ-Sukkoth_II-3_Keter_Nisuch_HaMayim.html',
+  ],
+  'K:NIG-120': [
+    'Hebe deine Hand',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/נִסּוּךְ הַמַּיִם-Haschlamot_34-39_Jom_Kippur_Sukkot.html#song-38',
+  ],
+  'G:SED-68': [
+    'Der Wasserguss',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/נִסּוּךְ הַמַּיִם-Haschlamot_34-39_Jom_Kippur_Sukkot.html#song-38',
+  ],
+  'G:SED-69': [
+    'Weidenzweige rings um den Altar',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/עֲרָבָה סְבִיב הַמִּזְבֵּחַ-Haschlamot_34-39_Jom_Kippur_Sukkot.html#song-39',
+  ],
+  'N:SUK-09': [
+    'Die Arawa und die Umgänge',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/חַג הַסֻּכּוֹת — מִצְוַת עֲרָבָה — הַקָּפוֹת הַמִּזְבֵּחַ-Sukkoth_II-4_Netzach_Mitzvat_Aravah.html',
+  ],
+  'N:SMT-07': [
+    'Schönheit dir, Altar',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/שמיני עצרת ושמחת תורה — יְפִי לְךָ מִזְבֵּחַ-SimchatTora_II-3_Hod_Pridah_min_haMizbeach.html',
+  ],
+  'G:SED-71': [
+    'Die Freude des Wasserschöpfens',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/שִׂמְחַת בֵּית הַשּׁוֹאֵבָה-Haschlamot_40-45_Sukkot_Chutz_LaLuach.html#song-41',
+  ],
+  'N:SMT-02': [
+    'Der Mussaf von Schemini Azeret',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/שמיני עצרת ושמחת תורה — מוּסַף שְׁמִינִי עֲצֶרֶת-SimchatTora_I-2_Malchut_Musaf_Schemini_Atzeret.html',
+  ],
+  'G:SED-72': [
+    'Das Mussaf-Opfer von Schemini Azeret',
+    'Ge’ulla & Mikdasch',
+    'Ge-ulla-Mikdasch/מוּסַף שְׁמִינִי עֲצֶרֶת-Haschlamot_40-45_Sukkot_Chutz_LaLuach.html#song-42',
+  ],
+  'K:NIG-124': [
+    'Ein eigenes Fest, kein achter Tag von Sukkot',
+    'Korbanot baMikdash',
+    'korbanot-bamikdash/מוּסַף שְׁמִינִי עֲצֶרֶת-Haschlamot_40-45_Sukkot_Chutz_LaLuach.html#song-42',
+  ],
+  'N:SMT-03': [
+    'Der Ziegenbock des achten Tages',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/שמיני עצרת ושמחת תורה — שְׂעִיר חַטָּאת שֶׁל הַיּוֹם הַשְּׁמִינִי-SimchatTora_I-3_Gevurah_Sair_Chatat.html',
+  ],
+  'N:SMT-04': [
+    'Mehl und Wein des achten Tages',
+    'Nigunei HaMo’adim',
+    'Nigunei-HaMo-adim-veSeder-Ha-Avodot/שמיני עצרת ושמחת תורה — מִנְחָה וּנְסָכִים שֶׁל הַיּוֹם הַשְּׁמִינִי-SimchatTora_I-4_Binah_Minchah_Nesachim.html',
+  ],
   'B:DEV-07': [
     'Paraschat Ki Tavo',
     'Shirei Torah u-Nevi’im B',
@@ -201,6 +296,12 @@ export const BLATTNAME = {
   'mussaf-schawuot': 'Mussaf an Schawuot',
   'schte-halechem': 'Schte HaLechem',
   bikkurim: 'Bikkurim',
+  'mussaf-sukkot': 'Mussaf an Sukkot',
+  'nisuch-hamajim': 'Nissuch HaMajim',
+  arawa: 'Arawa',
+  'simchat-beit-haschoewa': 'Simchat Beit HaSchoewa',
+  'mussaf-schemini-azeret': 'Mussaf an Schemini Azeret',
+  tekiot: 'Die Tekiot des Tages',
 };
 /** Zu jedem Dienstblatt seine Seiten */
 const BLATT = {
@@ -214,6 +315,11 @@ const BLATT = {
   'mussaf-schawuot': 'K:NIG-133 K:NIG-134 K:NIG-135 B:BAM-08',
   'schte-halechem': 'K:NIG-20 K:NIG-132 K:NIG-136 K:NIG-135 A:WAJ-08',
   bikkurim: 'K:NIG-137 K:NIG-30 B:DEV-07',
+  'mussaf-sukkot': 'G:SED-67 K:NIG-119 N:SUK-03 N:SUK-04 N:SUK-05 N:SUK-06 N:SUK-07 G:SED-38 K:NIG-25 B:BAM-08',
+  'nisuch-hamajim': 'G:SED-68 K:NIG-120 N:SUK-08',
+  arawa: 'G:SED-69 N:SUK-09 N:SMT-07',
+  'simchat-beit-haschoewa': 'G:SED-71',
+  'mussaf-schemini-azeret': 'G:SED-72 K:NIG-124 N:SMT-02 N:SMT-03 N:SMT-04 B:BAM-08',
 };
 const seite = (id) => {
   const [titel, sammlung, pfad] = SEITEN[id];
@@ -227,6 +333,10 @@ export function blaetterZumDienst(titel, plan) {
   if (/Omer/.test(titel)) return ['omer'];
   if (/Shtei HaLechem|^Backen der/.test(titel)) return ['schte-halechem'];
   if (/^Bikkurim/.test(titel)) return ['bikkurim'];
+  if (/^Nisuch HaMayim/.test(titel)) return ['nisuch-hamajim'];
+  if (/^Arava/.test(titel)) return ['arawa'];
+  if (/^Simchat Beit/.test(titel)) return ['simchat-beit-haschoewa'];
+  if (/^Erev Shabbat ·/.test(titel)) return ['tekiot'];
   if (!/^Musaf/.test(titel)) return [];
   const code = plan?.fest?.code ?? [];
   return [
@@ -234,6 +344,8 @@ export function blaetterZumDienst(titel, plan) {
     code.includes('rc') && 'mussaf-rosch-chodesch',
     code.includes('pesach') && 'mussaf-pessach',
     code.includes('shavuot') && 'mussaf-schawuot',
+    code.includes('sukkot') && 'mussaf-sukkot',
+    code.includes('sa') && 'mussaf-schemini-azeret',
   ].filter(Boolean);
 }
 /** Die Seiten zu einem Dienst an diesem Tag, jede einmal */

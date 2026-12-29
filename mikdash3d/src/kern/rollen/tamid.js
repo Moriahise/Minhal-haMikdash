@@ -57,7 +57,7 @@ export function erzeugeTamid({
     if (zeiten[n] !== undefined) return zeiten[n];
     const { wer, um, bei, vor, dauer, nach = wer, suche = SUCHE } = schritte[n],
       e = typeof um === 'number' ? { h: um } : dienste.find((d) => new RegExp(um[0]).test(d.title)),
-      ab = e && e.h * 3600 + (um[1] ?? 0);
+      ab = e && (e.anfang ?? e.h) * 3600 + (um[1] ?? 0);
     zeiten[n] = null;
     // »jetzt«: zu dieser Zeit, wo immer er gerade steht (geht er, sobald er steht); sonst an einer Stelle seines Plans oder dessen, nach dem er sich richtet
     for (let s = 0; e && s < suche; s += bei.jetzt ? 1 : WEITE) {

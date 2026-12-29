@@ -46,8 +46,19 @@ export const BLAETTER = [
     ],
   },
   {
+    gruppe: 'Sukkot und Schemini Azeret',
+    blaetter: [
+      ['mussaf-sukkot', 'Mussaf an Sukkot', () => import('../dienste/mussaf-sukkot.js')],
+      ['nisuch-hamajim', 'Nissuch HaMajim, das Wasser', () => import('../dienste/nisuch-hamajim.js')],
+      ['arawa', 'Die Arawa am Altar', () => import('../dienste/arawa.js')],
+      ['simchat-beit-haschoewa', 'Simchat Beit HaSchoewa', () => import('../dienste/simchat-beit-haschoewa.js')],
+      ['mussaf-schemini-azeret', 'Mussaf an Schemini Azeret', () => import('../dienste/mussaf-schemini-azeret.js')],
+    ],
+  },
+  {
     gruppe: 'Täglicher Dienst und Wege',
     blaetter: [
+      ['tekiot', 'Die Tekiot des Tages', () => import('../dienste/tekiot.js')],
       ['vier-lose', 'Die vier Lose', () => import('../dienste/vier-lose.js')],
       [
         'ketoret-herstellen',

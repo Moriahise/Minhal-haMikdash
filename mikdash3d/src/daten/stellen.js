@@ -349,14 +349,37 @@ const dienst = {
     stellen: [
       ['Sukka 4:9', 'Kanne, Wassertor, Schalen und Guss'],
       ['Sukka 4:10', 'am Schabbat: Wasser vom Vortag in einem goldenen Gefäß'],
+      ['Rambam Temidin uMusafin 10:6–10', 'mit dem Wein des Tamid, an sieben Tagen'],
+      ['Rambam Klei HaMikdasch 7:6', 'drei Töne am Wassertor, drei auf dem Altar'],
     ],
     meinung: ['Rabbi Jehuda: Er gießt mit einem Log, und zwar an allen acht Tagen (Sukka 4:9).'],
+  },
+  'Erev Shabbat · Ruf zur Ruhe': {
+    text: 'Drei Tekiot am Rüsttag des Schabbat. Bei der ersten hört man auf den Feldern auf, bei der zweiten schließen die Läden, bei der dritten stellt man das Essen warm und zündet die Lichter an.',
+    stellen: [
+      ['Sukka 5:5', 'sechs Töne mehr am Rüsttag des Schabbat'],
+      ['Schabbat 35b', 'was man bei jedem Ton lässt'],
+      ['Rambam Schabbat 5:18–20', 'von einem hohen Ort, damit alle es hören'],
+    ],
+    annahme: [
+      'Der Ort an der Südwestecke der Mauer, wo ein Stein mit der Inschrift »Zum Haus der Tekia« lag, und die Uhrzeit.',
+    ],
+  },
+  'Erev Shabbat · Shabbat beginnt': {
+    text: 'Nach der dritten Tekia wartet man so lange, wie man einen kleinen Fisch brät. Dann Tekia, Terua, Tekia, und es ist Schabbat.',
+    stellen: [
+      ['Sukka 5:5', 'drei, um Heiliges und Alltägliches zu trennen'],
+      ['Schabbat 35b', 'die Wartezeit und die letzten drei Töne'],
+      ['Rambam Schabbat 5:19–20', 'der Wortlaut für die Städte Jisraels'],
+    ],
+    annahme: ['Der Ort an der Südwestecke der Mauer.'],
   },
   'Simchat Beit HaSho’eva': {
     text: 'In der Ezrat Naschim brennen goldene Leuchter, und Fromme tanzen mit Fackeln vor dem Volk. Auf den fünfzehn Stufen spielen die Levi’im ohne Zahl. Kein Hof in Jeruschalajim blieb ohne dieses Licht. Um den Hahnenschrei blasen zwei Kohanim und ziehen zum Osttor.',
     stellen: [
       ['Sukka 5:1', 'nicht am Schabbat und nicht am Jom Tow'],
       ['Sukka 5:2–4', 'Leuchter, Tanz mit Fackeln, Levi’im auf den fünfzehn Stufen'],
+      ['Rambam Lulaw 8:12–15', 'wer tanzt und wer zusieht'],
     ],
   },
   'Nacht: Wachbleiben': {

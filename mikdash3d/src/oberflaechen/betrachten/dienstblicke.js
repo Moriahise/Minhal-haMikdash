@@ -56,6 +56,15 @@ const KIJOR = {
   HALLE = { wie: 'gesamt', ziel: [215, 12, 344], abstand: 62, yaw: -1.2, pitch: 0.42 }, // auf dem Berg, von Norden, vor der Halle
   OSTSEITE = { wie: 'gesamt', ziel: [364, 12, 210], abstand: 80, yaw: 2.75, pitch: 0.4 }, // den Weg im Osten hinauf
   FRAUENHOF = { wie: 'nashim', ziel: [262, 9, 67.5], abstand: 60, yaw: 0.35, pitch: 0.5 },
+  // Sukkot: am Teich, am Wassertor von innen, an den silbernen Schalen; die Arawa von oben über alle vier Seiten
+  SCHILOACH = { wie: 'gesamt', ziel: [203, -36, 629], abstand: 34, yaw: 0.5, pitch: 0.36, hoch: { abstand: 42 } },
+  TALWEG = { wie: 'gesamt', ziel: [203, -30, 545], abstand: 70, yaw: 0.45, pitch: 0.3, hoch: { abstand: 90 } },
+  AUFWEG = { wie: 'gesamt', ziel: [196, -14, 442], abstand: 62, yaw: 0.6, pitch: 0.3, hoch: { abstand: 80 } },
+  CHELWEG = { ziel: [230, 8, 162], abstand: 80, yaw: 1.2, pitch: 0.42, hoch: { abstand: 100 } },
+  EMPFANG = { ziel: [126, 19, 133], abstand: 26, yaw: -0.95, pitch: 0.42, hoch: { abstand: 32 } },
+  SCHALE = { ziel: [138, 26, 89], abstand: 20, yaw: 1.95, pitch: 0.42, hoch: { abstand: 25 } },
+  ARAWA = { ziel: [148, 18, 74], abstand: 78, yaw: -0.75, pitch: 0.72, hoch: { abstand: 92 } },
+  MAUER = { wie: 'gesamt', ziel: [-102, 46, 387], abstand: 34, yaw: 2.35, pitch: 0.22, hoch: { abstand: 40 } },
   VORLESUNG = { wie: 'nashim', ziel: [228, 9, 66], abstand: 46, yaw: 0.5, pitch: 0.45 };
 
 /** [Titelanfang, Blick, danach…]; »danach« ist [Sekunden nach Beginn, Blick], wenn der Dienst den Ort wechselt. */
@@ -82,6 +91,20 @@ const BLICKE = [
   [/^Shtei HaLechem/, SCHWINGEN, [112, NORDEN], [296, SCHWINGEN]],
   [/^Backen der/, MATTE, [218, OFEN]],
   [/^Bikkurim/, HERAUF, [50, HALLE], [112, OSTSEITE], [232, FRAUENHOF], [290, LESUNG]],
+  [/^Nisuch HaMayim · Schabbat/, EMPFANG, [20, SCHALE]],
+  [
+    /^Nisuch HaMayim/,
+    SCHILOACH,
+    [36, TALWEG],
+    [74, AUFWEG],
+    [112, HALLE],
+    [178, OSTSEITE],
+    [286, CHELWEG],
+    [350, EMPFANG],
+    [398, SCHALE],
+  ],
+  [/^Arava/, ARAWA],
+  [/^Erev Shabbat ·/, MAUER],
   [/^Hatavat 2/, NORDEN, [50, INNEN]], // danach bleibt sie drinnen, hinaus führte der Flug durch die Mauer
   [/^Haktarat Ketoret/, KIJOR, [52, TOR], [69, INNEN]],
   [/^Ketoret (?!lifnai)/, FEUER, [36, KIJOR], [66, TOR], [86, INNEN]],
@@ -109,7 +132,9 @@ export const einstieg = (e) => EINSTIEG.find(([muster]) => muster.test(e.title))
 export const nurAmEnde = (e) => /^Bikkurim/.test(e.title);
 /** Stationen eines Dienstes: [{ ab: Sekunden, blick }]; leer, wenn der vorhandene Blick genügt. */
 export function stationen(e, vorhanden) {
-  const zeile = BLICKE.find(([muster]) => muster.test(e.title.replace(/[’‘`]/g, "'")));
+  const zeile = BLICKE.find(([muster]) =>
+    muster.test(e.title.replace(/[’‘`]/g, "'") + (e.schabbat ? ' · Schabbat' : '')),
+  );
   if (!zeile) return vorhanden === 'asara' ? [{ ab: 0, blick: HOF }] : [];
   const [, erster, ...danach] = zeile;
   return [{ ab: 0, blick: erster }, ...danach.map(([ab, blick]) => ({ ab, blick }))];

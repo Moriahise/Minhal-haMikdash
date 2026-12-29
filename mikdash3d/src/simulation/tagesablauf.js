@@ -429,6 +429,7 @@ function schedule(p) {
       'Sukka 4:9',
       'priest',
     );
+    if (f.shabbat) e.at(-1).schabbat = true; // dann kommt es aus der Kammer (Sukka 4:10): andere Blickpunkte
     // Am Schabbat nur, wenn der siebte Tag darauf fällt (Sukka 4:3)
     if (!f.shabbat || p.heb.day === 21)
       put(
@@ -561,7 +562,17 @@ function schedule(p) {
       'Sukka 5:1–4',
       'levi',
     );
-  return e.sort((a, b) => a.h - b.h);
+  e.sort((a, b) => a.h - b.h);
+  if (c.includes('sukkot')) {
+    // Das Wasser gießt man noch vor dem Lied. Im Menü beginnt der Dienst, wenn man am Schiloach schöpft (am Schabbat beim
+    // goldenen Fass am Wassertor), und das Lied, wenn gegossen ist. anfang behält die Zeit, von der aus gerechnet wird.
+    const lied = e.find((x) => /Shir shel Yom/.test(x.title)),
+      wasser = e.find((x) => /^Nisuch HaMayim/.test(x.title)),
+      { h } = lied;
+    Object.assign(wasser, { anfang: wasser.h, h: h - (f.shabbat ? 4 : 372) / 3600 });
+    Object.assign(lied, { anfang: h, h: h + 76 / 3600 });
+  }
+  return e;
 }
 
 export { $, SIM_KEY, at, israelNow, makeYear, places, resourceNames, schedule, sourceLinks, sunlight };
