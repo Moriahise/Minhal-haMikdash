@@ -5,7 +5,7 @@ import { activeIndex, elapsed, events, plan, sim } from '../simulation/engine.js
 import { ANSICHT, DREI, V3, camera3Matrices, drawSoftware3, drawWebGL3, orbit3, scene3d } from '../scene/mesh3d.js';
 import { DPR, H, W, ctx } from '../ui/karte.js';
 import { setCountryScope } from '../ui/land.js';
-import { baueMikdash, zeichneNikanor, zeichnePforte } from './bau.js';
+import { baueMikdash, leuchtenglanz, zeichneNikanor, zeichnePforte } from './bau.js';
 import { kammerleben } from './kammerleben.js';
 import { PFORTE, TORSTAND } from './tore.js';
 import { nikanorOffen, torstand, torzeiten } from './torzeiten.js';
@@ -403,6 +403,8 @@ export function rendereMikdash(dt) {
     mikdash.fuss.figuren(scene3d.dynamic);
   }
   zeichneNikanor(scene3d.dynamic, TORSTAND[tore].nikanor !== false && torstand(sim.iso, sim.h) !== tore ? 1 : nikanorOffen(sim.iso, sim.h)); // prettier-ignore
+  if (sim.h >= sonne.rise && sim.h < sonne.rise + 0.75 && DREI.renderer)
+    leuchtenglanz(scene3d.dynamic, DREI.renderer.lichtlage().sonne, scene3d.eye);
   zeigeGeraete(scene3d.dynamic, { zeit: elapsed, ich: mikdash.fuss?.ich?.() });
   geraeteschilder(scene3d.dynamic, mikdash.fuss ? mikdash.fuss.ort() : [c.target[0], c.target[2]], mikdash.fuss ? null : c.distance); // prettier-ignore
   scene3d.dynamic.finish(); // erst jetzt sind Bettzeug, Leuchter, Abgelegtes und Geräte dabei
