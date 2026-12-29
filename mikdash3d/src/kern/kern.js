@@ -388,6 +388,8 @@ export function erzeugeKern({
       for (let n = Math.round(sekunden / SCHRITT); n > 0; n--) alle.push(...k.schritt());
       return alle;
     },
+    /** Der Bau hat sich geändert: Gelände und Wege neu holen. Zustand, wartende Befehle und Ereignisse bleiben. */
+    baueUm: richteEin,
     /** Setzt den Kern auf einen gespeicherten Zustand; noch nicht ausgeführte Befehle verfallen. */
     lade(zustand) {
       if (zustand?.fassung !== FASSUNG) throw Error(`Zustand mit Fassung ${zustand?.fassung} statt ${FASSUNG}`);

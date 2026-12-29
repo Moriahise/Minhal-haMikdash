@@ -362,7 +362,7 @@ export function erzeugeGang(
     if (kern.zustand.tore !== mikdash.tore) kern.befehl({ art: 'tore', stand: mikdash.tore });
     if (art.kammern !== mikdash.kammern || art.simcha !== mikdash.simcha) {
       art = bauart();
-      kern.lade(kern.zustand); // sucht das Gelände neu heraus
+      kern.baueUm(); // was man eben getippt hat, gilt weiter
     }
     const wende = (gedrueckt.has('drehLinks') ? 1 : 0) - (gedrueckt.has('drehRechts') ? 1 : 0);
     if (wende) drehe(wende * DREHEN * dt, 0);

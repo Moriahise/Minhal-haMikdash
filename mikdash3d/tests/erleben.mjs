@@ -1880,8 +1880,9 @@ async function fahrplanTelefon(name, anzahl, s, pruefe, weg = []) {
         befehl('zu', nr);
         befehl('voraus');
         for (let i = 0; i < 400 && kern.zustand.fahrplan.phase !== 'da'; i++) fuss.bild(0.05);
+        // Bilder, nicht Zeit: Beim Wechsel auf einen Festtag braucht ein langsamer Rechner für das erste Bild Sekunden.
         for (let i = 0; i < 60; i++) {
-          await new Promise((r) => setTimeout(r, 30));
+          await new Promise(requestAnimationFrame);
           if (document.querySelector('.er-aufgabe .er-quelle').textContent.startsWith(p.quelle)) break;
         }
         const k = document.querySelector('.er-kasten').getBoundingClientRect(),

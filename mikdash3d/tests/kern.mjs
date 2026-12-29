@@ -264,6 +264,19 @@ const UMWEG = { weg: (a, b) => (a[0] < 5 === b[0] < 5 ? [a, b] : [a, [4, 20], [6
   pruefe('geladen gilt wieder »zu«', k.zustand.figuren.a.x < 5 && k.zustand.tore === 'zu', k.zustand.figuren.a.x);
 }
 
+// Der Bau ändert sich, etwa für die Leuchter an Sukkot, in dem Bild, in dem jemand tippt: Der Befehl gilt trotzdem.
+{
+  const FREI = { boden: () => 0, bewege: (p, dx, dy) => ({ x: p.x + dx, y: p.y + dy, z: 0, an: null }) };
+  let bau = ZAUN;
+  const k = erzeugeKern({ gelaende: () => bau, figuren: [{ id: 'a', x: 4, y: 0 }] });
+  k.schritt();
+  k.befehl({ wer: 'a', art: 'gehe', vx: 3, vy: 0 });
+  bau = FREI;
+  k.baueUm();
+  k.laufe(2);
+  pruefe('Umbau: der Befehl bleibt, das neue Gelände gilt', k.zustand.figuren.a.x > 7, k.zustand.figuren.a.x);
+}
+
 // Mit dem wirklichen Gelände: zwei Gruppen im Gegenverkehr durch ein Tor, Wege und Ausweichen aus wege.js
 {
   const G = erzeugeGelaende(),
