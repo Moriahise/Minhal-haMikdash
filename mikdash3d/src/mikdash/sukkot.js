@@ -195,7 +195,8 @@ const ABSTAND = 5.2, // zwischen den beiden an der Stange
 export function fassplan(a) {
   return behalte('fass|' + a, () => {
     const zug = [[172, 1736], ...IN_DIE_KAMMER],
-      weg = laenge([AM_TEICH, ...zug]) / 2.7,
+      // vier Sekunden zum Anheben; der Vordere beginnt schon um die Länge der Stange voraus
+      weg = 4 + (laenge([AM_TEICH, ...zug]) - ABSTAND) / 2.7,
       gefuellt = a + 40;
     return {
       a,
@@ -221,7 +222,7 @@ export function fassFuellen(a) {
   if (T < a - 60) return;
   const [fx, fy] = FASS,
     unterwegs = T >= los && T < da,
-    s = min(lang, max(0, (T - los) * 2.7)), // so weit ist der Vordere
+    s = max(0, (T - los) * 2.7), // so weit ist der Vordere
     schulter = 2.62;
   // Die beiden Träger: Am Teich stehen sie nebeneinander, das Fass zwischen ihnen auf der Stufe.
   for (const i of [0, 1]) {

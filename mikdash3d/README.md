@@ -51,7 +51,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:musik`      | jeder Dienst hat Lieder, der Player folgt der Auswahl                                    |
 | `npm run test:lieder`     | alle Tondateien und Liedseiten online erreichbar (Internet nötig)                        |
 | `npm run test:gleichheit` | Kalender 2024–2036, alle Ansichten und Texte gegen Version 13.1                          |
-| `npm run test:ablauf`     | zwölf Tagesarten in Echtzeit und Ruhig: Reihenfolge, keine Sprünge, niemand in Mauern    |
+| `npm run test:ablauf`     | viele Tagesarten in Echtzeit und Ruhig: Reihenfolge, keine Sprünge, niemand in Mauern    |
 | `npm run test:rahmen`     | Startansicht, Umschalten, Rückfall auf „Klassisch“                                       |
 | `npm run test:menue`      | Aufklappmenüs mit Maus, Finger und Tastatur                                              |
 | `npm run test:betrachten` | Betrachten am PC, am Telefon und quer; Kamera auf den Handelnden                         |

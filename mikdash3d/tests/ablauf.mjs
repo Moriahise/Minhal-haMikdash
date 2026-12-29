@@ -30,6 +30,8 @@ const ARTEN = [
     ['2026-06-13', 'Schabbat'],
     ['2026-06-16', 'Rosch Chodesch'],
     ['2026-04-18', 'Rosch Chodesch am Schabbat'],
+    ['2026-09-25', 'Erev Sukkot, das goldene Fass'],
+    ['2026-09-27', 'Sukkot, zweiter Tag'],
     ['2026-09-28', 'Sukkot'],
     ['2026-10-02', 'Hoschana Rabba'],
     ['2026-04-01', 'Erev Pessach'],
@@ -538,6 +540,9 @@ function einmaliges(name, r) {
   return fehler;
 }
 
+// Ein Tag, den es hier nicht gibt, darf nicht als bestanden gelten.
+for (const d of (process.env.NUR || '').split(',').filter((d) => d && d !== 'stufen'))
+  if (!ARTEN.some(([iso]) => iso === d)) throw Error('Diesen Tag kennt der Ablauf nicht: ' + d);
 let schlecht = 0;
 const beginn = Date.now();
 if (festhalten) {
