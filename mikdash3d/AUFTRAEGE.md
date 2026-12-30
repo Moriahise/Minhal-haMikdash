@@ -342,7 +342,10 @@ dass jeder Schritt nach dem davor liegt, am rechten Ort und belegt ist.
 
 **Leistungsrunde zu 5.7:** Die Uhr des Tages zu rechnen kostet je Bild rund 1 bis 4 ms, auch zur vollsten Stunde. Ein Fund: Zum Mussaf an
 Sukkot wurden die Glieder von dreizehn Stieren in jedem Bild neu geformt, rund 20 000 Dreiecke. Jetzt entsteht jedes Teil einmal und
-wird nur versetzt (`vorlage` in `scene/mesh3d.js`); auf dem Prüfrechner sank das Bauen eines Bildes von 45 auf 14 ms. Nebenbei berichtigt:
+wird nur versetzt (`vorlage` in `scene/mesh3d.js`); auf dem Prüfrechner sank das Bauen eines Bildes von 45 auf 14 ms. Der zweite
+Fund: Beim Start eines Tages wird für jeden Schritt gesucht, wo sein Mensch wann steht, an Sukkot für 115 Schritte rund zwei Sekunden
+lang. Jetzt wird nichts doppelt gerechnet und erst grob, dann genau gesucht (`kern/rollen/tamid.js`): 0,85 Sekunden, an 176 Tagen mit
+genau denselben Ergebnissen. Nebenbei berichtigt:
 Kinder trugen Bärte (`jung` in `scene/three/figuren.js`).
 
 **Berichtigung vom 28. Dezember 2026: Ausgießen und Trompeten.** Der Wein fällt in das vordere der zwei Löcher auf dem Jesod, der

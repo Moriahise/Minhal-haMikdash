@@ -108,6 +108,8 @@ for (const iso of TAGE) {
         s.frage ? s.frage.wahl.length === 2 && s.frage.falsch && !s.tat : s.tat,
         `${hier}: weder Knopf noch Frage`,
       );
+      // Ein Schritt zu einer bestimmten Zeit beginnt nicht früher: Sonst wären die Tore, die laut Text zu sind, noch offen.
+      if (typeof s.um === 'number') pruefe(z.halt >= s.um * 3600 - 1, `${hier}: ${((s.um * 3600 - z.halt) / 60).toFixed(0)} Minuten zu früh`); // prettier-ignore
       const p = standVon(s.wer, iso, z.halt + 0.05),
         o = ORT[s.id] ?? (s.wer === GAST.maamad ? HOF : null);
       pruefe(p, `${hier}: niemand steht da`);

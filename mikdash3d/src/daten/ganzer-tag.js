@@ -45,7 +45,7 @@ const NACHTFEUER = {
   wer: 3104,
   als: 'Kohen am Feuer',
   um: ({ hofZu, simchaAbend }) => (simchaAbend ? 21 : hofZu + 0.05),
-  bei: { clip: 'Stoke' },
+  bei: { clip: 'Stoke', spaeter: true }, // er schürt schon, bevor die Tore zugehen
   suche: 9000,
   vor: 4,
   dauer: 9,
