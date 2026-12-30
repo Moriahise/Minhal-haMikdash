@@ -43,50 +43,51 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 
 ## Prüfungen
 
-| Befehl                    | prüft                                                                                    |
-| ------------------------- | ---------------------------------------------------------------------------------------- |
-| `npm run test:masse`      | Maße gegen Middot und Rambam                                                             |
-| `npm run test:dienste`    | jede Dienstszene, z. B. 24 Wachen, niemand zwischen Ulam und Altar beim Ketoret          |
-| `npm run test:automatik`  | Grafikautomatik an gedachten schnellen, langsamen und gedrosselten Geräten               |
-| `npm run test:musik`      | jeder Dienst hat Lieder, der Player folgt der Auswahl                                    |
-| `npm run test:lieder`     | alle Tondateien und Liedseiten online erreichbar (Internet nötig)                        |
-| `npm run test:gleichheit` | Kalender 2024–2036, alle Ansichten und Texte gegen Version 13.1                          |
-| `npm run test:ablauf`     | viele Tagesarten in Echtzeit und Ruhig: Reihenfolge, keine Sprünge, niemand in Mauern    |
-| `npm run test:rahmen`     | Startansicht, Umschalten, Rückfall auf „Klassisch“                                       |
-| `npm run test:menue`      | Aufklappmenüs mit Maus, Finger und Tastatur                                              |
-| `npm run test:betrachten` | Betrachten am PC, am Telefon und quer; Kamera auf den Handelnden                         |
-| `npm run test:kern`       | Kern: gleicher Anfang und gleiche Befehle ergeben denselben Tag; 300 Figuren             |
-| `npm run test:kammern`    | Jede Kammer der Mischna ist betretbar oder nennt den Grund                               |
-| `npm run test:gelaende`   | Mauern, Tore und Böden der Rechnung gegen das gezeichnete Modell                         |
-| `npm run test:tore`       | wann die Tore offen stehen, wer dann wohin kommt, welche man hört                        |
-| `npm run test:wege`       | Wege vom Chulda-Tor zu jedem erreichbaren Ort, Ausweichen im Gegenverkehr                |
-| `npm run test:testpilger` | läuft alle Böden ab: Mauern, Löcher, Hänger, Erreichbarkeit; findet eingebaute Fehler    |
-| `npm run test:wache`      | Nachtwache: beide Rollen, hundert Nächte, einschlafen, wecken, überspringen              |
-| `npm run test:raum`       | gemeinsame Nachtwache: eintreten, wachen, wecken, Abbruch, Wiederkehr, Missbrauch        |
-| `npm run test:spiegel`    | eigene Schritte sofort, Abgleich mit dem Server bei Verzögerung, andere Figuren weich    |
-| `npm run test:leitung`    | schlechtes Netz, Funkloch, Neustart, volle Räume, Tagesmenge; startet Server und Netz    |
-| `npm run test:netz`       | derselbe Raum über echte Verbindungen; startet den Server selbst                         |
-| `npm run test:pilger`     | Pilgerweg: wer wohin darf, zehn Personen, rechts und links herum, nie über die Grenze    |
-| `npm run test:fahrplan`   | Fahrplan: alle Punkte belegt, für jedes Opfer, Mann und Frau zu Fuß abgelaufen           |
-| `npm run test:siegel`     | Siegel und Kasse: Jochanan und Achija, die Abrechnung am Abend, kein Handel am Fest      |
-| `npm run test:tamid`      | Tamid am Morgen: alle Schritte belegt, an jedem Tag am rechten Ort, durchgespielt        |
-| `npm run test:mitdienen`  | alle weiteren Dienste zum Mittun, auch die der Festtage: ebenso                          |
-| `npm run test:tag`        | ein ganzer Tag: fünf Rollen an rund dreißig Tagen, Reihenfolge, Ort und Quellen          |
-| `npm run test:ketoret`    | Ketoret herstellen: Gewichte, Stellen, Wege in der Werkstatt, an welchen Tagen           |
-| `npm run test:mussaf`     | Mussaf aller fertigen Feste, Omer, zwei Brote, Bikkurim: Tiere, Reihenfolge und Verweise |
-| `npm run test:kippur`     | Jom Kippur in zehn Jahren: Reihenfolge, Gewänder, fünfzehn Tiere, fertig vor der Nacht   |
-| `npm run test:blaetter`   | Leseseite der Dienstblätter auf PC und Telefon: vollständig, belegt, nichts zu breit     |
-| `npm run test:mikwen`     | Mikwen: Schritte belegt, Lage und Maße, jeder Platz erreichbar, Untertauchen verhüllt    |
-| `npm run test:kohen`      | Kohen: vier Lose nachgerechnet, Asche in der Folge der Mischna, wer wann wo sein darf    |
-| `npm run test:bewegungen` | alle Figuren und Tiere: Lider, Aufwand; Schleifen ohne Sprung, keine gleitenden Füße     |
-| `npm run test:ton`        | berechnete Geräusche: Pegel, Richtung, Nachhall, Stille beim Ausschalten                 |
-| `npm run test:erleben`    | zu Fuß mit Tasten, Maus und Finger; Mauern, Stufen, Grenzen, Verlassen ohne Rest         |
-| `npm run test:gemeinsam`  | gemeinsame Nachtwache im Browser: drei Fenster, einladen, zusammen wachen, Abbruch       |
-| `npm run test:themen`     | jedes Bedienelement der klassischen Seite ist auch in Betrachten erreichbar              |
-| `npm run test:erklaerung` | Erklärkarte: Text und Quelle zu jedem Dienst, Ort und Raum                               |
-| `npm run test:zeit`       | Echtzeit, Mitlaufen mit Jerusalem, Zeitstufen                                            |
-| `npm run test:messen`     | Messseite, stellt danach alles zurück                                                    |
-| `npm run test:ort`        | Ort der Welt: Zahlen, Lage, zehn Heiligkeitsstufen                                       |
+| Befehl                    | prüft                                                                                            |
+| ------------------------- | ------------------------------------------------------------------------------------------------ |
+| `npm run test:masse`      | Maße gegen Middot und Rambam                                                                     |
+| `npm run test:dienste`    | jede Dienstszene, z. B. 24 Wachen, niemand zwischen Ulam und Altar beim Ketoret                  |
+| `npm run test:automatik`  | Grafikautomatik an gedachten schnellen, langsamen und gedrosselten Geräten                       |
+| `npm run test:musik`      | jeder Dienst hat Lieder, der Player folgt der Auswahl                                            |
+| `npm run test:lieder`     | alle Tondateien und Liedseiten online erreichbar (Internet nötig)                                |
+| `npm run test:gleichheit` | Kalender 2024–2036, alle Ansichten und Texte gegen Version 13.1                                  |
+| `npm run test:ablauf`     | viele Tagesarten in Echtzeit und Ruhig: Reihenfolge, keine Sprünge, niemand in Mauern            |
+| `npm run test:rahmen`     | Startansicht, Umschalten, Rückfall auf „Klassisch“                                               |
+| `npm run test:menue`      | Aufklappmenüs mit Maus, Finger und Tastatur                                                      |
+| `npm run test:betrachten` | Betrachten am PC, am Telefon und quer; Kamera auf den Handelnden                                 |
+| `npm run test:kern`       | Kern: gleicher Anfang und gleiche Befehle ergeben denselben Tag; 300 Figuren                     |
+| `npm run test:kammern`    | Jede Kammer der Mischna ist betretbar oder nennt den Grund                                       |
+| `npm run test:gelaende`   | Mauern, Tore und Böden der Rechnung gegen das gezeichnete Modell                                 |
+| `npm run test:tore`       | wann die Tore offen stehen, wer dann wohin kommt, welche man hört                                |
+| `npm run test:wege`       | Wege vom Chulda-Tor zu jedem erreichbaren Ort, Ausweichen im Gegenverkehr                        |
+| `npm run test:testpilger` | läuft alle Böden ab: Mauern, Löcher, Hänger, Erreichbarkeit; findet eingebaute Fehler            |
+| `npm run test:wache`      | Nachtwache: beide Rollen, hundert Nächte, einschlafen, wecken, überspringen                      |
+| `npm run test:raum`       | gemeinsame Nachtwache: eintreten, wachen, wecken, Abbruch, Wiederkehr, Missbrauch                |
+| `npm run test:spiegel`    | eigene Schritte sofort, Abgleich mit dem Server bei Verzögerung, andere Figuren weich            |
+| `npm run test:leitung`    | schlechtes Netz, Funkloch, Neustart, volle Räume, Tagesmenge; startet Server und Netz            |
+| `npm run test:netz`       | derselbe Raum über echte Verbindungen; startet den Server selbst                                 |
+| `npm run test:pilger`     | Pilgerweg: wer wohin darf, zehn Personen, rechts und links herum, nie über die Grenze            |
+| `npm run test:fahrplan`   | Fahrplan: alle Punkte belegt, für jedes Opfer, Mann und Frau zu Fuß abgelaufen                   |
+| `npm run test:siegel`     | Siegel und Kasse: Jochanan und Achija, die Abrechnung am Abend, kein Handel am Fest              |
+| `npm run test:tamid`      | Tamid am Morgen: alle Schritte belegt, an jedem Tag am rechten Ort, durchgespielt                |
+| `npm run test:mitdienen`  | alle weiteren Dienste zum Mittun, auch die der Festtage: ebenso                                  |
+| `npm run test:tag`        | ein ganzer Tag: fünf Rollen an rund dreißig Tagen, Reihenfolge, Ort und Quellen                  |
+| `npm run test:ketoret`    | Ketoret herstellen: Gewichte, Stellen, Wege in der Werkstatt, an welchen Tagen                   |
+| `npm run test:mussaf`     | Mussaf aller fertigen Feste, Omer, zwei Brote, Bikkurim: Tiere, Reihenfolge und Verweise         |
+| `npm run test:kippur`     | Jom Kippur in zehn Jahren: Reihenfolge, Gewänder, fünfzehn Tiere, fertig vor der Nacht           |
+| `npm run test:blaetter`   | Leseseite der Dienstblätter auf PC und Telefon: vollständig, belegt, nichts zu breit             |
+| `npm run test:mikwen`     | Mikwen: Schritte belegt, Lage und Maße, jeder Platz erreichbar, Untertauchen verhüllt            |
+| `npm run test:kohen`      | Kohen: vier Lose nachgerechnet, Asche in der Folge der Mischna, wer wann wo sein darf            |
+| `npm run test:bewegungen` | alle Figuren und Tiere: Lider, Aufwand; Schleifen ohne Sprung, keine gleitenden Füße             |
+| `npm run test:ton`        | berechnete Geräusche: Pegel, Richtung, Nachhall, Stille beim Ausschalten                         |
+| `npm run test:erleben`    | zu Fuß mit Tasten, Maus und Finger; Mauern, Stufen, Grenzen, Verlassen ohne Rest                 |
+| `npm run test:gemeinsam`  | gemeinsame Nachtwache im Browser: drei Fenster, einladen, zusammen wachen, Abbruch               |
+| `npm run test:live`       | zwei Browser am wirklichen Server, unter der Adresse der Seite; mit `ECHT=1` die veröffentlichte |
+| `npm run test:themen`     | jedes Bedienelement der klassischen Seite ist auch in Betrachten erreichbar                      |
+| `npm run test:erklaerung` | Erklärkarte: Text und Quelle zu jedem Dienst, Ort und Raum                                       |
+| `npm run test:zeit`       | Echtzeit, Mitlaufen mit Jerusalem, Zeitstufen                                                    |
+| `npm run test:messen`     | Messseite, stellt danach alles zurück                                                            |
+| `npm run test:ort`        | Ort der Welt: Zahlen, Lage, zehn Heiligkeitsstufen                                               |
 
 Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `raum`, `spiegel`, `leitung`, `netz`, `pilger`, `kohen`, `fahrplan`, `tamid`, `mitdienen`, `tag`, `mussaf`, `mikwen`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
 Dafür `PRUEFUNG=1 npx vite --port 5199` nehmen und nach Änderungen neu starten.
@@ -118,8 +119,8 @@ Pförtner, der Räume und Tagesmenge zählt (Grenzen: `server/wrangler.jsonc`, f
 
 Im Browser: `src/netz/leitung.js` hält die Verbindung und stellt sie wieder her, `src/netz/spiegel.js` zeigt die eigenen
 Schritte sofort und gleicht sie mit dem Server ab, `src/oberflaechen/erleben/gemeinsam.js` zeigt Namen, Sätze und Einladung.
-Die Adresse des Servers steht in `src/netz/adresse.js`. **Solange sie leer ist, erscheint der Menüpunkt »Gemeinsame
-Nachtwache« nicht** (Paket 6.4). Auf dem eigenen Rechner geht es mit
+Die Adresse des Servers steht in `src/netz/adresse.js`. **Leert man sie, verschwindet der Menüpunkt »Gemeinsame
+Nachtwache«**, und alles andere läuft weiter. Auf dem eigenen Rechner geht es mit
 `http://127.0.0.1:5199/?ansicht=erleben&server=ws://127.0.0.1:8787`.
 
 Auf dem eigenen Rechner oder einer gemieteten Maschine; Einstellungen stehen am Anfang der Datei:
@@ -128,10 +129,20 @@ Auf dem eigenen Rechner oder einer gemieteten Maschine; Einstellungen stehen am 
 npm run server
 ```
 
-Bei Cloudflare (Konto nötig, kostenlos; der Befehl öffnet die Anmeldung im Browser):
+Bei Cloudflare läuft er als `nachtwache.avodat-hamikdash.workers.dev`. Nach Änderungen an `server/`, `src/kern/` oder
+`src/netz/` muss er neu aufgespielt werden, von selbst geschieht das nicht (der Befehl öffnet die Anmeldung im Browser; ein
+zeitlich begrenzter Schlüssel mit der Vorlage »Edit Cloudflare Workers« geht auch). Ändert sich das Protokoll, zuerst den
+Server aufspielen, dann die Seite veröffentlichen:
 
 ```bash
 npx wrangler deploy -c server/wrangler.jsonc
+```
+
+Den wirklichen Server prüft der Ablauf »Nachtwache – Server im Netz prüfen« bei GitHub, von selbst nach Änderungen und auf
+Knopfdruck. Dasselbe von Hand:
+
+```bash
+npm run build && npm run test:live
 ```
 
 Örtlich ausprobieren, dann dieselben Prüfungen dagegen laufen lassen:

@@ -378,7 +378,7 @@ auf die passende Seite. Zitiert wird daraus nur, was dort als bestätigt gilt un
 | 6.1 | Raum und Server       | gemeinsame Nachtwache als Regel des Kerns (`kern/rollen/wachraum.js`, `zug.js`), Raum und Nachrichten (`netz/`), Anschlüsse für Node und Cloudflare (`server/`), Abbruch und Wiederkehr, Lastprobe, Vergleich der Anbieter | erledigt     |
 | 6.2 | Mitspielen im Browser | Raum eröffnen, Einladungslink, Platz wählen; eigene Schritte sofort zeigen und mit dem Server abgleichen, andere Figuren weich zeigen; Namen, Sätze, wer da ist; viele Figuren auf dem Telefon messen                      | erledigt     |
 | 6.3 | Schlechtes Netz       | Verzögerung und Verlust simulieren, wiederverbinden, verständliche Meldungen; Schutz vor zu vielen Räumen; Datenschutztext                                                                                                 | erledigt     |
-| 6.4 | Einrichten            | Konto beim Anbieter (nur durch dich), Server aufspielen, Adresse eintragen, von der echten Seite aus prüfen                                                                                                                | als Nächstes |
+| 6.4 | Einrichten            | Konto beim Anbieter (nur durch dich), Server aufspielen, Adresse eintragen, von der echten Seite aus prüfen                                                                                                                | Server steht |
 | 6.5 | Probe                 | mit zwei, dann mit acht Personen                                                                                                                                                                                           | offen        |
 
 **Zu 6.2:** Der Menüpunkt »Gemeinsame Nachtwache« erscheint erst, wenn in 6.4 die Adresse des Servers eingetragen ist; alles Übrige
@@ -390,6 +390,12 @@ leerer Raum schon nach Sekunden alles vergessen statt nach zwei Minuten; jetzt w
 Ortsschild; jetzt liegen sie davor. Der Datenschutztext steht unter »☰« (`src/oberflaechen/betrachten/datenschutz.js`). **Für 6.4
 fehlt darin noch, wer verantwortlich ist und wie man ihn erreicht** (`KONTAKT`); das kannst nur du entscheiden. Der Text beschreibt
 das Programm, er ist keine Rechtsberatung.
+
+**Zu 6.4:** Der Server läuft bei Cloudflare im kostenlosen Tarif: `nachtwache.avodat-hamikdash.workers.dev`, Räume nur in der EU.
+Gemessen am 30. Dezember 2026 aus den USA: hin und zurück rund 160 ms; mit 40 simulierten Menschen kam alle 100 ms ein Bild (99 %
+unter 111 ms), niemand wurde getrennt. Zwei Browser unter der Adresse der wirklichen Seite: eröffnen, einladen, neu laden mit
+demselben Namen, gehen. **Es fehlen noch** die Angabe für `KONTAKT` und das Veröffentlichen der Seite; danach
+`ECHT=1 npm run test:live`. Aus Europa ist die Zeit noch nicht gemessen.
 
 **7 Volk, Recht und Land.** Auftrag vom 26. Dezember 2026; Begründung und Geltung je Zeit in [`PLAN.md`](PLAN.md), »Volk,
 Recht und Land«. Jedes Paket liefert: Geltungsblatt (Damals · Heute · Künftig), Dienstblatt mit Quellen, begehbare Szene,
