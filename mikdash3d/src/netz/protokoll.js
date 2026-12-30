@@ -1,0 +1,35 @@
+// Was zwischen Gerät und Raum hin- und hergeht. Kurze JSON-Listen; das erste Element nennt die Art.
+//
+// Gerät → Raum
+//   ['da', FASSUNG, schluessel | null, platz, posten]   eintreten; platz aus PLAETZE, posten = Nummer oder null
+//   ['g', nr, vx, vy, d]  gehen (Ellen je Sekunde, Blick) · ['z', nr, x, y]  zu einem Ort gehen · ['h', nr, d]  anhalten
+//   ['w', was]  Knopf der Wache · ['s', satz]  ein fester Satz · ['r', platz, posten]  den Platz wechseln · 'p'  ich lebe noch
+//   nr zählt die Bewegungsbefehle; der Raum nennt den letzten, den er ausgeführt hat.
+// Raum → Gerät
+//   ['will', { fassung, ich, schluessel, code, iso, h, nr, tore, wache, figuren: [[i, id, fest, x, y, z, d], …], leute, meins }]
+//   ['b', nr, [i, x, y, z, d, …], [i, befehl, …]]  Bild: wer sich bewegt hat (Hundertstel), und welcher Befehl ausgeführt ist
+//   ['f', i, id, fest | null]  Was eine Figur trägt und tut; null = sie ist fort · ['n', wache]  Stand der Runde
+//   ['m', { muede, pendelt, gemeldet }]  nur für einen selbst · ['e', [ereignis, …]] · ['l', [[id, name, platz], …]]  wer da ist
+//   ['t', tore, h, iso]  Tore oder Tag haben gewechselt · ['nein', grund]  abgelehnt · 'q'  Antwort auf 'p'
+export const FASSUNG = 1;
+export const PLAETZE = ['waechter', 'aufseher', 'begleiter'];
+export const BILDTAKT = 2; // Rechenschritte je Bild: zehnmal in der Sekunde
+export const PULS = 20; // Sekunden zwischen zwei Lebenszeichen
+export const LAENGE = 160; // Zeichen, mehr nimmt der Raum nicht an
+/** Einladungen: ohne I, L, O, U, 0 und 1, damit man sie auch vorlesen kann. Zehn Zeichen sind fast 50 Bit und nicht zu erraten. */
+const ZEICHEN = 'ABCDEFGHJKMNPQRSTVWXYZ23456789';
+export function neuerCode() {
+  let code = '';
+  while (code.length < 10) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < 240 && code.length < 10) code += ZEICHEN[b % 30]; // prettier-ignore
+  return code;
+}
+export const istCode = (c) => typeof c === 'string' && /^[A-HJKMNP-TV-Z2-9]{10}$/.test(c);
+/** Gründe, aus denen der Raum die Verbindung schließt (WebSocket-Code → Satz) */
+export const GRUND = {
+  4000: 'Diese Seite ist älter als der Server. Bitte lade sie neu.',
+  4001: 'Der Raum ist voll.',
+  4002: 'Zu viele Nachrichten auf einmal.',
+  4003: 'Lange kein Lebenszeichen.',
+  4004: 'Die Verbindung wurde von einem anderen Fenster übernommen.',
+  4005: 'Unverständliche Nachricht.',
+};

@@ -37,6 +37,10 @@
     "test:geraete": "node tests/geraete.mjs",
     "test:pilger": "node tests/pilger.mjs",
     "test:wache": "node tests/wache.mjs",
+    "test:raum": "node tests/raum.mjs",
+    "test:netz": "node tests/netz.mjs",
+    "server": "node server/node.mjs",
+    "lastprobe": "node werkzeuge/lastprobe.mjs",
     "test:kohen": "node tests/kohen.mjs",
     "test:fahrplan": "node tests/fahrplan.mjs",
     "test:tamid": "node tests/tamid.mjs",
@@ -56,6 +60,7 @@
   },
   "devDependencies": {
     "prettier": "^3.10.3",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "ws": "^8.23.4"
   }
 }

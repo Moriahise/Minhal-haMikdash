@@ -1,0 +1,10 @@
+{
+  // Cloudflare-Konfiguration, siehe README, Abschnitt »Gemeinsame Nachtwache«
+  "name": "nachtwache",
+  "main": "cloudflare.mjs",
+  "compatibility_date": "2026-06-01",
+  "vars": { "SEITEN": "https://moriahise.github.io", "GEBIET": "eu" },
+  "durable_objects": { "bindings": [{ "name": "RAEUME", "class_name": "Raum" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Raum"] }],
+  "observability": { "enabled": false },
+}

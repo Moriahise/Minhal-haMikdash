@@ -1,7 +1,7 @@
 # Arbeitspakete für die Agenten
 
-Überblick und Begründung: [`PLAN.md`](PLAN.md). Etappe 1 bis 4 sind erledigt, 5 läuft. Etappe 6 und 8 stehen als Liste und
-werden erst zerlegt, wenn sie an der Reihe sind; Etappe 7 ist schon in Pakete geteilt.
+Überblick und Begründung: [`PLAN.md`](PLAN.md). Etappe 1 bis 5 sind erledigt, 6 läuft. Etappe 8 steht als Liste und
+wird erst zerlegt, wenn sie an der Reihe ist; Etappe 7 ist schon in Pakete geteilt.
 
 ## Regeln für jeden Agenten
 
@@ -370,9 +370,16 @@ auf die passende Seite. Zitiert wird daraus nur, was dort als bestätigt gilt un
 
 ## Etappe 6 bis 8
 
-**6 Online.** Anbieter und Kosten vergleichen · Kern auf dem Server · Räume per Einladung · Vorhersage und Ausgleich bei
-schlechtem Netz · Abbruch: Programm übernimmt die Figur · vorgegebene Sätze · Missbrauch und Last · Datenschutztext ·
-Probe mit zwei, dann acht Personen.
+**6 Online.** Begonnen am 30. Dezember 2026, Vorgabe: kostenloser Server. Zahlen, Anbieter und Regeln in
+[`PLAN.md`](PLAN.md), »Online«.
+
+| Nr. | Paket                 | Inhalt                                                                                                                                                                                                                     | Stand        |
+| --- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 6.1 | Raum und Server       | gemeinsame Nachtwache als Regel des Kerns (`kern/rollen/wachraum.js`, `zug.js`), Raum und Nachrichten (`netz/`), Anschlüsse für Node und Cloudflare (`server/`), Abbruch und Wiederkehr, Lastprobe, Vergleich der Anbieter | erledigt     |
+| 6.2 | Mitspielen im Browser | Raum eröffnen, Einladungslink, Platz wählen; eigene Schritte sofort zeigen und mit dem Server abgleichen, andere Figuren weich zeigen; Namen, Sätze, wer da ist; viele Figuren auf dem Telefon messen                      | als Nächstes |
+| 6.3 | Schlechtes Netz       | Verzögerung und Verlust simulieren, wiederverbinden, verständliche Meldungen; Schutz vor zu vielen Räumen; Datenschutztext                                                                                                 | offen        |
+| 6.4 | Einrichten            | Konto beim Anbieter (nur durch dich), Server aufspielen, Adresse eintragen, von der echten Seite aus prüfen                                                                                                                | offen        |
+| 6.5 | Probe                 | mit zwei, dann mit acht Personen                                                                                                                                                                                           | offen        |
 
 **7 Volk, Recht und Land.** Auftrag vom 26. Dezember 2026; Begründung und Geltung je Zeit in [`PLAN.md`](PLAN.md), »Volk,
 Recht und Land«. Jedes Paket liefert: Geltungsblatt (Damals · Heute · Künftig), Dienstblatt mit Quellen, begehbare Szene,
@@ -395,8 +402,7 @@ Prüfung, Bild von PC und Telefon.
 | 7.13 | Feste                       | Schabbat, Rosch Chodesch, Pessach, Schawuot, Sukkot, Jom Kippur als Dienstblätter                                                                                                                                                                                              |
 | 7.14 | Zu Fuß und für Gruppen      | Jerusalem mit seinen Toren und Schiloach, Land; Hebräisch als erste weitere Sprache; Lehrmodus                                                                                                                                                                                 |
 
-Vorschlag zur Reihenfolge: Etappe 7 vor Etappe 6 (Online). Dort lohnt es sich erst, wenn es genug gemeinsam zu tun gibt, und
-nur Etappe 6 kostet laufend Geld.
+Reihenfolge, entschieden am 30. Dezember 2026: Etappe 6 vor Etappe 7.
 
 **8 Welt des künftigen Tempels.** Regeln und Rangfolge der Quellen: [`PLAN.md`](PLAN.md), »Zwei Welten«. Quellenblatt zu
 Jecheskel 40–48 Vers für Vers mit allen Meinungen, zuerst und von einem eigenen Quellen-Agenten geprüft · Weltenwahl, eigene

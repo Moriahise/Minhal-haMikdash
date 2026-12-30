@@ -475,10 +475,62 @@ Gerät. Vorgeschlagene Grenzen, die jede Etappe einhalten muss:
 
 ## Online
 
-GitHub Pages liefert nur Dateien aus. Für gemeinsames Spielen kommt ein kleiner Server hinzu, auf dem derselbe Kern läuft;
-er kostet laufend Geld und braucht Pflege. Anbieter und Preis vergleichen wir erst zu Etappe 6. Vorschlag für den Anfang:
-Räume nur per Einladungslink, keine Konten, keine gespeicherten Personendaten, vorgegebene Sätze statt freiem Chat.
-Damit entfallen zunächst die meisten Fragen zu Datenschutz, Kindern und Moderation.
+GitHub Pages liefert nur Dateien aus. Für gemeinsames Spielen kommt ein kleiner Server hinzu, auf dem derselbe Kern läuft.
+Bilder, Figuren und Töne bleiben auf GitHub Pages; der Server schickt nur Orte, Handlungen und den Stand der Runde.
+**Vorgabe vom 30. Dezember 2026: Er darf nichts kosten.** Räume gibt es nur per Einladungslink, keine Konten, keine
+gespeicherten Personendaten, vorgegebene Sätze statt freiem Chat. Damit entfallen zunächst die meisten Fragen zu
+Datenschutz, Kindern und Moderation.
+
+### Wie viele Personen in einem Raum?
+
+Gemessen am 30. Dezember 2026 mit `npm run lastprobe`: Jeder simulierte Mensch geht die halbe Zeit umher, wendet sich zweimal
+in der Sekunde und drückt die Knöpfe der Wache. Server und Menschen liefen auf demselben Rechner; die Laufzeit durchs Internet
+kommt also noch hinzu. Alle Bilder kamen alle 100 ms an, 99 % spätestens nach 125 ms, niemand wurde getrennt.
+
+| Personen | Rechenzeit eines Kerns (Node / Cloudflare) | Speicher (Node) | gesendet insgesamt | je Gerät | Nachrichten an den Server |
+| -------- | ------------------------------------------ | --------------- | ------------------ | -------- | ------------------------- |
+| 8        | – / 1,8 %                                  | –               | 0,1 Mbit/s         | 1 kB/s   | 10 je Sekunde             |
+| 50       | 3,7 % / 3,8 %                              | 87 MB           | 3 Mbit/s           | 7 kB/s   | 60 je Sekunde             |
+| 100      | 4,6 % / 6,3 %                              | 93 MB           | 10 Mbit/s          | 12 kB/s  | 110 je Sekunde            |
+| 150      | 6,1 % / 8,7 %                              | 96 MB           | 24 Mbit/s          | 20 kB/s  | 180 je Sekunde            |
+
+Rechnen und Speicher sind also kein Hindernis, eng wird zuerst das Netz. »Cloudflare« heißt hier: dessen Laufzeitumgebung
+`workerd` auf unserem Rechner, nicht das wirkliche Rechenzentrum. Wie viele Figuren ein Telefon flüssig **zeichnet**, zeigt
+erst Paket 6.2.
+
+### Anbieter
+
+Angaben aus den Unterlagen der Anbieter, nachgesehen am 30. Dezember 2026.
+
+|                       | Cloudflare Durable Objects                                                                      | Oracle Always Free                                                                         | eigener Rechner                      |
+| --------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------ |
+| umsonst               | 100.000 Anfragen am Tag, 20 eingehende Nachrichten zählen als eine; 13.000 GB-s Laufzeit am Tag | 2 ARM-Kerne, 12 GB, 10 TB ausgehend im Monat                                               | alles                                |
+| heißt für uns, am Tag | ein Raum rund um die Uhr mit 8 Personen; mit 50 etwa 9, mit 100 etwa 5, mit 150 etwa 3 Stunden  | rund um die Uhr, auch mit 150                                                              | solange er läuft                     |
+| wird es zu viel       | Fehlermeldung bis Mitternacht UTC, keine Rechnung                                               | –                                                                                          | –                                    |
+| Anmeldung             | ohne Kreditkarte                                                                                | mit Kreditkarte zur Prüfung                                                                | keine                                |
+| Haken                 | Tagesgrenze                                                                                     | Maschinen, die sieben Tage kaum etwas tun, kann Oracle zurücknehmen; genau so liefe unsere | Rechner und Anschluss müssen reichen |
+| Pflege                | keine; Adresse und Verschlüsselung sind dabei                                                   | Linux, Updates, eigene Adresse, Zertifikat                                                 | wie Oracle, dazu ein Tunnel          |
+
+Quellen: Cloudflare [Preise](https://developers.cloudflare.com/durable-objects/platform/pricing/),
+[Grenzen](https://developers.cloudflare.com/durable-objects/platform/limits/), [Anmeldung](https://workers.cloudflare.com/plans),
+[Rechnen nur in der EU](https://developers.cloudflare.com/durable-objects/reference/data-location/);
+Oracle [Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm),
+[Fragen zur Anmeldung](https://www.oracle.com/cloud/free/faq/).
+
+**Empfehlung: Cloudflare**, weil der Anfang mit zwei und acht Personen ist und dort nichts zu pflegen und nichts zu bezahlen
+ist. Der Raum (`src/netz/raum.js`) kennt keinen Anbieter; beide Anschlüsse in `server/` sind klein und bestehen dieselben
+Prüfungen. Ein Umzug zu Oracle bleibt jederzeit möglich, wenn regelmäßig hundert Personen zusammenkommen.
+
+### Wie es gerechnet wird
+
+- Alle Figuren sind immer da: einundzwanzig Wächter, der Isch Har HaBajit, zwei Fackelträger. Wer eintritt, übernimmt eine; wer
+  geht oder verloren geht, gibt sie dem Programm zurück, und sein Platz bleibt zwei Minuten für ihn frei.
+- Wer keinen Posten mehr findet, leistet einem Wächter Gesellschaft (Tamid 27a). Die Mitspieler heißen wie die Torhüter in
+  I Chronik 9 und 26; einen eigenen Namen gibt niemand ein.
+- **Kein Spieler straft einen anderen.** Ein Mensch als Isch Har HaBajit weckt einen eingeschlafenen Menschen nur.
+- Das Gerät schickt Wünsche, nie Orte; der Raum rechnet mit denselben Mauern und Toren wie das Spiel allein.
+- Nachrichten sind auf 160 Zeichen und 24 in der Sekunde begrenzt; wer nicht aufhört, wird getrennt. Verbinden kann man sich
+  aus dem Browser nur von unserer Seite aus.
 
 ## So arbeiten die Agenten
 
@@ -510,8 +562,8 @@ Für den Start von Etappe 1 brauche ich davon noch keine. Ohne andere Antwort gi
 | Soll der Kohen Gadol an Jom Kippur spielbar sein?     | Nein, nur begleiten. Kodesch HaKodaschim bleibt verhüllt, der Name wird nie gesprochen                                                                                             | Etappe 5    |
 | Darf jeder jede Rolle wählen?                         | Ja, als Lernrolle; was die Rolle durfte, richtet sich nach der Halacha                                                                                                             | Etappe 5    |
 | Welche Meinung gilt, wenn Quellen sich widersprechen? | Mischna mit Rambam; andere umschaltbar und benannt                                                                                                                                 | Etappe 5    |
-| Erst Volk und Recht (7) oder erst Online (6)?         | Erst 7, dann 6                                                                                                                                                                     | Etappe 6    |
+| Erst Volk und Recht (7) oder erst Online (6)?         | **Entschieden am 30. Dezember 2026: 6 zuerst**                                                                                                                                     | Etappe 6    |
 | Strafen und Krieg zeigen?                             | Gericht ganz, Schläge, Hinrichtung und Töten nur als Text                                                                                                                          | Etappe 7    |
-| Server: Anbieter, Budget, wer darf mitspielen?        | Einladungslink ohne Konto                                                                                                                                                          | Etappe 6    |
+| Server: Anbieter, Budget, wer darf mitspielen?        | **Budget entschieden: kostenlos.** Einladungslink ohne Konto; Anbieter: Cloudflare vorgeschlagen, siehe »Online«                                                                   | Etappe 6    |
 | Künftiger Tempel: Aron, Jachin und Boas zeigen?       | Nur nennen und erklären; der Aron bleibt hinter der Parochet                                                                                                                       | Etappe 8    |
 | Welche Aufnahmen und Porträts aus Azara dürfen mit?   | Nur mit geklärten Rechten; sonst Verweis auf Azara                                                                                                                                 | Etappe 8    |

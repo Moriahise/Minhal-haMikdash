@@ -62,6 +62,8 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:wege`       | Wege vom Chulda-Tor zu jedem erreichbaren Ort, Ausweichen im Gegenverkehr                |
 | `npm run test:testpilger` | läuft alle Böden ab: Mauern, Löcher, Hänger, Erreichbarkeit; findet eingebaute Fehler    |
 | `npm run test:wache`      | Nachtwache: beide Rollen, hundert Nächte, einschlafen, wecken, überspringen              |
+| `npm run test:raum`       | gemeinsame Nachtwache: eintreten, wachen, wecken, Abbruch, Wiederkehr, Missbrauch        |
+| `npm run test:netz`       | derselbe Raum über echte Verbindungen; startet den Server selbst                         |
 | `npm run test:pilger`     | Pilgerweg: wer wohin darf, zehn Personen, rechts und links herum, nie über die Grenze    |
 | `npm run test:fahrplan`   | Fahrplan: alle Punkte belegt, für jedes Opfer, Mann und Frau zu Fuß abgelaufen           |
 | `npm run test:siegel`     | Siegel und Kasse: Jochanan und Achija, die Abrechnung am Abend, kein Handel am Fest      |
@@ -83,7 +85,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:messen`     | Messseite, stellt danach alles zurück                                                    |
 | `npm run test:ort`        | Ort der Welt: Zahlen, Lage, zehn Heiligkeitsstufen                                       |
 
-Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `pilger`, `kohen`, `fahrplan`, `tamid`, `mitdienen`, `tag`, `mussaf`, `mikwen`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
+Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `raum`, `netz`, `pilger`, `kohen`, `fahrplan`, `tamid`, `mitdienen`, `tag`, `mussaf`, `mikwen`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
 Dafür `PRUEFUNG=1 npx vite --port 5199` nehmen und nach Änderungen neu starten.
 
 Ohne Grafikkarte höchstens zwei Browserprüfungen zugleich laufen lassen, `test:zeit` allein.
@@ -103,6 +105,40 @@ Es läuft immer genau eine Oberfläche; umgeschaltet wird im Ansicht-Menü, die 
   wird. Kommt sie nicht hoch, übernimmt „Klassisch“.
 - Beim ersten Öffnen läuft die Uhr wie in Jerusalem; danach gilt das selbst gewählte Tempo.
 - `?messen=1` misst die Bildrate auf dem eigenen Gerät und zeigt ein Ergebnis zum Kopieren.
+
+## Gemeinsame Nachtwache
+
+Ein kleiner Server führt denselben Kern wie das Spiel allein. `src/netz/raum.js` ist ein Raum ohne Netz und Uhr,
+`src/netz/protokoll.js` beschreibt die Nachrichten, `server/` enthält je einen dünnen Anschluss. Gespeichert und
+mitgeschrieben wird nichts. Die Seite hat dafür noch keinen Menüpunkt (Paket 6.2).
+
+Auf dem eigenen Rechner oder einer gemieteten Maschine; Einstellungen stehen am Anfang der Datei:
+
+```bash
+npm run server
+```
+
+Bei Cloudflare (Konto nötig, kostenlos; der Befehl öffnet die Anmeldung im Browser):
+
+```bash
+npx wrangler deploy -c server/wrangler.jsonc
+```
+
+Örtlich ausprobieren, dann dieselben Prüfungen dagegen laufen lassen:
+
+```bash
+npx wrangler dev -c server/wrangler.jsonc --var GEBIET: --port 8799
+```
+
+```bash
+ADRESSE=ws://127.0.0.1:8799 npm run test:netz
+```
+
+Lastprobe mit simulierten Menschen, ohne `--an` gegen einen eigenen Server:
+
+```bash
+npm run lastprobe -- --an=ws://127.0.0.1:8799 8 50 100
+```
 
 ## Ein neuer Dienst
 

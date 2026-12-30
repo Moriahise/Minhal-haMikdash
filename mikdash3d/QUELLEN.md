@@ -658,7 +658,8 @@ steht im Dienstblatt `awodat-jom-kippur`.
 **Verhüllt oder nur Text:** Hinter der Parochet wird nichts gezeigt. Der Name wird weder gesprochen noch geschrieben. Der Weg des Bocks ist bis zum
 Tor des Berges zu sehen; was danach geschieht, steht nur im Text.
 
-**Annahmen:** alle Uhrzeiten; Ringe, Haken, Wege und Tempo; dass andere enthäuten, zerlegen und die Glieder bis zu ihm tragen; dass sein
+**Annahmen:** in der gemeinsamen Nachtwache, wie schnell jemand müde wird, dass er nach einer Weile von selbst auffahren
+kann und dass ein Mitspieler als Isch Har HaBajit einen anderen nur weckt; alle Uhrzeiten; Ringe, Haken, Wege und Tempo; dass andere enthäuten, zerlegen und die Glieder bis zu ihm tragen; dass sein
 Stier am Nordwesten des Altars steht; das Tor, durch das man Bock und Fleisch hinausbringt; wer ihm Kaf, Rolle und Gefäß reicht. An kurzen
 Tagen gehen alle etwas rascher, damit der Dienst vor der Nacht endet.
 
@@ -703,6 +704,7 @@ Wer was an einem Tag tun darf, bestimmt, woraus der Tag besteht:
 | Lied am Nachmittag    | der Psalm des Tages; am Schabbat »As jaschir« und »Mi chamocha«, an Rosch HaSchana aus Psalm 29                                      | Rosch HaSchana 30b–31a; Rambam, Temidin 6:9                |
 | Knaben am Duchan      | nur während die Levi’im singen; am Boden, die Köpfe zwischen den Füßen der Sänger                                                    | Arachin 2:6; 13b                                           |
 | Nachtwache            | einundzwanzig Orte der Levi’im, vor der Asara; wer wach ist, steht auf und grüßt den Isch Har HaBajit                                | Middot 1:1–2; Rambam, Beit HaBechira 8:1–10                |
+| Wache zu mehreren     | einer leistet dem Wächter Gesellschaft; Namen der Torhüter für die Mitspieler                                                        | Tamid 27a; I Chronik 9:17; 26:1–11                         |
 | Maamad                | Gesandte ganz Jisraels, die beim Korban der Gemeinde stehen                                                                          | Taanit 4:2; Rambam, Klei HaMikdasch 6:1–2                  |
 | Lesung                | an sechs Tagen das Werk der Schöpfung, je zwei Abschnitte, drei Männer; zu Mincha auswendig, am Freitag nicht                        | Taanit 4:3; 27b; Rambam, Klei HaMikdasch 6:4–7             |
 | Fasten                | Montag bis Donnerstag: für die auf dem Meer, in der Wüste, für die Kinder, für Schwangere und Stillende                              | Taanit 4:3; 27b                                            |

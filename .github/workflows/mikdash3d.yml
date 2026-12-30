@@ -43,6 +43,8 @@ jobs:
           npm run test:dienstblatt
           npm run test:bewegungen
           npm run test:wache
+          npm run test:raum
+          npm run test:netz
           npm run test:pilger
           npm run test:kohen
           npm run test:fahrplan
