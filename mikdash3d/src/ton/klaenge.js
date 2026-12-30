@@ -133,9 +133,9 @@ function schleife(d, n, rms) {
  * hoch: Grenze der Höhen beim Aufsetzen in Hz; dumpf: das Gewicht; streifen: die Haut auf dem Boden
  */
 export const GRUND = {
-  stein: { hoch: 520, dumpf: 1, streifen: 0.24 },
-  marmor: { hoch: 640, dumpf: 0.85, streifen: 0.19 },
-  erde: { hoch: 380, dumpf: 1.1, streifen: 0.2 },
+  stein: { hoch: 395, dumpf: 1, streifen: 0.12 },
+  marmor: { hoch: 460, dumpf: 0.85, streifen: 0.1 },
+  erde: { hoch: 325, dumpf: 1.1, streifen: 0.09 },
 };
 /**
  * Schritt eines bloßen Fußes. Das weiche Fleisch der Sohle gibt nach: Der Fuß setzt ohne Anschlag auf, das Gewicht rollt in
@@ -147,13 +147,13 @@ export function schritt(rate, zufall, { grund = 'stein', eile = 0 } = {}) {
     d = leer(rate, 0.34),
     w = (a, b) => zwischen(zufall, a, b),
     rasch = 1 - 0.25 * eile;
-  // Das Gewicht: tief und rund. Die Sohle: ein mattes Tapsen. Das Abrollen schließt an, ehe das Aufsetzen verklungen ist.
-  stoss(d, rate, 0, { von: 45, bis: 150, an: w(0.02, 0.026) * rasch, abkling: w(0.026, 0.034), staerke: 2.6 * g.dumpf }, zufall); // prettier-ignore
-  stoss(d, rate, 0.004, { von: 130, bis: g.hoch * w(0.88, 1.12), an: w(0.017, 0.023) * rasch, abkling: w(0.02, 0.028), staerke: 1 + 0.3 * eile }, zufall); // prettier-ignore
-  stoss(d, rate, 0.022 * rasch, { von: 120, bis: g.hoch * w(0.7, 0.9), an: 0.035 * rasch, abkling: w(0.03, 0.04), staerke: w(0.5, 0.7) }, zufall); // prettier-ignore
-  // Die Haut streift und löst sich.
-  stoss(d, rate, 0.05 * rasch, { von: 500, bis: 1500, an: 0.05 * rasch, abkling: w(0.028, 0.042), staerke: g.streifen * w(0.7, 1.2) }, zufall); // prettier-ignore
-  return fertig(d, rate, 1, { an: 0.004, aus: 0.05 });
+  // Ferse und Ballen überlappen sich. Das Gewicht verlagert sich weich auf den Vorderfuß.
+  stoss(d, rate, 0, { von: 55, bis: 155, an: w(0.029, 0.037) * rasch, abkling: w(0.027, 0.033), staerke: 0.95 * g.dumpf }, zufall); // prettier-ignore
+  stoss(d, rate, 0.004, { von: 130, bis: g.hoch * w(0.88, 1.12), an: w(0.026, 0.034) * rasch, abkling: w(0.026, 0.034), staerke: 0.72 + 0.2 * eile }, zufall); // prettier-ignore
+  stoss(d, rate, 0.017 * rasch, { von: 120, bis: g.hoch * w(0.7, 0.9), an: 0.04 * rasch, abkling: w(0.028, 0.035), staerke: w(0.46, 0.6) }, zufall); // prettier-ignore
+  // Leises Streifen der Haut beim Abrollen.
+  stoss(d, rate, 0.028 * rasch, { von: 580, bis: 1750, an: 0.055 * rasch, abkling: w(0.026, 0.038), staerke: g.streifen * w(0.8, 1.1) }, zufall); // prettier-ignore
+  return fertig(d, rate, 0.94, { an: 0.004, aus: 0.05 });
 }
 /** Stab auf Stein: ein einziger dumpfer Stoß; das Holz klingt kurz nach (Biegeschwingungen, nicht harmonisch) */
 export function stab(rate, zufall) {
