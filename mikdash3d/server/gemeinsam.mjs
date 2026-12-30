@@ -17,6 +17,14 @@ export function codeAus(pfad) {
 export const heute = (d = new Date()) =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jerusalem', dateStyle: 'short' }).format(d);
 
-export const neuerRaum = (code, jetzt) =>
-  erzeugeRaum({ code, iso: heute(), jetzt, startwert: crypto.getRandomValues(new Uint32Array(1))[0] });
+/** ms; so lange bleibt ein leerer Raum, falls nur die Verbindung abriss (etwas länger als GRENZEN.wiederkehr) */
+export const NACHHALL = 130_000;
+export const neuerRaum = (code, jetzt, { leute } = {}) =>
+  erzeugeRaum({
+    code,
+    iso: heute(),
+    jetzt,
+    startwert: crypto.getRandomValues(new Uint32Array(1))[0],
+    grenzen: leute ? { leute } : {},
+  });
 export const AUSKUNFT = 'Avodat HaMikdash 3D – gemeinsame Nachtwache. Hier läuft nur der Raum; die Seite selbst liegt auf GitHub Pages.\n'; // prettier-ignore

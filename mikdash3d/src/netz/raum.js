@@ -17,6 +17,8 @@ export const GRENZEN = {
   jeSekunde: 24, // Nachrichten eines Geräts, im Mittel …
   vorrat: 60, // … und auf einmal
   wege: 3, // gesuchte Wege je Sekunde: Das Suchen ist das Teuerste, was man auslösen kann
+  eintritt: 10, // Sekunden, in denen eine neue Verbindung sagen muss, was sie will
+  ruht: 1800, // tut so lange niemand etwas, schließt der Raum: Er läuft auf begrenzter kostenloser Zeit
   stille: 75, // Sekunden ohne Lebenszeichen, dann gilt die Verbindung als tot
   wiederkehr: 120, // so lange bleibt ein Platz für den frei, dessen Verbindung abriss
   aufseherRuht: 150, // tut der Isch Har HaBajit so lange nichts, führt ihn wieder das Programm
@@ -77,7 +79,8 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
     neue = [], // eben vergebene Plätze neben Wächtern, bis die Figuren mit dem nächsten Schritt dort stehen
     wacheText = '',
     ereignisse = [],
-    gesendet = 0; // Zeichen, für die Messung
+    gesendet = 0, // Zeichen, für die Messung
+    empfangen = 0; // Nachrichten
 
   // ---------- Senden ----------
   const an = (t, was) => {
@@ -250,6 +253,7 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
     return true;
   }
   function nimm(t, text, jetzt) {
+    empfangen++;
     t.gehoert = jetzt;
     if (text === 'p') return an(t, 'q');
     if (text === 'x') return void (t.schliesse(1000), trenne(t, false));
@@ -305,6 +309,14 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
     leuteNeu = true;
   }
   let leuteNeu = false;
+  /** Alle hinaus */
+  function schliesse(grund) {
+    for (const t of [...leute.values()]) {
+      t.schliesse(grund);
+      trenne(t, false);
+    }
+    frei.clear();
+  }
 
   // ---------- Zeit ----------
   function neueNacht() {
@@ -331,8 +343,9 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
         toreNeu = true;
       }
       for (const [s, e] of frei) if (jetzt > e.bis) frei.delete(s);
+      if (leute.size && [...leute.values()].every((t) => jetzt - t.tat > G.ruht * 1000)) schliesse(4008);
       for (const t of leute.values()) {
-        if (jetzt - t.gehoert > G.stille * 1000) {
+        if (jetzt - t.gehoert > G.stille * 1000 || (!t.schluessel && jetzt - t.seit > G.eintritt * 1000)) {
           t.schliesse(4003);
           trenne(t);
         } else if (t.platz === 'aufseher' && jetzt - t.tat > G.aufseherRuht * 1000 && leute.size > 1) {
@@ -409,10 +422,18 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
     get gesendet() {
       return gesendet;
     },
+    get empfangen() {
+      return empfangen;
+    },
+    /** Wird noch jemand erwartet, dessen Verbindung abriss? */
+    get kehrtWer() {
+      return frei.size > 0;
+    },
+    schliesse,
     /** Eine neue Verbindung. @param weg { sende(text), schliesse(code) } @returns { nimm(text, jetzt), lebt(jetzt), fort() } oder null */
     verbinde({ sende, schliesse }, jetzt) {
       if (leute.size >= G.leute) return (schliesse(4001), null);
-      const t = { id: 's' + ++nummerDerLeute, sende, figur: null, platz: null, schluessel: null, name: null, gehoert: jetzt, tat: jetzt, geht: 0, befehl: 0, quittiert: 0, zuviel: 0, unsinn: 0, neu: false, zu: false }; // prettier-ignore
+      const t = { id: 's' + ++nummerDerLeute, sende, figur: null, platz: null, schluessel: null, name: null, gehoert: jetzt, tat: jetzt, seit: jetzt, geht: 0, befehl: 0, quittiert: 0, zuviel: 0, unsinn: 0, neu: false, zu: false }; // prettier-ignore
       t.schliesse = (code) => {
         if (t.zu) return;
         t.zu = true;

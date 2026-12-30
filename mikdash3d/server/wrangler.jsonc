@@ -3,8 +3,24 @@
   "name": "nachtwache",
   "main": "cloudflare.mjs",
   "compatibility_date": "2026-06-01",
-  "vars": { "SEITEN": "https://moriahise.github.io", "GEBIET": "eu" },
-  "durable_objects": { "bindings": [{ "name": "RAEUME", "class_name": "Raum" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Raum"] }],
+  "vars": {
+    "SEITEN": "https://moriahise.github.io",
+    "GEBIET": "eu",
+    "LEUTE": "150", // je Raum
+    "RAEUME_ZUGLEICH": "10",
+    "RAEUME_JE_ADRESSE": "4", // von derselben Internetadresse eröffnet
+    // Kostenlos sind am Tag 13.000 GB-s, das sind rund 1690 Minuten eines Raums, und 100.000 Anfragen. Etwas bleibt übrig.
+    "MINUTEN": "1500",
+    "ANFRAGEN": "90000",
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "RAEUME", "class_name": "Raum" },
+      { "name": "PFOERTNER", "class_name": "Pfoertner" },
+    ],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Raum", "Pfoertner"] }],
+  // Höchstens so oft darf eine Adresse in der Minute anklopfen; eine Schulklasse hinter einem Anschluss passt hinein.
+  "ratelimits": [{ "name": "KLOPFEN", "namespace_id": "1801", "simple": { "limit": 60, "period": 60 } }],
   "observability": { "enabled": false },
 }

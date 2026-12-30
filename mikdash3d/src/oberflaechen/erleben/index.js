@@ -21,7 +21,7 @@ import { REGEL, REGELOPFER } from '../../daten/fahrplan-regel.js';
 import { REGALIM, regeltage, tagChagiga14 } from '../../simulation/regeltage.js';
 import { MIKWE, MIKWEN, SONST } from '../../daten/mikwen.js';
 import { DIENST, GANZE_TAGE, MITDIENEN, kapitelAm, naechsterTag } from '../../daten/mitdienen.js';
-import { waechterId } from '../../kern/rollen/wachraum.js';
+import { postenVon, waechterId } from '../../kern/rollen/wachraum.js';
 import { codeAusAdresse, einladung, serveradresse } from '../../netz/adresse.js';
 import { erzeugeLeitung } from '../../netz/leitung.js';
 import { neuerCode } from '../../netz/protokoll.js';
@@ -259,23 +259,39 @@ function betrete(code, platz = 'waechter', posten = null) {
   const leitung = erzeugeLeitung({
     adresse,
     code,
-    eintritt: () => [spiegel.will?.schluessel ?? gemerkterRaum(code), platz, posten],
+    eintritt() {
+      // Hat der Server neu begonnen, kennt er mich nicht mehr: Dann möchte ich dorthin, wo ich zuletzt war.
+      const ich = spiegel.will && spiegel.leute.find((l) => l.ich),
+        nr = ich ? postenVon(ich.figur) : -1;
+      return [spiegel.will?.schluessel ?? gemerkterRaum(code), ich?.platz ?? platz, ich ? (nr < 0 ? null : nr) : posten]; // prettier-ignore
+    },
     nimm(b) {
       if (b[0] === 'nein') return toast(b[1]);
+      const vorher = spiegel.will?.schluessel;
       spiegel.nimm(b);
-      if (b[0] === 'will') richteRaum();
+      if (b[0] !== 'will') return;
+      richteRaum();
+      if (vorher && vorher !== spiegel.will.schluessel)
+        toast(`Der Raum hat neu begonnen. Du heißt jetzt ${spiegel.leute.find((l) => l.ich)?.name}.`);
     },
-    stand(s, grund) {
+    stand(s, satz, warum) {
       if (raum?.leitung !== leitung) return;
       if (s !== 'aus') return spiel?.rolle === 'gemeinsam' && spiel.tafel.stand(s);
-      merkeRaum(null);
-      if (grund) toast(grund);
       beendeRolle();
       verlasse();
+      if (satz) zeigeGrund({ code, satz, warum, platz, schluessel: spiegel.will?.schluessel });
     },
   });
   raum = { code, leitung, spiegel, kammern: null };
-  toast('Verbinde mit dem Raum …');
+  const tafel = erzeugeEinladung({
+    eltern: huelle.eltern,
+    was: { text: 'Verbinde mit dem Raum …', quelle: null, zweiteAufschrift: 'Abbrechen' },
+    nein: () => (beendeRolle(), schreibeAdresse(null)),
+  });
+  const { entferne } = tafel;
+  // Wer inzwischen etwas anderes beginnt, will nicht mehr hinein.
+  tafel.entferne = () => (entferne(), !raum?.spiegel.will && verlasse());
+  spiel = { rolle: 'einladung', posten: null, tafel };
 }
 /** Der Raum hat geantwortet: beim ersten Mal wird alles aufgebaut, danach nur der Platz gewechselt */
 function richteRaum() {
@@ -283,7 +299,7 @@ function richteRaum() {
     { schluessel, iso, tore } = spiegel.will;
   merkeRaum({ code, schluessel });
   if (spiel?.rolle === 'gemeinsam') return spiel.tafel.zeige();
-  if (spiel) return verlasse(); // inzwischen etwas anderes begonnen
+  beendeRolle(); // der Kasten »Verbinde …«
   setzeFolge(false);
   inDenMikdash();
   WACHT.kohen = 0;
@@ -344,6 +360,27 @@ async function ladeEin() {
     modal('Einladung', `<p>Diesen Link weitergeben:</p><p><a href="${url}">${url}</a></p>`);
   }
 }
+/** Der Raum ist nicht zu erreichen oder hat geschlossen: warum, und was man tun kann */
+function zeigeGrund({ code, satz, warum, platz, schluessel }) {
+  const neu = warum === 4000;
+  schreibeAdresse(code);
+  const tafel = erzeugeEinladung({
+    eltern: huelle.eltern,
+    was: {
+      text: satz,
+      quelle: null,
+      aufschrift: neu ? 'Neu laden' : { 4004: 'Hier weiterwachen', 4008: 'Weiterwachen' }[warum] || 'Erneut versuchen',
+      zweiteAufschrift: 'Schließen',
+    },
+    ja() {
+      if (schluessel) merkeRaum({ code, schluessel }); // derselbe Mensch, derselbe Platz, wenn der Raum ihn noch kennt
+      if (neu) location.reload();
+      else betrete(code, platz);
+    },
+    nein: () => (schreibeAdresse(null), beendeRolle()),
+  });
+  spiel = { rolle: 'einladung', posten: null, tafel };
+}
 function zeigeEinladung() {
   const code = codeAusAdresse();
   if (!code || !gang || raum?.code === code) return;
@@ -382,7 +419,7 @@ function raummenue(gehe) {
         wahl: () =>
           modal(
             'Gemeinsame Nachtwache',
-            '<p>Du eröffnest einen Raum und gibst den Link weiter. Wer ihn öffnet, wacht mit dir in derselben Nacht. Ohne Link findet niemand den Raum.</p><p>Jeder bekommt den Namen eines Torhüters (I Chronik 9:17; 26:1–11). Es gibt kein Konto, nur feste Sätze zum Sagen, und gespeichert wird nichts. Geht der Letzte, ist der Raum fort.</p><p>Alle anderen Rollen laufen wie immer nur in deinem Browser.</p>',
+            '<p>Du eröffnest einen Raum und gibst den Link weiter. Wer ihn öffnet, wacht mit dir in derselben Nacht. Ohne Link findet niemand den Raum.</p><p>Jeder bekommt den Namen eines Torhüters (I Chronik 9:17; 26:1–11). Es gibt kein Konto, nur feste Sätze zum Sagen, und gespeichert wird nichts von dir (☰, Datenschutz). Geht der Letzte, ist der Raum fort; tut eine halbe Stunde niemand etwas, schließt er.</p><p>Reißt das Netz ab, bleibt dein Platz zwei Minuten frei, und du kommst von selbst zurück. Der Server ist kostenlos und hat am Tag nur begrenzt Zeit.</p><p>Alle anderen Rollen laufen wie immer nur in deinem Browser.</p>',
           ),
       },
     ];

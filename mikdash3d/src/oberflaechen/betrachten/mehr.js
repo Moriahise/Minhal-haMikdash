@@ -8,6 +8,7 @@ import { erzeugeMenue } from '../menue.js';
 import { aktuelle, liste, wechsle } from '../rahmen.js';
 import { verwaltungsliste } from '../verwaltung/index.js';
 import { anleitung } from './anleitung.js';
+import { datenschutz } from './datenschutz.js';
 import { DREI } from '../../scene/mesh3d.js';
 import { ohneChip } from '../../scene/three/grafikchip.js';
 import { auswahl, klicke, menuefeld, schalter, seitenmenue, unterseite } from './hilfen.js';
@@ -110,6 +111,7 @@ export const hauptmenue = (knopf, hilfe = anleitung) =>
           blaetterEintrag('Quellen'),
           { text: 'Anleitung', gruppe: '', wahl: hilfe },
           { text: 'Leistung messen', gruppe: '', wahl: messen },
+          { text: 'Datenschutz', gruppe: '', wahl: datenschutz },
         ],
       },
       kammern: { titel: () => 'Lage der Kammern', inhalt: () => auswahl('mikdashkammern') },

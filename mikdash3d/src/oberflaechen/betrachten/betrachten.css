@@ -17,7 +17,7 @@ html.bt-an body > header,
 html.bt-an body > footer,
 html.bt-an .layout > aside,
 html.bt-an main > :not(.mapwrap),
-html.bt-an .mapwrap > :not(canvas, #toast) {
+html.bt-an .mapwrap > :not(canvas) {
   display: none !important;
 }
 html.bt-an .mapwrap {
@@ -569,16 +569,16 @@ body:has(> .ob-blatt:not([hidden])) .bt :is(.bt-karte, .bt-hinweis) {
 
 html.bt-an #toast {
   position: fixed;
-  z-index: 3;
+  z-index: 51;
   inset: calc(max(12px, env(safe-area-inset-top)) + 56px) auto auto 50%;
   box-sizing: border-box;
   width: max-content;
   max-width: min(480px, 100vw - 32px);
   white-space: normal;
   padding: 11px 18px;
-  border: 1px solid #d3b2763d;
+  border: 1px solid #d3b27680;
   border-radius: 12px;
-  background: #10231ff5;
+  background: #10231f;
   box-shadow: 0 10px 34px #04100c73;
   color: #f4efe2;
   font:

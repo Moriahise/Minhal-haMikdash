@@ -168,6 +168,24 @@ abschnitt('Gehen', () => {
   p.laufe(12);
   pruefe('ein angetippter Ort wird erreicht', Math.hypot(f().x - POSTEN[3].x, f().y - POSTEN[3].y) < 1.5 || f().auftrag, [f().x, f().y]); // prettier-ignore
 });
+abschnitt('Niemand tut etwas', () => {
+  const p = probe({ grenzen: { ruht: 60 } }),
+    a = p.dazu('waechter', 3),
+    b = p.dazu('waechter', 4);
+  p.laufe(50);
+  a.sage('w', 'setzen');
+  p.laufe(50);
+  pruefe('solange einer etwas tut, bleibt der Raum offen', !a.zu && !b.zu, [a.zu, b.zu]);
+  p.laufe(20);
+  pruefe('dann schließt er, mit Grund', a.zu === 4008 && b.zu === 4008 && p.raum.zahl === 0, [a.zu, b.zu]);
+  pruefe('und wartet auf niemanden mehr', !p.raum.kehrtWer);
+  const c = p.dazu('waechter', 5);
+  p.laufe(2);
+  c.weg.fort();
+  pruefe('reißt eine Verbindung ab, wartet er', p.raum.kehrtWer && p.raum.zahl === 0);
+  p.laufe(GRENZEN.wiederkehr + 2);
+  pruefe('zwei Minuten', !p.raum.kehrtWer);
+});
 abschnitt('Eine Nacht mit dreien, die wach bleiben', () => {
   const p = probe(),
     leute = [p.dazu('waechter', 3), p.dazu('waechter', 4), p.dazu('waechter', 16)];

@@ -308,6 +308,8 @@ await teil('Dienst', GERAETE.PC, async (s) => {
       return (
         t.checkVisibility() &&
         +t.style.opacity === 1 &&
+        +getComputedStyle(t).zIndex > +getComputedStyle(document.querySelector('.bt')).zIndex &&
+        !t.closest('.mapwrap') &&
         r.top > 40 &&
         r.right < innerWidth &&
         /Jom Kippur/.test(t.textContent)

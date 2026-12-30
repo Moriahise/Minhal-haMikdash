@@ -20,7 +20,7 @@ const bis = async (was, ms = 5000) => {
 let kind = null,
   adresse = process.env.ADRESSE;
 if (!adresse) {
-  kind = fork(new URL('../server/node.mjs', import.meta.url), { env: { ...process.env, PORT: 0, HOST: '127.0.0.1', RAEUME: 3, JE_ADRESSE: 8 }, silent: true }); // prettier-ignore
+  kind = fork(new URL('../server/node.mjs', import.meta.url), { env: { ...process.env, PORT: 0, HOST: '127.0.0.1', RAEUME: 3, JE_ADRESSE: 8, RAEUME_JE_ADRESSE: 9 }, silent: true }); // prettier-ignore
   adresse = 'ws://127.0.0.1:' + (await new Promise((r) => kind.once('message', (m) => r(m.port))));
 }
 const SEITE = 'https://moriahise.github.io';
@@ -85,11 +85,11 @@ pruefe('eine riesige Nachricht stört die anderen nicht', await bis(() => b.post
 lang.ws.close();
 if (kind) {
   const d = [verbinde('/raum/' + neuerCode()), verbinde('/raum/' + neuerCode())];
-  await bis(() => d.every((t) => t.will || t.status));
-  pruefe('mehr Räume als erlaubt gibt es nicht', d.filter((t) => t.status === 503).length === 1, d.map((t) => t.status)); // prettier-ignore
+  await bis(() => d.every((t) => t.will || t.zu));
+  pruefe('mehr Räume als erlaubt gibt es nicht', d.filter((t) => t.zu === 4006).length === 1, d.map((t) => t.zu)); // prettier-ignore
   const e = Array.from({ length: 8 }, () => verbinde('/raum/' + code));
-  await bis(() => e.every((t) => t.will || t.status));
-  pruefe('von einer Adresse nicht beliebig viele', e.some((t) => t.status === 503) && e.some((t) => t.will), e.map((t) => t.status)); // prettier-ignore
+  await bis(() => e.every((t) => t.will || t.zu));
+  pruefe('von einer Adresse nicht beliebig viele', e.some((t) => t.zu === 4010) && e.some((t) => t.will), e.map((t) => t.zu)); // prettier-ignore
   const antwort = await fetch(adresse.replace('ws', 'http'));
   pruefe('wer die Adresse im Browser öffnet, liest, was hier läuft', antwort.ok && (await antwort.text()).includes('Nachtwache')); // prettier-ignore
   kind.kill('SIGTERM');

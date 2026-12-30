@@ -21,6 +21,7 @@ import { dienstname, folgeDienst, folgeFahrt, gezeigt, loeseFahrt, ortsname, pas
 import { sekunden, stufe, tageFliegen, zeitmenue } from './zeit.js';
 
 const TAKT = 250; // ms; geschrieben wird nur, was sich geändert hat
+let heimat = null; // wo die Meldungen auf der klassischen Seite stehen
 const AN = 'bt-an'; // Klasse an <html>, an der alle Regeln hängen, die das Bestehende betreffen
 const HOCHKANT = matchMedia('(max-width: 700px) and (orientation: portrait)'),
   QUER = matchMedia('(max-height: 500px) and (orientation: landscape)');
@@ -203,6 +204,10 @@ function start(ansicht) {
       view: { ...view },
     };
   wurzel.classList.add(AN);
+  // Meldungen gehören vor alle Tafeln; im Bild lägen sie dahinter.
+  const meldung = document.getElementById('toast');
+  heimat = [meldung.parentNode, meldung.nextSibling];
+  document.body.append(meldung);
   if (schirm) schirm.content = `${vorher.schirm}, viewport-fit=cover`; // bis unter Kerbe und Wischbalken
   const el = neu('div', 'bt'),
     leiste = baueLeiste();
@@ -268,6 +273,7 @@ function stopp() {
   el.remove();
   leiste.unten.remove();
   wurzel.classList.remove(AN);
+  heimat[0].insertBefore(document.getElementById('toast'), heimat[1]);
   if (!wurzel.classList.length) wurzel.removeAttribute('class');
   if (schirm) schirm.content = vorher.schirm;
   for (const k of ['randtexte', 'kompass', 'passung']) view[k] = vorher.view[k];

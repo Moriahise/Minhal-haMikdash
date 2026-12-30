@@ -533,6 +533,36 @@ Oracle [Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetie
 ist. Der Raum (`src/netz/raum.js`) kennt keinen Anbieter; beide Anschlüsse in `server/` sind klein und bestehen dieselben
 Prüfungen. Ein Umzug zu Oracle bleibt jederzeit möglich, wenn regelmäßig hundert Personen zusammenkommen.
 
+### Schlechtes Netz
+
+Nachgestellt mit `werkzeuge/schlechtesnetz.mjs` (langsam, ruckelig, Lücken, Funkloch), geprüft mit `npm run test:leitung`,
+`test:spiegel` und `test:gemeinsam`:
+
+- **Funkloch:** Der Browser merkt es oft erst nach Minuten. Der Raum schickt aber mindestens jede Sekunde etwas: Nach 2,5 Sekunden
+  Stille steht »das Netz stockt« da, nach 8 baut die Seite von selbst neu auf. Zwei Minuten lang wartet der Platz.
+- **Verlorene Pakete** halten alles Folgende auf. Bei Lücken von 0,45 Sekunden alle 3 Sekunden standen die anderen vorher in 32
+  von 240 Schritten still und sprangen über eine Elle; jetzt sieht man sie bis zu 0,7 Sekunden später, dafür in Bewegung (höchstens
+  6 Schritte Stillstand, kein Sprung über eine halbe Elle). Die eigene Figur merkt nichts davon.
+- **Geht es nicht,** steht im Kasten, warum, und ein Knopf versucht es erneut. Alles andere läuft ohne Server weiter.
+
+### Schutz der kostenlosen Menge
+
+Bei Cloudflare zählt jede Sekunde, in der ein Raum offen ist, und wird die Menge überschritten, geht bis Mitternacht UTC nichts mehr
+([Preise](https://developers.cloudflare.com/durable-objects/platform/pricing/)). Darum wacht ein Pförtner (`server/pfoertner.mjs`):
+
+| Grenze                                 | Wert               | danach                                            |
+| -------------------------------------- | ------------------ | ------------------------------------------------- |
+| Räume zugleich                         | 10                 | »Gerade sind alle Räume besetzt«                  |
+| von derselben Internetadresse eröffnet | 4                  | Hinweis, einem beizutreten                        |
+| Verbindungen je Adresse und Minute     | 60                 | eine Minute warten                                |
+| Raumminuten am Tag                     | 1500 von rund 1690 | ab neun Zehnteln kein neuer Raum, am Ende Schluss |
+| Anfragen am Tag                        | 90.000 von 100.000 | ebenso                                            |
+| niemand im Raum tut etwas              | 30 Minuten         | Raum schließt, »Weiterwachen« öffnet ihn wieder   |
+
+Die Zahlen stehen in `server/wrangler.jsonc`. **Was bleibt:** Wer mit einem eigenen Programm von vielen Adressen aus angreift, kann die
+Tagesmenge trotzdem aufbrauchen. Dann ruht die gemeinsame Nachtwache bis Mitternacht UTC; Kosten entstehen im kostenlosen Tarif
+nicht, und der Rest der Seite merkt nichts.
+
 ### Wie es gerechnet wird
 
 - Alle Figuren sind immer da: einundzwanzig Wächter, der Isch Har HaBajit, zwei Fackelträger. Wer eintritt, übernimmt eine; wer

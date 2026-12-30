@@ -25,7 +25,7 @@ export function neuerCode() {
   return code;
 }
 export const istCode = (c) => typeof c === 'string' && /^[A-HJKMNP-TV-Z2-9]{10}$/.test(c);
-/** Gründe, aus denen der Raum die Verbindung schließt (WebSocket-Code → Satz) */
+/** Gründe, aus denen der Server die Verbindung schließt (WebSocket-Code → Satz) */
 export const GRUND = {
   4000: 'Diese Seite ist älter als der Server. Bitte lade sie neu.',
   4001: 'Der Raum ist voll.',
@@ -33,4 +33,9 @@ export const GRUND = {
   4003: 'Lange kein Lebenszeichen.',
   4004: 'Die Verbindung wurde von einem anderen Fenster übernommen.',
   4005: 'Unverständliche Nachricht.',
+  4006: 'Gerade sind alle Räume besetzt. Versuche es in ein paar Minuten noch einmal.',
+  4007: 'Für heute ist die kostenlose Zeit des Servers aufgebraucht.', // die Uhrzeit ergänzt leitung.js
+  4008: 'Lange hat sich niemand gerührt, darum wurde der Raum geschlossen.',
+  4009: 'Aus deinem Netz sind schon mehrere Räume offen. Tritt einem davon bei oder schließe einen.',
+  4010: 'Zu viele Versuche in kurzer Zeit. Warte eine Minute.',
 };

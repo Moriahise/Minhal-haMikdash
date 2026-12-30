@@ -28,8 +28,9 @@ const welt = (tore) => {
   }
   return welten.get(tore);
 };
-/** @param hin, zurueck Laufzeit in ms; streut = wie viel sie schwankt (die Reihenfolge bleibt, wie bei WebSocket) */
-function probe({ hin = 40, zurueck = 40, streut = 0 } = {}) {
+/** @param stau alle so viele Sekunden bleibt vom Server so lange (ms) alles hängen und kommt dann auf einmal: ein verlorenes Paket
+ *  @param hin, zurueck Laufzeit in ms; streut = wie viel sie schwankt (die Reihenfolge bleibt, wie bei WebSocket) */
+function probe({ hin = 40, zurueck = 40, streut = 0, stau = 0, alle = 3 } = {}) {
   let t = 0,
     saat = 7;
   const zufall = () => (saat = (saat * 16807) % 2147483647) / 2147483647;
@@ -37,7 +38,8 @@ function probe({ hin = 40, zurueck = 40, streut = 0 } = {}) {
     leute = [];
   const post = []; // { um, tu }
   function lege(schlange, weg, tu) {
-    schlange.um = Math.max(schlange.um, t + weg + zufall() * streut);
+    const hing = stau && !schlange.auf && t % (alle * 1000) < stau ? stau - (t % (alle * 1000)) : 0;
+    schlange.um = Math.max(schlange.um, t + weg + hing + zufall() * streut);
     post.push({ um: schlange.um, tu });
   }
   const p = {
@@ -45,7 +47,7 @@ function probe({ hin = 40, zurueck = 40, streut = 0 } = {}) {
     leute,
     dazu(platz, posten = null) {
       const g = { kern: null, frueh: 0, ereignisse: [], bilder: [] },
-        [auf, ab] = [{ um: 0 }, { um: 0 }];
+        [auf, ab] = [{ um: 0, auf: true }, { um: 0 }];
       g.spiegel = erzeugeSpiegel({ sende: (b) => lege(auf, hin, () => g.weg.nimm(JSON.stringify(b), t)), jetzt: () => t }); // prettier-ignore
       g.weg = raum.verbinde({ schliesse: (c) => (g.zu = c), sende: (x) => lege(ab, zurueck, () => x !== 'q' && g.spiegel.nimm(JSON.parse(x))) }, 0); // prettier-ignore
       lege(auf, hin, () => g.weg.nimm(JSON.stringify(['da', FASSUNG, null, platz, posten]), t));
@@ -121,6 +123,30 @@ for (const [name, netz] of [
   a.kern.befehl({ art: 'halt', wer: ICH });
   p.laufe(3);
   pruefe(`${name}: auch an der Mauer einig`, weit(a.ich(), a.dort()) < 0.06, weit(a.ich(), a.dort()));
+}
+// ---------- Das Netz stockt immer wieder ----------
+{
+  const p = probe({ hin: 60, zurueck: 60, streut: 40, stau: 450, alle: 3 }),
+    a = p.dazu('waechter', 4),
+    b = p.dazu('waechter', 5);
+  p.laufe(3);
+  const geht = (i) => a.kern.befehl({ art: 'gehe', wer: ICH, vx: Math.sin(i * 0.05) * GEHEN, vy: Math.cos(i * 0.05) * GEHEN, d: i * 0.05 }); // prettier-ignore
+  p.laufe(7, geht); // so lange darf er sich darauf einstellen
+  let steht = 0,
+    ruck = 0,
+    meiner = 0;
+  p.laufe(12, (i) => {
+    geht(i + 140);
+    const w = b.weite[a.spiegel.will.ich];
+    if (w < 0.05) steht++;
+    ruck = Math.max(ruck, w);
+    meiner = Math.max(meiner, a.weite[ICH]);
+  });
+  pruefe('stockt: die anderen gehen fast immer weiter', steht <= 6, steht);
+  pruefe('stockt: ohne Sprung', ruck < 0.45, ruck);
+  pruefe('stockt: man selbst merkt nichts', meiner < 0.26, meiner);
+  pruefe('stockt: dafür etwas weiter zurück', b.spiegel.verzug > 6 && b.spiegel.verzug <= 14, b.spiegel.verzug);
+  pruefe('stockt: die Uhr stimmt trotzdem', Math.abs(b.spiegel.uhr - p.raum.uhr) * 3600 < 0.6, (b.spiegel.uhr - p.raum.uhr) * 3600); // prettier-ignore
 }
 // ---------- Wie viele Nachrichten ----------
 {

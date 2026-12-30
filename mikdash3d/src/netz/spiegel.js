@@ -7,7 +7,9 @@ import { AUFSEHER, lageImRaum } from '../kern/rollen/wachraum.js';
 import { BILDTAKT } from './protokoll.js';
 
 export const ICH = 'ich'; // so heißt die eigene Figur auf dem Gerät, wie in jeder anderen Rolle
-const VERZUG = 3, // so viele Schritte hinter dem Server stehen die anderen
+const VERZUG = 3, // so viele Schritte hinter dem Server stehen die anderen, wenn alles pünktlich ankommt
+  HOECHSTENS = 14, // … und wenn das Netz stockt: Dann reicht der Vorrat über die Lücke
+  NACHLASS = 0.005, // Schritte je Schritt, um die der Vorrat wieder schrumpft
   DREHTAKT = 4, // höchstens alle so viele Schritte geht eine neue Richtung hinaus
   WIEDERHOLE = 40, // wer immer weiter geht, sagt es alle zwei Sekunden noch einmal
   SPRUNG = 3, // Ellen; darüber hat der Server jemanden versetzt
@@ -24,6 +26,7 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
     leute = [],
     schritte = 0, // eigene Rechenschritte seit dem Beginn
     versatz = [], // Schritt des Servers minus eigener, die letzten Male
+    verzug = VERZUG, // im Augenblick, siehe VERZUG und HOECHSTENS
     anzeige = 0, // Schritt des Servers, der gerade zu sehen ist
     ereignisse = [],
     // Vorhersage
@@ -44,6 +47,8 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
     andere = new Map(), // Kennung → { f, spur: [{ nr, x, y, z, d }] }; auch die eigene, wie der Server sie sieht
     knoepfe = new Map(),
     zustand = { nr: 0, tore: 'zu', figuren: {}, wache: null };
+  /** Wie weit der Server jetzt ist, soweit man es hier weiß */
+  const nrDort = () => schritte + Math.max(...versatz);
   const ist = () => lokal.zustand.figuren[ICH];
   const wer = (id) => (id === ich ? ICH : id);
 
@@ -90,7 +95,7 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
       merke(setze(id, fest), w.nr, ort);
     }
     versatz = [w.nr - schritte];
-    anzeige = zustand.nr = w.nr - VERZUG;
+    anzeige = zustand.nr = w.nr - Math.round(verzug);
     vergiss();
     if (lokal) {
       if (lokal.zustand.tore !== w.tore) lokal.befehl({ art: 'tore', stand: w.tore });
@@ -114,6 +119,9 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
     rest = [0, 0];
   }
   function bild([, nr, bewegt, quittungen]) {
+    // Kam dieses Bild später als sonst, bleiben die anderen von nun an etwas weiter zurück und dafür in Bewegung.
+    const spaet = Math.max(...versatz) - (nr - schritte);
+    if (spaet < 40) verzug = Math.min(HOECHSTENS, Math.max(verzug, spaet + 2));
     versatz.push(nr - schritte);
     if (versatz.length > 40) versatz.shift();
     for (let i = 0; i < bewegt.length; i += 5) {
@@ -176,7 +184,7 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
       case 't':
         zustand.tore = b[1];
         lokal?.befehl({ art: 'tore', stand: b[1] });
-        Object.assign(will, { tore: b[1], h: b[2], iso: b[3], nr: anzeige + VERZUG });
+        Object.assign(will, { tore: b[1], h: b[2], iso: b[3], nr: nrDort() });
     }
   }
 
@@ -254,8 +262,9 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
   }
   function schritt() {
     schritte++;
+    verzug = Math.max(VERZUG, verzug - NACHLASS);
     // Der am wenigsten verspätete Bescheid der letzten Zeit sagt, wie weit der Server ist.
-    const ziel = schritte + Math.max(...versatz) - VERZUG,
+    const ziel = schritte + Math.max(...versatz) - Math.round(verzug),
       fehlt = ziel - anzeige;
     anzeige += Math.abs(fehlt) > 40 ? fehlt : fehlt > 1 ? 2 : fehlt < 0 ? 0 : 1;
     zustand.nr = anzeige;
@@ -342,7 +351,11 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
     },
     /** Uhrzeit im Raum in Stunden */
     get uhr() {
-      return will.h + ((anzeige + VERZUG - will.nr) * SCHRITT) / 3600;
+      return will.h + ((nrDort() - will.nr) * SCHRITT) / 3600;
+    },
+    /** Für Prüfungen: so viele Schritte zurück werden die anderen gerade gezeigt */
+    get verzug() {
+      return verzug;
     },
     /** Für Prüfungen: wie weit die eigene Rechnung vom Server abweicht */
     get rest() {

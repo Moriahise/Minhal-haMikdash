@@ -377,13 +377,19 @@ auf die passende Seite. Zitiert wird daraus nur, was dort als bestätigt gilt un
 | --- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | 6.1 | Raum und Server       | gemeinsame Nachtwache als Regel des Kerns (`kern/rollen/wachraum.js`, `zug.js`), Raum und Nachrichten (`netz/`), Anschlüsse für Node und Cloudflare (`server/`), Abbruch und Wiederkehr, Lastprobe, Vergleich der Anbieter | erledigt     |
 | 6.2 | Mitspielen im Browser | Raum eröffnen, Einladungslink, Platz wählen; eigene Schritte sofort zeigen und mit dem Server abgleichen, andere Figuren weich zeigen; Namen, Sätze, wer da ist; viele Figuren auf dem Telefon messen                      | erledigt     |
-| 6.3 | Schlechtes Netz       | Verzögerung und Verlust simulieren, wiederverbinden, verständliche Meldungen; Schutz vor zu vielen Räumen; Datenschutztext                                                                                                 | als Nächstes |
-| 6.4 | Einrichten            | Konto beim Anbieter (nur durch dich), Server aufspielen, Adresse eintragen, von der echten Seite aus prüfen                                                                                                                | offen        |
+| 6.3 | Schlechtes Netz       | Verzögerung und Verlust simulieren, wiederverbinden, verständliche Meldungen; Schutz vor zu vielen Räumen; Datenschutztext                                                                                                 | erledigt     |
+| 6.4 | Einrichten            | Konto beim Anbieter (nur durch dich), Server aufspielen, Adresse eintragen, von der echten Seite aus prüfen                                                                                                                | als Nächstes |
 | 6.5 | Probe                 | mit zwei, dann mit acht Personen                                                                                                                                                                                           | offen        |
 
 **Zu 6.2:** Der Menüpunkt »Gemeinsame Nachtwache« erscheint erst, wenn in 6.4 die Adresse des Servers eingetragen ist; alles Übrige
 bleibt, wie es ist, und braucht keinen Server. Wer sitzt, sitzt jetzt auf einem Schemel (Tamid 27a erlaubt es dem Wächter); allein war
 das nie zu sehen. Mehrere Besucher bei einem Wächter stehen nebeneinander statt ineinander. Messwerte: `PLAN.md`, »Online«.
+
+**Zu 6.3:** Messwerte und Grenzen in `PLAN.md`, »Schlechtes Netz« und »Schutz der kostenlosen Menge«. Zwei Funde: Bei Cloudflare hätte ein
+leerer Raum schon nach Sekunden alles vergessen statt nach zwei Minuten; jetzt wartet er. Meldungen lagen am Telefon hinter dem
+Ortsschild; jetzt liegen sie davor. Der Datenschutztext steht unter »☰« (`src/oberflaechen/betrachten/datenschutz.js`). **Für 6.4
+fehlt darin noch, wer verantwortlich ist und wie man ihn erreicht** (`KONTAKT`); das kannst nur du entscheiden. Der Text beschreibt
+das Programm, er ist keine Rechtsberatung.
 
 **7 Volk, Recht und Land.** Auftrag vom 26. Dezember 2026; Begründung und Geltung je Zeit in [`PLAN.md`](PLAN.md), »Volk,
 Recht und Land«. Jedes Paket liefert: Geltungsblatt (Damals · Heute · Künftig), Dienstblatt mit Quellen, begehbare Szene,

@@ -43,18 +43,25 @@ export const PLATZNAME = {
   begleiter: 'Gesellschaft leisten',
 };
 
-/** Wer eine Einladung öffnet, sieht zuerst, worum es geht; verbunden wird erst, wenn man mitwachen will. */
-export function erzeugeEinladung({ eltern, ja, nein }) {
+const EINLADUNG = {
+  text: 'Du bist zur gemeinsamen Nachtwache eingeladen. Du bekommst den Namen eines Torhüters; deinen eigenen fragt niemand, und gespeichert wird nichts von dir.',
+  quelle: `Namen: ${NAMEN_QUELLE} · Mehr: ☰, Datenschutz`,
+  aufschrift: 'Mitwachen',
+  zweiteAufschrift: 'Erst umsehen',
+};
+/**
+ * Wer eine Einladung öffnet, sieht zuerst, worum es geht; verbunden wird erst, wenn man mitwachen will. Ebenso, wenn der Raum
+ * nicht zu erreichen ist oder schließt: Dann steht hier, warum, und ein Knopf versucht es noch einmal. Ohne ja() steht nur
+ * da, was gerade geschieht, und man kann es abbrechen.
+ */
+export function erzeugeEinladung({ eltern, ja, nein, was = EINLADUNG }) {
   const aufgabe = erzeugeAufgabe({ eltern, tue: (was) => (was === 'ja' ? ja() : nein()) });
   const zeige = () =>
     aufgabe.zeige({
       lage: 'einladung',
-      text: 'Du bist zur gemeinsamen Nachtwache eingeladen. Du bekommst den Namen eines Torhüters; deinen eigenen fragt niemand, und gespeichert wird nichts.',
-      quelle: `Namen: ${NAMEN_QUELLE}`,
-      knopf: 'ja',
-      aufschrift: 'Mitwachen',
+      ...was,
+      knopf: ja ? 'ja' : null,
       zweiter: 'nein',
-      zweiteAufschrift: 'Erst umsehen',
       zweiterLeise: true,
     });
   zeige();
@@ -80,6 +87,7 @@ export function erzeugeGemeinsam({ eltern, spiegel, gang, ruhe, ladeEin }) {
   let wie = null, // { text, quelle, bis }: so endete der Besuch bei mir
     spruch = null, // { satz, wer, bis }
     unterbrochen = false,
+    stockt = false,
     schlief = false,
     geschlagen = false, // hat ihn der Isch Har HaBajit des Programms geweckt?
     alle = '';
@@ -132,7 +140,11 @@ export function erzeugeGemeinsam({ eltern, spiegel, gang, ruhe, ladeEin }) {
       zeit = performance.now(),
       leute = spiegel.leute,
       ich = leute.find((e) => e.ich),
-      text = `${ich?.name ?? ''} · ${leute.length === 1 ? 'du bist allein' : `${leute.length} sind da`}`;
+      text = `${ich?.name ?? ''} · ${
+        stockt ? 'das Netz stockt'
+        : leute.length === 1 ? 'du bist allein'
+        : `${leute.length} sind da`
+      }`; // prettier-ignore
     schreibe(wer, text);
     const liste = leute.map((e) => (e.ich ? `${e.name} (du)` : e.name)).join(', ');
     if (liste !== alle) setze(wer, 'title', (alle = liste));
@@ -262,6 +274,7 @@ export function erzeugeGemeinsam({ eltern, spiegel, gang, ruhe, ladeEin }) {
     bild,
     stand(s) {
       unterbrochen = s === 'unterbrochen';
+      stockt = s === 'stockt';
       zeige();
     },
     entferne() {
