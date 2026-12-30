@@ -85,6 +85,8 @@ import { lage } from './geraetelage.js';
 import { ALTAR } from './masse.js';
 import { FLUEGELZEIT, hahnenruf, nikanorHeute, torzeiten } from './torzeiten.js';
 import { WACHT } from './wacht.js';
+import { DABEI } from '../kern/rollen/zug.js';
+import { schemel } from '../scene/kernfiguren.js';
 import {
   SCHALEN,
   amBoden,
@@ -309,14 +311,26 @@ const WACHEN = [
   {
     p: [-10, M],
     d: WEST,
-    weit: 3,
+    weit: 0,
     von: [40, 138],
     weg: [
       [40, CHEL_S],
       [-11, CHEL_S],
-      [-11, M + 4],
+      [-12.5, M + 6],
+      [-12.5, M + 1],
     ],
   }, // hinter dem Kapporet
+  {
+    p: [DABEI.x, DABEI.y],
+    d: DABEI.d,
+    weit: 0,
+    sitzt: true,
+    von: [40, 138],
+    weg: [
+      [40, CHEL_S],
+      [-11, CHEL_S],
+    ],
+  }, // am Parbar einer zur Gesellschaft (Tamid 27a); welcher Posten das ist, sagt Raschi zu Sewachim 55b
 ];
 // »Der Mann des Tempelbergs ging bei jeder Wache umher, und Fackeln brannten vor ihm« (Middot 1:2), »die ganze Nacht«
 // (Rambam 8:10). Der Weg läuft einmal um den Berg und einmal um die Asara und berührt alle Posten der Levi’im; die drei
@@ -548,7 +562,11 @@ function nachtwache(ab, bis) {
       p = stelle(
         planen(
           von,
-          [{ w: weg }, { b: bis + (i % 5) * 1.5, d: q.d, posten: true }, { w: [...weg.slice(0, -1).reverse(), von] }],
+          [
+            { w: weg },
+            { b: bis + (i % 5) * 1.5, d: q.d, posten: true, ...(q.sitzt && { clip: 'Sit' }) },
+            { w: [...weg.slice(0, -1).reverse(), von] },
+          ],
           ab + (i % 5) * 1.5,
         ),
         T,
@@ -580,9 +598,10 @@ function nachtwache(ab, bis) {
         if (g) Object.assign(p, { x: g.x, y: g.y, d: g.d, geht: g.geht, dauer: g.dauer });
       }
       // »Jede Wache, die nicht vor ihm steht« – der Wache Haltende steht auf und wendet sich ihm zu (Middot 1:2).
-      if (gang && !q.z && !p.geht && Math.hypot(gang.x - p.x, gang.y - p.y) < 14)
+      if (gang && !q.z && !q.sitzt && !p.geht && Math.hypot(gang.x - p.x, gang.y - p.y) < 14)
         Object.assign(p, { d: Math.atan2(gang.x - p.x, gang.y - p.y), dauer: 0 });
     }
+    if (q.sitzt && !p.geht) schemel(m, p.x, p.y, hoehe(p.x, p.y), p.d);
     male(3300 + i, p, { role: q.k ? 'priest' : 'leviguard', ...(q.z ? { boden: q.z } : {}) });
   });
 }

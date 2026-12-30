@@ -58,7 +58,7 @@ export class Raum extends DurableObject {
         return weise(nein);
       }
     }
-    this.raum ??= neuerRaum(code, Date.now(), { leute: +this.env.LEUTE || undefined });
+    this.raum ??= neuerRaum(code, Date.now());
     this.leerSeit = null;
     this.starte();
     const [hin, her] = Object.values(new WebSocketPair());

@@ -380,6 +380,7 @@ auf die passende Seite. Zitiert wird daraus nur, was dort als bestätigt gilt un
 | 6.3 | Schlechtes Netz       | Verzögerung und Verlust simulieren, wiederverbinden, verständliche Meldungen; Schutz vor zu vielen Räumen; Datenschutztext                                                                                                 | erledigt     |
 | 6.4 | Einrichten            | Konto beim Anbieter (nur durch dich), Server aufspielen, Adresse eintragen, von der echten Seite aus prüfen                                                                                                                | erledigt     |
 | 6.5 | Probe                 | mit zwei, dann mit acht Personen                                                                                                                                                                                           | als Nächstes |
+| 6.6 | Nacht im Beit HaMoked | gemeinsamer Raum für eine größere Gruppe: die Ältesten des Beit Aw mit den Schlüsseln und die jungen Kohanim (Tamid 1:1); eigenes Dienstblatt, eigene Regeln, Server mit zwei Arten von Räumen                             | nach 6.5     |
 
 **Zu 6.2:** Der Menüpunkt »Gemeinsame Nachtwache« erscheint erst, wenn in 6.4 die Adresse des Servers eingetragen ist; alles Übrige
 bleibt, wie es ist, und braucht keinen Server. Wer sitzt, sitzt jetzt auf einem Schemel (Tamid 27a erlaubt es dem Wächter); allein war
@@ -397,8 +398,14 @@ unter 111 ms), niemand wurde getrennt. Zwei Browser unter der Adresse der wirkli
 demselben Namen, gehen. Die veröffentlichte Seite prüft `ECHT=1 npm run test:live`. Aus Europa ist die Zeit noch nicht gemessen.
 
 **Zu 6.5:** Die erste Probe zu zweit (30. Dezember 2026) verband sofort, aber jeder stand auf seinem eigenen Posten, der Zweite hinter der
-Mauer. Jetzt steht, wer eingeladen ist, neben dem anderen und sieht ihn; »Wer da ist« führt zu jedem hin. Noch offen: noch einmal zu
-zweit, dann zu acht.
+Mauer. Darauf wurde die Wache nach den Quellen umgebaut (Auftrag vom selben Tag: »alles nach den Quellen«): zu zweit am Parbar, zu dritt
+auf der Runde, alle anderen allein auf ihrem Posten, höchstens 25. Regeln und Belege: `PLAN.md`, »Wie es gerechnet wird«. Der Zweite am
+Parbar sitzt jetzt auch dort, wo man allein wacht oder nur zusieht. Noch offen: noch einmal zu zweit, dann zu acht.
+
+**Zu 6.6:** Auftrag vom 30. Dezember 2026: Eine größere Gruppe gehört nicht auf einen Posten, sondern ins Beit HaMoked. Dort schliefen die
+Ältesten des Beit Aw, die Schlüssel der Asara in der Hand, und die jungen Kohanim, jeder mit seinem Polster auf dem Boden (Tamid 1:1; Middot
+1:8). Vorher zu klären: wie viele es waren (Annahme), wer außer Kohanim hineindurfte, was ein Mensch dort die Nacht über tut (Feuer, Schlüssel
+unter der Marmorplatte, die Nacht mit dem Memune bis zum Los).
 
 **7 Volk, Recht und Land.** Auftrag vom 26. Dezember 2026; Begründung und Geltung je Zeit in [`PLAN.md`](PLAN.md), »Volk,
 Recht und Land«. Jedes Paket liefert: Geltungsblatt (Damals · Heute · Künftig), Dienstblatt mit Quellen, begehbare Szene,

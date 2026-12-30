@@ -57,7 +57,7 @@ const wer = (s) => text(s, '.er-raum-wer');
 
 const a = await oeffne(`${SEITE}?ansicht=erleben`, { viewport: { width: 700, height: 460 } });
 await a.click('.bt-ort');
-for (const t of ['Gemeinsame Nachtwache', 'Auf Wache stehen']) {
+for (const t of ['Gemeinsame Nachtwache', 'Am Parbar wachen']) {
   await a.locator('.ob-menue:not([inert]) .ob-eintrag', { hasText: t }).first().click();
   await pause(400);
 }

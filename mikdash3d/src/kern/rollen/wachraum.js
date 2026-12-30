@@ -1,14 +1,14 @@
 // Die Nachtwache zu mehreren (Middot 1:1–2; Tamid 27a–28a). Alle einundzwanzig Posten der Levi’im, der Isch Har HaBajit und
-// seine zwei Fackelträger sind immer da; führt niemand eine Figur, führt sie das Programm. Ein Mensch übernimmt sie und gibt
-// sie wieder ab, ohne dass die Nacht stockt. Wer keinen Posten hat, leistet einem Wächter Gesellschaft (Tamid 27a: »er geht
-// und setzt sich zu ihm«, dort nur vom Parbar gesagt; an den anderen Posten ist es eine Annahme).
+// seine zwei Fackelträger sind immer da, dazu der eine, der am Parbar beim Wächter sitzt (Tamid 27a: »er geht und setzt sich
+// zu ihm«). Mehr Plätze gibt es nicht: An allen anderen Posten wacht einer allein (Rosch zu Tamid 27a). Führt niemand eine
+// Figur, führt sie das Programm. Ein Mensch übernimmt sie und gibt sie wieder ab, ohne dass die Nacht stockt.
 // Reine Rechnung wie wache.js. Läuft auf dem Server (netz/raum.js); das Gerät liest aus dem Zustand nur noch die Lage ab.
 // Kein Spieler straft einen anderen: Ist der Isch Har HaBajit ein Mensch und der Eingeschlafene auch, weckt er ihn bloß.
 import { SAETZE } from '../../dienste/nachtwache.js';
 import { SCHRITT } from '../kern.js';
-import { HOERT, POSTEN, TRAEGER, anlauf, erzeugeZug, frei, rund, weit, zeigt } from './zug.js';
+import { DABEI, GESELL, HOERT, PARBAR, POSTEN, TRAEGER, anlauf, erzeugeZug, frei, rund, weit, zeigt } from './zug.js';
 
-export { POSTEN };
+export { DABEI, GESELL, PARBAR, POSTEN, TRAEGER };
 export const AUFSEHER = 'isch';
 export const PROGRAMM = 'programm';
 export const waechterId = (nr) => 'w' + nr;
@@ -34,6 +34,7 @@ const SICHT = 60, // so weit sieht man in der Nacht den Schein der Fackeln
   AM_POSTEN = 9, // so weit darf man umhergehen und steht noch auf seiner Wache
   ANMARSCH = 130, // so weit entfernt erscheint der Zug, wenn die Nacht zwischen zwei Besuchen verkürzt wird
   PAUSE = 40, // Sekunden Stille dazwischen
+  MITZUG = 30, // so nah beim Isch Har HaBajit rückt ein Fackelträger mit, auch wenn er selbst geht
   GEDULD = 45, // so lange wartet die Nacht auf einen Menschen als Isch Har HaBajit, der vor einem Schlafenden zögert
   // Müdigkeit je Sekunde: langsamer als allein, denn hier vergeht die Zeit für alle gleich (Annahme)
   STEHT = 1 / 260,
@@ -64,7 +65,10 @@ export function erzeugeWachraum({ fackeln = true } = {}) {
       y: p0.y - 8,
     })),
     { id: AUFSEHER, rolle: 'levi', prop: 'stab', x: p0.x, y: p0.y - 12 },
+    { id: GESELL, rolle: 'leviguard', ...DABEI },
   ];
+  /** Geht dieser Fackelträger von selbst mit? Ein Mensch, bis er selbst losgeht */
+  const geht = (k, id) => !vomMenschen(k.zustand.figuren[id]) || !!k.zustand.wache.je[id]?.folgt;
   const figur = (k, nr) => k.zustand.figuren[waechterId(nr)];
   const amPosten = (k, nr) => weit(figur(k, nr), POSTEN[nr]) < AM_POSTEN;
   const zug = erzeugeZug({
@@ -72,6 +76,8 @@ export function erzeugeWachraum({ fackeln = true } = {}) {
     // Ist der Wächter fortgegangen, führt der Weg trotzdem zu seinem Posten.
     waechter: (k, nr) => (amPosten(k, nr) ? figur(k, nr) : POSTEN[nr]),
     vonSelbst: (k) => !vomMenschen(k.zustand.figuren[AUFSEHER]),
+    gefuehrt: geht,
+    dabei: (k, id) => geht(k, id) || weit(k.zustand.figuren[id], k.zustand.figuren[AUFSEHER]) < MITZUG,
   });
   const sekunden = (k) => (k.zustand.nr - k.zustand.wache.ab) * SCHRITT;
   const phase = (k, was) => Object.assign(k.zustand.wache, { phase: was, ab: k.zustand.nr });
@@ -90,7 +96,7 @@ export function erzeugeWachraum({ fackeln = true } = {}) {
       erkannt: null,
       steht: null, // Kennung dessen, der gerade aufsteht, um zu grüßen
       sanft: false,
-      je: {}, // Kennung → { muede, pendelt, gemeldet, sprach }, nur für Menschen
+      je: {}, // Kennung → { muede, pendelt, gemeldet } auf Wache, { folgt } mit der Fackel; nur für Menschen
     };
     for (let i = 0; i < POSTEN.length; i++) richteEin(k, i);
     zug.ruecke(k, 14);
@@ -118,6 +124,15 @@ export function erzeugeWachraum({ fackeln = true } = {}) {
       delete f.haltung;
       zeigt(k, f, isch);
     } else if (f.blick === undefined && Math.abs(f.d - p.d) > 0.05) k.jetzt({ art: 'schau', wer: f.id, d: p.d });
+  }
+  /** Der am Parbar dabeisitzt; er wacht nicht, er leistet nur Gesellschaft. */
+  function fuehreGesell(k) {
+    const f = k.zustand.figuren[GESELL];
+    if (vomMenschen(f) || f.auftrag) return;
+    if (f.tut) return weit(f, DABEI) > 0.8 ? k.jetzt({ art: 'lass', wer: GESELL }) : undefined;
+    if (weit(f, DABEI) > 0.8) k.jetzt({ art: 'geheZu', wer: GESELL, ziel: [DABEI.x, DABEI.y] });
+    else if (Math.abs(f.d - DABEI.d) > 0.05) k.jetzt({ art: 'schau', wer: GESELL, d: DABEI.d });
+    else k.jetzt({ art: 'tue', wer: GESELL, was: 'sitzen', clip: 'Sit' });
   }
   /** Müdigkeit, Auf- und Abgehen, Einschlafen eines Menschen auf seinem Posten */
   function wache(k, f, nr) {
@@ -184,6 +199,12 @@ export function erzeugeWachraum({ fackeln = true } = {}) {
       const f = figur(k, i);
       if (vomMenschen(f)) wache(k, f, i);
       else fuehreWaechter(k, i, isch);
+    }
+    fuehreGesell(k);
+    for (const id of TRAEGER) {
+      if (!vomMenschen(z.figuren[id])) continue;
+      const e = (w.je[id] ??= { folgt: true });
+      if (z.figuren[id].auftrag?.art === 'gehe') e.folgt = false; // wer selbst geht, geht selbst
     }
     for (const id of Object.keys(w.je)) if (!vomMenschen(z.figuren[id])) delete w.je[id];
     if ((w.phase === 'geht' || w.phase === 'pause') && z.nr % 20 === 0) kuerze(k, isch);
@@ -287,7 +308,8 @@ export function erzeugeWachraum({ fackeln = true } = {}) {
       const e = w.je[f.id];
       switch (was) {
         case 'setzen':
-          if (f.id === AUFSEHER || f.tut || (nr >= 0 && !amPosten(k, nr))) return 'Hier nicht';
+          if (f.tut || !(nr >= 0 ? amPosten(k, nr) : f.id === GESELL && weit(f, DABEI) < AM_POSTEN))
+            return 'Hier nicht';
           k.jetzt({ art: 'tue', wer: f.id, was: 'sitzen', clip: 'Sit' });
           return;
         case 'aufstehen':
@@ -317,6 +339,14 @@ export function erzeugeWachraum({ fackeln = true } = {}) {
           if (f.id !== AUFSEHER || (w.phase !== 'geht' && w.phase !== 'pause')) return 'Jetzt nicht';
           zug.ruecke(k, 14);
           return;
+        case 'mitgehen': // mit der Fackel: von nun an von selbst; wer weit zurückblieb, schließt gleich auf
+          if (!TRAEGER.includes(f.id) || !e) return 'Jetzt nicht';
+          e.folgt = true;
+          if (weit(f, isch) > MITZUG) {
+            const [x, y] = frei(k, isch.x + 1, isch.y + 1);
+            Object.assign(f, { x: rund(x), y: rund(y), z: rund(k.gelaende.boden(x, y)), vx: 0, vy: 0, auftrag: null });
+          }
+          return;
         case 'folgen':
           if (f.id !== AUFSEHER || w.phase !== 'geht') return 'Hier wartet noch jemand';
           w.folgt = true;
@@ -333,8 +363,11 @@ export function erzeugeWachraum({ fackeln = true } = {}) {
           schlag(k, v);
           return;
         case 'zur-naechsten':
-          if (f.id !== AUFSEHER || w.phase !== 'geht') return 'Hier wartet noch jemand';
-          w.folgt = true;
+          // Führt den Isch Har HaBajit das Programm, kürzt auch ab, wer ihm die Fackel trägt.
+          if (f.id !== AUFSEHER && (!TRAEGER.includes(f.id) || vomMenschen(isch))) return 'Nicht deine Sache';
+          if (w.phase !== 'geht') return 'Hier wartet noch jemand';
+          w.folgt = f.id === AUFSEHER;
+          if (e?.folgt === false) e.folgt = true;
           zug.ruecke(k, 24);
           return;
         default:
@@ -356,7 +389,7 @@ export const satz = (id) => WORTE[id] ?? SAETZE[id] ?? null;
 
 /**
  * Was der Mensch hinter der Figur id gerade tun kann; dieselben Namen wie bei lageDerWache() (wache.js).
- * @param z { nr, figuren, wache } vom Server, wache.je[id] nur für die eigene Figur
+ * @param z { nr, figuren, wache } vom Server (figuren[…].mensch = von einem Menschen geführt), wache.je[id] nur für die eigene Figur
  * @returns {{lage: string, knopf: string|null, nah: number, frist: number|null}}
  */
 export function lageImRaum(z, id) {
@@ -366,7 +399,7 @@ export function lageImRaum(z, id) {
   if (!w || !f) return { lage: 'antreten', knopf: null, nah: Infinity, frist: null };
   const isch = z.figuren[AUFSEHER],
     sitzt = tut(f, 'sitzen'),
-    nah = weit(f, id === AUFSEHER ? POSTEN[w.naechster] : isch),
+    nah = weit(f, id === AUFSEHER || TRAEGER.includes(id) ? POSTEN[w.naechster] : isch),
     ist = (lage, knopf = null, frist = null) => ({ lage, knopf, nah, frist });
   if (id === AUFSEHER) {
     if (w.phase === 'geht') return ist('gehen', nah > 45 ? 'zur-naechsten' : w.folgt ? null : 'folgen');
@@ -375,7 +408,18 @@ export function lageImRaum(z, id) {
     if (w.phase === 'wartet' || w.phase === 'prueft') return ist(w.gruesste ? 'gruesst' : 'vor-ihm');
     return ist('geweckt');
   }
-  if (nr < 0) return ist(sitzt ? 'sitzt-dabei' : 'begleitet', sitzt ? 'aufstehen' : f.tut ? null : 'setzen');
+  if (TRAEGER.includes(id)) {
+    if (!w.je[id]?.folgt) return ist('geht-selbst', 'mitgehen');
+    if (w.phase === 'geht' || w.phase === 'pause')
+      return ist('traegt', nah > 45 && !isch.mensch ? 'zur-naechsten' : null);
+    const v = z.figuren[waechterId(w.naechster)];
+    if (w.phase === 'wartet' || w.phase === 'prueft') return ist(w.phase === 'prueft' && !auf(v) ? 'sieht-nach' : 'leuchtet'); // prettier-ignore
+    return ist('faehrt-auf');
+  }
+  if (nr < 0) {
+    if (weit(f, DABEI) >= AM_POSTEN) return ist('fort-vom-parbar');
+    return ist(sitzt ? 'sitzt-dabei' : 'begleitet', sitzt ? 'aufstehen' : f.tut ? null : 'setzen');
+  }
   const meine = w.naechster === nr && w.phase !== 'pause',
     fort = weit(f, POSTEN[nr]) >= AM_POSTEN,
     e = w.je[id] ?? { muede: 0, pendelt: 0 };

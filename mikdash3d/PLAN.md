@@ -483,6 +483,9 @@ Datenschutz, Kindern und Moderation.
 
 ### Wie viele Personen in einem Raum?
 
+**Höchstens 25, denn so viele Plätze nennen die Quellen** (siehe »Wie es gerechnet wird«). Gemessen wurde vorher mit mehr; Technik
+ist also nicht die Grenze.
+
 Gemessen am 30. Dezember 2026 mit `npm run lastprobe`: Jeder simulierte Mensch geht die halbe Zeit umher, wendet sich zweimal
 in der Sekunde und drückt die Knöpfe der Wache. Server und Menschen liefen auf demselben Rechner; die Laufzeit durchs Internet
 kommt also noch hinzu. Alle Bilder kamen alle 100 ms an, 99 % spätestens nach 125 ms, niemand wurde getrennt.
@@ -565,12 +568,22 @@ nicht, und der Rest der Seite merkt nichts.
 
 ### Wie es gerechnet wird
 
-- Alle Figuren sind immer da: einundzwanzig Wächter, der Isch Har HaBajit, zwei Fackelträger. Wer eintritt, übernimmt eine; wer
-  geht oder verloren geht, gibt sie dem Programm zurück, und sein Platz bleibt zwei Minuten für ihn frei.
-- Wer eingeladen ist, steht neben dem, der schon da ist, und leistet ihm Gesellschaft. Überliefert ist das nur vom Parbar, weil
-  er abseits lag (Tamid 27a); sonst stand an jedem Ort einer allein (Rosch dort). An den anderen Posten ist es eine Annahme.
-  Ab acht Menschen an einer Stelle bekommen Neue einen eigenen Posten. Die Mitspieler heißen wie die Torhüter in
-  I Chronik 9 und 26; einen eigenen Namen gibt niemand ein.
+- **Es gibt nur Plätze, die in den Quellen stehen,** zusammen 25. Alle Figuren sind immer da; wer eintritt, übernimmt eine, und wer
+  geht oder verloren geht, gibt sie dem Programm zurück. Sein Platz bleibt zwei Minuten für ihn frei.
+
+  | Platz                                                      | Menschen | Quelle                                                      |
+  | ---------------------------------------------------------- | -------- | ----------------------------------------------------------- |
+  | Am Parbar: einer wacht, einer sitzt zur Gesellschaft dabei | 2        | Tamid 27a; der Ort nach Raschi zu Sewachim 55b              |
+  | Auf der Runde: Isch Har HaBajit, vor ihm die Fackeln       | 3        | Middot 1:2; dass zwei sie tragen und wer, ist Annahme       |
+  | Die übrigen zwanzig Posten                                 | je 1     | Middot 1:1; »an jedem Ort einer allein«: Rosch zu Tamid 27a |
+
+- Wer einen Raum eröffnet, wacht am Parbar; der Erste, den er einlädt, sitzt bei ihm. Macht jemand die Runde, tragen die nächsten
+  zwei die Fackeln. Alle anderen bekommen einen eigenen Posten und erfahren, wo die anderen sind. »Wer da ist« nennt nur den Ort:
+  Niemand verlässt seinen Posten, um einen anderen zu besuchen.
+- Der Parbar ist der Posten hinter dem Haus des Kapporet: Sewachim 55b bezieht »zwei am Parbar« auf die kleine Öffnung dort, und
+  Raschi sagt, dort hätten die zwei gestanden. Andere Meinungen (Ralbag, Metzudat David, Malbim; Rambam: überall Gruppen) stehen im
+  Dienstblatt.
+- Die Mitspieler heißen wie die Torhüter in I Chronik 9 und 26; einen eigenen Namen gibt niemand ein.
 - **Kein Spieler straft einen anderen.** Ein Mensch als Isch Har HaBajit weckt einen eingeschlafenen Menschen nur.
 - Das Gerät schickt Wünsche, nie Orte; der Raum rechnet mit denselben Mauern und Toren wie das Spiel allein.
 - Nachrichten sind auf 160 Zeichen und 24 in der Sekunde begrenzt; wer nicht aufhört, wird getrennt. Verbinden kann man sich

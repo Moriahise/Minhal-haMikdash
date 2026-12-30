@@ -32,8 +32,8 @@ export function bewegung(f, nr, u) {
   return { clip: geht ? gehen : stehen };
 }
 
-/** Dreibeiniger Schemel unter dem, der sitzt (setzen darf sich der Wächter: Tamid 27a); d = Blickrichtung */
-function schemel(m, x, y, z, d) {
+/** Dreibeiniger Schemel unter dem, der sitzt (setzen dürfen sich Wächter und Begleiter: Tamid 27a); d = Blickrichtung */
+export function schemel(m, x, y, z, d) {
   const hinten = 0.12,
     mx = x - Math.sin(d) * hinten,
     my = y - Math.cos(d) * hinten;

@@ -1,7 +1,7 @@
 // Der Raum der gemeinsamen Nachtwache ohne Netz (npm run test:raum): eintreten, wachen, einschlafen, wecken, Verbindung
 // verlieren, wiederkommen, Missbrauch. Die Zeit läuft hier so schnell, wie gerechnet wird.
 import { NAMEN } from '../src/daten/wachnamen.js';
-import { AUFSEHER, POSTEN, WORTE, lageImRaum, waechterId } from '../src/kern/rollen/wachraum.js';
+import { AUFSEHER, GESELL, PARBAR, POSTEN, WORTE, lageImRaum, waechterId } from '../src/kern/rollen/wachraum.js';
 import { FASSUNG, istCode, neuerCode } from '../src/netz/protokoll.js';
 import { GRENZEN, erzeugeRaum } from '../src/netz/raum.js';
 import { nenntGottesnamen } from '../src/dienste/schema.js';
@@ -120,8 +120,7 @@ abschnitt('Eintreten', () => {
     [a, b, c, d].every((t) => t.z),
     p.leute.map((t) => t.post[0]?.[0]),
   );
-  pruefe('ohne Wunsch steht man vor Nikanor', a.z.ich === waechterId(POSTEN.findIndex((q) => q.id === 'nikanor')), a.z.ich); // prettier-ignore
-  pruefe('mit Wunsch dort', b.z.ich === 'w10' && c.z.ich === AUFSEHER && /^b/.test(d.z.ich));
+  pruefe('mit Wunsch dort', b.z.ich === 'w10' && c.z.ich === AUFSEHER && d.z.ich === GESELL);
   pruefe(
     'nichts kommt vor dem Willkommen',
     p.leute.every((t) => !t.zufrueh),
@@ -135,14 +134,15 @@ abschnitt('Eintreten', () => {
   const e = p.dazu('aufseher'),
     f = p.dazu('waechter', 10);
   p.laufe(1);
-  pruefe('zwei Aufseher gibt es nicht', e.post[0][0] === 'nein' && /^w/.test(e.z.ich), e.post[0]);
-  pruefe('ein besetzter Posten bleibt besetzt', f.post[0][0] === 'nein' && f.z.ich !== 'w10' && /^w/.test(f.z.ich), f.z.ich); // prettier-ignore
+  pruefe('zwei Aufseher gibt es nicht', e.post[0][0] === 'nein' && e.z.ich !== AUFSEHER, e.post[0]);
+  pruefe('ein besetzter Posten bleibt besetzt', f.post[0][0] === 'nein' && f.z.ich !== 'w10', f.z.ich); // prettier-ignore
   p.laufe(20);
   for (const t of p.leute) pruefe('das Bild beim Gerät gleicht dem Raum', !gleich(p, t).length, gleich(p, t));
   pruefe('alle Schlüssel sind verschieden', new Set(p.leute.map((t) => t.schluessel)).size === p.leute.length);
   pruefe('niemand sieht fremde Schlüssel', p.leute.every((t) => p.leute.every((u) => u === t || !JSON.stringify(t.post).includes(u.schluessel)))); // prettier-ignore
 });
-abschnitt('Beisammen', () => {
+const PLATZ = (t) => t.z.leute.find((l) => l[0] === t.z.ich)[2];
+abschnitt('Plätze nach den Quellen', () => {
   const p = probe(),
     wo = (t) => p.raum.kern.zustand.figuren[t.z.ich],
     weit = (s, t) => Math.hypot(wo(s).x - wo(t).x, wo(s).y - wo(t).y),
@@ -153,45 +153,89 @@ abschnitt('Beisammen', () => {
         if (p.raum.kern.gelaende.stoesst(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u + 3, { r: 0.05, h: 0.1 })) return false; // prettier-ignore
       return Math.abs(a.z - b.z) < 2;
     };
+  pruefe('der Parbar ist der Posten hinter dem Haus des Kapporet (Sewachim 55b, Raschi)', POSTEN[PARBAR]?.id === 'hinter-kapporet'); // prettier-ignore
   const a = p.dazu();
-  p.laufe(1);
+  p.laufe(4);
+  pruefe('wer eröffnet, wacht am Parbar', a.z.ich === waechterId(PARBAR), a.z.ich);
+  pruefe('bei ihm sitzt einer zur Gesellschaft, solange das kein Mensch tut (Tamid 27a)', a.z.figuren[GESELL].tut?.was === 'sitzen' && !a.z.figuren[GESELL].mensch, a.z.figuren[GESELL]); // prettier-ignore
   const b = p.dazu();
   p.laufe(1);
-  pruefe('wer eingeladen ist, steht neben dem, der einlädt', weit(a, b) < 5 && sieht(a, b), weit(a, b));
-  pruefe('und schaut ihn an', Math.abs(Math.sin(wo(b).d - Math.atan2(wo(a).x - wo(b).x, wo(a).y - wo(b).y))) < 0.1);
-  pruefe('beide wissen es', a.z.leute.length === 2 && a.z.leute[1][2] === 'begleiter', a.z.leute);
-  const schlecht = [];
-  POSTEN.forEach((q, i) => {
-    a.sage('r', 'waechter', i);
-    p.laufe(0.3);
-    b.sage('r', 'begleiter', a.z.ich);
-    p.laufe(0.3);
-    if (a.z.ich !== waechterId(i) || weit(a, b) > 6 || !sieht(a, b)) schlecht.push([q.name, weit(a, b)]);
-  });
-  pruefe('an jedem der 21 Posten sieht man einander', !schlecht.length, schlecht);
-  b.sage('g', 1, 2, 0, 0);
+  pruefe('wer eingeladen ist, übernimmt diesen Platz', b.z.ich === GESELL && PLATZ(b) === 'begleiter', b.z.ich);
+  pruefe('sie sehen einander', weit(a, b) < 5 && sieht(a, b), weit(a, b));
+  pruefe('und er schaut ihn an', Math.abs(Math.sin(wo(b).d - Math.atan2(wo(a).x - wo(b).x, wo(a).y - wo(b).y))) < 0.1);
+  const c = p.dazu(),
+    d = p.dazu();
   p.laufe(1);
-  const stelle = { ...wo(b) };
-  b.weg.fort();
-  p.laufe(3);
-  const c = p.dazu('waechter', null, b.schluessel);
-  p.laufe(1);
-  pruefe('nach einem Abbruch steht er wieder dort', Math.hypot(wo(c).x - stelle.x, wo(c).y - stelle.y) < 5 && c.z.leute.length === 2, [wo(c).x, stelle.x]); // prettier-ignore
-  c.sage('r', 'begleiter', 'b999');
+  const abstand = POSTEN.flatMap((q, i) => POSTEN.slice(i + 1).map((r) => Math.hypot(q.x - r.x, q.y - r.y)));
+  pruefe('der Dritte und der Vierte haben eigene Posten', [c, d].every((t) => PLATZ(t) === 'waechter') && c.z.ich !== d.z.ich); // prettier-ignore
+  pruefe('dort ist jeder allein (Rosch zu Tamid 27a)', weit(a, c) > 10 && weit(c, d) >= Math.min(...abstand), [weit(a, c), weit(c, d)]); // prettier-ignore
+  c.sage('r', 'begleiter');
+  c.sage('r', 'begleiter', d.z.ich);
   p.laufe(0.3);
-  pruefe(
-    'zu jemandem, der fort ist, geht es nicht',
-    c.post.some((n) => n[0] === 'nein'),
-  );
-  const viele = Array.from({ length: 10 }, () => p.dazu());
+  pruefe('ein Dritter setzt sich nicht dazu, auch nicht an einem anderen Posten', PLATZ(c) === 'waechter' && c.post.filter((n) => n[0] === 'nein').length === 2, c.z.ich); // prettier-ignore
+  b.weg.fort();
+  p.laufe(6);
+  pruefe('ist er fort, sitzt dort wieder das Programm', a.z.figuren[GESELL].tut?.was === 'sitzen');
+  const e = p.dazu();
   p.laufe(1);
-  const platz = viele.map((t) => t.z.leute.find((l) => l[0] === t.z.ich)[2]);
-  pruefe('acht stehen beisammen, dann gibt es eigene Posten', platz.filter((x) => x === 'begleiter').length === 6 && platz.slice(6).every((x) => x === 'waechter'), platz); // prettier-ignore
-  const alle = [a, c, ...viele.slice(0, 6)];
-  pruefe(
-    'keiner steht im anderen',
-    alle.every((s, i) => alle.every((t, j) => i >= j || weit(s, t) > 1)),
-  );
+  pruefe('sein Platz wartet auf ihn', PLATZ(e) === 'waechter', e.z.ich);
+  const f = p.dazu('waechter', null, b.schluessel);
+  p.laufe(1);
+  pruefe('und er kommt dorthin zurück', f.z.ich === GESELL, f.z.ich);
+  // Wer als Gesellschaft eröffnet: Der Nächste wacht bei ihm.
+  const q = probe(),
+    g = q.dazu('begleiter');
+  q.laufe(1);
+  const h = q.dazu();
+  q.laufe(1);
+  pruefe('andersherum geht es auch', g.z.ich === GESELL && h.z.ich === waechterId(PARBAR), [g.z.ich, h.z.ich]);
+});
+abschnitt('Zu dritt auf der Runde', () => {
+  const p = probe(),
+    c = p.dazu('aufseher');
+  p.laufe(1);
+  const a = p.dazu(),
+    b = p.dazu(),
+    d = p.dazu();
+  p.laufe(1);
+  const z = p.raum.kern.zustand,
+    weit = (s, t) => Math.hypot(z.figuren[s].x - z.figuren[t].x, z.figuren[s].y - z.figuren[t].y);
+  pruefe('mit einem Menschen als Isch Har HaBajit tragen die nächsten zwei die Fackeln', a.z.ich === 'f1' && b.z.ich === 'f2' && PLATZ(a) === 'fackel', [a.z.ich, b.z.ich]); // prettier-ignore
+  pruefe('mehr als zwei nicht', PLATZ(d) === 'waechter', d.z.ich);
+  d.sage('r', 'fackel');
+  p.laufe(0.3);
+  pruefe('und das sagt der Raum auch', PLATZ(d) === 'waechter' && d.post.some((n) => n[0] === 'nein' && /Fackeln/.test(n[1]))); // prettier-ignore
+  let fern = 0;
+  p.laufe(60 * 6, (i) => {
+    if (i % 9 === 0) (lage(c).knopf === 'zur-naechsten' ? c.sage('w', 'folgen') : wach(c), wach(d));
+    if (i > 200) fern = Math.max(fern, weit('f1', AUFSEHER), weit('f2', AUFSEHER));
+  });
+  pruefe('sie gehen von selbst mit und laufen nicht davon', fern < 16 && ereignisse(a, 'vorbei').length >= 3, [fern, ereignisse(a, 'vorbei').length]); // prettier-ignore
+  a.sage('g', 1, 0, -2.8, 0);
+  p.laufe(3);
+  pruefe('wer selbst geht, geht selbst', lage(a).lage === 'geht-selbst' && a.z.wache.je.f1.folgt === 0, lage(a));
+  a.sage('g', 2, 0, -2.8, 0);
+  p.laufe(5);
+  a.sage('g', 3, 0, -2.8, 0);
+  p.laufe(5);
+  a.sage('h', 4);
+  p.laufe(0.5);
+  a.sage('w', 'mitgehen');
+  p.laufe(3);
+  pruefe('und schließt mit einem Knopf wieder auf', weit('f1', AUFSEHER) < 16 && a.z.wache.je.f1.folgt === 1, weit('f1', AUFSEHER)); // prettier-ignore
+  const { naechster, folgt } = z.wache,
+    { x, y } = z.figuren[AUFSEHER];
+  a.sage('w', 'zur-naechsten');
+  a.sage('w', 'folgen');
+  p.laufe(0.3);
+  pruefe('die Runde führt der Isch Har HaBajit, nicht der Fackelträger', z.wache.naechster === naechster && z.wache.folgt === folgt && Math.hypot(z.figuren[AUFSEHER].x - x, z.figuren[AUFSEHER].y - y) < 2); // prettier-ignore
+  // Führt ihn das Programm, kommt man mit ihm von Wache zu Wache.
+  c.weg.fort();
+  p.laufe(1);
+  const vorher = ereignisse(a, 'vorbei').length;
+  p.laufe(60 * 5, (i) => void (i % 9 || wach(a)));
+  pruefe('auch hinter dem Programm her geht es von Wache zu Wache', ereignisse(a, 'vorbei').length - vorher >= 4 && weit('f1', AUFSEHER) < 16, [ereignisse(a, 'vorbei').length - vorher, weit('f1', AUFSEHER)]); // prettier-ignore
+  pruefe('niemand hängt fest', !p.leute.some((t) => ereignisse(t, 'keinWeg').length));
 });
 abschnitt('Gehen', () => {
   const p = probe(),
@@ -360,7 +404,7 @@ abschnitt('Platz wechseln, Worte', () => {
   const fig = b.z.ich;
   b.sage('r', 'aufseher');
   p.laufe(1);
-  pruefe('Platz wechseln', b.z.ich === AUFSEHER && !a.z.figuren[fig] && !p.raum.kern.zustand.figuren[fig]);
+  pruefe('Platz wechseln', b.z.ich === AUFSEHER && fig === GESELL && !a.z.figuren[fig].mensch);
   b.sage('r', 'waechter', 3);
   p.laufe(1);
   pruefe('auf einen besetzten nicht', b.z.ich === AUFSEHER && b.post.at(-1) && b.post.some((x) => x[0] === 'nein'));
@@ -443,21 +487,24 @@ abschnitt('Schabbat, Morgen, lange Pause', () => {
   p.raum.takt(p.jetzt + 3600e3);
   pruefe('eine Stunde Stillstand wird nicht nachgerechnet', p.raum.kern.zustand.nr - nr < 3);
 });
-abschnitt('Fünfzig auf einmal', () => {
+abschnitt('Fünfundzwanzig', () => {
   const p = probe();
-  for (let i = 0; i < 50; i++) p.dazu();
+  for (let i = 0; i < 25; i++) p.dazu();
   p.laufe(3);
   const plaetze = p.leute.map((t) => t.z.ich);
-  pruefe('fünfzig finden Platz: einundzwanzig auf Wache, die anderen leisten Gesellschaft', new Set(plaetze).size === 50 && plaetze.filter((i) => /^w/.test(i)).length === 21, plaetze.join()); // prettier-ignore
+  pruefe('jeder hat einen eigenen Platz', new Set(plaetze).size === 25 && plaetze.filter((i) => /^w/.test(i)).length === 21, plaetze.join()); // prettier-ignore
+  pruefe('und mehr gibt es nicht', p.dazu().zu === 4001 && Object.keys(p.raum.kern.zustand.figuren).length === 25);
   const G = p.raum.kern.gelaende,
     f = Object.values(p.raum.kern.zustand.figuren);
-  const eng = f.filter((q) => q.id[0] === 'b' && f.some((r) => r !== q && r.id[0] !== 'f' && r.id !== AUFSEHER && Math.hypot(q.x - r.x, q.y - r.y) < 1)); // prettier-ignore
-  pruefe(
-    'und keiner in einem anderen',
-    !eng.length,
-    eng.map((q) => q.id),
-  );
   pruefe('keiner steht in einer Mauer', f.every((q) => !G.stoesst(q.x, q.y, q.z)), f.filter((q) => G.stoesst(q.x, q.y, q.z)).map((q) => q.id)); // prettier-ignore
+  const [a] = p.leute.splice(3, 1);
+  a.weg.fort();
+  p.laufe(1);
+  const b = p.dazu();
+  pruefe('wartet der letzte Platz auf jemanden, ist der Raum voll', b.zu === 4001 && !b.z && p.raum.zahl === 24, b.zu);
+  const c = p.dazu('waechter', null, a.schluessel);
+  p.laufe(1);
+  pruefe('und wer zurückkommt, hat ihn noch', c.z?.ich === a.z.ich, c.zu);
 });
 console.log(`Raum: ${zahl} Prüfungen, ${fehler} Fehler`);
 process.exit(fehler ? 1 : 0);

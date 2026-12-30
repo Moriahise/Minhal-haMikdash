@@ -1,6 +1,6 @@
 // Lastprobe für die gemeinsame Nachtwache: viele simulierte Menschen in einem Raum.
-//   node werkzeuge/lastprobe.mjs 50 100 150            startet server/node.mjs selbst und misst auch Rechenzeit und Speicher
-//   node werkzeuge/lastprobe.mjs --an=ws://… 8 50      gegen einen laufenden Server
+//   node werkzeuge/lastprobe.mjs 8 25                  startet server/node.mjs selbst und misst auch Rechenzeit und Speicher
+//   node werkzeuge/lastprobe.mjs --an=ws://… 8 25      gegen einen laufenden Server; mehr als 25 fasst ein Raum nicht
 // --sekunden=20 Messdauer · --prozess=123 Rechenzeit und Speicher dieses Prozesses (/proc) mitmessen
 // Jeder geht die Hälfte der Zeit umher, sagt hin und wieder etwas und drückt die Knöpfe der Wache.
 import { fork } from 'node:child_process';
@@ -87,7 +87,7 @@ if (!adresse) {
 }
 const frage = () => new Promise((r) => (kind.once('message', r), kind.send('?')));
 let schlecht = 0;
-for (const n of mengen.length ? mengen : [50, 100, 150]) {
+for (const n of mengen.length ? mengen : [8, 25]) {
   const raum = `${adresse}/raum/${neuerCode()}`,
     alle = [];
   for (let i = 0; i < n; i++) {

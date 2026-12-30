@@ -233,7 +233,7 @@ export default {
         zahl: 21,
         quelle: 'Middot 1:1; Tamid 27a; Rambam, Beit HaBechira 8:4',
         annahme:
-          'Die Mischna nennt 21 Orte, keine Zahl der Wächter. Der Rosch (zu Tamid 27a) sagt, an jedem Ort stand einer allein; auch Tamid 26b fragt beim Beit HaMoked nur nach einem oder zwei. Nach Lechem Schamajim lösten sie einander nach Stunden ab. Rambam (8:4) spricht aber von vierundzwanzig Gruppen, und am Parbar saß nach Tamid 27a ein zweiter zur Gesellschaft dabei, weil der Ort draußen und abseits lag. Welcher der Posten der Parbar ist, steht nicht fest; darum ist der zweite nicht gezeigt.',
+          'Die Mischna nennt 21 Orte, keine Zahl der Wächter. Der Rosch (zu Tamid 27a) sagt, an jedem Ort stand einer allein; auch Tamid 26b fragt beim Beit HaMoked nur nach einem oder zwei. Nach Lechem Schamajim lösten sie einander nach Stunden ab. Nur am Parbar saß ein zweiter zur Gesellschaft dabei, weil der Ort draußen und abseits lag (Tamid 27a); er gilt nicht als Wächter und kommt hier hinzu. Als Parbar gezeigt ist der Posten hinter dem Haus des Kapporet, wie Raschi zu Sewachim 55b; auf welcher Seite der zweite saß, ist Annahme.',
       },
       posten: orteVon('levi'),
       voraussetzungen: [
@@ -275,6 +275,26 @@ export default {
           wer: 'Rosch',
           sagt: 'Die beiden östlichen Eckposten stehen an den Ecken der Ezrat Naschim, ein weiterer am Tor Nikanor.',
           quelle: 'Rosch zu Tamid 27a',
+        },
+        {
+          wer: 'Rosch',
+          sagt: 'An jedem Ort wacht einer allein; nur am Parbar sitzt ein zweiter dabei, denn er liegt draußen und weit weg. So ist es gezeigt.',
+          quelle: 'Rosch zu Tamid 27a; Tamid 27a',
+        },
+        {
+          wer: 'Rambam',
+          sagt: 'An den vierundzwanzig Orten wachen vierundzwanzig Gruppen, also jeweils mehrere.',
+          quelle: 'Rambam, Beit HaBechira 8:4',
+        },
+        {
+          wer: 'Raschi',
+          sagt: 'Der Parbar ist die kleine Öffnung hinter dem Haus des Kapporet; dort standen die zwei. So ist es gezeigt.',
+          quelle: 'Raschi zu Sewachim 55b; Sewachim 55b',
+        },
+        {
+          wer: 'Ralbag, Metzudat David, Malbim',
+          sagt: 'Der Parbar ist ein eigener Ort im Westen (Ralbag), eine Kammer dort (Metzudat David) oder der abgelegene Platz, an den man die Asche warf (Malbim).',
+          quelle: 'Ralbag zu I Chronik 26:18; Metzudat David zu I Chronik 26:18; Malbim zu I Chronik 26:18',
         },
         {
           wer: 'Jachin, ebenso Har HaMorija; Rosch als eine Möglichkeit',

@@ -205,6 +205,22 @@ for (const [name, netz] of [
   c.kern.befehl({ art: 'wache', wer: ICH, was: 'zur-naechsten' });
   p.laufe(30, () => c.spiegel.lage.lage !== 'gehen');
   pruefe('zur nächsten Wache versetzt', weit(c.ich(), c.dort()) < 1.5 && c.dort().id === AUFSEHER, weit(c.ich(), c.dort())); // prettier-ignore
+  // Mit der Fackel voran
+  const t = p.dazu('fackel');
+  p.laufe(3);
+  const los = { ...t.ich() };
+  ruck = 0;
+  c.kern.befehl({ art: 'wache', wer: ICH, was: 'folgen' });
+  p.laufe(6, (i) => void (i > 10 && (ruck = Math.max(ruck, t.weite[ICH]))));
+  pruefe('der Fackelträger geht von selbst mit, ohne Ruck', weit(los, t.ich()) > 4 && ruck < 0.32 && t.spiegel.lage.lage === 'traegt', [weit(los, t.ich()), ruck, t.spiegel.lage]); // prettier-ignore
+  t.kern.befehl({ art: 'gehe', wer: ICH, vx: 0, vy: GEHEN, d: 0 });
+  p.laufe(1);
+  t.kern.befehl({ art: 'halt', wer: ICH });
+  p.laufe(2);
+  pruefe('bis er selbst geht', t.spiegel.lage.lage === 'geht-selbst' && weit(t.ich(), t.dort()) < 0.1, [t.spiegel.lage, weit(t.ich(), t.dort())]); // prettier-ignore
+  t.spiegel.wechsle('begleiter');
+  p.laufe(1);
+  t.weg?.fort?.();
   // Platz wechseln
   c.spiegel.wechsle('waechter', 9);
   p.laufe(1);

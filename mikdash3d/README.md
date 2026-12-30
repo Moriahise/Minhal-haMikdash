@@ -165,7 +165,7 @@ node werkzeuge/schlechtesnetz.mjs zug
 Lastprobe mit simulierten Menschen, ohne `--an` gegen einen eigenen Server:
 
 ```bash
-npm run lastprobe -- --an=ws://127.0.0.1:8799 8 50 100
+npm run lastprobe -- --an=ws://127.0.0.1:8799 8 25
 ```
 
 ## Ein neuer Dienst

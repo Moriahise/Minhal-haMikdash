@@ -119,14 +119,14 @@ a.on('websocket', () => verbindungen++);
 await pause(300);
 pruefe('von selbst wird keine Verbindung aufgebaut', verbindungen === 0);
 await a.evaluate(() => (P.a.mikdash.kammern = 'rambam'));
-await menue(a, 'Gemeinsame Nachtwache', 'Auf Wache stehen');
+await menue(a, 'Gemeinsame Nachtwache', 'Am Parbar wachen');
 pruefe('der Raum ist offen', await bis(async () => !/^(null|einladung)$/.test(String(await lage(a)))), await lage(a));
 pruefe('eine Verbindung', verbindungen === 1, verbindungen);
 pruefe('man ist allein und hat einen Namen', /Schallum · du bist allein/.test(await text(a, '.er-raum-wer')), await text(a, '.er-raum-wer')); // prettier-ignore
 pruefe('es ist Nacht, und alle gehen durch dasselbe Haus', await a.evaluate(() => P.e.sim.h > 0.4 && P.e.sim.h < 1 && P.a.mikdash.kammern === 'mischna')); // prettier-ignore
 pruefe(
   'die Leiste nennt den Posten',
-  await bis(async () => /Gemeinsam · Tor Nikanor/.test(await text(a, '.bt-ort')), 3000), // Die Leiste zieht etwas später nach.
+  await bis(async () => /Gemeinsam · Am Parbar/.test(await text(a, '.bt-ort')), 3000), // Die Leiste zieht etwas später nach.
   await text(a, '.bt-ort'),
 );
 await a.click('.er-raum-knopf:has-text("Einladen")');
@@ -157,15 +157,20 @@ await pause(600);
 }
 // ---------- Zusammen ----------
 await menue(b, 'Gemeinsame Nachtwache', 'Bestimmter Posten');
-const nikanor = b.locator('.ob-menue:not([inert]) .ob-eintrag', { hasText: 'Tor Nikanor' }).first();
-pruefe('ein besetzter Posten ist gesperrt und nennt, wer dort wacht', (await nikanor.getAttribute('aria-disabled')) === 'true' && /Schallum/.test(await nikanor.innerText()), await nikanor.innerText()); // prettier-ignore
+const besetzt = b.locator('.ob-menue:not([inert]) .ob-eintrag', { hasText: 'Hinter dem Haus des Kapporet' }).first();
+pruefe('ein besetzter Posten ist gesperrt und nennt, wer dort wacht', (await besetzt.getAttribute('aria-disabled')) === 'true' && /Schallum/.test(await besetzt.innerText()), await besetzt.innerText()); // prettier-ignore
 await b.keyboard.press('Escape');
 await pause(300);
 await menue(b, 'Gemeinsame Nachtwache', 'Bestimmter Posten', 'Korbantor');
 pruefe('ein eigener Posten', await bis(async () => (await lage(b)) === 'wacht'), await lage(b));
 await pause(300);
-await menue(b, 'Gemeinsame Nachtwache', 'Schallum');
-pruefe('in der Liste angetippt: er steht wieder beim anderen', await bis(async () => (await lage(b)) === 'begleitet'), await lage(b)); // prettier-ignore
+await menue(b, 'Gemeinsame Nachtwache');
+const schallum = b.locator('.ob-menue:not([inert]) .ob-eintrag.ob-nurtext', { hasText: 'Schallum' });
+pruefe('die Liste sagt, wo der andere wacht, führt aber niemanden von seinem Posten weg', (await schallum.getAttribute('aria-disabled')) === 'true' && /wacht am Parbar/.test(await schallum.innerText()), await schallum.innerText()); // prettier-ignore
+const wachen = b.locator('.ob-menue:not([inert]) .ob-eintrag', { hasText: 'Am Parbar wachen' });
+pruefe('am Parbar wacht nur einer', (await wachen.getAttribute('aria-disabled')) === 'true' && /das tut schon Schallum/.test(await wachen.innerText()), await wachen.innerText()); // prettier-ignore
+await b.locator('.ob-menue:not([inert]) .ob-eintrag', { hasText: 'Gesellschaft am Parbar' }).click();
+pruefe('aber der Platz bei ihm ist wieder zu haben', await bis(async () => (await lage(b)) === 'begleitet'), await lage(b)); // prettier-ignore
 await pause(500);
 await a.evaluate(() => {
   const z = P.a.mikdash.fuss.kern.zustand.figuren;
@@ -191,9 +196,9 @@ await pause(1200);
 await a.keyboard.up('KeyW');
 await pause(900);
 const nachher = (await kern(a)).figuren.ich,
-  beiB = Object.values((await kern(b)).figuren).find((f) => Math.hypot(f.x - nachher.x, f.y - nachher.y) < 0.3);
+  beiB = Object.values((await kern(b)).figuren).find((f) => f.mensch && Math.hypot(f.x - nachher.x, f.y - nachher.y) < 0.3); // prettier-ignore
 pruefe('man geht mit den Tasten', Math.hypot(nachher.x - vorher.x, nachher.y - vorher.y) > 0.8, [vorher, nachher]);
-pruefe('und der andere sieht einen am selben Ort', !!beiB?.mensch, nachher);
+pruefe('und der andere sieht einen am selben Ort', !!beiB, nachher);
 // Sitzen
 await druecke(b, '.er-tat:not(.er-zweite)');
 pruefe('hinsetzen', await bis(async () => (await lage(b)) === 'sitzt-dabei'), await lage(b));
@@ -207,6 +212,7 @@ pruefe('allein stellt niemand die Uhr', await a.evaluate(() => P.e.sim.h < 2) &&
 const c = await oeffne(PC, link);
 await druecke(c, '.er-tat:not(.er-zweite)');
 await bis(async () => /3 sind da/.test(await text(c, '.er-raum-wer')));
+pruefe('der Dritte wacht allein und erfährt, wo die anderen sind', await bis(async () => /wacht einer allein\. \S+ (wacht|sitzt) am Parbar.*, einer ist noch da/.test(await text(c, '#toast')), 4000) && (await lage(c)) === 'wacht', await text(c, '#toast')); // prettier-ignore
 await menue(c, 'Gemeinsame Nachtwache', 'Isch Har HaBajit');
 pruefe('ein Mensch führt die Runde', await bis(async () => /Isch Har HaBajit/.test(await text(c, '.bt-ort')) && (await lage(c)) === 'gehen'), await lage(c)); // prettier-ignore
 const wo = (await kern(c)).figuren.ich;
@@ -218,6 +224,20 @@ const folgt = await bis(async () => {
   return Math.hypot(dann.x - wo.x, dann.y - wo.y) > 2;
 });
 pruefe('er folgt den Fackeln', folgt, [wo, dann, await lage(c)]);
+// Mit der Fackel voran
+await menue(b, 'Gemeinsame Nachtwache', 'Mit den Fackeln vorangehen');
+pruefe(
+  'ein Mensch trägt die Fackel',
+  await bis(async () => /^(traegt|leuchtet|sieht-nach|faehrt-auf)$/.test(await lage(b))),
+  await lage(b),
+);
+const stand = (await kern(b)).figuren.ich;
+pruefe('und geht von selbst mit', await bis(async () => {
+  // Schläft der Wächter, wartet die Runde, bis der Isch Har HaBajit ihn weckt.
+  if (/^(still|schlaeft|gehen)$/.test(await lage(c))) await c.locator('.er-tat:not(.er-zweite)').click({ timeout: 300 }).catch(() => {}); // prettier-ignore
+  const f = (await kern(b)).figuren.ich;
+  return Math.hypot(f.x - stand.x, f.y - stand.y) > 2;
+}, 25000), stand); // prettier-ignore
 await a.click('.bt-ort');
 await a.locator('.ob-menue:not([inert]) .ob-eintrag', { hasText: 'Gemeinsame Nachtwache' }).first().click();
 await pause(300);
@@ -259,7 +279,7 @@ pruefe('allein wachen geht wie immer und verlässt den Raum', await bis(async ()
   const netz = await erzeugeNetz(port, NETZE.dorf),
     d = await oeffne(TELEFON, mitServer.replace(`:${port}`, `:${netz.port}`));
   await datenschutz(d, 'mit Server steht da, was er erfährt und was bleibt', (t) => /Cloudflare/.test(t) && /Nichts von dir/.test(t) && /Kinder/.test(t)); // prettier-ignore
-  await menue(d, 'Gemeinsame Nachtwache', 'Auf Wache stehen');
+  await menue(d, 'Gemeinsame Nachtwache', 'Am Parbar wachen');
   pruefe(
     'auch über ein schwaches Netz geht der Raum auf',
     await bis(async () => /da|allein/.test(await text(d, '.er-raum-wer'))),
@@ -274,7 +294,7 @@ pruefe('allein wachen geht wie immer und verlässt den Raum', await bis(async ()
   await menue(d, 'Raum verlassen');
   await pause(300);
   netz.tot = true;
-  await menue(d, 'Gemeinsame Nachtwache', 'Auf Wache stehen');
+  await menue(d, 'Gemeinsame Nachtwache', 'Am Parbar wachen');
   pruefe('solange es dauert, steht es da', /Verbinde mit dem Raum/.test(await text(d, '.er-was')), await text(d, '.er-aufgabe')); // prettier-ignore
   await druecke(d, '.er-tat.er-zweite');
   await pause(300);
@@ -286,11 +306,11 @@ pruefe('allein wachen geht wie immer und verlässt den Raum', await bis(async ()
 {
   const klein = await starteServer({ PORT: '0', MINUTEN: '0.0001' }),
     d = await oeffne(TELEFON, mitServer.replace(`:${port}`, `:${klein.port}`));
-  await menue(d, 'Gemeinsame Nachtwache', 'Auf Wache stehen');
+  await menue(d, 'Gemeinsame Nachtwache', 'Am Parbar wachen');
   await bis(async () => /da|allein/.test(await text(d, '.er-raum-wer')));
   await menue(d, 'Raum verlassen');
   await pause(400);
-  await menue(d, 'Gemeinsame Nachtwache', 'Auf Wache stehen');
+  await menue(d, 'Gemeinsame Nachtwache', 'Am Parbar wachen');
   pruefe('Tagesmenge: Es steht da, wann es weitergeht', await bis(async () => /aufgebraucht\. Ab \d\d:\d\d Uhr/.test(await text(d, '.er-was'))), await text(d, '.er-aufgabe')); // prettier-ignore
   pruefe('mit einem Knopf zum Versuchen und einem zum Schließen', /Erneut versuchen/.test(await text(d, '.er-tat:not(.er-zweite)')) && /Schließen/.test(await text(d, '.er-tat.er-zweite'))); // prettier-ignore
   await druecke(d, '.er-tat.er-zweite');
@@ -300,7 +320,7 @@ pruefe('allein wachen geht wie immer und verlässt den Raum', await bis(async ()
   klein.kill();
 }
 server.kill();
-await menue(a, 'Gemeinsame Nachtwache', 'Auf Wache stehen');
+await menue(a, 'Gemeinsame Nachtwache', 'Am Parbar wachen');
 pruefe('Server fort: ein Satz statt eines leeren Bildes', await bis(async () => /antwortet nicht/.test(await text(a, '.er-was'))), await text(a, '.er-aufgabe')); // prettier-ignore
 await starteServer().then((k) => (server = k));
 await druecke(a, '.er-tat:not(.er-zweite)');

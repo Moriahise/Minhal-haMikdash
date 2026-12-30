@@ -43,7 +43,7 @@ jobs:
         run: |
           npm run build
           npm run test:live
-      - name: 8 und 40 simulierte Menschen
+      - name: 8 und 25 simulierte Menschen
         run: |
           sleep 60 # höchstens 60 Verbindungen je Minute und Adresse
-          node werkzeuge/lastprobe.mjs --an=$(node --input-type=module -e "console.log((await import('./src/netz/adresse.js')).SERVER)") --sekunden=20 8 40
+          node werkzeuge/lastprobe.mjs --an=$(node --input-type=module -e "console.log((await import('./src/netz/adresse.js')).SERVER)") --sekunden=20 8 25

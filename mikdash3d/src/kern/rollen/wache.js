@@ -7,7 +7,7 @@
 //   sagt { wer, satz } (Schlüssel aus SAETZE) · schlaeft-ein · kommt · vor-dir · vorbei { wie } · erkannt · geweckt { wer }
 //   · posten { nr } · gang { nr } · morgen · runde
 import { GEHEN, SCHRITT } from '../kern.js';
-import { HOERT, POSTEN, TRAEGER, anlauf, erzeugeZug, frei, rund, weit, zeigt } from './zug.js';
+import { DABEI, GESELL, HOERT, POSTEN, TRAEGER, anlauf, erzeugeZug, frei, rund, weit, zeigt } from './zug.js';
 
 export { POSTEN };
 /** So oft kommt der Aufseher in einer Nacht vorbei (Annahme, siehe Dienstblatt, Schritt »weitergehen«) */
@@ -64,6 +64,7 @@ export function erzeugeWache({ rolle = 'levi', posten = 0, fackeln = true } = {}
       y: p0.y - 8,
     })),
     ...(levi ? [{ id: 'isch', rolle: 'levi', prop: 'stab', x: p0.x, y: p0.y - 12 }] : []),
+    { id: GESELL, rolle: 'leviguard', ...DABEI }, // sitzt am Parbar beim Wächter (Tamid 27a)
   ];
   const aufseher = levi ? 'isch' : ICH;
   const waechter = (k, nr) => k.zustand.figuren[levi && nr === posten ? ICH : name(nr)];
@@ -94,6 +95,7 @@ export function erzeugeWache({ rolle = 'levi', posten = 0, fackeln = true } = {}
       los: 0, // so viele Schritte nach den Fackelträgern bricht der Aufseher auf
     };
     for (let i = 0; i < POSTEN.length; i++) if (!levi || i !== posten) richteEin(k, i);
+    k.jetzt({ art: 'tue', wer: GESELL, was: 'sitzen', clip: 'Sit' });
     if (levi) naht(k);
     else ruecke(k, 14);
   }

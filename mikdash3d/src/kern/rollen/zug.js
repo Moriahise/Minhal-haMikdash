@@ -8,6 +8,15 @@ import { GEHEN, SCHRITT } from '../kern.js';
 /** Die 21 Posten der Levi’im in der Reihenfolge der Runde */
 export const POSTEN = ALLE.filter((p) => p.wer === 'levi').map((p) => ({ ...p, x: ORTE[p.ort].x, y: ORTE[p.ort].y }));
 export const TRAEGER = ['f1', 'f2'];
+/**
+ * Der Parbar: Nur dort saß ein zweiter Levi beim Wächter, denn der Ort lag draußen und abseits (Tamid 27a). Raschi zu
+ * Sewachim 55b: Die zwei standen an der kleinen Öffnung hinter dem Haus des Kapporet. Andere Meinungen im Dienstblatt.
+ */
+export const PARBAR = POSTEN.findIndex((p) => p.id === 'hinter-kapporet');
+export const GESELL = 'gesell'; // der zur Gesellschaft dabeisitzt
+const p0 = POSTEN[PARBAR];
+/** Sein Platz, südlich neben dem Wächter und ihm zugewandt; Seite und Abstand sind Annahme */
+export const DABEI = { x: p0.x, y: p0.y + 3.4, d: Math.PI };
 export const HOERT = 24; // ab hier sieht ein Wächter die Fackeln kommen und steht auf
 const VORAUS = 8; // weiter als das laufen die Fackelträger dem Aufseher nicht davon
 
@@ -57,8 +66,10 @@ function vorEnde(weg, rest) {
  * @param o.aufseher Kennung der Figur des Isch Har HaBajit
  * @param o.waechter (k, nr) => Figur, die auf dem Posten nr wacht
  * @param o.vonSelbst (k) => führt ihn das Programm? Sonst geht ihn ein Mensch, und die Träger warten auf ihn.
+ * @param o.gefuehrt (k, id) => geht dieser Träger von selbst mit? Ein Mensch kann auch selbst gehen.
+ * @param o.dabei (k, id) => rückt dieser Träger mit, wenn der Zug ein Stück überspringt?
  */
-export function erzeugeZug({ aufseher, waechter, vonSelbst }) {
+export function erzeugeZug({ aufseher, waechter, vonSelbst, gefuehrt = () => true, dabei = () => true }) {
   const sekunden = (k) => (k.zustand.nr - k.zustand.wache.ab) * SCHRITT;
   /** Wo die drei vor einem Wächter stehen; sie kommen auf dem Weg `weg` */
   function plaetze(k, ziel, weg) {
@@ -85,7 +96,9 @@ export function erzeugeZug({ aufseher, waechter, vonSelbst }) {
         ? [-1, 1, 0].map((s) => frei(k, w.ueber[0][0] + s, w.ueber[0][1] + s))
         : plaetze(k, ziel, wegZu(k, f[aufseher], ziel));
     w.ziele = orte.map((o) => o.map(rund));
-    TRAEGER.forEach((id, i) => k.jetzt({ art: 'geheZu', wer: id, ziel: w.ziele[i], tempo: GEHEN }));
+    TRAEGER.forEach((id, i) => {
+      if (gefuehrt(k, id)) k.jetzt({ art: 'geheZu', wer: id, ziel: w.ziele[i], tempo: GEHEN });
+    });
     if ((vonSelbst(k) && f[aufseher].auftrag) || w.folgt)
       k.jetzt({ art: 'geheZu', wer: aufseher, ziel: w.ziele[2], tempo: GEHEN });
   }
@@ -108,6 +121,7 @@ export function erzeugeZug({ aufseher, waechter, vonSelbst }) {
       [TRAEGER[1], rest - 4, -0.9],
       [aufseher, rest, 0],
     ].forEach(([id, r, s]) => {
+      if (id !== aufseher && !dabei(k, id)) return;
       const p = vorEnde(weg, Math.max(5, r)),
         [x, y] = frei(k, p.x + Math.cos(p.d) * s, p.y - Math.sin(p.d) * s);
       Object.assign(f[id], { x: rund(x), y: rund(y), z: rund(k.gelaende.boden(x, y)), vx: 0, vy: 0 });
@@ -121,7 +135,8 @@ export function erzeugeZug({ aufseher, waechter, vonSelbst }) {
     const w = k.zustand.wache,
       f = k.zustand.figuren,
       ich = f[aufseher],
-      selbst = vonSelbst(k);
+      selbst = vonSelbst(k),
+      blicke = (t, ziel) => t.steuert === 'programm' && zeigt(k, t, ziel); // ein Mensch schaut, wohin er will
     // Am Zwischenpunkt, oder wer den Weg abgekürzt hat und schon beim Wächter steht
     const dort = w.ueber.length && weit(ich, waechter(k, w.naechster)) < HOERT;
     if (dort || (w.ueber.length && weit(ich, { x: w.ueber[0][0], y: w.ueber[0][1] }) < VORAUS)) {
@@ -129,17 +144,18 @@ export function erzeugeZug({ aufseher, waechter, vonSelbst }) {
       stecke(k);
     }
     TRAEGER.forEach((id, i) => {
+      if (!gefuehrt(k, id)) return;
       const t = f[id],
         ziel = { x: w.ziele[i][0], y: w.ziele[i][1] };
       const fehlt = weit(t, ziel);
       // Steht jemand auf seinem Platz, bleibt er daneben stehen.
       if (fehlt < 3 && t.auftrag?.stockt > 8) k.jetzt({ art: 'halt', wer: id });
-      if (fehlt < 3 && !t.auftrag) return void zeigt(k, t, w.ueber.length ? ich : waechter(k, w.naechster));
+      if (fehlt < 3 && !t.auftrag) return void blicke(t, w.ueber.length ? ich : waechter(k, w.naechster));
       if (fehlt < 0.8) return;
       const davon = !selbst && weit(t, ich) > VORAUS && weit(t, ziel) < weit(ich, ziel);
       if (davon) {
         if (t.auftrag) k.jetzt({ art: 'halt', wer: id });
-        zeigt(k, t, ich);
+        blicke(t, ich);
       } else if (!t.auftrag && (!davon || weit(t, ich) < VORAUS - 2))
         // Der Spieler geht vielleicht zügig; dann eilen sie mit.
         k.jetzt({ art: 'geheZu', wer: id, ziel: w.ziele[i], tempo: selbst ? GEHEN : 4.4 });

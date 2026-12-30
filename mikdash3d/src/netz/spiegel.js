@@ -155,7 +155,8 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
     if (Math.hypot(...rest) > SPRUNG) versetze(s);
   }
   /** Führt gerade der Server meine Figur, etwa hinter den Fackeln her oder beim Auf- und Abgehen? */
-  const vomServer = () => ((ich === AUFSEHER && wache?.folgt) || !!meins?.pendelt) && gehtNr <= quittiert;
+  const vomServer = () =>
+    ((ich === AUFSEHER && wache?.folgt) || !!meins?.pendelt || !!meins?.folgt) && gehtNr <= quittiert;
   const gefuehrt = () => gefuehrtSeit >= 4;
 
   function nimm(b) {
@@ -275,7 +276,7 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
     gefuehrtSeit = vomServer() ? gefuehrtSeit + 1 : 0;
     if (gefuehrt()) {
       warGefuehrt = true;
-      aus.length && spuele();
+      if (gehe || aus.length) spuele(); // wer selbst losgeht, dem folgt der Server
       m.auftrag = null;
       lokal.schritt();
       const e = andere.get(ich);

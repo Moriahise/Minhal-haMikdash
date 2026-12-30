@@ -11,7 +11,7 @@
 //                          jedem weiteren Öffnen und bei jedem aktualisiere().
 //         Bestehende Teile der Seite (mit id) dürfen in el verschoben werden; sie bleiben auch bei geschlossenem Menü im
 //         Dokument. Vor entferne() muss die Oberfläche sie zurückholen.
-// Eintrag { text, zusatz?, unterzeile?, aktiv?, gruppe?, bleibtOffen?, gesperrt?, handlung?, wahl() }
+// Eintrag { text, zusatz?, unterzeile?, aktiv?, gruppe?, bleibtOffen?, gesperrt?, nurText?, handlung?, wahl() }
 //         aktiv: true/false macht den Eintrag zur Auswahl (mit bleibtOffen: zum Schalter), ohne aktiv ist er ein Befehl.
 //         gruppe: Bei jedem Wechsel beginnt ein neuer Abschnitt mit Strich; der Name steht als Überschrift darüber, ''
 //         trennt ohne Überschrift. handlung: true schreibt den Eintrag golden (»Zum nächsten Dienst«).
@@ -276,7 +276,7 @@ export function erzeugeMenue({ knopf, titel = '', inhalt }) {
 
   function waehle(k) {
     const e = eintraege.get(k);
-    if (!e || e.gesperrt) return;
+    if (!e || e.gesperrt || e.nurText) return;
     if (!e.bleibtOffen) schliesse(); // zuerst, damit wahl() selbst ein Menü öffnen oder den Fokus setzen kann
     e.wahl?.();
     if (e.bleibtOffen) m.aktualisiere();
@@ -471,12 +471,13 @@ function neuerEintrag() {
   return k;
 }
 
-function schreibeEintrag(k, { text, zusatz, unterzeile, aktiv, bleibtOffen, gesperrt, handlung }) {
+function schreibeEintrag(k, { text, zusatz, unterzeile, aktiv, bleibtOffen, gesperrt, nurText, handlung }) {
   [text, zusatz, unterzeile].forEach((t, i) => schreibe(k.children[i], String(t ?? '')));
   const waehlbar = aktiv !== undefined && aktiv !== null;
   setze(k, 'role', !waehlbar ? 'menuitem' : bleibtOffen ? 'menuitemcheckbox' : 'menuitemradio');
   setze(k, 'aria-checked', waehlbar ? String(!!aktiv) : null);
-  setze(k, 'aria-disabled', gesperrt ? 'true' : null);
+  setze(k, 'aria-disabled', gesperrt || nurText ? 'true' : null);
+  k.classList.toggle('ob-nurtext', !!nurText); // steht nur da, zum Lesen
   k.classList.toggle('ob-handlung', !!handlung);
 }
 

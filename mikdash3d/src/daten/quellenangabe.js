@@ -108,6 +108,11 @@ const RAMBAM = {
 // Abschnitt 15).
 const KOMMENTAR = {
   Bartenura: ['Bartenura'],
+  Rashi: ['Raschi'],
+  Radak: ['Radak'],
+  Ralbag: ['Ralbag'],
+  'Metzudat David': ['Metzudat David'],
+  Malbim: ['Malbim'],
   Tosafot: ['Tosafot'],
   'Tosafot Yom Tov': ['Tosafot Jom Tow', 'Tosafot Jom Tov'],
   "R' Shemaiah": ['Rabbi Schemaja'],

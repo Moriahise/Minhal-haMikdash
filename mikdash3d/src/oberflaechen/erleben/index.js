@@ -21,7 +21,7 @@ import { REGEL, REGELOPFER } from '../../daten/fahrplan-regel.js';
 import { REGALIM, regeltage, tagChagiga14 } from '../../simulation/regeltage.js';
 import { MIKWE, MIKWEN, SONST } from '../../daten/mikwen.js';
 import { DIENST, GANZE_TAGE, MITDIENEN, kapitelAm, naechsterTag } from '../../daten/mitdienen.js';
-import { postenVon, waechterId } from '../../kern/rollen/wachraum.js';
+import { AUFSEHER, GESELL, PARBAR, TRAEGER, postenVon, waechterId } from '../../kern/rollen/wachraum.js';
 import { codeAusAdresse, einladung, serveradresse } from '../../netz/adresse.js';
 import { erzeugeLeitung } from '../../netz/leitung.js';
 import { neuerCode } from '../../netz/protokoll.js';
@@ -58,7 +58,7 @@ import { dienstname, gezeigt, inDenMikdash, setzeBegleiter, setzeFolge, stelleUh
 import { wechsle } from '../rahmen.js';
 import { erzeugeFahrplanspiel, gemerkt, opfertag, punktzeit } from './fahrplan.js';
 import { erzeugeGang } from './gehen.js';
-import { PLATZNAME, erzeugeEinladung, erzeugeGemeinsam } from './gemeinsam.js';
+import { PLATZNAME, empfang, erzeugeEinladung, erzeugeGemeinsam, tut } from './gemeinsam.js';
 import { erzeugeKohenspiel, zeichneAsche } from './kohen.js';
 import { erzeugeMikwenbild, erzeugeMikwenspiel } from './mikwen.js';
 import { ORTE_ZU_FUSS } from './orte.js';
@@ -262,7 +262,7 @@ function betrete(code, platz = 'waechter', posten = null) {
     eintritt() {
       // Hat der Server neu begonnen, kennt er mich nicht mehr: Dann möchte ich dorthin, wo ich zuletzt war.
       const ich = spiegel.will && spiegel.leute.find((l) => l.ich),
-        nr = ich ? postenVon(ich.figur) : -1;
+        nr = !ich ? null : ich.platz === 'fackel' ? TRAEGER.indexOf(ich.figur) : postenVon(ich.figur);
       return [spiegel.will?.schluessel ?? gemerkterRaum(code), ich?.platz ?? platz, ich ? (nr < 0 ? null : nr) : posten]; // prettier-ignore
     },
     nimm(b) {
@@ -332,14 +332,7 @@ function richteRaum() {
   const [, , d] = gang.ort;
   gang.richte(d);
   tafel.zeige();
-  const { figuren } = gang.zustand,
-    ich = figuren[ICH],
-    weit = (l) => (figuren[l.id] ? Math.hypot(figuren[l.id].x - ich.x, figuren[l.id].y - ich.y) : Infinity),
-    nah = spiegel.leute.filter((l) => !l.ich).sort((a, b) => weit(a) - weit(b))[0];
-  toast(
-    !nah ? 'Der Raum ist offen. Lade andere ein.' : weit(nah) < 20 ? `Du bist bei ${nah.name}.` : 'Du bist im Raum.',
-  );
-  toast(nah ? `Du bist bei ${nah.name}.` : 'Der Raum ist offen. Lade andere ein.');
+  toast(empfang(spiegel.leute, gang.zustand.figuren));
 }
 /** Trennt die Verbindung; der Platz wird sofort frei. */
 function verlasse() {
@@ -402,23 +395,39 @@ function zeigeEinladung() {
   });
   spiel = { rolle: 'einladung', posten: null, tafel };
 }
-const plaetzemenue = (wahl, belegt = () => false, jetzt = null) =>
-  Object.entries(PLATZNAME).map(([id, text]) => ({
-    text,
-    unterzeile: {
-      waechter: 'an einem der 21 Posten',
-      aufseher: belegt('isch') ? 'führt schon jemand' : 'du machst die Runde mit den Fackeln',
-      begleiter: 'bei einem Wächter sitzen (Tamid 27a)',
-    }[id],
-    gruppe: jetzt ? 'Platz wechseln' : 'Einen Raum eröffnen als',
-    aktiv: jetzt === id,
-    gesperrt: id === 'aufseher' && jetzt !== id && belegt('isch'),
-    wahl: () => jetzt !== id && wahl(id),
-  }));
+/** @param wahl (platz, posten) => void · leute wer da ist · jetzt der eigene Eintrag daraus */
+const plaetzemenue = (wahl, leute = [], jetzt = null) => {
+  const am = (figur) => leute.find((l) => l.figur === figur),
+    traeger = TRAEGER.map(am).filter(Boolean),
+    parbar = waechterId(PARBAR);
+  // Wer den Platz schon hat; ist es jemand anderes, ist er nicht zu wählen.
+  const hat = { waechter: am(parbar), begleiter: am(GESELL), aufseher: am(AUFSEHER) };
+  return Object.entries(PLATZNAME).map(([platz, text]) => {
+    const aktiv = platz === 'waechter' ? jetzt?.figur === parbar : jetzt?.platz === platz,
+      da = aktiv ? null : platz === 'fackel' ? traeger.length > 1 && traeger[0] : hat[platz];
+    return {
+      text,
+      unterzeile: da
+        ? platz === 'fackel'
+          ? `das tun schon ${traeger.map((l) => l.name).join(' und ')}`
+          : `das tut schon ${da.name}`
+        : {
+            waechter: 'draußen im Westen; nur hier wacht man nicht allein',
+            begleiter: 'beim Wächter sitzen (Tamid 27a)',
+            aufseher: 'du machst die Runde von Wache zu Wache',
+            fackel: 'zu zweit vor dem Isch Har HaBajit (Middot 1:2)',
+          }[platz],
+      gruppe: jetzt ? 'Platz wechseln' : 'Einen Raum eröffnen',
+      aktiv,
+      gesperrt: !!da,
+      wahl: () => aktiv || wahl(platz, platz === 'waechter' ? PARBAR : null),
+    };
+  });
+};
 function raummenue(gehe) {
   if (spiel?.rolle !== 'gemeinsam')
     return [
-      ...plaetzemenue((platz) => betrete(neuerCode(), platz)),
+      ...plaetzemenue((platz, posten) => betrete(neuerCode(), platz, posten)),
       {
         text: 'Wie geht das?',
         gruppe: 'Gut zu wissen',
@@ -426,7 +435,7 @@ function raummenue(gehe) {
         wahl: () =>
           modal(
             'Gemeinsame Nachtwache',
-            '<p>Du eröffnest einen Raum und gibst den Link weiter. Wer ihn öffnet, steht gleich neben dir, in derselben Nacht. Einen eigenen Posten kann sich jeder danach wählen. Ohne Link findet niemand den Raum.</p><p>Jeder bekommt den Namen eines Torhüters (I Chronik 9:17; 26:1–11). Es gibt kein Konto, nur feste Sätze zum Sagen, und gespeichert wird nichts von dir (☰, Datenschutz). Geht der Letzte, ist der Raum fort; tut eine halbe Stunde niemand etwas, schließt er.</p><p>Reißt das Netz ab, bleibt dein Platz zwei Minuten frei, und du kommst von selbst zurück. Der Server ist kostenlos und hat am Tag nur begrenzt Zeit.</p><p>Alle anderen Rollen laufen wie immer nur in deinem Browser.</p>',
+            '<p>Du eröffnest einen Raum und gibst den Link weiter. Wer ihn öffnet, ist in derselben Nacht. Ohne Link findet niemand den Raum.</p><p>Es gibt nur die Plätze, die überliefert sind. <b>Zu zweit</b> seid ihr am Parbar: Einer wacht, der andere sitzt zur Gesellschaft bei ihm (Tamid 27a). <b>Zu dritt</b> könnt ihr auch die Runde gehen: der Isch Har HaBajit und zwei, die mit Fackeln vorangehen (Middot 1:2; dass es zwei waren, ist Annahme). <b>Alle anderen</b> wachen jeder allein auf einem der übrigen zwanzig Posten (Middot 1:1; Rosch zu Tamid 27a), und die Runde kommt bei jedem vorbei. Mehr als 25 haben in einem Raum keinen Platz.</p><p>Jeder bekommt den Namen eines Torhüters (I Chronik 9:17; 26:1–11). Es gibt kein Konto, nur feste Sätze zum Sagen, und gespeichert wird nichts von dir (☰, Datenschutz). Geht der Letzte, ist der Raum fort; tut eine halbe Stunde niemand etwas, schließt er.</p><p>Reißt das Netz ab, bleibt dein Platz zwei Minuten frei, und du kommst von selbst zurück. Der Server ist kostenlos und hat am Tag nur begrenzt Zeit.</p><p>Alle anderen Rollen laufen wie immer nur in deinem Browser.</p>',
           ),
       },
     ];
@@ -434,14 +443,14 @@ function raummenue(gehe) {
     ich = leute.find((l) => l.ich);
   return [
     { text: 'Einladen', unterzeile: 'den Link zu diesem Raum weitergeben', gruppe: 'Dieser Raum', handlung: true, wahl: ladeEin }, // prettier-ignore
-    ...plaetzemenue((platz) => raum.spiegel.wechsle(platz), (id) => leute.some((l) => l.figur === id), ich?.platz), // prettier-ignore
-    { ...unterseite('Bestimmter Posten', '', gehe, 'raumposten', 'Platz wechseln'), unterzeile: 'dort wachen, wo du willst' }, // prettier-ignore
+    ...plaetzemenue((platz, posten) => raum?.spiegel.wechsle(platz, posten), leute, ich),
+    { ...unterseite('Bestimmter Posten', '', gehe, 'raumposten', 'Platz wechseln'), unterzeile: 'an einem der 21 Posten wachen, allein' }, // prettier-ignore
     ...leute.map((l) => ({
       text: l.ich ? `${l.name} (du)` : l.name,
-      unterzeile: `${l.platz === 'waechter' ? POSTEN[+l.figur.slice(1)].name : PLATZNAME[l.platz]}${l.ich ? '' : ' · hingehen'}`,
+      unterzeile: tut(l),
       gruppe: `Wer da ist (${leute.length})`,
-      gesperrt: l.ich,
-      wahl: () => raum?.spiegel.wechsle('begleiter', l.figur),
+      nurText: true, // Niemand verlässt seinen Posten, um einen anderen zu besuchen.
+      wahl() {},
       aktiv: l.figur === will.ich,
     })),
   ];
@@ -451,7 +460,7 @@ const raumposten = () =>
     POSTEN.flatMap((p, i) => {
       if (!muster.test(p.id)) return [];
       const da = raum?.spiegel.leute.find((l) => l.figur === waechterId(i));
-      return [{ text: p.name, unterzeile: da && !da.ich ? `hier wacht ${da.name}` : null, gruppe, gesperrt: !!da && !da.ich, aktiv: !!da?.ich, wahl: () => da || raum?.spiegel.wechsle('waechter', i) }]; // prettier-ignore
+      return [{ text: p.name, unterzeile: da && !da.ich ? `hier wacht ${da.name}` : i === PARBAR ? 'der Parbar, nach Raschi zu Sewachim 55b' : null, gruppe, gesperrt: !!da && !da.ich, aktiv: !!da?.ich, wahl: () => da || raum?.spiegel.wechsle('waechter', i) }]; // prettier-ignore
     }),
   );
 
@@ -961,9 +970,10 @@ const rollenname = () =>
                 : spiel.rolle === 'einladung'
                   ? 'Gemeinsame Nachtwache'
                   : 'Isch Har HaBajit · Runde');
+const PLATZKURZ = { begleiter: 'Am Parbar', aufseher: PLATZNAME.aufseher, fackel: 'Auf der Runde' };
 function raumplatz() {
   const ich = raum?.spiegel.leute.find((l) => l.ich);
-  return !ich ? 'Nachtwache' : ich.platz === 'waechter' ? POSTEN[+ich.figur.slice(1)].name : PLATZNAME[ich.platz];
+  return !ich ? 'Nachtwache' : ich.platz !== 'waechter' ? PLATZKURZ[ich.platz] : postenVon(ich.figur) === PARBAR ? 'Am Parbar' : POSTEN[postenVon(ich.figur)].name; // prettier-ignore
 }
 const GRUPPEN = [
   ['Tore des Tempelbergs', /^(chulda|schuschan|tadi|kiponos)/],

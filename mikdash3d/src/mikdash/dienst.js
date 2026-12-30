@@ -27,6 +27,8 @@ import { zeigePessach } from './pessach.js';
 import { zeigeLehre } from './blutlehre.js';
 import { lage as geraetelage } from './geraete.js';
 import { POSTEN } from '../dienste/nachtwache.js';
+import { DABEI } from '../kern/rollen/zug.js';
+import { schemel } from '../scene/kernfiguren.js';
 import { ORTE } from '../dienste/schema.js';
 
 const K = 1.13; // Mensch von 3½ Ellen bei 3,1 Einheiten je Größe 1
@@ -309,6 +311,8 @@ function nachtwache() {
     steh(3300 + i, x, y, { role: kohen ? 'priest' : 'leviguard', dreh: d, ...(oben && { z: OBEN }) });
   });
   if (WACHT.spiel) return;
+  steh(3324, DABEI.x, DABEI.y, { role: 'leviguard', dreh: DABEI.d, clip: 'Sit' }); // am Parbar einer zur Gesellschaft (Tamid 27a)
+  schemel(m, DABEI.x, DABEI.y, standhoehe(DABEI.x, DABEI.y), DABEI.d);
   // Der Aufseher des Tempelbergs geht mit Fackeln von Posten zu Posten (Middot 1:2)
   const W = [
     [180, 372],

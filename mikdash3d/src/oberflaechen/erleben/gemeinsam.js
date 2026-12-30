@@ -1,7 +1,7 @@
 // Die gemeinsame Nachtwache auf dem Bildschirm: der Aufgabenkasten wie auf der Wache allein, dazu wer da ist, die Einladung,
 // feste Sätze und die Namen über den Köpfen. Was geschieht, entscheidet der Raum (netz/raum.js); den Stand hält netz/spiegel.js.
 import { NAMEN_QUELLE } from '../../daten/wachnamen.js';
-import { AUFSEHER, POSTEN, WORTE, postenVon, satz } from '../../kern/rollen/wachraum.js';
+import { AUFSEHER, DABEI, PARBAR, POSTEN, TRAEGER, WORTE, postenVon, satz } from '../../kern/rollen/wachraum.js';
 import { ICH } from '../../netz/spiegel.js';
 import { H, W } from '../../ui/karte.js';
 import { toast } from '../../simulation/engine.js';
@@ -10,7 +10,7 @@ import { erzeugeAufgabe } from './aufgabe.js';
 import { TEXTE } from './folgen.js';
 import { KNOEPFE, LAGEN, LEISE } from './wache.js';
 
-const AUFSCHRIFT = { ...KNOEPFE, aufwachen: 'Wach werden' };
+const AUFSCHRIFT = { ...KNOEPFE, aufwachen: 'Wach werden', mitgehen: 'Mit der Runde gehen' };
 /** Was hier anders ist als auf der Wache allein */
 const EIGEN = {
   wacht: () => ({
@@ -32,26 +32,62 @@ const EIGEN = {
           }
         : { text: 'Du weckst ihn, und er wacht weiter. Mitspieler strafen einander nicht.', quelle: 'Middot 1:2' }
       : LAGEN.geweckt(o),
+  // ----- Am Parbar zur Gesellschaft -----
   begleitet: () => ({
-    text: 'Du leistest ihm Gesellschaft, wie es vom Wächter am Parbar überliefert ist. Eine eigene Wache wählst du im Menü »Ort«.',
-    quelle: 'Tamid 27a; an anderen Posten eine Annahme',
+    text: 'Du leistest dem Wächter am Parbar Gesellschaft, denn hier draußen ist es abgelegen. Setz dich zu ihm.',
+    quelle: 'Tamid 27a; Raschi zu Sewachim 55b',
   }),
   'sitzt-dabei': () => ({ text: 'Du sitzt bei ihm und leistest ihm Gesellschaft.', quelle: 'Tamid 27a' }),
+  'fort-vom-parbar': () => ({ text: 'Du hast den Wächter am Parbar allein gelassen.', quelle: 'Tamid 27a', knopf: 'zurueck' }), // prettier-ignore
+  // ----- Mit der Fackel vor dem Isch Har HaBajit -----
+  traegt: ({ name, ruhe }) => ({
+    text: ruhe
+      ? `Du gehst mit dem Isch Har HaBajit zur Wache »${name}«, ohne Fackel, denn es ist ${ruhe}.`
+      : `Du gehst dem Isch Har HaBajit mit der Fackel voran, zur Wache »${name}«.`,
+    quelle: ruhe ? 'Middot 1:2; Lechem Schamajim zu Middot 1:2' : 'Middot 1:2; wer die Fackeln trug, ist Annahme',
+  }),
+  'geht-selbst': () => ({ text: 'Du gehst auf eigenen Wegen. Der Isch Har HaBajit macht seine Runde.', quelle: 'Middot 1:2' }), // prettier-ignore
+  leuchtet: () => ({ text: 'Ihr bleibt stehen. Wer wach ist, steht auf und grüßt den Isch Har HaBajit.', quelle: 'Middot 1:2' }), // prettier-ignore
+  'sieht-nach': () => ({ text: 'Der Wächter steht nicht auf. Der Isch Har HaBajit sieht nach.', quelle: 'Middot 1:2' }),
+  'faehrt-auf': () => ({ text: 'Der Wächter hat geschlafen und fährt auf.', quelle: 'Middot 1:2' }),
 };
-/** Von m aus gesehen, damit man weiß, wohin man sich drehen muss; ist er weit weg, der Name seines Postens */
+/** Von m aus gesehen, damit man weiß, wohin man sich drehen muss; ist er weit weg, was er tut */
 export function wo(m, f, l) {
   const [dx, dy] = [f.x - m.x, f.y - m.y];
-  if (Math.hypot(dx, dy) > 20) return postenVon(l.figur) < 0 ? '' : `: ${POSTEN[postenVon(l.figur)].name}`;
+  if (Math.hypot(dx, dy) > 20) return ` und ${tut(l)}`;
   const vor = dx * Math.sin(m.d) + dy * Math.cos(m.d),
     rechts = dy * Math.sin(m.d) - dx * Math.cos(m.d);
   if (Math.abs(vor) > Math.abs(rechts)) return vor > 0 ? ', vor dir' : ', hinter dir';
   return rechts > 0 ? ', rechts von dir' : ', links von dir';
 }
 export const PLATZNAME = {
-  waechter: 'Auf Wache stehen',
+  waechter: 'Am Parbar wachen',
+  begleiter: 'Gesellschaft am Parbar',
   aufseher: 'Isch Har HaBajit',
-  begleiter: 'Gesellschaft leisten',
+  fackel: 'Mit den Fackeln vorangehen',
 };
+/** Wo jemand ist, als Teil eines Satzes: »Schallum …« */
+const TUT = {
+  waechter: (l) => (postenVon(l.figur) === PARBAR ? 'wacht am Parbar' : `wacht: ${POSTEN[postenVon(l.figur)].name}`),
+  begleiter: () => 'sitzt am Parbar beim Wächter',
+  aufseher: () => 'macht die Runde',
+  fackel: () => 'geht mit auf die Runde',
+};
+export const tut = (l) => TUT[l.platz](l);
+/**
+ * Was beim Eintreten gesagt wird: bei wem man ist oder, wenn man allein auf seinem Posten steht, wo die anderen sind.
+ * @param f Figuren
+ */
+export function empfang(leute, f) {
+  const ich = leute.find((l) => l.ich),
+    m = f[ich.id],
+    weit = (l) => (f[l.id] ? Math.hypot(f[l.id].x - m.x, f[l.id].y - m.y) : Infinity),
+    andere = leute.filter((l) => !l.ich).sort((a, b) => weit(a) - weit(b));
+  if (!andere.length) return 'Der Raum ist offen. Lade andere ein.';
+  if (weit(andere[0]) < 20) return `Du bist bei ${andere[0].name}.`;
+  const mehr = andere.length > 1 ? `, ${andere.length - 1 === 1 ? 'einer ist' : `${andere.length - 1} sind`} noch da` : ''; // prettier-ignore
+  return `${ich.platz === 'waechter' ? 'An diesem Posten wacht einer allein. ' : ''}${andere[0].name} ${tut(andere[0])}${mehr}.`; // prettier-ignore
+}
 
 const EINLADUNG = {
   text: 'Du bist zur gemeinsamen Nachtwache eingeladen. Du bekommst den Namen eines Torhüters; deinen eigenen fragt niemand, und gespeichert wird nichts von dir.',
@@ -130,7 +166,7 @@ export function erzeugeGemeinsam({ eltern, spiegel, gang, ruhe, ladeEin }) {
 
   function tue(was) {
     if (was === 'zurueck') {
-      const p = POSTEN[postenVon(spiegel.will.ich)];
+      const p = POSTEN[postenVon(spiegel.will.ich)] ?? DABEI;
       gang().geheZu([p.x, p.y]);
     } else gang().wache(was);
     zeige();
@@ -268,6 +304,8 @@ export function erzeugeGemeinsam({ eltern, spiegel, gang, ruhe, ladeEin }) {
         const p = POSTEN[spiegel.wache.naechster];
         if (!e.wer && Math.hypot(p.x - figuren[ICH].x, p.y - figuren[ICH].y) > 60) return;
         if (nah) spruch = { satz: e.satz, wer: e.wer, bis: zeit + dauer };
+        // Wer die Fackel trägt, steht schon halb abgewandt und soll sehen, wer da grüßt.
+        if (nah && e.satz === 'gruss' && TRAEGER.includes(spiegel.will.ich)) gang().blicke(figuren[e.wer]);
         const t = tafeln.get(e.wer);
         if (t) {
           schreibe(t.wort, satz(e.satz)?.he ?? '');
@@ -284,7 +322,7 @@ export function erzeugeGemeinsam({ eltern, spiegel, gang, ruhe, ladeEin }) {
         if (geschlagen && !ruhe) gang().gewand(true);
       } else if (e.art === 'kommt' && e.wer === ICH) gang().blicke(figuren.f1);
       else if (e.art === 'vor-dir' && e.wer === ICH) gang().blicke(figuren[AUFSEHER]);
-      else if (e.art === 'erkannt' && spiegel.will.ich === AUFSEHER) gang().blicke(figuren[e.wer]);
+      else if (e.art === 'erkannt' && [AUFSEHER, ...TRAEGER].includes(spiegel.will.ich)) gang().blicke(figuren[e.wer]);
       else return;
       zeige();
     },

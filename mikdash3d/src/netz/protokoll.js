@@ -2,20 +2,21 @@
 //
 // Gerät → Raum
 //   ['da', FASSUNG, schluessel | null, platz, posten]   eintreten; platz aus PLAETZE, posten = Nummer oder null.
-//          »waechter« ohne Nummer heißt: neben den, der schon da ist, sonst auf einen freien Posten
+//          (Posten 0–20, Fackelträger 0–1). »waechter« ohne Nummer heißt: wo man die anderen trifft, sonst ein freier Posten
 //   ['g', nr, vx, vy, d]  gehen (Ellen je Sekunde, Blick) · ['z', nr, x, y]  zu einem Ort gehen · ['h', nr, d]  anhalten
-//   ['w', was]  Knopf der Wache · ['s', satz]  ein fester Satz · ['r', platz, posten]  den Platz wechseln, mit
-//          'begleiter' und der Kennung einer Figur: zu diesem Menschen · 'p'  ich lebe noch · 'x'  ich gehe
+//   ['w', was]  Knopf der Wache · ['s', satz]  ein fester Satz · ['r', platz, posten]  den Platz wechseln
+//   'p'  ich lebe noch · 'x'  ich gehe
 //   nr zählt die Bewegungsbefehle; der Raum nennt den letzten, den er ausgeführt hat.
 // Raum → Gerät
 //   ['will', { fassung, ich, schluessel, code, iso, h, nr, tore, wache, figuren: [[i, id, fest, x, y, z, d], …], leute, meins }]
 //   ['b', nr, [i, x, y, z, d, …], [i, befehl, vor, …]]  Bild: wer sich bewegt hat (Hundertstel); welcher Befehl vor wie vielen
 //          Schritten ausgeführt wurde
 //   ['f', i, id, fest | null]  Was eine Figur trägt und tut; null = sie ist fort · ['n', wache]  Stand der Runde
-//   ['m', { muede, pendelt, gemeldet }]  nur für einen selbst · ['e', [ereignis, …]] · ['l', [[id, name, platz], …]]  wer da ist
+//   ['m', { muede, pendelt, gemeldet } | { folgt } | null]  nur für einen selbst · ['e', [ereignis, …]] · ['l', [[id, name, platz], …]]  wer da ist
 //   ['t', tore, h, iso]  Tore oder Tag haben gewechselt · ['nein', grund]  abgelehnt · 'q'  Antwort auf 'p'
 export const FASSUNG = 1;
-export const PLAETZE = ['waechter', 'aufseher', 'begleiter'];
+/** Auf Wache · Isch Har HaBajit · Gesellschaft beim Wächter am Parbar · mit der Fackel vor dem Isch Har HaBajit */
+export const PLAETZE = ['waechter', 'aufseher', 'begleiter', 'fackel'];
 export const BILDTAKT = 2; // Rechenschritte je Bild: zehnmal in der Sekunde
 export const PULS = 20; // Sekunden zwischen zwei Lebenszeichen
 export const LAENGE = 160; // Zeichen, mehr nimmt der Raum nicht an

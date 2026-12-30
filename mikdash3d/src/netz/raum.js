@@ -5,7 +5,18 @@ import { name } from '../daten/wachnamen.js';
 import { SCHRITT, erzeugeKern } from '../kern/kern.js';
 import { erzeugeGelaende } from '../kern/gelaende.js';
 import { ausweichen, baueWege } from '../kern/wege.js';
-import { AUFSEHER, PROGRAMM, POSTEN, erzeugeWachraum, postenVon, vomMenschen, waechterId } from '../kern/rollen/wachraum.js'; // prettier-ignore
+import {
+  AUFSEHER,
+  GESELL,
+  PARBAR,
+  POSTEN,
+  PROGRAMM,
+  TRAEGER,
+  erzeugeWachraum,
+  postenVon,
+  vomMenschen,
+  waechterId,
+} from '../kern/rollen/wachraum.js';
 import { TORSTAND } from '../mikdash/tore.js';
 import { torstand } from '../mikdash/torzeiten.js';
 import { addDays, tagesplan } from '../simulation/kalender.js';
@@ -13,8 +24,7 @@ import { sunlight } from '../simulation/tagesablauf.js';
 import { BILDTAKT, FASSUNG, LAENGE, PLAETZE } from './protokoll.js';
 
 export const GRENZEN = {
-  leute: 150,
-  beisammen: 8, // so viele stehen beieinander, ehe Neue einen eigenen Posten bekommen
+  leute: 25, // so viele Plätze nennen die Quellen: 21 Posten, der zweite am Parbar, der Isch Har HaBajit und seine zwei
   jeSekunde: 24, // Nachrichten eines Geräts, im Mittel …
   vorrat: 60, // … und auf einmal
   wege: 3, // gesuchte Wege je Sekunde: Das Suchen ist das Teuerste, was man auslösen kann
@@ -44,7 +54,16 @@ function welt(tore, simcha) {
   }
   return welten.get(k);
 }
-const NIKANOR = POSTEN.findIndex((p) => p.id === 'nikanor');
+const platzVon = (id) =>
+  id === AUFSEHER ? 'aufseher' : id === GESELL ? 'begleiter' : TRAEGER.includes(id) ? 'fackel' : 'waechter';
+/** Welcher von mehreren gleichen Plätzen: Posten oder Fackelträger, sonst null */
+const nummerVon = (id) => (TRAEGER.includes(id) ? TRAEGER.indexOf(id) : postenVon(id) < 0 ? null : postenVon(id));
+const BESETZT = {
+  waechter: 'Hier wacht schon jemand',
+  aufseher: 'Isch Har HaBajit ist schon jemand',
+  begleiter: 'Beim Wächter am Parbar sitzt schon jemand',
+  fackel: 'Die Fackeln tragen schon zwei',
+};
 const c = (v) => Math.round(v * 100);
 const zahl = (v) => typeof v === 'number' && Number.isFinite(v);
 
@@ -77,7 +96,6 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
     nummern = new Map(), // Figur → kleine Zahl für die Bilder
     zuletzt = new Map(); // Figur → { x, y, z, d, fest } wie zuletzt gesendet
   let naechste = 0,
-    neue = [], // eben vergebene Plätze neben Wächtern, bis die Figuren mit dem nächsten Schritt dort stehen
     wacheText = '',
     ereignisse = [],
     gesendet = 0, // Zeichen, für die Messung
@@ -114,9 +132,9 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
   const liste = () => [...leute.values()].filter((t) => t.figur).map((t) => [t.figur, t.name, t.platz]);
   const meins = (t) => {
     const e = kern.zustand.wache?.je[t.figur];
-    return e
-      ? { muede: Math.round(e.muede * 20) / 20, pendelt: e.pendelt ? 1 : 0, gemeldet: e.gemeldet ? 1 : 0 }
-      : null;
+    if (!e) return null;
+    if (e.muede === undefined) return { folgt: e.folgt ? 1 : 0 };
+    return { muede: Math.round(e.muede * 20) / 20, pendelt: e.pendelt ? 1 : 0, gemeldet: e.gemeldet ? 1 : 0 };
   };
   function willkommen(t) {
     const z = kern.zustand;
@@ -141,78 +159,49 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
 
   // ---------- Plätze ----------
   const vergeben = (id) => [...leute.values(), ...frei.values()].some((e) => e.figur === id);
-  /** Freier Posten: der gewünschte, sonst einer, dessen Nachbarn auch Menschen sind, damit man einander sieht */
-  function freierPosten(wunsch) {
-    if (wunsch !== null) return vergeben(waechterId(wunsch)) ? null : waechterId(wunsch);
-    for (let i = 0; i < POSTEN.length; i++) {
-      const id = waechterId((NIKANOR + i) % POSTEN.length);
-      if (!vergeben(id)) return id;
-    }
-    return null;
+  const erster = (ids) => ids.find((id) => !vergeben(id)) ?? null;
+  const istMensch = (id) => [...leute.values()].some((e) => e.figur === id);
+  /**
+   * Der Platz für jemanden ohne Wunsch: wo er die anderen gleich trifft, soweit die Quellen es hergeben. Beim Wächter am
+   * Parbar saß einer zur Gesellschaft (Tamid 27a), mit dem Isch Har HaBajit gehen die Fackeln (Middot 1:2); sonst wacht
+   * jeder allein auf seinem Posten (Rosch zu Tamid 27a).
+   */
+  function vorschlag() {
+    if (istMensch(waechterId(PARBAR)) && !vergeben(GESELL)) return GESELL;
+    if (istMensch(GESELL) && !vergeben(waechterId(PARBAR))) return waechterId(PARBAR);
+    const mitgehen = [AUFSEHER, ...TRAEGER].some(istMensch) ? erster(TRAEGER) : null;
+    return mitgehen ?? freierPosten() ?? erster([GESELL, ...TRAEGER, AUFSEHER]);
   }
-  /** Bei wem steht, wer dazukommt: beim Gewünschten, sonst bei dem, der am längsten da ist */
-  function gastgeber(t, wer = null) {
-    const andere = [...leute.values()].filter((e) => e !== t && e.figur),
-      e = wer ? andere.find((e) => e.figur === wer) : andere[0];
-    return e ? (kern.zustand.figuren[e.figur] ?? null) : null;
-  }
-  const gedraenge = (p) =>
-    [...leute.values()].filter((e) => {
-      const f = kern.zustand.figuren[e.figur];
-      return f && Math.hypot(f.x - p.x, f.y - p.y) < 14;
-    }).length +
-      neue.length >=
-    G.beisammen;
-  /** Platz neben p (Posten oder Figur), abwechselnd rechts und links, dann weiter vorn; wo schon jemand steht, der nächste */
-  function neben(p) {
-    const alle = Object.values(kern.zustand.figuren);
-    let ort;
-    for (let i = 0; i < 60; i++) {
-      const s = (i % 2 ? -1 : 1) * (3.4 + 1.7 * (Math.floor(i / 2) % 4)),
-        vor = 0.6 + 1.8 * Math.floor(i / 8);
-      ort = kern.gelaende.frei(p.x + Math.sin(p.d) * vor + Math.cos(p.d) * s, p.y + Math.cos(p.d) * vor - Math.sin(p.d) * s); // prettier-ignore
-      const [x, y] = ort,
-        eng = alle.some((f) => Math.hypot(f.x - x, f.y - y) < 1.3) || neue.some((n) => Math.hypot(n[0] - x, n[1] - y) < 1.3); // prettier-ignore
-      if (!eng) break;
-    }
-    neue.push(ort);
-    return [...ort, Math.atan2(p.x - ort[0], p.y - ort[1])];
-  }
+  /** Der nächste freie Posten, vom Parbar aus in der Reihenfolge der Runde */
+  const freierPosten = () => erster(POSTEN.map((_, i) => waechterId((PARBAR + i) % POSTEN.length)));
   /** Setzt jemanden an einen Platz. @returns Grund, wenn es nicht geht */
-  function setze(t, platz, posten, bei = null) {
+  function setze(t, platz, posten) {
     if (!PLAETZE.includes(platz)) return 'Diesen Platz gibt es nicht';
-    if (typeof posten === 'string' && !(bei = gastgeber(t, posten))) return 'Hier ist niemand mehr';
-    const nr = Number.isInteger(posten) && posten >= 0 && posten < POSTEN.length ? posten : null;
+    const nr = Number.isInteger(posten) && posten >= 0 ? posten : null;
     let id;
-    if (platz === 'aufseher') {
-      if (vergeben(AUFSEHER)) return 'Isch Har HaBajit ist schon jemand';
-      id = AUFSEHER;
-    } else if (platz === 'waechter') {
-      id = freierPosten(nr);
-      if (!id && nr !== null) return 'Hier wacht schon jemand';
-      if (!id) return setze(t, 'begleiter', null); // alle einundzwanzig Posten sind besetzt
-    }
+    if (platz === 'aufseher') id = AUFSEHER;
+    else if (platz === 'begleiter') id = GESELL;
+    else if (platz === 'fackel') id = (nr === null ? erster(TRAEGER) : TRAEGER[nr]) ?? TRAEGER[0];
+    else id = nr !== null && nr < POSTEN.length ? waechterId(nr) : freierPosten();
+    if (!id) return 'Alle einundzwanzig Posten sind besetzt';
+    if (id !== t.figur && vergeben(id)) return BESETZT[platz];
     raeume(t);
-    if (id) {
-      kern.befehl({ art: 'uebernimm', wer: id, durch: t.id });
-      kern.befehl({ art: 'lass', wer: id });
-      if (id === AUFSEHER) kern.befehl({ art: 'wache', wer: id, was: 'antreten' });
-    } else {
-      const [x, y, d] = neben(bei ?? (nr === null ? gastgeber(t) : null) ?? POSTEN[nr ?? NIKANOR]);
-      id = 'b' + t.id;
-      kern.befehl({ art: 'dazu', figur: { id, rolle: 'leviguard', steuert: t.id, x, y, d } });
-    }
-    Object.assign(t, {
-      figur: id,
-      platz: id === AUFSEHER ? 'aufseher' : postenVon(id) >= 0 ? 'waechter' : 'begleiter',
-    });
+    kern.befehl({ art: 'uebernimm', wer: id, durch: t.id });
+    kern.befehl({ art: 'lass', wer: id });
+    if (id === AUFSEHER) kern.befehl({ art: 'wache', wer: id, was: 'antreten' });
+    Object.assign(t, { figur: id, platz: platzVon(id) });
+  }
+  /** Setzt ihn dorthin, wo Platz ist. @returns ob es ging */
+  function setzeIrgendwo(t) {
+    const id = vorschlag();
+    if (id) setze(t, platzVon(id), nummerVon(id));
+    return !!id;
   }
   /** Gibt die Figur dem Programm zurück */
   function raeume(t) {
     if (!t.figur) return;
     kern.befehl({ art: 'halt', wer: t.figur });
-    if (t.figur[0] === 'b') kern.befehl({ art: 'fort', wer: t.figur });
-    else kern.befehl({ art: 'uebernimm', wer: t.figur, durch: PROGRAMM });
+    kern.befehl({ art: 'uebernimm', wer: t.figur, durch: PROGRAMM });
     t.figur = null;
   }
   function freierName() {
@@ -229,36 +218,23 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
     if (wieder) {
       frei.delete(schluessel);
       Object.assign(t, { schluessel, name: wieder.name });
-      const nr = postenVon(wieder.figur);
-      if (
-        setze(
-          t,
-          wieder.figur === AUFSEHER ? 'aufseher' : nr >= 0 ? 'waechter' : 'begleiter',
-          nr >= 0 ? nr : null,
-          wieder.ort,
-        )
-      )
-        // prettier-ignore
-        setze(t, 'waechter', null);
+      setze(t, platzVon(wieder.figur), nummerVon(wieder.figur));
     } else {
       // Derselbe Schlüssel in einem zweiten Fenster: Das neue übernimmt.
       const alt = [...leute.values()].find((a) => a !== t && a.schluessel && a.schluessel === schluessel);
       if (alt) {
-        const { platz: p, figur } = alt;
+        const { figur } = alt;
         alt.schliesse(4004);
         trenne(alt, false);
         Object.assign(t, { schluessel, name: alt.name });
-        setze(t, p, postenVon(figur) >= 0 ? postenVon(figur) : null);
+        setze(t, platzVon(figur), nummerVon(figur));
       } else {
         Object.assign(t, { schluessel: crypto.randomUUID(), name: freierName() });
-        // Wer eingeladen ist, soll den anderen gleich sehen. Der nächste Posten läge oft hinter einer Mauer; Gesellschaft
-        // beim Wächter ist vom Parbar überliefert (Tamid 27a), an den anderen Posten eine Annahme. Stehen dort schon viele, bekommt man einen eigenen Posten.
-        const bei = platz === 'waechter' && !Number.isInteger(posten) ? gastgeber(t) : null,
-          grund = bei && !gedraenge(bei) ? setze(t, 'begleiter', null, bei) : setze(t, platz, posten);
-        if (grund) {
-          an(t, ['nein', grund]);
-          setze(t, 'waechter', null);
-        }
+        const wunsch = platz !== 'waechter' || Number.isInteger(posten),
+          grund = wunsch && setze(t, platz, posten);
+        if (grund) an(t, ['nein', grund]);
+        // Voll ist der Raum auch, wenn die letzten Plätze auf jemanden warten, dessen Verbindung abriss.
+        if (!t.figur && !setzeIrgendwo(t)) return void (t.schliesse(4001), trenne(t, false));
       }
     }
     t.neu = true; // willkommen geheißen wird nach dem nächsten Schritt, wenn die Figur wirklich da ist
@@ -332,7 +308,6 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
       frei.set(t.schluessel, {
         name: t.name,
         figur: t.figur,
-        ort: kern.zustand.figuren[t.figur],
         bis: t.gehoert + G.wiederkehr * 1000,
       });
     raeume(t);
@@ -379,7 +354,7 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
           t.schliesse(4003);
           trenne(t);
         } else if (t.platz === 'aufseher' && jetzt - t.tat > G.aufseherRuht * 1000 && leute.size > 1) {
-          setze(t, 'begleiter', null);
+          if (setze(t, 'waechter', null)) continue;
           an(t, ['nein', 'Du warst lange still. Den Isch Har HaBajit führt wieder das Programm.']);
           t.neu = true;
         } else if (t.geht && jetzt - t.geht > G.gehtWeiter * 1000) {
@@ -388,7 +363,6 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
         }
       }
     }
-    neue = [];
     for (const e of kern.schritt()) if (MELDENSWERT.has(e.art)) ereignisse.push(e);
   }
   let toreNeu = false;

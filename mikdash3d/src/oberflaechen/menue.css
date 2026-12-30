@@ -328,7 +328,11 @@
   color: #f4efe280;
   cursor: default;
 }
-.ob-eintrag[aria-disabled='true'] > span {
+.ob-eintrag[aria-disabled='true']:not(.ob-nurtext) > span {
+  color: inherit;
+}
+.ob-eintrag.ob-nurtext,
+.ob-eintrag.ob-nurtext:hover {
   color: inherit;
 }
 .ob-eintrag:focus-visible {

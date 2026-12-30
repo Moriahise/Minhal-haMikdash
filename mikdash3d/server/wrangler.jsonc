@@ -6,7 +6,6 @@
   "vars": {
     "SEITEN": "https://moriahise.github.io",
     "GEBIET": "eu",
-    "LEUTE": "150", // je Raum
     "RAEUME_ZUGLEICH": "10",
     "RAEUME_JE_ADRESSE": "4", // von derselben Internetadresse eröffnet
     // Kostenlos sind am Tag 13.000 GB-s, das sind rund 1690 Minuten eines Raums, und 100.000 Anfragen. Etwas bleibt übrig.
