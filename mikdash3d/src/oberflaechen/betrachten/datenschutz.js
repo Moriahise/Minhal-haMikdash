@@ -24,15 +24,15 @@ export function datenschutz() {
     ...(serveradresse()
       ? [
           [
-            'Gemeinsame Nachtwache',
-            'Nur wenn du einen Raum betrittst, verbindet sich dein Browser mit unserem Server bei Cloudflare. Er erfährt, wohin du in der Szene gehst und schaust, welche Knöpfe du drückst und welche festen Sätze du sagst; die anderen im Raum sehen es. Freien Text und Ton gibt es nicht. Du bekommst den Namen eines Torhüters.',
+            'Gemeinsame Räume',
+            'Es gibt sie für die Nachtwache und für die Nacht im Beit HaMoked. Nur wenn du einen Raum betrittst, verbindet sich dein Browser mit unserem Server bei Cloudflare. Er erfährt, wohin du in der Szene gehst und schaust, welche Knöpfe du drückst und welche festen Sätze du sagst; die anderen im Raum sehen es. Freien Text und Ton gibt es nicht. Du bekommst den Namen eines Torhüters oder eines der Häupter der Kohanim.',
           ],
           [
             'Was davon bleibt',
             `Nichts von dir. Reißt die Verbindung ab, bleibt dein Platz zwei Minuten frei. Die Internetadresse dessen, der einen Raum eröffnet, merkt sich der Server im Arbeitsspeicher, solange der Raum offen ist, damit niemand alle Räume belegt. Aufgeschrieben wird nur, wie viele Minuten und Anfragen es am Tag insgesamt waren. Gerechnet wird in der EU; der Weg dorthin führt über das Cloudflare-Rechenzentrum in deiner Nähe. Cloudflare selbst sieht wie jeder Anbieter deine Internetadresse: ${link('Datenschutzerklärung', 'https://www.cloudflare.com/privacypolicy/')}.`,
           ],
           [
-            'Wer mitwacht',
+            'Wer mitmacht',
             'In den Raum kommt, wer den Link hat. Gib ihn nur Leuten, die du kennst. Kinder fragen vorher ihre Eltern.',
           ],
         ]

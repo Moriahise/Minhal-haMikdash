@@ -183,8 +183,11 @@ export function erzeugeKern({
       const v = gedeckelt(vx, vy, LAUFEN);
       f.auftrag = { art: 'gehe', vx: rund(v[0]), vy: rund(v[1]), ...(d !== undefined && { d: rund(winkel(d)) }) };
     },
-    /** d = Blick unterwegs, etwa wenn jemand rückwärts geht; sonst schaut die Figur, wohin sie geht */
-    geheZu(f, { ziel, tempo = GEHEN, d }) {
+    /**
+     * d = Blick unterwegs, etwa wenn jemand rückwärts geht; sonst schaut die Figur, wohin sie geht.
+     * draengt: Kommt sie nicht voran, zwängt sie sich zwischen den anderen durch, statt weiter auszuweichen.
+     */
+    geheZu(f, { ziel, tempo = GEHEN, d, draengt }) {
       if (!punkt(ziel) || !zahl(tempo) || tempo <= 0 || (d !== undefined && !zahl(d))) return 'Ziel fehlt';
       const weg = wege ? wege.weg([f.x, f.y], ziel) : [[f.x, f.y], ziel];
       if (!weg) {
@@ -200,6 +203,7 @@ export function erzeugeKern({
         rest: null, // kürzeste Entfernung zum nächsten Wegpunkt bisher
         stockt: 0,
         neu: 0,
+        ...(draengt && { draengt: 1 }),
         ...(d !== undefined && { d: rund(winkel(d)) }),
       };
     },
@@ -286,6 +290,7 @@ export function erzeugeKern({
     for (const id of reihenfolge()) {
       const f = z.figuren[id],
         s = zelle(f.x, f.y);
+      if (f.tut?.was === 'liegen' || f.verborgen) continue; // über Liegende steigt man hinweg
       if (!zellen.has(s)) zellen.set(s, []);
       zellen.get(s).push(f);
     }
@@ -304,7 +309,8 @@ export function erzeugeKern({
     const wuensche = reihenfolge().map((id) => {
       const f = z.figuren[id];
       let w = f.tut ? [0, 0] : wunsch(f);
-      if (f.steuert === 'programm' && (w[0] || w[1]) && wege?.ausweichen) {
+      const draengt = f.auftrag?.draengt && f.auftrag.neu;
+      if (f.steuert === 'programm' && (w[0] || w[1]) && wege?.ausweichen && !draengt) {
         const nachbarn = nah(f);
         if (nachbarn.length) {
           const n = wege.ausweichen({ ...f, vx: w[0], vy: w[1] }, nachbarn);

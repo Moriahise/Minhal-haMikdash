@@ -69,6 +69,30 @@ a.sage('s', 'wach');
 await warte(400);
 pruefe('ein anderer Raum hört nichts davon', fremd.will && fremd.will.code !== code && !fremd.post.some((p) => p[0] === 'e' && p[1].some((e) => e.satz === 'wach'))); // prettier-ignore
 
+// Die andere Art von Raum: eine Nacht im Beit HaMoked. Dieselbe Einladung hieße dort etwas anderes.
+const auskunft = await fetch(adresse.replace(/^ws/, 'http')).then(
+  (r) => r.text(),
+  () => '',
+);
+if (!/Beit HaMoked/.test(auskunft)) {
+  // Örtlich darf das nicht sein; ein Server im Netz kann noch der frühere sein.
+  pruefe('der Server kennt die Nacht im Beit HaMoked', !kind, auskunft);
+  console.log('Dieser Server kennt die Nacht im Beit HaMoked noch nicht: nicht geprüft.');
+} else {
+  const m = verbinde('/moked/' + code, { da: [null, 'aeltester', null] }),
+    n = verbinde('/moked/' + code, { da: [null, 'jung', null] });
+  pruefe('ins Beit HaMoked treten zwei ein', await bis(() => m.will && n.will), [m.zu, n.zu, m.status]);
+  pruefe('jeder auf seinem Platz', /^a\d$/.test(m.will?.ich) && /^j\d\d$/.test(n.will?.ich), [
+    m.will?.ich,
+    n.will?.ich,
+  ]);
+  pruefe('mit einer Uhr, die schneller geht', m.will?.gang > 20, m.will?.gang);
+  n.sage('w', 'hinlegen');
+  pruefe('der eine sieht, wie der andere sich hinlegt', await bis(() => m.post.some((p) => p[0] === 'f' && p[2] === n.will.ich && p[3]?.tut?.was === 'liegen'), 20000)); // prettier-ignore
+  pruefe('und in der Nachtwache merkt niemand etwas davon', !b.post.some((p) => p[0] === 'f' && p[2] === n.will.ich) && (b.will.gang ?? 1) === 1, b.will.gang); // prettier-ignore
+  for (const t of [m, n]) t.ws.send('x');
+}
+
 a.ws.terminate(); // wie bei einem Funkloch
 pruefe('der andere erfährt, dass er fort ist', await bis(() => b.post.some((p) => p[0] === 'l' && p[1].length === 1)));
 const c = verbinde('/raum/' + code, { da: [a.will.schluessel, 'waechter', null] });

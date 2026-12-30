@@ -52,6 +52,15 @@ export const vomMenschen = (f) => !!f && f.steuert !== PROGRAMM;
 const tut = (f, was) => f.tut?.was === was;
 const auf = (f) => !['sitzen', 'schlafen', 'hinsetzen', 'aufstehen'].includes(f.tut?.was);
 
+/** Befehl: ein fester Satz, den alle in der Nähe hören */
+export function sprich(f, { satz }, k) {
+  if (!Object.hasOwn(WORTE, satz)) return 'Diesen Satz gibt es nicht';
+  if (tut(f, 'schlafen') || f.verborgen) return 'Er schläft';
+  if (f.sprach !== undefined && (k.zustand.nr - f.sprach) * SCHRITT < REDEPAUSE) return 'Nicht so schnell';
+  f.sprach = k.zustand.nr;
+  k.melde('sagt', f.id, { satz });
+}
+
 /** @param o.fackeln am Schabbat und an Jom Kippur trägt niemand eine Fackel; dann leuchten Lichter, die schon brennen */
 export function erzeugeWachraum({ fackeln = true } = {}) {
   const p0 = POSTEN[0];
@@ -374,13 +383,7 @@ export function erzeugeWachraum({ fackeln = true } = {}) {
           return 'Unbekannt';
       }
     },
-    sprich(f, { satz }, k) {
-      if (!Object.hasOwn(WORTE, satz)) return 'Diesen Satz gibt es nicht';
-      if (tut(f, 'schlafen')) return 'Er schläft';
-      if (f.sprach !== undefined && (k.zustand.nr - f.sprach) * SCHRITT < REDEPAUSE) return 'Nicht so schnell';
-      f.sprach = k.zustand.nr;
-      k.melde('sagt', f.id, { satz });
-    },
+    sprich,
   };
   return { figuren, regel, befehle };
 }

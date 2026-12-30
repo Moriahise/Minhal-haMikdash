@@ -1,30 +1,19 @@
-// Ein Raum: eine Nacht, in der mehrere Menschen gemeinsam wachen. Er führt den Kern, prüft, was hereinkommt, und verteilt,
-// was geschieht. Er weiß nichts von Netz und Uhr: Der Anschluss (server/…) reicht ihm Nachrichten und die Zeit.
+// Ein Raum: eine Nacht, in der mehrere Menschen zusammen sind. Er führt den Kern, prüft, was hereinkommt, und verteilt,
+// was geschieht. Er weiß nichts von Netz und Uhr: Der Anschluss (server/…) reicht ihm Nachrichten und die Zeit. Was für
+// eine Nacht es ist, welche Plätze es gibt und welche Regeln gelten, sagt die Art des Raums (raumarten.js).
 // Gespeichert wird nichts, auch keine Namen und keine Adressen; ist der letzte fort, ist die Nacht vorbei.
-import { name } from '../daten/wachnamen.js';
 import { SCHRITT, erzeugeKern } from '../kern/kern.js';
 import { erzeugeGelaende } from '../kern/gelaende.js';
 import { ausweichen, baueWege } from '../kern/wege.js';
-import {
-  AUFSEHER,
-  GESELL,
-  PARBAR,
-  POSTEN,
-  PROGRAMM,
-  TRAEGER,
-  erzeugeWachraum,
-  postenVon,
-  vomMenschen,
-  waechterId,
-} from '../kern/rollen/wachraum.js';
+import { vomMenschen, PROGRAMM } from '../kern/rollen/wachraum.js';
 import { TORSTAND } from '../mikdash/tore.js';
 import { torstand } from '../mikdash/torzeiten.js';
 import { addDays, tagesplan } from '../simulation/kalender.js';
-import { sunlight } from '../simulation/tagesablauf.js';
-import { BILDTAKT, FASSUNG, LAENGE, PLAETZE } from './protokoll.js';
+import { BILDTAKT, FASSUNG, LAENGE } from './protokoll.js';
+import { RAUMARTEN } from './raumarten.js';
 
 export const GRENZEN = {
-  leute: 25, // so viele Plätze nennen die Quellen: 21 Posten, der zweite am Parbar, der Isch Har HaBajit und seine zwei
+  leute: 25, // mehr Plätze hat keine Art von Raum
   jeSekunde: 24, // Nachrichten eines Geräts, im Mittel …
   vorrat: 60, // … und auf einmal
   wege: 3, // gesuchte Wege je Sekunde: Das Suchen ist das Teuerste, was man auslösen kann
@@ -35,13 +24,6 @@ export const GRENZEN = {
   aufseherRuht: 150, // tut der Isch Har HaBajit so lange nichts, führt ihn wieder das Programm
   gehtWeiter: 6, // ohne neuen Befehl bleibt stehen, wer geht: Vielleicht ist die Verbindung weg
 };
-const BEGINN = 0.5; // Uhr: eine halbe Stunde nach Mitternacht
-const morgenrot = (iso) => sunlight(iso).rise - 1.2; // Amud HaSchachar
-const feuerverbot = (iso) => {
-  const { fest } = tagesplan(iso);
-  return !!fest.shabbat || fest.code.includes('yk');
-};
-
 const welten = new Map();
 /** Gelände und Wege je nach Toren; alle Räume eines Servers teilen sie sich */
 function welt(tore, simcha) {
@@ -54,42 +36,38 @@ function welt(tore, simcha) {
   }
   return welten.get(k);
 }
-const platzVon = (id) =>
-  id === AUFSEHER ? 'aufseher' : id === GESELL ? 'begleiter' : TRAEGER.includes(id) ? 'fackel' : 'waechter';
-/** Welcher von mehreren gleichen Plätzen: Posten oder Fackelträger, sonst null */
-const nummerVon = (id) => (TRAEGER.includes(id) ? TRAEGER.indexOf(id) : postenVon(id) < 0 ? null : postenVon(id));
-const BESETZT = {
-  waechter: 'Hier wacht schon jemand',
-  aufseher: 'Isch Har HaBajit ist schon jemand',
-  begleiter: 'Beim Wächter am Parbar sitzt schon jemand',
-  fackel: 'Die Fackeln tragen schon zwei',
-};
 const c = (v) => Math.round(v * 100);
 const zahl = (v) => typeof v === 'number' && Number.isFinite(v);
 
 /**
  * @param o.code Einladung
+ * @param o.art Kennung aus RAUMARTEN
  * @param o.iso Tag, dessen Nacht es ist
  * @param o.jetzt Millisekunden, von denen an die Zeit läuft
  * @param o.startwert Anfang der Zufallsreihe
- * @param o.stunde Uhrzeit, mit der die erste Nacht beginnt
+ * @param o.stunde Uhrzeit, mit der die erste Nacht beginnt, wenn es nicht die gewöhnliche sein soll
+ * @param o.nacht Sekunden, die eine Nacht im Beit HaMoked dauert; beides nur für Prüfungen
  * @param o.grenzen siehe GRENZEN
  */
-export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, grenzen = {} }) {
+export function erzeugeRaum({ code, art = 'wache', iso, jetzt, startwert = 1, stunde, nacht, grenzen = {} }) {
   const G = { ...GRENZEN, ...grenzen },
-    regeln = erzeugeWachraum({ fackeln: !feuerverbot(iso) });
-  let beginn = jetzt, // Zeit des Schritts 0
-    nachtAb = 0; // Schritt, mit dem diese Nacht begann
+    A = RAUMARTEN[art].erzeuge(iso, { stunde, nacht });
+  let beginn = jetzt; // Zeit des Schritts 0
   const simcha = () => tagesplan(iso).fest.code.includes('sukkot'),
-    uhr = () => stunde + ((kern.zustand.nr - nachtAb) * SCHRITT) / 3600;
+    uhr = () => A.uhr(kern.zustand),
+    /** Tag und Uhrzeit, wie man sie abliest: Vor Mitternacht ist noch der Abend davor. */
+    kalender = () => {
+      const h = uhr();
+      return h < 0 ? [addDays(iso, -1), h + 24] : [iso, h];
+    };
   const kern = erzeugeKern({
-    gelaende: (tore) => welt(tore, simcha()).gelaende,
+    gelaende: (tore) => A.gelaende(welt(tore, simcha()).gelaende, () => kern.zustand),
     wege: (tore) => welt(tore, simcha()).wege,
-    tore: torstand(iso, stunde),
+    tore: torstand(...(A.beginn < 0 ? [addDays(iso, -1), A.beginn + 24] : [iso, A.beginn])),
     startwert,
-    figuren: regeln.figuren,
-    regeln: [regeln.regel],
-    befehle: regeln.befehle,
+    figuren: A.figuren,
+    regeln: [A.regel],
+    befehle: A.befehle,
   });
   const leute = new Map(), // Kennung → Teilnehmer
     frei = new Map(), // Schlüssel → { name, figur, bis }: wessen Verbindung abriss
@@ -125,19 +103,19 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
     ...(f.prop && { prop: f.prop }),
     ...(f.tut && { tut: f.tut }),
     ...(f.haltung && { haltung: f.haltung }),
+    ...(f.verborgen && { verborgen: 1 }),
     ...(vomMenschen(f) && { mensch: 1 }),
   });
   const stelle = (f) => [c(f.x), c(f.y), c(f.z), c(f.d)];
-  const oeffentlich = ({ je, ...w }) => w;
+  const oeffentlich = () => A.oeffentlich(kern.zustand[A.stand]);
   const liste = () => [...leute.values()].filter((t) => t.figur).map((t) => [t.figur, t.name, t.platz]);
   const meins = (t) => {
-    const e = kern.zustand.wache?.je[t.figur];
-    if (!e) return null;
-    if (e.muede === undefined) return { folgt: e.folgt ? 1 : 0 };
-    return { muede: Math.round(e.muede * 20) / 20, pendelt: e.pendelt ? 1 : 0, gemeldet: e.gemeldet ? 1 : 0 };
+    const e = kern.zustand[A.stand]?.je[t.figur];
+    return e ? A.meins(e) : null;
   };
   function willkommen(t) {
-    const z = kern.zustand;
+    const z = kern.zustand,
+      [tag, h] = kalender();
     an(t, [
       'will',
       {
@@ -145,11 +123,12 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
         ich: t.figur,
         schluessel: t.schluessel,
         code,
-        iso,
-        h: uhr(),
+        iso: tag,
+        h,
+        gang: A.gang(z),
         nr: z.nr,
         tore: z.tore,
-        wache: z.wache ? oeffentlich(z.wache) : null,
+        wache: z[A.stand] ? oeffentlich() : null,
         figuren: Object.values(z.figuren).map((f) => [nummer(f.id), f.id, festes(f), ...stelle(f)]),
         leute: liste(),
         meins: meins(t),
@@ -159,42 +138,24 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
 
   // ---------- Plätze ----------
   const vergeben = (id) => [...leute.values(), ...frei.values()].some((e) => e.figur === id);
-  const erster = (ids) => ids.find((id) => !vergeben(id)) ?? null;
   const istMensch = (id) => [...leute.values()].some((e) => e.figur === id);
-  /**
-   * Der Platz für jemanden ohne Wunsch: wo er die anderen gleich trifft, soweit die Quellen es hergeben. Beim Wächter am
-   * Parbar saß einer zur Gesellschaft (Tamid 27a), mit dem Isch Har HaBajit gehen die Fackeln (Middot 1:2); sonst wacht
-   * jeder allein auf seinem Posten (Rosch zu Tamid 27a).
-   */
-  function vorschlag() {
-    if (istMensch(waechterId(PARBAR)) && !vergeben(GESELL)) return GESELL;
-    if (istMensch(GESELL) && !vergeben(waechterId(PARBAR))) return waechterId(PARBAR);
-    const mitgehen = [AUFSEHER, ...TRAEGER].some(istMensch) ? erster(TRAEGER) : null;
-    return mitgehen ?? freierPosten() ?? erster([GESELL, ...TRAEGER, AUFSEHER]);
-  }
-  /** Der nächste freie Posten, vom Parbar aus in der Reihenfolge der Runde */
-  const freierPosten = () => erster(POSTEN.map((_, i) => waechterId((PARBAR + i) % POSTEN.length)));
   /** Setzt jemanden an einen Platz. @returns Grund, wenn es nicht geht */
-  function setze(t, platz, posten) {
-    if (!PLAETZE.includes(platz)) return 'Diesen Platz gibt es nicht';
-    const nr = Number.isInteger(posten) && posten >= 0 ? posten : null;
-    let id;
-    if (platz === 'aufseher') id = AUFSEHER;
-    else if (platz === 'begleiter') id = GESELL;
-    else if (platz === 'fackel') id = (nr === null ? erster(TRAEGER) : TRAEGER[nr]) ?? TRAEGER[0];
-    else id = nr !== null && nr < POSTEN.length ? waechterId(nr) : freierPosten();
-    if (!id) return 'Alle einundzwanzig Posten sind besetzt';
-    if (id !== t.figur && vergeben(id)) return BESETZT[platz];
+  function setze(t, platz, nummer) {
+    if (!A.plaetze.includes(platz)) return 'Diesen Platz gibt es nicht';
+    const nr = Number.isInteger(nummer) && nummer >= 0 ? nummer : null,
+      { id, grund } = A.finde(platz, nr, vergeben);
+    if (!id) return grund;
+    if (id !== t.figur && vergeben(id)) return A.besetzt[platz];
     raeume(t);
+    if (!kern.zustand.figuren[id]) kern.befehl({ art: 'dazu', figur: A.figur(id) });
     kern.befehl({ art: 'uebernimm', wer: id, durch: t.id });
-    kern.befehl({ art: 'lass', wer: id });
-    if (id === AUFSEHER) kern.befehl({ art: 'wache', wer: id, was: 'antreten' });
-    Object.assign(t, { figur: id, platz: platzVon(id) });
+    A.uebernommen(kern, id);
+    Object.assign(t, { figur: id, platz: A.platzVon(id) });
   }
   /** Setzt ihn dorthin, wo Platz ist. @returns ob es ging */
   function setzeIrgendwo(t) {
-    const id = vorschlag();
-    if (id) setze(t, platzVon(id), nummerVon(id));
+    const id = A.vorschlag(vergeben, istMensch);
+    if (id) setze(t, A.platzVon(id), A.nummerVon(id));
     return !!id;
   }
   /** Gibt die Figur dem Programm zurück */
@@ -207,8 +168,8 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
   function freierName() {
     const belegt = new Set([...leute.values(), ...frei.values()].map((t) => t.name));
     let n = 0;
-    while (belegt.has(name(n))) n++;
-    return name(n);
+    while (belegt.has(A.name(n))) n++;
+    return A.name(n);
   }
 
   // ---------- Empfangen ----------
@@ -218,7 +179,7 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
     if (wieder) {
       frei.delete(schluessel);
       Object.assign(t, { schluessel, name: wieder.name });
-      setze(t, platzVon(wieder.figur), nummerVon(wieder.figur));
+      setze(t, A.platzVon(wieder.figur), A.nummerVon(wieder.figur));
     } else {
       // Derselbe Schlüssel in einem zweiten Fenster: Das neue übernimmt.
       const alt = [...leute.values()].find((a) => a !== t && a.schluessel && a.schluessel === schluessel);
@@ -227,10 +188,10 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
         alt.schliesse(4004);
         trenne(alt, false);
         Object.assign(t, { schluessel, name: alt.name });
-        setze(t, platzVon(figur), nummerVon(figur));
+        setze(t, A.platzVon(figur), A.nummerVon(figur));
       } else {
         Object.assign(t, { schluessel: crypto.randomUUID(), name: freierName() });
-        const wunsch = platz !== 'waechter' || Number.isInteger(posten),
+        const wunsch = platz !== A.plaetze[0] || Number.isInteger(posten),
           grund = wunsch && setze(t, platz, posten);
         if (grund) an(t, ['nein', grund]);
         // Voll ist der Raum auch, wenn die letzten Plätze auf jemanden warten, dessen Verbindung abriss.
@@ -290,11 +251,11 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
         if (zahl(b[2])) kern.befehl({ art: 'schau', wer, d: b[2] });
         return;
       case 'w':
-        return kern.befehl({ art: 'wache', wer, was: String(b[1]) });
+        return kern.befehl({ art: A.stand, wer, was: String(b[1]) });
       case 's':
         return kern.befehl({ art: 'sprich', wer, satz: String(b[1]) });
       case 'r': {
-        const grund = setze(t, b[1], b[2]);
+        const grund = A.sperrt(kern.zustand) || setze(t, b[1], b[2]);
         if (grund) return an(t, ['nein', grund]);
         t.neu = true;
         return;
@@ -326,27 +287,25 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
   // ---------- Zeit ----------
   function neueNacht() {
     iso = addDays(iso, 1);
-    stunde = BEGINN;
-    nachtAb = kern.zustand.nr;
-    const fackeln = !feuerverbot(iso);
-    for (const id of ['f1', 'f2']) {
-      const f = kern.zustand.figuren[id];
-      if (fackeln) f.prop = 'fackel';
-      else delete f.prop;
-    }
+    A.neueNacht(kern, iso);
     alle(['e', [{ art: 'morgen' }]]);
   }
   function rechne(jetzt) {
     const z = kern.zustand;
     if (z.nr % 20 === 0) {
-      if (uhr() >= morgenrot(iso)) {
+      if (A.vorbei(z, iso)) {
         neueNacht();
-        kern.befehl({ art: 'tore', stand: torstand(iso, BEGINN) });
-        toreNeu = true;
-      } else if (torstand(iso, uhr()) !== z.tore) {
-        kern.befehl({ art: 'tore', stand: torstand(iso, uhr()) });
         toreNeu = true;
       }
+      const stand = torstand(...kalender()),
+        [tag] = kalender();
+      if (stand !== z.tore) {
+        kern.befehl({ art: 'tore', stand });
+        toreNeu = true;
+      }
+      // Auch wenn der Tag wechselt oder die Uhr anders geht, stellen die Geräte ihre Uhr.
+      if (tag !== tagZuletzt || A.gang(z) !== gangZuletzt) toreNeu = true;
+      [tagZuletzt, gangZuletzt] = [tag, A.gang(z)];
       for (const [s, e] of frei) if (jetzt > e.bis) frei.delete(s);
       if (leute.size && [...leute.values()].every((t) => jetzt - t.tat > G.ruht * 1000)) schliesse(4008);
       for (const t of leute.values()) {
@@ -354,7 +313,7 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
           t.schliesse(4003);
           trenne(t);
         } else if (t.platz === 'aufseher' && jetzt - t.tat > G.aufseherRuht * 1000 && leute.size > 1) {
-          if (setze(t, 'waechter', null)) continue;
+          if (setze(t, A.plaetze[0], null)) continue;
           an(t, ['nein', 'Du warst lange still. Den Isch Har HaBajit führt wieder das Programm.']);
           t.neu = true;
         } else if (t.geht && jetzt - t.geht > G.gehtWeiter * 1000) {
@@ -365,13 +324,18 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
     }
     for (const e of kern.schritt()) if (MELDENSWERT.has(e.art)) ereignisse.push(e);
   }
-  let toreNeu = false;
+  let toreNeu = false,
+    tagZuletzt = kalender()[0],
+    gangZuletzt = A.gang(kern.zustand);
   function bild() {
     const z = kern.zustand,
       bewegt = [],
       quittungen = [];
     if ([...leute.values()].some((t) => t.neu)) leuteNeu = true;
-    if (toreNeu) alle(['t', z.tore, uhr(), iso]);
+    if (toreNeu) {
+      const [tag, h] = kalender();
+      alle(['t', z.tore, h, tag, A.gang(z)]);
+    }
     toreNeu = false;
     for (const id of zuletzt.keys())
       if (!z.figuren[id]) {
@@ -392,8 +356,8 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
         quittungen.push(nummer(t.figur), (t.quittiert = t.befehl), z.nr - t.befehlAb);
     // Einmal in der Sekunde auch, wenn alle stehen, damit die Uhr des Geräts mitläuft
     if (bewegt.length || quittungen.length || z.nr % 20 === 0) alle(['b', z.nr, bewegt, quittungen]);
-    const w = z.wache && JSON.stringify(oeffentlich(z.wache));
-    if (w && w !== wacheText) alle(['n', oeffentlich(z.wache)]);
+    const w = z[A.stand] && JSON.stringify(oeffentlich());
+    if (w && w !== wacheText) alle(['n', oeffentlich()]);
     wacheText = w;
     if (ereignisse.length) alle(['e', ereignisse]);
     ereignisse = [];
@@ -413,6 +377,7 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
   let nummerDerLeute = 0;
   return {
     code,
+    art,
     kern,
     get zahl() {
       return leute.size;
@@ -466,4 +431,4 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
   };
 }
 /** Diese Ereignisse gehen an die Geräte */
-const MELDENSWERT = new Set(['sagt', 'kommt', 'vor-dir', 'vorbei', 'erkannt', 'geweckt', 'schlaeft-ein', 'runde', 'hinaus', 'keinWeg', 'beginnt', 'klang']); // prettier-ignore
+const MELDENSWERT = new Set(['sagt', 'kommt', 'vor-dir', 'vorbei', 'erkannt', 'geweckt', 'schlaeft-ein', 'runde', 'hinaus', 'keinWeg', 'beginnt', 'klang', 'dran', 'wacht', 'geschlossen', 'getaucht', 'gewonnen']); // prettier-ignore

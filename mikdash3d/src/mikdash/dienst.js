@@ -302,11 +302,13 @@ const OBEN = 45.6; // Boden der Obergemächer Awtinas und Nizoz
 const NACHTPOSTEN = POSTEN.map((p) => ({
   ...ORTE[p.ort],
   d: p.d,
+  ort: p.ort,
   kohen: p.wer === 'kohen',
   oben: /awtinas|nizoz/.test(p.ort),
 }));
 function nachtwache() {
-  NACHTPOSTEN.forEach(({ x, y, d, kohen, oben }, i) => {
+  NACHTPOSTEN.forEach(({ x, y, d, kohen, oben, ort }, i) => {
+    if (WACHT.moked && ort === 'moked') return;
     if (WACHT.spiel && !kohen) return; // dann zeichnet der Rechenkern die Levi’im
     steh(3300 + i, x, y, { role: kohen ? 'priest' : 'leviguard', dreh: d, ...(oben && { z: OBEN }) });
   });

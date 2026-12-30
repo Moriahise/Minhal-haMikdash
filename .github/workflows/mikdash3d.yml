@@ -44,6 +44,7 @@ jobs:
           npm run test:bewegungen
           npm run test:wache
           npm run test:raum
+          npm run test:moked
           npm run test:spiegel
           npm run test:leitung
           npm run test:netz

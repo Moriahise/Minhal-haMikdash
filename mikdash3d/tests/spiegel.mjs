@@ -3,12 +3,14 @@
 import { GEHEN } from '../src/kern/kern.js';
 import { erzeugeGelaende } from '../src/kern/gelaende.js';
 import { ausweichen, baueWege } from '../src/kern/wege.js';
+import { bereich, mitGrenzen } from '../src/kern/rollen/mokedraum.js';
 import { AUFSEHER, POSTEN } from '../src/kern/rollen/wachraum.js';
 import { TORSTAND } from '../src/mikdash/tore.js';
 import { SERVER, codeAusAdresse, einladung, serveradresse } from '../src/netz/adresse.js';
 import { FASSUNG, neuerCode } from '../src/netz/protokoll.js';
 import { erzeugeRaum } from '../src/netz/raum.js';
 import { ICH, erzeugeSpiegel } from '../src/netz/spiegel.js';
+import { SPIEGELART } from '../src/netz/spiegelarten.js';
 
 let zahl = 0,
   fehler = 0;
@@ -28,13 +30,15 @@ const welt = (tore) => {
   }
   return welten.get(tore);
 };
+/** Wie weit man im Beit HaMoked gehen darf, wie in erleben/raumart-moked.js */
+const imHaus = (g, spiegel) => mitGrenzen(g, () => bereich(spiegel.wache, !!spiegel.meins?.getaucht, spiegel.will.ich));
 /** @param stau alle so viele Sekunden bleibt vom Server so lange (ms) alles hängen und kommt dann auf einmal: ein verlorenes Paket
  *  @param hin, zurueck Laufzeit in ms; streut = wie viel sie schwankt (die Reihenfolge bleibt, wie bei WebSocket) */
-function probe({ hin = 40, zurueck = 40, streut = 0, stau = 0, alle = 3 } = {}) {
+function probe({ hin = 40, zurueck = 40, streut = 0, stau = 0, alle = 3, art = 'wache', nacht } = {}) {
   let t = 0,
     saat = 7;
   const zufall = () => (saat = (saat * 16807) % 2147483647) / 2147483647;
-  const raum = erzeugeRaum({ code: neuerCode(), iso: '2026-06-10', jetzt: 0, startwert: 5 }),
+  const raum = erzeugeRaum({ code: neuerCode(), art, nacht, iso: '2026-06-10', jetzt: 0, startwert: 5 }),
     leute = [];
   const post = []; // { um, tu }
   function lege(schlange, weg, tu) {
@@ -48,7 +52,7 @@ function probe({ hin = 40, zurueck = 40, streut = 0, stau = 0, alle = 3 } = {}) 
     dazu(platz, posten = null) {
       const g = { kern: null, frueh: 0, ereignisse: [], bilder: [] },
         [auf, ab] = [{ um: 0, auf: true }, { um: 0 }];
-      g.spiegel = erzeugeSpiegel({ sende: (b) => lege(auf, hin, () => g.weg.nimm(JSON.stringify(b), t)), jetzt: () => t }); // prettier-ignore
+      g.spiegel = erzeugeSpiegel({ art: SPIEGELART[art], sende: (b) => lege(auf, hin, () => g.weg.nimm(JSON.stringify(b), t)), jetzt: () => t }); // prettier-ignore
       g.weg = raum.verbinde({ schliesse: (c) => (g.zu = c), sende: (x) => lege(ab, zurueck, () => x !== 'q' && g.spiegel.nimm(JSON.parse(x))) }, 0); // prettier-ignore
       lege(auf, hin, () => g.weg.nimm(JSON.stringify(['da', FASSUNG, null, platz, posten]), t));
       g.ich = () => g.kern.zustand.figuren[ICH];
@@ -63,7 +67,10 @@ function probe({ hin = 40, zurueck = 40, streut = 0, stau = 0, alle = 3 } = {}) 
         for (let k = 0; k < post.length;) post[k].um <= t ? post.splice(k, 1)[0].tu() : k++;
         for (const g of leute) {
           if (!g.kern && g.spiegel.will)
-            g.kern = g.spiegel.kern({ gelaende: (o) => welt(o).g, wege: (o) => welt(o).w });
+            g.kern = g.spiegel.kern({
+              gelaende: (o) => (art === 'moked' ? imHaus(welt(o).g, g.spiegel) : welt(o).g),
+              wege: (o) => welt(o).w,
+            });
           if (!g.kern) continue;
           if (i % 200 === 0) g.weg.lebt(t);
           const vor = Object.fromEntries(Object.values(g.kern.zustand.figuren).map((f) => [f.id, [f.x, f.y]]));
@@ -267,14 +274,52 @@ for (const [name, netz] of [
   a.kern.schritt();
   pruefe('und geht wieder', !a.kern.zustand.figuren.b77);
 }
+// ---------- Beit HaMoked ----------
+for (const [netz, o] of [
+  ['gut', {}],
+  ['schlecht', { hin: 150, zurueck: 150, streut: 80 }],
+]) {
+  // prettier-ignore
+  const p = probe({ art: 'moked', nacht: 100, ...o }),
+    a = p.dazu('jung'),
+    b = p.dazu('aeltester'),
+    lagen = [];
+  let weitab = 0,
+    sprung = 0;
+  p.laufe(330, (i) => {
+    if (!a.kern) return;
+    const { lage, knopf } = a.spiegel.lage;
+    if (lagen.at(-1) !== lage) lagen.push(lage);
+    if (i % 12 === 0) {
+      const { wache, meins } = a.spiegel;
+      if (wache.phase === 'nacht' && !meins.getaucht && !meins.ziel && ['steht', 'liegt', 'sitzt'].includes(lage))
+        a.kern.befehl({ art: 'wache', wer: ICH, was: 'tauchen' });
+      else if (knopf && !['wartet', 'dran'].includes(lage)) a.kern.befehl({ art: 'wache', wer: ICH, was: knopf });
+    }
+    const [f, g] = [a.ich(), a.dort()];
+    if (f && g && !g.auftrag && !f.auftrag && !g.verborgen) weitab = Math.max(weitab, p.raum.kern.zustand.nr % 40 ? 0 : Math.hypot(f.x - g.x, f.y - g.y)); // prettier-ignore
+    if (a.weite?.[ICH] > 1.5) sprung++;
+    return lage === 'schluss' || lage === 'geht-allein';
+  });
+  pruefe(`${netz}: die ganze Nacht kommt auf dem Gerät an`, ['taucht', 'kreis', 'zahl', 'finger', 'zaehlen', 'runde', 'friede'].every((l) => lagen.includes(l)), lagen); // prettier-ignore
+  pruefe(`${netz}: ich stehe dort, wo der Server mich hat`, weitab < 1.5, weitab);
+  pruefe(`${netz}: und springe höchstens, wo man versetzt wird`, sprung <= 6, sprung);
+  pruefe(`${netz}: der andere sieht mich`, !!b.kern.zustand.figuren[a.spiegel.will.ich]);
+}
 // ---------- Adresse ----------
 {
   const von = (href) => new URL(href);
   pruefe('auf der echten Seite gilt nur die eingetragene Adresse', serveradresse(von('https://moriahise.github.io/x/?server=ws://127.0.0.1:1')) === serveradresse(von('https://moriahise.github.io/x/'))); // prettier-ignore
   pruefe('beim Entwickeln nur der eigene Rechner', serveradresse(von('http://127.0.0.1:5199/?server=ws://127.0.0.1:8787')) === 'ws://127.0.0.1:8787' && serveradresse(von('http://localhost/?server=wss://example.org')) === SERVER); // prettier-ignore
   const code = neuerCode(),
-    link = einladung(code, von('https://moriahise.github.io/Minhal-haMikdash/3d/?ansicht=betrachten&messen=1#x'));
-  pruefe('Einladung und zurück', codeAusAdresse(new URL(link).hash) === code && link.includes('/3d/?ansicht=erleben#raum='), link); // prettier-ignore
+    link = einladung(
+      code,
+      'wache',
+      von('https://moriahise.github.io/Minhal-haMikdash/3d/?ansicht=betrachten&messen=1#x'),
+    );
+  pruefe('Einladung und zurück', codeAusAdresse(new URL(link).hash)?.code === code && link.includes('/3d/?ansicht=erleben#raum='), link); // prettier-ignore
+  const nacht = einladung(code, 'moked', von('https://moriahise.github.io/Minhal-haMikdash/3d/'));
+  pruefe('die Nacht im Beit HaMoked hat ihre eigene', codeAusAdresse(new URL(nacht).hash)?.art === 'moked' && codeAusAdresse(new URL(link).hash)?.art === 'wache', nacht); // prettier-ignore
   pruefe('Unsinn ist keine Einladung', !codeAusAdresse('#raum=<b>') && !codeAusAdresse(''));
 }
 console.log(`Spiegel: ${zahl} Prüfungen, ${fehler} Fehler`);

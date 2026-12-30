@@ -20,6 +20,11 @@ const {
 } = process.env;
 const MELDE = 60_000; // ms zwischen zwei Meldungen beim Pförtner
 const STAU = 1 << 18; // so viele Bytes dürfen auf ein langsames Gerät warten, dann wird es getrennt
+// Zum Ausprobieren: NACHT=60 verkürzt die Nacht im Beit HaMoked auf eine Minute, TAG=2026-06-13 stellt den Tag.
+const PROBE = {
+  ...(process.env.NACHT && { nacht: +process.env.NACHT }),
+  ...(process.env.TAG && { iso: process.env.TAG }),
+};
 const raeume = new Map(), // Einladung → Raum
   adressen = new Map(); // Adresse → offene Verbindungen; nur im Speicher und nur, solange sie offen sind
 const pfoertner = erzeugePfoertner({
@@ -60,7 +65,12 @@ web.on('upgrade', (anfrage, socket, kopf) => {
       else adressen.delete(adresse);
     });
     if (!raeume.has(code))
-      raeume.set(code, { raum: neuerRaum(code, performance.now()), adresse, um: performance.now(), nachrichten: 0 });
+      raeume.set(code, {
+        raum: neuerRaum(code, performance.now(), PROBE),
+        adresse,
+        um: performance.now(),
+        nachrichten: 0,
+      });
     const { raum } = raeume.get(code);
     const t = raum.verbinde(
       {

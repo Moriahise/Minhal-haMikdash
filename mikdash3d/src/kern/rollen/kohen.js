@@ -37,7 +37,7 @@ const IM_MOKED = [
 ];
 const PFORTE = [33.3, 5];
 /** Wege der beiden Gruppen durch die Hallen (Tamid 1:3): [x, y]; tempo so, dass sie ungefähr zugleich ankommen */
-const RUNDEN = {
+export const RUNDEN = {
   ost: { weg: [PFORTE, [165, 5], [170.4, 9]], tempo: 1.7, treffen: 44.5, reihe: -1, d: SUED },
   west: {
     weg: [PFORTE, [6, 7], [6, 127], [9, 130], [166, 130], [170.4, 126]],
@@ -48,7 +48,7 @@ const RUNDEN = {
   },
 };
 /** Platz j einer Gruppe dort, wo die Chawitin bereitet werden */
-const trifft = (gruppe, j) => {
+export const trifft = (gruppe, j) => {
   const { treffen, reihe, d } = RUNDEN[gruppe];
   return [170.4 - (j % 2) * 1.8, treffen + reihe * Math.floor(j / 2) * 1.7, d];
 };

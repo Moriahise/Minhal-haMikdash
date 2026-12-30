@@ -1,6 +1,6 @@
-// Wo der Server der gemeinsamen Nachtwache steht. Leer = keiner; dann bietet die Seite sie nicht an, und alles andere läuft
+// Wo der Server der gemeinsamen Räume steht. Leer = keiner; dann bietet die Seite sie nicht an, und alles andere läuft
 // wie immer ganz im Browser. So lässt sie sich jederzeit abschalten.
-import { istCode } from './protokoll.js';
+import { WEGE, artVon, istCode } from './protokoll.js';
 
 export const SERVER = 'wss://nachtwache.avodat-hamikdash.workers.dev';
 const HIER = /^(localhost|127\.0\.0\.1)$/;
@@ -14,15 +14,16 @@ export function serveradresse({ hostname, search } = location) {
 }
 /** Die Einladung steht hinter dem #; diesen Teil schickt der Browser an keinen Server mit. */
 export function codeAusAdresse(hash = location.hash) {
-  const code = /^#raum=(.+)$/.exec(hash)?.[1] ?? null;
-  return istCode(code) ? code : null;
+  const [, weg, code] = /^#([a-z]+)=(.+)$/.exec(hash) ?? [],
+    art = artVon(weg);
+  return art && istCode(code) ? { art, code } : null;
 }
-export function einladung(code, von = location) {
+export function einladung(code, art, von = location) {
   const u = new URL(von.href);
   u.search = '';
   u.searchParams.set('ansicht', 'erleben');
   const server = new URLSearchParams(von.search).get('server');
   if (server) u.searchParams.set('server', server);
-  u.hash = `raum=${code}`;
+  u.hash = `${WEGE[art]}=${code}`;
   return u.href;
 }

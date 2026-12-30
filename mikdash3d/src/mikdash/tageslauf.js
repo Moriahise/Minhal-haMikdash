@@ -556,6 +556,7 @@ function nachtwache(ab, bis) {
   const gang = WACHT.spiel ? null : rundgang(ab + min(240, (bis - ab) * 0.02), bis);
   WACHEN.forEach((q, i) => {
     if (WACHT.spiel && !q.k) return;
+    if (WACHT.moked && q.von === MOKED) return;
     const weg = [...q.weg, q.p],
       von = q.von || q.p,
       dauer = laenge([von, ...weg]) / 2.8,
@@ -658,7 +659,7 @@ function gasit() {
 /** Los im Kreis: kommen, Finger strecken, zählen, gehen (Joma 2:1; 22b; 25a; Rambam, Temidin 4:3). */
 function payis(ab, los, auf, bis, titel, n = 22, gewinner = [], nachts = false) {
   if (nachts) bis += 90; // bis der Letzte wieder im Beit HaMoked ist
-  if (WACHT.kohen || T < ab - 70 || T > bis + 30) return;
+  if (WACHT.kohen || WACHT.moked || T < ab - 70 || T > bis + 30) return;
   // Nachts kommen sie vom Beit HaMoked, wo sie geschlafen haben, durch das Pförtchen und die Halle; am Tag aus dem Hof.
   const { x: mx, mitte: my, tuer } = gasit(),
     nord = tuer[0][1] < M,
@@ -2130,7 +2131,7 @@ function unreineAmTor(ab, bis) {
 // ---------- Der ganze Tag ----------
 /** Los, Terumat HaDeschen und Holz; höchstens so viele Sekunden für das Holz */
 function morgendienst(t, laengstens = Infinity) {
-  if (WACHT.kohen) return;
+  if (WACHT.kohen || WACHT.moked) return;
   ersterPayis(t.such(/Payis 1/));
   const { a, D } = t.such(/Sidur Ma.aracha/),
     e = a + min(D, laengstens),

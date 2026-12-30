@@ -1,5 +1,5 @@
 {
-  // Cloudflare-Konfiguration, siehe README, Abschnitt »Gemeinsame Nachtwache«
+  // Cloudflare-Konfiguration, siehe README, Abschnitt »Gemeinsame Nachtwache und Nacht im Beit HaMoked«
   "name": "nachtwache",
   "main": "cloudflare.mjs",
   "compatibility_date": "2026-06-01",

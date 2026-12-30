@@ -29,6 +29,44 @@ const AELTESTE = [
     [33.4, -15.8, 0, WEST],
   ];
 
+/** Sein Gewand auf der Marmorplatte, unter der die Schlüssel hängen (Middot 1:9) */
+function gewandAufDerTafel(m) {
+  const [x, y] = MOKED.tafel;
+  m.box(x - 0.62, y - 0.62, Z + 0.05, 1.24, 1.24, 0.1, '#6f7d86', 10);
+}
+function legeHin(m, id, [a, b, hub, kopf], nr, alt, zeit) {
+  // Er liegt auf der Seite: nicht auf dem Rücken und nicht auf dem Gesicht (Berachot 13b; Nidda 14a).
+  m.fuege('agenten', {
+    modell: alt ? 'gelehrter' : 'pilger',
+    id,
+    x: a,
+    y: b,
+    z: Z + hub + 0.5,
+    k: 1,
+    clip: 'Idle',
+    dreh: sin(kopf) > 0 ? NORD : SUED,
+    props: [],
+    roll: PI / 2,
+    schlaeft: true,
+    takt: 0,
+    phase: 0,
+    gleich: true,
+  });
+  m.haenge(bettzeug(m, id, [a, b, hub, kopf], nr, alt, sin((zeit / 5 + nr * 0.37) * 2 * PI)));
+}
+/**
+ * Ein Lager der gemeinsamen Nacht (oberflaechen/erleben/raumart-moked.js)
+ * @param o.bett { x, y, hub, kopf } aus kern/rollen/mokedraum.js; da = es liegt jemand darin; selbst = man selbst, von dem man
+ *   nur Matte und Kleider sieht
+ */
+export function lieger(m, { nr, bett: { x, y, hub, kopf }, alt, platte, da, selbst, zeit }) {
+  const bett = [x, y, hub, kopf > 0 ? OST : WEST];
+  if (platte && da) gewandAufDerTafel(m);
+  if (da && !selbst) return legeHin(m, 7600 + nr, bett, nr, alt, zeit);
+  if (!alt && !platte) matte(m, bett, nr);
+  if (da) kleider(m, bett, alt);
+}
+
 /**
  * @param m Netz der bewegten Schicht   @param ort [x, y] des Gehenden
  * @param o { zeit, h, kammern, morgen, abend, nacht, ruhetag, issru, jk, erev }: Stunden aus der Tagesordnung
@@ -42,7 +80,7 @@ export function kammerleben(m, [x, y], o) {
     werktag = !o.ruhetag;
 
   // ---- Beit HaMoked ----
-  if (nah(35, -16) && (o.wach || h < o.auf || h > o.nacht)) schlafende();
+  if (nah(35, -16) && !o.leer && (o.wach || h < o.auf || h > o.nacht)) schlafende();
   if (nah(48, -10) && o.erev && h > o.morgen && h < o.abend) {
     // Haus Garmu; gebacken wird am Vorabend des Schabbat (Menachot 11:2; 11:9)
     figur('arbeiter', 7701, 48.2, -11.4, Z, NORD, 'Work', { barfuss: true });
@@ -57,19 +95,11 @@ export function kammerleben(m, [x, y], o) {
     JUNGE.forEach((p, i) => liegt(7610 + i, p, i + 2, false));
     // »Er legte sein Gewand auf die Tafel und schlief darauf« (Middot 1:9)
     const [tx, ty] = MOKED.tafel;
-    m.box(tx - 0.62, ty - 0.62, Z + 0.05, 1.24, 1.24, 0.1, '#6f7d86', 10);
+    gewandAufDerTafel(m);
     liegt(7620, [tx - 1.6, ty, 0.08, OST], 1, false);
   }
-  function liegt(id, [a, b, hub, kopf], nr, alt) {
-    // Er liegt auf der Seite: nicht auf dem Rücken und nicht auf dem Gesicht (Berachot 13b; Nidda 14a).
-    figur(alt ? 'gelehrter' : 'pilger', id, a, b, Z + hub + 0.5, sin(kopf) > 0 ? NORD : SUED, 'Idle', {
-      roll: PI / 2,
-      schlaeft: true,
-      takt: 0,
-      phase: 0,
-      gleich: true,
-    });
-    m.haenge(bettzeug(m, id, [a, b, hub, kopf], nr, alt, sin((zeit / 5 + nr * 0.37) * 2 * PI)));
+  function liegt(id, bett, nr, alt) {
+    legeHin(m, id, bett, nr, alt, zeit);
   }
 
   // ---- Kammern der Asara ----
@@ -184,19 +214,17 @@ function bettzeug(m, id, ort, nr, alt, atem) {
 function bette(m, [a, b, hub, kopf], nr, alt, atem) {
   const z = Z + hub,
     s = sin(kopf); // Kopf nach Osten (+1) oder Westen (−1)
-  if (!alt && hub < 0.05) {
-    m.box(
-      Math.min(a - 0.3 * s, a + 3.9 * s),
-      b - 0.62,
-      z,
-      4.2,
-      1.24,
-      0.14,
-      ['#b9a47e', '#a99572', '#c4b08a'][nr % 3],
-      10,
-    );
-  }
+  if (!alt && hub < 0.05) matte(m, [a, b, hub, kopf], nr);
   decke(m, a, b, z, s, nr, alt, atem * 0.025);
+  kleider(m, [a, b, hub, kopf], alt);
+}
+function matte(m, [a, b, hub, kopf], nr) {
+  const s = sin(kopf);
+  m.box(Math.min(a - 0.3 * s, a + 3.9 * s), b - 0.62, Z + hub, 4.2, 1.24, 0.14, ['#b9a47e', '#a99572', '#c4b08a'][nr % 3], 10); // prettier-ignore
+}
+function kleider(m, [a, b, hub, kopf], alt) {
+  const z = Z + hub,
+    s = sin(kopf);
   // »Sie ziehen die heiligen Gewänder aus, falten sie und legen sie unter ihre Köpfe« (Tamid 1:1), nach der Gemara
   // (Joma 69a; Bartenura) neben den Kopf: Im Gürtel ist Wolle mit Leinen.
   const [gx, gy] = alt ? [a + 3.15 * s, b + 0.42 * s] : [a + 4.15 * s, b],

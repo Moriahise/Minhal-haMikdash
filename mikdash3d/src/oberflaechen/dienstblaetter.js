@@ -77,6 +77,7 @@ export const BLAETTER = [
       ],
       ['terumat-hadeschen', 'Terumat HaDeschen', () => import('../dienste/terumat-hadeschen.js')],
       ['nachtwache', 'Nachtwache', () => import('../dienste/nachtwache.js')],
+      ['nacht-im-beit-hamoked', 'Nacht im Beit HaMoked', () => import('../dienste/nacht-im-beit-hamoked.js')],
       ['pilgerweg', 'Weg des Pilgers', () => import('../dienste/pilgerweg.js')],
     ],
   },

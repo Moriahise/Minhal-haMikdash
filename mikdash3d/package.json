@@ -38,6 +38,7 @@
     "test:pilger": "node tests/pilger.mjs",
     "test:wache": "node tests/wache.mjs",
     "test:raum": "node tests/raum.mjs",
+    "test:moked": "node tests/moked.mjs",
     "test:spiegel": "node tests/spiegel.mjs",
     "test:gemeinsam": "node tests/gemeinsam.mjs",
     "test:leitung": "node tests/leitung.mjs",

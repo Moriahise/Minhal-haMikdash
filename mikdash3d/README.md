@@ -63,6 +63,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:testpilger` | läuft alle Böden ab: Mauern, Löcher, Hänger, Erreichbarkeit; findet eingebaute Fehler            |
 | `npm run test:wache`      | Nachtwache: beide Rollen, hundert Nächte, einschlafen, wecken, überspringen                      |
 | `npm run test:raum`       | gemeinsame Nachtwache: eintreten, wachen, wecken, Abbruch, Wiederkehr, Missbrauch                |
+| `npm run test:moked`      | gemeinsame Nacht im Beit HaMoked: schließen, schlafen, wachen, untertauchen, losen, Hof prüfen   |
 | `npm run test:spiegel`    | eigene Schritte sofort, Abgleich mit dem Server bei Verzögerung, andere Figuren weich            |
 | `npm run test:leitung`    | schlechtes Netz, Funkloch, Neustart, volle Räume, Tagesmenge; startet Server und Netz            |
 | `npm run test:netz`       | derselbe Raum über echte Verbindungen; startet den Server selbst                                 |
@@ -81,7 +82,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:bewegungen` | alle Figuren und Tiere: Lider, Aufwand; Schleifen ohne Sprung, keine gleitenden Füße             |
 | `npm run test:ton`        | berechnete Geräusche: Pegel, Richtung, Nachhall, Stille beim Ausschalten                         |
 | `npm run test:erleben`    | zu Fuß mit Tasten, Maus und Finger; Mauern, Stufen, Grenzen, Verlassen ohne Rest                 |
-| `npm run test:gemeinsam`  | gemeinsame Nachtwache im Browser: drei Fenster, einladen, zusammen wachen, Abbruch               |
+| `npm run test:gemeinsam`  | gemeinsame Räume im Browser: drei Fenster, einladen, zusammen wachen, Abbruch, Beit HaMoked      |
 | `npm run test:live`       | zwei Browser am wirklichen Server, unter der Adresse der Seite; mit `ECHT=1` die veröffentlichte |
 | `npm run test:themen`     | jedes Bedienelement der klassischen Seite ist auch in Betrachten erreichbar                      |
 | `npm run test:erklaerung` | Erklärkarte: Text und Quelle zu jedem Dienst, Ort und Raum                                       |
@@ -110,17 +111,20 @@ Es läuft immer genau eine Oberfläche; umgeschaltet wird im Ansicht-Menü, die 
 - Beim ersten Öffnen läuft die Uhr wie in Jerusalem; danach gilt das selbst gewählte Tempo.
 - `?messen=1` misst die Bildrate auf dem eigenen Gerät und zeigt ein Ergebnis zum Kopieren.
 
-## Gemeinsame Nachtwache
+## Gemeinsame Nachtwache und Nacht im Beit HaMoked
 
 Ein kleiner Server führt denselben Kern wie das Spiel allein. `src/netz/raum.js` ist ein Raum ohne Netz und Uhr,
 `src/netz/protokoll.js` beschreibt die Nachrichten, `server/` enthält je einen dünnen Anschluss und den
 Pförtner, der Räume und Tagesmenge zählt (Grenzen: `server/wrangler.jsonc`, für den eigenen Rechner am Anfang von
 `server/node.mjs`). Von den Mitspielern wird nichts gespeichert und nichts mitgeschrieben. Allein geht alles weiter ohne Server.
 
+Es gibt zwei Arten von Räumen (`src/netz/raumarten.js`): `/raum/CODE` ist eine Nachtwache, `/moked/CODE` eine Nacht im Beit
+HaMoked. Zum Ausprobieren verkürzt `NACHT=60 npm run server` deren Nacht auf eine Minute, `TAG=2026-06-13` stellt den Tag.
+
 Im Browser: `src/netz/leitung.js` hält die Verbindung und stellt sie wieder her, `src/netz/spiegel.js` zeigt die eigenen
 Schritte sofort und gleicht sie mit dem Server ab, `src/oberflaechen/erleben/gemeinsam.js` zeigt Namen, Sätze und Einladung.
-Die Adresse des Servers steht in `src/netz/adresse.js`. **Leert man sie, verschwindet der Menüpunkt »Gemeinsame
-Nachtwache«**, und alles andere läuft weiter. Auf dem eigenen Rechner geht es mit
+Die Adresse des Servers steht in `src/netz/adresse.js`. **Leert man sie, verschwinden die Menüpunkte »Gemeinsame
+Nachtwache« und »Gemeinsame Nacht im Beit HaMoked«**, und alles andere läuft weiter. Auf dem eigenen Rechner geht es mit
 `http://127.0.0.1:5199/?ansicht=erleben&server=ws://127.0.0.1:8787`.
 
 Auf dem eigenen Rechner oder einer gemieteten Maschine; Einstellungen stehen am Anfang der Datei:

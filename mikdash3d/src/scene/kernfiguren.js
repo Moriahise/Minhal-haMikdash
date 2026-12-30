@@ -63,7 +63,7 @@ export function erzeugeKernfiguren(kern) {
     zeichne(netz, u, zeit, ohne) {
       for (const id of Object.keys(jetzt)) {
         const f = kern.zustand.figuren[id];
-        if (id === ohne || !f) continue;
+        if (id === ohne || !f || f.verborgen || f.tut?.clip === 'Lie') continue; // Liegende zeichnet kammerleben.js
         const [x, y, z, d] = lage(id, u),
           geht = f.vx * f.vx + f.vy * f.vy > 0.02,
           zeigt = bewegung(f, kern.zustand.nr, u);

@@ -1,6 +1,6 @@
 // Anschluss für Cloudflare: Jeder Raum ist ein »Durable Object«, ein kleines Programm, das nur läuft, solange jemand da ist.
 // Ein weiteres, der Pförtner, zählt die Räume und die kostenlose Menge des Tages; gespeichert wird nur diese Zahl.
-// Einrichten: README, Abschnitt »Gemeinsame Nachtwache«. Mitgeschrieben wird nichts.
+// Einrichten: README, Abschnitt »Gemeinsame Nachtwache und Nacht im Beit HaMoked«. Mitgeschrieben wird nichts.
 import { DurableObject } from 'cloudflare:workers';
 import { AUSKUNFT, NACHHALL, codeAus, darf, neuerRaum } from './gemeinsam.mjs';
 import { erzeugePfoertner } from './pfoertner.mjs';
@@ -58,7 +58,7 @@ export class Raum extends DurableObject {
         return weise(nein);
       }
     }
-    this.raum ??= neuerRaum(code, Date.now());
+    this.raum ??= neuerRaum((this.name = code), Date.now());
     this.leerSeit = null;
     this.starte();
     const [hin, her] = Object.values(new WebSocketPair());
@@ -102,14 +102,14 @@ export class Raum extends DurableObject {
     }, 50);
   }
   async melde(jetzt, zuletzt = false) {
-    const { raum, adresse, gemeldet } = this,
+    const { raum, name, adresse, gemeldet } = this,
       verbrauch = {
         sekunden: (jetzt - gemeldet.um) / 1000,
         nachrichten: raum.empfangen - gemeldet.nachrichten,
       };
     this.gemeldet = { um: jetzt, nachrichten: raum.empfangen };
     try {
-      const schluss = await this.pfoertner.melde(raum.code, adresse, verbrauch, zuletzt);
+      const schluss = await this.pfoertner.melde(name, adresse, verbrauch, zuletzt);
       if (schluss) raum.schliesse(schluss);
     } catch {
       // Der Pförtner antwortet nicht: Wer wacht, wacht weiter.

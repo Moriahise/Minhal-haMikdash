@@ -1,15 +1,17 @@
 // Lastprobe für die gemeinsame Nachtwache: viele simulierte Menschen in einem Raum.
 //   node werkzeuge/lastprobe.mjs 8 25                  startet server/node.mjs selbst und misst auch Rechenzeit und Speicher
 //   node werkzeuge/lastprobe.mjs --an=ws://… 8 25      gegen einen laufenden Server; mehr als 25 fasst ein Raum nicht
+// --art=moked        ein Raum im Beit HaMoked statt einer Nachtwache; er fasst 22
 // --sekunden=20 Messdauer · --prozess=123 Rechenzeit und Speicher dieses Prozesses (/proc) mitmessen
 // Jeder geht die Hälfte der Zeit umher, sagt hin und wieder etwas und drückt die Knöpfe der Wache.
 import { fork } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { WebSocket } from 'ws';
-import { FASSUNG, PULS, neuerCode } from '../src/netz/protokoll.js';
+import { FASSUNG, PULS, WEGE, neuerCode } from '../src/netz/protokoll.js';
 
 const arg = Object.fromEntries(process.argv.slice(2).filter((a) => a.startsWith('--')).map((a) => a.slice(2).split('='))); // prettier-ignore
 const mengen = process.argv.slice(2).filter((a) => !a.startsWith('--')).map(Number); // prettier-ignore
+const art = arg.art ?? 'wache';
 const SEKUNDEN = +(arg.sekunden ?? 20);
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
 const rang = (l, p) => [...l].sort((a, b) => a - b)[Math.min(l.length - 1, Math.floor(l.length * p))] ?? NaN;
@@ -27,7 +29,7 @@ function mensch(adresse) {
     m.gesandt++;
     ws.send(JSON.stringify(b));
   };
-  ws.on('open', () => sage('da', FASSUNG, null, 'waechter', null));
+  ws.on('open', () => sage('da', FASSUNG, null, art === 'moked' ? 'jung' : 'waechter', null));
   ws.on('error', (e) => (m.zu ??= e.message));
   ws.on('close', (c) => (m.zu ??= c));
   ws.on('message', (d) => {
@@ -54,7 +56,12 @@ function mensch(adresse) {
       if (!m.da) return;
       const wuerfel = Math.random();
       if (wuerfel < 0.12) geht = !geht;
-      else if (!geht) return wuerfel > 0.97 ? sage('s', 'schalom') : wuerfel > 0.9 ? sage('w', 'gruessen') : undefined;
+      else if (!geht)
+        return wuerfel > 0.97
+          ? sage('s', 'schalom')
+          : wuerfel > 0.9
+            ? sage('w', art === 'moked' ? 'hinlegen' : 'gruessen')
+            : undefined;
       w += (Math.random() - 0.5) * 1.5; // beim Gehen wendet man sich etwa zweimal in der Sekunde
       offen.set(++nr, performance.now());
       if (geht) sage('g', nr, rund(Math.sin(w) * 2.8, 2), rund(Math.cos(w) * 2.8, 2), rund(w, 2));
@@ -88,7 +95,7 @@ if (!adresse) {
 const frage = () => new Promise((r) => (kind.once('message', r), kind.send('?')));
 let schlecht = 0;
 for (const n of mengen.length ? mengen : [8, 25]) {
-  const raum = `${adresse}/raum/${neuerCode()}`,
+  const raum = `${adresse}/${WEGE[art]}/${neuerCode()}`,
     alle = [];
   for (let i = 0; i < n; i++) {
     alle.push(mensch(raum));
@@ -108,7 +115,8 @@ for (const n of mengen.length ? mengen : [8, 25]) {
     abstand = alle.flatMap((m) => m.abstand),
     quittung = alle.flatMap((m) => m.quittung),
     fort = alle.filter((m) => m.zu !== null || !m.da);
-  const gut = !fort.length && rang(abstand, 0.99) < 200 && rang(quittung, 0.99) < 300;
+  // Schlafen alle, bewegt sich nichts, und es kommt nur jede Sekunde ein Bild.
+  const gut = !fort.length && rang(abstand, 0.99) < (art === 'moked' ? 1200 : 200) && rang(quittung, 0.99) < 300;
   if (!gut) schlecht++;
   console.log(
     JSON.stringify({

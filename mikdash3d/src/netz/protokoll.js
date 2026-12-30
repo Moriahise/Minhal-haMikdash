@@ -1,22 +1,32 @@
 // Was zwischen Gerät und Raum hin- und hergeht. Kurze JSON-Listen; das erste Element nennt die Art.
 //
 // Gerät → Raum
-//   ['da', FASSUNG, schluessel | null, platz, posten]   eintreten; platz aus PLAETZE, posten = Nummer oder null.
-//          (Posten 0–20, Fackelträger 0–1). »waechter« ohne Nummer heißt: wo man die anderen trifft, sonst ein freier Posten
+//   ['da', FASSUNG, schluessel | null, platz, posten]   eintreten; platz aus PLAETZE, posten = Nummer oder null
+//          (Posten 0–20, Fackelträger 0–1, Junge 0–16, Älteste 0–3). »waechter« ohne Nummer heißt: wo man die anderen trifft, sonst ein freier Posten
 //   ['g', nr, vx, vy, d]  gehen (Ellen je Sekunde, Blick) · ['z', nr, x, y]  zu einem Ort gehen · ['h', nr, d]  anhalten
-//   ['w', was]  Knopf der Wache · ['s', satz]  ein fester Satz · ['r', platz, posten]  den Platz wechseln
+//   ['w', was]  ein Knopf · ['s', satz]  ein fester Satz · ['r', platz, posten]  den Platz wechseln
 //   'p'  ich lebe noch · 'x'  ich gehe
 //   nr zählt die Bewegungsbefehle; der Raum nennt den letzten, den er ausgeführt hat.
 // Raum → Gerät
-//   ['will', { fassung, ich, schluessel, code, iso, h, nr, tore, wache, figuren: [[i, id, fest, x, y, z, d], …], leute, meins }]
+//   ['will', { fassung, ich, schluessel, code, iso, h, gang, nr, tore, wache, figuren: [[i, id, fest, x, y, z, d], …], leute, meins }]
 //   ['b', nr, [i, x, y, z, d, …], [i, befehl, vor, …]]  Bild: wer sich bewegt hat (Hundertstel); welcher Befehl vor wie vielen
 //          Schritten ausgeführt wurde
-//   ['f', i, id, fest | null]  Was eine Figur trägt und tut; null = sie ist fort · ['n', wache]  Stand der Runde
-//   ['m', { muede, pendelt, gemeldet } | { folgt } | null]  nur für einen selbst · ['e', [ereignis, …]] · ['l', [[id, name, platz], …]]  wer da ist
-//   ['t', tore, h, iso]  Tore oder Tag haben gewechselt · ['nein', grund]  abgelehnt · 'q'  Antwort auf 'p'
+//   ['f', i, id, fest | null]  Was eine Figur trägt und tut; null = sie ist fort · ['n', wache]  Stand der Nacht
+//   ['m', …]  nur für einen selbst, siehe raumarten.js, meins() · ['e', [ereignis, …]] · ['l', [[id, name, platz], …]]  wer da ist
+//   ['t', tore, h, iso, gang]  Tore, Tag oder Gang der Uhr haben gewechselt (gang = Stunden je wirkliche Stunde) · ['nein', grund]  abgelehnt · 'q'  Antwort auf 'p'
 export const FASSUNG = 1;
-/** Auf Wache · Isch Har HaBajit · Gesellschaft beim Wächter am Parbar · mit der Fackel vor dem Isch Har HaBajit */
-export const PLAETZE = ['waechter', 'aufseher', 'begleiter', 'fackel'];
+/**
+ * Plätze je Art des Raums; der erste gilt, wenn man keinen Wunsch hat.
+ * Nachtwache: auf Wache · Isch Har HaBajit · Gesellschaft beim Wächter am Parbar · mit der Fackel vor dem Isch Har HaBajit
+ * Beit HaMoked: junger Kohen · einer der Ältesten des Beit Aw · der auf der Platte über den Schlüsseln schläft
+ */
+export const PLAETZE = {
+  wache: ['waechter', 'aufseher', 'begleiter', 'fackel'],
+  moked: ['jung', 'aeltester', 'platte'],
+};
+/** Die Art des Raums steht in der Adresse der Verbindung und im Link: wss://…/raum/CODE und #raum=CODE, …/moked/… und #moked=… */
+export const WEGE = { wache: 'raum', moked: 'moked' };
+export const artVon = (weg) => Object.keys(WEGE).find((art) => WEGE[art] === weg) ?? null;
 export const BILDTAKT = 2; // Rechenschritte je Bild: zehnmal in der Sekunde
 export const PULS = 20; // Sekunden zwischen zwei Lebenszeichen
 export const LAENGE = 160; // Zeichen, mehr nimmt der Raum nicht an

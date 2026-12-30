@@ -306,7 +306,7 @@ export function erzeugeGang(
     if (!l) return null;
     // Wer sitzt und losgehen will, steht erst auf.
     if (ich().tut) {
-      if (ich().tut.was === 'sitzen') gang.wache('aufstehen');
+      if (/^(sitzen|liegen)$/.test(ich().tut.was)) gang.wache('aufstehen');
       return null;
     }
     if (l > 1) [vor, seit] = [vor / l, seit / l];
@@ -406,10 +406,16 @@ export function erzeugeGang(
     }
     const f = ich(),
       auftrag = f.auftrag?.art === 'geheZu';
-    if (w && Math.hypot(f.vx, f.vy) < 0.6 && elapsed - gestossen > 0.5) {
+    // Wohin er will: mit Tasten oder Daumen, oder zum angetippten Ziel. Führt ihn der Server, steht hier kein Weg.
+    const ziel = auftrag && f.auftrag.weg?.[0],
+      l = ziel && Math.hypot(ziel[0] - f.x, ziel[1] - f.y),
+      hin = w ?? (l > 0.3 && [((ziel[0] - f.x) * 3) / l, ((ziel[1] - f.y) * 3) / l]);
+    if (hin && Math.hypot(f.vx, f.vy) < 0.6 && elapsed - gestossen > 0.5) {
       gestossen = elapsed;
-      const an = kern.gelaende.bewege(f, w[0] * 0.1, w[1] * 0.1).an;
-      if (an?.was.endsWith('geschlossen')) versperrt(an.was);
+      const an = kern.gelaende.bewege(f, hin[0] * 0.1, hin[1] * 0.1).an;
+      if (auftrag && an?.art === 'grenze') halteAn();
+      if (an?.art === 'grenze' || (w && an?.was.endsWith('geschlossen')))
+        versperrt(an.art === 'grenze' ? an.art : an.was);
     }
     w ??= auftrag ? [f.vx, f.vy] : [0, 0];
     const n = p ? { ...p, vx: tempo, vy: 0 } : zeit > 1e-4 ? voran(kern.gelaende, f, w, zeit) : f;
@@ -559,7 +565,7 @@ export function erzeugeGang(
       if (!netz.agenten) return;
       netz.agenten = netz.agenten.filter((a) => {
         const weit = Math.hypot(a.x - f.x, a.y - f.y);
-        if (weit < 3 && Math.abs(a.z - f.z) < 3) leute.push([a.x, a.y]);
+        if (weit < 3 && Math.abs(a.z - f.z) < 3 && !a.schlaeft) leute.push([a.x, a.y]);
         return weit > LEIB || Math.abs(a.z - f.z) > 3;
       });
     },

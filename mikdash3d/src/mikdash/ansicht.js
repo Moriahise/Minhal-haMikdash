@@ -397,6 +397,7 @@ export function rendereMikdash(dt) {
       zeit: elapsed,
       h: sim.h,
       wach: WACHT.kohen === 1,
+      leer: WACHT.moked,
       kammern: mikdash.kammern,
       ...kammerzeiten(),
     });
@@ -407,8 +408,8 @@ export function rendereMikdash(dt) {
     leuchtenglanz(scene3d.dynamic, DREI.renderer.lichtlage().sonne, scene3d.eye);
   zeigeGeraete(scene3d.dynamic, { zeit: elapsed, ich: mikdash.fuss?.ich?.() });
   geraeteschilder(scene3d.dynamic, mikdash.fuss ? mikdash.fuss.ort() : [c.target[0], c.target[2]], mikdash.fuss ? null : c.distance); // prettier-ignore
-  scene3d.dynamic.finish(); // erst jetzt sind Bettzeug, Leuchter, Abgelegtes und Geräte dabei
   bewegePforte(dt);
+  scene3d.dynamic.finish(); // erst jetzt sind Bettzeug, Leuchter, Abgelegtes, Geräte und das Pförtchen dabei
   if (mikdash.gang?.ort && DREI.renderer) {
     const [x, y, z, d] = mikdash.gang.ort;
     scene3d.dynamic.fuege('agenten', {

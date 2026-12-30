@@ -208,6 +208,9 @@ teils unbedeckt (Nedarim 30b); kurzes Hemd der Arbeiter; Rasse, Fell und Hörner
 - **Ringe.** Sechs Reihen zu vier oder vier Reihen zu sechs (Middot 3:5).
 - **Auftritte der Ulam-Stufen.** Nach Bartenura zu Middot 3:6; Rambam (6:4) versteht sie anders.
 
+- **Ort des ersten Loses.** Nach Mefaresch (Tamid 28a), Piskei Tosafot und Tiferet Jisrael (Jachin zu Tamid 1:35) im Beit HaMoked, in der
+  geweihten Hälfte; nach Rambam (Temidin 4:1; 6:1) wie alle Lose in der Lischkat HaGasit. Die gemeinsame Nacht zeigt das Erste, die
+  Rolle »Kohen« das Zweite.
 - **Kriat HaGever.** Nach Raw ruft ein Mensch, nach Rabbi Schila kräht der Hahn (Joma 20b). Zu hören ist ein Hahn aus der
   Ferne, von außerhalb der Stadt, weil man in Jerusalem keine Hühner hält (Bawa Kamma 7:7); der Text nennt beide Meinungen.
 
@@ -270,6 +273,8 @@ teils unbedeckt (Nedarim 30b); kurzes Hemd der Arbeiter; Rasse, Fell und Hörner
   Schreiber, vom Tamid des Morgens bis zum Tamid des Nachmittags, nicht an Schabbat und Jom Tow (Sanhedrin 88b).
 - Ort der Lischkat HaKelim im Süden; der Holzvorrat für das Entzünden im Hof; Lage der Kammern des Korban und der Parochet;
   welches Gerät wo steht; wer zu welcher Stunde in einer Kammer arbeitet
+- In der gemeinsamen Nacht im Beit HaMoked: zweiundzwanzig Plätze, wie lange einer wacht, wer dem Memune öffnet, dass sich nach dem
+  Tauchbad alle am Feuer wärmen, dass auch die Ältesten mitlosen, und wer im Haus bleibt, während die anderen den Hof prüfen
 - Zahl und Plätze der Schlafenden, ihr Bettzeug und die Decken; sie liegen auf der Seite (vgl. Berachot 13b)
 - Lage der Tore entlang der Mauern, Tiefe der Hallen, Höhe der Empore
 - Anstieg des Berges um 10 Ellen nach Westen, Gelände und Bewuchs

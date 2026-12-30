@@ -483,7 +483,8 @@ Datenschutz, Kindern und Moderation.
 
 ### Wie viele Personen in einem Raum?
 
-**Höchstens 25, denn so viele Plätze nennen die Quellen** (siehe »Wie es gerechnet wird«). Gemessen wurde vorher mit mehr; Technik
+**In der Nachtwache höchstens 25, denn so viele Plätze nennen die Quellen** (siehe »Wie es gerechnet wird«); im Beit HaMoked 22, dort
+nennen sie keine Zahl. Gemessen wurde vorher mit mehr; Technik
 ist also nicht die Grenze.
 
 Gemessen am 30. Dezember 2026 mit `npm run lastprobe`: Jeder simulierte Mensch geht die halbe Zeit umher, wendet sich zweimal
@@ -588,6 +589,30 @@ nicht, und der Rest der Seite merkt nichts.
 - Das Gerät schickt Wünsche, nie Orte; der Raum rechnet mit denselben Mauern und Toren wie das Spiel allein.
 - Nachrichten sind auf 160 Zeichen und 24 in der Sekunde begrenzt; wer nicht aufhört, wird getrennt. Verbinden kann man sich
   aus dem Browser nur von unserer Seite aus.
+
+### Die Nacht im Beit HaMoked
+
+Die zweite Art von Raum (`src/kern/rollen/mokedraum.js`; Dienstblatt »Nacht im Beit HaMoked«). Welche Art ein Raum ist, steht im Link:
+`#raum=…` ist die Nachtwache, `#moked=…` die Nacht im Beit HaMoked. Beide laufen auf demselben Server; was sie unterscheidet, steht in
+`src/netz/raumarten.js` (Server), `src/netz/spiegelarten.js` (Gerät) und `src/oberflaechen/erleben/raumart-….js` (Worte und Menüs).
+
+| Platz                            | Menschen | Quelle                                                          |
+| -------------------------------- | -------- | --------------------------------------------------------------- |
+| Junger Kohen, schläft am Boden   | 17       | Tamid 1:1; Middot 1:8; die Zahl ist Annahme                     |
+| Ältester des Beit Aw, auf Stufen | 4        | Tamid 1:1; Middot 1:8; die Zahl ist Annahme                     |
+| Der mit den Schlüsseln           | 1        | Middot 1:9: hebt die Platte, schließt von innen, schläft darauf |
+
+- Die Nacht dauert ungefähr sechs Minuten, die Uhr geht so lange schneller; vom Klopfen an geht sie wie sonst. Sind alle Menschen
+  untergetaucht, kommt der Memune bald: Wann genau, wusste ohnehin niemand (Tamid 1:2). An den Festen und an Jom Kippur früher (Joma 1:8).
+- Einer wacht zwischen den zwei Toren (Abaje, Tamid 26b); abgelöst wird »von Stunde zu Stunde« (Jachin zu Tamid 1:12). Wer nicht
+  will, muss nicht: Dann wacht einer vom Programm. Bestraft wird niemand.
+- Ehe er untergetaucht ist, betritt niemand den geweihten Teil (Middot 1:6; Joma 3:3); wer nicht untertaucht, lost nicht mit.
+- Das Los ist hier im Haus (Mefaresch, Piskei Tosafot, Jachin); die Rolle »Kohen« für einen allein zeigt es nach Rambam in der Gasit.
+- Tauchbad und Kleiderwechsel werden nicht gezeigt. Was mit einem geschieht, der in der Nacht unrein wird (Tamid 1:1), steht nur als Text im
+  Dienstblatt.
+- Am Schabbat und an Jom Kippur trägt niemand Fackeln (Rambam, Beit HaBechira 8:12).
+
+Gerechnet mit 22 Menschen: ein Schritt höchstens wenige Millisekunden, je Gerät im Mittel 0,5 bis 2 kB in der Sekunde.
 
 ## So arbeiten die Agenten
 

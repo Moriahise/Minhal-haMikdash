@@ -3,7 +3,6 @@
 // nach ebenso vielen Schritten sah, und ein Unterschied unauffällig ausgeglichen. Alle anderen zeigt er einen Augenblick später,
 // dafür ohne Rucken. Reine Rechnung; die Verbindung steht in leitung.js.
 import { SCHRITT, erzeugeKern, winkel } from '../kern/kern.js';
-import { AUFSEHER, lageImRaum } from '../kern/rollen/wachraum.js';
 import { BILDTAKT } from './protokoll.js';
 
 export const ICH = 'ich'; // so heißt die eigene Figur auf dem Gerät, wie in jeder anderen Rolle
@@ -16,8 +15,14 @@ const VERZUG = 3, // so viele Schritte hinter dem Server stehen die anderen, wen
   EGAL = { geht: 0.3, steht: 0.04 }, // kleinere Unterschiede bleiben
   RAST = 1000; // so lange (ms) zählt derselbe Knopf nur einmal
 
-/** @param sende (nachricht) => void: Liste nach protokoll.js */
-export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
+/**
+ * @param sende (nachricht) => void: Liste nach protokoll.js
+ * @param art Was für ein Raum es ist, aus SPIEGELART (spiegelarten.js):
+ *   lage(stand, meins, nr, figuren, ich)  was jetzt gerade geht
+ *   gefuehrt(ich, stand, meins)  ob gerade der Server die eigene Figur führt, etwa hinter den Fackeln her
+ *   zielLoest  true: Auch wer den Boden antippt, geht von da an selbst
+ */
+export function erzeugeSpiegel({ sende, art, jetzt = () => performance.now() }) {
   let lokal = null, // Kern der eigenen Figur
     ich = null, // wie sie beim Server heißt
     will = null,
@@ -55,7 +60,7 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
   // ---------- Empfangen ----------
   function setze(id, fest) {
     const e = andere.get(id) ?? { f: { id, x: 0, y: 0, z: 0, d: 0, vx: 0, vy: 0 }, spur: [] };
-    for (const k of ['rolle', 'prop', 'tut', 'haltung', 'mensch']) delete e.f[k];
+    for (const k of ['rolle', 'prop', 'tut', 'haltung', 'verborgen', 'mensch']) delete e.f[k];
     Object.assign(e.f, fest);
     andere.set(id, e);
     if (id === ich) uebertrage();
@@ -67,7 +72,7 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
     if (!lokal) return;
     const { f } = andere.get(ich),
       m = ist();
-    for (const k of ['rolle', 'prop', 'haltung']) f[k] === undefined ? delete m[k] : (m[k] = f[k]);
+    for (const k of ['rolle', 'prop', 'haltung', 'verborgen']) f[k] === undefined ? delete m[k] : (m[k] = f[k]);
     m.tut = f.tut ?? null;
   }
   function merke(e, nr, [x, y, z, d]) {
@@ -155,8 +160,7 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
     if (Math.hypot(...rest) > SPRUNG) versetze(s);
   }
   /** Führt gerade der Server meine Figur, etwa hinter den Fackeln her oder beim Auf- und Abgehen? */
-  const vomServer = () =>
-    ((ich === AUFSEHER && wache?.folgt) || !!meins?.pendelt || !!meins?.folgt) && gehtNr <= quittiert;
+  const vomServer = () => art.gefuehrt(ich, wache, meins) && gehtNr <= quittiert;
   const gefuehrt = () => gefuehrtSeit >= 4;
 
   function nimm(b) {
@@ -185,7 +189,7 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
       case 't':
         zustand.tore = b[1];
         lokal?.befehl({ art: 'tore', stand: b[1] });
-        Object.assign(will, { tore: b[1], h: b[2], iso: b[3], nr: nrDort() });
+        Object.assign(will, { tore: b[1], h: b[2], iso: b[3], gang: b[4] ?? 1, nr: nrDort() });
     }
   }
 
@@ -212,11 +216,11 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
       }
     }
   }
-  function schicke([art, ...werte], text) {
+  function schicke([was, ...werte], text) {
     marken.set(++zaehler, lokal.zustand.nr + 1);
     gesandt = { text, nr: schritte };
-    if (art === 'g') gehtNr = zaehler;
-    sende([art, zaehler, ...werte.filter((v) => v !== undefined).map((v) => +v.toFixed(2))]);
+    if (was === 'g' || (was === 'z' && art.zielLoest)) gehtNr = zaehler;
+    sende([was, zaehler, ...werte.filter((v) => v !== undefined).map((v) => +v.toFixed(2))]);
   }
   function spuele() {
     for (const n of aus.splice(0)) schicke(n, n[0]);
@@ -300,7 +304,6 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
     m.tut = tut;
     return ereignisse.splice(0);
   }
-  const jeMeins = () => (wache ? { ...wache, je: meins ? { [ich]: meins } : {} } : null);
 
   return {
     nimm,
@@ -334,10 +337,15 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
     },
     sage: (satz) => sende(['s', satz]),
     wechsle: (platz, posten = null) => sende(['r', platz, posten]),
-    /** Was jetzt gerade geht, siehe lageImRaum() */
+    /** Was jetzt gerade geht */
     get lage() {
-      const figuren = { ...zustand.figuren, [ich]: ist() };
-      return lageImRaum({ nr: anzeige, wache: jeMeins(), figuren }, ich);
+      return art.lage(...this.stand);
+    },
+    get stand() {
+      return [wache, meins, anzeige, { ...zustand.figuren, [ich]: ist() }, ich];
+    },
+    get meins() {
+      return meins;
     },
     /** { ich, code, schluessel, iso, … } aus dem Willkommen */
     get will() {
@@ -352,7 +360,7 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
     },
     /** Uhrzeit im Raum in Stunden */
     get uhr() {
-      return will.h + ((nrDort() - will.nr) * SCHRITT) / 3600;
+      return will.h + ((nrDort() - will.nr) * SCHRITT * (will.gang ?? 1)) / 3600;
     },
     /** Für Prüfungen: so viele Schritte zurück werden die anderen gerade gezeigt */
     get verzug() {

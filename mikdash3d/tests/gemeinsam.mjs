@@ -41,6 +41,8 @@ const TELEFON = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobil
   PC = { viewport: { width: 1280, height: 800 } };
 const skript = [],
   orte = new Set(); // womit sich die Seite verbindet
+/** TEIL=moked prüft nur die Nacht im Beit HaMoked, TEIL=wache nur die Nachtwache; so laufen sie nebeneinander. */
+const { TEIL } = process.env;
 async function oeffne(optionen, url, ohneServer = false) {
   const kontext = await browser.newContext({ ...optionen, permissions: ['clipboard-read', 'clipboard-write'] }),
     s = await kontext.newPage();
@@ -102,6 +104,57 @@ async function datenschutz(s, was, passt) {
   await s.keyboard.press('Escape');
   await pause(200);
 }
+async function ende() {
+  server.kill();
+  pruefe(
+    'die Seite spricht mit niemandem sonst',
+    [...orte].every((o) => /^127\.0\.0\.1:\d+$/.test(o)),
+    [...orte],
+  );
+  pruefe('keine Skriptfehler', !skript.length, skript);
+  await browser.close();
+  console.log(`\nGemeinsam: ${anzahl} Prüfungen, ${fehler} Fehler`);
+  process.exit(fehler ? 1 : 0);
+}
+// ---------- Die Nacht im Beit HaMoked ----------
+if (TEIL !== 'wache') {
+  const nachts = await starteServer({ PORT: '0', NACHT: '70', TAG: '2026-06-10' }),
+    e = await oeffne(PC, mitServer.replace(`:${port}`, `:${nachts.port}`));
+  await menue(e, 'im Beit HaMoked', 'Mit den Schlüsseln');
+  pruefe('ein Raum im Beit HaMoked', await bis(async () => /du bist allein/.test(await text(e, '.er-raum-wer'))), await text(e, '.er-aufgabe')); // prettier-ignore
+  pruefe('die Leiste nennt den Platz', await bis(async () => /Mit den Schlüsseln/.test(await text(e, '.bt-ort')), 3000), await text(e, '.bt-ort')); // prettier-ignore
+  const ort = await e.evaluate(() => location.href);
+  pruefe('der Link nennt die Art', /#moked=[A-Z2-9]{10}$/.test(ort), ort);
+  const f = await oeffne(TELEFON, ort);
+  pruefe('die Einladung sagt, wohin', /Nacht im Beit HaMoked eingeladen/.test(await text(f, '.er-was')), await text(f, '.er-was')); // prettier-ignore
+  await druecke(f, '.er-tat:not(.er-zweite)');
+  pruefe('beide sind im Haus', await bis(async () => /2 sind da/.test(await text(e, '.er-raum-wer')) && /2 sind da/.test(await text(f, '.er-raum-wer'))), await text(f, '.er-aufgabe')); // prettier-ignore
+  const uhr = (s) => s.evaluate(() => (P.e.sim.h + 12) % 24),
+    frueh = await uhr(e);
+  await pause(1000);
+  pruefe('die Uhr geht schneller', (await uhr(e)) - frueh > 0.03, [frueh, await uhr(e)]);
+  pruefe('und bei beiden gleich', Math.abs((await uhr(e)) - (await uhr(f))) < 0.15, [await uhr(e), await uhr(f)]);
+  // Beide drücken, was dasteht; der eine schließt die Tore, der andere taucht gleich unter.
+  const gesehen = { e: new Set(), f: new Set() },
+    TASTEN = ['Die Platte heben', 'Von innen schließen', 'Die Schlüssel zurücklegen', 'Untertauchen', 'Sich hinlegen', 'Ihm öffnen', 'Achtzig', 'Zwei Finger', 'Nach Osten', 'Mitgehen']; // prettier-ignore
+  const spiele = async (s, wer) => {
+    gesehen[wer].add(await lage(s));
+    await s.evaluate((tasten) => {
+      const k = [...document.querySelectorAll('.er-tat')].filter((k) => !k.hidden),
+        t = tasten.find((t) => k.some((b) => b.textContent === t));
+      if (t) k.find((b) => b.textContent === t).click();
+    }, TASTEN);
+  };
+  const bisLage = (was, ms) => bis(async () => (await Promise.all([spiele(e, 'e'), spiele(f, 'f')]), pause(150), gesehen.f.has(was)), ms); // prettier-ignore
+  pruefe('der eine schließt, der andere taucht unter', await bisLage('wartet', 60000), [...gesehen.f]);
+  pruefe('der Memune klopft, und es wird gelost', await bisLage('zaehlen', 90000), [...gesehen.f]);
+  pruefe('der eine hat beide Tore geschlossen', ['vor-riegel-1', 'vor-riegel-2', 'vor-platte-3'].every((l) => gesehen.e.has(l)), [...gesehen.e]); // prettier-ignore
+  pruefe('dann geht es in den Hof', await bisLage('runde', 60000), [...gesehen.f]);
+  await e.context().close();
+  await f.context().close();
+  nachts.kill();
+}
+if (TEIL === 'moked') await ende();
 // ---------- Ohne Server ändert sich nichts ----------
 {
   const s = await oeffne(PC, `${seite}?ansicht=erleben`, true);
@@ -326,12 +379,4 @@ await starteServer().then((k) => (server = k));
 await druecke(a, '.er-tat:not(.er-zweite)');
 pruefe('noch einmal versuchen geht', await bis(async () => /du bist allein/.test(await text(a, '.er-raum-wer'))), await text(a, '.er-aufgabe')); // prettier-ignore
 server.kill();
-pruefe(
-  'die Seite spricht mit niemandem sonst',
-  [...orte].every((o) => /^127\.0\.0\.1:\d+$/.test(o)),
-  [...orte],
-);
-pruefe('keine Skriptfehler', !skript.length, skript);
-await browser.close();
-console.log(`\nGemeinsam: ${anzahl} Prüfungen, ${fehler} Fehler`);
-process.exit(fehler ? 1 : 0);
+await ende();

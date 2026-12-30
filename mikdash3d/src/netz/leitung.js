@@ -23,6 +23,7 @@ export function grundsatz(warum, jetzt = new Date()) {
 
 /**
  * @param o.adresse wss://…
+ * @param o.weg Art des Raums in der Adresse, siehe WEGE in protokoll.js
  * @param o.eintritt () => [schluessel, platz, posten]
  * @param o.nimm (nachricht) => void
  * @param o.stand (stand, satz, warum) => void: 'da' | 'stockt' | 'unterbrochen' | 'aus'
@@ -30,6 +31,7 @@ export function grundsatz(warum, jetzt = new Date()) {
  */
 export function erzeugeLeitung({
   adresse,
+  weg = 'raum',
   code,
   eintritt,
   nimm,
@@ -89,7 +91,7 @@ export function erzeugeLeitung({
     clearTimeout(uhr);
     drin = false;
     stille = 0;
-    const w = (ws = new Verbindung(`${adresse}/raum/${code}`));
+    const w = (ws = new Verbindung(`${adresse}/${weg}/${code}`));
     w.onopen = () => w === ws && w.send(JSON.stringify(['da', FASSUNG, ...eintritt()]));
     w.onmessage = ({ data }) => {
       if (w !== ws) return;
