@@ -1271,6 +1271,7 @@ async function fahrplan(s, pruefe) {
   pruefe('was entfällt, nennt den Grund', liste.entfallen.length === 8 && liste.entfallen.every((l) => /Entfällt: .{10}/.test(l)), liste.entfallen); // prettier-ignore
   pruefe('der Vergleich der acht Opfer', liste.spalten === 9, liste.spalten);
   await s.locator('.er-fp li', { hasText: 'Makellosigkeit' }).locator('input').check();
+  await warte(s, 200); // der Kern nimmt den Befehl erst im nächsten Schritt an
   z = await planlage(s);
   pruefe('ankreuzen, ohne dass es weitergeht', z.getan.includes('mumim') && z.nr === 1, z);
   await s.locator('.er-fp-hin', { hasText: 'Zerikat HaDam' }).click();
