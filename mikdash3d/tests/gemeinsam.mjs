@@ -118,7 +118,7 @@ pruefe('man ist allein und hat einen Namen', /Schallum · du bist allein/.test(a
 pruefe('es ist Nacht, und alle gehen durch dasselbe Haus', await a.evaluate(() => P.e.sim.h > 0.4 && P.e.sim.h < 1 && P.a.mikdash.kammern === 'mischna')); // prettier-ignore
 pruefe(
   'die Leiste nennt den Posten',
-  /Gemeinsam · Tor Nikanor/.test(await text(a, '.bt-ort')),
+  await bis(async () => /Gemeinsam · Tor Nikanor/.test(await text(a, '.bt-ort')), 3000), // Die Leiste zieht etwas später nach.
   await text(a, '.bt-ort'),
 );
 await a.click('.er-raum-knopf:has-text("Einladen")');

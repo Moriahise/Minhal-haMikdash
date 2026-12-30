@@ -951,7 +951,7 @@ const rollenname = () =>
               : spiel.rolle === 'gemeinsam'
                 ? `Gemeinsam · ${raumplatz()}`
                 : spiel.rolle === 'einladung'
-                  ? 'Einladung'
+                  ? 'Gemeinsame Nachtwache'
                   : 'Isch Har HaBajit · Runde');
 function raumplatz() {
   const ich = raum?.spiegel.leute.find((l) => l.ich);
@@ -1071,7 +1071,7 @@ const ortsmenue = (knopf) =>
                       fahrplan: 'Fahrplan beenden',
                       mikwe: 'Mikwe verlassen',
                       gemeinsam: 'Raum verlassen',
-                      einladung: 'Einladung schließen',
+                      einladung: 'Schließen',
                     }[spiel.rolle] ?? 'Wache beenden',
                   unterzeile: /fahrplan|tamid/.test(spiel.rolle) ? 'deine Häkchen bleiben' : 'frei umhergehen',
                   gruppe: 'Rolle',
