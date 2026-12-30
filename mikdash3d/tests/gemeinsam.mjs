@@ -109,7 +109,7 @@ async function datenschutz(s, was, passt) {
   const l = await eintraege(s);
   pruefe('ohne eingetragenen Server kein Menüpunkt', !l.some((t) => /Gemeinsam/.test(t)) && l.some((t) => /Levi auf Wache/.test(t)), l.length); // prettier-ignore
   await s.keyboard.press('Escape');
-  await datenschutz(s, 'ohne Server steht im Datenschutz nichts von Räumen', (t) => /keine Cookies/.test(t) && !/Nachtwache/.test(t)); // prettier-ignore
+  await datenschutz(s, 'ohne Server steht im Datenschutz nichts von Räumen', (t) => /keine Cookies/.test(t) && /Kontakt/.test(t) && !/Nachtwache/.test(t)); // prettier-ignore
   await s.context().close();
 }
 // ---------- Raum eröffnen ----------

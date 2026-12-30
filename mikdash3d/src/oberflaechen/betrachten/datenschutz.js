@@ -3,9 +3,9 @@
 import { serveradresse } from '../../netz/adresse.js';
 import { modal } from '../../simulation/engine.js';
 
-/** Wer verantwortlich ist und wie man sie oder ihn erreicht. Trägt der Betreiber selbst ein; leer = Abschnitt fehlt. */
-const KONTAKT = '';
 const link = (text, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+/** Wie man den Betreiber erreicht; das bestimmt er selbst. Leer = Abschnitt fehlt. */
+const KONTAKT = `Fragen und Hinweise zur Seite: ${link('Meldung bei GitHub schreiben', 'https://github.com/Moriahise/Minhal-haMikdash/issues')}. Dafür braucht man dort ein Konto, und jeder kann die Meldung lesen; schreib also nichts Persönliches hinein.`;
 
 export function datenschutz() {
   const abschnitte = [
