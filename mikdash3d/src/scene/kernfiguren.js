@@ -3,6 +3,7 @@
 import { human3 } from './figuren3d.js';
 import { SCHRITT, winkel } from '../kern/kern.js';
 import { fackelflamme } from './fackel.js';
+import { schemel } from './schemel.js';
 
 const GROESSE = 1.13; // Mensch von 3½ Ellen, wie in mikdash/dienst.js
 const ERSTE = 8000; // Zahlen für die Darstellung, abseits aller Figuren aus dienst.js und tageslauf.js
@@ -30,19 +31,6 @@ export function bewegung(f, nr, u) {
   const [gehen, stehen] =
     [f.prop].flat().reduce((a, p) => a ?? TRAEGT[p], undefined) ?? (f.prop ? ['Carry', 'CarryIdle'] : ['Walk', 'Idle']);
   return { clip: geht ? gehen : stehen };
-}
-
-/** Dreibeiniger Schemel unter dem, der sitzt (setzen dürfen sich Wächter und Begleiter: Tamid 27a); d = Blickrichtung */
-export function schemel(m, x, y, z, d) {
-  const hinten = 0.12,
-    mx = x - Math.sin(d) * hinten,
-    my = y - Math.cos(d) * hinten;
-  m.cylinder(mx, my, z + 0.8, 0.4, 0.12, '#96734a', 14, 0.4);
-  for (let i = 0; i < 3; i++) {
-    const w = d + Math.PI + (i * 2 * Math.PI) / 3,
-      [s, c] = [Math.sin(w), Math.cos(w)];
-    m.beam([mx + s * 0.36, z, my + c * 0.36], [mx + s * 0.24, z + 0.82, my + c * 0.24], 0.09, '#7b5c39');
-  }
 }
 
 /** Merkt sich je Kern den vorletzten Schritt. nach() gehört hinter jeden Rechenschritt. */

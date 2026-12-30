@@ -86,7 +86,7 @@ import { ALTAR } from './masse.js';
 import { FLUEGELZEIT, hahnenruf, nikanorHeute, torzeiten } from './torzeiten.js';
 import { WACHT } from './wacht.js';
 import { DABEI } from '../kern/rollen/zug.js';
-import { schemel } from '../scene/kernfiguren.js';
+import { schemel } from '../scene/schemel.js';
 import {
   SCHALEN,
   amBoden,

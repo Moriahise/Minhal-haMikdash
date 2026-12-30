@@ -28,7 +28,7 @@ import { zeigeLehre } from './blutlehre.js';
 import { lage as geraetelage } from './geraete.js';
 import { POSTEN } from '../dienste/nachtwache.js';
 import { DABEI } from '../kern/rollen/zug.js';
-import { schemel } from '../scene/kernfiguren.js';
+import { schemel } from '../scene/schemel.js';
 import { ORTE } from '../dienste/schema.js';
 
 const K = 1.13; // Mensch von 3½ Ellen bei 3,1 Einheiten je Größe 1
