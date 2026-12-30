@@ -38,6 +38,8 @@
     "test:pilger": "node tests/pilger.mjs",
     "test:wache": "node tests/wache.mjs",
     "test:raum": "node tests/raum.mjs",
+    "test:spiegel": "node tests/spiegel.mjs",
+    "test:gemeinsam": "node tests/gemeinsam.mjs",
     "test:netz": "node tests/netz.mjs",
     "server": "node server/node.mjs",
     "lastprobe": "node werkzeuge/lastprobe.mjs",

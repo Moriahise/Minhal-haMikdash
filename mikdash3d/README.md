@@ -63,6 +63,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:testpilger` | läuft alle Böden ab: Mauern, Löcher, Hänger, Erreichbarkeit; findet eingebaute Fehler    |
 | `npm run test:wache`      | Nachtwache: beide Rollen, hundert Nächte, einschlafen, wecken, überspringen              |
 | `npm run test:raum`       | gemeinsame Nachtwache: eintreten, wachen, wecken, Abbruch, Wiederkehr, Missbrauch        |
+| `npm run test:spiegel`    | eigene Schritte sofort, Abgleich mit dem Server bei Verzögerung, andere Figuren weich    |
 | `npm run test:netz`       | derselbe Raum über echte Verbindungen; startet den Server selbst                         |
 | `npm run test:pilger`     | Pilgerweg: wer wohin darf, zehn Personen, rechts und links herum, nie über die Grenze    |
 | `npm run test:fahrplan`   | Fahrplan: alle Punkte belegt, für jedes Opfer, Mann und Frau zu Fuß abgelaufen           |
@@ -79,13 +80,14 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:bewegungen` | alle Figuren und Tiere: Lider, Aufwand; Schleifen ohne Sprung, keine gleitenden Füße     |
 | `npm run test:ton`        | berechnete Geräusche: Pegel, Richtung, Nachhall, Stille beim Ausschalten                 |
 | `npm run test:erleben`    | zu Fuß mit Tasten, Maus und Finger; Mauern, Stufen, Grenzen, Verlassen ohne Rest         |
+| `npm run test:gemeinsam`  | gemeinsame Nachtwache im Browser: drei Fenster, einladen, zusammen wachen, Abbruch       |
 | `npm run test:themen`     | jedes Bedienelement der klassischen Seite ist auch in Betrachten erreichbar              |
 | `npm run test:erklaerung` | Erklärkarte: Text und Quelle zu jedem Dienst, Ort und Raum                               |
 | `npm run test:zeit`       | Echtzeit, Mitlaufen mit Jerusalem, Zeitstufen                                            |
 | `npm run test:messen`     | Messseite, stellt danach alles zurück                                                    |
 | `npm run test:ort`        | Ort der Welt: Zahlen, Lage, zehn Heiligkeitsstufen                                       |
 
-Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `raum`, `netz`, `pilger`, `kohen`, `fahrplan`, `tamid`, `mitdienen`, `tag`, `mussaf`, `mikwen`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
+Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `raum`, `spiegel`, `netz`, `pilger`, `kohen`, `fahrplan`, `tamid`, `mitdienen`, `tag`, `mussaf`, `mikwen`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
 Dafür `PRUEFUNG=1 npx vite --port 5199` nehmen und nach Änderungen neu starten.
 
 Ohne Grafikkarte höchstens zwei Browserprüfungen zugleich laufen lassen, `test:zeit` allein.
@@ -110,7 +112,13 @@ Es läuft immer genau eine Oberfläche; umgeschaltet wird im Ansicht-Menü, die 
 
 Ein kleiner Server führt denselben Kern wie das Spiel allein. `src/netz/raum.js` ist ein Raum ohne Netz und Uhr,
 `src/netz/protokoll.js` beschreibt die Nachrichten, `server/` enthält je einen dünnen Anschluss. Gespeichert und
-mitgeschrieben wird nichts. Die Seite hat dafür noch keinen Menüpunkt (Paket 6.2).
+mitgeschrieben wird nichts. Allein geht alles weiter ohne Server.
+
+Im Browser: `src/netz/leitung.js` hält die Verbindung und stellt sie wieder her, `src/netz/spiegel.js` zeigt die eigenen
+Schritte sofort und gleicht sie mit dem Server ab, `src/oberflaechen/erleben/gemeinsam.js` zeigt Namen, Sätze und Einladung.
+Die Adresse des Servers steht in `src/netz/adresse.js`. **Solange sie leer ist, erscheint der Menüpunkt »Gemeinsame
+Nachtwache« nicht** (Paket 6.4). Auf dem eigenen Rechner geht es mit
+`http://127.0.0.1:5199/?ansicht=erleben&server=ws://127.0.0.1:8787`.
 
 Auf dem eigenen Rechner oder einer gemieteten Maschine; Einstellungen stehen am Anfang der Datei:
 

@@ -23,7 +23,8 @@ export const WORTE = {
   kommt: { he: 'הִנֵּה הוּא בָּא', de: 'Er kommt!' },
   danke: { he: 'תּוֹדָה', de: 'Danke.' },
   komm: { he: 'בּוֹא עִמִּי', de: 'Komm mit mir.' },
-  warte: { he: 'הַמְתֵּן', de: 'Warte einen Augenblick.' },
+  warte: { he: 'הַמְתֵּן', de: 'Warte!' },
+  nacht: { he: 'לַיְלָה טוֹב', de: 'Gute Nacht.' },
 };
 
 export const WARTET = 10, // Sekunden, die er auf Aufstehen und Gruß wartet …

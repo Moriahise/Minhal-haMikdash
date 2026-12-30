@@ -495,8 +495,20 @@ kommt also noch hinzu. Alle Bilder kamen alle 100 ms an, 99 % spätestens nach 1
 | 150      | 6,1 % / 8,7 %                              | 96 MB           | 24 Mbit/s          | 20 kB/s  | 180 je Sekunde            |
 
 Rechnen und Speicher sind also kein Hindernis, eng wird zuerst das Netz. »Cloudflare« heißt hier: dessen Laufzeitumgebung
-`workerd` auf unserem Rechner, nicht das wirkliche Rechenzentrum. Wie viele Figuren ein Telefon flüssig **zeichnet**, zeigt
-erst Paket 6.2.
+`workerd` auf unserem Rechner, nicht das wirkliche Rechenzentrum.
+
+**Zeichnen** (Paket 6.2, gemessen in der Stufe »Schnell«, alle stehen und gehen dicht beieinander am Tor Nikanor). Die
+Rechenzeit gilt für unseren Rechner; ein echtes Telefon steht noch aus:
+
+| Personen im Raum | Figuren insgesamt | Dreiecke je Bild | Rechenzeit je Bild | zum Vergleich, allein bei Tag |
+| ---------------- | ----------------- | ---------------- | ------------------ | ----------------------------- |
+| 1                | 24                | 304 000          | 6 ms               |                               |
+| 8                | 31                | 329 000          | 9 ms               | Werktag im Hof: 439 000       |
+| 50               | 73                | 578 000          | 8 ms               | Pessach im Hof: 534 000       |
+| 100              | 123               | 715 000          | 9 ms               |                               |
+
+Acht Personen zeichnen sich also leichter als ein gewöhnlicher Vormittag im Hof, fünfzig etwa so schwer wie Pessach. Ein
+Gerät, das den Tag flüssig zeigt, sollte daher auch eine Nacht mit dreißig bis fünfzig Personen schaffen.
 
 ### Anbieter
 

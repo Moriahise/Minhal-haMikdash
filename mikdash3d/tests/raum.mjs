@@ -72,7 +72,7 @@ function lies(t, text) {
       if (!f) t.unbekannt = b[2][i];
       else [f.x, f.y, f.z, f.d] = b[2].slice(i + 1, i + 5).map((v) => v / 100);
     }
-    for (let i = 0; i < b[3].length; i += 2) if (t.namen.get(b[3][i]) === z.ich) t.quittiert = b[3][i + 1];
+    for (let i = 0; i < b[3].length; i += 3) if (t.namen.get(b[3][i]) === z.ich) t.quittiert = b[3][i + 1];
   } else if (b[0] === 'f') {
     const [, i, id, fest] = b;
     t.namen.set(i, id);
@@ -382,6 +382,12 @@ abschnitt('Fünfzig auf einmal', () => {
   pruefe('fünfzig finden Platz: einundzwanzig auf Wache, die anderen leisten Gesellschaft', new Set(plaetze).size === 50 && plaetze.filter((i) => /^w/.test(i)).length === 21, plaetze.join()); // prettier-ignore
   const G = p.raum.kern.gelaende,
     f = Object.values(p.raum.kern.zustand.figuren);
+  const eng = f.filter((q) => q.id[0] === 'b' && f.some((r) => r !== q && r.id[0] !== 'f' && r.id !== AUFSEHER && Math.hypot(q.x - r.x, q.y - r.y) < 1)); // prettier-ignore
+  pruefe(
+    'und keiner in einem anderen',
+    !eng.length,
+    eng.map((q) => q.id),
+  );
   pruefe('keiner steht in einer Mauer', f.every((q) => !G.stoesst(q.x, q.y, q.z)), f.filter((q) => G.stoesst(q.x, q.y, q.z)).map((q) => q.id)); // prettier-ignore
 });
 console.log(`Raum: ${zahl} Prüfungen, ${fehler} Fehler`);

@@ -1,0 +1,221 @@
+// Der Spiegel auf dem Gerät gegen einen Raum mit verzögerter Leitung (npm run test:spiegel): Die eigene Figur geht sofort,
+// der Server ist derselben Meinung, die anderen bewegen sich ohne Rucken. Läuft ohne Netz und ohne Browser.
+import { GEHEN } from '../src/kern/kern.js';
+import { erzeugeGelaende } from '../src/kern/gelaende.js';
+import { ausweichen, baueWege } from '../src/kern/wege.js';
+import { AUFSEHER, POSTEN } from '../src/kern/rollen/wachraum.js';
+import { TORSTAND } from '../src/mikdash/tore.js';
+import { codeAusAdresse, einladung, serveradresse } from '../src/netz/adresse.js';
+import { FASSUNG, neuerCode } from '../src/netz/protokoll.js';
+import { erzeugeRaum } from '../src/netz/raum.js';
+import { ICH, erzeugeSpiegel } from '../src/netz/spiegel.js';
+
+let zahl = 0,
+  fehler = 0;
+const pruefe = (name, ja, mehr = '') => {
+  zahl++;
+  if (ja) return;
+  fehler++;
+  console.log('FEHLT', name, JSON.stringify(mehr)?.slice(0, 300));
+};
+const welten = new Map();
+const welt = (tore) => {
+  if (!welten.has(tore)) {
+    const g = erzeugeGelaende({ kammern: 'mischna', simcha: false, torOffen: TORSTAND[tore] });
+    let w;
+    for (const bau = baueWege(g); !w;) w = bau.next().value;
+    welten.set(tore, { g, w: { weg: (a, b) => w.weg(a, b), ausweichen } });
+  }
+  return welten.get(tore);
+};
+/** @param hin, zurueck Laufzeit in ms; streut = wie viel sie schwankt (die Reihenfolge bleibt, wie bei WebSocket) */
+function probe({ hin = 40, zurueck = 40, streut = 0 } = {}) {
+  let t = 0,
+    saat = 7;
+  const zufall = () => (saat = (saat * 16807) % 2147483647) / 2147483647;
+  const raum = erzeugeRaum({ code: neuerCode(), iso: '2026-06-10', jetzt: 0, startwert: 5 }),
+    leute = [];
+  const post = []; // { um, tu }
+  function lege(schlange, weg, tu) {
+    schlange.um = Math.max(schlange.um, t + weg + zufall() * streut);
+    post.push({ um: schlange.um, tu });
+  }
+  const p = {
+    raum,
+    leute,
+    dazu(platz, posten = null) {
+      const g = { kern: null, frueh: 0, ereignisse: [], bilder: [] },
+        [auf, ab] = [{ um: 0 }, { um: 0 }];
+      g.spiegel = erzeugeSpiegel({ sende: (b) => lege(auf, hin, () => g.weg.nimm(JSON.stringify(b), t)), jetzt: () => t }); // prettier-ignore
+      g.weg = raum.verbinde({ schliesse: (c) => (g.zu = c), sende: (x) => lege(ab, zurueck, () => x !== 'q' && g.spiegel.nimm(JSON.parse(x))) }, 0); // prettier-ignore
+      lege(auf, hin, () => g.weg.nimm(JSON.stringify(['da', FASSUNG, null, platz, posten]), t));
+      g.ich = () => g.kern.zustand.figuren[ICH];
+      g.dort = () => raum.kern.zustand.figuren[g.spiegel.will.ich];
+      leute.push(g);
+      return g;
+    },
+    laufe(s, je = () => {}) {
+      for (let i = 0; i < s * 20; i++) {
+        t += 50;
+        raum.takt(t);
+        for (let k = 0; k < post.length;) post[k].um <= t ? post.splice(k, 1)[0].tu() : k++;
+        for (const g of leute) {
+          if (!g.kern && g.spiegel.will)
+            g.kern = g.spiegel.kern({ gelaende: (o) => welt(o).g, wege: (o) => welt(o).w });
+          if (!g.kern) continue;
+          if (i % 200 === 0) g.weg.lebt(t);
+          const vor = Object.fromEntries(Object.values(g.kern.zustand.figuren).map((f) => [f.id, [f.x, f.y]]));
+          g.ereignisse.push(...g.kern.schritt());
+          g.weite = Object.fromEntries(Object.values(g.kern.zustand.figuren).map((f) => [f.id, vor[f.id] ? Math.hypot(f.x - vor[f.id][0], f.y - vor[f.id][1]) : 0])); // prettier-ignore
+        }
+        if (je(i) === true) return true;
+      }
+      return false;
+    },
+  };
+  return p;
+}
+const weit = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+for (const [name, netz] of [
+  ['schnell', { hin: 15, zurueck: 15 }],
+  ['gewöhnlich', { hin: 40, zurueck: 40, streut: 30 }],
+  ['Telefon unterwegs', { hin: 120, zurueck: 120, streut: 120 }],
+]) {
+  const p = probe(netz),
+    a = p.dazu('waechter', 4),
+    b = p.dazu('waechter', 5);
+  p.laufe(3);
+  pruefe(`${name}: beide sind da`, a.kern && b.kern);
+  const start = { ...a.ich() },
+    P = POSTEN[4];
+  // Hin und her mit ständig wechselnder Richtung, wie mit der Maus
+  let groesster = 0,
+    ruck = 0,
+    ruckAndere = 0;
+  a.kern.befehl({ art: 'gehe', wer: ICH, vx: GEHEN, vy: 0, d: 1.5 });
+  p.laufe(0.1);
+  pruefe(`${name}: man geht sofort los`, weit(a.ich(), start) > 0.05, weit(a.ich(), start));
+  p.laufe(14, (i) => {
+    const w = i * 0.05 + 1.5;
+    a.kern.befehl({ art: 'gehe', wer: ICH, vx: Math.sin(w) * GEHEN, vy: Math.cos(w) * GEHEN, d: w });
+    groesster = Math.max(groesster, a.spiegel.rest);
+    ruck = Math.max(ruck, a.weite[ICH]);
+    ruckAndere = Math.max(ruckAndere, b.weite[a.spiegel.will.ich] ?? 0);
+  });
+  pruefe(`${name}: der Server ist fast derselben Meinung`, groesster < 0.9, groesster);
+  pruefe(`${name}: kein Ruck bei der eigenen Figur`, ruck < 0.26, ruck);
+  pruefe(`${name}: der andere geht ohne Ruck`, ruckAndere > 0.05 && ruckAndere < 0.32, ruckAndere);
+  a.kern.befehl({ art: 'halt', wer: ICH });
+  p.laufe(3);
+  pruefe(`${name}: am Ende stehen beide Rechnungen am selben Ort`, weit(a.ich(), a.dort()) < 0.06, weit(a.ich(), a.dort())); // prettier-ignore
+  pruefe(`${name}: und beim anderen auch`, weit(b.kern.zustand.figuren.w4, a.dort()) < 0.02);
+  // Antippen, quer um Mauern
+  a.kern.befehl({ art: 'geheZu', wer: ICH, ziel: [P.x, P.y] });
+  p.laufe(40, () => !a.ich().auftrag);
+  p.laufe(2);
+  pruefe(`${name}: angetippt und angekommen`, weit(a.ich(), P) < 0.7 && weit(a.ich(), a.dort()) < 0.06, [weit(a.ich(), P), weit(a.ich(), a.dort())]); // prettier-ignore
+  // Gegen eine Mauer
+  a.kern.befehl({ art: 'gehe', wer: ICH, vx: -5, vy: 5, d: 0 });
+  p.laufe(5);
+  a.kern.befehl({ art: 'halt', wer: ICH });
+  p.laufe(3);
+  pruefe(`${name}: auch an der Mauer einig`, weit(a.ich(), a.dort()) < 0.06, weit(a.ich(), a.dort()));
+}
+// ---------- Wie viele Nachrichten ----------
+{
+  const p = probe(),
+    a = p.dazu('waechter', 4);
+  let n = 0;
+  p.laufe(2);
+  const nimm = a.weg.nimm;
+  a.weg.nimm = (...x) => (n++, nimm(...x));
+  p.laufe(10, (i) => void a.kern.befehl({ art: 'gehe', wer: ICH, vx: Math.sin(i / 9), vy: Math.cos(i / 9), d: i / 9 }));
+  pruefe('wer sich dreht, sendet höchstens fünfmal in der Sekunde', n >= 30 && n <= 55, n);
+  n = 0;
+  p.laufe(10, () => void a.kern.befehl({ art: 'gehe', wer: ICH, vx: 0.4, vy: 0, d: 1.5 }));
+  pruefe('wer geradeaus geht, alle zwei Sekunden', n >= 4 && n <= 7, n);
+  pruefe('und bleibt dabei nicht stehen', a.dort().vx > 0.3, a.dort().vx);
+  n = 0;
+  p.laufe(10, () => void a.kern.befehl({ art: 'halt', wer: ICH }));
+  pruefe('wer steht, schweigt', n <= 1, n);
+  for (let i = 0; i < 20; i++) a.kern.befehl({ art: 'wache', wer: ICH, was: 'setzen' });
+  p.laufe(1);
+  pruefe('ein Knopf zählt einmal', n <= 2 && a.ich().tut?.was === 'sitzen' && a.dort().tut?.was === 'sitzen', [n, a.ich().tut]); // prettier-ignore
+  pruefe('und die Lage kommt vom Raum', a.spiegel.lage.lage === 'sitzt' && a.spiegel.lage.knopf === 'aufstehen', a.spiegel.lage); // prettier-ignore
+  p.laufe(0.5);
+  a.kern.befehl({ art: 'wache', wer: ICH, was: 'aufstehen' });
+  p.laufe(3);
+  pruefe('aufgestanden', !a.ich().tut && a.spiegel.lage.lage === 'wacht', a.spiegel.lage);
+  a.spiegel.schaue(a.ich().d + 2);
+  p.laufe(1);
+  pruefe('die anderen sehen, wohin man schaut', Math.abs(a.dort().d - a.ich().d) < 0.05, [a.dort().d, a.ich().d]);
+}
+// ---------- Vom Server geführt: hinter den Fackeln her ----------
+{
+  const p = probe({ hin: 40, zurueck: 40, streut: 30 }),
+    c = p.dazu('aufseher'),
+    b = p.dazu('waechter', 3);
+  p.laufe(2);
+  pruefe('der Aufseher sieht die Aufforderung', c.spiegel.lage.knopf === 'folgen', c.spiegel.lage);
+  const ab = { ...c.ich() };
+  c.kern.befehl({ art: 'wache', wer: ICH, was: 'folgen' });
+  let ruck = 0,
+    hin = 0;
+  p.laufe(5, (i) => {
+    if (i < 10) return;
+    ruck = Math.max(ruck, c.weite[ICH]);
+    if (c.ich().auftrag?.art === 'geheZu') hin++;
+  });
+  pruefe('er geht mit, ohne Ruck', weit(ab, c.ich()) > 4 && ruck < 0.32, [weit(ab, c.ich()), ruck]);
+  pruefe('und der Blick geht mit', hin > 40, hin);
+  c.kern.befehl({ art: 'gehe', wer: ICH, vx: 0, vy: GEHEN, d: 0 });
+  ruck = 0;
+  p.laufe(2, () => void (ruck = Math.max(ruck, c.weite[ICH])));
+  pruefe('wer selbst geht, führt wieder selbst', !p.raum.kern.zustand.wache.folgt && ruck < 0.4, ruck);
+  c.kern.befehl({ art: 'halt', wer: ICH });
+  p.laufe(2);
+  pruefe('danach einig', weit(c.ich(), c.dort()) < 0.06, weit(c.ich(), c.dort()));
+  c.kern.befehl({ art: 'wache', wer: ICH, was: 'zur-naechsten' });
+  p.laufe(30, () => c.spiegel.lage.lage !== 'gehen');
+  pruefe('zur nächsten Wache versetzt', weit(c.ich(), c.dort()) < 1.5 && c.dort().id === AUFSEHER, weit(c.ich(), c.dort())); // prettier-ignore
+  // Platz wechseln
+  c.spiegel.wechsle('waechter', 9);
+  p.laufe(1);
+  pruefe('Platz wechseln versetzt einen', c.spiegel.will.ich === 'w9' && weit(c.ich(), POSTEN[9]) < 0.5, c.spiegel.will.ich); // prettier-ignore
+  pruefe('die alte Figur bleibt sichtbar, die eigene nicht doppelt', !!c.kern.zustand.figuren[AUFSEHER] && !c.kern.zustand.figuren.w9); // prettier-ignore
+  b.spiegel.sage('schalom');
+  p.laufe(1);
+  pruefe(
+    'man hört die anderen',
+    c.ereignisse.some((e) => e.art === 'sagt' && e.wer === 'w3' && e.satz === 'schalom'),
+  );
+  pruefe(
+    'sich selbst erkennt man',
+    b.ereignisse.some((e) => e.art === 'sagt' && e.wer === ICH),
+  );
+  pruefe('die Uhr läuft mit dem Raum', Math.abs(b.spiegel.uhr - p.raum.uhr) * 3600 < 0.4, (b.spiegel.uhr - p.raum.uhr) * 3600); // prettier-ignore
+  pruefe('wer da ist', b.spiegel.leute.length === 2 && b.spiegel.leute.filter((l) => l.ich).length === 1);
+}
+// ---------- Auf und ab gehen ----------
+{
+  const p = probe(),
+    a = p.dazu('waechter', 4);
+  p.laufe(2);
+  a.kern.befehl({ art: 'wache', wer: ICH, was: 'pendeln' });
+  let hoechstens = 0;
+  p.laufe(6, () => void (hoechstens = Math.max(hoechstens, weit(a.ich(), POSTEN[4]))));
+  pruefe('auf und ab gehen zeigt der Server', hoechstens > 1.5 || a.spiegel.lage.lage !== 'pendelt', [hoechstens, a.spiegel.lage]); // prettier-ignore
+}
+// ---------- Adresse ----------
+{
+  const von = (href) => new URL(href);
+  pruefe('auf der echten Seite gilt nur die eingetragene Adresse', serveradresse(von('https://moriahise.github.io/x/?server=ws://127.0.0.1:1')) === serveradresse(von('https://moriahise.github.io/x/'))); // prettier-ignore
+  pruefe('beim Entwickeln nur der eigene Rechner', serveradresse(von('http://127.0.0.1:5199/?server=ws://127.0.0.1:8787')) === 'ws://127.0.0.1:8787' && serveradresse(von('http://localhost/?server=wss://example.org')) === ''); // prettier-ignore
+  const code = neuerCode(),
+    link = einladung(code, von('https://moriahise.github.io/Minhal-haMikdash/3d/?ansicht=betrachten&messen=1#x'));
+  pruefe('Einladung und zurück', codeAusAdresse(new URL(link).hash) === code && link.includes('/3d/?ansicht=erleben#raum='), link); // prettier-ignore
+  pruefe('Unsinn ist keine Einladung', !codeAusAdresse('#raum=<b>') && !codeAusAdresse(''));
+}
+console.log(`Spiegel: ${zahl} Prüfungen, ${fehler} Fehler`);
+process.exit(fehler ? 1 : 0);

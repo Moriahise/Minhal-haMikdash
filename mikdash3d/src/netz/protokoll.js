@@ -3,11 +3,12 @@
 // Gerät → Raum
 //   ['da', FASSUNG, schluessel | null, platz, posten]   eintreten; platz aus PLAETZE, posten = Nummer oder null
 //   ['g', nr, vx, vy, d]  gehen (Ellen je Sekunde, Blick) · ['z', nr, x, y]  zu einem Ort gehen · ['h', nr, d]  anhalten
-//   ['w', was]  Knopf der Wache · ['s', satz]  ein fester Satz · ['r', platz, posten]  den Platz wechseln · 'p'  ich lebe noch
+//   ['w', was]  Knopf der Wache · ['s', satz]  ein fester Satz · ['r', platz, posten]  den Platz wechseln · 'p'  ich lebe noch · 'x'  ich gehe
 //   nr zählt die Bewegungsbefehle; der Raum nennt den letzten, den er ausgeführt hat.
 // Raum → Gerät
 //   ['will', { fassung, ich, schluessel, code, iso, h, nr, tore, wache, figuren: [[i, id, fest, x, y, z, d], …], leute, meins }]
-//   ['b', nr, [i, x, y, z, d, …], [i, befehl, …]]  Bild: wer sich bewegt hat (Hundertstel), und welcher Befehl ausgeführt ist
+//   ['b', nr, [i, x, y, z, d, …], [i, befehl, vor, …]]  Bild: wer sich bewegt hat (Hundertstel); welcher Befehl vor wie vielen
+//          Schritten ausgeführt wurde
 //   ['f', i, id, fest | null]  Was eine Figur trägt und tut; null = sie ist fort · ['n', wache]  Stand der Runde
 //   ['m', { muede, pendelt, gemeldet }]  nur für einen selbst · ['e', [ereignis, …]] · ['l', [[id, name, platz], …]]  wer da ist
 //   ['t', tore, h, iso]  Tore oder Tag haben gewechselt · ['nein', grund]  abgelehnt · 'q'  Antwort auf 'p'

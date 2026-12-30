@@ -42,7 +42,7 @@ function mensch(adresse) {
     } else if (b[0] === 'b') {
       if (m.letztes) m.abstand.push(jetzt - m.letztes);
       m.letztes = jetzt;
-      for (let i = 0; i < b[3].length; i += 2)
+      for (let i = 0; i < b[3].length; i += 3)
         if (b[3][i] === m.ich && offen.has(b[3][i + 1])) {
           m.quittung.push(jetzt - offen.get(b[3][i + 1]));
           offen.delete(b[3][i + 1]);

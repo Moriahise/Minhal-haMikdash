@@ -32,6 +32,19 @@ export function bewegung(f, nr, u) {
   return { clip: geht ? gehen : stehen };
 }
 
+/** Dreibeiniger Schemel unter dem, der sitzt (setzen darf sich der Wächter: Tamid 27a); d = Blickrichtung */
+function schemel(m, x, y, z, d) {
+  const hinten = 0.12,
+    mx = x - Math.sin(d) * hinten,
+    my = y - Math.cos(d) * hinten;
+  m.cylinder(mx, my, z + 0.8, 0.4, 0.12, '#96734a', 14, 0.4);
+  for (let i = 0; i < 3; i++) {
+    const w = d + Math.PI + (i * 2 * Math.PI) / 3,
+      [s, c] = [Math.sin(w), Math.cos(w)];
+    m.beam([mx + s * 0.36, z, my + c * 0.36], [mx + s * 0.24, z + 0.82, my + c * 0.24], 0.09, '#7b5c39');
+  }
+}
+
 /** Merkt sich je Kern den vorletzten Schritt. nach() gehört hinter jeden Rechenschritt. */
 export function erzeugeKernfiguren(kern) {
   const nummern = new Map();
@@ -67,6 +80,7 @@ export function erzeugeKernfiguren(kern) {
           geht = f.vx * f.vx + f.vy * f.vy > 0.02,
           zeigt = bewegung(f, kern.zustand.nr, u);
         if ([f.prop].flat().includes('fackel')) fackelflamme(netz, nummer(id), x, y, z, d, GROESSE, f.licht ?? 1);
+        if (zeigt.clip === 'Sit') schemel(netz, x, y, z, d);
         human3(
           netz,
           {

@@ -21,6 +21,11 @@ import { REGEL, REGELOPFER } from '../../daten/fahrplan-regel.js';
 import { REGALIM, regeltage, tagChagiga14 } from '../../simulation/regeltage.js';
 import { MIKWE, MIKWEN, SONST } from '../../daten/mikwen.js';
 import { DIENST, GANZE_TAGE, MITDIENEN, kapitelAm, naechsterTag } from '../../daten/mitdienen.js';
+import { waechterId } from '../../kern/rollen/wachraum.js';
+import { codeAusAdresse, einladung, serveradresse } from '../../netz/adresse.js';
+import { erzeugeLeitung } from '../../netz/leitung.js';
+import { neuerCode } from '../../netz/protokoll.js';
+import { erzeugeSpiegel } from '../../netz/spiegel.js';
 import { blaetterEintrag } from '../dienstblaetter.js';
 import { erzeugeMikwe } from '../../kern/rollen/mikwen.js';
 import { EIGEN } from '../../mikdash/mikwen.js';
@@ -53,6 +58,7 @@ import { dienstname, gezeigt, inDenMikdash, setzeBegleiter, setzeFolge, stelleUh
 import { wechsle } from '../rahmen.js';
 import { erzeugeFahrplanspiel, gemerkt, opfertag, punktzeit } from './fahrplan.js';
 import { erzeugeGang } from './gehen.js';
+import { PLATZNAME, erzeugeEinladung, erzeugeGemeinsam } from './gemeinsam.js';
 import { erzeugeKohenspiel, zeichneAsche } from './kohen.js';
 import { erzeugeMikwenbild, erzeugeMikwenspiel } from './mikwen.js';
 import { ORTE_ZU_FUSS } from './orte.js';
@@ -98,7 +104,7 @@ function eintrag(id) {
 }
 
 let gang = null,
-  spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }; rolle = 'levi' | 'isch' | 'pilger' | 'kohen' | 'fahrplan' | 'tamid' | 'mikwe', posten = Nummer, Person, Los, Opfer oder Ort
+  spiel = null, // läuft gerade eine Rolle: { rolle, posten, tafel }; rolle = 'levi' | 'isch' | 'gemeinsam' | 'einladung' | 'pilger' | 'kohen' | 'fahrplan' | 'tamid' | 'mikwe', posten = Nummer, Person, Los, Opfer oder Ort
   ton = null,
   torklang = null,
   huelle = null,
@@ -206,6 +212,204 @@ function beginneRolle(rolle, posten) {
     beende: () => beendeRolle(),
   });
 }
+// ---- Die Nachtwache zu mehreren: Nur hier gibt es eine Verbindung, und nur solange man im Raum ist ----
+
+const RAUM = 'minhal_3d_raum'; // nur für dieses Fenster: damit man nach dem Neuladen wieder an seinem Platz steht
+let raum = null; // { code, leitung, spiegel, kammern }
+function merkeRaum(wert) {
+  try {
+    if (wert) sessionStorage.setItem(RAUM, JSON.stringify(wert));
+    else sessionStorage.removeItem(RAUM);
+  } catch {
+    // ohne Speicher bekommt man nach dem Neuladen einen neuen Platz
+  }
+}
+function gemerkterRaum(code) {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(RAUM));
+    return r?.code === code ? r.schluessel : null;
+  } catch {
+    return null;
+  }
+}
+/** Die Einladung in der Adresszeile: Wer neu lädt oder sie abschreibt, kommt wieder hierher. */
+function schreibeAdresse(code) {
+  const u = new URL(location.href);
+  if (code) u.searchParams.set('ansicht', 'erleben');
+  u.hash = code ? `raum=${code}` : '';
+  try {
+    history.replaceState(history.state, '', u.href.replace(/#$/, ''));
+  } catch {
+    // Adresse nicht änderbar: Der Link steht trotzdem im Menü
+  }
+}
+/** Im Raum gilt eine Uhr für alle. */
+function stelleRaumzeit() {
+  const { iso } = raum.spiegel.will,
+    h = raum.spiegel.uhr;
+  if (sim.iso !== iso) setDay(iso, h);
+  stelleStunde(h);
+}
+function betrete(code, platz = 'waechter', posten = null) {
+  beendeRolle();
+  verlasse();
+  const adresse = serveradresse();
+  if (!adresse) return toast('Die gemeinsame Nachtwache ist noch nicht eingerichtet. Allein kannst du schon wachen.');
+  const spiegel = erzeugeSpiegel({ sende: (b) => leitung.sende(b) });
+  const leitung = erzeugeLeitung({
+    adresse,
+    code,
+    eintritt: () => [spiegel.will?.schluessel ?? gemerkterRaum(code), platz, posten],
+    nimm(b) {
+      if (b[0] === 'nein') return toast(b[1]);
+      spiegel.nimm(b);
+      if (b[0] === 'will') richteRaum();
+    },
+    stand(s, grund) {
+      if (raum?.leitung !== leitung) return;
+      if (s !== 'aus') return spiel?.rolle === 'gemeinsam' && spiel.tafel.stand(s);
+      merkeRaum(null);
+      if (grund) toast(grund);
+      beendeRolle();
+      verlasse();
+    },
+  });
+  raum = { code, leitung, spiegel, kammern: null };
+  toast('Verbinde mit dem Raum …');
+}
+/** Der Raum hat geantwortet: beim ersten Mal wird alles aufgebaut, danach nur der Platz gewechselt */
+function richteRaum() {
+  const { spiegel, code } = raum,
+    { schluessel, iso, tore } = spiegel.will;
+  merkeRaum({ code, schluessel });
+  if (spiel?.rolle === 'gemeinsam') return spiel.tafel.zeige();
+  if (spiel) return verlasse(); // inzwischen etwas anderes begonnen
+  setzeFolge(false);
+  inDenMikdash();
+  WACHT.kohen = 0;
+  raum.kammern = mikdash.kammern; // alle gehen durch dasselbe Haus
+  mikdash.kammern = 'mischna';
+  stelleRaumzeit();
+  const ruhe = ohneFeuer();
+  mikdash.tore = tore;
+  WACHT.spiel = view.ohneSchilder = true;
+  schreibeAdresse(code);
+  const tafel = erzeugeGemeinsam({
+    eltern: huelle.eltern,
+    spiegel,
+    gang: () => (spiel?.rolle === 'gemeinsam' ? gang : null),
+    ruhe,
+    ladeEin,
+  });
+  // Wer eine andere Rolle beginnt oder die Ansicht wechselt, verlässt damit den Raum.
+  const { entferne } = tafel;
+  tafel.entferne = () => (entferne(), verlasse());
+  spiel = { rolle: 'gemeinsam', posten: null, tafel, iso };
+  richteGang(null, {
+    kern: spiegel.kern,
+    figuren: [], // die eigene setzt der Spiegel ein
+    zeichne(netz, auge) {
+      if (ohneFeuer()) zeichneLichter(netz);
+      tafel.bild(auge);
+    },
+  });
+  const [, , d] = gang.ort;
+  gang.richte(d);
+  tafel.zeige();
+  toast(spiegel.leute.length > 1 ? 'Du bist im Raum.' : 'Der Raum ist offen. Lade andere ein.');
+}
+/** Trennt die Verbindung; der Platz wird sofort frei. */
+function verlasse() {
+  if (!raum) return;
+  const { leitung, kammern } = raum;
+  raum = null;
+  leitung.ende();
+  if (kammern) mikdash.kammern = kammern;
+  merkeRaum(null);
+  schreibeAdresse(null);
+}
+async function ladeEin() {
+  const url = einladung(raum.code),
+    angaben = { title: 'Gemeinsame Nachtwache', text: 'Wache mit mir im Beit HaMikdasch:', url };
+  if (GROB.matches && navigator.share)
+    try {
+      return await navigator.share(angaben);
+    } catch (e) {
+      if (e.name === 'AbortError') return;
+    }
+  try {
+    await navigator.clipboard.writeText(url);
+    toast('Der Link ist kopiert. Wer ihn öffnet, kommt in diesen Raum.');
+  } catch {
+    modal('Einladung', `<p>Diesen Link weitergeben:</p><p><a href="${url}">${url}</a></p>`);
+  }
+}
+function zeigeEinladung() {
+  const code = codeAusAdresse();
+  if (!code || !gang || raum?.code === code) return;
+  if (!serveradresse())
+    return toast('Die gemeinsame Nachtwache ist noch nicht eingerichtet. Allein kannst du schon wachen.');
+  if (gemerkterRaum(code)) return betrete(code);
+  beendeRolle();
+  const tafel = erzeugeEinladung({
+    eltern: huelle.eltern,
+    ja: () => betrete(code),
+    nein: () => (schreibeAdresse(null), beendeRolle()),
+  });
+  spiel = { rolle: 'einladung', posten: null, tafel };
+}
+const plaetzemenue = (wahl, belegt = () => false, jetzt = null) =>
+  Object.entries(PLATZNAME).map(([id, text]) => ({
+    text,
+    unterzeile: {
+      waechter: 'an einem der 21 Posten',
+      aufseher: belegt('isch') ? 'führt schon jemand' : 'du machst die Runde mit den Fackeln',
+      begleiter: 'bei einem Wächter sitzen (Tamid 27a)',
+    }[id],
+    gruppe: jetzt ? 'Platz wechseln' : 'Einen Raum eröffnen als',
+    aktiv: jetzt === id,
+    gesperrt: id === 'aufseher' && jetzt !== id && belegt('isch'),
+    wahl: () => jetzt !== id && wahl(id),
+  }));
+function raummenue(gehe) {
+  if (spiel?.rolle !== 'gemeinsam')
+    return [
+      ...plaetzemenue((platz) => betrete(neuerCode(), platz)),
+      {
+        text: 'Wie geht das?',
+        gruppe: 'Gut zu wissen',
+        handlung: true,
+        wahl: () =>
+          modal(
+            'Gemeinsame Nachtwache',
+            '<p>Du eröffnest einen Raum und gibst den Link weiter. Wer ihn öffnet, wacht mit dir in derselben Nacht. Ohne Link findet niemand den Raum.</p><p>Jeder bekommt den Namen eines Torhüters (I Chronik 9:17; 26:1–11). Es gibt kein Konto, nur feste Sätze zum Sagen, und gespeichert wird nichts. Geht der Letzte, ist der Raum fort.</p><p>Alle anderen Rollen laufen wie immer nur in deinem Browser.</p>',
+          ),
+      },
+    ];
+  const { leute, will } = raum.spiegel,
+    ich = leute.find((l) => l.ich);
+  return [
+    { text: 'Einladen', unterzeile: 'den Link zu diesem Raum weitergeben', gruppe: 'Dieser Raum', handlung: true, wahl: ladeEin }, // prettier-ignore
+    ...plaetzemenue((platz) => raum.spiegel.wechsle(platz), (id) => leute.some((l) => l.figur === id), ich?.platz), // prettier-ignore
+    { ...unterseite('Bestimmter Posten', '', gehe, 'raumposten', 'Platz wechseln'), unterzeile: 'dort wachen, wo du willst' }, // prettier-ignore
+    ...leute.map((l) => ({
+      text: l.ich ? `${l.name} (du)` : l.name,
+      unterzeile: l.platz === 'waechter' ? POSTEN[+l.figur.slice(1)].name : PLATZNAME[l.platz],
+      gruppe: `Wer da ist (${leute.length})`,
+      gesperrt: true,
+      aktiv: l.figur === will.ich,
+    })),
+  ];
+}
+const raumposten = () =>
+  GRUPPEN.flatMap(([gruppe, muster]) =>
+    POSTEN.flatMap((p, i) => {
+      if (!muster.test(p.id)) return [];
+      const da = raum?.spiegel.leute.find((l) => l.figur === waechterId(i));
+      return [{ text: p.name, unterzeile: da && !da.ich ? `hier wacht ${da.name}` : null, gruppe, gesperrt: !!da && !da.ich, aktiv: !!da?.ich, wahl: () => da || raum?.spiegel.wechsle('waechter', i) }]; // prettier-ignore
+    }),
+  );
+
 // ---- Rolle: der Weg des Pilgers ----
 
 const istJomKippur = () => plan.fest.code.includes('yk');
@@ -707,7 +911,15 @@ const rollenname = () =>
             ? `Mikwe · ${MIKWE.get(spiel.posten).name}`
             : spiel.rolle === 'levi'
               ? `Levi · ${POSTEN[spiel.posten].name}`
-              : 'Isch Har HaBajit · Runde');
+              : spiel.rolle === 'gemeinsam'
+                ? `Gemeinsam · ${raumplatz()}`
+                : spiel.rolle === 'einladung'
+                  ? 'Einladung'
+                  : 'Isch Har HaBajit · Runde');
+function raumplatz() {
+  const ich = raum?.spiegel.leute.find((l) => l.ich);
+  return !ich ? 'Nachtwache' : ich.platz === 'waechter' ? POSTEN[+ich.figur.slice(1)].name : PLATZNAME[ich.platz];
+}
 const GRUPPEN = [
   ['Tore des Tempelbergs', /^(chulda|schuschan|tadi|kiponos)/],
   ['Ecken des Tempelbergs', /^berg-/],
@@ -821,6 +1033,8 @@ const ortsmenue = (knopf) =>
                       tamid: 'Dienst beenden',
                       fahrplan: 'Fahrplan beenden',
                       mikwe: 'Mikwe verlassen',
+                      gemeinsam: 'Raum verlassen',
+                      einladung: 'Einladung schließen',
                     }[spiel.rolle] ?? 'Wache beenden',
                   unterzeile: /fahrplan|tamid/.test(spiel.rolle) ? 'deine Häkchen bleiben' : 'frei umhergehen',
                   gruppe: 'Rolle',
@@ -874,6 +1088,16 @@ const ortsmenue = (knopf) =>
             aktiv: spiel?.rolle === 'isch',
             wahl: () => beginneRolle('isch', 0),
           },
+          ...(serveradresse()
+            ? [
+                {
+                  ...unterseite('Gemeinsame Nachtwache', '', gehe, 'raum', 'Rolle'),
+                  unterzeile: raum
+                    ? 'einladen, Platz wechseln, wer da ist'
+                    : 'mit anderen in derselben Nacht, über einen Link',
+                },
+              ]
+            : []),
           {
             text: 'Zum Dienst',
             unterzeile: dienstname(gezeigt()),
@@ -955,6 +1179,8 @@ const ortsmenue = (knopf) =>
         ]),
       ),
       posten: { titel: () => 'Wo hältst du Wache?', inhalt: wachtposten },
+      raum: { titel: () => 'Gemeinsame Nachtwache', inhalt: raummenue },
+      raumposten: { titel: () => 'Wo willst du wachen?', zurueck: 'raum', inhalt: raumposten },
       kammern: { titel: () => 'Kammern', inhalt: kammermenue },
       mikwen: { titel: () => 'Mikwen', inhalt: mikwenmenue },
     },
@@ -1003,6 +1229,8 @@ function beginne(eltern) {
   ton.quelle('altar', { art: 'feuer', x: (ALTAR.x0 + ALTAR.x1) / 2, y: (ALTAR.y0 + ALTAR.y1) / 2, z: ALTAR.z + 10 });
   richteGang(offenerPlatz(zuletzt ?? ORTE_ZU_FUSS[0].ort));
   setzeBegleiter(geheZumDienst);
+  window.addEventListener('hashchange', zeigeEinladung);
+  zeigeEinladung();
 }
 const TIPPEN = ['pointerup', 'click', 'keydown'],
   weckeTon = () => {
@@ -1064,7 +1292,18 @@ function takt() {
     if (spiel) beendeRolle();
     return gang.los();
   }
-  if (spiel?.rolle === 'pilger') {
+  if (spiel?.rolle === 'gemeinsam') {
+    raum.spiegel.schaue(gang.ort[2]);
+    // Die Nacht ist für alle dieselbe; allein stellt sie niemand.
+    const verstellt = sim.iso !== raum.spiegel.will.iso || Math.abs(sim.h - raum.spiegel.uhr) > 0.05;
+    if (verstellt || Math.abs(sim.h - raum.spiegel.uhr) > 0.003 || !sim.running) {
+      if (verstellt && raum.spiegel.will.iso === spiel.iso) toast('In der gemeinsamen Nacht gilt eine Uhr für alle.');
+      spiel.iso = raum.spiegel.will.iso;
+      stelleRaumzeit();
+    }
+    spiel.tafel.zeige();
+  } else if (spiel?.rolle === 'einladung') spiel.tafel.zeige();
+  else if (spiel?.rolle === 'pilger') {
     // Nach jedem Abschnitt des Gesangs wirft sich das Volk nieder; das Bild weiß, wann.
     const blaest = verneige() > 0;
     if (blaest && !spiel.blaest) gang.pilger('tekia');
@@ -1139,6 +1378,8 @@ function takt() {
 }
 function ende() {
   clearTimeout(uhr);
+  window.removeEventListener('hashchange', zeigeEinladung);
+  verlasse();
   setzeBegleiter(null);
   loeseZuschauer();
   spiel?.tafel.entferne();

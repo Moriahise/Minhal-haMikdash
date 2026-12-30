@@ -365,6 +365,92 @@
   }
 }
 
+/* ---- Gemeinsame Nachtwache (gemeinsam.js): wer da ist, Einladung, feste Sätze, Namen über den Köpfen ---- */
+
+.er-raum {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: -2px -8px 2px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--ob-linie);
+}
+.er-raum-wer {
+  flex: 1;
+  padding-inline-start: 4px;
+  color: var(--ob-gold-hell);
+  font-size: 14px;
+  text-align: start;
+}
+.er-raum-knopf,
+.er-raum-knopf:hover,
+.er-wort,
+.er-wort:hover {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--ob-linie);
+  border-radius: 8px;
+  background: none;
+  color: var(--ob-text);
+  font: 15px/1.3 var(--ob-schrift);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.er-raum-knopf:hover,
+.er-raum-knopf[aria-expanded='true'],
+.er-wort:hover {
+  background: #ffffff14;
+}
+.er-raum-knopf:focus-visible,
+.er-wort:focus-visible {
+  outline: 2px solid var(--ob-gold-hell);
+  outline-offset: 1px;
+}
+.er-worte {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+  padding-block: 4px 8px;
+}
+/* Solange man einen Satz aussucht, tritt alles andere zurück. */
+.er-worte:not([hidden]) ~ * {
+  display: none;
+}
+.er-wort {
+  display: grid;
+  justify-items: center;
+}
+.er-namen {
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.er-namensschild {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  color: #f4efe2;
+  font: 14px/1.2 var(--ob-schrift);
+  text-shadow: 0 1px 3px #000;
+  white-space: nowrap;
+  will-change: transform;
+}
+.er-namensschild[hidden],
+.er-namensschild [hidden] {
+  display: none;
+}
+.er-namensschild span {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--ob-flaeche);
+  color: var(--ob-gold-hell);
+  font-size: 18px;
+  text-shadow: none;
+}
+
 /* ---- Fahrplan zum Abhaken (fahrplan.js): Zeile im Kasten und die ganze Liste ---- */
 
 .er-fp-kopf,

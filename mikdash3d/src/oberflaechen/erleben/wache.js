@@ -6,7 +6,7 @@ import { erzeugeAufgabe } from './aufgabe.js';
 import { TEXTE, erzeugeFolge } from './folgen.js';
 
 const q = (id) => blatt.ablauf.find((s) => s.id === id);
-const KNOEPFE = {
+export const KNOEPFE = {
   setzen: 'Hinsetzen',
   aufstehen: 'Aufstehen',
   gruessen: '»Schalom« sagen',
@@ -21,10 +21,10 @@ const KNOEPFE = {
   beenden: 'Wache beenden',
 };
 /** Leise Knöpfe: Man darf, muss aber nicht. */
-const LEISE = new Set(['setzen', 'ueberspringen']);
+export const LEISE = new Set(['setzen', 'ueberspringen']);
 
 /** Lage → was dort steht; o = { nah, name, w, levi, ruhe, wie, gang } */
-const LAGEN = {
+export const LAGEN = {
   antreten: () => ({ text: 'Du trittst deine Wache an.', quelle: 'Middot 1:1' }),
   // ----- Levi -----
   wacht: ({ gang }) => ({

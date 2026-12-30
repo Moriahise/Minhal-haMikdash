@@ -113,6 +113,7 @@ function zeichneGewand(netz, { x, y, z }) {
  * @param o.spiel Rolle zum Mitspielen: { figuren, regel, befehle, gelaende, wege, startwert } (kern/rollen/…)
  * @param o.spiel.folgt () => Stelle dessen, an dessen Platz man steht, oder null, wenn man selbst geht: { x, y, z, d, geht, prop,
  *   schau: [x, y, z] | null, neige, haltung, ruht }; ruht = die Uhr wartet, und wer losgehen will, darf (o.spiel.los)
+ * @param o.spiel.kern (angaben) => Kern: statt erzeugeKern(), wenn der Kern anderswo läuft
  * @param o.spiel.vor () => void: vor jedem Bild, stellt die Uhr
  * @param o.ereignis (e) => void: was im Kern geschehen ist
  * @param o.ton Geräusche (ton/index.js)
@@ -136,7 +137,8 @@ export function erzeugeGang(
 ) {
   const camera = mikdash.camera;
   let art = bauart();
-  const kern = erzeugeKern({
+  // Zu mehreren steht hier der Spiegel eines Raums (netz/spiegel.js); er sieht aus wie ein Kern.
+  const kern = (spiel?.kern ?? erzeugeKern)({
     gelaende: (tore) => (spiel?.gelaende ?? ((g) => g))(welt(art, tore).gelaende),
     wege: (tore) =>
       (spiel?.wege ?? ((w) => w))({ weg: (von, nach) => welt(art, tore).wege.weg(von, nach), ausweichen }),

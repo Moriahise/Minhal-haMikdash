@@ -17,7 +17,7 @@ export const GRENZEN = {
   jeSekunde: 24, // Nachrichten eines Geräts, im Mittel …
   vorrat: 60, // … und auf einmal
   wege: 3, // gesuchte Wege je Sekunde: Das Suchen ist das Teuerste, was man auslösen kann
-  stille: 50, // Sekunden ohne Lebenszeichen, dann gilt die Verbindung als tot
+  stille: 75, // Sekunden ohne Lebenszeichen, dann gilt die Verbindung als tot
   wiederkehr: 120, // so lange bleibt ein Platz für den frei, dessen Verbindung abriss
   aufseherRuht: 150, // tut der Isch Har HaBajit so lange nichts, führt ihn wieder das Programm
   gehtWeiter: 6, // ohne neuen Befehl bleibt stehen, wer geht: Vielleicht ist die Verbindung weg
@@ -41,6 +41,7 @@ function welt(tore, simcha) {
   }
   return welten.get(k);
 }
+const NIKANOR = POSTEN.findIndex((p) => p.id === 'nikanor');
 const c = (v) => Math.round(v * 100);
 const zahl = (v) => typeof v === 'number' && Number.isFinite(v);
 
@@ -73,6 +74,7 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
     nummern = new Map(), // Figur → kleine Zahl für die Bilder
     zuletzt = new Map(); // Figur → { x, y, z, d, fest } wie zuletzt gesendet
   let naechste = 0,
+    neue = [], // eben vergebene Plätze neben Wächtern, bis die Figuren mit dem nächsten Schritt dort stehen
     wacheText = '',
     ereignisse = [],
     gesendet = 0; // Zeichen, für die Messung
@@ -138,12 +140,27 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
   /** Freier Posten: der gewünschte, sonst einer, dessen Nachbarn auch Menschen sind, damit man einander sieht */
   function freierPosten(wunsch) {
     if (wunsch !== null) return vergeben(waechterId(wunsch)) ? null : waechterId(wunsch);
-    const nikanor = POSTEN.findIndex((p) => p.id === 'nikanor');
     for (let i = 0; i < POSTEN.length; i++) {
-      const id = waechterId((nikanor + i) % POSTEN.length);
+      const id = waechterId((NIKANOR + i) % POSTEN.length);
       if (!vergeben(id)) return id;
     }
     return null;
+  }
+  /** Platz neben einem Wächter, abwechselnd rechts und links, dann weiter vorn; wo schon jemand steht, der nächste */
+  function beiWaechter(nr) {
+    const p = POSTEN[nr],
+      alle = Object.values(kern.zustand.figuren);
+    let ort;
+    for (let i = 0; i < 60; i++) {
+      const s = (i % 2 ? -1 : 1) * (2 + 1.7 * (Math.floor(i / 2) % 4)),
+        vor = 0.6 + 1.8 * Math.floor(i / 8);
+      ort = kern.gelaende.frei(p.x + Math.sin(p.d) * vor + Math.cos(p.d) * s, p.y + Math.cos(p.d) * vor - Math.sin(p.d) * s); // prettier-ignore
+      const [x, y] = ort,
+        eng = alle.some((f) => Math.hypot(f.x - x, f.y - y) < 1.3) || neue.some((n) => Math.hypot(n[0] - x, n[1] - y) < 1.3); // prettier-ignore
+      if (!eng) break;
+    }
+    neue.push(ort);
+    return [...ort, Math.atan2(p.x - ort[0], p.y - ort[1])];
   }
   /** Setzt jemanden an einen Platz. @returns Grund, wenn es nicht geht */
   function setze(t, platz, posten) {
@@ -164,13 +181,9 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
       kern.befehl({ art: 'lass', wer: id });
       if (id === AUFSEHER) kern.befehl({ art: 'wache', wer: id, was: 'antreten' });
     } else {
-      const p = POSTEN[nr ?? POSTEN.findIndex((q) => q.id === 'nikanor')],
-        reihe = leute.size,
-        s = ((reihe % 7) - 3) * 1.7,
-        vor = 3 + Math.floor(reihe / 7) * 1.6;
-      const [x, y] = kern.gelaende.frei(p.x + Math.sin(p.d) * vor + Math.cos(p.d) * s, p.y + Math.cos(p.d) * vor - Math.sin(p.d) * s); // prettier-ignore
+      const [x, y, d] = beiWaechter(nr ?? NIKANOR);
       id = 'b' + t.id;
-      kern.befehl({ art: 'dazu', figur: { id, rolle: 'leviguard', steuert: t.id, x, y, d: p.d + Math.PI } });
+      kern.befehl({ art: 'dazu', figur: { id, rolle: 'leviguard', steuert: t.id, x, y, d } });
     }
     Object.assign(t, {
       figur: id,
@@ -222,6 +235,11 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
     }
     t.neu = true; // willkommen geheißen wird nach dem nächsten Schritt, wenn die Figur wirklich da ist
   }
+  /** Merkt sich, welcher Befehl mit welchem Schritt ausgeführt wird: Danach gleicht das Gerät seine eigene Rechnung ab. */
+  function zaehle(t, nr) {
+    t.befehl = nr | 0;
+    t.befehlAb = kern.zustand.nr + 1;
+  }
   /** Darf jetzt noch eine Nachricht kommen? Ein Eimer, der sich mit der Zeit wieder füllt */
   function schoepfe(t, jetzt, was = 'eimer', je = G.jeSekunde, voll = G.vorrat) {
     const e = (t[was] ??= { rest: voll, ab: jetzt });
@@ -234,6 +252,7 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
   function nimm(t, text, jetzt) {
     t.gehoert = jetzt;
     if (text === 'p') return an(t, 'q');
+    if (text === 'x') return void (t.schliesse(1000), trenne(t, false));
     if (!schoepfe(t, jetzt)) return ++t.zuviel > 200 ? t.schliesse(4002) : undefined;
     let b;
     try {
@@ -251,16 +270,16 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
       case 'g':
         if (!zahl(b[2]) || !zahl(b[3]) || !zahl(b[4])) break;
         t.geht = jetzt;
-        t.befehl = nr | 0;
+        zaehle(t, nr);
         return kern.befehl({ art: 'gehe', wer, vx: b[2], vy: b[3], d: b[4] });
       case 'z':
         if (!zahl(b[2]) || !zahl(b[3])) break;
-        t.befehl = nr | 0;
+        zaehle(t, nr);
         t.geht = 0;
         if (schoepfe(t, jetzt, 'wegeimer', G.wege, G.wege)) kern.befehl({ art: 'geheZu', wer, ziel: [b[2], b[3]] });
         return;
       case 'h':
-        t.befehl = nr | 0;
+        zaehle(t, nr);
         t.geht = 0;
         kern.befehl({ art: 'halt', wer });
         if (zahl(b[2])) kern.befehl({ art: 'schau', wer, d: b[2] });
@@ -326,6 +345,7 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
         }
       }
     }
+    neue = [];
     for (const e of kern.schritt()) if (MELDENSWERT.has(e.art)) ereignisse.push(e);
   }
   let toreNeu = false;
@@ -351,8 +371,10 @@ export function erzeugeRaum({ code, iso, jetzt, startwert = 1, stunde = BEGINN, 
       else zuletzt.set(f.id, { fest, s });
     }
     for (const t of leute.values())
-      if (t.figur && !t.neu && t.befehl !== t.quittiert) quittungen.push(nummer(t.figur), (t.quittiert = t.befehl));
-    if (bewegt.length || quittungen.length) alle(['b', z.nr, bewegt, quittungen]);
+      if (t.figur && !t.neu && t.befehl !== t.quittiert)
+        quittungen.push(nummer(t.figur), (t.quittiert = t.befehl), z.nr - t.befehlAb);
+    // Einmal in der Sekunde auch, wenn alle stehen, damit die Uhr des Geräts mitläuft
+    if (bewegt.length || quittungen.length || z.nr % 20 === 0) alle(['b', z.nr, bewegt, quittungen]);
     const w = z.wache && JSON.stringify(oeffentlich(z.wache));
     if (w && w !== wacheText) alle(['n', oeffentlich(z.wache)]);
     wacheText = w;
