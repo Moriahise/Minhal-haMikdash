@@ -54,7 +54,7 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
     Object.assign(e.f, fest);
     andere.set(id, e);
     if (id === ich) uebertrage();
-    else zustand.figuren[id] = e.f;
+    else if (e.spur.length) zustand.figuren[id] = e.f;
     return e;
   }
   /** Was der Server über die eigene Figur sagt; den Ort rechnet das Gerät selbst. */
@@ -70,6 +70,10 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
     // Dazwischen stand sie still.
     if (alt && alt.nr < nr - BILDTAKT) e.spur.push({ ...alt, nr: nr - BILDTAKT });
     e.spur.push({ nr, x: x / 100, y: y / 100, z: z / 100, d: d / 100 });
+    // Wer neu kommt, wird erst angekündigt und bekommt mit dem nächsten Bild seinen Ort; vorher ist er nicht zu sehen.
+    if (alt || e.f.id === ich) return;
+    Object.assign(e.f, { x: x / 100, y: y / 100, z: z / 100, d: d / 100 });
+    zustand.figuren[e.f.id] = e.f;
   }
   function willkommen(w) {
     will = w;
@@ -255,7 +259,7 @@ export function erzeugeSpiegel({ sende, jetzt = () => performance.now() }) {
       fehlt = ziel - anzeige;
     anzeige += Math.abs(fehlt) > 40 ? fehlt : fehlt > 1 ? 2 : fehlt < 0 ? 0 : 1;
     zustand.nr = anzeige;
-    for (const [id, e] of andere) if (id !== ich) zeige(e);
+    for (const [id, e] of andere) if (id !== ich && e.spur.length) zeige(e);
 
     const m = ist(),
       { tut } = m;

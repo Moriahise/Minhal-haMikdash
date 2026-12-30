@@ -175,9 +175,13 @@ await menue(c, 'Gemeinsame Nachtwache', 'Isch Har HaBajit');
 pruefe('ein Mensch führt die Runde', await bis(async () => /Isch Har HaBajit/.test(await text(c, '.bt-ort')) && (await lage(c)) === 'gehen'), await lage(c)); // prettier-ignore
 const wo = (await kern(c)).figuren.ich;
 await c.click('.er-tat:not(.er-zweite)');
-await pause(2500);
-const dann = (await kern(c)).figuren.ich;
-pruefe('er folgt den Fackeln', Math.hypot(dann.x - wo.x, dann.y - wo.y) > 2, [wo, dann]);
+// Er lässt den Fackeln erst einen Vorsprung.
+let dann = wo;
+const folgt = await bis(async () => {
+  dann = (await kern(c)).figuren.ich;
+  return Math.hypot(dann.x - wo.x, dann.y - wo.y) > 2;
+});
+pruefe('er folgt den Fackeln', folgt, [wo, dann, await lage(c)]);
 await a.click('.bt-ort');
 await a.locator('.ob-menue:not([inert]) .ob-eintrag', { hasText: 'Gemeinsame Nachtwache' }).first().click();
 await pause(300);

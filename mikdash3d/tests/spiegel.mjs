@@ -207,6 +207,24 @@ for (const [name, netz] of [
   p.laufe(6, () => void (hoechstens = Math.max(hoechstens, weit(a.ich(), POSTEN[4]))));
   pruefe('auf und ab gehen zeigt der Server', hoechstens > 1.5 || a.spiegel.lage.lage !== 'pendelt', [hoechstens, a.spiegel.lage]); // prettier-ignore
 }
+// ---------- Angekündigt, aber noch ohne Ort ----------
+{
+  const p = probe(),
+    a = p.dazu('waechter', 4);
+  p.laufe(2);
+  const nr = p.raum.kern.zustand.nr;
+  a.spiegel.nimm(['f', 900, 'b77', { rolle: 'leviguard', mensch: true }]);
+  a.spiegel.nimm(['l', [...a.spiegel.leute.map((l) => [l.figur, l.name, l.platz]), ['b77', 'Akuw', 'begleiter']]]);
+  a.kern.schritt(); // ein Bild genau dazwischen
+  pruefe('wer noch keinen Ort hat, ist noch nicht zu sehen', !a.kern.zustand.figuren.b77);
+  a.spiegel.nimm(['b', nr + 1, [900, 17600, 38000, 0, 0], []]);
+  const f = a.kern.zustand.figuren.b77;
+  pruefe('dann steht er gleich am rechten Ort', f?.x === 176 && f.y === 380, f);
+  a.kern.schritt();
+  a.spiegel.nimm(['f', 900, 'b77', null]);
+  a.kern.schritt();
+  pruefe('und geht wieder', !a.kern.zustand.figuren.b77);
+}
 // ---------- Adresse ----------
 {
   const von = (href) => new URL(href);
