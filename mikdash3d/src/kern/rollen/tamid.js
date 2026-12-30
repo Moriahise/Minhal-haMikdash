@@ -7,21 +7,25 @@ import { schritteFuer } from '../../daten/tamid.js';
 import { mitZugang } from '../zugang.js';
 
 export const ICH = 'ich';
+/** Woran man einen getanen Schritt erkennt: An einem ganzen Tag kommt dieselbe Handlung am Morgen und am Nachmittag vor. */
+export const kennung = (s) => s.kennung ?? s.id;
 /** Beginnt der nächste Schritt desselben Kohen so bald, geht man mit ihm weiter, ohne dass das Bild dunkel wird. */
 const GLEICH = 2.5;
 const SUCHE = 1800, // so lange nach dem Beginn eines Dienstes wird sein Plan gesucht; »suche« am Schritt sagt es anders
   WEITE = 20;
 
 /** Zu welcher Sekunde des Tages ein Plan (handlung.js) an der Stelle »bei« ist, oder null */
-export function stelleIm(plan, { n, clip, nachClip, k = 0, i, zeit, halt = 0 }) {
+export function stelleIm(plan, { n, clip, nachClip, k = 0, i, zeit, posten, halt = 0 }, ab = -Infinity) {
   const vorbei = nachClip && plan.teile.find((g) => g.s.clip === nachClip);
   const t = vorbei
     ? vorbei.t0 + vorbei.dauer
     : i !== undefined
       ? plan.teile.at(i)?.t0
-      : clip
-        ? plan.teile.filter((g) => g.s.clip === clip)[k]?.t0
-        : plan.zeit[n ?? zeit];
+      : posten !== undefined // wo der Isch Har HaBajit auf seiner Runde stehen bleibt
+        ? plan.teile.find((g) => g.s.posten === posten && g.t0 >= ab)?.t0
+        : clip
+          ? plan.teile.filter((g) => g.s.clip === clip)[k]?.t0
+          : plan.zeit[n ?? zeit];
   return t === undefined ? null : t + halt;
 }
 
@@ -65,7 +69,7 @@ export function erzeugeTamid({
         halt = !stand?.plan
           ? null
           : !bei.jetzt
-            ? stelleIm(stand.plan, bei)
+            ? stelleIm(stand.plan, bei, ab)
             : stand.geht || standVon(nach, ab + s + 1)?.geht
               ? null
               : ab + s;
@@ -78,7 +82,7 @@ export function erzeugeTamid({
   const gibt = (n) => n >= 0 && n < schritte.length && !!zeit(n);
   /** Der nächste offene Schritt; danach der erste, der noch fehlt; −1, wenn alles getan ist */
   function naechster() {
-    const offen = (n) => !z.getan[schritte[n].id] && gibt(n);
+    const offen = (n) => !z.getan[kennung(schritte[n])] && gibt(n);
     for (let n = z.nr + 1; n < schritte.length; n++) if (offen(n)) return n;
     return schritte.findIndex((_, n) => offen(n));
   }
@@ -125,7 +129,7 @@ export function erzeugeTamid({
       }
       if (z.phase === 'wartet') return halt;
       if (z.phase === 'tut' && t >= ende) {
-        z.getan[schritte[z.nr].id] = true;
+        z.getan[kennung(schritte[z.nr])] = true;
         melde('getan', { nr: z.nr });
         const n = naechster();
         if (n >= 0 && schliesstAn(n, t)) betrete(n, t);
@@ -156,7 +160,7 @@ export function erzeugeTamid({
         case 'weiter': // den Rest der Handlung nicht abwarten
           if (z.phase !== 'tut' && z.phase !== 'danach') return false;
           if (z.phase === 'tut') {
-            z.getan[s.id] = true;
+            z.getan[kennung(s)] = true;
             melde('getan', { nr: z.nr });
           }
           fertig(t);
@@ -169,8 +173,8 @@ export function erzeugeTamid({
           return true;
         case 'haken':
           if (!schritte[wert]) return false;
-          if (z.getan[schritte[wert].id]) delete z.getan[schritte[wert].id];
-          else z.getan[schritte[wert].id] = true;
+          if (z.getan[kennung(schritte[wert])]) delete z.getan[kennung(schritte[wert])];
+          else z.getan[kennung(schritte[wert])] = true;
           return true;
       }
       return false;

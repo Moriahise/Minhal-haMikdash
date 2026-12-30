@@ -4,6 +4,7 @@
 // Belegt sind Ort, Reihenfolge und Zahl der Dienenden (Stelle jeweils am Abschnitt). ANNAHME sind überall: die Dauer der
 // einzelnen Handlungen, die genauen Wege, aus welcher Kammer jemand kommt und wohin er danach geht. Schechita und
 // Blutdienst geschehen wirklich, wie die Mischna sie beschreibt; Orte und Zeichnung stehen in blutdienst.js.
+import { gaeste } from './gaeste.js';
 import { addDays, mussafVon, tagesplan } from '../simulation/kalender.js';
 import { schedule, sunlight } from '../simulation/tagesablauf.js';
 import {
@@ -2227,6 +2228,7 @@ function regulaererTag(t, feier) {
   lieder.forEach((g) => gesang(g));
   const chalil = w.chalil;
   leviim(K.zug - 2, lieder.at(-1).ende + 3, lieder, chalil);
+  const chor = [[K.zug + 14, lieder.at(-1).ende + 3]]; // so lange stehen die Levi’im auf dem Duchan
   if (mussafLied) {
     // Zum Lied des Mussaf treten sie wieder auf den Duchan.
     gesang(mussafLied, false);
@@ -2323,6 +2325,7 @@ function regulaererTag(t, feier) {
   glieder(zug2, zug2Bis);
   if (lied2) {
     gesang(lied2);
+    chor.push([K2.zug + 14, lied2.ende + 3]);
     if (!pessach.length) leviim(K2.zug - 2, lied2.ende + 3, [lied2], chalil);
   }
   if (pessach.length) {
@@ -2367,6 +2370,13 @@ function regulaererTag(t, feier) {
       feier || yomTov,
       torzeiten(t.iso).gruppen.map((g) => g.map((h) => h * f + t.v)),
     );
+  });
+  const { hof } = torzeiten(t.iso);
+  gaeste({
+    hof: hof * f + t.v,
+    dunkel: sunlight(t.iso).set * f + t.v,
+    lesen: [lied.ende + 30, max(lied.ende + 60, S.schir.a + 1500)],
+    singen: chor,
   });
   return { S, omerzeit, feuerAb: lied2 ? lied2.ende : K2.fertig + 20, frei, chalil };
 }

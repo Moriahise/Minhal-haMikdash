@@ -65,6 +65,8 @@ const TEILE = {
   'Tamid Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: tamidTelefon },
   Mitdienen: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: mitdienen },
   'Mitdienen Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: mitdienenTelefon },
+  'Ganzer Tag': { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: ganzerTag },
+  'Ganzer Tag Telefon': { optionen: { viewport: { width: 390, height: 844 }, ...TELEFON }, ablauf: ganzerTagTelefon },
   Festtage: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: festtage(0, 12) },
   Sukkot: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: festtage(12, 18) },
   Tischri: { optionen: { viewport: { width: 1280, height: 800 } }, ablauf: festtage(18) },
@@ -1719,6 +1721,85 @@ async function mitdienenTelefon(s, pruefe) {
   await eintrag(s, 'beenden').click();
   await warte(s, 500);
   pruefe('Beenden räumt alles weg', !(await s.$('.er-fp')) && !(await s.$('.er-hand')));
+}
+// ---------- Ein ganzer Tag aus einer Rolle ----------
+async function ganzerTag(s, pruefe) {
+  await waehleRolle(s, 'Ein ganzer Tag', 'Levi · Wächter am Tor', 'Von vorn');
+  let z = await morgen(s);
+  pruefe('Torhüter: beginnt um Mitternacht vor Nikanor', z.h < 0.1 && z.ort[0] > 188 && z.zahl === '0 von 9', z);
+  pruefe('die Leiste nennt den Tag', /Tag · Levi · Wächter am Tor/.test(await s.locator('.bt-ort').textContent()));
+  // Von Frage zu Frage, bis das Kapitel wechselt
+  const antworte = async (zweite) => {
+    await bisMorgen(s, 'frage');
+    await druecke(s, zweite);
+    await bisMorgen(s, 'tut', 'danach');
+  };
+  await antworte(true); // »Weil man in der Asara nicht sitzt«
+  await druecke(s);
+  await s.waitForFunction(() => /Isch Har HaBajit/.test(document.querySelector('.er-fp-titel').textContent));
+  await antworte(false); // »Aufstehen und Schalom alecha sagen«
+  const zuvor = await s.evaluate(() => P.e.sim.h);
+  await s.evaluate(() => {
+    P.blende = null;
+    new MutationObserver((l) => {
+      for (const n of l.flatMap((q) => [...q.addedNodes])) if (n.className === 'er-kapitel') P.blende = n.textContent;
+    }).observe(document.querySelector('.er-aufgabe').parentElement, { childList: true, subtree: true });
+  });
+  await druecke(s);
+  await s.waitForFunction(() => /geschlossenen Tor/.test(document.querySelector('.er-fp-titel').textContent));
+  z = await morgen(s);
+  pruefe('im Dunkeln stehen Kapitel und Stunde', /Öffnen5:04 Uhr/.test(await s.evaluate(() => P.blende)), await s.evaluate(() => P.blende)); // prettier-ignore
+  pruefe('und Stunden sind vergangen', z.h - zuvor > 4 && z.zahl === '2 von 9', z);
+  pruefe('die Schrift ist wieder weg', await sobald(s, () => !document.querySelector('.er-kapitel')));
+  await s.click('.er-fp-kopf');
+  pruefe('die Liste nennt zu jedem Kapitel die Stunde', (await s.locator('.er-fp-uhr').allTextContents()).join() === '0:01 Uhr,5:04 Uhr,6:52 Uhr,20:30 Uhr', await s.locator('.er-fp-uhr').allTextContents()); // prettier-ignore
+  await s.click('.er-fp-zu');
+  // Der Tag des Kohen: ein anderer Schabbat als Werktag, dieselbe Handlung morgens und nachmittags einzeln abgehakt
+  await waehleRolle(s, 'Ein ganzer Tag', 'Kohen am Altar', 'Das zweite Lamm');
+  z = await morgen(s);
+  pruefe('Kohen: beginnt beim gewählten Kapitel am Nachmittag', /Lamm holen/.test(z.titel) && z.h > 15, z);
+  const haken = await s.evaluate(() => {
+    const reihen = [...document.querySelectorAll('.er-fp li')].filter((l) => /Schechita$/.test(l.querySelector('.er-fp-name').textContent)); // prettier-ignore
+    reihen[0].querySelector('input').click();
+    return [reihen.length, ...reihen.map((l) => l.querySelector('input').checked)];
+  });
+  await warte(s, 300);
+  pruefe('Schechita am Morgen und am Nachmittag sind zwei Schritte', haken[0] >= 2 && haken[1] && !haken.at(-1), haken);
+  pruefe('jeder Tag merkt sich seinen eigenen Stand', await s.evaluate(() => JSON.parse(localStorage.minhal_3d_tag_kohen).getan.join() === 'tamid/schechita' && !!localStorage.minhal_3d_tag_torhueter)); // prettier-ignore
+  await s.evaluate(() => P.e.setDay('2026-06-13', 10));
+  await warte(s, 500);
+  await s.click('.bt-ort');
+  await eintrag(s, 'Ein ganzer Tag').click();
+  await warte(s, 200);
+  pruefe('Maamad am Schabbat: heute nicht', /heute nicht/.test(await eintrag(s, 'Jisrael im Maamad').innerText()));
+  await eintrag(s, 'Kohen am Altar').click();
+  await warte(s, 200);
+  pruefe('Schabbat: Mussaf und Wechsel der Wachen, kein zweites Lamm', (await eintrag(s, 'Der Mussaf').count()) === 1 && (await eintrag(s, 'Wechsel der Wachen').count()) === 1 && (await eintrag(s, 'Das zweite Lamm').count()) === 0); // prettier-ignore
+  await eintrag(s, 'Zurück').click();
+  await warte(s, 200);
+  await eintrag(s, 'Jisrael im Maamad').click();
+  await warte(s, 200);
+  await eintrag(s, 'Zum nächsten Tag').click();
+  await s.waitForFunction(() => /Das Tor geht auf/.test(document.querySelector('.er-fp-titel')?.textContent));
+  pruefe('ein Knopf führt zum Sonntag', await s.evaluate(() => P.e.sim.iso === '2026-06-14'));
+}
+async function ganzerTagTelefon(s, pruefe) {
+  for (const [id, name, anzahl] of [
+    ['tag-maamad', 'Jisrael im Maamad', 14],
+    ['tag-saenger', 'Levi · Sänger', 12],
+    ['tag-torhueter', 'Levi · Wächter am Tor', 9],
+    ['tag-ketoret', 'Kohen des Ketoret', 24],
+  ]) {
+    await waehleRolle(s, 'Ein ganzer Tag', name, 'Von vorn');
+    const r = await alleSchritte(s, id),
+      hand = await alleHaende(s, id);
+    pruefe(`${name}: alle Schritte im Bild und belegt`, r.n === anzahl && !r.aus.length, r);
+    pruefe(`${name}: Hände ohne Fehler`, hand.n === r.n * 5 && !hand.aus.length, hand);
+  }
+  await waehleRolle(s, 'Ein ganzer Tag', 'Kohen am Altar', /Die Nacht(?!wache)/);
+  pruefe('Kohen: in der Nacht am Feuer', await bisMorgen(s, 'frage'), await morgen(s));
+  const z = await morgen(s);
+  pruefe('oben auf dem Altar, nach dem Schließen der Tore', z.h > 20.4 && z.ort[2] >= 23, z);
 }
 // ---------- Schabbat, Rosch Chodesch, Pessach und Schawuot ----------
 const FESTTAG = { 'mussaf-schabbat': ['Mussaf am Schabbat', 12, '2026-06-13'], 'lechem-hapanim': ['Lechem HaPanim', 6, '2026-06-13'], 'mussaf-rosch-chodesch': ['Mussaf an Rosch Chodesch', 12, '2026-06-15'], 'pessach-reihe': ['Kohen · Korban Pessach', 9, '2027-04-21'], 'pessach-jisrael': ['Jisrael · Mein Pessach', 6, '2027-04-21'], 'mussaf-pessach': ['Kohen · Mussaf an Pessach', 12, '2027-04-22'], 'omer-schnitt': ['Bote des Beit Din', 6, '2027-04-22'], 'omer-darbringung': ['Kohen · Omer', 19, '2027-04-23'], 'mussaf-schawuot': ['Kohen · Mussaf an Schawuot', 12, '2027-06-11'], 'brote-backen': ['Kohen · Die zwei Brote backen', 8, '2027-06-10'], 'schte-halechem': ['Kohen · Schte HaLechem', 8, '2027-06-11'], bikkurim: ['Jisrael · Bikkurim', 7, '2027-06-13'], 'mussaf-sukkot': ['Kohen · Mussaf an Sukkot', 12, '2026-09-26'], 'nisuch-hamajim': ['Kohen · Nissuch HaMajim', 2, '2026-09-26'], 'goldenes-fass': ['Kohen · das goldene Fass', 4, '2026-09-25'], arawa: ['Kohen · Arawa', 3, '2026-09-27'], 'beit-haschoewa': ['Kohen · Beit HaSchoewa', 3, '2026-09-26'], 'mussaf-schemini-azeret': ['Kohen · Mussaf an Schemini Azeret', 12, '2026-10-03'], 'mussaf-rosch-haschana': ['Kohen · Mussaf an Rosch HaSchana', 12, '2026-09-12'], 'schofar-rosch-haschana': ['Kohen · Schofar an Rosch HaSchana', 4, '2026-09-12'], 'helfer-jom-kippur': ['Kohen · an der Seite des Kohen Gadol', 6, '2026-09-21'], 'segan-jom-kippur': ['Segan an Jom Kippur', 4, '2026-09-21'], 'isch-iti': ['Der Beauftragte · der Bock für die Wüste', 4, '2026-09-21'] }; // prettier-ignore

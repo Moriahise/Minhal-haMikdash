@@ -193,6 +193,18 @@ function zuege(netz, name) {
   });
   return zug;
 }
+/** Knaben haben denselben Kopf, aber keinen Bart: je Ecke des Haars, ob sie zu Bart oder Schnurrbart gehört */
+const bartecken = (netz) => ruhe(netz).orte.map(([, y, z]) => y < 1.62 && z > 0.005);
+function ohneBart(g, bart) {
+  const fertig = new THREE.BufferGeometry(),
+    alt = g.index.array,
+    neu = [];
+  for (let i = 0; i < alt.length; i += 3)
+    if (!(bart[alt[i]] || bart[alt[i + 1]] || bart[alt[i + 2]])) neu.push(alt[i], alt[i + 1], alt[i + 2]);
+  Object.assign(fertig.attributes, g.attributes);
+  fertig.setIndex(neu);
+  return fertig;
+}
 // Vier Fassungen je Figur: 0 ganz nah, 0,5 nah, 1 mittel, 2 fern. Die Datei enthält 0 und 1; die anderen beiden entstehen
 // daraus, die halbe erst, wenn jemand sie braucht. Zelle: Körperhöhe geteilt durch diese Zahl.
 const HALB = 80,
@@ -294,7 +306,10 @@ class Modell {
     for (const n of netze) {
       const art = n.name.replace('_LOD1', '');
       if (mensch && ['haut', 'haar', 'lid', 'auge'].includes(art))
-        this.eigen.set(n, { aZug: zuege(n, art), ...(art === 'lid' ? { aLid: lider(n) } : {}) });
+        this.eigen.set(n, {
+          aZug: zuege(n, art),
+          ...(art === 'lid' ? { aLid: lider(n) } : art === 'haar' ? { bart: bartecken(n) } : {}),
+        });
     }
     for (const clip of gltf.animations) {
       const n = Math.max(2, Math.round(clip.duration * Math.min(BILDER, 120 / clip.duration)) + 1),
@@ -335,6 +350,7 @@ class Modell {
     if (this.hatFern)
       for (const t of this.teile.filter((t) => t.stufe === 0))
         this.teile.push({ ...t, g: null, voll: t.g, stufe: 0.5 });
+    for (const t of this.teile.filter((t) => t.bart)) this.teile.push({ ...t, g: null, mitBart: t });
   }
   zelle(teiler) {
     return MODEL_CONFIG[this.name].hoehe / this.masstab / this.einheit / teiler;
@@ -373,7 +389,7 @@ class Modell {
       m.normalMap = haarkleid();
       m.normalScale.setScalar(0.6);
     }
-    const { aZug, aLid } = this.eigen.get(n) ?? {};
+    const { aZug, aLid, bart } = this.eigen.get(n) ?? {};
     if (aLid) {
       g.setAttribute('aLid', new THREE.BufferAttribute(aLid, 4));
       m.defines = { ...m.defines, MIT_AUGEN: 1 };
@@ -387,6 +403,7 @@ class Modell {
     return {
       augen: !!aLid,
       zuege: !!aZug,
+      bart, // nur am Haar; mitBart = dieses Teil ist die Fassung ohne Bart
       g,
       m,
       roh,
@@ -411,7 +428,9 @@ class Modell {
   }
   mesh(t, n) {
     if (t.platz >= n) return t.mesh;
-    t.g ??= vergroebert(t.voll, this.zelle(HALB));
+    const feste = (q) => (q.g ??= vergroebert(q.voll, this.zelle(HALB)));
+    if (t.mitBart) t.g ??= ohneBart(feste(t.mitBart), t.bart);
+    else feste(t);
     if (t.mesh) {
       this.gruppe.remove(t.mesh);
       t.mesh.dispose();
@@ -458,7 +477,7 @@ class Modell {
   }
   zeichne(liste) {
     for (const t of this.teile) {
-      const hat = (a) => !t.prop || a.geraet.includes(t.prop),
+      const hat = (a) => (t.prop ? a.geraet.includes(t.prop) : !t.bart || !!a.jung === !!t.mitBart),
         l = liste.filter((a) => a.imBild && (!this.hatFern || a.stufe === t.stufe) && hat(a));
       t.bild = l.length;
       if (t.stufe >= 1 || !this.hatFern)

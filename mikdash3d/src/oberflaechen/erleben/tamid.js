@@ -8,6 +8,8 @@ import { merkeKlang } from './torklang.js';
 import { ECHTZEIT, sim } from '../../simulation/engine.js';
 import { neu, schreibe, setze, zeichen } from '../betrachten/hilfen.js';
 import { erzeugeAufgabe } from './aufgabe.js';
+import { kennung } from '../../kern/rollen/tamid.js';
+import { kapitelAm, schlussAm } from '../../daten/mitdienen.js';
 
 /** Der gemerkte Stand: { nr, getan: [Kennungen], selbst } oder null */
 export function gemerkterDienst({ speicher }) {
@@ -27,6 +29,7 @@ function merke(speicher, w) {
 }
 /** Zeit zum Lesen, wenn es von selbst weitergeht */
 const lesezeit = (s) => 3 + (s.text.length + s.spruch.length * 0.5 + (s.de?.length ?? 0)) * 0.06;
+const KAPITELBLENDE = 1.6; // Sekunden, bis es zwischen zwei Kapiteln eines ganzen Tages dunkel ist
 const VERSTELLT = 20; // Sekunden: Weicht die Uhr so weit ab, hat jemand sie gestellt.
 const mitQuelle = (s) => (s.annahme ? `${s.quelle} · Annahme: ${s.annahme}` : s.quelle);
 
@@ -40,7 +43,8 @@ const mitQuelle = (s) => (s.annahme ? `${s.quelle} · Annahme: ${s.annahme}` : s
  */
 export function erzeugeTamidspiel({ eltern, dienst, kern, gang, stelle, ton, selbst = false, jetzt, beende }) {
   const { schritte, z } = kern,
-    { KAPITEL, SCHLUSS } = dienst;
+    KAPITEL = kapitelAm(dienst, sim.iso),
+    SCHLUSS = schlussAm(dienst, sim.iso);
   const titel = neu('b', 'er-fp-titel'),
     zaehler = neu('span', 'er-fp-zahl'),
     kopf = neu('button', 'er-fp-kopf', titel, zaehler),
@@ -82,12 +86,35 @@ export function erzeugeTamidspiel({ eltern, dienst, kern, gang, stelle, ton, sel
     if (art === 'getan') speichere();
     if (art === 'sprung') {
       dunkel = true;
-      aufgabe.blende(() => {
-        dunkel = false;
-        beginne(z.ziel);
-        zeige();
-      }, 0.5);
+      // An einem ganzen Tag liegen zwischen zwei Kapiteln oft Stunden: Im Dunkeln steht, wohin und in welche Stunde es geht.
+      const neues = dienst.ganzerTag && schritte[z.ziel].kapitel !== s().kapitel;
+      if (neues) uebergang(z.ziel);
+      aufgabe.blende(
+        () => {
+          dunkel = false;
+          beginne(z.ziel);
+          zeige();
+        },
+        neues ? KAPITELBLENDE : 0.5,
+      );
     }
+  }
+  /** Name und Stunde des nächsten Kapitels über dem dunklen Bild */
+  function uebergang(n) {
+    const k = KAPITEL.find((q) => q.nr === schritte[n].kapitel),
+      he = neu('span', 'er-kapitel-he', k.he);
+    he.lang = 'he';
+    he.dir = 'rtl';
+    const el = neu('div', 'er-kapitel', he, neu('b', '', k.name), neu('span', '', `${stunde(n)} Uhr`));
+    el.setAttribute('role', 'status');
+    el.style.setProperty('--dauer', `${KAPITELBLENDE * 2.4}s`);
+    eltern.append(el);
+    setTimeout(() => el.remove(), KAPITELBLENDE * 2400);
+  }
+  /** Uhrzeit eines Schritts, »5:04« */
+  function stunde(n) {
+    const t = Math.max(0, kern.zeit(n).halt);
+    return `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60).padStart(2, '0')}`;
   }
   function tue(was) {
     if (was === 'beenden') return beende();
@@ -135,6 +162,10 @@ export function erzeugeTamidspiel({ eltern, dienst, kern, gang, stelle, ton, sel
       hh.lang = 'he';
       hh.dir = 'rtl';
       h.append(hh);
+      if (dienst.ganzerTag) {
+        const n = schritte.findIndex((q, i) => q.kapitel === k.nr && kern.gibt(i));
+        if (n >= 0) h.append(neu('span', 'er-fp-uhr', `${stunde(n)} Uhr`));
+      }
       schritte.forEach((q, n) => {
         if (q.kapitel !== k.nr) return;
         const haken = neu('input'),
@@ -159,7 +190,7 @@ export function erzeugeTamidspiel({ eltern, dienst, kern, gang, stelle, ton, sel
     }
     const leeren = neu('button', 'er-fp-leeren', 'Alle Häkchen löschen');
     leeren.onclick = () => {
-      schritte.forEach((q, n) => z.getan[q.id] && kern.tue('haken', n));
+      schritte.forEach((q, n) => z.getan[kennung(q)] && kern.tue('haken', n));
       speichere();
       zeige();
     };
@@ -174,7 +205,7 @@ export function erzeugeTamidspiel({ eltern, dienst, kern, gang, stelle, ton, sel
   }
   function malListe() {
     reihen.forEach(({ li, haken }, n) => {
-      const an = !!z.getan[schritte[n].id],
+      const an = !!z.getan[kennung(schritte[n])],
         hier = n === z.nr && z.phase !== 'ende';
       if (haken.checked !== an) haken.checked = an;
       li.classList.toggle('er-fp-hier', hier);
@@ -193,7 +224,7 @@ export function erzeugeTamidspiel({ eltern, dienst, kern, gang, stelle, ton, sel
 
   function zeige() {
     const q = s(),
-      getan = schritte.filter((p) => z.getan[p.id]).length,
+      getan = schritte.filter((p) => z.getan[kennung(p)]).length,
       frage = q.frage;
     schreibe(titel, z.phase === 'ende' ? dienst.schluss : q.titel);
     schreibe(zaehler, `${getan} von ${schritte.length}`);

@@ -262,7 +262,7 @@ Jedes Paket endet mit der Freigabe für `main`.
 | 5.5   | Je Korban ein Dienstblatt       | Ola, Chatat (Finger an die vier Hörner), Ascham, Schelamim und Toda mit Tenufa, Mincha mit Hagascha und Kemiza, Nesachim, Geflügel mit Melika; Blut im Haus an Jom Kippur (Kodesch HaKodaschim bleibt verhüllt) (Sewachim 5–6; Menachot; Joma 5); Marken und Kasse (Schekalim 5)                                                                                                                               |
 | 5.5 b | Ketoret herstellen              | zehn Schritte nach den Seiten des Auftraggebers (Keritot 6a–b; Rambam, Klei HaMikdasch 2): wiegen, Ziporen abreiben und einlegen, einzeln stoßen mit Ruf, mischen, Zusätze, nachstoßen; Waage und Mörser in der Asara, nicht im Obergemach; Lehrtafel mit 368 Feldern; Verbotshinweis; Unterlagen sind da                                                                                                      |
 | 5.6   | Festopfer                       | alle Feste mit ihrem Ablauf nach dem Katalog des Auftraggebers (`unterlagen/`, 95 Positionen): a Schabbat und Rosch Chodesch, b Pessach mit Omer und Pessach Scheni, c Schawuot, d Sukkot und Schemini Azeret, e Rosch HaSchana und Jom Kippur, f Opfer der Pilger. Setzt 5.5 voraus; Einzelheiten in `PLAN.md`, »Festopfer«                                                                                   |
-| 5.7   | Ein ganzer Tag je Rolle         | Testlauf über den Tag, Leistungsrunde                                                                                                                                                                                                                                                                                                                                                                          |
+| 5.7   | Ein ganzer Tag je Rolle         | Fertig: fünf Tage (Kohen am Altar, Kohen des Ketoret, Sänger, Wächter am Tor, Jisrael im Maamad), an jedem Tag des Jahres aus den vorhandenen Diensten zusammengesetzt; Testlauf über den Tag, Leistungsrunde                                                                                                                                                                                                  |
 
 **Stand 26. Dezember 2026:** 5.1, 5.2 und 5.3 a sind fertig und live. Neu dazu: 5.3 b, 5.3 d und 5.5 b nach dem
 Auftrag vom selben Tag; Einzelheiten und Quellen in [`PLAN.md`](PLAN.md), »Geräte, Wasser, Mikwen und Ketoret«. 5.3 b kommt vor
@@ -330,8 +330,20 @@ Nacht.
 **Zuletzt** 5.6 f (29. Dezember 2026): die Opfer der Pilger. Vier Fahrpläne (`daten/fahrplan-regel.js`) auf dem Unterbau des
 Fahrplans aus 5.3 b, Wahl von Fest und Tag im Menü, Kind, goldener Tisch, Gäste, Mazzot und Sukka (`mikdash/opfergang.js`,
 `mikdash/unterkunft.js`), Dienstblatt `opfer-der-pilger`. `tests/fahrplan.mjs` geht alle vier zu Fuß ab und prüft die Tage der drei
-Feste in vierzehn Jahren; `tests/erleben.mjs` prüft das Menü und drei der Fahrpläne auf dem Telefon. Damit ist 5.6 fertig. Als
-Nächstes 5.7, ein ganzer Tag je Rolle.
+Feste in vierzehn Jahren; `tests/erleben.mjs` prüft das Menü und drei der Fahrpläne auf dem Telefon. Damit ist 5.6 fertig. Danach
+kam 5.7, ein ganzer Tag je Rolle.
+
+**5.7** (30. Dezember 2026): Ein Tag besteht aus den Diensten, die es schon einzeln gibt, und 23 neuen Schritten dazwischen. Welche
+Teile an welchem Tag dazugehören, steht als Liste in `daten/ganzer-tag.js`; zusammengesetzt wird sie in `daten/mitdienen.js`
+(`setzeZusammen`). Damit dieselbe Handlung am Morgen und am Nachmittag einzeln abgehakt werden kann, hat jeder Schritt eine
+`kennung`. Der Mann des Maamad, der lehrende Sänger und die Knaben am Duchan (`mikdash/gaeste.js`) erscheinen nur, solange man
+ihren Tag lebt. Zwischen zwei Kapiteln steht im Dunkeln, wohin und in welche Stunde es geht. `tests/tag.mjs` prüft an rund dreißig Tagen,
+dass jeder Schritt nach dem davor liegt, am rechten Ort und belegt ist.
+
+**Leistungsrunde zu 5.7:** Die Uhr des Tages zu rechnen kostet je Bild rund 1 bis 4 ms, auch zur vollsten Stunde. Ein Fund: Zum Mussaf an
+Sukkot wurden die Glieder von dreizehn Stieren in jedem Bild neu geformt, rund 20 000 Dreiecke. Jetzt entsteht jedes Teil einmal und
+wird nur versetzt (`vorlage` in `scene/mesh3d.js`); auf dem Prüfrechner sank das Bauen eines Bildes von 45 auf 14 ms. Nebenbei berichtigt:
+Kinder trugen Bärte (`jung` in `scene/three/figuren.js`).
 
 **Berichtigung vom 28. Dezember 2026: Ausgießen und Trompeten.** Der Wein fällt in das vordere der zwei Löcher auf dem Jesod, der
 Rest des Blutes in das hintere (`masse.js`, `LOECHER`); vorher landete der Strahl gut zwei Ellen daneben. An Sukkot läuft es aus

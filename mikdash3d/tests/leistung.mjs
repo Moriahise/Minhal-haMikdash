@@ -76,6 +76,26 @@ await s.goto(process.env.URL_NEU || 'http://127.0.0.1:5199/?ansicht=erleben');
 await s.waitForFunction(() => document.body.dataset.oberflaeche === 'erleben' && globalThis.ritualReady, null, {
   timeout: 60000,
 });
+// An Sukkot liegen auf Rampe und Feuer über hundert Teile. Jedes wird einmal gezeichnet, dann nur noch versetzt.
+const teile = await s.evaluate(async () => {
+  const [{ kleinglied }, { Mesh3D }] = await Promise.all(
+    ['/src/mikdash/blutdienst.js', '/src/scene/mesh3d.js'].map((p) => import(p)),
+  );
+  const teil = (x, y, z, k) => {
+      const m = new Mesh3D();
+      kleinglied(m, 'glied_brust', x, y, z, k, true);
+      return m.stuecke[0];
+    },
+    a = teil(0, 0, 0, 1),
+    b = teil(150, 80, 20, 0.5);
+  return {
+    gleich:
+      a.length > 0 &&
+      a.length === b.length &&
+      a.every((w, i) => (i % 10 > 2 ? b[i] === w : Math.abs(b[i] - (w * 0.5 + [150, 20, 80][i % 10])) < 1e-4)),
+    still: teil(150, 80, 20, 0.5) === b,
+  };
+});
 const erg = await s.evaluate(async () => {
   const [e, a, { DREI, scene3d }] = await Promise.all(
     ['/src/simulation/engine.js', '/src/mikdash/ansicht.js', '/src/scene/mesh3d.js'].map((p) => import(p)),
@@ -177,6 +197,8 @@ for (const o of erg.orte)
   );
 const summe = (k) => erg.orte.reduce((n, o) => n + o[k], 0);
 pruefe('hinter Mauern entfällt wenigstens die Hälfte', summe('gezeichnet') * 2 < summe('alle'), `${summe('gezeichnet')} von ${summe('alle')}`); // prettier-ignore
+pruefe('versetzte Teile liegen am Platz, in ihrer Größe und mit demselben Licht', teile.gleich);
+pruefe('was still liegt, wird nicht neu gerechnet', teile.still);
 pruefe('nachts steht ein anderer Bau (Tore zu)', erg.gewechselt);
 pruefe('am Tag wieder derselbe, ohne Neubau', erg.derselbe);
 pruefe('der Kohen Gadol wird erst zu Jom Kippur geladen', !erg.vorher && erg.nachher);

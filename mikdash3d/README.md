@@ -67,6 +67,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:siegel`     | Siegel und Kasse: Jochanan und Achija, die Abrechnung am Abend, kein Handel am Fest      |
 | `npm run test:tamid`      | Tamid am Morgen: alle Schritte belegt, an jedem Tag am rechten Ort, durchgespielt        |
 | `npm run test:mitdienen`  | alle weiteren Dienste zum Mittun, auch die der Festtage: ebenso                          |
+| `npm run test:tag`        | ein ganzer Tag: fünf Rollen an rund dreißig Tagen, Reihenfolge, Ort und Quellen          |
 | `npm run test:ketoret`    | Ketoret herstellen: Gewichte, Stellen, Wege in der Werkstatt, an welchen Tagen           |
 | `npm run test:mussaf`     | Mussaf aller fertigen Feste, Omer, zwei Brote, Bikkurim: Tiere, Reihenfolge und Verweise |
 | `npm run test:kippur`     | Jom Kippur in zehn Jahren: Reihenfolge, Gewänder, fünfzehn Tiere, fertig vor der Nacht   |
@@ -82,7 +83,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:messen`     | Messseite, stellt danach alles zurück                                                    |
 | `npm run test:ort`        | Ort der Welt: Zahlen, Lage, zehn Heiligkeitsstufen                                       |
 
-Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `pilger`, `kohen`, `fahrplan`, `tamid`, `mitdienen`, `mussaf`, `mikwen`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
+Außer `masse`, `automatik`, `kern`, `gelaende`, `wege`, `testpilger`, `wache`, `pilger`, `kohen`, `fahrplan`, `tamid`, `mitdienen`, `tag`, `mussaf`, `mikwen`, `bewegungen`, `dienstblatt` und `lieder` brauchen alle den laufenden Entwicklungsserver auf Port 5199 und Playwright.
 Dafür `PRUEFUNG=1 npx vite --port 5199` nehmen und nach Änderungen neu starten.
 
 Ohne Grafikkarte höchstens zwei Browserprüfungen zugleich laufen lassen, `test:zeit` allein.
@@ -91,12 +92,12 @@ Ohne Grafikkarte höchstens zwei Browserprüfungen zugleich laufen lassen, `test
 
 Es läuft immer genau eine Oberfläche; umgeschaltet wird im Ansicht-Menü, die Wahl bleibt gespeichert.
 
-| Oberfläche                | Adresse               | Inhalt                                                                                                                                                                                                                                       |
-| ------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Betrachten (Startansicht) | `?ansicht=betrachten` | Vollbild, alles in den Menüs Ort, Dienst, Zeit, Musik und ☰                                                                                                                                                                                 |
-| Erleben                   | `?ansicht=erleben`    | zu Fuß; Rollen unter »Ort«: mit einem Opfer (Fahrplan zum Abhaken), Opfer der Pilger an den drei Festen, Pilger, Tamid am Morgen, Kohen am Altar, Sänger, Torhüter, Birkat Kohanim, Kohen auf Wache, Kohen, Levi auf Wache, Isch Har HaBajit |
-| Der Ort der Welt          | `?ansicht=ort`        | vom Himmel bis zum Even HaSchetija, siehe [`ORT_DER_WELT.md`](ORT_DER_WELT.md)                                                                                                                                                               |
-| Klassisch                 | `?ansicht=klassisch`  | die frühere Seite mit allen Bedienfeldern                                                                                                                                                                                                    |
+| Oberfläche                | Adresse               | Inhalt                                                                                                                                                                                                                                                                                         |
+| ------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Betrachten (Startansicht) | `?ansicht=betrachten` | Vollbild, alles in den Menüs Ort, Dienst, Zeit, Musik und ☰                                                                                                                                                                                                                                   |
+| Erleben                   | `?ansicht=erleben`    | zu Fuß; Rollen unter »Ort«: ein ganzer Tag (Kohen, Sänger, Torhüter, Maamad), mit einem Opfer (Fahrplan zum Abhaken), Opfer der Pilger an den drei Festen, Pilger, Tamid am Morgen, Kohen am Altar, Sänger, Torhüter, Birkat Kohanim, Kohen auf Wache, Kohen, Levi auf Wache, Isch Har HaBajit |
+| Der Ort der Welt          | `?ansicht=ort`        | vom Himmel bis zum Even HaSchetija, siehe [`ORT_DER_WELT.md`](ORT_DER_WELT.md)                                                                                                                                                                                                                 |
+| Klassisch                 | `?ansicht=klassisch`  | die frühere Seite mit allen Bedienfeldern                                                                                                                                                                                                                                                      |
 
 - Eine neue Oberfläche ist ein Objekt `{ id, name, start(), stopp() }`, das in `src/main.js` mit `melde()` angemeldet
   wird. Kommt sie nicht hoch, übernimmt „Klassisch“.

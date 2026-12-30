@@ -329,8 +329,10 @@ export function glied(m, art, x, y, z, k = 1, gefaess = true) {
 }
 /** Dasselbe Teil in wenigen Flächen, wenn viele zugleich zu sehen sind; mitSalz = es ist gesalzen (Wajikra 2:13) */
 export function kleinglied(m, art, x, y, z, k = 1, mitSalz = false) {
-  const el = (dx, dy, dz, a, b, c, farbe) =>
-    m.ellipsoid(x + dx * k, y + dy * k, z + dz * k, a * k, b * k, c * k, farbe, 7, 4);
+  m.vorlage(`${art} ${mitSalz}`, x, y, z, k, (n) => baueKleinglied(n, art, mitSalz));
+}
+function baueKleinglied(m, art, mitSalz) {
+  const el = (dx, dy, dz, a, b, c, farbe) => m.ellipsoid(dx, dy, dz, a, b, c, farbe, 7, 4);
   if (art === 'glied_kopf') {
     el(-0.18, 0, 0.13, 0.13, 0.2, 0.13, '#e2d6c2');
     el(0.18, -0.05, 0.1, 0.12, 0.25, 0.1, FLEISCH);

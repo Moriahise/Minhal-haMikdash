@@ -234,6 +234,31 @@ class Mesh3D {
   haenge(ecken) {
     (this.stuecke ||= []).push(ecken);
   }
+  /**
+   * Kleines, das zu Hunderten daliegt: baue(m) zeichnet es einmal am Ursprung in Größe 1, danach wird es nur noch
+   * versetzt; liegt es still, kommen im nächsten Bild sogar dieselben Ecken wieder.
+   */
+  vorlage(name, x, y, z, k, baue) {
+    let v = VORLAGEN.get(name);
+    if (!v) {
+      const m = new Mesh3D();
+      baue(m);
+      VORLAGEN.set(name, (v = { ecken: m.finish().vertices, lagen: new Map() }));
+    }
+    const lage = `${x} ${y} ${z} ${k}`;
+    let e = v.lagen.get(lage);
+    if (!e) {
+      e = v.ecken.slice();
+      for (let i = 0; i < e.length; i += 10) {
+        e[i] = e[i] * k + x;
+        e[i + 1] = e[i + 1] * k + z;
+        e[i + 2] = e[i + 2] * k + y;
+      }
+      if (v.lagen.size > 300) v.lagen.clear(); // was getragen wird oder verbrennt, ist in jedem Bild neu
+      v.lagen.set(lage, e);
+    }
+    this.haenge(e);
+  }
   finish() {
     if (this.stuecke) this.vertices = zusammen(this.data, this.stuecke);
     else this.vertices = new Float32Array(this.data);
@@ -241,6 +266,7 @@ class Mesh3D {
     return this;
   }
 }
+const VORLAGEN = new Map();
 let puffer3 = new Float32Array(0);
 function zusammen(data, stuecke) {
   const laenge = stuecke.reduce((s, e) => s + e.length, data.length);

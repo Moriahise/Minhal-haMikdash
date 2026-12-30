@@ -41,6 +41,7 @@
     "test:fahrplan": "node tests/fahrplan.mjs",
     "test:tamid": "node tests/tamid.mjs",
     "test:mitdienen": "node tests/mitdienen.mjs",
+    "test:tag": "node tests/tag.mjs",
     "test:blaetter": "node tests/blaetter.mjs",
     "test:ketoret": "node tests/ketoret.mjs",
     "test:mussaf": "node tests/mussaf.mjs",

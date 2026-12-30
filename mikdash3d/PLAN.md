@@ -101,7 +101,7 @@ Jede Etappe endet mit etwas, das du auf der Seite ausprobieren kannst, und mit d
 | 2   | **Kern, Hindernisse, Testpilger** | frei zu Fuß durch das Mikdash gehen, ohne durch Mauern zu laufen                                                                                    |
 | 3   | **Erste Rolle: Nachtwache**       | als Levi Wache stehen; der Isch Har HaBajit kommt mit Fackeln                                                                                       |
 | 4   | **Realismus**                     | sehen und hören: Fackellicht, Schatten, Gesichter, Stoffe, Tiere, eingerichtete Kammern                                                             |
-| 5   | **Weitere Rollen, Zugang, Opfer** | Pilger, Kohen, Sänger, Torhüter; ein ganzer Tag aus einer Rolle                                                                                     |
+| 5   | **Weitere Rollen, Zugang, Opfer** | Pilger, Kohen, Sänger, Torhüter, Maamad; ein ganzer Tag aus einer Rolle                                                                             |
 | 6   | **Gemeinsam online**              | mit eingeladenen Personen dieselbe Nachtwache erleben                                                                                               |
 | 7   | **Volk, Recht und Land**          | Gerichte, Zufluchtsstadt, Schmita und Jowel, Hakhel mit dem König, Heer, Hochzeit, Feste; jeweils damals, heute, künftig; Jerusalem und Land zu Fuß |
 | 8   | **Welt des künftigen Tempels**    | Haus, Stadt mit zwölf Toren, Wasser und Land nach Jecheskel begehen; neue Städte und Synagoge                                                       |

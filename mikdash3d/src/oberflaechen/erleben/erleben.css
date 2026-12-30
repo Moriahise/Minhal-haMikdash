@@ -252,6 +252,46 @@
   pointer-events: none;
   transition: opacity 0.5s;
 }
+/* Zwischen den Kapiteln eines ganzen Tages: wohin und in welche Stunde es geht */
+.er-kapitel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 24px;
+  color: #f3ead6;
+  text-align: center;
+  pointer-events: none;
+  animation: er-kapitel var(--dauer, 4s) ease both;
+}
+.er-kapitel b {
+  font: 600 clamp(22px, 4.5vw, 34px) / 1.2 var(--ob-schrift);
+}
+.er-kapitel-he {
+  font: 500 clamp(20px, 4vw, 28px) / 1.4 var(--ob-schrift);
+  color: #e3c98c;
+}
+@keyframes er-kapitel {
+  0%,
+  22% {
+    opacity: 0;
+  }
+  40%,
+  68% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.er-fp-uhr {
+  margin-inline-start: 0.6em;
+  font-size: 0.8em;
+  font-weight: 400;
+  opacity: 0.75;
+}
 @media (max-width: 700px) and (orientation: portrait) {
   .er-aufgabe {
     right: max(12px, env(safe-area-inset-right));

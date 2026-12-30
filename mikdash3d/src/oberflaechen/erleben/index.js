@@ -13,14 +13,14 @@ import { LOSE } from '../../dienste/vier-lose.js';
 import { erzeugeKohen } from '../../kern/rollen/kohen.js';
 import { PERSON, PERSONEN, erzeugePilger } from '../../kern/rollen/pilger.js';
 import { erzeugeFahrplan } from '../../kern/rollen/fahrplan.js';
-import { ICH, erzeugeTamid, koerper } from '../../kern/rollen/tamid.js';
+import { ICH, erzeugeTamid, kennung, koerper } from '../../kern/rollen/tamid.js';
 import { standVon } from '../../mikdash/begleiten.js';
 import { POSTEN, erzeugeWache } from '../../kern/rollen/wache.js';
 import { OPFER, OPFERART } from '../../daten/fahrplan.js';
 import { REGEL, REGELOPFER } from '../../daten/fahrplan-regel.js';
 import { REGALIM, regeltage, tagChagiga14 } from '../../simulation/regeltage.js';
 import { MIKWE, MIKWEN, SONST } from '../../daten/mikwen.js';
-import { DIENST, MITDIENEN, naechsterTag } from '../../daten/mitdienen.js';
+import { DIENST, GANZE_TAGE, MITDIENEN, kapitelAm, naechsterTag } from '../../daten/mitdienen.js';
 import { blaetterEintrag } from '../dienstblaetter.js';
 import { erzeugeMikwe } from '../../kern/rollen/mikwen.js';
 import { EIGEN } from '../../mikdash/mikwen.js';
@@ -319,7 +319,7 @@ function beginneDienst(id, { nr = 0, ab = null, getan = [], selbst = false } = {
     lage = mikdash.kammern,
     schritte = dienst.schritteAm(iso),
     // Nicht jeden Tag gibt es dieselben Schritte: Ein Kapitel beginnt bei seiner Kennung.
-    erster = ab ? Math.max(0, schritte.findIndex((s) => s.id === ab)) : nr, // prettier-ignore
+    erster = ab ? Math.max(0, schritte.findIndex((s) => kennung(s) === ab)) : nr, // prettier-ignore
     kern = erzeugeTamid({
       dienste: events,
       standVon: (wer, t) => standVon(wer, iso, t, lage),
@@ -387,13 +387,15 @@ function wahlDienst(id) {
       ? [{ text: 'Weitermachen', unterzeile: `${w.getan.length} Schritte getan`, handlung: true, wahl: () => beginneDienst(id, w) }] // prettier-ignore
       : []),
     { text: 'Von vorn beginnen', unterzeile: dienst.beginn, handlung: true, wahl: () => beginneDienst(id, { selbst: w?.selbst }) }, // prettier-ignore
-    ...dienst.KAPITEL.filter((k) => schritte.some((s) => s.kapitel === k.nr)).map((k) => ({
-      text: k.name,
-      unterzeile: dienst.stelle(k),
-      gruppe: 'Bei einem Kapitel beginnen',
-      handlung: true,
-      wahl: () => beginneDienst(id, { ...(w ?? {}), ab: schritte.find((s) => s.kapitel === k.nr).id }),
-    })),
+    ...kapitelAm(dienst, sim.iso)
+      .filter((k) => schritte.some((s) => s.kapitel === k.nr))
+      .map((k) => ({
+        text: k.name,
+        unterzeile: dienst.stelle(k),
+        gruppe: 'Bei einem Kapitel beginnen',
+        handlung: true,
+        wahl: () => beginneDienst(id, { ...(w ?? {}), ab: kennung(schritte.find((s) => s.kapitel === k.nr)) }),
+      })),
   ];
 }
 
@@ -690,6 +692,7 @@ function beendeRolle() {
         : gang.ort,
   );
 }
+const HERKUNFT = { kohen: 'Kohanim', levi: 'Levi’im', jisrael: 'Jisrael' };
 const rollenname = () =>
   spiel &&
   (spiel.rolle === 'pilger'
@@ -699,7 +702,7 @@ const rollenname = () =>
       : spiel.rolle === 'kohen'
         ? `Kohen · ${LOSE[WACHT.kohen - 1].name}`
         : spiel.rolle === 'tamid'
-          ? DIENST.get(spiel.posten).name
+          ? `${DIENST.get(spiel.posten).ganzerTag ? 'Tag · ' : ''}${DIENST.get(spiel.posten).name}`
           : spiel.rolle === 'mikwe'
             ? `Mikwe · ${MIKWE.get(spiel.posten).name}`
             : spiel.rolle === 'levi'
@@ -831,6 +834,10 @@ const ortsmenue = (knopf) =>
             unterzeile: 'dein Fahrplan zum Abhaken, vom Entschluss bis zur Heimkehr',
           },
           {
+            ...unterseite('Ein ganzer Tag', '', gehe, 'tage', 'Rolle'),
+            unterzeile: 'als Kohen, Sänger, Torhüter oder Jisrael im Maamad, von früh bis in die Nacht',
+          },
+          {
             ...unterseite('Pilger', '', gehe, 'personen', 'Rolle'),
             unterzeile: 'durch das Tor bis vor den Altar, je nachdem, wer du bist',
           },
@@ -921,6 +928,14 @@ const ortsmenue = (knopf) =>
             unterzeile: d.gesperrt(sim.iso) ? `heute nicht; ${d.zusatz}` : d.zusatz,
           })),
       },
+      tage: {
+        titel: () => 'Wessen Tag?',
+        inhalt: (gehe) =>
+          GANZE_TAGE.map((d) => ({
+            ...unterseite(d.name, '', gehe, d.id, HERKUNFT[d.herkunft]),
+            unterzeile: d.gesperrt(sim.iso) ? `heute nicht; ${d.zusatz}` : d.zusatz,
+          })),
+      },
       dienste: {
         titel: () => 'Welcher Dienst?',
         inhalt: (gehe) =>
@@ -930,11 +945,11 @@ const ortsmenue = (knopf) =>
           })),
       },
       ...Object.fromEntries(
-        MITDIENEN.map((d) => [
+        [...GANZE_TAGE, ...MITDIENEN].map((d) => [
           d.id,
           {
             titel: () => d.titel,
-            zurueck: d.vorn ? 'haupt' : d.festtag ? 'festtage' : 'dienste',
+            zurueck: d.ganzerTag ? 'tage' : d.vorn ? 'haupt' : d.festtag ? 'festtage' : 'dienste',
             inhalt: () => wahlDienst(d.id),
           },
         ]),
@@ -1177,6 +1192,10 @@ function anleitung() {
     [
       'Tamid am Morgen',
       'Unter »Ort« dienst du als Kohen einen ganzen Morgen mit (Mischna Tamid 2–7). Du gehst von selbst mit; kommt es auf dich an, wartet die Uhr, bis du handelst. Solange sie wartet, darfst du umhergehen. Ebenso dienst du als Sänger, als Torhüter, beim Segen der Kohanim und als Kohen auf Wache.',
+    ],
+    [
+      'Ein ganzer Tag',
+      'Unter »Ort« lebst du einen Tag lang mit: als Kohen, als Sänger, als Torhüter oder als Jisrael aus dem Maamad. Was stundenlang dauert, vergeht im Dunkeln. An Schabbat, Rosch Chodesch und den Festen sieht der Tag anders aus.',
     ],
     [
       'Mikwen',

@@ -94,6 +94,7 @@ function figur3(m, a, x, y, z, state, size, seated) {
     takt: a.takt,
     phase: a.phase,
     neige: a.neige,
+    jung: a.jung,
   });
   return true;
 }

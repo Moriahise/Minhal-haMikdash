@@ -4,6 +4,7 @@ import { nikanorHeute, torzeiten } from '../mikdash/torzeiten.js';
 import { addDays, backtagZweiBrote, bikkurimTag, festInfo, mussafVon, tagesplan } from '../simulation/kalender.js';
 import { sunlight } from '../simulation/tagesablauf.js';
 import * as TAMID from './tamid.js';
+import { TAGE } from './ganzer-tag.js';
 import { KETORET_MORGEN, KETORET_NACHMITTAG, TAMID_NACHMITTAG } from './tamid-rollen.js';
 import { SAENGER, TORHUETER } from './leviim.js';
 import { KOHENWACHE, SEGEN } from './kohanim.js';
@@ -23,6 +24,10 @@ import {
   NISUCH_HAMAJIM,
 } from './sukkot.js';
 
+/** 17. Tammus, 9. und 10. Aw, 3. Tischrei, 10. Tewet, 13. Adar; Purim am 14. und 15. */
+const eigenerTag = ({ day, month, isAdar }) =>
+  (isAdar && day >= 13 && day <= 15) ||
+  [['Tamuz', 17, 18], ['Av', 9, 10], ['Tishri', 3, 4], ['Tevet', 10]].some(([m, ...t]) => m === month && t.includes(day)); // prettier-ignore
 /** Was die Schritte über den Tag wissen müssen; auf und zu = ob sich Nikanor heute öffnet und schließt */
 export function tagFuer(iso) {
   const plan = tagesplan(iso),
@@ -36,6 +41,9 @@ export function tagFuer(iso) {
     schabbat: !!plan.fest.shabbat,
     feste,
     rosch: feste.has('rc'),
+    chanukka: feste.has('chanukka'),
+    holz: feste.has('etzim'),
+    eigen: eigenerTag(plan.heb), // hat sein eigenes Fasten oder seine eigene Freude
     regulaer: !feste.has('yk'),
     musaf: plan.fest.code.some((c) => /^(shabbat|rc|pesach|shavuot|rh|sukkot|sa)$/.test(c)) || !!plan.fest.shabbat,
     mussaf: teile?.map((q) => q.was) ?? null, // die ausgearbeiteten Mussafim; an Jom Kippur null
@@ -57,15 +65,16 @@ export function tagFuer(iso) {
   };
 }
 /** Schritte aus der Tafel eines Dienstes, wie sie heute gelten, der Reihe nach gezählt */
-const heutige = (d) => (iso) => {
-  const tag = tagFuer(iso);
-  return d.SCHRITTE.filter((s) => !s.nur || s.nur(tag)).map(({ nur, texte, ...s }, i) => ({
-    ...s,
-    um: typeof s.um === 'function' ? s.um(tag) : s.um,
-    ...texte?.(tag),
-    nr: i + 1,
-  }));
-};
+const heutige =
+  (d) =>
+  (iso, tag = tagFuer(iso)) => {
+    return d.SCHRITTE.filter((s) => !s.nur || s.nur(tag)).map(({ nur, texte, ...s }, i) => ({
+      ...s,
+      um: typeof s.um === 'function' ? s.um(tag) : s.um,
+      ...texte?.(tag),
+      nr: i + 1,
+    }));
+  };
 const JOM_KIPPUR = 'An Jom Kippur dient der Kohen Gadol allein (Joma 1:2; Rambam, Awodat Jom HaKippurim 1:2)';
 const NUR_KIPPUR = 'Diesen Dienst gibt es nur an Jom Kippur (Wajikra 16)';
 
@@ -631,4 +640,50 @@ export const MITDIENEN = [
     'Die Uhrzeiten, Plätze und Personen sind Annahmen; belegt ist, wo eine Quelle dabeisteht. Zum Lernen gedacht; über die Ausführung entscheiden die Lehrer der Halacha.',
   ...d,
 }));
-export const DIENST = new Map(MITDIENEN.map((d) => [d.id, d]));
+const EINZELN = new Map(MITDIENEN.map((d) => [d.id, d]));
+
+// ---------- Ein ganzer Tag (daten/ganzer-tag.js) ----------
+/** Setzt die Teile eines Tages zusammen: { kapitel, schritte } */
+function setzeZusammen(d, iso) {
+  const tag = tagFuer(iso),
+    liste = (l) => (typeof l === 'function' ? l(tag) : l),
+    kapitel = [],
+    schritte = [];
+  for (const teil of d.TEILE) {
+    if (teil.wenn && !teil.wenn(tag)) continue;
+    const quelle = EINZELN.get(teil.aus);
+    if (quelle?.gesperrt(iso)) continue;
+    const { kapitel: nummern, nur, ohne } = teil,
+      [k, n, o] = [liste(nummern), liste(nur), liste(ohne)],
+      dabei = quelle
+        ? quelle.schritteAm(iso).filter((s) => (!k || k.includes(s.kapitel)) && (!n || n.includes(s.id)) && !o?.includes(s.id)) // prettier-ignore
+        : heutige({ SCHRITTE: teil.schritte })(iso, tag);
+    if (!dabei.length) continue;
+    if (teil.name && kapitel.at(-1)?.name !== teil.name)
+      kapitel.push({ nr: kapitel.length + 1, name: teil.name, he: teil.he, stelle: teil.stelle });
+    for (const s of dabei)
+      schritte.push({ ...s, kennung: quelle ? `${teil.aus}/${s.id}` : s.id, kapitel: kapitel.length, nr: schritte.length + 1 }); // prettier-ignore
+  }
+  return { kapitel, schritte, schluss: d.SCHLUSS(tag) };
+}
+let zuletzt = null; // Menü und Rolle fragen denselben Tag mehrmals
+const amTag = (d, iso) =>
+  zuletzt?.d === d && zuletzt.iso === iso ? zuletzt : (zuletzt = { d, iso, ...setzeZusammen(d, iso) });
+export const GANZE_TAGE = TAGE.map((d) => ({
+  stelle: (k) => k.stelle,
+  schluss: d.titel,
+  ganzerTag: true,
+  hinweis:
+    'Ein Tag von Anfang bis Ende. Zwischen den Kapiteln vergehen Stunden im Dunkeln; der Name eines Schritts führt dich hin.',
+  grenzen:
+    'Wo es verschiedene Handgriffe sind, nimmst du nacheinander den Platz verschiedener Menschen derselben Gruppe ein. Uhrzeiten, Plätze und Personen sind Annahmen; belegt ist, wo eine Quelle dabeisteht. Zum Lernen gedacht; über die Ausführung entscheiden die Lehrer der Halacha.',
+  ...d,
+  gesperrt: (iso) => d.gesperrt(tagFuer(iso)),
+  schritteAm: (iso) => amTag(d, iso).schritte,
+  kapitelAm: (iso) => amTag(d, iso).kapitel,
+  schlussAm: (iso) => amTag(d, iso).schluss,
+}));
+export const DIENST = new Map([...MITDIENEN, ...GANZE_TAGE].map((d) => [d.id, d]));
+/** Kapitel und Schluss eines Dienstes, wie sie an diesem Tag gelten */
+export const kapitelAm = (d, iso) => d.kapitelAm?.(iso) ?? d.KAPITEL;
+export const schlussAm = (d, iso) => d.schlussAm?.(iso) ?? d.SCHLUSS;

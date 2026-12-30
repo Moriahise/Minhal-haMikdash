@@ -688,6 +688,32 @@ Freude schuldet, ist umstritten (Rambam; Abaje, Kidduschin 34b; Raawad); im Fahr
 **Annahmen:** alle Uhrzeiten; dass man das Tier am Tag davor kauft; dass die Einzelnen nach dem Mussaf kommen; wie viele den Tisch tragen,
 wie weit und wann; die Gestalt der Sukka im Hof; wo das Kind wartet, während der Vater im Hof der Kohanim ist.
 
+## Ein ganzer Tag aus einer Rolle
+
+Wer was an einem Tag tun darf, bestimmt, woraus der Tag besteht:
+
+| Was                   | Regel                                                                                                                                | Quelle                                                     |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Morgen und Nachmittag | wer am Morgen einen Dienst gewonnen hat, tut ihn auch am Nachmittag                                                                  | Joma 26a; Rambam, Temidin 4:8                              |
+| Ketoret               | am Nachmittag ein neues Los für die, die es noch nie dargebracht haben; wer es am Morgen tat, tritt zurück                           | Tamid 5:2; Joma 26a; Rambam, Temidin 4:7–8                 |
+| Schabbat              | die hinausgehende Wache bringt Tamid und Mussaf dar, die neue das Tamid des Nachmittags; beim Hinausgehen segnet die eine die andere | Sukka 56b; Berachot 12a; Rambam, Temidin 4:9               |
+| Erstes Los            | früher ein Wettlauf auf der Rampe, nach einem Unfall das Los                                                                         | Joma 2:1–2                                                 |
+| Nacht                 | was der Tag erlaubt hat, brennt bis zum Morgen; die Weisen sagten: bis Mitternacht                                                   | Wajikra 6:2; Berachot 1:1; Rambam, Maasse HaKorbanot 4:1–2 |
+| Levi’im               | Sänger und Torhüter helfen einander nicht aus; fünf Jahre lernen, dann dienen                                                        | Arachin 11b; Chullin 24a; Rambam, Klei HaMikdasch 3:7–10   |
+| Lied am Nachmittag    | der Psalm des Tages; am Schabbat »As jaschir« und »Mi chamocha«, an Rosch HaSchana aus Psalm 29                                      | Rosch HaSchana 30b–31a; Rambam, Temidin 6:9                |
+| Knaben am Duchan      | nur während die Levi’im singen; am Boden, die Köpfe zwischen den Füßen der Sänger                                                    | Arachin 2:6; 13b                                           |
+| Nachtwache            | einundzwanzig Orte der Levi’im, vor der Asara; wer wach ist, steht auf und grüßt den Isch Har HaBajit                                | Middot 1:1–2; Rambam, Beit HaBechira 8:1–10                |
+| Maamad                | Gesandte ganz Jisraels, die beim Korban der Gemeinde stehen                                                                          | Taanit 4:2; Rambam, Klei HaMikdasch 6:1–2                  |
+| Lesung                | an sechs Tagen das Werk der Schöpfung, je zwei Abschnitte, drei Männer; zu Mincha auswendig, am Freitag nicht                        | Taanit 4:3; 27b; Rambam, Klei HaMikdasch 6:4–7             |
+| Fasten                | Montag bis Donnerstag: für die auf dem Meer, in der Wüste, für die Kinder, für Schwangere und Stillende                              | Taanit 4:3; 27b                                            |
+| Wann nicht            | Chanukka kein Maamad am Morgen, bei Mussaf nur am Morgen, am Tag der Holzspende nicht zu Neila                                       | Taanit 4:4; Rambam, Klei HaMikdasch 6:8                    |
+| Hinausgehen           | rückwärts und langsam, das Gesicht zum Heichal: Kohanim, Levi’im vom Duchan, Männer des Maamad                                       | Joma 53a; Rambam, Beit HaBechira 7:4                       |
+
+**Annahmen:** alle Uhrzeiten; wo der Maamad im Hof Jisraels steht und liest; wo und wann die Sänger lehren; dass ein Mensch
+nacheinander tut, was in Wirklichkeit mehrere derselben Gruppe tun. Dass auch die Wachen der Levi’im am Schabbat wechseln, zeigen
+wir nicht. Zu Neila gibt es über den Segen der Kohanim zwei Meinungen (Taanit 26b); gezeigt ist die Ordnung des Rambam. An
+Rosch Chodesch, Chanukka und Purim fastet der Maamad hier nicht (nach Taanit 2:10 geschlossen).
+
 ## Geräte, Kijor und Kanal
 
 | Was               | Regel                                                            | Quelle                   |

@@ -175,6 +175,7 @@ function mahl(m, { steh, gedeckt, seder, mazza, nacht, gaeste, kinder }) {
         role: 'visitor',
         frau: !!i,
         k: 0.62,
+        jung: true,
         dreh: Math.PI,
         z: Z + 0.05,
         clip: 'Sit',

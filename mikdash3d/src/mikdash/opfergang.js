@@ -190,13 +190,13 @@ export function erzeugeOpfergang() {
         [189.2, 440.1, 'visitor', false, 1],
         [190.9, 440.7, 'visitor', true, 1],
         [190.2, 441.5, 'visitor', false, KLEIN],
-      ].forEach(([x, y, role, w, k], i) => steh(ID + 40 + i, x, y, { role, frau: w, k, z: HOF.z, dreh: Math.atan2(ich.x - x, ich.y - y) })); // prettier-ignore
+      ].forEach(([x, y, role, w, k], i) => steh(ID + 40 + i, x, y, { role, frau: w, k, jung: k === KLEIN, z: HOF.z, dreh: Math.atan2(ich.x - x, ich.y - y) })); // prettier-ignore
     }
     /** Das Kind an der Hand: Bis zum Schlachtort geht es mit, dann wartet es im Hof Jisraels (Chagiga 1:1) */
     function mitKind() {
       if (t('schlachtort') >= 0 && t('hischtachawaja') < 0) {
         kind = null;
-        return steh(ID + 45, 181.6, 72.6, { role: 'visitor', k: KLEIN, dreh: WEST });
+        return steh(ID + 45, 181.6, 72.6, { role: 'visitor', k: KLEIN, jung: true, dreh: WEST });
       }
       // links und einen Schritt voraus, damit man es sieht
       const [quer, voraus] = bei('aufstieg') ? [1.9, 3.7] : [1.7, 2.9],
@@ -213,7 +213,7 @@ export function erzeugeOpfergang() {
         kind.geht = zeit;
       }
       const laeuft = zeit - kind.geht < 0.25;
-      steh(ID + 45, kind.x, kind.y, { role: 'visitor', k: KLEIN, z: boden(kind.x, kind.y), dreh: laeuft ? kind.d : ich.d, geht: laeuft }); // prettier-ignore
+      steh(ID + 45, kind.x, kind.y, { role: 'visitor', k: KLEIN, jung: true, z: boden(kind.x, kind.y), dreh: laeuft ? kind.d : ich.d, geht: laeuft }); // prettier-ignore
     }
     /** Vier Kohanim tragen den goldenen Tisch aus dem Ulam und heben ihn hoch (Chagiga 26b) */
     function brotezeigen() {
