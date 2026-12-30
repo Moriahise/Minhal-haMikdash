@@ -32,7 +32,7 @@ const SEITE = 0.75, // auch das abgewandte Ohr hört noch etwas
 const ARTEN = {
   fackel: { pegel: 0.16, nah: 3, reich: 75, hall: 0.35 },
   feuer: { pegel: 0.42, nah: 9, reich: 280, hall: 0.4 },
-  schritt: { pegel: 0.13, nah: 3.5, reich: 55, hall: 0.28 }, // bloße Füße: leise, und kaum Nachhall
+  schritt: { pegel: 0.13, nah: 3.5, reich: 55, hall: 0.11 }, // bloße Füße: leise, und kaum Nachhall
   stab: { pegel: 0.42, nah: 4, reich: 170, hall: 0.6 },
   wasser: { pegel: 0.34, nah: 5, reich: 90, hall: 0.6 },
   tuch: { pegel: 0.16, nah: 4, reich: 60, hall: 0.3 },

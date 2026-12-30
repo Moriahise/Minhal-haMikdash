@@ -1269,6 +1269,22 @@ function clips(sk, def, auswahl) {
         ort = [];
       for (const t of anteile) {
         setzePose(sk, f(t));
+        // Bei diesen Griffen kann die Linke zwischen den Haltungen vom starren Gefäß abheben.
+        // Nur den linken Griff an den bereits animierten rechten anlegen, mit dem bisherigen Ellbogenpol.
+        if (['Tenufa', 'Throw', 'Pour'].includes(name) && t > 0 && t < 1) {
+          const locker = sk.b.handL.quaternion.clone(),
+            links = sk.b.handR.matrixWorld.clone().multiply(anGefaess.R.clone().invert()).multiply(anGefaess.L);
+          greife(
+            sk,
+            ['upperArmL', 'foreArmL', 'handL'],
+            V().setFromMatrixPosition(links),
+            V(0.8, -1, -0.35),
+            -1,
+            new THREE.Quaternion().setFromRotationMatrix(links),
+          );
+          // Beim schnellen Kippen etwas Spiel im Handgelenk lassen.
+          if (name === 'Throw') sk.b.handL.quaternion.slerp(locker, 0.22);
+        }
         for (const k of sk.liste) (dreh[k.name] ||= []).push(...k.quaternion.toArray());
         ort.push(...sk.b.root.position.toArray());
       }
@@ -1432,6 +1448,9 @@ function keule(o, x, k = 1) {
   o.rohr('p', [[x, 0.05, 0.04 * k], [x, 0.06, 0.14 * k], [x, 0.055, 0.24 * k]], [0.036 * k, 0.022 * k, 0.017 * k], 0, '#d9c2a6', 9, 5); // prettier-ignore
 }
 function gegenstaende(b, sk, liste) {
+  // Lokale Sitzhöhe und Tiefe der Gefäße im bestehenden Griff. Das Blut folgt beiden Schalenformen.
+  const sitz = (hoch, vor) => [GEFAESS[0], GEFAESS[1] + hoch, GEFAESS[2] + vor],
+    blutschale = sitz(0.035, 0.111);
   const G = {
     kinor: [
       'PlayInstrument',
@@ -1662,22 +1681,9 @@ function gegenstaende(b, sk, liste) {
       'CarryIdle',
       'handR',
       (o) => {
-        o.flaeche(
-          'g',
-          (u, v) => {
-            const a = -u * 2 * PI,
-              r =
-                [0.03, 0.06, 0.088, 0.105, 0.112][Math.floor(v * 3.999)] * (1 - ((v * 4) % 1)) +
-                [0.03, 0.06, 0.088, 0.105, 0.112][min(4, Math.floor(v * 3.999) + 1)] * ((v * 4) % 1);
-            return [cos(a) * r, v * 0.13, sin(a) * r];
-          },
-          22,
-          8,
-          fest(0),
-          'gold',
-        );
+        o.flaeche('g', drehkoerper([0.03, 0.084, 0.122, 0.14, 0.153], 0.13), 20, 4, fest(0), 'gold');
       },
-      [0, 1.09, 0.38],
+      sitz(0.025, 0.111),
       [0, 0, 0],
     ],
     // Misrak: Das Blut wird darin empfangen, getragen und gesprengt. Unten rund, damit ihn niemand abstellt und das Blut
@@ -1686,10 +1692,10 @@ function gegenstaende(b, sk, liste) {
       'CarryIdle',
       'handR',
       (o) => {
-        o.flaeche('m', drehkoerper([0.012, 0.06, 0.098, 0.122, 0.134, 0.13], 0.12), 24, 10, fest(0), 'silber');
-        o.flaeche('m', drehkoerper([0.12, 0.112, 0.088, 0.05, 0.008], -0.1, 0.118), 24, 8, fest(0), 'silber');
+        o.flaeche('m', drehkoerper([0, 0.065, 0.104, 0.128, 0.144, 0.151], 0.12), 20, 5, fest(0), 'silber');
+        o.flaeche('m', drehkoerper([0.15, 0.135, 0.114, 0.068, 0], -0.105, 0.12), 20, 4, fest(0), 'silber');
       },
-      GEFAESS,
+      blutschale,
       [0, 0, 0],
     ],
     // Bazich für Pessach: unten spitz, »sie hatten keine Böden« (Pesachim 5:5); eine Reihe silbern, eine golden
@@ -1700,10 +1706,10 @@ function gegenstaende(b, sk, liste) {
           'CarryIdle',
           'handR',
           (o) => {
-            o.flaeche(stoff[0] === 'g' ? 'g' : 'm', drehkoerper([0.002, 0.052, 0.092, 0.12, 0.137, 0.14], 0.15, -0.03), 24, 10, fest(0), stoff); // prettier-ignore
-            o.flaeche(stoff[0] === 'g' ? 'g' : 'm', drehkoerper([0.13, 0.118, 0.088, 0.05, 0.002], -0.13, 0.118), 24, 8, fest(0), stoff); // prettier-ignore
+            o.flaeche(stoff[0] === 'g' ? 'g' : 'm', drehkoerper([0, 0.052, 0.096, 0.122, 0.141, 0.151], 0.15, -0.03), 20, 5, fest(0), stoff); // prettier-ignore
+            o.flaeche(stoff[0] === 'g' ? 'g' : 'm', drehkoerper([0.15, 0.133, 0.108, 0.06, 0], -0.132, 0.12), 20, 4, fest(0), stoff); // prettier-ignore
           },
-          GEFAESS,
+          blutschale,
           [0, 0, 0],
         ],
       ]),
@@ -1712,8 +1718,8 @@ function gegenstaende(b, sk, liste) {
     blut: [
       'CarryIdle',
       'handR',
-      (o) => o.kugel('p', [0, 0.066, 0], [0.108, 0.012, 0.108], 0, '#7d1114', 20, 5),
-      GEFAESS,
+      (o) => o.kugel('p', [0, 0.066, 0], [0.119, 0.012, 0.119], 0, '#7d1114', 16, 5),
+      blutschale,
       [0, 0, 0],
     ],
     // Beim Chatat hält ihn die Linke, die Rechte taucht den Finger ein.
@@ -1896,17 +1902,17 @@ function gegenstaende(b, sk, liste) {
             2,
           );
       },
-      GEFAESS,
+      sitz(0.011, 0.02),
       [0, 0, 0],
     ],
     solet: [
       'CarryIdle',
       'handR',
       (o) => {
-        o.flaeche('g', drehkoerper([0.07, 0.115, 0.135, 0.145], 0.09), 24, 7, fest(0), 'gold');
-        o.kugel('p', [0, 0.07, 0], [0.13, 0.045, 0.13], 0, '#f2e6c4', 18, 7);
+        o.flaeche('g', drehkoerper([0, 0.088, 0.116, 0.129, 0.139, 0.144, 0.153], 0.09), 24, 6, fest(0), 'gold');
+        o.kugel('p', [0, 0.074, 0], [0.137, 0.042, 0.137], 0, '#f2e6c4', 18, 7);
       },
-      GEFAESS,
+      sitz(0.065, 0.111),
       [0, 0, 0],
     ],
     // Zwölf Chawitin, von denen morgens und abends je zwölf Hälften dargebracht werden (Menachot 4:5; Rambam, Maase HaKorbanot 13:2–4)
@@ -1933,10 +1939,28 @@ function gegenstaende(b, sk, liste) {
       'CarryIdle',
       'handR',
       (o) => {
-        o.flaeche('g', drehkoerper([0.05, 0.075, 0.09, 0.082, 0.056, 0.05, 0.062], 0.21), 24, 14, fest(0), 'gold');
+        o.flaeche('g', drehkoerper([0.05, 0.075, 0.09, 0.082, 0.056, 0.05, 0.062], 0.21), 20, 6, fest(0), 'gold');
+        // Zwei seitliche Bügel am schlanken Weingefäß.
+        for (const x of [-1, 1])
+          o.rohr(
+            'g',
+            [
+              [x * 0.05, 0.15, 0],
+              [x * 0.124, 0.158, 0],
+              [x * 0.141, 0.123, 0],
+              [x * 0.139, 0.073, 0],
+              [x * 0.077, 0.049, 0],
+            ],
+            [0.012, 0.009, 0.012],
+            fest(0),
+            'gold',
+            7,
+            12,
+            { bezug: [0, 0, 1] },
+          );
         o.kugel('p', [0, 0.192, 0], [0.05, 0.008, 0.05], 0, '#5b1230', 14, 4);
       },
-      GEFAESS,
+      sitz(0.021, 0.118),
       [0, 0, 0],
     ],
     korb: [
@@ -1970,7 +1994,7 @@ function gegenstaende(b, sk, liste) {
             6,
           );
       },
-      [0, 1.05, 0.4],
+      sitz(-0.02, 0.04),
       [0, 0, 0],
     ],
     korb_gold: [
@@ -2004,7 +2028,7 @@ function gegenstaende(b, sk, liste) {
             6,
           );
       },
-      [0, 1.05, 0.4],
+      sitz(-0.02, 0.04),
       [0, 0, 0],
     ],
     korb_schulter: [

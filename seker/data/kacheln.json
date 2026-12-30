@@ -8359,7 +8359,7 @@
    32.0
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -8411,7 +8411,7 @@
   "anteil_auswertbar": 0.0,
   "n_objekte_roh": 0,
   "n_kandidaten": 0,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
   "n_fundorte": 0,
   "n_kontrollen": 0,
@@ -8419,8 +8419,8 @@
   "neu": 0,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3480_3235": {
   "id": "T3480_3235",
@@ -8433,7 +8433,7 @@
    32.4
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -8485,7 +8485,7 @@
   "anteil_auswertbar": 0.0,
   "n_objekte_roh": 0,
   "n_kandidaten": 0,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
   "n_fundorte": 0,
   "n_kontrollen": 0,
@@ -8493,8 +8493,8 @@
   "neu": 0,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3500_3270": {
   "id": "T3500_3270",
@@ -8507,7 +8507,7 @@
    32.75
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -8555,20 +8555,20 @@
     }
    ]
   },
-  "schwelle_rx": 11.8,
-  "anteil_auswertbar": 0.053,
-  "n_objekte_roh": 2,
-  "n_kandidaten": 2,
-  "osm_maske": true,
+  "schwelle_rx": 15.86,
+  "anteil_auswertbar": 0.092,
+  "n_objekte_roh": 9,
+  "n_kandidaten": 9,
+  "osm_maske": false,
   "wikidata": true,
-  "n_fundorte": 6,
-  "n_kontrollen": 294,
+  "n_fundorte": 1,
+  "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 2,
+  "neu": 9,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3505_3295": {
   "id": "T3505_3295",
@@ -8581,7 +8581,7 @@
    33.0
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -8629,25 +8629,20 @@
     }
    ]
   },
-  "schwelle_rx": 35.1,
-  "anteil_auswertbar": 0.086,
-  "n_objekte_roh": 6,
-  "n_kandidaten": 6,
-  "osm_maske": true,
+  "schwelle_rx": 15.3,
+  "anteil_auswertbar": 0.109,
+  "n_objekte_roh": 10,
+  "n_kandidaten": 10,
+  "osm_maske": false,
   "wikidata": true,
-  "n_fundorte": 4,
+  "n_fundorte": 0,
   "n_kontrollen": 300,
-  "perzentile": [
-   {
-    "name": "Es Sumeiriya",
-    "p": 0.807
-   }
-  ],
-  "neu": 6,
+  "perzentile": [],
+  "neu": 10,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3560_3275": {
   "id": "T3560_3275",
@@ -8660,7 +8655,7 @@
    32.8
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -8708,11 +8703,11 @@
     }
    ]
   },
-  "schwelle_rx": 8.76,
-  "anteil_auswertbar": 0.135,
-  "n_objekte_roh": 18,
+  "schwelle_rx": 8.79,
+  "anteil_auswertbar": 0.152,
+  "n_objekte_roh": 23,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
   "n_fundorte": 1,
   "n_kontrollen": 300,
@@ -8720,8 +8715,8 @@
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3545_3210": {
   "id": "T3545_3210",
@@ -8734,7 +8729,7 @@
    32.15
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -8782,37 +8777,25 @@
     }
    ]
   },
-  "schwelle_rx": 13.52,
-  "anteil_auswertbar": 0.318,
-  "n_objekte_roh": 34,
+  "schwelle_rx": 37.06,
+  "anteil_auswertbar": 0.879,
+  "n_objekte_roh": 100,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
-  "n_fundorte": 4,
+  "n_fundorte": 1,
   "n_kontrollen": 300,
   "perzentile": [
    {
     "name": "Tel al-Mazar",
-    "p": 0.667
-   },
-   {
-    "name": "מבנה צבאי לשעבר",
-    "p": 0.363
-   },
-   {
-    "name": "מבנה אבן",
-    "p": 0.243
-   },
-   {
-    "name": "רוג'ום א ציע",
-    "p": 0.333
+    "p": 0.87
    }
   ],
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3545_3135": {
   "id": "T3545_3135",
@@ -8825,7 +8808,7 @@
    31.4
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -8877,7 +8860,7 @@
   "anteil_auswertbar": 0.381,
   "n_objekte_roh": 32,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
   "n_fundorte": 0,
   "n_kontrollen": 300,
@@ -8885,8 +8868,8 @@
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3575_3240": {
   "id": "T3575_3240",
@@ -8899,7 +8882,7 @@
    32.45
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -8947,11 +8930,11 @@
     }
    ]
   },
-  "schwelle_rx": 8.33,
-  "anteil_auswertbar": 0.379,
-  "n_objekte_roh": 46,
+  "schwelle_rx": 7.4,
+  "anteil_auswertbar": 0.43,
+  "n_objekte_roh": 51,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
   "n_fundorte": 0,
   "n_kontrollen": 300,
@@ -8959,8 +8942,8 @@
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3580_3195": {
   "id": "T3580_3195",
@@ -8973,7 +8956,7 @@
    32.0
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -9021,20 +9004,20 @@
     }
    ]
   },
-  "schwelle_rx": 9.03,
-  "anteil_auswertbar": 0.177,
-  "n_objekte_roh": 21,
+  "schwelle_rx": 7.81,
+  "anteil_auswertbar": 0.214,
+  "n_objekte_roh": 26,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
-  "n_fundorte": 3,
+  "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3570_3135": {
   "id": "T3570_3135",
@@ -9047,7 +9030,7 @@
    31.4
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -9095,25 +9078,20 @@
     }
    ]
   },
-  "schwelle_rx": 10.86,
-  "anteil_auswertbar": 0.831,
-  "n_objekte_roh": 112,
+  "schwelle_rx": 10.81,
+  "anteil_auswertbar": 0.893,
+  "n_objekte_roh": 118,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
-  "n_fundorte": 1,
+  "n_fundorte": 0,
   "n_kontrollen": 300,
-  "perzentile": [
-   {
-    "name": "Al Samra",
-    "p": 0.647
-   }
-  ],
+  "perzentile": [],
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3550_3055": {
   "id": "T3550_3055",
@@ -9126,7 +9104,7 @@
    30.6
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -9174,11 +9152,11 @@
     }
    ]
   },
-  "schwelle_rx": 16.06,
-  "anteil_auswertbar": 0.973,
+  "schwelle_rx": 16.09,
+  "anteil_auswertbar": 0.998,
   "n_objekte_roh": 127,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
   "n_fundorte": 0,
   "n_kontrollen": 300,
@@ -9186,8 +9164,8 @@
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3485_3170": {
   "id": "T3485_3170",
@@ -9200,7 +9178,7 @@
    31.75
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -9248,29 +9226,20 @@
     }
    ]
   },
-  "schwelle_rx": 8.53,
-  "anteil_auswertbar": 0.521,
-  "n_objekte_roh": 33,
+  "schwelle_rx": 9.81,
+  "anteil_auswertbar": 0.633,
+  "n_objekte_roh": 36,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
-  "n_fundorte": 2,
+  "n_fundorte": 0,
   "n_kontrollen": 300,
-  "perzentile": [
-   {
-    "name": "(ohne Namen)",
-    "p": 0.423
-   },
-   {
-    "name": "Gat",
-    "p": 0.997
-   }
-  ],
+  "perzentile": [],
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3515_3180": {
   "id": "T3515_3180",
@@ -9283,7 +9252,7 @@
    31.85
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -9331,137 +9300,37 @@
     }
    ]
   },
-  "schwelle_rx": 6.12,
-  "anteil_auswertbar": 0.466,
-  "n_objekte_roh": 58,
+  "schwelle_rx": 6.53,
+  "anteil_auswertbar": 0.589,
+  "n_objekte_roh": 79,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
-  "n_fundorte": 39,
+  "n_fundorte": 4,
   "n_kontrollen": 300,
   "perzentile": [
    {
     "name": "Gibeon",
-    "p": 0.177
+    "p": 0.557
    },
    {
     "name": "Tomb of Samuel",
-    "p": 0.927
+    "p": 0.847
    },
    {
     "name": "Khirbet al-Biyar",
-    "p": 0.35
+    "p": 0.677
    },
    {
-    "name": "מוצב ירדני",
-    "p": 0.353
-   },
-   {
-    "name": "מערת קבורה",
-    "p": 0.3
-   },
-   {
-    "name": "מאגר מים ביזנטי",
-    "p": 0.35
-   },
-   {
-    "name": "מערת קבורה",
-    "p": 0.19
-   },
-   {
-    "name": "Gat",
-    "p": 0.19
-   },
-   {
-    "name": "Gat",
-    "p": 0.117
-   },
-   {
-    "name": "הבונקר הגדול",
-    "p": 0.313
-   },
-   {
-    "name": "בור סיד",
-    "p": 0.16
-   },
-   {
-    "name": "מדרגות",
-    "p": 0.617
-   },
-   {
-    "name": "חורבת לוזה",
-    "p": 0.383
-   },
-   {
-    "name": "אבן גבול",
-    "p": 0.373
-   },
-   {
-    "name": "אבן גבול",
-    "p": 0.15
-   },
-   {
-    "name": "פארק התנך",
-    "p": 0.317
-   },
-   {
-    "name": "Gat",
-    "p": 0.493
-   },
-   {
-    "name": "מערת קבורה",
-    "p": 0.58
-   },
-   {
-    "name": "Gat",
-    "p": 0.137
-   },
-   {
-    "name": "כבשן סיד",
-    "p": 0.423
-   },
-   {
-    "name": "מערת קבורה",
-    "p": 0.233
-   },
-   {
-    "name": "Gat",
-    "p": 0.01
-   },
-   {
-    "name": "Gat",
-    "p": 0.83
-   },
-   {
-    "name": "Gat",
-    "p": 0.15
-   },
-   {
-    "name": "(ohne Namen)",
-    "p": 0.493
-   },
-   {
-    "name": "מערת קבורה",
-    "p": 0.207
-   },
-   {
-    "name": "(ohne Namen)",
-    "p": 0.433
-   },
-   {
-    "name": "(ohne Namen)",
-    "p": 0.02
-   },
-   {
-    "name": "Khirbat esh Shaumar",
-    "p": 0.01
+    "name": "Horvat Diab",
+    "p": 0.677
    }
   ],
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3525_3185": {
   "id": "T3525_3185",
@@ -9474,7 +9343,7 @@
    31.9
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -9522,49 +9391,25 @@
     }
    ]
   },
-  "schwelle_rx": 11.5,
-  "anteil_auswertbar": 0.719,
-  "n_objekte_roh": 112,
+  "schwelle_rx": 11.91,
+  "anteil_auswertbar": 0.828,
+  "n_objekte_roh": 118,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
-  "n_fundorte": 8,
+  "n_fundorte": 1,
   "n_kontrollen": 300,
   "perzentile": [
    {
     "name": "Khirbet ed-Dawwara",
-    "p": 0.383
-   },
-   {
-    "name": "(ohne Namen)",
-    "p": 0.34
-   },
-   {
-    "name": "כנסיית מנזר פירמנוס",
-    "p": 0.967
-   },
-   {
-    "name": "מגדל שמירה",
-    "p": 0.92
-   },
-   {
-    "name": "לאורה עם מדרגות חצובות",
-    "p": 0.923
-   },
-   {
-    "name": "חווה חקלאית",
-    "p": 0.283
-   },
-   {
-    "name": "(ohne Namen)",
-    "p": 0.92
+    "p": 0.437
    }
   ],
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3505_3155": {
   "id": "T3505_3155",
@@ -9577,7 +9422,7 @@
    31.6
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -9625,29 +9470,20 @@
     }
    ]
   },
-  "schwelle_rx": 9.6,
-  "anteil_auswertbar": 0.494,
-  "n_objekte_roh": 56,
+  "schwelle_rx": 9.04,
+  "anteil_auswertbar": 0.612,
+  "n_objekte_roh": 58,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
-  "n_fundorte": 2,
+  "n_fundorte": 0,
   "n_kontrollen": 300,
-  "perzentile": [
-   {
-    "name": "Khirbet Tubeiqa",
-    "p": 0.687
-   },
-   {
-    "name": "חורבת אל עווינת",
-    "p": 0.167
-   }
-  ],
+  "perzentile": [],
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3500_3120": {
   "id": "T3500_3120",
@@ -9660,7 +9496,7 @@
    31.25
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -9708,25 +9544,25 @@
     }
    ]
   },
-  "schwelle_rx": 24.21,
-  "anteil_auswertbar": 0.608,
-  "n_objekte_roh": 53,
+  "schwelle_rx": 25.19,
+  "anteil_auswertbar": 0.654,
+  "n_objekte_roh": 64,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
   "n_fundorte": 1,
   "n_kontrollen": 300,
   "perzentile": [
    {
     "name": "Tel Malhata",
-    "p": 0.667
+    "p": 0.573
    }
   ],
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3530_3155": {
   "id": "T3530_3155",
@@ -9739,7 +9575,7 @@
    31.6
   ],
   "status": "ok",
-  "datum": "2026-11-19",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -9787,25 +9623,20 @@
     }
    ]
   },
-  "schwelle_rx": 8.31,
-  "anteil_auswertbar": 0.418,
-  "n_objekte_roh": 63,
+  "schwelle_rx": 7.32,
+  "anteil_auswertbar": 0.997,
+  "n_objekte_roh": 141,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
-  "n_fundorte": 1,
+  "n_fundorte": 0,
   "n_kontrollen": 300,
-  "perzentile": [
-   {
-    "name": "סוזכים - אל קוסייר",
-    "p": 0.83
-   }
-  ],
+  "perzentile": [],
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3470_3090": {
   "id": "T3470_3090",
@@ -9818,7 +9649,7 @@
    30.95
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -9866,20 +9697,20 @@
     }
    ]
   },
-  "schwelle_rx": null,
-  "anteil_auswertbar": 0.0,
-  "n_objekte_roh": 0,
-  "n_kandidaten": 0,
-  "osm_maske": true,
+  "schwelle_rx": 17.68,
+  "anteil_auswertbar": 1.0,
+  "n_objekte_roh": 172,
+  "n_kandidaten": 12,
+  "osm_maske": false,
   "wikidata": true,
-  "n_fundorte": 1,
-  "n_kontrollen": 0,
+  "n_fundorte": 0,
+  "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 0,
+  "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3470_3165": {
   "id": "T3470_3165",
@@ -9892,7 +9723,7 @@
    31.7
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -9940,25 +9771,20 @@
     }
    ]
   },
-  "schwelle_rx": 14.58,
-  "anteil_auswertbar": 0.513,
-  "n_objekte_roh": 52,
+  "schwelle_rx": 15.43,
+  "anteil_auswertbar": 0.598,
+  "n_objekte_roh": 72,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
-  "n_fundorte": 3,
+  "n_fundorte": 0,
   "n_kontrollen": 300,
-  "perzentile": [
-   {
-    "name": "Bayt 'Affa",
-    "p": 0.92
-   }
-  ],
+  "perzentile": [],
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3525_3225": {
   "id": "T3525_3225",
@@ -9971,7 +9797,7 @@
    32.3
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2026-12-30",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -10019,11 +9845,11 @@
     }
    ]
   },
-  "schwelle_rx": 7.11,
-  "anteil_auswertbar": 0.729,
-  "n_objekte_roh": 118,
+  "schwelle_rx": 8.17,
+  "anteil_auswertbar": 0.832,
+  "n_objekte_roh": 112,
   "n_kandidaten": 12,
-  "osm_maske": true,
+  "osm_maske": false,
   "wikidata": true,
   "n_fundorte": 0,
   "n_kontrollen": 300,
@@ -10031,8 +9857,8 @@
   "neu": 12,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
-  "ohne_osm": 0
+  "laeufe": 2,
+  "ohne_osm": 1
  },
  "T3525_3250": {
   "id": "T3525_3250",
