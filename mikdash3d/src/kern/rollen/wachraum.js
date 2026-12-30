@@ -1,7 +1,7 @@
 // Die Nachtwache zu mehreren (Middot 1:1–2; Tamid 27a–28a). Alle einundzwanzig Posten der Levi’im, der Isch Har HaBajit und
 // seine zwei Fackelträger sind immer da; führt niemand eine Figur, führt sie das Programm. Ein Mensch übernimmt sie und gibt
 // sie wieder ab, ohne dass die Nacht stockt. Wer keinen Posten hat, leistet einem Wächter Gesellschaft (Tamid 27a: »er geht
-// und setzt sich zu ihm«).
+// und setzt sich zu ihm«, dort nur vom Parbar gesagt; an den anderen Posten ist es eine Annahme).
 // Reine Rechnung wie wache.js. Läuft auf dem Server (netz/raum.js); das Gerät liest aus dem Zustand nur noch die Lage ab.
 // Kein Spieler straft einen anderen: Ist der Isch Har HaBajit ein Mensch und der Eingeschlafene auch, weckt er ihn bloß.
 import { SAETZE } from '../../dienste/nachtwache.js';

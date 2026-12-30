@@ -396,6 +396,10 @@ Gemessen am 30. Dezember 2026 aus den USA: hin und zurück rund 160 ms; mit 40 s
 unter 111 ms), niemand wurde getrennt. Zwei Browser unter der Adresse der wirklichen Seite: eröffnen, einladen, neu laden mit
 demselben Namen, gehen. Die veröffentlichte Seite prüft `ECHT=1 npm run test:live`. Aus Europa ist die Zeit noch nicht gemessen.
 
+**Zu 6.5:** Die erste Probe zu zweit (30. Dezember 2026) verband sofort, aber jeder stand auf seinem eigenen Posten, der Zweite hinter der
+Mauer. Jetzt steht, wer eingeladen ist, neben dem anderen und sieht ihn; »Wer da ist« führt zu jedem hin. Noch offen: noch einmal zu
+zweit, dann zu acht.
+
 **7 Volk, Recht und Land.** Auftrag vom 26. Dezember 2026; Begründung und Geltung je Zeit in [`PLAN.md`](PLAN.md), »Volk,
 Recht und Land«. Jedes Paket liefert: Geltungsblatt (Damals · Heute · Künftig), Dienstblatt mit Quellen, begehbare Szene,
 Prüfung, Bild von PC und Telefon.

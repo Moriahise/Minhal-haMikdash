@@ -4,6 +4,7 @@ import { NAMEN_QUELLE } from '../../daten/wachnamen.js';
 import { AUFSEHER, POSTEN, WORTE, postenVon, satz } from '../../kern/rollen/wachraum.js';
 import { ICH } from '../../netz/spiegel.js';
 import { H, W } from '../../ui/karte.js';
+import { toast } from '../../simulation/engine.js';
 import { neu, schreibe, setze } from '../betrachten/hilfen.js';
 import { erzeugeAufgabe } from './aufgabe.js';
 import { TEXTE } from './folgen.js';
@@ -32,11 +33,20 @@ const EIGEN = {
         : { text: 'Du weckst ihn, und er wacht weiter. Mitspieler strafen einander nicht.', quelle: 'Middot 1:2' }
       : LAGEN.geweckt(o),
   begleitet: () => ({
-    text: 'Alle dürfen dem Wächter Gesellschaft leisten: Du gehst zu ihm und setzt dich dazu.',
-    quelle: 'Tamid 27a',
+    text: 'Du leistest ihm Gesellschaft, wie es vom Wächter am Parbar überliefert ist. Eine eigene Wache wählst du im Menü »Ort«.',
+    quelle: 'Tamid 27a; an anderen Posten eine Annahme',
   }),
   'sitzt-dabei': () => ({ text: 'Du sitzt bei ihm und leistest ihm Gesellschaft.', quelle: 'Tamid 27a' }),
 };
+/** Von m aus gesehen, damit man weiß, wohin man sich drehen muss; ist er weit weg, der Name seines Postens */
+export function wo(m, f, l) {
+  const [dx, dy] = [f.x - m.x, f.y - m.y];
+  if (Math.hypot(dx, dy) > 20) return postenVon(l.figur) < 0 ? '' : `: ${POSTEN[postenVon(l.figur)].name}`;
+  const vor = dx * Math.sin(m.d) + dy * Math.cos(m.d),
+    rechts = dy * Math.sin(m.d) - dx * Math.cos(m.d);
+  if (Math.abs(vor) > Math.abs(rechts)) return vor > 0 ? ', vor dir' : ', hinter dir';
+  return rechts > 0 ? ', rechts von dir' : ', links von dir';
+}
 export const PLATZNAME = {
   waechter: 'Auf Wache stehen',
   aufseher: 'Isch Har HaBajit',
@@ -124,6 +134,17 @@ export function erzeugeGemeinsam({ eltern, spiegel, gang, ruhe, ladeEin }) {
       gang().geheZu([p.x, p.y]);
     } else gang().wache(was);
     zeige();
+  }
+  // ---------- Wer dazukommt ----------
+  const bekannt = new Set(spiegel.leute.map((l) => l.name)); // Namen bleiben, auch wenn jemand den Platz wechselt
+  function begruesse() {
+    const f = gang().zustand.figuren,
+      m = f[ICH];
+    for (const l of spiegel.leute) {
+      if (bekannt.has(l.name) || !f[l.id]) continue; // erst wenn er wirklich dasteht
+      bekannt.add(l.name);
+      if (!l.ich) toast(`${l.name} ist da${wo(m, f[l.id], l)}.`);
+    }
   }
   const heisst = (id) => spiegel.leute.find((l) => l.id === id)?.name;
   const werSpricht = (id, s) =>
@@ -269,7 +290,7 @@ export function erzeugeGemeinsam({ eltern, spiegel, gang, ruhe, ladeEin }) {
     },
     zeige() {
       zeige();
-      if (gang()) suche();
+      if (gang()) (begruesse(), suche());
     },
     bild,
     stand(s) {

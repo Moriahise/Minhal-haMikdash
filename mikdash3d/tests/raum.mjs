@@ -142,6 +142,57 @@ abschnitt('Eintreten', () => {
   pruefe('alle Schlüssel sind verschieden', new Set(p.leute.map((t) => t.schluessel)).size === p.leute.length);
   pruefe('niemand sieht fremde Schlüssel', p.leute.every((t) => p.leute.every((u) => u === t || !JSON.stringify(t.post).includes(u.schluessel)))); // prettier-ignore
 });
+abschnitt('Beisammen', () => {
+  const p = probe(),
+    wo = (t) => p.raum.kern.zustand.figuren[t.z.ich],
+    weit = (s, t) => Math.hypot(wo(s).x - wo(t).x, wo(s).y - wo(t).y),
+    // Nichts zwischen den Augen, und beide auf demselben Boden
+    sieht = (s, t) => {
+      const [a, b] = [wo(s), wo(t)];
+      for (let u = 0.2; u < 0.85; u += 0.05)
+        if (p.raum.kern.gelaende.stoesst(a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u + 3, { r: 0.05, h: 0.1 })) return false; // prettier-ignore
+      return Math.abs(a.z - b.z) < 2;
+    };
+  const a = p.dazu();
+  p.laufe(1);
+  const b = p.dazu();
+  p.laufe(1);
+  pruefe('wer eingeladen ist, steht neben dem, der einlädt', weit(a, b) < 5 && sieht(a, b), weit(a, b));
+  pruefe('und schaut ihn an', Math.abs(Math.sin(wo(b).d - Math.atan2(wo(a).x - wo(b).x, wo(a).y - wo(b).y))) < 0.1);
+  pruefe('beide wissen es', a.z.leute.length === 2 && a.z.leute[1][2] === 'begleiter', a.z.leute);
+  const schlecht = [];
+  POSTEN.forEach((q, i) => {
+    a.sage('r', 'waechter', i);
+    p.laufe(0.3);
+    b.sage('r', 'begleiter', a.z.ich);
+    p.laufe(0.3);
+    if (a.z.ich !== waechterId(i) || weit(a, b) > 6 || !sieht(a, b)) schlecht.push([q.name, weit(a, b)]);
+  });
+  pruefe('an jedem der 21 Posten sieht man einander', !schlecht.length, schlecht);
+  b.sage('g', 1, 2, 0, 0);
+  p.laufe(1);
+  const stelle = { ...wo(b) };
+  b.weg.fort();
+  p.laufe(3);
+  const c = p.dazu('waechter', null, b.schluessel);
+  p.laufe(1);
+  pruefe('nach einem Abbruch steht er wieder dort', Math.hypot(wo(c).x - stelle.x, wo(c).y - stelle.y) < 5 && c.z.leute.length === 2, [wo(c).x, stelle.x]); // prettier-ignore
+  c.sage('r', 'begleiter', 'b999');
+  p.laufe(0.3);
+  pruefe(
+    'zu jemandem, der fort ist, geht es nicht',
+    c.post.some((n) => n[0] === 'nein'),
+  );
+  const viele = Array.from({ length: 10 }, () => p.dazu());
+  p.laufe(1);
+  const platz = viele.map((t) => t.z.leute.find((l) => l[0] === t.z.ich)[2]);
+  pruefe('acht stehen beisammen, dann gibt es eigene Posten', platz.filter((x) => x === 'begleiter').length === 6 && platz.slice(6).every((x) => x === 'waechter'), platz); // prettier-ignore
+  const alle = [a, c, ...viele.slice(0, 6)];
+  pruefe(
+    'keiner steht im anderen',
+    alle.every((s, i) => alle.every((t, j) => i >= j || weit(s, t) > 1)),
+  );
+});
 abschnitt('Gehen', () => {
   const p = probe(),
     a = p.dazu(),

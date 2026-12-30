@@ -98,9 +98,10 @@ const abschnitte = {
   async funkloch() {
     const k = await server(),
       n = await erzeugeNetz(k.port, NETZE.gut),
-      a = tritt(n.port),
-      b = tritt(k.port, { code: a.code });
-    pruefe('zwei im Raum', await bis(() => a.jetzt() === 'da' && b.jetzt() === 'da'), [a.stand, b.stand]);
+      a = tritt(n.port);
+    await bis(() => a.jetzt() === 'da'); // zuerst da, also auf einem Posten; wer dazukommt, steht daneben
+    const b = tritt(k.port, { code: a.code });
+    pruefe('zwei im Raum', await bis(() => b.jetzt() === 'da'), [a.stand, b.stand]);
     const { ich, schluessel } = a.will;
     n.tot = true; // nichts kommt mehr an, und niemand sagt es
     const ab = Date.now();

@@ -332,7 +332,14 @@ function richteRaum() {
   const [, , d] = gang.ort;
   gang.richte(d);
   tafel.zeige();
-  toast(spiegel.leute.length > 1 ? 'Du bist im Raum.' : 'Der Raum ist offen. Lade andere ein.');
+  const { figuren } = gang.zustand,
+    ich = figuren[ICH],
+    weit = (l) => (figuren[l.id] ? Math.hypot(figuren[l.id].x - ich.x, figuren[l.id].y - ich.y) : Infinity),
+    nah = spiegel.leute.filter((l) => !l.ich).sort((a, b) => weit(a) - weit(b))[0];
+  toast(
+    !nah ? 'Der Raum ist offen. Lade andere ein.' : weit(nah) < 20 ? `Du bist bei ${nah.name}.` : 'Du bist im Raum.',
+  );
+  toast(nah ? `Du bist bei ${nah.name}.` : 'Der Raum ist offen. Lade andere ein.');
 }
 /** Trennt die Verbindung; der Platz wird sofort frei. */
 function verlasse() {
@@ -419,7 +426,7 @@ function raummenue(gehe) {
         wahl: () =>
           modal(
             'Gemeinsame Nachtwache',
-            '<p>Du eröffnest einen Raum und gibst den Link weiter. Wer ihn öffnet, wacht mit dir in derselben Nacht. Ohne Link findet niemand den Raum.</p><p>Jeder bekommt den Namen eines Torhüters (I Chronik 9:17; 26:1–11). Es gibt kein Konto, nur feste Sätze zum Sagen, und gespeichert wird nichts von dir (☰, Datenschutz). Geht der Letzte, ist der Raum fort; tut eine halbe Stunde niemand etwas, schließt er.</p><p>Reißt das Netz ab, bleibt dein Platz zwei Minuten frei, und du kommst von selbst zurück. Der Server ist kostenlos und hat am Tag nur begrenzt Zeit.</p><p>Alle anderen Rollen laufen wie immer nur in deinem Browser.</p>',
+            '<p>Du eröffnest einen Raum und gibst den Link weiter. Wer ihn öffnet, steht gleich neben dir, in derselben Nacht. Einen eigenen Posten kann sich jeder danach wählen. Ohne Link findet niemand den Raum.</p><p>Jeder bekommt den Namen eines Torhüters (I Chronik 9:17; 26:1–11). Es gibt kein Konto, nur feste Sätze zum Sagen, und gespeichert wird nichts von dir (☰, Datenschutz). Geht der Letzte, ist der Raum fort; tut eine halbe Stunde niemand etwas, schließt er.</p><p>Reißt das Netz ab, bleibt dein Platz zwei Minuten frei, und du kommst von selbst zurück. Der Server ist kostenlos und hat am Tag nur begrenzt Zeit.</p><p>Alle anderen Rollen laufen wie immer nur in deinem Browser.</p>',
           ),
       },
     ];
@@ -431,9 +438,10 @@ function raummenue(gehe) {
     { ...unterseite('Bestimmter Posten', '', gehe, 'raumposten', 'Platz wechseln'), unterzeile: 'dort wachen, wo du willst' }, // prettier-ignore
     ...leute.map((l) => ({
       text: l.ich ? `${l.name} (du)` : l.name,
-      unterzeile: l.platz === 'waechter' ? POSTEN[+l.figur.slice(1)].name : PLATZNAME[l.platz],
+      unterzeile: `${l.platz === 'waechter' ? POSTEN[+l.figur.slice(1)].name : PLATZNAME[l.platz]}${l.ich ? '' : ' · hingehen'}`,
       gruppe: `Wer da ist (${leute.length})`,
-      gesperrt: true,
+      gesperrt: l.ich,
+      wahl: () => raum?.spiegel.wechsle('begleiter', l.figur),
       aktiv: l.figur === will.ich,
     })),
   ];

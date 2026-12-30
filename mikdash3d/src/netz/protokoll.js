@@ -1,9 +1,11 @@
 // Was zwischen Gerät und Raum hin- und hergeht. Kurze JSON-Listen; das erste Element nennt die Art.
 //
 // Gerät → Raum
-//   ['da', FASSUNG, schluessel | null, platz, posten]   eintreten; platz aus PLAETZE, posten = Nummer oder null
+//   ['da', FASSUNG, schluessel | null, platz, posten]   eintreten; platz aus PLAETZE, posten = Nummer oder null.
+//          »waechter« ohne Nummer heißt: neben den, der schon da ist, sonst auf einen freien Posten
 //   ['g', nr, vx, vy, d]  gehen (Ellen je Sekunde, Blick) · ['z', nr, x, y]  zu einem Ort gehen · ['h', nr, d]  anhalten
-//   ['w', was]  Knopf der Wache · ['s', satz]  ein fester Satz · ['r', platz, posten]  den Platz wechseln · 'p'  ich lebe noch · 'x'  ich gehe
+//   ['w', was]  Knopf der Wache · ['s', satz]  ein fester Satz · ['r', platz, posten]  den Platz wechseln, mit
+//          'begleiter' und der Kennung einer Figur: zu diesem Menschen · 'p'  ich lebe noch · 'x'  ich gehe
 //   nr zählt die Bewegungsbefehle; der Raum nennt den letzten, den er ausgeführt hat.
 // Raum → Gerät
 //   ['will', { fassung, ich, schluessel, code, iso, h, nr, tore, wache, figuren: [[i, id, fest, x, y, z, d], …], leute, meins }]

@@ -567,7 +567,9 @@ nicht, und der Rest der Seite merkt nichts.
 
 - Alle Figuren sind immer da: einundzwanzig Wächter, der Isch Har HaBajit, zwei Fackelträger. Wer eintritt, übernimmt eine; wer
   geht oder verloren geht, gibt sie dem Programm zurück, und sein Platz bleibt zwei Minuten für ihn frei.
-- Wer keinen Posten mehr findet, leistet einem Wächter Gesellschaft (Tamid 27a). Die Mitspieler heißen wie die Torhüter in
+- Wer eingeladen ist, steht neben dem, der schon da ist, und leistet ihm Gesellschaft. Überliefert ist das nur vom Parbar, weil
+  er abseits lag (Tamid 27a); sonst stand an jedem Ort einer allein (Rosch dort). An den anderen Posten ist es eine Annahme.
+  Ab acht Menschen an einer Stelle bekommen Neue einen eigenen Posten. Die Mitspieler heißen wie die Torhüter in
   I Chronik 9 und 26; einen eigenen Namen gibt niemand ein.
 - **Kein Spieler straft einen anderen.** Ein Mensch als Isch Har HaBajit weckt einen eingeschlafenen Menschen nur.
 - Das Gerät schickt Wünsche, nie Orte; der Raum rechnet mit denselben Mauern und Toren wie das Spiel allein.

@@ -143,13 +143,17 @@ pruefe('die Einladung fragt zuerst', (await lage(b)) === 'einladung' && verbindu
 pruefe('und sagt, was gespeichert wird: nichts', /gespeichert wird nichts von dir/.test(await text(b, '.er-was')));
 await druecke(b, '.er-tat:not(.er-zweite)');
 pruefe('beide sind da', await bis(async () => /2 sind da/.test(await text(a, '.er-raum-wer')) && /2 sind da/.test(await text(b, '.er-raum-wer'))), [await text(a, '.er-raum-wer'), await text(b, '.er-raum-wer')]); // prettier-ignore
+pruefe('der Eingeladene erfährt, bei wem er steht', await bis(async () => /Du bist bei Schallum/.test(await text(b, '#toast')), 4000), await text(b, '#toast')); // prettier-ignore
+pruefe('und hat ihn gleich im Bild', await bis(async () => /Schallum/.test(await text(b, '.er-namensschild:not([hidden]) b')), 4000), await text(b, '.er-namen')); // prettier-ignore
+pruefe('dem anderen wird gesagt, wer kam und wo er steht', await bis(async () => /Akuw ist da, (rechts|links|vor|hinter)/.test(await text(a, '#toast')), 4000), await text(a, '#toast')); // prettier-ignore
+if (process.env.BILD) await b.screenshot({ path: process.env.BILD });
 await pause(600);
 {
   const [ka, kb] = [await kern(a), await kern(b)];
   pruefe('dieselbe Nacht: gleicher Schritt, gleiche Tore', Math.abs(ka.nr - kb.nr) < 12 && ka.tore === kb.tore, [ka.nr, kb.nr]); // prettier-ignore
   const wege = Object.keys(ka.figuren).filter((id) => kb.figuren[id] && Math.hypot(ka.figuren[id].x - kb.figuren[id].x, ka.figuren[id].y - kb.figuren[id].y) > 2.5); // prettier-ignore
   pruefe('alle Figuren stehen bei beiden am selben Ort', !wege.filter((id) => id !== 'ich').length, wege);
-  pruefe('jeder sieht den anderen als Menschen, sich selbst nur einmal', Object.values(ka.figuren).filter((f) => f.mensch).length === 1 && Object.keys(ka.figuren).length === 24, Object.keys(ka.figuren).length); // prettier-ignore
+  pruefe('jeder sieht den anderen als Menschen, sich selbst nur einmal', Object.values(ka.figuren).filter((f) => f.mensch).length === 1 && Object.keys(ka.figuren).length === 25, Object.keys(ka.figuren).length); // prettier-ignore
 }
 // ---------- Zusammen ----------
 await menue(b, 'Gemeinsame Nachtwache', 'Bestimmter Posten');
@@ -157,8 +161,11 @@ const nikanor = b.locator('.ob-menue:not([inert]) .ob-eintrag', { hasText: 'Tor 
 pruefe('ein besetzter Posten ist gesperrt und nennt, wer dort wacht', (await nikanor.getAttribute('aria-disabled')) === 'true' && /Schallum/.test(await nikanor.innerText()), await nikanor.innerText()); // prettier-ignore
 await b.keyboard.press('Escape');
 await pause(300);
-await menue(b, 'Gemeinsame Nachtwache', 'Gesellschaft leisten');
-pruefe('Platz gewechselt: er steht jetzt beim anderen', await bis(async () => (await lage(b)) === 'begleitet'), await lage(b)); // prettier-ignore
+await menue(b, 'Gemeinsame Nachtwache', 'Bestimmter Posten', 'Korbantor');
+pruefe('ein eigener Posten', await bis(async () => (await lage(b)) === 'wacht'), await lage(b));
+await pause(300);
+await menue(b, 'Gemeinsame Nachtwache', 'Schallum');
+pruefe('in der Liste angetippt: er steht wieder beim anderen', await bis(async () => (await lage(b)) === 'begleitet'), await lage(b)); // prettier-ignore
 await pause(500);
 await a.evaluate(() => {
   const z = P.a.mikdash.fuss.kern.zustand.figuren;

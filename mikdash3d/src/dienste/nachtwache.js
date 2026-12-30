@@ -233,7 +233,7 @@ export default {
         zahl: 21,
         quelle: 'Middot 1:1; Tamid 27a; Rambam, Beit HaBechira 8:4',
         annahme:
-          'Überliefert sind 21 Orte. Dass an jedem einer steht, liegt nach Tamid 26b nahe, wo für das Beit HaMoked nach einem oder zwei Wächtern gefragt wird. Nach Lechem Schamajim lösten sie einander nach Stunden ab. Rambam (8:4) spricht aber von vierundzwanzig Gruppen, und am Parbar saß ein zweiter zur Gesellschaft dabei (Tamid 27a).',
+          'Die Mischna nennt 21 Orte, keine Zahl der Wächter. Der Rosch (zu Tamid 27a) sagt, an jedem Ort stand einer allein; auch Tamid 26b fragt beim Beit HaMoked nur nach einem oder zwei. Nach Lechem Schamajim lösten sie einander nach Stunden ab. Rambam (8:4) spricht aber von vierundzwanzig Gruppen, und am Parbar saß nach Tamid 27a ein zweiter zur Gesellschaft dabei, weil der Ort draußen und abseits lag. Welcher der Posten der Parbar ist, steht nicht fest; darum ist der zweite nicht gezeigt.',
       },
       posten: orteVon('levi'),
       voraussetzungen: [
