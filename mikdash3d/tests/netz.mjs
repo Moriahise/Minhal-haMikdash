@@ -54,8 +54,14 @@ a.sage('g', 1, 1, 0, 0);
 await warte(1000);
 const bilder = b.post.filter((p) => p[0] === 'b').length - vorher;
 pruefe('etwa zehn Bilder in der Sekunde', bilder >= 7 && bilder <= 13, bilder);
-a.ws.send('p');
-pruefe('Lebenszeichen wird beantwortet', await bis(() => a.post.some((p) => p[0] === 'q')));
+const zeiten = [];
+for (let i = 1; i <= 5; i++) {
+  const ab = performance.now();
+  a.ws.send('p');
+  if (await bis(() => a.post.filter((p) => p[0] === 'q').length >= i)) zeiten.push(Math.round(performance.now() - ab));
+}
+pruefe('Lebenszeichen wird beantwortet', zeiten.length === 5, zeiten);
+if (!kind) console.log('Hin und zurück in ms:', zeiten.join(' '));
 
 const fremd = verbinde('/raum/' + neuerCode());
 await bis(() => fremd.will);

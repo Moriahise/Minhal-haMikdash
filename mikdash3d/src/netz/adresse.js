@@ -1,8 +1,8 @@
-// Wo der Server der gemeinsamen Nachtwache steht. Leer = noch keiner; dann bietet die Seite sie nicht an, und alles andere
-// läuft wie immer ganz im Browser. Eingetragen wird die Adresse mit Paket 6.4, zum Beispiel 'wss://nachtwache.….workers.dev'.
+// Wo der Server der gemeinsamen Nachtwache steht. Leer = keiner; dann bietet die Seite sie nicht an, und alles andere läuft
+// wie immer ganz im Browser. So lässt sie sich jederzeit abschalten.
 import { istCode } from './protokoll.js';
 
-export const SERVER = '';
+export const SERVER = 'wss://nachtwache.avodat-hamikdash.workers.dev';
 const HIER = /^(localhost|127\.0\.0\.1)$/;
 
 /** Beim Entwickeln auf dem eigenen Rechner darf ?server=ws://127.0.0.1:8787 einen anderen nennen, der auch dort läuft. */

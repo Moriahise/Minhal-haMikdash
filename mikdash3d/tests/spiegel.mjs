@@ -5,7 +5,7 @@ import { erzeugeGelaende } from '../src/kern/gelaende.js';
 import { ausweichen, baueWege } from '../src/kern/wege.js';
 import { AUFSEHER, POSTEN } from '../src/kern/rollen/wachraum.js';
 import { TORSTAND } from '../src/mikdash/tore.js';
-import { codeAusAdresse, einladung, serveradresse } from '../src/netz/adresse.js';
+import { SERVER, codeAusAdresse, einladung, serveradresse } from '../src/netz/adresse.js';
 import { FASSUNG, neuerCode } from '../src/netz/protokoll.js';
 import { erzeugeRaum } from '../src/netz/raum.js';
 import { ICH, erzeugeSpiegel } from '../src/netz/spiegel.js';
@@ -255,7 +255,7 @@ for (const [name, netz] of [
 {
   const von = (href) => new URL(href);
   pruefe('auf der echten Seite gilt nur die eingetragene Adresse', serveradresse(von('https://moriahise.github.io/x/?server=ws://127.0.0.1:1')) === serveradresse(von('https://moriahise.github.io/x/'))); // prettier-ignore
-  pruefe('beim Entwickeln nur der eigene Rechner', serveradresse(von('http://127.0.0.1:5199/?server=ws://127.0.0.1:8787')) === 'ws://127.0.0.1:8787' && serveradresse(von('http://localhost/?server=wss://example.org')) === ''); // prettier-ignore
+  pruefe('beim Entwickeln nur der eigene Rechner', serveradresse(von('http://127.0.0.1:5199/?server=ws://127.0.0.1:8787')) === 'ws://127.0.0.1:8787' && serveradresse(von('http://localhost/?server=wss://example.org')) === SERVER); // prettier-ignore
   const code = neuerCode(),
     link = einladung(code, von('https://moriahise.github.io/Minhal-haMikdash/3d/?ansicht=betrachten&messen=1#x'));
   pruefe('Einladung und zurück', codeAusAdresse(new URL(link).hash) === code && link.includes('/3d/?ansicht=erleben#raum='), link); // prettier-ignore

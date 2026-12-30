@@ -42,6 +42,7 @@
     "test:gemeinsam": "node tests/gemeinsam.mjs",
     "test:leitung": "node tests/leitung.mjs",
     "test:netz": "node tests/netz.mjs",
+    "test:live": "node tests/live.mjs",
     "server": "node server/node.mjs",
     "lastprobe": "node werkzeuge/lastprobe.mjs",
     "test:kohen": "node tests/kohen.mjs",

@@ -1,0 +1,49 @@
+name: Nachtwache – Server im Netz prüfen
+
+# Prüft den wirklichen Server der gemeinsamen Nachtwache bei Cloudflare, sobald sich an ihm oder an der Leitung etwas
+# ändert, und auf Knopfdruck. Verbraucht wenige Minuten der kostenlosen Tagesmenge und spielt nichts auf.
+on:
+  push:
+    paths:
+      - "mikdash3d/server/**"
+      - "mikdash3d/src/netz/**"
+      - "mikdash3d/tests/live.mjs"
+      - ".github/workflows/nachtwache.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nachtwache # nie zwei zugleich: Es gibt nur einen Server und eine Tagesmenge
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: mikdash3d
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mikdash3d/package-lock.json
+      - run: npm ci
+      - name: Verbindungen und Regeln
+        run: ADRESSE=$(node --input-type=module -e "console.log((await import('./src/netz/adresse.js')).SERVER)") npm run test:netz
+      - name: Browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Zwei Menschen im Browser
+        run: |
+          npm run build
+          npm run test:live
+      - name: 8 und 40 simulierte Menschen
+        run: |
+          sleep 60 # höchstens 60 Verbindungen je Minute und Adresse
+          node werkzeuge/lastprobe.mjs --an=$(node --input-type=module -e "console.log((await import('./src/netz/adresse.js')).SERVER)") --sekunden=20 8 40

@@ -41,7 +41,7 @@ const TELEFON = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobil
   PC = { viewport: { width: 1280, height: 800 } };
 const skript = [],
   orte = new Set(); // womit sich die Seite verbindet
-async function oeffne(optionen, url) {
+async function oeffne(optionen, url, ohneServer = false) {
   const kontext = await browser.newContext({ ...optionen, permissions: ['clipboard-read', 'clipboard-write'] }),
     s = await kontext.newPage();
   s.setDefaultTimeout(12000);
@@ -53,6 +53,14 @@ async function oeffne(optionen, url) {
   await s.route('**/src/scene/three/renderer.js*', (r) =>
     r.fulfill({ contentType: 'text/javascript', body: 'export function starte() {}' }),
   );
+  if (ohneServer)
+    await s.route('**/src/netz/adresse.js*', async (r) => {
+      const antwort = await r.fetch();
+      await r.fulfill({
+        response: antwort,
+        body: (await antwort.text()).replace(/SERVER = (['"]).*?\1/, "SERVER = ''"),
+      });
+    });
   await lade(s, url);
   return s;
 }
@@ -96,7 +104,7 @@ async function datenschutz(s, was, passt) {
 }
 // ---------- Ohne Server ändert sich nichts ----------
 {
-  const s = await oeffne(PC, `${seite}?ansicht=erleben`);
+  const s = await oeffne(PC, `${seite}?ansicht=erleben`, true);
   await s.click('.bt-ort');
   const l = await eintraege(s);
   pruefe('ohne eingetragenen Server kein Menüpunkt', !l.some((t) => /Gemeinsam/.test(t)) && l.some((t) => /Levi auf Wache/.test(t)), l.length); // prettier-ignore
