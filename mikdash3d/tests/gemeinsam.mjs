@@ -78,6 +78,12 @@ const menue = async (s, ...texte) => {
     await pause(250);
   }
 };
+/** Ein Druck in der ersten Viertelsekunde, nachdem der Knopf gewechselt hat, zählt nicht (aufgabe.js); so schnell ist kein Mensch. */
+async function druecke(s, knopf) {
+  await s.waitForSelector(knopf);
+  await pause(350);
+  await s.click(knopf);
+}
 const eintraege = (s) => s.locator('.ob-menue:not([inert]) .ob-eintrag').allInnerTexts();
 
 async function datenschutz(s, was, passt) {
@@ -127,7 +133,7 @@ let verbindungenB = 0;
 b.on('websocket', () => verbindungenB++);
 pruefe('die Einladung fragt zuerst', (await lage(b)) === 'einladung' && verbindungenB === 0, await lage(b));
 pruefe('und sagt, was gespeichert wird: nichts', /gespeichert wird nichts von dir/.test(await text(b, '.er-was')));
-await b.click('.er-tat:not(.er-zweite)');
+await druecke(b, '.er-tat:not(.er-zweite)');
 pruefe('beide sind da', await bis(async () => /2 sind da/.test(await text(a, '.er-raum-wer')) && /2 sind da/.test(await text(b, '.er-raum-wer'))), [await text(a, '.er-raum-wer'), await text(b, '.er-raum-wer')]); // prettier-ignore
 await pause(600);
 {
@@ -174,7 +180,7 @@ const nachher = (await kern(a)).figuren.ich,
 pruefe('man geht mit den Tasten', Math.hypot(nachher.x - vorher.x, nachher.y - vorher.y) > 0.8, [vorher, nachher]);
 pruefe('und der andere sieht einen am selben Ort', !!beiB?.mensch, nachher);
 // Sitzen
-await b.click('.er-tat:not(.er-zweite)');
+await druecke(b, '.er-tat:not(.er-zweite)');
 pruefe('hinsetzen', await bis(async () => (await lage(b)) === 'sitzt-dabei'), await lage(b));
 pruefe('das sieht auch der andere', await bis(async () => Object.values((await kern(a)).figuren).some((f) => f.mensch && f.tut === 'sitzen'))); // prettier-ignore
 // Die Uhr
@@ -184,13 +190,13 @@ pruefe('allein stellt niemand die Uhr', await a.evaluate(() => P.e.sim.h < 2) &&
 
 // ---------- Isch Har HaBajit, drittes Fenster ----------
 const c = await oeffne(PC, link);
-await c.click('.er-tat:not(.er-zweite)');
+await druecke(c, '.er-tat:not(.er-zweite)');
 await bis(async () => /3 sind da/.test(await text(c, '.er-raum-wer')));
 await menue(c, 'Gemeinsame Nachtwache', 'Isch Har HaBajit');
 pruefe('ein Mensch führt die Runde', await bis(async () => /Isch Har HaBajit/.test(await text(c, '.bt-ort')) && (await lage(c)) === 'gehen'), await lage(c)); // prettier-ignore
 const wo = (await kern(c)).figuren.ich;
-await c.click('.er-tat:not(.er-zweite)');
-// Er lässt den Fackeln erst einen Vorsprung.
+await druecke(c, '.er-tat:not(.er-zweite)');
+// Er lässt den Fackeln erst einen Vorsprung und geht gut eine Sekunde später los.
 let dann = wo;
 const folgt = await bis(async () => {
   dann = (await kern(c)).figuren.ich;
@@ -218,8 +224,7 @@ await zweites.evaluate(([s, l]) => (sessionStorage.setItem('minhal_3d_raum', s),
 await lade(zweites);
 pruefe('ein zweites Fenster übernimmt den Platz', await bis(async () => /Akuw · 3 sind da/.test(await text(zweites, '.er-raum-wer'))), await text(zweites, '.er-aufgabe')); // prettier-ignore
 pruefe('das erste sagt es', await bis(async () => /anderen Fenster/.test(await text(b, '.er-was'))), await text(b, '.er-aufgabe')); // prettier-ignore
-await pause(300);
-await b.click('.er-tat:not(.er-zweite)');
+await druecke(b, '.er-tat:not(.er-zweite)');
 pruefe('und holt sich denselben Platz zurück', await bis(async () => /Akuw · 3 sind da/.test(await text(b, '.er-raum-wer'))), await text(b, '.er-aufgabe')); // prettier-ignore
 await zweites.context().close();
 server.kill('SIGKILL');
@@ -256,8 +261,7 @@ pruefe('allein wachen geht wie immer und verlässt den Raum', await bis(async ()
   netz.tot = true;
   await menue(d, 'Gemeinsame Nachtwache', 'Auf Wache stehen');
   pruefe('solange es dauert, steht es da', /Verbinde mit dem Raum/.test(await text(d, '.er-was')), await text(d, '.er-aufgabe')); // prettier-ignore
-  await pause(300);
-  await d.click('.er-tat.er-zweite');
+  await druecke(d, '.er-tat.er-zweite');
   await pause(300);
   pruefe('und lässt sich abbrechen', (await lage(d)) === null && !(await d.evaluate(() => location.hash)));
   await d.context().close();
@@ -274,7 +278,7 @@ pruefe('allein wachen geht wie immer und verlässt den Raum', await bis(async ()
   await menue(d, 'Gemeinsame Nachtwache', 'Auf Wache stehen');
   pruefe('Tagesmenge: Es steht da, wann es weitergeht', await bis(async () => /aufgebraucht\. Ab \d\d:\d\d Uhr/.test(await text(d, '.er-was'))), await text(d, '.er-aufgabe')); // prettier-ignore
   pruefe('mit einem Knopf zum Versuchen und einem zum Schließen', /Erneut versuchen/.test(await text(d, '.er-tat:not(.er-zweite)')) && /Schließen/.test(await text(d, '.er-tat.er-zweite'))); // prettier-ignore
-  await d.click('.er-tat.er-zweite');
+  await druecke(d, '.er-tat.er-zweite');
   await pause(300);
   pruefe('geschlossen bleibt nichts zurück', (await lage(d)) === null && !(await d.evaluate(() => location.hash)));
   await d.context().close();
@@ -284,8 +288,7 @@ server.kill();
 await menue(a, 'Gemeinsame Nachtwache', 'Auf Wache stehen');
 pruefe('Server fort: ein Satz statt eines leeren Bildes', await bis(async () => /antwortet nicht/.test(await text(a, '.er-was'))), await text(a, '.er-aufgabe')); // prettier-ignore
 await starteServer().then((k) => (server = k));
-await pause(300); // Ein Druck im selben Augenblick, in dem der Knopf wechselt, zählt nicht.
-await a.click('.er-tat:not(.er-zweite)');
+await druecke(a, '.er-tat:not(.er-zweite)');
 pruefe('noch einmal versuchen geht', await bis(async () => /du bist allein/.test(await text(a, '.er-raum-wer'))), await text(a, '.er-aufgabe')); // prettier-ignore
 server.kill();
 pruefe(

@@ -18,13 +18,18 @@ export async function erzeugeNetz(ziel, netz = {}, port = 0) {
   function leite(von, nach) {
     let um = 0,
       bis = 0; // Ende der laufenden Lücke
+    const reihe = []; // Timer laufen nicht immer der Reihe nach ab, TCP schon
     von.on('data', (d) => {
       if (n.tot) return; // Funkloch: Niemand erfährt etwas, auch nicht vom Schließen
       const { weg = 0, streut = 0, stau = 0, alle = 5 } = n.netz,
         jetzt = Date.now();
       if (stau && jetzt > bis && Math.random() < 1 / (alle * 10)) bis = jetzt + stau;
       um = Math.max(um, bis, jetzt + weg + Math.random() * streut);
-      setTimeout(() => !n.tot && !nach.destroyed && nach.write(d), um - jetzt);
+      reihe.push(d);
+      setTimeout(() => {
+        const naechstes = reihe.shift();
+        if (!n.tot && !nach.destroyed) nach.write(naechstes);
+      }, um - jetzt);
     });
     von.on('error', () => {});
     von.on('close', () => !n.tot && setTimeout(() => nach.destroy(), Math.max(0, um - Date.now()) + 5));
