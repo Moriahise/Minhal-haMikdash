@@ -47,9 +47,9 @@ export function mitBett(g, spiegel, a, breit, tief) {
  * Zahlen wie in pflanzform: 4 Ölbaum, 5 Feige, 6 Granatapfel, 7 Dattelpalme */
 const ARTEN = [5, 7, 6, 4, 5, 6, 7];
 /** lauf(s) → [x, y, Richtung], breite(s); frei(x, y) = darf hier ein Baum stehen? */
-export function uferbaeume({ von, bis, schritt, reihen, lauf, breite, frei }) {
+export function uferbaeume({ von, bis, schritt, reihen, lauf, breite, frei, saat = 0 }) {
   const aus = [];
-  let k = 0;
+  let k = saat;
   for (let s = von; s < bis; s += schritt)
     for (const seite of [-1, 1])
       for (let r = 0; r < reihen; r++) {

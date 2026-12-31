@@ -18,9 +18,10 @@ T.haufen = T.salz.map((v) => v * 1.45); // auch auf der Schattenseite noch weiß
 const UEBER = 84;
 export const imBand = (a, breit) => abs(a) < breit + UFER + 42;
 /** Stellen quer über den Strom, von links nach rechts */
-function quer(breit, tief, innen) {
+function quer(breit, tief, innen, grob) {
   const rand = min(breit, 5 + 5 * tief),
-    halb = [...Array.from({ length: innen }, (_, i) => ((breit - rand) * i) / innen), ...[1, 0.72, 0.48, 0.28, 0.12, 0].map((k) => breit - rand * k), ...[1.5, 3.5, 6, 10, 18, 30, 46, UFER, UFER + 22, UFER + UEBER].map((k) => breit + k)]; // prettier-ignore
+    halb = [...Array.from({ length: innen }, (_, i) => ((breit - rand) * i) / innen), ...[1, 0.72, 0.48, 0.28, 0.12, 0].map((k) => breit - rand * k), ...[1.5, 3.5, 6, 10, 18, 30, 46, UFER, UFER + 11, UFER + UEBER].map((k) => breit + k)]; // prettier-ignore
+  if (grob) return [-UFER - UEBER, -UFER, 0, UFER, UFER + UEBER].map((k) => (k ? k + Math.sign(k) * breit : 0));
   return [
     ...halb
       .slice(1)
@@ -33,13 +34,13 @@ function quer(breit, tief, innen) {
  * Band aus Bett und Ufern. lauf(s) → [x, y, Richtung]; breite(s), tiefe(s), spiegel(s); boden(x, y); ton(x, y) → Farbe des Landes
  * hinter dem Ufer
  */
-export function bettform({ stellen, lauf, breite, tiefe, spiegel, boden, ton, innen = 2 }) {
+export function bettform({ stellen, lauf, breite, tiefe, spiegel, boden, ton, innen = 2, grob = false }) {
   const [p, n, c, ix] = [[], [], [], []];
   let breitZahl = 0;
   stellen.forEach((s, j) => {
     const [x, y, w] = lauf(s),
       b = breite(s),
-      reihe = quer(b, tiefe(s), innen);
+      reihe = quer(b, tiefe(s), innen, grob);
     breitZahl = reihe.length;
     reihe.forEach((a, i) => {
       const [u, v] = [x - sin(w) * a, y + cos(w) * a],
@@ -81,7 +82,7 @@ function netzform(p, n, c, ix, mehr = {}) {
   return g;
 }
 /** Wasserfläche als Band; bis = Stelle, an der sie im Meer aufgeht */
-export function wasserform({ stellen, lauf, breite, tiefe, spiegel, boden, bis = Infinity, saum = 60 }) {
+export function wasserform({ stellen, lauf, breite, tiefe, spiegel, boden, bis = Infinity, saum = 60, unten = 0.04 }) {
   const [p, n, ix, fluss] = [[], [], [], []],
     Q = [-1, -0.94, -0.85, -0.6, -0.3, 0, 0.3, 0.6, 0.85, 0.94, 1];
   stellen.forEach((s, j) => {
@@ -89,7 +90,7 @@ export function wasserform({ stellen, lauf, breite, tiefe, spiegel, boden, bis =
       b = breite(s) + 0.8;
     Q.forEach((q, i) => {
       const [u, v] = [x - sin(w) * q * b, y + cos(w) * q * b],
-        h = max(0.04, spiegel(s));
+        h = max(unten, spiegel(s));
       p.push(u, h, v);
       n.push(0, 1, 0);
       // Tiefe, Lage längs und quer, Sichtbarkeit
@@ -106,6 +107,29 @@ export function wasserform({ stellen, lauf, breite, tiefe, spiegel, boden, bis =
 export function meerform(R, h) {
   const ecken = [[-R, -R], [R, -R], [R, R], [-R, R]]; // prettier-ignore
   return netzform(ecken.flatMap(([x, y]) => [x, h, y]), ecken.flatMap(() => [0, 1, 0]), null, [0, 2, 1, 0, 3, 2], { fluss: [ecken.flatMap(([x, y]) => [12, x, y, 1]), 4] }); // prettier-ignore
+}
+/** Meer vor einer Küste: im Fenster mit der wahren Tiefe, damit es am Strand flach ausläuft, dahinter eine große Fläche */
+export function kuestenform({ x0, x1, y0, y1, schritt, h, boden, R }) {
+  const [p, n, ix, fluss] = [[], [], [], []],
+    [nx, ny] = [Math.round((x1 - x0) / schritt), Math.round((y1 - y0) / schritt)],
+    punkt = (x, y, t) => (p.push(x, h, y), n.push(0, 1, 0), fluss.push(t, x, y, 1), p.length / 3 - 1);
+  for (let j = 0; j <= ny; j++)
+    for (let i = 0; i <= nx; i++) {
+      const [x, y] = [x0 + i * schritt, y0 + j * schritt],
+        k = punkt(x, y, max(0, h - boden(x, y)));
+      if (i && j) ix.push(k - nx - 2, k - nx - 1, k - 1, k - nx - 1, k, k - 1);
+    }
+  for (const [a, b, c, d] of [
+    [-R, x0, -R, R],
+    [x0, x1, -R, y0],
+    [x0, x1, y1, R],
+  ]) {
+    // prettier-ignore
+    const k = punkt(a, c, 40);
+    (punkt(b, c, 40), punkt(b, d, 40), punkt(a, d, 40));
+    ix.push(k, k + 1, k + 2, k, k + 2, k + 3);
+  }
+  return netzform(p, n, null, ix, { fluss: [fluss, 4] });
 }
 /** Himmel und Zeit für das Wasser */
 export function belebe(st, t, { himmel, licht, sonne }) {

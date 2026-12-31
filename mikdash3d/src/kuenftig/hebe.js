@@ -5,7 +5,7 @@
 // 50 Ellen freier Raum darum (45:2); bei den Kohanim nur Häuser, keine Felder (45:4; Malbim); bei den Leviim zwanzig
 // Städte (45:5; Malbim) und zwanzig Hallen der Torwächter am Rand der Kohanim (Raschi, Radak, Metzudat David);
 // der Übergang mit »Bögen über Bögen« zum Ölberg (Para 3:6). ANNAHME: jede Höhe, jede Lage im Streifen, jeder Straßenlauf.
-import { HALB, HAUS, HEILIG, MIGRASCH, NORDRAND, STREIFEN, TIEFE, TORE } from './masse.js';
+import { HALB, HAUS, HEILIG, MIGRASCH, NORDRAND, STREIFEN, TIEFE, TORACHSEN, TORE } from './masse.js';
 import { FELD, VIERTEL, imHaus, steht } from './plan.js';
 import { HUEFTE, mitBett, uferbaeume, wassertiefe } from './fluss.js';
 import {
@@ -52,6 +52,12 @@ export const strombreite = (s, seite) =>
     ? min(300, 24 + s * 0.046)
     : 1.5 + s * 0.03 + (min(420, 24 + s * 0.046) - 1.5 - s * 0.03) * von(5400, 12000, s);
 export const STROMLAENGE = 116000;
+/** Nach Westen reicht er bis ins Mittelmeer, »das hintere Meer« (Secharja 14:8) */
+export const LAUFLAENGE = { 1: STROMLAENGE, '-1': 121700 };
+/** Hier erreicht er das Mittelmeer; dahinter verliert sich das Bett */
+export const WESTMUENDUNG = 120600;
+/** Spiegel des Mittelmeers im Modell */
+export const MEER = -1400;
 /** So tief liegt der Strom unter der Mauer: östlich erst hinab ins Tal, dann in der Schlucht durch den Ölberg */
 const bett = (s) => -14 - 176 * von(0, 480, s) - 100 * min(1, max(0, s - 480) / 4600);
 
@@ -121,40 +127,28 @@ function gelaende(x, y) {
 }
 /** Hier wird das Gelände fein gezeichnet und das Bett des Stroms ausgehoben */
 export const FEIN = { x0: HAUS.x - 3600, x1: HAUS.x + 6900, y0: HAUS.y - 2400, y1: HAUS.y + 3600 };
-const imFeinen = (s, seite) => 1 - von(seite > 0 ? 5000 : 1100, seite > 0 ? 5600 : 2000, s);
-function rohhoehe(s, seite) {
-  const [x, y] = strommitte(s, seite),
-    g = gelaende(x, y),
-    k = imFeinen(s, seite);
-  if (!k) return g + 14;
-  return (seite > 0 ? min(g - 9, GIPFEL - 10 + bett(s)) : g - 9) * k + (g + 14) * (1 - k);
-}
-/** Höhe des Wassers an der Stelle s; nirgends fließt es bergauf */
-const SCHRITT = 40,
-  lauf = (seite) => {
-    let tief = Infinity;
-    return Float64Array.from({ length: STROMLAENGE / SCHRITT + 2 }, (_, i) => (tief = min(tief, rohhoehe(i * SCHRITT, seite)))); // prettier-ignore
-  },
-  LAUF = { 1: lauf(1), '-1': lauf(-1) };
-export function stromhoehe(s, seite) {
-  const u = max(0, min(STROMLAENGE, s)) / SCHRITT,
-    i = floor(u),
-    L = LAUF[seite];
-  return L[i] + (L[i + 1] - L[i]) * (u - i);
+const imFeinen = (s) => 1 - von(5000, 5600, s);
+/** Boden ohne das Bett des Stroms: im Kern des Berges genau, sonst eben zwischen den Stützstellen, wie gezeichnet */
+export function landboden(x, y) {
+  const d = min(x - FEIN.x0, FEIN.x1 - x, y - FEIN.y0, FEIN.y1 - y);
+  if (d <= 0) return grobboden(x, y);
+  const g = gelaende(x, y);
+  return d < 240 ? grobboden(x, y) + (g - grobboden(x, y)) * weich(d / 240) : g;
 }
 export function boden(x, y) {
-  let z = gelaende(x, y) + zusatz(x, y);
-  if (x > FEIN.x0 && x < FEIN.x1 && y > FEIN.y0 && y < FEIN.y1) {
-    const seite = x > HAUS.x ? 1 : -1,
-      s = abs(x - HAUS.x) - H;
-    if (s > 0 && imFeinen(s, seite)) {
-      const ab = abs(y - strommitte(s, seite)[1]),
-        weg = ab - strombreite(s, seite) - 14;
-      if (seite > 0) {
-        // Nach Osten geht man an ihm entlang und hinein: Bett und Ufer genau
-        if (weg < 700) z = mitBett(z, stromhoehe(s, 1), ab, strombreite(s, 1), wassertiefe(s));
-      } else if (weg < 400) z = min(z, stromhoehe(s, seite) - 6 + 1.5 * max(0, weg));
+  let z = landboden(x, y);
+  // Am Strom geht man auf beiden Seiten des Berges entlang und hinein: Bett und Ufer genau
+  const seite = x > HAUS.x ? 1 : -1,
+    s = abs(x - HAUS.x) - H;
+  if (s > 0 && s < LAUFLAENGE[seite]) {
+    const ab = abs(y - strommitte(s, seite)[1]),
+      breit = strombreite(s, seite);
+    if (ab < breit + 714) {
+      const imMeer = seite < 0 ? von(WESTMUENDUNG - 100, LAUFLAENGE[-1], s) : 0;
+      z += (mitBett(z, stromhoehe(s, seite), ab, breit, wassertiefe(s)) - z) * (1 - imMeer);
     }
+  }
+  if (x > FEIN.x0 && x < FEIN.x1 && y > FEIN.y0 && y < FEIN.y1) {
     // Unter dem Stufenweg vom Schiloach und den Treppen vor den Chulda-Toren
     const [p, q] = [x - VERSATZ.weg.x, y - VERSATZ.weg.y];
     if (q > BERG.y1 + 6 && q < STUFENWEG.y1) {
@@ -173,20 +167,26 @@ export function boden(x, y) {
   return z;
 }
 
-/** So weit geht man zu Fuß am Strom entlang: viermal tausend Ellen und noch ein Stück */
+/** So weit misst der Mann mit der Schnur: viermal tausend Ellen, und noch ein Stück */
 export const STROMWEG = 5000;
-/** Wie tief das Wasser des Stroms nach Osten hier steht; 0 = trocken */
+/** Wie tief das Wasser hier steht, im Strom nach Osten oder Westen oder im Mittelmeer; 0 = trocken */
 export function stromtiefe(x, y) {
-  const s = x - HAUS.x - H;
-  if (s <= 0 || s > FEIN.x1 - HAUS.x - H || abs(y - strommitte(s, 1)[1]) >= strombreite(s, 1)) return 0;
-  return max(0, stromhoehe(s, 1) - boden(x, y));
+  const seite = x > HAUS.x ? 1 : -1,
+    s = abs(x - HAUS.x) - H;
+  if (s <= 0) return 0;
+  const imStrom = s < LAUFLAENGE[seite] && abs(y - strommitte(s, seite)[1]) < strombreite(s, seite),
+    meer = x < -100000 ? MEER - boden(x, y) : 0;
+  return max(0, meer, imStrom ? stromhoehe(s, seite) - boden(x, y) : 0);
 }
-/** Punkt am Strom nach Osten: s Ellen vor der Mauer, a Ellen neben dem Wasser; seite −1 = Norden, 1 = Süden */
-export const amStrom = (s, a, seite = 1) => {
-  const [x, y] = strommitte(s, 1);
-  return [x, y + seite * (strombreite(s, 1) + a)];
+/** Punkt am Strom: s Ellen vor der Mauer, a Ellen neben dem Wasser; seite −1 = Norden, 1 = Süden; lauf 1 = Osten, −1 = Westen */
+export const amStrom = (s, a, seite = 1, lauf = 1) => {
+  const [x, y] = strommitte(s, lauf);
+  return [x, y + seite * (strombreite(s, lauf) + a)];
 };
-/** Bäume an beiden Ufern (47:7), so weit man zu Fuß kommt; frei bleiben Übergang und Stätte */
+const amUebergang = (x, y) =>
+  (x < UEBERGANG.x1 + 40 && x > UEBERGANG.x0 - 200 && abs(y - ACHSE) < 90) ||
+  (x > STAETTE.x0 - 40 && x < STAETTE.x1 + 40 && y > STAETTE.y0 - 40 && y < STAETTE.y1 + 40);
+/** Bäume an beiden Ufern (47:7), so weit man die Ellen misst; frei bleiben Übergang und Stätte */
 export const UFERBAEUME = uferbaeume({
   von: 60,
   bis: 5300,
@@ -194,8 +194,32 @@ export const UFERBAEUME = uferbaeume({
   reihen: 3,
   lauf: (s) => [...strommitte(s, 1), 0],
   breite: (s) => strombreite(s, 1),
-  frei: (x, y) => !(x < UEBERGANG.x1 + 40 && abs(y - ACHSE) < 90) && !(x > STAETTE.x0 - 40 && x < STAETTE.x1 + 40 && y > STAETTE.y0 - 40 && y < STAETTE.y1 + 40), // prettier-ignore
+  frei: (x, y) => !amUebergang(x, y),
 });
+/** Dieselben Bäume weiter draußen und nach Westen, in Stücken von 1300 Ellen; frei bleiben Brücken und Strand */
+export const UFERSTUECK = 1300;
+const uferstuecke = new Map();
+export function uferstueck(lauf, i) {
+  const k = lauf * (i + 1);
+  if (!uferstuecke.has(k)) {
+    const von = max(lauf > 0 ? 5300 : 60, i * UFERSTUECK),
+      bis = min((i + 1) * UFERSTUECK, LAUFLAENGE[lauf] - (lauf > 0 ? 600 : 5200));
+    uferstuecke.set(
+      k,
+      uferbaeume({
+        von,
+        bis,
+        saat: 5000 + i * 977 + (lauf > 0 ? 0 : 400000),
+        schritt: 32,
+        reihen: 2,
+        lauf: (s) => [...strommitte(s, lauf), 0],
+        breite: (s) => strombreite(s, lauf),
+        frei: (x) => !BRUECKEN.some((b) => abs(b.x - x) < 44),
+      }),
+    );
+  }
+  return uferstuecke.get(k);
+}
 
 // ---------- Städte im Streifen der Leviim und der Kohanim ----------
 /**
@@ -273,10 +297,30 @@ function reliefanteil(x, y) {
       von(-144000, -135000, x);
   return anteil;
 }
+/** Nach Westen fällt das Tal des Stroms mit dem Land bis unter den Spiegel des Meeres ab: Höhe je 1000 Ellen */
+const TAL = (() => {
+  let tief = 0;
+  return Array.from({ length: 170 }, (_, i) => {
+    const x = -1000 * i,
+      y = strommitte(max(0, 1000 * i - H), -1)[1];
+    let m = 0;
+    for (let k = -3; k <= 3; k++) m += seehoehe(x, y + 1200 * k) / 7;
+    if (i > 14) tief = min(tief, (m - 340) * 1.48);
+    return i > 122 ? tief - 60 * weich((i - 122) / 8) : tief;
+  });
+})();
+const talgrund = (x) => {
+  const u = min(168.999, max(0, -x / 1000)),
+    i = floor(u);
+  return TAL[i] + (TAL[i + 1] - TAL[i]) * (u - i);
+};
 function hoehenanteil(x, y) {
-  const anteil = reliefanteil(x, y);
-  if (!anteil) return 0;
-  let z = (seehoehe(x, y) - 340) * 1.48 * anteil;
+  const anteil = reliefanteil(x, y),
+    tal = talgrund(x) * (1 - anteil);
+  if (!anteil) return tal;
+  const h0 = seehoehe(x, y);
+  let z = (h0 - 340) * 1.48 * anteil + tal;
+  if (x < -90000) z -= 60 * (1 - von(0, 5, h0)) * anteil; // der Grund des Meeres
   for (const o of ORTE) {
     const r = max(abs(o.x - x), abs(o.y - y));
     if (r < 4600) {
@@ -346,7 +390,7 @@ const linien = (fest, a, b, fein) => {
     1500,
   );
 export { X, Y };
-const raster = Y.map((y) => Float32Array.from(X, (x) => hoehenanteil(x, y)));
+const raster = Y.map((y) => Float32Array.from(X, (x) => gelaende(x, y) + hoehenanteil(x, y)));
 function fach(achse, v) {
   let a = 0,
     b = achse.length - 1;
@@ -358,17 +402,9 @@ function fach(achse, v) {
   return a;
 }
 // Die Diagonale verläuft genau wie beim gezeichneten Boden von Südwest nach Nordost.
-function zusatz(x, y) {
-  if (
-    y <= -144000 ||
-    y >= 24000 ||
-    x <= -144000 ||
-    x >= 126000 ||
-    max(abs(x), abs(y)) < 24000 ||
-    abs(x) < 500 ||
-    max(abs(x), abs(y - HAUS.y)) < 16000
-  )
-    return 0;
+function grobboden(x, y) {
+  if (max(abs(x), abs(y)) < RAND) return 0;
+  if (x <= X[0] || x >= X.at(-1) || y <= Y[0] || y >= Y.at(-1)) return gelaende(x, y) + hoehenanteil(x, y);
   const i = fach(X, x),
     j = fach(Y, y),
     a = (x - X[i]) / (X[i + 1] - X[i]),
@@ -378,6 +414,26 @@ function zusatz(x, y) {
   return a + b <= 1
     ? (1 - a - b) * p[i] + a * p[i + 1] + b * q[i]
     : (a + b - 1) * q[i + 1] + (1 - a) * q[i] + (1 - b) * p[i + 1];
+}
+/** Höhe des Wassers an der Stelle s; nirgends fließt es bergauf */
+const SCHRITT = 40,
+  rohhoehe = (s, seite) => {
+    const [x, y] = strommitte(s, seite),
+      g = landboden(x, y) - 9,
+      k = seite > 0 ? imFeinen(s) : 0;
+    return max(k ? min(g, GIPFEL - 10 + bett(s)) * k + g * (1 - k) : g, seite < 0 ? MEER : -Infinity);
+  },
+  LAUF = Object.fromEntries(
+    [1, -1].map((seite) => {
+      let tief = Infinity;
+      return [seite, Float64Array.from({ length: LAUFLAENGE[seite] / SCHRITT + 2 }, (_, i) => (tief = min(tief, rohhoehe(i * SCHRITT, seite))))]; // prettier-ignore
+    }),
+  );
+export function stromhoehe(s, seite) {
+  const u = max(0, min(LAUFLAENGE[seite], s)) / SCHRITT,
+    i = floor(u),
+    L = LAUF[seite];
+  return L[i] + (L[i + 1] - L[i]) * (u - i);
 }
 for (const o of ORTE) o.h = boden(o.x, o.y);
 /** Alle bewohnten Viertel: 81 in der Stadt, 20 der Leviim, 24 der Kohanim */
@@ -405,6 +461,8 @@ export const HALLEN = Array.from({ length: 20 }, (_, i) => {
 const JEHUDA = TORE.find((t) => t.id === 'jehuda'),
   TEICH = [SCHILOACH.platz[2], SCHILOACH.platz[3]].map((y) => y + VERSATZ.weg.y);
 export const HAUPTWEG = { x: JEHUDA.x, y0: JEHUDA.y - 3000, y1: TEICH[1] + 60, breit: 96 };
+/** Am Fuß des Berges enden die Fahrspuren; hinauf führen neben der Zahnradbahn nur Stufen, für Wagen gibt es die Bergstraße */
+export const TALPLATZ = HAUS.y + 14600;
 export const BAHNHOF = { x: HAUPTWEG.x, y: HAUPTWEG.y1 + 30 };
 /** Nebenstraßen: [x0, y0, x1, y1], halbe Breite 24 */
 export const NEBENWEGE = [
@@ -421,15 +479,19 @@ export const BRUECKEN = KOHENSPALTEN.map((x) => {
   const [seite, s] = [Math.sign(x), abs(x) - H],
     [, y] = strommitte(s, seite),
     l = strombreite(s, seite) + 150;
-  return { x, y, l, h: 44, unten: boden(x, y) };
+  return { x, y, l, h: 44, unten: landboden(x, y) };
 });
 /** Höhe der Straße: Boden, auf Brücken ein flacher Bogen */
 export function wegboden(x, y) {
+  const damm = bergstrasse(x, y);
+  if (damm !== null) return damm;
   for (const b of BRUECKEN)
     if (abs(x - b.x) < 30 && abs(y - b.y) < b.l) return b.unten + b.h * weich((b.l - abs(y - b.y)) / 130);
   return boden(x, y);
 }
 
+/** So hoch liegt der Belag des Hauptwegs über dem Boden */
+export const WEGHOCH = 0.6;
 /** Bahnen und Wagen zwischen Stadt und Haus: [Art, Abstand von der Mitte, Lücke, Versatz, Ellen je Sekunde] */
 const LINIEN = [
   ['bahn', 5, 4200, 0, 42],
@@ -444,19 +506,117 @@ export function wegfahrt(t, x, y, r) {
   const W = HAUPTWEG,
     aus = [];
   if (abs(x - W.x) > r + 60 || y - r > W.y0 || y + r < BAHNHOF.y) return aus;
-  const lang = W.y0 - BAHNHOF.y - 60; // so weit fährt alles, dann wendet es
-  for (const [art, weg, luecke, versatz, v] of LINIEN)
+  for (const [art, weg, luecke, versatz, v] of LINIEN) {
+    // So weit fährt es, dann wendet es: den steilen Berg hinauf nur die Bahn, mit Zahnrad
+    const ende = art === 'bahn' ? BAHNHOF.y + 60 : TALPLATZ,
+      lang = W.y0 - ende;
     for (const hin of [1, -1]) {
       const n = floor(lang / luecke);
       for (let k = 0; k < n; k++) {
         const s = rest(versatz + k * (lang / n) + v * t, lang),
-          q = hin > 0 ? W.y0 - s : BAHNHOF.y + 60 + s; // hin = nach Norden zum Haus
+          q = hin > 0 ? W.y0 - s : ende + s; // hin = nach Norden zum Haus
         if (abs(q - y) > r) continue;
         const dh = (boden(W.x, q - 20) - boden(W.x, q + 20)) / 40; // Anstieg nach Norden
-        aus.push({ art, x: W.x + weg * hin, y: q, h: boden(W.x, q) + 5, w: hin > 0 ? -PI / 2 : PI / 2, steil: Math.atan(dh) * hin }); // prettier-ignore
+        aus.push({ art, x: W.x + weg * hin, y: q, h: boden(W.x, q) + WEGHOCH, w: hin > 0 ? -PI / 2 : PI / 2, steil: Math.atan(dh) * hin }); // prettier-ignore
       }
     }
+  }
+  // Busse und Wagen auf der Bergstraße
+  const B = bergbau();
+  if (x > -r && x < 5200 + r)
+    for (let k = 0; k < 34; k++) {
+      const hin = k % 2 ? 1 : -1,
+        s = rest((k * B.l) / 34 + t * 22, B.l),
+        u = hin > 0 ? B.l - s : s,
+        o = B.ort(u);
+      if (hypot(o.x - x, o.y - y) > r) continue;
+      const art = k % 5 === 0 ? 'bus' : k % 7 === 0 ? 'liefer' : 'wagen';
+      aus.push({ art, x: o.x + o.ty * 5 * hin, y: o.y - o.tx * 5 * hin, h: o.h, w: Math.atan2(-o.ty * hin, -o.tx * hin), steil: Math.atan(-o.steil * hin) }); // prettier-ignore
+    }
   return aus;
+}
+
+// ---------- Bergstraße ----------
+/**
+ * Der Berg ist so steil, dass dort nur eine Zahnradbahn gerade hinauffährt. Für Busse, Wagen und Räder windet sich eine Straße in
+ * Kehren hinauf, nirgends steiler als zwölf von hundert. Sie liegt auf einem Damm mit Stützmauern. Lauf und Maße: Annahme.
+ */
+export const BERGSTRASSE = { breit: 22, gefaelle: 0.095, hoechstens: 0.12, oben: [130, -101935] };
+let bergteile = null;
+function bergbau() {
+  if (bergteile) return bergteile;
+  const { gefaelle: G, hoechstens, breit, oben } = BERGSTRASSE,
+    D = 30,
+    p = [oben];
+  let [x, y] = oben,
+    ost = 1,
+    h = landboden(x, y);
+  while (h > TIEF + 1 && p.length < 3000) {
+    if (ost > 0 ? x > 4600 : x < 560) {
+      const R = 60;
+      for (let k = 1; k <= 12; k++) p.push([x + ost * R * sin((k * PI) / 12), y + R * (1 - Math.cos((k * PI) / 12))]);
+      [x, y] = p.at(-1);
+      ost = -ost;
+      h = landboden(x, y);
+    }
+    let w = -0.15;
+    while (w < 1.4 && landboden(x + ost * D * Math.cos(w), y + D * sin(w)) > h - G * D) w += 0.02;
+    [x, y] = [x + ost * D * Math.cos(w), y + D * sin(w)];
+    h = landboden(x, y);
+    p.push([x, y]);
+  }
+  // Unten im Bogen zum Talplatz am Hauptweg
+  p.push([x - 300, TALPLATZ - 120], [900, TALPLATZ - 60], [300, TALPLATZ], [0, TALPLATZ]);
+  const l = p.slice(1).map((q, i) => hypot(q[0] - p[i][0], q[1] - p[i][1])),
+    s = [0];
+  for (const a of l) s.push(s.at(-1) + a);
+  const richtung = p.map((_, i) => {
+      const [a, b] = [p[max(0, i - 1)], p[min(p.length - 1, i + 1)]],
+        d = hypot(b[0] - a[0], b[1] - a[1]);
+      return [(b[0] - a[0]) / d, (b[1] - a[1]) / d];
+    }),
+    // Der Damm: an jeder Stelle über dem Boden, und nirgends zu steil
+    H = p.map(([a, b], i) => max(...[-1, -0.5, 0, 0.5, 1].map((q) => landboden(a - (richtung[i][1] * q * breit) / 2, b + (richtung[i][0] * q * breit) / 2))) + 0.35); // prettier-ignore
+  for (let i = 1; i < p.length; i++) H[i] = max(H[i], H[i - 1] - hoechstens * l[i - 1]);
+  for (let i = p.length - 2; i >= 0; i--) H[i] = max(H[i], H[i + 1] - hoechstens * l[i]);
+  const faecher = new Map();
+  p.slice(1).forEach((b, i) => {
+    const a = p[i];
+    for (let u = floor((min(a[0], b[0]) - 14) / 100); u <= (max(a[0], b[0]) + 14) / 100; u++)
+      for (let v = floor((min(a[1], b[1]) - 14) / 100); v <= (max(a[1], b[1]) + 14) / 100; v++) {
+        const k = u * 10000 + v;
+        if (!faecher.has(k)) faecher.set(k, []);
+        faecher.get(k).push(i);
+      }
+  });
+  const ort = (u) => {
+    let i = min(l.length - 1, floor(u / D));
+    while (i > 0 && s[i] > u) i--;
+    while (i < l.length - 1 && s[i + 1] < u) i++;
+    const k = min(1, max(0, (u - s[i]) / l[i])),
+      m = (a, b) => a + (b - a) * k,
+      [a, b] = [p[i], p[i + 1]];
+    return { x: m(a[0], b[0]), y: m(a[1], b[1]), h: m(H[i], H[i + 1]), tx: (b[0] - a[0]) / l[i], ty: (b[1] - a[1]) / l[i], steil: (H[i + 1] - H[i]) / l[i] }; // prettier-ignore
+  };
+  return (bergteile = { p, H, s, l: s.at(-1), richtung, faecher, ort });
+}
+export { bergbau };
+/** Höhe der Bergstraße an dieser Stelle, oder null daneben */
+export function bergstrasse(x, y) {
+  if (x < -20 || x > 4800 || y > TALPLATZ + 20 || y < -102100) return null;
+  const B = bergbau();
+  let [nah, h] = [BERGSTRASSE.breit / 2 + 0.6, null];
+  for (const i of B.faecher.get(floor(x / 100) * 10000 + floor(y / 100)) ?? []) {
+    const [a, b] = [B.p[i], B.p[i + 1]],
+      [u, v] = [b[0] - a[0], b[1] - a[1]],
+      t = min(1, max(0, ((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v))),
+      d = hypot(x - a[0] - t * u, y - a[1] - t * v);
+    if (d < nah) [nah, h] = [d, B.H[i] + (B.H[i + 1] - B.H[i]) * t];
+  }
+  // Oben am Vorplatz läuft der Damm sanft aus
+  if (h !== null && hypot(x - B.p[0][0], y - B.p[0][1]) < 60 && nah > 5)
+    h += (boden(x, y) - h) * min(1, (nah - 5) / 5.5);
+  return h;
 }
 
 // ---------- Menschen und die rote Kuh ----------
@@ -605,9 +765,18 @@ function amBau(x, y) {
   }
   return false;
 }
+let mauerSteht = true;
+/** Ohne Mauer (Secharja 2:8) geht man überall aus der Stadt */
+export const setzeMauer = (steht) => (mauerSteht = steht);
 export function frei(x, y, vx = x, vy = y) {
-  if (max(abs(x), abs(y)) < HALB - 3) return !imHaus(x, y);
-  if (max(abs(vx), abs(vy)) < HALB - 3) return false; // aus der Stadt hinaus führt das Menü
+  const weit = max(abs(x), abs(y));
+  if (mauerSteht && weit > HALB - 24 && weit < HALB + 40) {
+    // Durch die Mauer geht es nur in den zwölf Toren
+    const quer = abs(x) > abs(y) ? y : x,
+      ab = min(...TORACHSEN.map((a) => abs(quer - a)));
+    if (ab > 47.5 && (ab < 90 || (weit > HALB - 2 && weit < HALB + 18))) return false;
+  }
+  if (weit < HALB) return !imHaus(x, y);
   const o = anteil(x, y);
   if (amBau(x, y) || (o && steht(o, x, y))) return false;
   if (inMauer(x, y)) return false;
@@ -619,10 +788,9 @@ export function frei(x, y, vx = x, vy = y) {
     if (tief !== null && tief > SCHILOACH.wasser + 1.4) return false; // weiter als bis zur Hüfte geht es nicht hinein
   }
   const s = abs(x - HAUS.x) - H;
-  // Nach Osten geht man in den Strom hinein, so weit das Wasser bis zu den Hüften reicht (Jecheskel 47:3–5; Joma 77b)
-  if (x > HAUS.x && s > 0 && s < STROMWEG) {
-    if (stromtiefe(x, y) >= HUEFTE) return imLauf(x, y);
-  } else if (s > 0 && abs(y - strommitte(s, Math.sign(x - HAUS.x))[1]) < strombreite(s, Math.sign(x - HAUS.x)) && !BRUECKEN.some((b) => abs(b.x - x) < 24 && abs(b.y - y) < b.l)) return imLauf(x, y); // prettier-ignore
+  // Man geht in den Strom hinein, so weit das Wasser bis zu den Hüften reicht (Jecheskel 47:3–5; Joma 77b)
+  if (s > 0 && stromtiefe(x, y) >= HUEFTE && !BRUECKEN.some((b) => abs(b.x - x) < 24 && abs(b.y - y) < b.l))
+    return imLauf(x, y);
   return abs(stand(x, y) - stand(vx, vy)) < 1.2 + 0.9 * hypot(x - vx, y - vy);
 }
 
@@ -876,6 +1044,7 @@ export const KULTUR = [
   'steppe',
   'salz',
   'meer',
+  'strand',
 ];
 export function nutzung(x, y) {
   if (y < NORDRAND.kohanim || y >= RAND || x < -135000 || x >= 105000 || max(abs(x), abs(y)) < RAND) return 0;
@@ -886,8 +1055,12 @@ export function nutzung(x, y) {
   const u = umland(x, y);
   if (u === 'stadt' || u === 'migrasch' || max(abs(x), abs(y - HAUS.y)) < 5500) return 0;
   if ((abs(x) < 530 && y < NORDRAND.stadt) || (abs(x) < 5000 && abs(y - NORDRAND.leviim) < 650)) return 0;
+  if (x < -104000) {
+    const ueber = landboden(x, y) - MEER;
+    if (ueber < -2) return 12;
+    if (ueber < 16) return 13;
+  }
   if (abs(y - strommitte(abs(x) - H, Math.sign(x))[1]) < 1100) return 0;
-  if (h < 3 && x < -90000) return 12;
   if (h < -390) return 11; // heutiger Seeboden. Im Zukunftsmodell bleibt der Siedlungsplan maßgebend.
   const hang = hypot(seehoehe(x + 500, y) - seehoehe(x - 500, y), seehoehe(x, y + 500) - seehoehe(x, y - 500)) / 480;
   const z = zufall(floor(x / 1100) * 157 + floor(y / 850) * 29),
@@ -932,6 +1105,13 @@ for (const s of [-1, 1]) {
   for (const x of [24000, 42000, 60000]) verbindung(18, [s * x, HAUS.y - 23000], [s * x, -132000]);
   verbindung(16, [s * 24000, -132000], [s * 60000, -132000]);
   verbindung(16, [s * 24000, -90000], [s < 0 ? -60000 : 39000, -90000]);
+}
+// Bis an den Strand des Mittelmeers und im Osten bis an das Ufer vor dem Abstieg zur Arawa
+verbindung(22, [-99000, -78500], [-108000, -84000], [-118000, -99500], [-120700, -104200]);
+verbindung(22, [60000, -78500], [84000, -78500], [100000, -90000], [115600, -104900]);
+// Vor der Mauer verbindet eine Straße die Tore, die sonst nur auf den freien Raum führten
+for (const s of [-1, 1]) {
+  verbindung(22, [-16500, s * 9000], [-16500, s * 14500], [-14500, s * 16500], [-9000, s * 16500], [9000, s * 16500], [14500, s * 16500], [16500, s * 14500], [16500, s * 9000]); // prettier-ignore
 }
 // Im Westen liegen beide Sitze des Fürsten außerhalb der Hebe, mit eigenen Zufahrten.
 verbindung(36, [-67500, LEVISTRASSE], [-84000, LEVISTRASSE], [-102000, LEVISTRASSE]);
@@ -984,7 +1164,7 @@ for (const [id, [x, y]] of STANDORTE) {
 // Räumlicher Index hält die Prüfung einer Baumposition unabhängig von der Länge des Netzes.
 const wegteile = new Map(),
   fachweg = (x, y) => floor(x / 1000) * 1000 + floor(y / 1000);
-for (const linie of [...NEBENWEGE, ...LANDWEGE, [0, HAUPTWEG.y0, 0, HAUPTWEG.y1, 180]]) {
+export function wegmerken(linie) {
   const [x, y, a, b] = linie;
   for (let i = floor((min(x, a) - 140) / 1000); i <= floor((max(x, a) + 140) / 1000); i++)
     for (let j = floor((min(y, b) - 140) / 1000); j <= floor((max(y, b) + 140) / 1000); j++) {
@@ -993,6 +1173,8 @@ for (const linie of [...NEBENWEGE, ...LANDWEGE, [0, HAUPTWEG.y0, 0, HAUPTWEG.y1,
       wegteile.get(k).push(linie);
     }
 }
+for (const linie of [...NEBENWEGE, ...LANDWEGE, [0, HAUPTWEG.y0, 0, HAUPTWEG.y1, 180]]) wegmerken(linie);
+for (let i = 0, p = bergbau().p; i < p.length - 6; i += 6) wegmerken([...p[i], ...p[i + 6], 26]);
 export function amWeg(x, y, r = 0) {
   for (const [a, b, c, d, w = 48] of wegteile.get(fachweg(x, y)) || []) {
     const u = c - a,
