@@ -1,6 +1,7 @@
 // Künftiges Jerusalem und das Land: Maße nach Jecheskel 45 und 48, Bauregeln, Verkehr, Energie (Node) und die Ansicht
 // (Browser). Aufruf: npm run dev (Port 5199) in einem Fenster, dann: npm run test:kuenftig. NUR=rechnen lässt den Browser weg,
-// NUR=staedte prüft im Browser nur die Städte und die Karte des Landes, NUR=karte nur die Karte, NUR=strom nur den Strom.
+// NUR=staedte prüft im Browser nur die Städte und die Karte des Landes, NUR=karte nur die Karte, NUR=strom nur den Strom,
+// NUR=stadt nur Jerusalem und die Hebe.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -452,8 +453,12 @@ if (process.env.NUR !== 'rechnen') {
     const probe = (t) => p.evaluate(async (z) => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.probe(z), t); // prettier-ignore
     const menue = async (knopf, text) => {
       await p.click(`.kj-leiste button:nth-child(${knopf})`);
+      // Zuerst der Eintrag, der genau so heißt: »En Gedi« steht auch in anderen Zeilen. Sonst der erste, in dem der Text vorkommt
+      const alle = p.locator('.ob-menue:not([hidden]) button'),
+        genau = alle.filter({ has: p.locator('.ob-eintrag-text').getByText(text, { exact: true }) });
+      await alle.first().waitFor();
       // Der Klick zurück ins Mikdash baut die ganze Szene; ohne Grafikkarte dauert das. Gewartet wird danach auf das Ergebnis.
-      await p.locator('.ob-menue:not([hidden]) button', { hasText: text }).first().click({ noWaitAfter: true, timeout: 120000 }); // prettier-ignore
+      await ((await genau.count()) ? genau : alle.filter({ hasText: text })).first().click({ noWaitAfter: true, timeout: 120000 }); // prettier-ignore
     };
     const passt = () =>
       p.evaluate(() =>
@@ -581,7 +586,6 @@ if (process.env.NUR !== 'rechnen') {
   };
   const PC = { viewport: { width: 1280, height: 800 } },
     TELEFON = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
-  // NUR=staedte lässt die beiden Teile zu Jerusalem weg
   const teile = [
     async () => {
       const n = 'Städte im Land: ',
@@ -723,9 +727,10 @@ if (process.env.NUR !== 'rechnen') {
   // Reihe; zu dritt dauerte allein das Öffnen auf GitHub schon einmal länger als eine Minute.
   const [staedte, ...jerusalem] = teile;
   const nur = process.env.NUR;
-  if (!['staedte', 'karte', 'strom'].includes(nur)) await Promise.all(jerusalem.map((teil) => teil()));
-  if (!['karte', 'strom'].includes(nur)) await staedte();
-  if (nur !== 'strom') await Promise.all([karte('Karte PC: ', PC), karte('Karte Telefon: ', TELEFON)]);
+  // NUR=stadt, staedte, karte oder strom: nur dieser Teil
+  if (!nur || nur === 'stadt') await Promise.all(jerusalem.map((teil) => teil()));
+  if (!nur || nur === 'staedte') await staedte();
+  if (!nur || ['staedte', 'karte'].includes(nur)) await Promise.all([karte('Karte PC: ', PC), karte('Karte Telefon: ', TELEFON)]); // prettier-ignore
   if (!nur || nur === 'strom') await Promise.all([strom('Strom Telefon: ', TELEFON, false), strom('Strom PC: ', PC, true)]); // prettier-ignore
   await browser.close();
 }

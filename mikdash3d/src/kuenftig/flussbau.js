@@ -473,7 +473,7 @@ export function baueMuendung(W, { stoff, wellen, krume, pflanzen, klein }) {
           l = hypot(...v);
         p.push(x, H(x, y), y);
         no.push(v[0] / l, v[1] / l, v[2] / l);
-        c.push(...(H(x, y) < -0.5 ? T.sand : landfarbe(W, x, y)));
+        c.push(...(H(x, y) < -0.5 ? mische(T.sand, T.tief, -H(x, y) / 5) : landfarbe(W, x, y))); // wie das Bett des Stroms
         drin[j * n + i] =
           (s > 1 && s < ENDE - 1 && imBand(d, W.breite(s))) || (x > sx0 && x < sx1 && y > sy0 && y < sy1);
         if (i && j) {
