@@ -7,6 +7,7 @@ import { ELLE, HALB, HAUS, HEILIG, NORDRAND, TORACHSEN, TORE } from './masse.js'
 import { FELD } from './plan.js';
 import { GRENZEN } from './verkehr.js';
 import * as HEBE from './hebe.js';
+import { HANGSTRASSEN } from './hangstrassen.js';
 
 const { min, max, abs, hypot, floor, sqrt, PI, atan2, ceil } = Math;
 const H = HEILIG / 2,
@@ -91,6 +92,8 @@ const LINIEN = [
   // Durch die Städte der Leviim und die Orte der Kohanim führen ihre beiden Achsen
   ...HEBE.ORTE.flatMap(({ x, y }) => [gerade('gasse', 33, x, y - FELD / 2, x, y + FELD / 2), gerade('gasse', 33, x - FELD / 2, y, x + FELD / 2, y)]), // prettier-ignore
   { art: 'berg', w: 22, p: HEBE.bergbau().p },
+  // Am Hang: die Straße in Kehren, und geradeaus Stufen für alle, die zu Fuß gehen
+  ...HANGSTRASSEN.flatMap(({ p }) => [{ art: 'land', w: HEBE.HANG_BREIT, p }, ...(p.length > 2 ? [{ art: 'steg', w: 8, p: [p[0], p.at(-1)] }] : [])]), // prettier-ignore
   ...PFADE.map(({ id, art, w, p }) => ({ id, art, w: w || 9, p })),
 ];
 
@@ -358,7 +361,7 @@ export function linie(teile, mittel) {
   }
   q.push(neben(roh.at(-1)[1], richt(roh.at(-1)), roh.at(-1)[2]));
   // Ecken runden
-  const eng = { fuss: 6, rad: 12, auto: 22, taxi: 22, shuttle: 24, bus: 30, bahn: 70 }[mittel],
+  const eng = { fuss: 6, rad: 12, auto: 22, taxi: 22, shuttle: 24, bus: 28, bahn: 70 }[mittel],
     r = [q[0]];
   for (let i = 1; i < q.length - 1; i++) {
     const [a, b, c] = [q[i - 1], q[i], q[i + 1]],

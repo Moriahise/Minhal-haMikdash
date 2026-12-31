@@ -990,5 +990,9 @@ dem Gelände von heute gerechnet und nimmt keine Rücksicht auf heutige Orte.
 | Am Schabbat ruhen alle Fahrzeuge                               | Dewarim 5:14                                        |
 | Zu Fuß höchstens 2.000 Ellen über den Ort hinaus               | Eruvin 4:8; Rambam Schabbat 27:1–2                  |
 
-**Annahme:** Lauf und Breite des westlichen Stroms, Küste, alle Straßen, Haltestellen, Geschwindigkeiten und die Bergstraße. Einige
-Landstraßen folgen dem Gelände und sind mit bis zu 24 % noch steiler, als man sie bauen würde.
+**Annahme:** Lauf und Breite des westlichen Stroms, Küste, alle Straßen, Haltestellen, Geschwindigkeiten und die Bergstraße.
+
+**Straßen am Hang (Annahme):** Wo es geradeaus zu steil wäre, führen 26 Straßenstücke in Kehren: höchstens 8 %, schmale
+Landstraßen 10 %, Dämme bis 16 m; die Bergstraße hat 12 %. Geradeaus führen Stufen, Feldwege steigen auf Rampen zur Straße. Die
+Quellen beschreiben diese Straßen nicht. Den Lauf rechnet `werkzeuge/hangstrassen.mjs`. Die Stadt liegt erhöht (Secharja 14:10); wie breit
+der Hang um sie und die Flanken neben dem Strom sind, ist Annahme: Beide laufen sanfter aus, damit Straßen dort möglich sind.

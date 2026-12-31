@@ -16,6 +16,7 @@ import {
   TALPLATZ,
   BERGSTRASSE,
   bergbau,
+  hangbau,
   wegdamm,
   HOLZSTOSS,
   MAUER,
@@ -532,9 +533,89 @@ export function strassen() {
       }
     }
   }
+  hangform(f, mitten, { asphalt, bankett, erde, strich, stufe, rand });
   const netz = f.fertig();
   netz.userData.mitten = mitten;
   return netz;
+}
+/** Straßen in Kehren, Stufen und Rampen am Hang: der Belag, darunter Stützmauern, an hohen Stellen eine niedrige Brüstung */
+function hangform(f, mitten, { asphalt, bankett, erde, strich, stufe, rand }) {
+  const { alle, strassen } = hangbau(),
+    kante = farbe('#bfae86');
+  for (const S of alle) {
+    const { p, H, s, richtung, art } = S,
+      r = S.breit / 2,
+      strasse = art === 'strasse',
+      hoehe = p.map((_, i) => S.auslauf(s[i])),
+      /** Punkt an der Stelle i, a Ellen neben der Mitte: genau die Höhe, auf der man dort steht */
+      q = (i, a, z) => {
+        const [x, y] = [p[i][0] - richtung[i][1] * a, p[i][1] + richtung[i][0] * a],
+          g = hoehe[i] < 1 ? boden(x, y) : 0;
+        return [x, y, g + (H[i] - g) * hoehe[i] + z];
+      },
+      tief = (i, a) => H[i] - boden(p[i][0] - richtung[i][1] * a, p[i][1] + richtung[i][0] * a),
+      // Quert hier ein Weg, bleibt die Brüstung offen
+      quert = (i, a) => {
+        const [x, y] = [p[i][0] - richtung[i][1] * a, p[i][1] + richtung[i][0] * a];
+        return alle.some((T) => T !== S && (T.art === 'strasse') !== strasse && nahe(T, x, y, T.breit / 2 + 22));
+      };
+    // Auf der Kreuzung gilt die Fahrbahn; dort liegen keine Stufen
+    const aufStrasse = (i, k) => {
+      const [x, y] = [0, 1].map((c) => p[i - 1][c] + (p[i][c] - p[i - 1][c]) * k);
+      return strassen.some((T) => nahe(T, x, y, T.breit / 2 - 0.4));
+    };
+    for (let i = 1; i < p.length; i++) {
+      const streif = (a, b, z, ton) => f.viereck(q(i - 1, b, z), q(i, b, z), q(i, a, z), q(i - 1, a, z), ton);
+      if (strasse) {
+        streif(-r, -r + 1.5, 0.12, bankett);
+        streif(-r + 1.5, r - 1.5, 0.12, asphalt);
+        streif(r - 1.5, r, 0.12, bankett);
+        if (i % 2) streif(-0.15, 0.15, 0.18, strich);
+        mitten.push(p[i - 1][0], H[i - 1] + 1, p[i - 1][1], p[i][0], H[i] + 1, p[i][1]);
+      } else if (art === 'stufen') {
+        // Gezeichnet sind je einige Stufen als ein Streifen, wie am Weg zum Schiloach
+        const teile = 5;
+        for (let k = 0; k < teile; k++) {
+          const m = (a, t) => q(i - 1, a, 0.1).map((w, c) => w + (q(i, a, 0.1)[c] - w) * t),
+            [t0, t1] = [k / teile, (k + 1) / teile];
+          if (aufStrasse(i, (t0 + t1) / 2)) continue;
+          f.viereck(m(r, t0), m(r, t1), m(-r, t1), m(-r, t0), k % 2 ? stufe : kante);
+        }
+      } else if (!aufStrasse(i, 0.5)) streif(-r, r, 0.12, S.breit < 8 ? bankett : erde);
+      for (const v of [-1, 1]) {
+        const a = v * (r + 0.1),
+          [t0, t1] = [tief(i - 1, a), tief(i, a)];
+        if (max(t0, t1) < 0.5 || (!strasse && aufStrasse(i, 0.5))) continue;
+        const hoch = strasse && min(t0, t1) > 2.5 && !quert(i, a) && !quert(i - 1, a),
+          z = hoch ? 1.5 : 0.1,
+          unten = (j, t) => {
+            const [x, y, h] = q(j, a, 0);
+            return [x, y, h - max(0.4, t * hoehe[j] + 1.5)];
+          },
+          w = [unten(i - 1, t0), unten(i, t1), q(i, a, z), q(i - 1, a, z)];
+        f.viereck(...(v > 0 ? w : [...w].reverse()), SIMS);
+        if (!hoch) continue;
+        const c = v * (r - 0.7),
+          innen = [q(i - 1, c, 0), q(i, c, 0), q(i, c, 1.5), q(i - 1, c, 1.5)],
+          deckel = [q(i - 1, a, 1.5), q(i, a, 1.5), q(i, c, 1.5), q(i - 1, c, 1.5)];
+        f.viereck(...(v > 0 ? [...innen].reverse() : innen), SIMS);
+        f.viereck(...(v > 0 ? deckel : [...deckel].reverse()), rand);
+      }
+    }
+  }
+}
+/** Liegt der Punkt näher als r an diesem Damm? */
+function nahe(T, x, y, r) {
+  T.rahmen ??= [0, 1].map((k) => [min(...T.p.map((c) => c[k])), max(...T.p.map((c) => c[k]))]);
+  const [[x0, x1], [y0, y1]] = T.rahmen;
+  if (x < x0 - r || x > x1 + r || y < y0 - r || y > y1 + r) return false;
+  return T.p.some((b, i) => {
+    if (!i) return false;
+    const a = T.p[i - 1],
+      [u, v] = [b[0] - a[0], b[1] - a[1]],
+      t = min(1, max(0, ((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v)));
+    return hypot(x - a[0] - t * u, y - a[1] - t * v) < r;
+  });
 }
 /** Pfade und Uferwege: ein festgetretenes Band über dem Boden, breite Ellen breit, durch die Punkte p */
 export function pfadform(liste) {

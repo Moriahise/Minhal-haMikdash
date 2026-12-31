@@ -243,6 +243,10 @@ export const BLICKE = [
       ],
       [
         'annahme',
+        'Wo es geradeaus zu steil wäre, führt die Straße in Kehren den Hang entlang, höchstens 8 %, schmale Landstraßen 10 %. Geradeaus führen Stufen.',
+      ],
+      [
+        'annahme',
         'Das Höhenmodell ist auf 720 m vergröbert. An Berg, Wasserlauf, Siedlungen und Höfen gehen die Höhen in die entworfene Zukunftslandschaft über. Im Osten liegen einzelne geplante Städte der Leviim im heutigen Becken des Toten Meeres. Ihre Plätze bleiben erhalten. Auf dem heutigen Seeboden sind keine neuen Kulturen vorgesehen.',
       ],
       [

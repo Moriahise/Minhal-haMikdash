@@ -20,7 +20,7 @@ src/dienste/          Dienstblätter: jeder Dienst eine Datei, dazu Aufbau und P
 src/geltung/          Geltungsblätter: was zu einem Thema damals galt, heute gilt und künftig wiederkommt (schema.js)
 public/models/        Figuren und Tiere (GLB)
 public/textures/      Steine, Metalle, Stoffe (WebP)
-werkzeuge/            Erzeugen Figuren und Texturen, werden nicht ausgeliefert
+werkzeuge/            Erzeugen Figuren, Texturen und den Lauf der Hangstraßen, werden nicht ausgeliefert
 tests/                Maße, Dienste, Vergleich mit Version 13.1
 ```
 

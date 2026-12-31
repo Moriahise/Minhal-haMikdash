@@ -19,6 +19,7 @@ import {
   strassenhoehe,
   talhoehe,
 } from '../mikdash/masse.js';
+import { HANGSTRASSEN } from './hangstrassen.js';
 
 const { sin, min, max, abs, PI, hypot, floor, ceil } = Math;
 export const weich = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
@@ -117,9 +118,11 @@ function relief(u, v) {
   return z;
 }
 const KERN = [-1900, 4300, -2000, 3000]; // so weit reicht das Gelände des Gipfels; dahinter fällt der Berg zur Ebene ab
+/** So breit fällt der Hang rings um die Stadt ab: breit genug, dass keine Straße dort steiler als 8 % wird. Annahme */
+const HANG = 17000;
 /** Das Gelände ohne Strombett: Stadt erhöht, das Land eine Ebene (Secharja 14:10), der Berg des Hauses darüber */
 function gelaende(x, y) {
-  const stadt = TIEF * weich((max(abs(x), abs(y)) - RAND) / 9000),
+  const stadt = TIEF * weich((max(abs(x), abs(y)) - RAND) / HANG),
     [u, v] = [x - HAUS.x, y - HAUS.y],
     d = hypot(max(0, KERN[0] - u, u - KERN[1]), max(0, KERN[2] - v, v - KERN[3]));
   if (d >= 11000) return stadt;
@@ -301,9 +304,9 @@ function reliefanteil(x, y) {
     berg = max(abs(x), abs(y - HAUS.y)),
     ufer = abs(y - strommitte(max(0, abs(x) - H), Math.sign(x))[1]),
     anteil =
-      von(24500, 37100, d) *
+      von(27000, 37100, d) *
       von(17500, 26000, berg) *
-      von(1400, 4300, ufer) *
+      von(1400, 6400, ufer) *
       von(800, 17900, abs(x)) *
       von(-144000, -135000, y) *
       (1 - von(16000, 24000, y)) *
@@ -339,7 +342,7 @@ function hoehenanteil(x, y) {
     const r = max(abs(o.x - x), abs(o.y - y));
     if (r < 4600) {
       const stadt =
-        (seehoehe(o.x, o.y) - 340) * 1.48 * von(24500, 37100, max(abs(o.x), abs(o.y))) * von(800, 17900, abs(o.x));
+        (seehoehe(o.x, o.y) - 340) * 1.48 * von(27000, 37100, max(abs(o.x), abs(o.y))) * von(800, 17900, abs(o.x));
       z += (stadt - z) * (1 - von(1501, 4600, r));
     }
   }
@@ -352,6 +355,16 @@ function hoehenanteil(x, y) {
   }
 
   return z;
+}
+/** Höhe des Landes; jeder Ort steht auf ebenem Grund, auch am Hang der Stadt */
+function landhoehe(x, y) {
+  const g = gelaende(x, y);
+  let z = g;
+  for (const o of ORTE) {
+    const r = max(abs(o.x - x), abs(o.y - y));
+    if (r < 4600) z += (gelaende(o.x, o.y) - g) * (1 - von(1501, 4600, r));
+  }
+  return z + hoehenanteil(x, y);
 }
 const linien = (fest, a, b, fein) => {
     const s = new Set(fest);
@@ -404,7 +417,7 @@ const linien = (fest, a, b, fein) => {
     1500,
   );
 export { X, Y };
-const raster = Y.map((y) => Float32Array.from(X, (x) => gelaende(x, y) + hoehenanteil(x, y)));
+const raster = Y.map((y) => Float32Array.from(X, (x) => landhoehe(x, y)));
 function fach(achse, v) {
   let a = 0,
     b = achse.length - 1;
@@ -418,7 +431,7 @@ function fach(achse, v) {
 // Die Diagonale verläuft genau wie beim gezeichneten Boden von Südwest nach Nordost.
 function grobboden(x, y) {
   if (max(abs(x), abs(y)) < RAND) return 0;
-  if (x <= X[0] || x >= X.at(-1) || y <= Y[0] || y >= Y.at(-1)) return gelaende(x, y) + hoehenanteil(x, y);
+  if (x <= X[0] || x >= X.at(-1) || y <= Y[0] || y >= Y.at(-1)) return landhoehe(x, y);
   const i = fach(X, x),
     j = fach(Y, y),
     a = (x - X[i]) / (X[i + 1] - X[i]),
@@ -497,13 +510,15 @@ export const BRUECKEN = KOHENSPALTEN.map((x) => {
   const [seite, s] = [Math.sign(x), abs(x) - H],
     [, y] = strommitte(s, seite),
     l = strombreite(s, seite) + RAMPE + 15;
-  return { x, y, l, h: 18, unten: landboden(x, y) };
+  return { x, y, l, h: 11, unten: landboden(x, y) };
 });
 /** Höhe der Straße: Boden, auf Brücken ein flacher Bogen */
 export function wegboden(x, y) {
   const damm = bergstrasse(x, y);
   if (damm !== null) return max(damm, boden(x, y) + wegdamm(x, y));
   if (abs(x) < HAUPTWEG.breit / 2 + 4 && wegdamm(x, y)) return boden(x, y) + wegdamm(x, y);
+  const hang = hangstrasse(x, y);
+  if (hang !== null) return hang;
   for (const b of BRUECKEN)
     if (abs(x - b.x) < 30 && abs(y - b.y) < b.l) return b.unten + b.h * weich((b.l - abs(y - b.y)) / RAMPE);
   return boden(x, y);
@@ -591,6 +606,9 @@ function bergbau() {
     h = landboden(x, y);
     p.push([x, y]);
   }
+  // Oben ohne Knick aus der Vorfahrt heraus
+  for (let k = 0; k < 6; k++)
+    for (let i = 1; i < 9; i++) p[i] = [0, 1].map((c) => (p[i - 1][c] + 2 * p[i][c] + p[i + 1][c]) / 4);
   // Unten im Bogen zum Talplatz am Hauptweg
   p.push([x - 300, TALPLATZ - 120], [900, TALPLATZ - 60], [300, TALPLATZ], [0, TALPLATZ]);
   const l = p.slice(1).map((q, i) => hypot(q[0] - p[i][0], q[1] - p[i][1])),
@@ -640,8 +658,139 @@ export function bergstrasse(x, y) {
     if (d < nah) [nah, h] = [d, B.H[i] + (B.H[i + 1] - B.H[i]) * t];
   }
   // Oben am Vorplatz läuft der Damm sanft aus
-  if (h !== null && hypot(x - B.p[0][0], y - B.p[0][1]) < 60 && nah > 5)
-    h += (boden(x, y) - h) * min(1, (nah - 5) / 5.5);
+  if (h !== null && hypot(x - B.p[0][0], y - B.p[0][1]) < 60 && nah > 8.5)
+    h += (boden(x, y) - h) * min(1, (nah - 8.5) / 2.5);
+  return h;
+}
+
+// ---------- Straßen am Hang ----------
+/**
+ * Wo eine Straße geradeaus zu steil wäre, windet sie sich in Kehren den Hang entlang; den Lauf sucht werkzeuge/hangstrassen.mjs
+ * und legt ihn in hangstrassen.js ab. Geradeaus führen dort Stufen. Feldwege, die eine solche Straße kreuzen, steigen auf
+ * Rampen zu ihr hinauf. Alles liegt auf Dämmen mit Stützmauern. Lauf und Maße: Annahme.
+ */
+export const HANG_BREIT = 22;
+const RAMPEN = { feldweg: 0.15, stufen: 0.65 }, // höchste Steigung; bei Straßen steht sie beim Lauf
+  AUSLAUF = 100;
+/** Ein Damm durch die Punkte: nirgends unter dem Boden und nirgends steiler als hoechstens; hoch = [[Stelle, Höhe]…] */
+export function dammbau(art, roh, breit, hoechstens, hoch = []) {
+  const D = art === 'stufen' ? 20 : 40,
+    p = [roh[0]];
+  for (let i = 1; i < roh.length; i++) {
+    const [a, b] = [roh[i - 1], roh[i]],
+      n = ceil(hypot(b[0] - a[0], b[1] - a[1]) / D);
+    for (let k = 1; k <= n; k++) p.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+  }
+  const s = [0];
+  for (let i = 1; i < p.length; i++) s.push(s[i - 1] + hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+  const l = s.at(-1),
+    richtung = p.map((_, i) => {
+      const [a, b] = [p[max(0, i - 1)], p[min(p.length - 1, i + 1)]],
+        d = hypot(b[0] - a[0], b[1] - a[1]);
+      return [(b[0] - a[0]) / d, (b[1] - a[1]) / d];
+    }),
+    // An beiden Enden geht der Damm sanft in den Boden über
+    auslauf = (u) => weich(min(u, l - u) / AUSLAUF),
+    H = p.map(([a, b], i) => {
+      const mitte = landboden(a, b),
+        quer = max(...[-1, -0.5, 0, 0.5, 1].map((q) => landboden(a - (richtung[i][1] * q * breit) / 2, b + (richtung[i][0] * q * breit) / 2))) + 0.35; // prettier-ignore
+      return mitte + (quer - mitte) * auslauf(s[i]);
+    });
+  for (const [u, h] of hoch)
+    for (let i = 0; i < p.length; i++) H[i] = max(H[i], h - hoechstens * max(0, abs(s[i] - u) - D));
+  for (let i = 1; i < p.length; i++) H[i] = max(H[i], H[i - 1] - hoechstens * (s[i] - s[i - 1]));
+  for (let i = p.length - 2; i >= 0; i--) H[i] = max(H[i], H[i + 1] - hoechstens * (s[i + 1] - s[i]));
+  return { art, p, H, s, l, richtung, breit, hoechstens, auslauf };
+}
+/** Wo schneiden sich zwei Strecken? [Teil der ersten, Teil der zweiten] oder null */
+function schnitt([ax, ay], [bx, by], [cx, cy], [dx, dy]) {
+  const [ux, uy, vx, vy] = [bx - ax, by - ay, dx - cx, dy - cy],
+    det = ux * vy - uy * vx;
+  if (abs(det) < 1e-6) return null;
+  const t = ((cx - ax) * vy - (cy - ay) * vx) / det,
+    w = ((cx - ax) * uy - (cy - ay) * ux) / det;
+  return t >= 0 && t <= 1 && w >= 0 && w <= 1 ? [t, w] : null;
+}
+let hangteile = null;
+/** Alle Dämme am Hang: zuerst die Straßen, dann Stufen und Rampen, die sich nach ihnen richten */
+export function hangbau() {
+  if (hangteile) return hangteile;
+  const strassen = HANGSTRASSEN.map((q) => dammbau('strasse', q.p, HANG_BREIT, q.hoechstens)),
+    alle = [...strassen];
+  /** Wo quert die Strecke a–b eine Straße am Hang? [[Stelle, Höhe der Straße]…] */
+  const querungen = (a, b) => {
+    const aus = [],
+      l = hypot(b[0] - a[0], b[1] - a[1]);
+    for (const S of strassen)
+      for (let i = 1; i < S.p.length; i++) {
+        const q = schnitt(a, b, S.p[i - 1], S.p[i]);
+        if (q) aus.push([q[0] * l, S.H[i - 1] + (S.H[i] - S.H[i - 1]) * q[1]]);
+      }
+    return aus.sort((u, v) => u[0] - v[0]);
+  };
+  for (const { p } of HANGSTRASSEN)
+    if (p.length > 2) alle.push(dammbau('stufen', [p[0], p.at(-1)], 8, RAMPEN.stufen, querungen(p[0], p.at(-1)))); // prettier-ignore
+  for (const [x0, y0, x1, y1, w] of LANDWEGE) {
+    if (w >= 11) continue;
+    const l = hypot(x1 - x0, y1 - y0),
+      an = (u) => [x0 + ((x1 - x0) * u) / l, y0 + ((y1 - y0) * u) / l],
+      stuecke = [];
+    for (const [u, h] of querungen([x0, y0], [x1, y1])) {
+      const ende = (z) => {
+          let d = 60;
+          while (u + z * d > 0 && u + z * d < l && h - RAMPEN.feldweg * (d - 40) > landboden(...an(u + z * d))) d += 20;
+          return min(l, max(0, u + z * (d + AUSLAUF)));
+        },
+        [a, b] = [ende(-1), ende(1)],
+        zuvor = stuecke.at(-1);
+      if (zuvor && a <= zuvor.b) {
+        zuvor.b = max(b, zuvor.b);
+        zuvor.hoch.push([u, h]);
+      } else stuecke.push({ a, b, hoch: [[u, h]] });
+    }
+    // Ist er selbst zu steil, liegt er ganz auf einem niedrigen Damm
+    let steil = 0;
+    for (let u = 30; u <= l; u += 30) steil = max(steil, abs(landboden(...an(u)) - landboden(...an(u - 30))) / 30);
+    if (steil > RAMPEN.feldweg) {
+      const hoch = stuecke.flatMap((q) => q.hoch);
+      stuecke.splice(0, stuecke.length, { a: 0, b: l, hoch });
+    }
+    for (const { a, b, hoch } of stuecke)
+      alle.push(dammbau('feldweg', [an(a), an(b)], w, RAMPEN.feldweg, hoch.map(([u, h]) => [u - a, h]))); // prettier-ignore
+  }
+  const faecher = new Map();
+  alle.forEach((S, n) => {
+    const r = S.breit / 2 + 1;
+    for (let i = 1; i < S.p.length; i++) {
+      const [a, b] = [S.p[i - 1], S.p[i]];
+      for (let u = floor((min(a[0], b[0]) - r) / 100); u <= (max(a[0], b[0]) + r) / 100; u++)
+        for (let v = floor((min(a[1], b[1]) - r) / 100); v <= (max(a[1], b[1]) + r) / 100; v++) {
+          const k = u * 10000 + v;
+          if (!faecher.has(k)) faecher.set(k, []);
+          faecher.get(k).push([n, i - 1]);
+        }
+    }
+  });
+  return (hangteile = { alle, strassen, faecher });
+}
+/** Höhe der Straße, der Stufen oder der Rampe am Hang an dieser Stelle, oder null daneben */
+export function hangstrasse(x, y) {
+  const { alle, faecher } = hangbau(),
+    hier = faecher.get(floor(x / 100) * 10000 + floor(y / 100));
+  if (!hier) return null;
+  let [h, nah, rang] = [null, Infinity, 9];
+  for (const [n, i] of hier) {
+    const S = alle[n],
+      [a, b] = [S.p[i], S.p[i + 1]],
+      [u, v] = [b[0] - a[0], b[1] - a[1]],
+      t = min(1, max(0, ((x - a[0]) * u + (y - a[1]) * v) / (u * u + v * v))),
+      d = hypot(x - a[0] - t * u, y - a[1] - t * v),
+      r = S.art === 'strasse' ? 0 : 1; // auf der Kreuzung gilt die Straße
+    if (d > S.breit / 2 + 0.6 || r > rang || (r === rang && d >= nah)) continue;
+    const g = boden(x, y),
+      k = S.auslauf(S.s[i] + (S.s[i + 1] - S.s[i]) * t);
+    [h, nah, rang] = [g + (S.H[i] + (S.H[i + 1] - S.H[i]) * t - g) * k, d, r];
+  }
   return h;
 }
 
@@ -1187,6 +1336,25 @@ for (const [id, [x, y]] of STANDORTE) {
   verbindung(7, [x, y + 125], [x - r, y + 125], [x - r, y - 150], [x + r, y - 150], [x + r, y + 125], [x, y + 125]);
   for (const s of [-1, 1]) verbindung(4, [x + s * r, y], [x + s * 360, y], [x + s * 630, y - 160]);
 }
+// Wo eine Straße am Hang in Kehren führt, entfällt ihr gerades Stück.
+function ohneHang(liste) {
+  for (const { p } of HANGSTRASSEN) {
+    const [a, b] = [p[0], p.at(-1)];
+    for (let i = 0; i < liste.length; i++) {
+      const [x0, y0, x1, y1, ...rest] = liste[i],
+        l = hypot(x1 - x0, y1 - y0),
+        [ux, uy] = [(x1 - x0) / l, (y1 - y0) / l],
+        lage = ([x, y]) => [(x - x0) * ux + (y - y0) * uy, abs((y - y0) * ux - (x - x0) * uy)],
+        [[s, d], [t, e]] = [lage(a), lage(b)].sort((q, r) => q[0] - r[0]);
+      if (d > 2 || e > 2 || s < -2 || t > l + 2) continue;
+      const stueck = (v, w) => [x0 + ux * v, y0 + uy * v, x0 + ux * w, y0 + uy * w, ...rest];
+      liste.splice(i, 1, ...(s > 2 ? [stueck(0, s)] : []), ...(t < l - 2 ? [stueck(t, l)] : []));
+      break;
+    }
+  }
+}
+ohneHang(NEBENWEGE);
+ohneHang(LANDWEGE);
 // Räumlicher Index hält die Prüfung einer Baumposition unabhängig von der Länge des Netzes.
 const wegteile = new Map(),
   fachweg = (x, y) => floor(x / 1000) * 1000 + floor(y / 1000);
@@ -1201,6 +1369,10 @@ export function wegmerken(linie) {
 }
 for (const linie of [...NEBENWEGE, ...LANDWEGE, [0, HAUPTWEG.y0, 0, HAUPTWEG.y1, 180]]) wegmerken(linie);
 for (let i = 0, p = bergbau().p; i < p.length - 6; i += 6) wegmerken([...p[i], ...p[i + 6], 26]);
+for (const { p } of HANGSTRASSEN) {
+  for (let i = 1; i < p.length; i++) wegmerken([...p[i - 1], ...p[i], HANG_BREIT + 4]);
+  wegmerken([...p[0], ...p.at(-1), 10]);
+}
 export function amWeg(x, y, r = 0) {
   for (const [a, b, c, d, w = 48] of wegteile.get(fachweg(x, y)) || []) {
     const u = c - a,

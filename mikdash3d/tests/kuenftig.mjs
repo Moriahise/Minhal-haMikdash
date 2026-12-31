@@ -521,7 +521,31 @@ for (const { id, name } of L.STAEDTE) {
   pruefe(!berg.length, `auf den Berg des Hauses fährt nichts (Rambam Beit HaBechira 7:2) ${berg.slice(0, 3)}`);
   pruefe(!versperrt.length, `unterwegs steht nichts im Weg (${versperrt.length}) ${versperrt.slice(0, 3)}`);
   pruefe(!neben.length && !wasser, `Wagen bleiben auf der Straße, niemand fährt durch den Strom (${neben.length}, ${wasser}) ${neben.slice(0, 3)}`); // prettier-ignore
-  pruefe(steil[0] < 0.25, `keine Straße ist für Wagen zu steil: ${(steil[0] * 100).toFixed(1)} % ${steil[1]}`);
+  // Die Bergstraße hat in der Mitte höchstens zwölf von hundert; auf der Innenspur einer Kehre ist der Weg kürzer
+  pruefe(steil[0] < 0.14, `keine Reise führt Wagen zu steil hinauf: ${(steil[0] * 100).toFixed(1)} % ${steil[1]}`);
+  // Nicht nur die Reisen: jede Straße des Netzes, auf ganzer Länge
+  const GRENZE = (k) => ({ tor: 0.02, ring: 0.02, gasse: 0.08, haupt: 0.08, neben: 0.08, land: k.w >= 26 ? 0.08 : 0.1 })[k.art]; // prettier-ignore
+  const zuSteil = [];
+  let gemessen = 0;
+  for (const k of WEG.wegenetz().kanten) {
+    const grenze = GRENZE(k);
+    if (!grenze) continue;
+    for (let i = 1; i < k.p.length; i++) {
+      const [a, b] = [k.p[i - 1], k.p[i]],
+        l = hypot(b[0] - a[0], b[1] - a[1]),
+        n = Math.ceil(l / 40),
+        h = Array.from({ length: n + 1 }, (_, j) => H.stand(a[0] + ((b[0] - a[0]) * j) / n, a[1] + ((b[1] - a[1]) * j) / n)); // prettier-ignore
+      gemessen += l;
+      // Über kurze Knicke der Linie fährt niemand; gemessen wird ab zehn Ellen
+      if (l > 10) for (let j = 1; j <= n; j++) if (abs(h[j] - h[j - 1]) * n / l > grenze + 0.006) zuSteil.push(`${k.art} ${a.map(Math.round)} ${((abs(h[j] - h[j - 1]) * n * 100) / l).toFixed(0)} %`); // prettier-ignore
+    }
+  }
+  pruefe(gemessen > 1e6 && !zuSteil.length, `alle Straßen: höchstens 8 %, schmale Landstraßen 10 % (${Math.round(gemessen * 0.00048)} km, ${zuSteil.length}) ${zuSteil.slice(0, 3)}`); // prettier-ignore
+  const { strassen, alle: daemme } = H.hangbau(),
+    hoch = max(...strassen.flatMap((S) => S.p.map((c, i) => S.H[i] - H.landboden(...c)))),
+    absatz = max(...strassen.flatMap((S) => [0, S.p.length - 1].map((i) => abs(S.H[i] - H.landboden(...S.p[i])))));
+  pruefe(strassen.length > 20 && hoch < 34 && absatz < 0.5, `die Straßen am Hang liegen auf Dämmen bis ${(hoch * 0.48).toFixed(0)} m und schließen ohne Absatz an`); // prettier-ignore
+  pruefe(daemme.filter((S) => S.art === 'stufen').every((S) => S.p.every((c, i) => S.H[i] >= H.landboden(...c) - 0.01)), 'geradeaus führen Stufen für alle, die zu Fuß gehen'); // prettier-ignore
   // Kein Abkürzen über den Berg: Wer von Osten nach Westen will, geht außen herum
   const [ost, west] = [WEG.amUferweg(3000, 1, 1), WEG.amUferweg(3000, 1, -1)],
     quer = plane(ost, west, 'fuss');
