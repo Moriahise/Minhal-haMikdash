@@ -5,6 +5,7 @@ import { FELD } from './plan.js';
 import { STADTBLICKE } from './ortkarten.js';
 import { LANDBLICKE } from './landkarten.js';
 import { STROMBLICKE } from './stromkarten.js';
+import { BAHNBLICKE } from './bahnkarten.js';
 import { LANDORTE, ACHSE, KOHENSPALTEN, ORTE, STAETTE, UEBERGANG, VERSATZ } from './hebe.js';
 
 export const STUFE = {
@@ -68,6 +69,7 @@ export const BLICKE = [
     he: 'יְרוּשָׁלַיִם',
     unterzeile: '4.500 Ruten je Seite, zwölf Tore',
     ort: von(0, 1000, 41000, 24, 44),
+    wege: [['Zum Bahnhof', 'bahn@stadt']],
     punkte: [
       ['vers', '4.500 Ruten je Seite, drei Tore nach jeder Himmelsrichtung.', 'Jecheskel 48:16; 48:30–34'],
       ['weise', 'Die Rute zu sechs Ellen: 13½ Mil je Seite, zu Fuß ein Drittel eines Tages.', 'Malbim zu Jecheskel 48:30; Zurat Beit HaMikdasch 80'], // prettier-ignore
@@ -460,6 +462,7 @@ export const BLICKE = [
   ...STROMBLICKE,
   ...STADTBLICKE,
   ...LANDBLICKE,
+  ...BAHNBLICKE,
 ];
 export const FUSS = {
   punkte: [

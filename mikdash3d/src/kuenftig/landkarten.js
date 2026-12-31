@@ -66,6 +66,7 @@ export const LANDBLICKE = [
     he: 'אֶרֶץ יִשְׂרָאֵל',
     unterzeile: 'Dreizehn Streifen und die Städte der Blaupause',
     tipp: 'Stadt antippen: hinreisen. Fläche antippen: Stamm und Hauptstadt.',
+    wege: [['Mit der Bahn durchs Land', 'bahn']],
     ort: (g) => (g === 'mass' ? { welt: 'land', x: 60, y: -40, d: 1090, az: 0, el: 74 * grad } : BLICKLAND),
     punkte: [
       ['vers', 'Dan, Ascher, Naftali, Menasche, Efrajim, Reuven, Jehuda; die Hebe; Binjamin, Schimon, Jissachar, Sevulun, Gad.', 'Jecheskel 48:1–28'], // prettier-ignore
@@ -109,7 +110,7 @@ export const LANDBLICKE = [
     he,
     unterzeile: 'Hauptstadt ' + stadtname(HAUPTSTADT[name]),
     ort: aufStamm(name),
-    wege: [['Zur Hauptstadt ' + stadtname(HAUPTSTADT[name]), HAUPTSTADT[name]]],
+    wege: [['Zur Hauptstadt ' + stadtname(HAUPTSTADT[name]), HAUPTSTADT[name]], ['Feld und Herde', 'feld-' + name.toLowerCase()], ['Zum Bahnhof', 'bahn@' + HAUPTSTADT[name]]], // prettier-ignore
     punkte: [
       ['vers', `»${name}: ein Anteil«, einer von zwölf gleichen Streifen von Osten nach Westen.`, 'Jecheskel 48:' + NUMMER[name]], // prettier-ignore
       wort,

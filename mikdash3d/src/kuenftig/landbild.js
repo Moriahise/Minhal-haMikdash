@@ -2,6 +2,7 @@
 // ESA WorldCover). Darüber liegen die Anteile, die Gewässer und die Städte. Kartenraum in Kilometern; benutzt von szene.js.
 import * as THREE from 'three';
 import * as LAND from './land.js';
+import { KM } from './bahn.js';
 import { schild } from './formen.js';
 
 const { min, max, hypot, ceil, abs } = Math;
@@ -297,6 +298,33 @@ export function baueLand(land, { klein }) {
   }
   gruppe.add(schilder);
 
+  // ---------- Bahn und Sonnenfelder ----------
+  /** B: die Bahn aus bahn.js. Die Strecke als doppeltes Band, die Sonnenfelder als blaue Flächen in wahrer Größe */
+  function bahn(B) {
+    const p = [];
+    for (let i = 0; i < B.n; i += 8) p.push([B.kopf.px[i] / KM, B.kopf.py[i] / KM]);
+    gruppe.add(band(p, 0.85, '#3a2a1c', { ueber: 1 }), band(p, 0.42, '#ffe9b0', { ueber: 1.3 }));
+    const e = 0.42,
+      ort = [];
+    for (const q of B.sonne) {
+      const [x, y] = [q.x / KM, q.y / KM],
+        z = max(...[-e, e].flatMap((a) => [-e, e].map((b) => h(x + a, y + b)))) + 0.5;
+      for (const [a, b] of [[-e, -e], [-e, e], [e, -e], [e, -e], [-e, e], [e, e]]) ort.push(x + a, z, y + b); // prettier-ignore
+    }
+    const f = merke(new THREE.BufferGeometry());
+    f.setAttribute('position', new THREE.Float32BufferAttribute(ort, 3));
+    const n = new THREE.Mesh(f, merke(new THREE.MeshBasicMaterial({ color: '#1f4a7a', side: THREE.DoubleSide, toneMapped: false }))); // prettier-ignore
+    n.renderOrder = 2;
+    gruppe.add(n);
+    for (const q of B.halte) {
+      if (q.art !== 'feld') continue;
+      const o = B.ort(q.s),
+        s = name(['Feld und Herde'], o.x / KM, o.y / KM, { gross: 0.019, grund: '#3f6130e8' }, 'feld', 3);
+      s.userData.stamm = q.stamm;
+      marken.push({ ort: q.id, x: o.x / KM, y: o.y / KM, schild: s });
+    }
+  }
+
   // ---------- Was gerade zu sehen ist ----------
   let stand = { grenzen: 'raschi', staedte: true, stamm: null, grenzorte: false };
   function schalte(neu) {
@@ -335,7 +363,9 @@ export function baueLand(land, { klein }) {
             ? stand.grenzorte && stand.grenzen === 'raschi'
             : art === 'stamm'
               ? g === stand.grenzen
-              : m.ort !== 'haus' || d < 240;
+              : art === 'feld'
+                ? stand.grenzen === 'raschi' && (d < 130 || s.userData.stamm === stand.stamm)
+                : m.ort !== 'haus' || d < 240;
       if (!s.visible) continue;
       const f = lage(s, kamera, breite, hoehe);
       if (!f || belegt.some((q) => f.l < q.r + 3 && f.r > q.l - 3 && f.o < q.u + 2 && f.u > q.o - 2)) s.visible = false;
@@ -383,6 +413,7 @@ export function baueLand(land, { klein }) {
     gruppe,
     h,
     schalte,
+    bahn,
     ordne,
     treffer,
     himmel: new THREE.Color(HIMMEL),

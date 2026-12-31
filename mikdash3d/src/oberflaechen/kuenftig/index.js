@@ -9,6 +9,7 @@ import { BLAUPAUSE, BLICKE, FUSS, MAUER, STUFE, VORGABEN } from '../../kuenftig/
 import { blickImOrt, punkteAusPlan } from '../../kuenftig/ortkarten.js';
 import { STAEDTE, STAMM_VON } from '../../kuenftig/land.js';
 import { HEBEBLICK, naheBei } from '../../kuenftig/landkarten.js';
+import { fruchtknopf } from '../../kuenftig/bahnkarten.js';
 import { HALT, REICHT } from '../../kuenftig/stromkarten.js';
 import { FELD, VIERTEL, ausViertel, bauart, bilanz, RICHTWERTE } from '../../kuenftig/plan.js';
 
@@ -24,6 +25,8 @@ const knopf = (klasse, text, beschriftung) => {
   if (beschriftung) b.setAttribute('aria-label', beschriftung);
   return b;
 };
+/** Fahrt in Echtzeit oder gerafft */
+const RAFFUNG = [1, 10, 40];
 const zahl = (n, k = 0) => n.toLocaleString('de-DE', { maximumFractionDigits: k, minimumFractionDigits: k });
 function quellen(angabe, netz) {
   const p = el('span', 'kj-quelle');
@@ -115,10 +118,11 @@ async function baue() {
   await document.fonts?.ready;
   if (weg) return;
   const klein = matchMedia('(max-width: 700px), (max-height: 500px)').matches,
-    szene = erzeugeSzene(flaeche, { klein, ruhig: matchMedia('(prefers-reduced-motion: reduce)').matches });
+    ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches,
+    szene = erzeugeSzene(flaeche, { klein, ruhig });
   warten.remove();
 
-  const wahl = { schabbat: false, nacht: false, mauer: true, grenzen: 'raschi', staedte: true, blick: 'stadt', ...gemerkt() }; // prettier-ignore
+  const wahl = { schabbat: false, nacht: false, mauer: true, grenzen: 'raschi', staedte: true, blick: 'stadt', raffung: 10, ...gemerkt() }; // prettier-ignore
   const merke = () => {
     try {
       localStorage.setItem(SPEICHER, JSON.stringify(wahl));
@@ -132,16 +136,17 @@ async function baue() {
     const b = blick(),
       fuss = szene.stand.zuFuss;
     titel.textContent =
-      fuss && !(b.gehen && szene.stand.dort)
+      fuss && !((b.gehen || b.bahn) && szene.stand.dort)
         ? szene.stand.dort
           ? 'Zu Fuß: ' + (b.zuFuss ?? b.name)
           : 'Zu Fuß durch die Stadt'
         : b.name;
     // Am Strom gehören Text und Knöpfe auch zu Fuß dazu: Man geht von Halt zu Halt
-    const halt = b.gehen && fuss && szene.stand.dort;
+    const halt = (b.gehen || b.bahn) && fuss && szene.stand.dort;
     he.textContent = fuss && !halt ? '' : b.he;
     weiter.replaceChildren(...(fuss && !halt ? [] : wege(b)));
-    if (!fuss) pegel.hidden = true;
+    if (!fuss && !b.bahn) pegel.hidden = true;
+    pegel.setAttribute('aria-live', b.bahn ? 'off' : 'polite');
     inhalt.replaceChildren(
       punktliste(
         fuss && !szene.stand.dort
@@ -179,9 +184,11 @@ async function baue() {
         k.onclick = tu;
         reihe.append(k);
       };
+    if (b.bahn) unterwegs(b, dazu);
     for (const [text, id] of b.wege ?? []) dazu(text, () => reise(id));
+    if (b.stadt && STAMM_VON[b.stadt]) dazu('Zum Bahnhof', () => geh('bahn@' + b.stadt));
     if (b.stadt && STAMM_VON[b.stadt]) dazu('Anteil ' + STAMM_VON[b.stadt], () => geh('stamm-' + STAMM_VON[b.stadt].toLowerCase())); // prettier-ignore
-    if (b.stadt || b.stamm || b.grenzorte) dazu('Zur Karte des Landes', () => geh('land'));
+    if (b.stadt || b.stamm || b.grenzorte || b.feld) dazu('Zur Karte des Landes', () => geh('land'));
     return [...(b.tipp ? [el('p', 'kj-tipp', b.tipp)] : []), ...(reihe.childElementCount ? [reihe] : [])];
   }
   kopf.onclick = () => {
@@ -211,8 +218,10 @@ async function baue() {
       return null;
     }
   }
-  async function geh(id, sofort) {
-    const b = BLICKE.find((q) => q.id === id) ?? BLICKE[0];
+  async function geh(wohin, sofort) {
+    const [id, von] = wohin.split('@'), // »bahn@chazor«: am Bahnhof von Chazor
+      b = BLICKE.find((q) => q.id === id) ?? BLICKE[0];
+    if (b.bahn) return amZug(b, von);
     if (b.gehen) return amStrom(b, sofort);
     szene.baeume(1);
     if (b.stadt) {
@@ -262,9 +271,106 @@ async function baue() {
     schreibe();
     flaeche.focus({ preventScroll: true });
   }
+  /** In den Zug oder an einen Halt auf dem Feld */
+  async function amZug(b, von) {
+    if (!(await hole(b, () => szene.lade('bahn')))) return;
+    szene.baeume(1);
+    wahl.blick = b.id;
+    szene.bahn.raffe(wahl.raffung);
+    szene.zeige(b.feld ? szene.bahn.steigAus(b.id) : szene.bahn.steigEin(von ?? szene.bahn.lage().halt?.id), true);
+    szene.stand.dort = true;
+    merke();
+    schreibe();
+    flaeche.focus({ preventScroll: true });
+  }
+  /** Knöpfe im Zug und auf dem Feld, je nachdem, was gerade möglich ist */
+  function unterwegs(b, dazu) {
+    const z = szene.bahn;
+    if (!z) return;
+    const L = z.lage(),
+      zeige = (o) => {
+        if (!o) return;
+        szene.zeige(o, true);
+        szene.stand.dort = true;
+        schreibe();
+      };
+    if (L.modus === 'feld') {
+      if (!b.feld) return;
+      if (!wahl.schabbat) {
+        if (!L.ernte && !L.erntet)
+          dazu('Feld ernten', () => (zeige(z.steigAus(b.id, 'korn')), z.ernte(), ruhig && z.vor(60)));
+        dazu('Herde zählen', () => (zeige(z.steigAus(b.id, 'zaehlen')), z.zaehle(), ruhig && z.vor(60)));
+      }
+      dazu('Zum Kornfeld', () => zeige(z.steigAus(b.id, 'korn')));
+      dazu(fruchtknopf(b.feld), () => zeige(z.steigAus(b.id, 'frucht')));
+      dazu('Zur Herde', () => zeige(z.steigAus(b.id, 'herde')));
+      dazu('In den Zug', () => geh('bahn@' + b.id));
+      return;
+    }
+    if (!L.ziel) {
+      if (!wahl.schabbat)
+        for (const [r, h] of [
+          [1, L.vor],
+          [-1, L.zurueck],
+        ].sort((p) => (p[0] === L.richtung ? -1 : 1)))
+          // prettier-ignore
+          if (h) dazu('Nach ' + h.name, () => (z.los(r), ruhig && z.vor(1e5), schreibe()));
+      if (L.halt?.art === 'feld') dazu('Aussteigen aufs Feld', () => geh(L.halt.id));
+      else if (L.halt) dazu('Aussteigen: ' + L.halt.name, () => geh(L.halt.id));
+    } else {
+      const f = z.feldVoraus();
+      if (f) dazu('Auf dem Feld in ' + f.stamm + ' halten', () => (z.los(L.richtung, f.id), schreibe()));
+      dazu(wahl.raffung === 1 ? 'Tempo: Echtzeit' : `Tempo: ${wahl.raffung}-fach`, () => {
+        wahl.raffung = RAFFUNG[(RAFFUNG.indexOf(wahl.raffung) + 1) % RAFFUNG.length];
+        z.raffe(wahl.raffung);
+        merke();
+        schreibe();
+      });
+    }
+    dazu(L.modus === 'aussen' ? 'In den Wagen' : 'Von außen ansehen', () => zeige(z.aussen(L.modus !== 'aussen')));
+  }
+  let fahrtstand = '';
+  szene.aussen.fahrt = (L) => {
+    const b = blick();
+    if (!b.bahn) return;
+    const f = L.ziel && szene.bahn.feldVoraus(),
+      stand = [L.modus, L.halt?.id, L.ziel?.id, f?.id, L.erntet, L.ernte === 1, wahl.schabbat].join();
+    let text;
+    if (L.modus === 'feld') {
+      text = wahl.schabbat
+        ? 'Schabbat: Die Arbeit ruht, auch die der Tiere (Dewarim 5:14)'
+        : L.gezaehlt != null
+          ? L.gezaehlt === L.tiere
+            ? `${L.tiere} Tiere gezählt. Jedes zehnte trägt den roten Strich.`
+            : L.gezaehlt % 10 === 0 && L.gezaehlt
+              ? `${L.gezaehlt}: »Dies ist der Zehnte.«`
+              : `Gezählt: ${L.gezaehlt}`
+          : L.erntet
+            ? `Geerntet: ${zahl(L.ernte * 100)} %`
+            : L.ernte
+              ? 'Die Ecke bleibt stehen, für den Armen und den Fremden'
+              : '';
+    } else if (L.ziel)
+      text = `Nach ${L.ziel.name}: ${zahl(L.rest, L.rest < 10 ? 1 : 0)} km · ${zahl(L.v)} km/h · ${zahl(L.hoehe)} m${L.bau === 2 ? ' · Tunnel' : ''}${wahl.raffung > 1 ? ` · gezeigt ${wahl.raffung}-mal so schnell` : ''}`;
+    else if (wahl.schabbat) text = 'Schabbat: Der Zug steht';
+    else
+      text = L.halt
+        ? L.halt.art === 'feld'
+          ? 'Halt auf dem Feld in ' + L.halt.stamm
+          : `${L.halt.name}${L.halt.stamm ? ', Hauptstadt von ' + L.halt.stamm : ''}`
+        : '';
+    if (pegel.textContent !== text) pegel.textContent = text;
+    pegel.hidden = !text;
+    pegel.dataset.stufe = L.modus === 'feld' ? 'mass' : 'fahrt';
+    if (stand !== fahrtstand) {
+      fahrtstand = stand;
+      schreibe();
+    }
+  };
   szene.aussen.wasser = ({ reicht, ellen, misst, halt }) => {
-    const b = blick(),
-      text = halt ? HALT : misst ? `Ufer entlang: ${zahl(ellen)} Ellen von der Mauer` : REICHT[reicht];
+    const b = blick();
+    if (b.bahn) return;
+    const text = halt ? HALT : misst ? `Ufer entlang: ${zahl(ellen)} Ellen von der Mauer` : REICHT[reicht];
     pegel.textContent = text;
     pegel.hidden = !text || !szene.stand.zuFuss || (misst && !b.gehen);
     pegel.dataset.stufe = halt ? 'halt' : misst ? 'mass' : reicht;
@@ -295,6 +401,7 @@ async function baue() {
   function zuFuss(dort) {
     const b = blick(),
       von = dort === true && b.fuss;
+    if (b.bahn && dort === true) return amZug(b);
     if (von && b.gehen) return amStrom(b, true);
     szene.baeume(1);
     if (von && b.stadt) {
@@ -308,6 +415,11 @@ async function baue() {
   function schalte(neu) {
     Object.assign(wahl, neu);
     szene.schalte(neu);
+    if (neu.schabbat && blick().bahn) {
+      const o = szene.bahn?.ruhe();
+      if (o) szene.zeige(o, true);
+      szene.stand.dort = true;
+    }
     if (neu.grenzen) geh(blick().stamm ? wahl.blick : 'land');
     merke();
     schreibe();
@@ -381,7 +493,7 @@ async function baue() {
           text: b.name,
           unterzeile: b.unterzeile,
           gruppe: b.gruppe,
-          aktiv: wahl.blick === b.id && (!szene.stand.zuFuss || (!!b.gehen && !!szene.stand.dort)),
+          aktiv: wahl.blick === b.id && (!szene.stand.zuFuss || (!!(b.gehen || b.bahn) && !!szene.stand.dort)),
           wahl: () => geh(b.id),
         })),
       ],
@@ -525,12 +637,12 @@ async function baue() {
 
   szene.schalte({ schabbat: wahl.schabbat, nacht: wahl.nacht, mauer: wahl.mauer, grenzen: wahl.grenzen, staedte: wahl.staedte }); // prettier-ignore
   const gewuenscht = new URLSearchParams(location.search).get('ort');
-  const start = BLICKE.find((b) => b.id === (gewuenscht || wahl.blick));
+  const start = BLICKE.find((b) => b.id === (gewuenscht || wahl.blick).split('@')[0]);
   if (gewuenscht === 'fuss') zuFuss(false);
   else {
     // Bis eine Stadt der Blaupause geladen ist, steht schon Jerusalem da; dort bleibt man auch, wenn das Laden misslingt.
-    if (start?.stadt) await geh('stadt', true);
-    await geh(start?.id ?? 'stadt', true);
+    if (start?.stadt || start?.bahn) await geh('stadt', true);
+    await geh(start ? gewuenscht || start.id : 'stadt', true);
     if (weg) return;
   }
   bau.szene = szene;

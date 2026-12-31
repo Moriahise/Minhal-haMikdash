@@ -13,6 +13,7 @@ import * as BAU from './bauten.js';
 import { baueLand, ladeLand } from './landbild.js';
 import * as ORT from './ort.js';
 import { baueOrt, ladeOrt } from './ortwelt.js';
+import { baueBahn, ladeBahn } from './bahnbau.js';
 import { HUEFTE, reicht, wassertiefe } from './fluss.js';
 import {
   baueMuendung,
@@ -1456,7 +1457,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     kamera.updateMatrixWorld();
     const dunst = stand.zuFuss ? 0 : max(0, kamera.position.y - grund(blick.x, blick.y));
     // Um eine Stadt im Land reicht das Gelände zwanzig Kilometer weit; dahinter verdeckt Dunst das Ende
-    [stadt.fog.near, stadt.fog.far] = stand.welt === 'ort' ? [9000 + dunst, 40000] : [20000 + dunst * 1.6, 190000 + dunst * 4]; // prettier-ignore
+    [stadt.fog.near, stadt.fog.far] = stand.welt === 'ort' && hier.steuer ? [klein ? 9000 : 15000, klein ? 62000 : 82000] : stand.welt === 'ort' ? [9000 + dunst, 40000] : [20000 + dunst * 1.6, 190000 + dunst * 4]; // prettier-ignore
     himmel.position.copy(kamera.position);
     himmel.scale.setScalar(FERN * 0.9);
   }
@@ -1468,6 +1469,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   function schattenwurf(x, y, hoch) {
     const weit = stand.zuFuss ? 260 : min(1800, max(200, blick.d * 0.75));
     sonne.castShadow = hoch < 2600;
+    if (stand.welt === 'ort' && hier.eilt && schatten[2]) return; // die Landschaft fliegt vorüber
     if (!lichtneu && hypot(x - schatten[0], y - schatten[1]) < weit * 0.2 && abs(weit / schatten[2] - 1) < 0.25) return;
     schatten = [x, y, weit];
     lichtneu = false;
@@ -1547,9 +1549,15 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       if (flug.t === 1) flug = null;
       offen = true;
     }
+    const zug = stand.welt === 'ort' && hier.steuer;
+    if (zug) {
+      if (hier.fahre(min(0.25, takt), geher, blick, stand.zuFuss, stand.schabbat)) aussen.angehalten?.();
+      if (hier.eilt) offen = true;
+      aussen.fahrt?.(zug.lage());
+    }
     if (stand.zuFuss) {
       if (wanderung) wandere(min(0.5, takt));
-      else gehe(dt);
+      else if (!zug || zug.lage().modus === 'feld') gehe(dt);
       melde();
     }
     const [mx, my, hoch] = mitte(),
@@ -1623,7 +1631,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   requestAnimationFrame(bild);
 
   const begrenze = () => {
-    const weit = { land: 420, ort: 9000, stadt: 160000 }[stand.welt];
+    const weit = stand.welt === 'ort' && hier.steuer ? 40000 : { land: 420, ort: 9000, stadt: 160000 }[stand.welt];
     blick.x = max(-weit, min(weit, blick.x));
     blick.y = max(-weit * 1.25, min(weit, blick.y));
     blick.el = max(0.04, min(1.55, blick.el));
@@ -1666,16 +1674,18 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     async lade(id) {
       const nr = ++ladung;
       if (hier?.ort.id === id) return hier.ort;
-      const ort = await (id === 'muendung' ? ladeMuendung() : ladeOrt(id));
+      const ort = await (id === 'muendung' ? ladeMuendung() : id === 'bahn' ? ladeBahn() : ladeOrt(id));
       // Wer inzwischen eine andere Stadt gewählt hat, bekommt nur diese
-      if (!laeuft || nr !== ladung || hier?.ort.id === id) return ort;
+      if (!laeuft || nr !== ladung || hier?.ort.id === id) return hier?.ort.id === id ? hier.ort : ort;
       if (stand.welt === 'ort') {
         // erst wieder nach Hause, dann abreißen
         stand.welt = 'stadt';
         zieheUm('stadt');
       }
       hier?.entferne();
-      hier = id === 'muendung' ? baueMuendung(ort, { stoff, wellen, krume: ladeTextur('boden_farbe'), klein, pflanzen: (art, stufe) => formVon(art, stufe).map((g, i) => [g, i ? laub(art) : holz]) }) : baueOrt(ort, { stoff, waende, lampen: lampenstoff, klein, meer: { stoff: seenass, form: meerform } }); // prettier-ignore
+      const pflanzen = (art, stufe) => formVon(art, stufe).map((g, i) => [g, i ? laub(art) : holz]);
+      if (id === 'bahn') hier = baueBahn(ort, { stoff, krume: ladeTextur('boden_farbe'), pflanzen, klein, ruhig });
+      else hier = id === 'muendung' ? baueMuendung(ort, { stoff, wellen, krume: ladeTextur('boden_farbe'), klein, pflanzen }) : baueOrt(ort, { stoff, waende, lampen: lampenstoff, klein, meer: { stoff: seenass, form: meerform } }); // prettier-ignore
       if (ort.fischer?.length) {
         const weg = [],
           netze = wurfnetze(ort.fischer, () => ort.pegel, (g) => (weg.push(g), g)); // prettier-ignore
@@ -1685,7 +1695,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         hier.entferne = () => (weg.forEach((g) => g.dispose()), entferne());
       }
       ortwelt.add(hier.gruppe);
-      return ort;
+      return hier.ort;
     },
     /** Holt und baut das Relief des Landes; danach kann zeige({ welt: 'land', … }) es zeigen */
     async ladeLand() {
@@ -1696,6 +1706,10 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       land.fog = new THREE.Fog(land.background, 900, 1600);
       land.add(karte.gruppe);
       karte.schalte(stand);
+      // Die Strecke der Bahn kommt nach; ohne sie bleibt die Karte brauchbar
+      ladeBahn()
+        .then((b) => laeuft && (karte.bahn(b), (offen = true)))
+        .catch((e) => console.warn('Bahn auf der Karte', e));
     },
     /** Auf der Karte: Was liegt unter diesem Punkt? Siehe landbild.js */
     treffer(px, py, weit) {
@@ -1774,6 +1788,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     /** Für die Prüfung: ein Bild jetzt und was darin ist */
     probe(t) {
       if (t !== undefined) zeit = t;
+      if (stand.welt === 'ort') (hier.fahre?.(0, geher, blick, stand.zuFuss, stand.schabbat), hier.fertig?.());
       for (let i = 0; i < 12; i++) {
         offen = false;
         const [x, y, h] = (stelleKamera(), mitte());
@@ -1781,6 +1796,10 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         if (!offen) break;
       }
       return { ...gezaehlt, dreiecke: maler.info.render.triangles, aufrufe: maler.info.render.calls, nahe: nahe.size, ort: stand.welt === 'ort' ? hier.ort.id : null, baeume: hier?.baeume ?? 0 }; // prettier-ignore
+    },
+    /** Führt den Zug, solange die Welt der Bahn steht; siehe bahnbau.js */
+    get bahn() {
+      return hier?.steuer;
     },
     /** Die Stadt der Blaupause, die gerade steht */
     get ort() {
