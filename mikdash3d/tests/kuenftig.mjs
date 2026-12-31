@@ -454,7 +454,7 @@ if (process.env.NUR !== 'rechnen') {
     const menue = async (knopf, text) => {
       await p.click(`.kj-leiste button:nth-child(${knopf})`);
       // Zuerst der Eintrag, der genau so heißt: »En Gedi« steht auch in anderen Zeilen. Sonst der erste, in dem der Text vorkommt
-      const alle = p.locator('.ob-menue:not([hidden]) button'),
+      const alle = p.locator('.ob-menue:not([hidden]) button:not(.ob-menue-griff)'),
         genau = alle.filter({ has: p.locator('.ob-eintrag-text').getByText(text, { exact: true }) });
       await alle.first().waitFor();
       // Der Klick zurück ins Mikdash baut die ganze Szene; ohne Grafikkarte dauert das. Gewartet wird danach auf das Ergebnis.
