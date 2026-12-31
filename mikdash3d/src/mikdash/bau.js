@@ -1812,6 +1812,15 @@ function innenraeume({ schnitt, offen, kammern }) {
   return aus;
 }
 /** @param o {schnitt, torOffen, kammern, simcha} */
+/** Nur das Haus mit seinen Höfen, ohne Berg und Land: für die Ansicht des künftigen Jerusalem (src/kuenftig/bauten.js) */
+export function baueHaus(o) {
+  const m = new Mesh3D();
+  hoefe(m, o);
+  nordseite(m);
+  altar(m, o.amma);
+  heichal(m, o);
+  return m;
+}
 export function baueMikdash(o) {
   const m = new Mesh3D();
   gelaende(m);

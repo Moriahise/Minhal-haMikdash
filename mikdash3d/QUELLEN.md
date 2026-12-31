@@ -803,7 +803,22 @@ Jecheskel · Propheten · Weise und Erklärer · Bauregel · Annahme.
   Rambam, Beit HaBechira 7:14); öffentliche Wege ab 16 Ellen (Bawa Batra 6:7); Brüstung (Dewarim 22:8); Synagoge am höchsten,
   Türen im Osten (Rambam, Tefilla 11:2).
 - **Umland:** Ebene um die erhöhte Stadt (Secharja 14:10 mit Radak).
-- **Wasser:** aus dem Haus nach Osten (47:1–12), nach Secharja 14:8 zur Hälfte auch nach Westen.
+- **Wasser:** aus dem Haus nach Osten (47:1–12), nach Secharja 14:8 zur Hälfte auch nach Westen; es tritt an der Südseite des
+  Berges hervor (Radak 47:2), erst schmal wie aus dem Mund eines Kruges (Joma 77b).
+- **Berg des Hauses:** 500 Ruten im Geviert (42:20), sechsunddreißigmal der frühere (Raschi); 36 Felder, eines für Israel, 35 für
+  die siebzig Völker (Malbim 42:20). Mauer eine Rute dick und hoch (40:5), damit man das ganze Haus sieht (Malbim, Metzudat
+  David); fünfzig Ellen frei (45:2). Fünf Tore nach Middot 1:3, auch für den künftigen Berg bei »Zurat Beit HaMikdasch« 75; die
+  Anmerkung dort bezweifelt das. Haupteingang im Süden, weil dort die Stadt liegt (Tosafot Jom Tow zu Middot 2:1).
+- **Rote Kuh:** Übergang aus zwei Reihen Bögen, unter jedem Pfeiler eine Öffnung (Para 3:6; Rambam, Para Aduma 3:1–2); die
+  Ältesten gehen voraus, Tauchbad, die Kuh ohne zweites Tier (3:7); Holz wie ein Turm mit Fenstern, Front nach Westen (3:8);
+  Blick des Kohen zum Eingang des Heichal über die niedrige Mauer (3:9; Middot 2:4; Raschi 40:5). Neun Kühe bisher, die zehnte
+  bereitet der Maschiach (Para Aduma 3:4). Das Osttor des Berges ist nicht das verschlossene Tor aus 44:1–3: Radak und Metzudat
+  David verstehen dort ein Tor am Heichal, der Malbim das Osttor des äußeren Hofs.
+- **Leviim:** 45:5 »zwanzig Hallen«. Malbim: zwanzig Teile, in jedem eine Stadt, Felder und Weinberge erlaubt. Raschi, Radak und
+  Metzudat David: zwanzig Hallen am Rand der Kohanim für die Torwächter. Beides ist gebaut. Rund um jede Stadt 1.000 Ellen
+  freier Raum und 2.000 Ellen Felder und Weinberge (Bamidbar 35:4–5; Sota 5:3; Rambam, Schmita weJowel 13:2), Feld, freier
+  Raum und Stadt bleiben, was sie sind (13:4–5; Arachin 9:8). Kein Verkauf und kein Tausch (48:14).
+- **Kohanim:** nur Häuser, keine Felder (45:4; Malbim). 24 Wachen (Taanit 4:2).
 - **Land:** dreizehn Streifen (48:1–28), gleiche Anteile (47:14; Raschi 45:1).
 
 **Meinungen, umschaltbar:**
@@ -814,8 +829,14 @@ Jecheskel · Propheten · Weise und Erklärer · Bauregel · Annahme.
   keine Breite nennt.
 
 **Annahmen:** eine Elle von 48 cm (nur für Umrechnungen); alle Straßen, Häuser und ihre Höhen; Lage der Tore in ihrer Seite; Höhe
-und Form von Mauer, Toren und Berg; Lauf des Wassers; Lage des Rosengartens; Orte der alten Grenzpunkte; alle Zahlen zu
+und Form von Stadtmauer, Toren und Berg; Lauf des Wassers; Lage des Rosengartens; Orte der alten Grenzpunkte; alle Zahlen zu
 Einwohnern, Strom und Speicher. Die Städte der Blaupause stehen nicht bei Jecheskel.
+
+**Annahmen zur Hebe:** Ort des Schiloach, denn keine der gelesenen Stellen nennt ihn für die Zukunft (er bleibt südlich unter dem Berg);
+Maße von Übergang und Stätte; dass der Strom durch die Schlucht im Ölberg (Secharja 14:4) fließt; Größe und Lage aller Orte im
+Streifen, ein Ort je Wache; Gestalt der Hallen; Weg, Bahnhof, Brücken; dass das Maß 1.000 und 2.000 Ellen auch hier gilt. Das Haus
+ist das Modell nach Middot; Höfe und Kammern nach Jecheskel 40–43 folgen. Alltagskleidung in den Orten: Die Gewänder des
+Dienstes trägt man nicht draußen. Das Verbrennen der Kuh wird nicht gezeigt; am Schabbat steht der Übergang leer.
 
 **Bauregeln des Auftraggebers** (31. Dezember 2026), keine Aussagen der Quellen: Strom ohne Erdöl, Gas und Kohle; elektrischer oder
 künftiger sauberer Antrieb; Bauweise der Blaupause.

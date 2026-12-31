@@ -6,6 +6,8 @@ import path from 'node:path';
 import * as M from '../src/kuenftig/masse.js';
 import * as P from '../src/kuenftig/plan.js';
 import * as V from '../src/kuenftig/verkehr.js';
+import * as H from '../src/kuenftig/hebe.js';
+import { BERG, SCHILOACH, STRASSE } from '../src/mikdash/masse.js';
 import * as L from '../src/kuenftig/land.js';
 import { BLICKE, FUSS, MAUER, STUFE, VORGABEN } from '../src/kuenftig/karten.js';
 import { zerlege } from '../src/daten/quellenangabe.js';
@@ -63,6 +65,117 @@ for (const art of ['', 'y', 'xy']) {
   pruefe(!p.bloecke.some((b) => /park|gruen|garten/.test(b.zone)), n + 'keine Gärten (Bawa Kamma 82b)');
 }
 pruefe(min(...Object.values(P.STRASSE)) >= P.OEFFENTLICH, 'jede Straße hat mindestens 16 Ellen (Bawa Batra 6:7)');
+
+// ---------- Hebe: Berg, Übergang, Wasser ----------
+const { MAUER: BM, UEBERGANG: U, STAETTE: ST, ORTE, HAUPTWEG: W } = H,
+  halb = M.HEILIG / 2;
+pruefe(BM.dick === M.RUTE && BM.hoch === M.RUTE, 'die Mauer des Berges: eine Rute dick, eine Rute hoch (40:5)');
+pruefe(H.FREI === 50, 'fünfzig Ellen frei um die Mauer (45:2)');
+pruefe(
+  ['sued sued', 'ost', 'west', 'nord'].every((q) => H.BERGTORE.filter((t) => t.seite === q.split(' ')[0]).length === q.split(' ').length), // prettier-ignore
+  'fünf Tore: zwei im Süden, je eines im Osten, Westen und Norden (Middot 1:3)',
+);
+const reihen = H.bogenreihen(),
+  mitten = reihen.unten.map((q) => (q.x0 + q.x1) / 2);
+pruefe(
+  reihen.oben.every((q) => mitten.some((m) => abs(m - q.x0) < 1e-6) && mitten.some((m) => abs(m - q.x1) < 1e-6)),
+  `${reihen.oben.length} obere Bögen: Unter jedem Pfeiler liegt eine Öffnung (Para 3:6)`,
+);
+let boeden = 0;
+for (let x = U.x0; x < U.x1; x += 5) if (H.boden(x, U.y) > H.deck(x) + 1e-6) boeden++;
+pruefe(!boeden, 'der Übergang liegt nirgends unter dem Boden');
+for (const seite of [1, -1]) {
+  let [auf, trocken, alt] = [0, 0, Infinity];
+  for (let q = 0; q < H.STROMLAENGE; q += 25) {
+    const h = H.stromhoehe(q, seite),
+      [x, y] = H.strommitte(q, seite);
+    if (h > alt + 1e-9) auf++;
+    if (q > 20 && H.boden(x, y) >= h) trocken++;
+    alt = h;
+  }
+  pruefe(!auf && !trocken, `der Strom nach ${seite > 0 ? 'Osten' : 'Westen'} fließt nur bergab und überall über dem Boden (${auf}, ${trocken})`); // prettier-ignore
+}
+
+// ---------- Hebe: Leviim und Kohanim ----------
+const levi = ORTE.filter((o) => o.stamm === 'levi'),
+  kohen = ORTE.filter((o) => o.stamm === 'kohen'),
+  weit = P.FELD / 2 + H.UMLAND.migrasch + H.UMLAND.felder,
+  innerhalb = (l, r, streifen) => {
+    const [n, t] = [M.NORDRAND[streifen], M.TIEFE[streifen]];
+    return l.every((o) => abs(o.x) + r <= M.STREIFEN / 2 && o.y - r >= n && o.y + r <= n + t);
+  };
+pruefe(levi.length === 20 && innerhalb(levi, weit, 'leviim'), 'zwanzig Städte der Leviim samt Feldern in ihrem Streifen (Malbim 45:5)'); // prettier-ignore
+pruefe(H.HALLEN.length === 20 && innerhalb(H.HALLEN, H.HALLE.l / 2, 'leviim'), 'zwanzig Hallen am Rand zu den Kohanim (45:5)'); // prettier-ignore
+pruefe(kohen.length === 24 && innerhalb(kohen, P.FELD / 2, 'kohanim'), '24 Orte der Kohanim in ihrem Streifen (45:4)'); // prettier-ignore
+pruefe(H.UMLAND.migrasch === 1000 && H.UMLAND.felder === 2000, 'tausend Ellen frei, zweitausend Felder (Rambam Schmita 13:2)'); // prettier-ignore
+const rings = (o, d) => H.umland(o.x + P.FELD / 2 + d, o.y);
+pruefe(
+  levi.every((o) => rings(o, 500) === 'migrasch' && rings(o, 1500) === 'feld'),
+  'erst freier Raum, dann Felder',
+);
+pruefe(
+  kohen.every((o) => !rings(o, 100) && !rings(o, 1500)),
+  'bei den Kohanim keine Felder (Malbim 45:4)',
+);
+pruefe(
+  P.bauart('levi').bloecke.some((q) => q.zone === 'park'),
+  'Parks nur draußen: In Jerusalem sind Gärten verboten',
+);
+pruefe(
+  ORTE.every((o) => [-1, 0, 1].every((a) => [-1, 0, 1].every((c) => abs(H.boden(o.x + a * 1490, o.y + c * 1490) - o.h) < 0.5))), // prettier-ignore
+  'alle 44 Orte stehen auf ebenem Grund',
+);
+let nass = 0;
+for (const o of [...ORTE, ...H.HALLEN]) {
+  const r = o.stamm === 'levi' ? weit : o.stamm ? P.FELD / 2 : H.HALLE.l / 2;
+  if (abs(o.x) - r < W.breit / 2 && o.y > W.y1) nass++; // auf dem Hauptweg
+  for (let q = 0; q < H.STROMLAENGE; q += 200) {
+    const [x, y] = H.strommitte(q, Math.sign(o.x));
+    if (abs(x - o.x) < r + 100 && abs(y - o.y) < r + H.strombreite(q, Math.sign(o.x))) nass++;
+  }
+}
+pruefe(!nass, 'kein Ort liegt im Strom oder auf dem Weg zum Haus');
+
+// ---------- Hebe: zu Fuß ----------
+const gehe = (x0, y0, x1, y1) => {
+  const n = Math.ceil(hypot(x1 - x0, y1 - y0) / 0.25);
+  let [x, y] = [x0, y0];
+  for (let i = 1; i <= n; i++) {
+    const [a, c] = [x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n];
+    if (!H.frei(a, c, x, y)) return `bei ${Math.round(x)}, ${Math.round(y)}`;
+    [x, y] = [a, c];
+  }
+  return 'an';
+};
+const WG = H.VERSATZ.weg;
+for (const [text, ist, soll] of [
+  ['vom Haus durch das Osttor über den Übergang zur Stätte', gehe(M.HAUS.x + 900, U.y, ST.x0 + 60, U.y), /^an$/],
+  ['vom Schiloach die Stufen hinauf durch das Chulda-Tor', gehe(WG.x + 190, WG.y + STRASSE.y1 - 1, WG.x + 190, WG.y + BERG.y1 - 60), /^an$/], // prettier-ignore
+  ['die Mauer hält auf', gehe(M.HAUS.x + 700, M.HAUS.y + halb - 40, M.HAUS.x + 700, M.HAUS.y + halb + 40), /^bei/],
+  ['die Brüstung hält auf', gehe(U.x0 + 600, U.y, U.x0 + 600, U.y + 40), /^bei/],
+  ['in die Tiefe des Teichs geht niemand', gehe(WG.x + 130, WG.y + SCHILOACH.y0 - 8, WG.x + 130, WG.y + (SCHILOACH.y0 + SCHILOACH.y1) / 2), /^bei/], // prettier-ignore
+])
+  pruefe(soll.test(ist), `zu Fuß: ${text} (${ist})`);
+for (const q of BLICKE.filter((k) => k.fuss)) {
+  const { x, y, w } = q.fuss,
+    a = [x + 3 * Math.sin(w), y - 3 * Math.cos(w)];
+  pruefe(H.frei(x, y) && gehe(x, y, ...a) === 'an', `»${q.name}«: Der Platz zum Losgehen ist frei`);
+}
+// Der Kohen steht im Osten und blickt über die niedrige Mauer hinweg auf den Eingang des Heichal (Middot 2:4)
+const auge = [ST.x0 + 128, ST.h + 3.7],
+  ulam = [H.VERSATZ.haus.x + 100, H.VERSATZ.haus.h + 55],
+  ueberMauer = auge[1] + ((ulam[1] - auge[1]) * (M.HAUS.x + halb + 6 - auge[0])) / (ulam[0] - auge[0]);
+pruefe(ueberMauer > H.VERSATZ.haus.h + BM.hoch, 'der Blick vom Ölberg geht über die Mauer des Berges');
+let [zug, daneben] = [0, 0];
+for (let t = 0; t < 900; t += 7) {
+  const z = H.kuhzug(t);
+  for (const q of [z.kuh, ...z.leute]) {
+    zug++;
+    if (!H.frei(q.x, q.y) || abs(H.stand(q.x, q.y) - q.h) > 0.6) daneben++;
+  }
+  for (const q of H.pilger(t)) if (abs(H.stand(q.x, q.y) - q.h) > 1.2) daneben++;
+}
+pruefe(zug > 1000 && !daneben, `der Zug mit der Kuh und die Pilger gehen auf dem Boden (${daneben} daneben)`);
 
 // ---------- Verkehr ----------
 pruefe(Object.keys(V.FAHRZEUG).join() === 'bahn,bus,wagen,liefer,rad', 'Bahn, Bus, Wagen, Lieferwagen, Rad');
@@ -155,7 +268,8 @@ if (process.env.NUR !== 'rechnen') {
     const probe = (t) => p.evaluate(async (z) => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.probe(z), t); // prettier-ignore
     const menue = async (knopf, text) => {
       await p.click(`.kj-leiste button:nth-child(${knopf})`);
-      await p.locator('.ob-menue:not([hidden]) button', { hasText: text }).first().click();
+      // Der Klick zurück ins Mikdash baut die ganze Szene; ohne Grafikkarte dauert das. Gewartet wird danach auf das Ergebnis.
+      await p.locator('.ob-menue:not([hidden]) button', { hasText: text }).first().click({ noWaitAfter: true, timeout: 120000 }); // prettier-ignore
     };
     const passt = () =>
       p.evaluate(() =>
@@ -197,6 +311,51 @@ if (process.env.NUR !== 'rechnen') {
       await p.waitForFunction(async (y) => Math.abs((await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.geher.y - y) > 2, gang[1]); // prettier-ignore
       await p.keyboard.up('w');
       pruefe(true, n + 'Gehen mit der Taste W');
+      await menue(2, 'Übergang der roten Kuh');
+      pruefe((await probe(40)).menschen === 0, n + 'am Schabbat steht der Übergang leer');
+      await menue(3, 'Schabbat');
+      await p.keyboard.press('Escape');
+      // Die Hebe: jeder neue Ort öffnet sich, unterwegs sind Pilger, Bahn und der Zug mit der Kuh
+      for (const [ort, soll] of Object.entries({ schiloach: 30, uebergang: 3, oelberg: 10, levi: 0 })) {
+        const { name, fuss } = BLICKE.find((q) => q.id === ort);
+        await menue(2, name);
+        const z = await probe(40);
+        pruefe(z.menschen >= soll && z.dreiecke > 1e5 && z.dreiecke < 2.4e6, `${n}${name}: ${z.menschen} Menschen, ${Math.round(z.dreiecke / 1000)} Tsd. Dreiecke`); // prettier-ignore
+        await menue(2, 'Hier zu Fuß weiter');
+        const g = await p.evaluate(async () => (({ x, y }) => [x, y])((await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.geher)); // prettier-ignore
+        const da = (await p.textContent('.kj-titel')) === 'Zu Fuß: ' + name;
+        pruefe(hypot(g[0] - fuss.x, g[1] - fuss.y) < 1 && da && (await passt()), `${n}${name}: zu Fuß dort`);
+      }
+      // Middot 2:4 am fertigen Bau: Vom Holzstoß aus geht der Blick über Mauer und Höfe in den Eingang
+      const sicht = await p.evaluate(async () => {
+        const [B, Q] = await Promise.all([import('/src/kuenftig/bauten.js'), import('/src/kuenftig/hebe.js')]),
+          V = Q.VERSATZ.haus,
+          [ax, ah, ay] = [Q.STAETTE.x0 + 128, Q.STAETTE.h + 3.7, Q.ACHSE],
+          frei = (h1) => {
+            const [bx, bh] = [V.x + 100, V.h + h1];
+            for (const k of ['haus', 'bergmauer']) {
+              const p = B[k]().attributes.position.array;
+              for (let i = 0; i < p.length; i += 9) {
+                // Schnitt der Sehlinie (in der Ebene y = ay) mit jedem Dreieck
+                const s = [];
+                for (let j = 0; j < 3; j++) {
+                  const [a, b] = [i + j * 3, i + ((j + 1) % 3) * 3],
+                    [u, v] = [p[a + 2] - ay, p[b + 2] - ay];
+                  if (u < 0 !== v < 0) s.push([0, 1].map((q) => p[a + q] + ((p[b + q] - p[a + q]) * u) / (u - v)));
+                }
+                if (s.length < 2) continue;
+                const f = ([x, h]) => h - (ah + ((bh - ah) * (x - ax)) / (bx - ax)),
+                  [c, d] = s.map(f);
+                if (c < 0 === d < 0) continue;
+                const x = s[0][0] + ((s[1][0] - s[0][0]) * c) / (c - d);
+                if (x > bx && x < ax) return false;
+              }
+            }
+            return true;
+          };
+        return [20, 50, 55, 60].map(frei);
+      });
+      pruefe(!sicht[0] && sicht.slice(1).every(Boolean), n + 'vom Ölberg sieht man den Eingang des Heichal, über die niedrige Mauer hinweg'); // prettier-ignore
       const uhr = () => p.evaluate(async () => (await import('/src/simulation/engine.js')).elapsed);
       const vorher = await uhr();
       await p.waitForTimeout(600);
@@ -215,7 +374,7 @@ if (process.env.NUR !== 'rechnen') {
       await p.click('.kj-kopf');
       pruefe((await auf()) === 'true' && (await p.locator('.kj-punkte li').count()) > 1, '390 × 844: es klappt auf');
       await menue(1, 'Betrachten');
-      await p.waitForSelector('.bt-ort');
+      await p.waitForSelector('.bt-ort', { timeout: 120000 });
       pruefe((await p.locator('.kj').count()) === 0, '390 × 844: zurück zu »Betrachten«');
       await p.close();
     })(),

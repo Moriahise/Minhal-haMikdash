@@ -23,6 +23,7 @@ export const ZONEN = {
   gewerbe: { name: 'Werkstätten und Betriebe', grz: 0.4, geschosse: 3, wohnen: 0, l: 48, t: 22 },
   gemein: { name: 'Synagoge, Schule, Mikwe', grz: 0.28, geschosse: 2, wohnen: 0, l: 40, t: 18 },
   platz: { name: 'Offener Platz', grz: 0, geschosse: 0, wohnen: 0, l: 0, t: 0 },
+  park: { name: 'Park', grz: 0, geschosse: 0, wohnen: 0, l: 0, t: 0 }, // nur außerhalb Jerusalems
 };
 /** Die Synagoge ist das höchste Haus ihres Viertels (Rambam, Tefilla 11:2). */
 export const SYNAGOGE = { b: 46, t: 60, h: 5 * GESCHOSS + 12 };
@@ -74,9 +75,10 @@ const flaecheVon = (p) =>
 
 /**
  * Ein Viertel um den Nullpunkt. tor: Welche Achsen Torstraßen sind, 'x' (von Westen nach Osten) und 'y' (Norden nach Süden).
- * → { bloecke: [{ band, zone, p }], haeuser: [{ x, y, l, t, w, h, zone }], synagogen: [[x, y]], … }
+ * landstadt: eine kleine Stadt der Leviim. Dort gelten die Verbote für Jerusalem nicht: Parks wie in der Blaupause, niedriger
+ * gebaut. → { bloecke: [{ band, zone, p }], haeuser: [{ x, y, l, t, w, h, zone }], synagogen: [[x, y]], … }
  */
-export function viertel(tor = '') {
+export function viertel(tor = '', landstadt = false) {
   const bloecke = [],
     haeuser = [],
     synagogen = [],
@@ -116,10 +118,10 @@ export function viertel(tor = '') {
         block = { band: b, sektor: s, von: wa, bis: wb, luft, p, flaeche: flaecheVon(p) };
       const rel = (b - 2) / (RINGE - 2),
         achtel = s / (K / ACHSEN); // in welchem Achtel und wo darin
-      block.zone = b === 1 ? 'misch' : rel < 0.34 ? 'hoch' : rel < 0.7 ? 'mittel' : 'niedrig';
+      block.zone = b === 1 ? 'misch' : rel < 0.34 ? (landstadt ? 'mittel' : 'hoch') : rel < (landstadt ? 0.5 : 0.7) ? 'mittel' : 'niedrig'; // prettier-ignore
       // Vier Zentren in Gehweite, daneben je ein offener Platz. Die Blaupause sieht hier einen Park vor; in Jerusalem
       // pflanzt man keine Gärten, dafür sind seine Plätze voll Kinder (Secharja 8:4–5).
-      if (b === 5 && Number.isInteger(achtel)) block.zone = achtel % 2 ? 'platz' : 'gemein';
+      if (b === 5 && Number.isInteger(achtel)) block.zone = achtel % 2 ? (landstadt ? 'park' : 'platz') : 'gemein';
       if (b === RINGE && achtel >= 7) block.zone = 'gewerbe';
       bloecke.push(block);
     }
@@ -175,9 +177,9 @@ export const VIERTEL = Array.from({ length: FELDER * FELDER }, (_, i) => {
   return { i, x, y, art, dreh: art === 'y' ? (ow ? 1 : 0) + (bunt & 2) : bunt };
 });
 const gebaut = new Map();
-/** Der Plan einer Bauart, einmal gerechnet */
+/** Der Plan einer Bauart ('' · 'y' · 'xy' · 'levi'), einmal gerechnet */
 export function bauart(art) {
-  if (!gebaut.has(art)) gebaut.set(art, viertel(art));
+  if (!gebaut.has(art)) gebaut.set(art, art === 'levi' ? viertel('', true) : viertel(art));
   return gebaut.get(art);
 }
 /** Punkt der Stadt → Punkt im ungedrehten Viertel, und zurück */
@@ -197,7 +199,10 @@ export function viertelBei(x, y) {
 /** Steht hier ein Haus? Für das Gehen zu Fuß; r = Halbmesser des Menschen */
 export function imHaus(x, y, r = 0.8) {
   const v = viertelBei(x, y);
-  if (!v) return false;
+  return !!v && steht(v, x, y, r);
+}
+/** Dasselbe für ein bestimmtes Viertel, auch außerhalb der Stadt */
+export function steht(v, x, y, r = 0.8) {
   const plan = bauart(v.art),
     [a, b] = insViertel(v, x, y);
   for (const [sx, sy] of plan.synagogen) {
@@ -226,10 +231,11 @@ export const RICHTWERTE = {
   speicher: 14, // Stunden, die ohne Sonne zu überbrücken sind, Annahme
 };
 const M2 = ELLE * ELLE;
-export function bilanz() {
+/** Menschen, Bedarf und Strom der Dächer für diese Viertel; ohne Angabe für die ganze Stadt */
+export function bilanz(orte = VIERTEL) {
   const R = RICHTWERTE;
   let [ew, dach, haeuser, synagogen] = [0, 0, 0, 0];
-  for (const v of VIERTEL) {
+  for (const v of orte) {
     const p = bauart(v.art);
     for (const h of p.haeuser) {
       const z = ZONEN[h.zone],

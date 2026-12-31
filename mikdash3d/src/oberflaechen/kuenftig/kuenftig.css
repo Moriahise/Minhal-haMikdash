@@ -40,8 +40,11 @@
   flex: 0 1 auto;
   min-width: 0;
   margin-inline: auto;
+}
+.kj-ort span {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .kj-karte {
   position: absolute;

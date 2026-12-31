@@ -168,7 +168,8 @@ künftige Jerusalem und das Land.
    niedrigere Häuser, alles Tägliche in Gehweite.
 4. **Land:** die Aufteilung der Karte zu Jecheskel 45:1–8 und 47:13–48:35. Von Norden: Dan, Ascher, Naftali, Menasche, Efrajim,
    Reuven, Jehuda · Hebe mit Kohanim und Heiligtum, Leviim, Stadt · Binjamin, Schimon, Jissachar, Sevulun, Gad.
-5. **Reihenfolge:** zuerst Jerusalem, dann das Land Israel.
+5. **Reihenfolge:** zuerst die ganze Hebe: Tempel, Schiloach, Übergang für die rote Kuh, Wohngebiete der Leviim und Kohanim,
+   Stadt. Danach das Land Israel.
 
 Die Quellen schreiben keine Technik vor; 1 und 2 sind Bauregeln dieses Projekts und so beschriftet. Zu ihnen passt, dass
 Jerusalem keine Brennöfen duldete, »wegen des Rauchs« (Bawa Kamma 82b; Beit HaBechira 7:14), und dass die Welt ihren Gang geht
@@ -178,7 +179,8 @@ Stadt außer dem Rosengarten, keine Vorsprünge über der Straße, die Synagoge 
 **Überschlag für Jerusalem** (`src/kuenftig/plan.js`, alles Annahme): rund 2,3 Millionen Menschen, 12,4 TWh im Jahr mit Verkehr.
 Die Dächer decken ein Drittel, der Rest braucht rund 58 km² Sonnenfeld im Land, dazu Speicher für rund 20 GWh.
 
-**Reihenfolge in Etappe 8:** Stadt mit zwölf Toren und Karte des Landes (gebaut, 8.1 und 8.2) · Haus und Höfe nach Jecheskel ·
+**Reihenfolge in Etappe 8:** Stadt mit zwölf Toren und Karte des Landes (gebaut, 8.1 und 8.2) · die Hebe
+mit Berg, Schiloach, Übergang und Städten der Leviim und Kohanim (gebaut, 8.3) · Haus und Höfe nach Jecheskel ·
 Wasser und Land zu Fuß · eine Stadt der Blaupause als Probe, dann die übrigen · Synagoge.
 
 ## Rollen, Zugang und Folgen

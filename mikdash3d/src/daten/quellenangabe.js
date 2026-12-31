@@ -115,7 +115,7 @@ const RAMBAM = {
   'Murderer and the Preservation of Life': ['Rotzeach', 'Rozeach'],
   'Kings and Wars': ['Melachim'],
   Mourning: ['Ewel'],
-  'Sabbatical Year and the Jubilee': ['Schmita'],
+  'Sabbatical Year and the Jubilee': ['Schmita', 'Schmita weJowel'],
   'Prayer and the Priestly Blessing': ['Tefilla'],
 };
 const ARUCH = {
@@ -182,6 +182,10 @@ function findeBuch(name, vorher) {
   };
   if (rambam) return k ? treffer('rambam') : { ...findeBuch('Rambam Beit HaBechira') };
   if (aruch) return treffer('aruch');
+  if (/^Jeruschalmi\b/.test(name)) {
+    const b = BUECHER.mischna.get(k.replace(/^jeruschalmi/, ''));
+    return b && { art: 'jeruschalmi', titel: b[0], name: 'Jeruschalmi ' + b[1] };
+  }
   // »Rambam Ma’aser 3; Terumot 3:23«: das zweite Buch gehört noch zu Rambam. Nur »Schabbat« allein meint immer den Traktat.
   if (vorher?.art === 'rambam' && !mischna && k !== 'schabbat' && BUECHER.rambam.has(k)) return treffer('rambam');
   return treffer('mischna') || (!mischna && (treffer('tanach') || treffer('baraita')));
@@ -198,7 +202,14 @@ function stelleIn(buch, t, stand) {
   if (/^Piskei/.test(zu)) return { adresse: sefaria(zu + buch.titel, t.replace(':', '.')) };
   const titel =
     zu +
-    { mischna: 'Mishnah ', rambam: 'Mishneh Torah, ', aruch: 'Shulchan Arukh, ', tanach: '', baraita: '' }[buch.art] +
+    {
+      mischna: 'Mishnah ',
+      jeruschalmi: 'Jerusalem Talmud ',
+      rambam: 'Mishneh Torah, ',
+      aruch: 'Shulchan Arukh, ',
+      tanach: '',
+      baraita: '',
+    }[buch.art] +
     buch.titel;
   const bis = v[4] ? `-${v[3] ? v[3] + '.' : ''}${v[4]}` : v[5] ? `-${v[5]}` : '';
   if (v[2]) {

@@ -1,34 +1,34 @@
-// Die Szene »Künftiges Jerusalem«: Stadt, freier Raum, Streifen und Berg des Hauses in wahrer Größe, dazu die Karte des
-// Landes. Eigene Zeichenfläche; das Mikdash ruht so lange. Gerechnet wird in plan.js, verkehr.js und land.js.
+// Die Szene »Künftiges Jerusalem«: die ganze Hebe in wahrer Größe (Stadt, Städte der Leviim und Kohanim, Berg des Hauses,
+// Schiloach, Übergang für die rote Kuh), dazu die Karte des Landes. Eigene Zeichenfläche; das Mikdash ruht so lange.
+// Gerechnet wird in plan.js, hebe.js, verkehr.js und land.js, die Formen der Hebe stehen in bauten.js.
 // Achsen: x = Osten, y = Süden, h = Höhe; für three.js wird daraus (x, h, y).
 import * as THREE from 'three';
 import { Form, JOCH, farbe, schild, wandstoff } from './formen.js';
 import { HALB, HAUS, HEILIG, MIGRASCH, NORDRAND, STREIFEN, TIEFE, TORACHSEN, TORE } from './masse.js';
-import { FELD, STRASSE, SYNAGOGE, VIERTEL, ausViertel, bauart, imHaus } from './plan.js';
+import { FELD, STRASSE, SYNAGOGE, ausViertel, bauart } from './plan.js';
 import { FAHRZEUG, fahrende, menschen } from './verkehr.js';
+import * as HEBE from './hebe.js';
+import * as BAU from './bauten.js';
 import * as LAND from './land.js';
+import { imSchiloach } from '../mikdash/schiloach.js';
 
-const { sin, cos, min, max, abs, PI, hypot, floor } = Math;
+const { sin, cos, min, max, abs, PI, hypot, floor } = Math,
+  { boden, weich, ALLE, ORTE } = HEBE;
 const FERN = 600000,
   NAH = 2300, // so weit um den Blickpunkt stehen die Viertel mit allen Einzelheiten
-  AUGE = 3.5;
-const GIPFEL = 4200, // »ein sehr hoher Berg« (Jecheskel 40:2); wie hoch, ist Annahme
-  TIEF = -900,
+  AUGE = 3.5,
   RAND = HALB + MIGRASCH;
-const weich = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
-/** Höhe des Bodens: Die Stadt liegt erhöht, das Land um sie ist eine Ebene (Secharja 14:10); der Berg des Hauses ragt. */
-export function boden(x, y) {
-  const stadt = TIEF * weich((max(abs(x), abs(y)) - RAND) / 9000),
-    d = hypot(max(0, abs(x - HAUS.x) - HEILIG / 2 - 40), max(0, abs(y - HAUS.y) - HEILIG / 2 - 40)),
-    berg = TIEF + (GIPFEL - TIEF) * weich(1 - d / 13000);
-  return max(stadt, berg);
-}
 const hash = (a, b) => {
   const s = sin(a * 12.9898 + b * 78.233) * 43758.5453;
   return s - floor(s);
 };
 
 // ---------- Boden ----------
+/** Senkrechte auf dem Boden, für weiche Schatten */
+function neigung(x, y, d) {
+  const v = new THREE.Vector3(boden(x - d, y) - boden(x + d, y), 2 * d, boden(x, y - d) - boden(x, y + d));
+  return v.normalize().toArray();
+}
 function landschaft() {
   const f = new Form(),
     linien = (fest, a, b, fein) => {
@@ -39,7 +39,28 @@ function landschaft() {
     S = STREIFEN / 2,
     H = HEILIG / 2,
     fein = Array.from({ length: 57 }, (_, i) => (i - 28) * 550),
-    X = linien([...fein, -S, S, -RAND, RAND, -HALB, HALB, -H, H], -168000, 168000, 1500),
+    { FEIN } = HEBE,
+    // Um jede kleine Stadt eigene Linien, damit ihre Ränder gerade sind
+    um = (o) => (o.stamm === 'levi' ? [1500, 2500, 4500] : [1500]).flatMap((d) => [-d, d]),
+    X = linien(
+      [
+        ...fein,
+        -S,
+        S,
+        -RAND,
+        RAND,
+        -HALB,
+        HALB,
+        FEIN.x0,
+        FEIN.x1,
+        -100,
+        100,
+        ...ORTE.flatMap((o) => um(o).map((d) => o.x + d)),
+      ],
+      -168000,
+      168000,
+      1500,
+    ),
     Y = linien(
       [
         ...fein.map((v) => HAUS.y + v),
@@ -49,8 +70,11 @@ function landschaft() {
         RAND,
         -HALB,
         HALB,
-        HAUS.y - H,
-        HAUS.y + H,
+        FEIN.y0,
+        FEIN.y1,
+        // Am Berg enger, damit die Straße überall aufliegt
+        ...Array.from({ length: 86 }, (_, i) => FEIN.y1 + i * 130),
+        ...ORTE.flatMap((o) => um(o).map((d) => o.y + d)),
       ],
       -204000,
       114000,
@@ -67,52 +91,122 @@ function landschaft() {
     if (!innen) return T.nassi;
     if (y > NORDRAND.stadt) return FELDER[floor(hash(i, j) * FELDER.length)];
     if (max(abs(x - HAUS.x), abs(y - HAUS.y)) < H) return T.haus;
+    const um = HEBE.umland(x, y);
+    if (um) return um === 'feld' ? FELDER[floor(hash(i, j) * FELDER.length)] : T[um];
     return y < NORDRAND.leviim ? T.kohanim : T.leviim;
   };
   for (let i = 0; i < X.length - 1; i++)
     for (let j = 0; j < Y.length - 1; j++) {
-      const [x0, x1, y0, y1] = [X[i], X[i + 1], Y[j], Y[j + 1]],
-        t = ton((x0 + x1) / 2, (y0 + y1) / 2, i, j),
-        k = 0.95 + hash(i + 9, j) * 0.1,
-        p = (x, y) => [x, y, boden(x, y)];
-      f.viereck(p(x0, y1), p(x1, y1), p(x1, y0), p(x0, y0), t.map((v) => v * k)); // prettier-ignore
+      const [x0, x1, y0, y1] = [X[i], X[i + 1], Y[j], Y[j + 1]];
+      if (x0 >= FEIN.x0 && x1 <= FEIN.x1 && y0 >= FEIN.y0 && y1 <= FEIN.y1) continue;
+      const t = ton((x0 + x1) / 2, (y0 + y1) / 2, i, j),
+        k = 0.95 + hash(floor(x0 / 1500) + 9, floor(y0 / 1500)) * 0.1,
+        p = (x, y) => [x, y, boden(x, y)],
+        am = max(abs((x0 + x1) / 2 - HAUS.x), abs((y0 + y1) / 2 - HAUS.y)) < 19000, // hier ist es nicht eben
+        n = am && [[x0, y1], [x1, y1], [x1, y0], [x0, y0]].map(([x, y]) => neigung(x, y, 150)); // prettier-ignore
+      f.viereck(p(x0, y1), p(x1, y1), p(x1, y0), p(x0, y0), t.map((v) => v * k), undefined, n || undefined); // prettier-ignore
     }
+  gipfel(f, H);
   return f.fertig();
 }
-/** Ein Band über dem Boden entlang einer Linie; breit(i) in Ellen */
-function band(f, weg, breit, t, hoch = 4) {
-  for (let i = 0; i < weg.length - 1; i++) {
-    const [a, b] = [weg[i], weg[i + 1]],
-      l = hypot(b[0] - a[0], b[1] - a[1]),
-      [nx, ny] = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l],
-      p = (q, s, w) => [q[0] + nx * s * w, q[1] + ny * s * w, boden(q[0], q[1]) + hoch];
-    f.viereck(p(a, 1, breit(i)), p(b, 1, breit(i + 1)), p(b, -1, breit(i + 1)), p(a, -1, breit(i)), t);
+/** Der Berg mit Tal, Ölberg und Schlucht: engmaschig und mit weichen Schatten; die Hochfläche selbst ist eben. */
+function gipfel(f, H) {
+  const { FEIN } = HEBE,
+    M = 40,
+    A = H - 20, // innerhalb der Mauer genügen wenige große Flächen
+    reihe = (a, b, fest) => {
+      const s = new Set(fest);
+      for (let v = a; v < b; v += M) s.add(v);
+      s.add(b);
+      return [...s].sort((p, q) => p - q).filter((v, i, l) => !i || v - l[i - 1] > 0.5);
+    },
+    X = reihe(FEIN.x0, FEIN.x1, [HAUS.x - A, HAUS.x + A, HAUS.x - 80, HAUS.x + 75, HAUS.x + 26, HAUS.x + 54]),
+    Y = reihe(FEIN.y0, FEIN.y1, [HAUS.y - A, HAUS.y + A, HAUS.y + HEILIG / 2 + 56]),
+    [gras, trocken, fels, hof] = ['#b3b67c', '#c6bb8b', '#b5a27a', '#e6dcc0'].map(farbe),
+    h = X.map((x) => Y.map((y) => boden(x, y))),
+    n = X.map((x, i) =>
+      Y.map((y, j) => {
+        const [a, b] = [max(0, i - 1), min(X.length - 1, i + 1)],
+          [c, d] = [max(0, j - 1), min(Y.length - 1, j + 1)],
+          v = new THREE.Vector3(-(h[b][j] - h[a][j]) / (X[b] - X[a]), 1, -(h[i][d] - h[i][c]) / (Y[d] - Y[c]));
+        return v.normalize().toArray();
+      }),
+    ),
+    teich = HEBE.VERSATZ.weg;
+  for (let i = 0; i < X.length - 1; i++)
+    for (let j = 0; j < Y.length - 1; j++) {
+      const [x, y] = [(X[i] + X[i + 1]) / 2, (Y[j] + Y[j + 1]) / 2];
+      if (max(abs(x - HAUS.x), abs(y - HAUS.y)) < A) continue;
+      if (imSchiloach(X[i] + 1 - teich.x, Y[j] + 1 - teich.y) && imSchiloach(X[i + 1] - 1 - teich.x, Y[j + 1] - 1 - teich.y)) continue; // prettier-ignore
+      const steil = 1 - n[i][j][1],
+        k = 0.94 + hash(i, j * 3) * 0.1 + sin(x * 0.004) * cos(y * 0.005) * 0.05,
+        u = weich(steil * 5),
+        g = max(abs(x - HAUS.x), abs(y - HAUS.y)) < H ? hof : gras.map((v, q) => v + (trocken[q] - v) * (0.5 + 0.5 * sin(x * 0.0031 + y * 0.0023))), // prettier-ignore
+        t = g.map((v, q) => (v + (fels[q] - v) * u) * k),
+        p = (a, b) => [X[a], Y[b], h[a][b]];
+      f.viereck(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), t, undefined, [n[i][j + 1], n[i + 1][j + 1], n[i + 1][j], n[i][j]]); // prettier-ignore
+    }
+  // Die Hochfläche: im Westen zehn Ellen höher (Annahme wie im Mikdash)
+  const K = [-A, 38, 188, A];
+  for (let i = 0; i < 3; i++) {
+    const [a, b] = [HAUS.x + K[i], HAUS.x + K[i + 1]],
+      p = (x, y) => [x, y, boden(x, y)];
+    f.viereck(p(a, HAUS.y + A), p(b, HAUS.y + A), p(b, HAUS.y - A), p(a, HAUS.y - A), hof);
   }
+  // Ein Saum nach unten verdeckt die Naht zum groben Gelände
+  const saum = (a, b, u) => {
+    const [p, q] = [[...a, boden(...a)], [...b, boden(...b)]]; // prettier-ignore
+    f.viereck([...a, p[2] - 90], [...b, q[2] - 90], q, p, trocken, undefined, [u, u, u, u]);
+    f.viereck([...b, q[2] - 90], [...a, p[2] - 90], p, q, trocken, undefined, [u, u, u, u]);
+  };
+  for (let i = 0; i < X.length - 1; i++) for (const y of [FEIN.y0, FEIN.y1]) saum([X[i], y], [X[i + 1], y], [0, 1, 0]);
+  for (let j = 0; j < Y.length - 1; j++) for (const x of [FEIN.x0, FEIN.x1]) saum([x, Y[j]], [x, Y[j + 1]], [0, 1, 0]);
 }
 /** Der Strom aus dem Haus: nach Osten (Jecheskel 47), die Hälfte nach Westen (Secharja 14:8). Verlauf ist Annahme. */
 function strom() {
-  const [wasser, baeume] = [new Form(), []],
-    t = farbe('#4f9ec4');
-  for (const [seite, voll] of [
-    [1, 420],
-    [-1, 300],
-  ]) {
-    const weg = Array.from({ length: 90 }, (_, i) => {
-      const s = i * 1300;
-      return [HAUS.x + seite * (HEILIG / 2 + s), HAUS.y + 250 + 2600 * sin(s / 21000) * weich(s / 30000)];
-    });
-    const breit = (i) => min(voll, 24 + i * 60); // nach viermal tausend Ellen nicht mehr zu durchschreiten (47:3–5)
-    band(wasser, weg, breit, t, 14);
+  const [wasser, baeume, oelbaeume] = [new Form(), [], []],
+    t = farbe('#4f9ec4'),
+    // Vom Haus bis zur Mauer nur ein schmaler Lauf, »wie aus dem Mund eines Kruges« (47:2; Joma 77b)
+    q = (x0, x1, y0, y1, h) => wasser.viereck([x0, y1, h], [x1, y1, h], [x1, y0, h], [x0, y0, h], t);
+  q(HAUS.x + 178, HAUS.x + HEILIG / 2 + 8, HAUS.y + 248.5, HAUS.y + 251.5, HEBE.GIPFEL - 9.7);
+  q(HAUS.x + 178, HAUS.x + 181, HAUS.y - 40, HAUS.y + 248.5, HEBE.GIPFEL - 9.6);
+  for (const seite of [1, -1]) {
+    let s = 0;
+    const stelle = (a) => [...HEBE.strommitte(a, seite), HEBE.stromhoehe(a, seite)];
+    while (s < HEBE.STROMLAENGE - 1300) {
+      const b = s + (s < 4000 ? 40 : 650),
+        [p, r] = [stelle(s), stelle(b)],
+        [w, z] = [HEBE.strombreite(s, seite), HEBE.strombreite(b, seite)];
+      const e = [[p[0], p[1] + w, p[2]], [r[0], r[1] + z, r[2]], [r[0], r[1] - z, r[2]], [p[0], p[1] - w, p[2]]]; // prettier-ignore
+      wasser.viereck(...(seite > 0 ? e : e.reverse()), t);
+      s = b;
+    }
     // »am Ufer sehr viele Bäume, hüben und drüben« (47:7)
-    for (let i = 1; i < weg.length - 1; i++)
-      for (let k = 0; k < 14; k++) {
-        const u = hash(i, k * seite),
-          q = [weg[i][0] + (weg[i + 1][0] - weg[i][0]) * u, weg[i][1] + (weg[i + 1][1] - weg[i][1]) * u],
-          s = (k % 2 ? 1 : -1) * (breit(i) + 80 + hash(k, i) * 420);
-        baeume.push([q[0], q[1] + s, 60 + hash(i, k + 3) * 50]);
+    for (let i = 1; i < 88; i++)
+      for (let k = 0; k < 22; k++) {
+        const a = (i + hash(i, k * seite)) * 1300,
+          [x, y] = HEBE.strommitte(a, seite),
+          ab = (k % 2 ? 1 : -1) * (HEBE.strombreite(a, seite) + 40 + hash(k, i) * 420);
+        if (HEBE.BRUECKEN.some((b) => abs(b.x - x) < 60) || (a < 1900 && abs(y + ab - HEBE.ACHSE) < 160)) continue; // Brücken, Übergang und Stätte bleiben frei
+        baeume.push([x, y + ab, 30 + hash(i, k + 3) * 34]);
       }
   }
-  return { wasser: wasser.fertig(), baeume };
+  // Ölbäume auf dem Ölberg und an den Hängen; frei bleiben Übergang, Stätte, Teich und Wege
+  for (let i = 0; i < 1500; i++) {
+    const x = HAUS.x + 1700 + hash(i, 5) * 3200,
+      y = HAUS.y - 2100 + hash(i, 6) * 4200,
+      s = x - HAUS.x - HEILIG / 2;
+    if (abs(y - HEBE.ACHSE) < 150 || abs(y - HEBE.strommitte(s, 1)[1]) < HEBE.strombreite(s, 1) + 150) continue;
+    if (i % 5 && x < HAUS.x + 2350) continue;
+    oelbaeume.push([x, y, 13 + hash(i, 7) * 10]);
+  }
+  for (let i = 0; i < 420; i++) {
+    const seite = i % 2 ? 1 : -1,
+      x = HAUS.x + seite * (190 + hash(i, 8) * 1500),
+      y = HAUS.y + 1660 + hash(i, 9) * 1600;
+    oelbaeume.push([x, y, 13 + hash(i, 3) * 10]);
+  }
+  return { wasser: wasser.fertig(), baeume, oelbaeume };
 }
 
 // ---------- Mauer und Tore ----------
@@ -145,24 +239,6 @@ function mauer() {
   }
   return f.fertig();
 }
-/** Der Berg des Hauses: Umfassung und Baukörper nur angedeutet; das Haus nach Jecheskel 40–43 ist ein eigenes Paket. */
-function berg() {
-  const f = new Form(),
-    [t, w] = [farbe('#efe3c4'), farbe('#fbf5e6')],
-    h = boden(HAUS.x, HAUS.y),
-    H = HEILIG / 2;
-  for (const [x, y, l, b] of [
-    [0, -H, 2 * H, 30],
-    [0, H, 2 * H, 30],
-    [-H, 0, 30, 2 * H],
-    [H, 0, 30, 2 * H],
-  ])
-    f.quader({ x: HAUS.x + x, y: HAUS.y + y, l, t: b }, h - 40, h + 60, t);
-  f.quader({ x: HAUS.x, y: HAUS.y, l: 312, t: 312 }, h, h + 30, t);
-  f.quader({ x: HAUS.x - 60, y: HAUS.y, l: 100, t: 70 }, h + 30, h + 130, w);
-  return f.fertig();
-}
-
 // ---------- Viertel ----------
 // prettier-ignore
 const HAUSTON = { misch: ['#e8d3a6', '#efdcb4'], hoch: ['#ecdcb8', '#e4cfa3'], mittel: ['#efe0c0', '#e6d2a8', '#f1e6cb'], niedrig: ['#f0e4c8', '#e9d7b2', '#f3ead2'], gewerbe: ['#dccba6', '#e2d3b0'], gemein: ['#f4ead0', '#f0e2c0'] };
@@ -190,6 +266,23 @@ function viertelFern(plan) {
       [0.3, 0.5, DACH],
     ])
       f.viereck(p(-h.l / 2, v * h.t), p(h.l / 2, v * h.t), p(h.l / 2, u * h.t), p(-h.l / 2, u * h.t), ton);
+  });
+  return f.fertig();
+}
+/** Aus großer Höhe sieht man nur noch Dächer. */
+function viertelWeit(plan) {
+  const f = new Form();
+  for (const b of plan.bloecke) f.flaeche(b.p, 0.6, BLOCK[b.zone] ?? HOFTON);
+  plan.haeuser.forEach((h) => {
+    const [c, s] = [cos(h.w), sin(h.w)],
+      p = (a, b) => [h.x + a * h.l * c - b * h.t * s, h.y + a * h.l * s + b * h.t * c, h.h];
+    f.viereck(
+      p(-0.5, 0.5),
+      p(0.5, 0.5),
+      p(0.5, -0.5),
+      p(-0.5, -0.5),
+      DACH.map((v, i) => (v + PV[i]) / 2),
+    );
   });
   return f.fertig();
 }
@@ -543,12 +636,68 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   stadt.add(new THREE.Mesh(merke(wasser.wasser), stoff({ side: THREE.DoubleSide })));
   const baumform = new Form();
   baumform.walze([0, 0, 0], [0, 0, 0.4], 0.06, 0.05, farbe('#6d5136'), 5);
-  baumform.kugel([0, 0, 0.7], 0.38, farbe('#4f7d3c'), 6);
-  const baeume = new THREE.InstancedMesh(merke(baumform.fertig()), stoff(), wasser.baeume.length),
-    M = new THREE.Matrix4();
-  wasser.baeume.forEach(([x, y, g], i) => baeume.setMatrixAt(i, M.makeScale(g, g, g).setPosition(x, boden(x, y), y)));
-  baeume.frustumCulled = false;
-  stadt.add(baeume, new THREE.Mesh(merke(berg()), stoff()));
+  baumform.kugel([0, 0, 0.72], 0.32, farbe('#5f8d46'), 7);
+  baumform.kugel([0.16, 0.1, 0.52], 0.24, farbe('#54803e'), 6);
+  // Ölbäume: gedrungen, mehrteilig, silbrig grün
+  const oelform = new Form();
+  oelform.walze([0, 0, 0], [0.05, 0, 0.42], 0.09, 0.06, farbe('#7a6a52'), 6);
+  for (const [x, y, h, g, t] of [[0, 0, 0.72, 0.3, '#8a9a68'], [0.24, 0.1, 0.6, 0.24, '#7c8d5c'], [-0.2, 0.2, 0.62, 0.23, '#82935f'], [-0.08, -0.24, 0.6, 0.25, '#76875a']]) oelform.kugel([x, y, h], g, farbe(t), 8); // prettier-ignore
+  const M = new THREE.Matrix4(),
+    pflanze = (form, orte) => {
+      const n = new THREE.InstancedMesh(merke(form.fertig()), stoff(), orte.length);
+      orte.forEach(([x, y, g], i) => n.setMatrixAt(i, M.makeRotationY(i * 2.4).scale(P0.set(g, g, g)).setPosition(x, boden(x, y) - 0.5, y))); // prettier-ignore
+      n.computeBoundingSphere();
+      n.castShadow = true;
+      stadt.add(n);
+      return n;
+    },
+    P0 = new THREE.Vector3(),
+    oelbaeume = pflanze(oelform, wasser.oelbaeume);
+  pflanze(baumform, wasser.baeume);
+
+  // Die Hebe: Berg mit Mauer, Haus, Schiloach, Übergang und Stätte; Straßen, Hallen, Felder
+  const hausstein = stoff(),
+    netz = (form, st = hausstein, { schatten = true } = {}) => {
+      const n = new THREE.Mesh(merke(form), st);
+      n.castShadow = schatten;
+      n.receiveShadow = true;
+      stadt.add(n);
+      return n;
+    };
+  netz(BAU.bergfeld(), stoff(), { schatten: false });
+  netz(BAU.strassen(), stoff(), { schatten: false });
+  netz(BAU.bruecken(), stoff());
+  const hausfern = netz(BAU.hausFern());
+  const gemauert = (g) => g.setAttribute('fuge', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1)); // prettier-ignore
+  let gross = null; // was nur aus der Nähe gebraucht wird, entsteht beim ersten Mal
+  function zeigeBerg(x, y) {
+    const nah = hypot(x - HAUS.x, y - HAUS.y) < 15000;
+    if (nah && !gross) gross = [BAU.haus(), BAU.schiloach(), gemauert(BAU.bergmauer()), gemauert(BAU.uebergang()), BAU.staette()].map((f) => netz(f)); // prettier-ignore
+    if (gross) for (const g of gross) g.visible = nah;
+    oelbaeume.visible = nah;
+    hausfern.visible = !nah || !gross;
+  }
+  const vielfach = (form, orte, st = stoff()) => {
+    const n = new THREE.InstancedMesh(merke(form), st, orte.length);
+    orte.forEach(({ x, y }, i) => n.setMatrixAt(i, M.makeTranslation(x, boden(x, y), y)));
+    n.castShadow = n.receiveShadow = true;
+    n.computeBoundingSphere();
+    stadt.add(n);
+    return n;
+  };
+  vielfach(BAU.halle(), HEBE.HALLEN);
+  const leviorte = ORTE.filter((o) => o.stamm === 'levi'),
+    felder = vielfach(BAU.felder(), leviorte);
+  felder.frustumCulled = false;
+  /** Felder nur rund um die nächsten Städte; weiter weg genügt die Farbe des Bodens */
+  function zeigeFelder(x, y) {
+    let n = 0;
+    for (const o of leviorte)
+      if (hypot(o.x - x, o.y - y) < 16000) felder.setMatrixAt(n++, M.makeTranslation(o.x, o.h, o.y));
+    if (n || felder.count) felder.instanceMatrix.needsUpdate = true;
+    felder.count = n;
+    felder.visible = n > 0;
+  }
   const mauernetz = new THREE.Mesh(merke(mauer()), stoff());
   mauernetz.castShadow = mauernetz.receiveShadow = true;
   stadt.add(mauernetz);
@@ -572,38 +721,38 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     bodenstoff = stoff({ polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
     obenstoff = stoff(),
     lampenstoff = merke(new THREE.MeshBasicMaterial({ color: '#fff3d0', toneMapped: false }));
-  const lage = (v) => new THREE.Matrix4().makeRotationY((-v.dreh * PI) / 2).setPosition(v.x, 0, v.y);
+  const lage = (v) => new THREE.Matrix4().makeRotationY((-v.dreh * PI) / 2).setPosition(v.x, v.h, v.y);
   const plaetze = [],
     sicht = new THREE.Frustum(),
     kasten = new THREE.Box3();
-  for (const art of ['', 'y', 'xy']) {
-    const v = VIERTEL.filter((q) => q.art === art),
-      netz = new THREE.InstancedMesh(merke(viertelFern(bauart(art))), steinfern, v.length);
-    v.forEach((q, i) => {
-      netz.setMatrixAt(i, lage(q));
-      plaetze[q.i] = { v: q, art, lage: lage(q) };
-    });
-    netz.frustumCulled = false;
-    fern[art] = netz;
-    stadt.add(netz);
+  for (const art of ['', 'y', 'xy', 'levi']) {
+    const v = ALLE.filter((q) => q.art === art),
+      netze = [viertelFern, viertelWeit].map((form) => new THREE.InstancedMesh(merke(form(bauart(art))), steinfern, v.length)); // prettier-ignore
+    for (const q of v) plaetze[q.i] = { v: q, art, lage: lage(q) };
+    for (const n of netze) n.frustumCulled = false;
+    fern[art] = netze;
+    stadt.add(...netze);
   }
   // Nur Viertel, die im Bild liegen und nicht schon genau dastehen, werden von fern gezeichnet.
   function zeigeFerne() {
     sicht.setFromProjectionMatrix(M.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse));
-    const n = { '': 0, y: 0, xy: 0 };
+    const n = { '': 0, y: 0, xy: 0, levi: 0 },
+      weit = kamera.position.y > 30000 ? 1 : 0;
     for (const { v, art, lage: l } of plaetze) {
-      kasten.min.set(v.x - FELD / 2, 0, v.y - FELD / 2);
-      kasten.max.set(v.x + FELD / 2, 70, v.y + FELD / 2);
-      if (!nahe.has(v.i) && sicht.intersectsBox(kasten)) fern[art].setMatrixAt(n[art]++, l);
+      kasten.min.set(v.x - FELD / 2, v.h, v.y - FELD / 2);
+      kasten.max.set(v.x + FELD / 2, v.h + 70, v.y + FELD / 2);
+      if (!nahe.has(v.i) && sicht.intersectsBox(kasten)) fern[art][weit].setMatrixAt(n[art]++, l);
     }
     for (const art in fern) {
-      fern[art].count = n[art];
-      fern[art].instanceMatrix.needsUpdate = true;
+      fern[art][weit].count = n[art];
+      fern[art][weit].instanceMatrix.needsUpdate = true;
+      fern[art][1 - weit].count = 0;
     }
+    syn.visible = !weit;
   }
-  const syn = new THREE.InstancedMesh(merke(synagoge()), stoff(), 4 * VIERTEL.length);
-  VIERTEL.flatMap((v) => bauart(v.art).synagogen.map(([a, b]) => ausViertel(v, a, b))).forEach(([x, y], i) =>
-    syn.setMatrixAt(i, M.makeTranslation(x, 0.4, y)),
+  const syn = new THREE.InstancedMesh(merke(synagoge()), stoff(), 4 * ALLE.length);
+  ALLE.flatMap((v) => bauart(v.art).synagogen.map(([a, b]) => [...ausViertel(v, a, b), v.h])).forEach(([x, y, h], i) =>
+    syn.setMatrixAt(i, M.makeTranslation(x, h + 0.4, y)),
   );
   syn.castShadow = syn.receiveShadow = true;
   syn.frustumCulled = false;
@@ -616,6 +765,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       const plan = bauart(v.art);
       bauteile[v.art + '-'] ??= viertelNah(plan).map(merke);
       bauteile[k] = [...bauteile[v.art + '-'], ...ausstattung(plan, mitte).map(merke)];
+      if (v.art === 'levi') bauteile[k].push(merke(BAU.parkgruen(plan)));
     }
     return bauteile[k];
   }
@@ -624,7 +774,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     s.onBeforeCompile = (p) => {
       p.vertexShader = p.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vOrt; varying float vObenauf;')
-        .replace('#include <fog_vertex>', '#include <fog_vertex>\nvec4 ortW = modelMatrix * vec4(transformed, 1.0); vOrt = ortW.xyz; vObenauf = step(0.99, normal.y) * step(-5.0, vOrt.y) * step(vOrt.y, 0.5);'); // prettier-ignore
+        .replace('#include <fog_vertex>', '#include <fog_vertex>\nvec4 ortW = modelMatrix * vec4(transformed, 1.0); vOrt = ortW.xyz; vObenauf = step(0.99, normal.y) * step(-5.0, transformed.y) * step(transformed.y, 0.5);'); // prettier-ignore
       p.fragmentShader = p.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vOrt; varying float vObenauf;')
         .replace(
@@ -637,18 +787,40 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
             vec2 f = abs(fract(q) - 0.5), b = fwidth(q) + 0.03;
             float fuge = max(smoothstep(0.5 - b.x, 0.5, f.x), smoothstep(0.5 - b.y, 0.5, f.y));
             float korn = fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-            float stadtboden = step(max(abs(vOrt.x), abs(vOrt.z)), ${HALB}.0);
+            float stadtboden = ${s === glatt ? `step(max(abs(vOrt.x), abs(vOrt.z)), ${HALB}.0)` : '1.0'};
             diffuseColor.rgb *= 1.0 + weg * step(0.99, vObenauf) * stadtboden * (korn * 0.09 - fuge * 0.13);
           }`,
         );
     };
   }
-  const nahstoffe = [bodenstoff, ...wandstoffe, obenstoff, obenstoff, lampenstoff];
+  // Quader am Haus, am Schiloach und am Übergang: Lagen von zwei Ellen, versetzte Fugen
+  hausstein.onBeforeCompile = (p) => {
+    p.vertexShader = p.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float fuge; varying vec3 vOrt, vSeite; varying float vFuge;') // prettier-ignore
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvOrt = (modelMatrix * vec4(transformed, 1.0)).xyz; vSeite = normal; vFuge = fuge;'); // prettier-ignore
+    p.fragmentShader = p.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vOrt, vSeite; varying float vFuge;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        if (vFuge > 0.5) {
+          vec3 s = abs(vSeite);
+          float weg = 1.0 - smoothstep(120.0, 900.0, distance(cameraPosition, vOrt));
+          vec2 q = s.y > 0.7 ? vOrt.xz / vec2(4.0, 3.0) : vec2(s.x > s.z ? vOrt.z : vOrt.x, vOrt.y) / vec2(4.6, 2.0);
+          q.x += 0.5 * mod(floor(q.y), 2.0);
+          vec2 f = abs(fract(q) - 0.5), b = fwidth(q) + 0.02;
+          float fuge = max(smoothstep(0.5 - b.x, 0.5, f.x), smoothstep(0.5 - b.y, 0.5, f.y));
+          float korn = fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+          diffuseColor.rgb *= 1.0 + weg * (korn * 0.1 - fuge * 0.16);
+        }`,
+      );
+  };
+  const nahstoffe = [bodenstoff, ...wandstoffe, obenstoff, obenstoff, lampenstoff, steinfern];
   function zeigeNahe(x, y, weit) {
     let neu = false;
     const soll = new Set();
     if (weit)
-      for (const v of VIERTEL)
+      for (const v of ALLE)
         if (hypot(max(0, abs(v.x - x) - FELD / 2), max(0, abs(v.y - y) - FELD / 2)) < weit) soll.add(v.i);
     for (const [i, g] of nahe)
       if (!soll.has(i)) {
@@ -664,8 +836,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         g = new THREE.Group();
       teile(p.v).forEach((form, k) => {
         const n = new THREE.Mesh(form, nahstoffe[k]);
-        n.castShadow = k > 0 && k < 5;
-        n.receiveShadow = k < 5;
+        n.castShadow = k > 0 && k !== 5;
+        n.receiveShadow = k !== 5;
         g.add(n);
       });
       lage(p.v).decompose(g.position, g.quaternion, g.scale);
@@ -686,35 +858,57 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       return m;
     },
     wagen = Object.fromEntries(Object.keys(FAHRZEUG).map((a) => [a, figuren(fahrzeugform(a), 160)])),
-    [kleid, kopf] = menschform().map((f) => figuren(f, VIELE));
+    [kleid, kopf] = menschform().map((f) => figuren(f, VIELE)),
+    kuh = netz(BAU.kuhform(), stoff());
+  kuh.frustumCulled = false;
   const Q = new THREE.Quaternion(),
     OBEN = new THREE.Vector3(0, 1, 0),
+    QUER = new THREE.Vector3(0, 0, 1),
+    Q2 = new THREE.Quaternion(),
     [P, G] = [new THREE.Vector3(), new THREE.Vector3()];
-  const setze = (netz, i, x, y, h, w, g = 1) =>
-    netz.setMatrixAt(i, M.compose(P.set(x, h, y), Q.setFromAxisAngle(OBEN, -w), G.set(g, g, g)));
+  /** steil = wie weit die Nase nach oben zeigt */
+  const setze = (netz, i, x, y, h, w, g = 1, steil = 0) => {
+    Q.setFromAxisAngle(OBEN, -w);
+    if (steil) Q.multiply(Q2.setFromAxisAngle(QUER, steil));
+    netz.setMatrixAt(i, M.compose(P.set(x, h, y), Q, G.set(g, g, g)));
+  };
   let gezaehlt = { fahrzeuge: 0, menschen: 0 };
   function bevoelkere(t, x, y, belebt) {
     const zahl = Object.fromEntries(Object.keys(wagen).map((a) => [a, 0]));
     if (belebt && !stand.schabbat)
-      for (const f of fahrende(t, x, y, 1500)) if (zahl[f.art] < 160) setze(wagen[f.art], zahl[f.art]++, f.x, f.y, 0.1, f.w); // prettier-ignore
+      for (const f of max(abs(x), abs(y)) < HALB + 2000 ? fahrende(t, x, y, 1500) : HEBE.wegfahrt(t, x, y, 1500))
+        if (zahl[f.art] < 160) setze(wagen[f.art], zahl[f.art]++, f.x, f.y, f.h ?? 0.1, f.w, 1, f.steil);
     for (const a in wagen) {
       wagen[a].count = zahl[a];
       wagen[a].instanceMatrix.needsUpdate = true;
     }
     let n = 0;
-    if (belebt)
+    const steht = (m, h) => {
+      if (n >= VIELE || hypot(m.x - x, m.y - y) > 700) return;
+      const g = m.art === 'kind' ? 0.62 : 1,
+        hoch = h + (m.art === 'alt' ? -1.3 : m.geht ? abs(sin(t * 5 + m.farbe * 9)) * 0.08 : 0);
+      setze(kleid, n, m.x, m.y, hoch, m.w, g);
+      setze(kopf, n, m.x, m.y, hoch, m.w, g);
+      kleid.setColorAt(n, stand.schabbat && m.farbe < 0.6 ? KLEIDER[3] : KLEIDER[floor(m.farbe * KLEIDER.length)]);
+      n++;
+    };
+    kuh.visible = false;
+    if (belebt) {
       for (const i of nahe.keys()) {
-        const v = VIERTEL[i];
-        for (const m of menschen(v, bauart(v.art), ausViertel, t, stand.schabbat)) {
-          if (n >= VIELE || hypot(m.x - x, m.y - y) > 700) continue;
-          const g = m.art === 'kind' ? 0.62 : 1,
-            hoch = m.art === 'alt' ? -0.9 : 0.4 + (m.geht ? abs(sin(t * 5 + m.farbe * 9)) * 0.08 : 0);
-          setze(kleid, n, m.x, m.y, hoch, m.w, g);
-          setze(kopf, n, m.x, m.y, hoch, m.w, g);
-          kleid.setColorAt(n, stand.schabbat && m.farbe < 0.6 ? KLEIDER[3] : KLEIDER[floor(m.farbe * KLEIDER.length)]);
-          n++;
+        const v = ALLE[i];
+        for (const m of menschen(v, bauart(v.art), ausViertel, t, stand.schabbat)) steht(m, v.h + 0.4);
+      }
+      if (hypot(x - HAUS.x, y - HAUS.y) < 5000) {
+        for (const m of HEBE.pilger(t)) steht(m, m.h);
+        // Am Schabbat verbrennt man keine rote Kuh: Dann steht der Übergang leer.
+        if (!stand.schabbat) {
+          const z = HEBE.kuhzug(t);
+          for (const m of z.leute) steht(m, m.h);
+          kuh.visible = true;
+          kuh.position.set(z.kuh.x, z.kuh.h + abs(sin(t * 3)) * 0.05, z.kuh.y);
         }
       }
+    }
     kleid.count = kopf.count = n;
     kleid.instanceMatrix.needsUpdate = kopf.instanceMatrix.needsUpdate = true;
     if (kleid.instanceColor) kleid.instanceColor.needsUpdate = true;
@@ -732,7 +926,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   for (const [zeilen, x, y, h] of [
     [['הַר הַבַּיִת', 'Berg des Hauses'], HAUS.x, HAUS.y, boden(HAUS.x, HAUS.y) + 400],
     [['כֹּהֲנִים', 'Anteil der Kohanim'], -48000, HAUS.y, 300],
-    [['לְוִיִּם', 'Anteil der Leviim'], 0, NORDRAND.leviim + TIEFE.leviim / 2, 300],
+    [['לְוִיִּם', 'Anteil der Leviim'], -48000, NORDRAND.leviim + TIEFE.leviim / 2, 300],
     [['לֶחֶם לְעֹבְדֵי הָעִיר', 'Brot für die Stadt'], 45000, 0, 300],
     [['לֶחֶם לְעֹבְדֵי הָעִיר', 'Brot für die Stadt'], -45000, 0, 300],
     [['נָשִׂיא', 'Anteil des Fürsten'], 110000, -52000, 300],
@@ -741,6 +935,26 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     const s = schild(zeilen, { gross: 0.036 });
     s.position.set(x, max(h, boden(x, y) + h), y);
     s.userData = { weit: true };
+    schilder.add(s);
+  }
+  for (const [zeilen, x, y, h, bis] of [
+    [['הַשִּׁלֹחַ', 'Schiloach'], HAUS.x - 15, HEBE.VERSATZ.weg.y + 1760, 60, 6000],
+    [['כִּפִּין עַל גַּבֵּי כִּפִּין', 'Übergang der roten Kuh'], HAUS.x + 2150, HEBE.ACHSE, 260, 6000],
+    [['הַר הַמִּשְׁחָה', 'Ölberg'], HAUS.x + 3300, HEBE.ACHSE - 500, 120, 9000],
+    [['שַׁעַר הַמִּזְרָח', 'Osttor · Schuschan'], HAUS.x + HEILIG / 2, HEBE.ACHSE, 60, 2600],
+    [['שַׁעֲרֵי חֻלְדָּה', 'Chulda-Tore'], HAUS.x, HAUS.y + HEILIG / 2, 60, 2600],
+    [['לִשְׁכוֹת הַלְוִיִּם', 'Hallen der Torwächter'], 0, HEBE.HALLEN[0].y, 90, 9000],
+    ...ORTE.map((o, i) => [
+      o.stamm === 'levi' ? ['עִיר הַלְוִיִּם', `Stadt der Leviim ${i + 1}`] : ['בָּתֵּי הַכֹּהֲנִים', `Ort der Kohanim ${i - 19}`], // prettier-ignore
+      o.x,
+      o.y,
+      260,
+      26000,
+    ]),
+  ]) {
+    const s = schild(zeilen, { gross: 0.03 });
+    s.position.set(x, boden(x, y) + h, y);
+    s.userData = { bis };
     schilder.add(s);
   }
   stadt.add(schilder);
@@ -792,7 +1006,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   function stelleKamera() {
     if (stand.welt === 'stadt' && stand.zuFuss) {
       const { x, y, w, neigung } = geher;
-      kamera.position.set(x, boden(x, y) + AUGE + 0.4, y);
+      kamera.position.set(x, HEBE.stand(x, y) + AUGE + (max(abs(x), abs(y)) < HALB ? 0.4 : 0.2), y);
       kamera.up.set(0, 1, 0);
       kamera.lookAt(x + sin(w) * cos(neigung), kamera.position.y + sin(neigung), y - cos(w) * cos(neigung));
       kamera.near = 0.4;
@@ -804,15 +1018,15 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         if (kamera.position.y < g) kamera.position.y = g;
       }
       kamera.lookAt(x, h, y);
-      const hoch = kamera.position.y;
-      kamera.near = stand.welt === 'land' ? max(1, d / 50) : hoch > 130 ? max(1, (hoch - 105) * 0.6) : 1;
+      const hoch = kamera.position.y - boden(kamera.position.x, kamera.position.z);
+      kamera.near = stand.welt === 'land' ? max(1, d / 50) : hoch > 130 ? max(1, min(d * 0.2, (hoch - 105) * 0.6)) : 1;
     }
     if (rand.links || rand.unten) kamera.setViewOffset(breite, hoehe, -rand.links / 2, rand.unten / 2, breite, hoehe);
     else kamera.clearViewOffset();
     kamera.far = stand.welt === 'land' ? 6000 : FERN;
     kamera.updateProjectionMatrix();
     kamera.updateMatrixWorld();
-    const dunst = stand.zuFuss ? 0 : max(0, kamera.position.y);
+    const dunst = stand.zuFuss ? 0 : max(0, kamera.position.y - boden(blick.x, blick.y));
     [stadt.fog.near, stadt.fog.far] = [20000 + dunst * 1.6, 190000 + dunst * 4];
     himmel.position.copy(kamera.position);
     himmel.scale.setScalar(FERN * 0.9);
@@ -820,7 +1034,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   /** Wohin die Aufmerksamkeit geht: Mitte der genauen Viertel, der Schatten und der Leute */
   function mitte() {
     if (stand.zuFuss) return [geher.x, geher.y, 0];
-    return [blick.x, blick.y, kamera.position.y];
+    return [blick.x, blick.y, kamera.position.y - boden(blick.x, blick.y)];
   }
   function schattenwurf(x, y, hoch) {
     const weit = stand.zuFuss ? 260 : min(1800, max(200, blick.d * 0.75));
@@ -829,8 +1043,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     schatten = [x, y, weit];
     lichtneu = false;
     // Vormittag: Die Sonne steht im Südosten.
-    sonne.position.set(x + 1500, 2200, y + 1300);
-    sonne.target.position.set(x, 0, y);
+    const h = boden(x, y);
+    sonne.position.set(x + 1500, h + 2200, y + 1300);
+    sonne.target.position.set(x, h, y);
     const k = sonne.shadow.camera;
     [k.left, k.right, k.bottom, k.top, k.near, k.far] = [-weit, weit, -weit, weit, 200, 6000];
     k.updateProjectionMatrix();
@@ -841,7 +1056,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       v = 7 * dt;
     if (!g.vor && !g.seit) return;
     const [dx, dy] = [(sin(g.w) * g.vor + cos(g.w) * g.seit) * v, (-cos(g.w) * g.vor + sin(g.w) * g.seit) * v],
-      frei = (x, y) => abs(x) < HALB - 3 && abs(y) < HALB - 3 && !imHaus(x, y);
+      frei = (x, y) => HEBE.frei(x, y, g.x, g.y);
     // An der Wand entlang statt hindurch
     if (frei(g.x + dx, g.y + dy)) ((g.x += dx), (g.y += dy));
     else if (frei(g.x + dx, g.y)) g.x += dx;
@@ -882,12 +1097,15 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       offen = true;
     }
     zeigeFerne();
+    zeigeBerg(kamera.position.x, kamera.position.z);
+    zeigeFelder(kamera.position.x, kamera.position.z);
     schattenwurf(mx, my, hoch);
     bevoelkere(ruhig ? 40 : zeit, mx, my, belebt);
     mauernetz.visible = stand.mauer;
     for (const s of schilder.children) {
       const fern = kamera.position.distanceTo(s.position);
-      s.visible = s.userData.tor ? hoch < 60000 && (!stand.zuFuss || fern < 2500) : hoch > 25000;
+      const { tor, bis } = s.userData;
+      s.visible = bis ? fern < (stand.zuFuss ? min(bis, 2600) : bis) && fern > bis * 0.04 : tor ? hoch < 60000 && fern < (stand.zuFuss ? 2500 : 90000) : hoch > 25000; // prettier-ignore
     }
     maler.render(stadt, kamera);
   }
@@ -938,7 +1156,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         this.schalte({});
       }
       if (b.fuss) Object.assign(geher, { vor: 0, seit: 0, neigung: 0.04 }, b.fuss);
-      const ziel = b.fuss ? null : { h: 0, ...b },
+      const ziel = b.fuss ? null : { ...b, h: (b.h ?? 0) + (welt === 'stadt' ? boden(b.x, b.y) : 0) }, // h = über dem Boden
         weiter = welt === stand.welt && !stand.zuFuss && !b.fuss;
       Object.assign(stand, { welt, zuFuss: !!b.fuss });
       flug = null;
@@ -971,8 +1189,10 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         [c, s] = [cos(blick.az), sin(blick.az)],
         tief = dy / max(0.35, sin(blick.el));
       // Der Boden folgt dem Finger.
+      blick.h -= boden(blick.x, blick.y);
       blick.x += (-dx * c + tief * s) * k;
       blick.y += (-dx * s - tief * c) * k;
+      blick.h += boden(blick.x, blick.y);
       flug = null;
       begrenze();
       offen = true;

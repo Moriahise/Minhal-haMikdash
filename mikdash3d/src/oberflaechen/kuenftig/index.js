@@ -67,8 +67,10 @@ async function baue() {
   flaeche.tabIndex = 0;
   const leiste = el('div', 'kj-leiste'),
     ansicht = knopf('ob-pfeil', 'Ansicht'),
-    ort = knopf('ob-pfeil kj-ort', 'Ort'),
+    ort = knopf('ob-pfeil kj-ort', ''),
+    ortname = el('span', '', 'Ort'),
     mehr = knopf('ob-pfeil', 'Mehr');
+  ort.append(ortname);
   leiste.append(ansicht, ort, mehr);
   const karte = el('section', 'kj-karte'),
     kopf = el('button', 'kj-kopf'),
@@ -115,17 +117,19 @@ async function baue() {
   function schreibe() {
     const b = blick(),
       fuss = szene.stand.zuFuss;
-    titel.textContent = fuss ? 'Zu Fuß durch die Stadt' : b.name;
+    titel.textContent = fuss ? (szene.stand.dort ? 'Zu Fuß: ' + b.name : 'Zu Fuß durch die Stadt') : b.name;
     he.textContent = fuss ? '' : b.he;
     inhalt.replaceChildren(
       punktliste(
-        fuss ? FUSS.punkte : [...b.punkte, ...(b.zusatz?.[wahl.grenzen] ?? []), ...(b.id === 'tor' ? MAUER : [])],
+        fuss && !szene.stand.dort
+          ? FUSS.punkte
+          : [...b.punkte, ...(b.zusatz?.[wahl.grenzen] ?? []), ...(b.id === 'tor' ? MAUER : [])],
       ),
     );
     inhalt.hidden = !offen;
     kopf.setAttribute('aria-expanded', offen);
     kopf.classList.toggle('kj-zu', !offen);
-    ort.textContent = fuss ? 'Zu Fuß' : b.name;
+    ortname.textContent = fuss ? 'Zu Fuß' : b.name;
     flaeche.setAttribute('aria-label', `${titel.textContent}. ${b.unterzeile}`);
     gang.hidden = !fuss;
     // Die Bildmitte liegt neben dem Textfeld, nicht dahinter. Zu Fuß bleibt sie in der Mitte.
@@ -151,9 +155,11 @@ async function baue() {
     merke();
     schreibe();
   }
-  function zuFuss() {
-    // Auf dem Gehweg der Torstraße, nördlich vom Platz in der Mitte
-    szene.zeige({ fuss: { x: 43, y: -330, w: -0.25 } });
+  /** dort: beim gewählten Ort; sonst auf dem Gehweg der Torstraße, nördlich vom Platz in der Mitte der Stadt */
+  function zuFuss(dort) {
+    const von = dort === true && blick().fuss;
+    szene.zeige({ fuss: von || { x: 43, y: -330, w: -0.25 } });
+    szene.stand.dort = !!von;
     schreibe();
     flaeche.focus();
   }
@@ -226,7 +232,8 @@ async function baue() {
       knopf: ort,
       titel: 'Wohin?',
       inhalt: () => [
-        { text: 'Zu Fuß durch die Stadt', unterzeile: 'Vom Platz in der Mitte aus', gruppe: '', aktiv: szene.stand.zuFuss, wahl: zuFuss }, // prettier-ignore
+        ...(blick().fuss ? [{ text: 'Hier zu Fuß weiter', unterzeile: blick().name, gruppe: '', aktiv: szene.stand.zuFuss && szene.stand.dort, wahl: () => zuFuss(true) }] : []), // prettier-ignore
+        { text: 'Zu Fuß durch die Stadt', unterzeile: 'Vom Platz in der Mitte aus', gruppe: '', aktiv: szene.stand.zuFuss && !szene.stand.dort, wahl: () => zuFuss(false) }, // prettier-ignore
         ...BLICKE.map((b) => ({
           text: b.name,
           unterzeile: b.unterzeile,
@@ -363,7 +370,7 @@ async function baue() {
 
   szene.schalte({ schabbat: wahl.schabbat, nacht: wahl.nacht, mauer: wahl.mauer, grenzen: wahl.grenzen, staedte: wahl.staedte }); // prettier-ignore
   const gewuenscht = new URLSearchParams(location.search).get('ort');
-  if (gewuenscht === 'fuss') zuFuss();
+  if (gewuenscht === 'fuss') zuFuss(false);
   else geh(BLICKE.some((b) => b.id === gewuenscht) ? gewuenscht : wahl.blick, true);
   bau.szene = szene;
   wurzel.dataset.fertig = '1';
