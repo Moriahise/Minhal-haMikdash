@@ -3,7 +3,7 @@
 import { HALB, HAUS, HEILIG, NORDRAND } from './masse.js';
 import { FELD } from './plan.js';
 import { STADTBLICKE } from './ortkarten.js';
-import { ACHSE, KOHENSPALTEN, ORTE, STAETTE, UEBERGANG, VERSATZ } from './hebe.js';
+import { LANDORTE, ACHSE, KOHENSPALTEN, ORTE, STAETTE, UEBERGANG, VERSATZ } from './hebe.js';
 
 export const STUFE = {
   tora: 'Tora',
@@ -222,6 +222,123 @@ export const BLICKE = [
       ['annahme', 'Dass jede Wache ihren eigenen Ort hat, und wo er liegt.'],
     ],
   },
+  {
+    id: 'fluren',
+    gruppe: 'Land und Ernte',
+    name: 'Hügel, Wege und Höfe',
+    he: 'שָׂדוֹת וּכְרָמִים',
+    unterzeile: 'Vom Brotland bis zum westlichen Hügelland',
+    ort: von(-55800, -38700, 53600, 26, 52),
+    punkte: [
+      [
+        'annahme',
+        'Fünf Keltereien, fünf Ölmühlen und fünf Kornmühlen liegen direkt an den Anbauflächen. Feldwege verbinden die Höfe mit den Ortsstraßen. Die Hauptverbindungen schließen an die bestehenden Straßen zur Stadt und zum Haus an.',
+      ],
+      [
+        'annahme',
+        'Das Höhenmodell ist auf 720 m vergröbert. An Berg, Wasserlauf, Siedlungen und Höfen gehen die Höhen in die entworfene Zukunftslandschaft über. Im Osten liegen einzelne geplante Städte der Leviim im heutigen Becken des Toten Meeres. Ihre Plätze bleiben erhalten. Auf dem heutigen Seeboden sind keine neuen Kulturen vorgesehen.',
+      ],
+      [
+        'annahme',
+        'Kalk, Dolomit und rötliche Erde prägen das Bergland. Die helleren Osthänge tragen vor allem Trockenvegetation. Die Zuordnung ist regional geschätzt.',
+      ],
+      [
+        'annahme',
+        'produced using Copernicus WorldDEM-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved',
+      ],
+    ],
+  },
+  ...[
+    [
+      'kelter',
+      'Weinberg und Kelter',
+      'גַּת',
+      'Tretfläche, Klärgrube und Sammelbecken',
+      'Die Anordnung greift den archäologischen Befund von Gillo bei Jerusalem auf. Daneben stehen zwei Pressen unter freiem Himmel und eine solarbetriebene Kelterei.',
+      205,
+      21,
+      30,
+    ],
+    [
+      'oelmuehle',
+      'Oliven und Feigen',
+      'בֵּית הַבַּד',
+      'Ölmühle mit zwei Steinläufern',
+      'Am Rand des Olivenhains liegen der Kollergang und die geschlossenen Öltanks. Aus den Nachbarhainen kommen Feigen und Granatäpfel.',
+      202,
+      337,
+      27,
+    ],
+    [
+      'kornmuehle',
+      'Brotland und Kornmühle',
+      'גֹּרֶן',
+      'Weizen, Gerste und ein runder Dreschplatz',
+      'Am Dreschplatz werden die Körner vom Halm getrennt. Die Mühle mit Solardach, Mahlsteinen und drei Silos ist ein heutiger Entwurf.',
+      250,
+      30,
+      29,
+    ],
+    [
+      'dattelhain',
+      'Dattelhain des Fürsten',
+      'תְּמָרִים',
+      'Bewässerte Pflanzung im östlichen Tiefland',
+      'Das Wasserbecken und die Speicher versorgen den Hain. Dieser Standort folgt der weiten Deutung der Ostgrenze im Modell. Die Wassermenge ist nicht nachgewiesen.',
+      235,
+      334,
+      28,
+    ],
+    [
+      'hain',
+      'Hain der Kohanim',
+      'חֹרְשָׁה',
+      'Naturpfad zwischen Kalkbänken',
+      'Wild wachsende Gehölze und offener Fels lassen den Streifen der Kohanim frei von Wirtschaftshöfen und bestellten Äckern.',
+      260,
+      10,
+      26,
+    ],
+    [
+      'residenz',
+      'Residenz des Fürsten',
+      'בֵּית הַנָּשִׂיא',
+      'Privater Rückzugsort im westlichen Anteil',
+      'Ein geschützter Patio mit Wasserbecken und schattigen Loggien verbindet die niedrigen Wohnflügel. Die eigene Zufahrt führt durch einen Hain. Form und Lage sind ein freier Zukunftsentwurf.',
+      237,
+      25,
+      32,
+    ],
+    [
+      'regierung',
+      'Regierungssitz des Fürsten',
+      'בֵּית הַמֶּמְשָׁל',
+      'Empfangshof, Ratssaal und Verwaltung',
+      'Die Straße der Lewiim erschließt den öffentlichen Vorplatz von Süden. Der Ratssaal erhält Tageslicht durch ein Oberlicht. Die beiden Flügel nehmen die Verwaltung auf. Form und Lage sind ein freier Zukunftsentwurf.',
+      370,
+      18,
+      28,
+    ],
+  ].map(([id, name, he, unterzeile, text, d, az, el]) => {
+    const [x, y] = LANDORTE[id],
+      amt = id === 'regierung';
+    return {
+      id,
+      name,
+      he,
+      unterzeile,
+      gruppe: amt || id === 'residenz' ? 'Der Fürst' : 'Land und Ernte',
+      ort: von(x, y, d, az, el, amt ? 12 : 5),
+      fuss: { x, y: y + (amt ? 83 : id === 'residenz' ? 66 : 49), w: 0 },
+      punkte: [
+        ['annahme', text],
+        [
+          'vorgabe',
+          'Die Standorte sind Vorschläge für die künftige Landschaft. Die bestehenden Wege, Schutzflächen und Aufgaben der Orte bleiben maßgebend.',
+        ],
+      ],
+    };
+  }),
   {
     id: 'weg',
     gruppe: 'Zum Haus hinauf',

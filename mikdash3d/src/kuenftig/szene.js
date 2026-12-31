@@ -26,6 +26,279 @@ const hash = (a, b) => {
   return s - floor(s);
 };
 
+// Vom Fernblick bis zu den einzelnen Pflanzen gilt dieselbe Flurkarte.
+// RGB enthält den Grundton, A die Nutzung. Die Grenzen folgen dem vorhandenen Siedlungsplan.
+function flurkarte(stoff, merke, lade) {
+  const W = 480,
+    H = 300,
+    feld = HEBE.SCHLAG,
+    daten = new Uint8Array(W * H * 4),
+    toene = [
+      '#ffffff',
+      '#d2aa57',
+      '#c5b268',
+      '#967c49',
+      '#9b895d',
+      '#9e9257',
+      '#ae8754',
+      '#b78e53',
+      '#85845b',
+      '#beaa88',
+      '#cab085',
+      '#c3b997',
+      '#528998',
+    ].map(farbe);
+  // Regionale Farbübergänge zwischen hellen Kalkböden und Terra rossa im Bergland.
+  const rot = farbe('#985837'),
+    kalk = farbe('#cbb28e');
+  for (let j = 0; j < H; j++)
+    for (let i = 0; i < W; i++) {
+      const k = 4 * (i + W * j),
+        x = (i + 0.5) * feld - 135000,
+        y = (j + 0.5) * feld - 135000,
+        a = HEBE.nutzung(x, y);
+      const v = 0.85 + hash(i, j) * 0.24,
+        berg = weich((HEBE.seehoehe(x, y) - 330) / 410),
+        anteil = a >= 3 && a <= 8 ? 0.38 : 0;
+      for (let c = 0; c < 3; c++) {
+        const erde = kalk[c] + (rot[c] - kalk[c]) * berg;
+        daten[k + c] = min(255, Math.round(255 * (toene[a][c] * (1 - anteil) + erde * anteil) * v));
+      }
+      daten[k + 3] = a;
+    }
+  const karte = merke(new THREE.DataTexture(daten, W, H));
+  karte.needsUpdate = true;
+  const humus = lade('boden_farbe'),
+    fels = lade('fels_farbe');
+  stoff.onBeforeCompile = (p) => {
+    Object.assign(p.uniforms, { flur: { value: karte }, kalk: { value: fels }, krume: { value: humus } });
+    p.vertexShader = p.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vLand;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLand=position;');
+    p.fragmentShader = p.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+     uniform sampler2D flur, kalk, krume;
+     varying vec3 vLand;`,
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+    {
+     vec2 q=vLand.xz, uv=(q+135000.)/vec2(240000.,150000.);
+     vec4 flaeche=texture2D(flur,uv);
+     float art=floor(flaeche.a*255.+.5);
+     if(art>.5 && all(greaterThan(uv,vec2(0.))) && all(lessThan(uv,vec2(1.)))){
+     float d=distance(vLand,cameraPosition);
+     float grob=texture2D(krume,q*.00039).r;
+     float b=texture2D(krume,q*.017).r;
+     float erde=texture2D(krume,q*.25).r;
+     // Ferne Parzellen folgen den Hanglinien. Schutzflächen bleiben unverändert.
+     float fern=smoothstep(1050.,3400.,d);
+     vec2 versatz=sin(q.yx*.0021+q*.00048)*.35+sin(q*.0041)*.12;
+     vec4 stueck=texture2D(flur,uv+fern*versatz/vec2(480.,300.));
+     if(art<7.5 && stueck.a*255.>.5 && stueck.a*255.<7.5){
+        flaeche=stueck;
+        art=floor(flaeche.a*255.+.5);
+     }
+       vec3 c=flaeche.rgb;
+       if(art>7.5 && art<10.5){
+        vec2 rand=vec2(grob-.47,texture2D(krume,q*.00029+.17).r-.47);
+        vec4 nachbar=texture2D(flur,uv+rand*vec2(.007,.011));
+        if(nachbar.a*255.>7.5 && nachbar.a*255.<10.5)c=mix(c,nachbar.rgb,.83);
+       }
+       float nah=1.-smoothstep(70.,640.,d);
+       float zeile=abs(fract(q.x/8.)-.5)*2.;
+       float k=1.-smoothstep(650.,2400.,d);
+       if(art<2.5){
+        c*=.93+.11*sin(q.x*.74)*k+.09*sin(q.x*4.)*nah;
+        c=mix(c,vec3(.29,.176,.076),.64*nah);
+       }else if(art<3.5){
+        c=mix(c,vec3(.119,.19,.037),mix(.55,smoothstep(.35,.65,zeile),k)*(.98-.55*nah));
+       }else if(art<7.5){
+        vec2 st=(fract(q/22.)-.5);
+        float a=1.-smoothstep(.14,.41,length(st));
+        c=mix(c,vec3(.077,.125,.043),mix(.41,a,k*(1.-nah)));
+       }else if(art<10.5){
+        vec3 fels=texture2D(kalk,q*.09).rgb;
+        float schicht=sin(.61*vLand.y+12.*b+grob*4.);
+        c*=mix(1.,.51+.7*fels.r+.085*schicht,k);
+        c=mix(c,vec3(.102,.132,.049),smoothstep(.52,.96,grob)*(art<8.5?.96:.31));
+       }
+       c=mix(c,mix(c,vec3(.195,.146,.069),.19),fern);
+       diffuseColor.rgb=c*(.48+1.08*grob)*(.55+.87*b)*(.51+1.04*erde);
+       if(art>11.5)diffuseColor.rgb=vec3(.036,.16,.235)*(.76+.41*grob);
+     }
+    }`,
+      );
+  };
+  return (x, y) => {
+    const i = floor((x + 135000) / feld),
+      j = floor((y + 135000) / feld);
+    return i >= 0 && i < W && j >= 0 && j < H ? daten[(j * W + i) * 4 + 3] : 0;
+  };
+}
+
+// Krone, Frucht und Stamm bleiben eine Art, auch wenn ihre Detailstufe wechselt.
+function pflanzform(art, stufe) {
+  const f = new Form(),
+    blatt = new Form(),
+    nah = stufe === 2,
+    fern = stufe === 0,
+    stamm = farbe('#79563c'),
+    borke = farbe('#63513e'),
+    hell = farbe('#958065'),
+    korn = farbe('#dfb460'),
+    rebe = farbe('#4f3049'),
+    gruen = farbe(
+      ['', '', '', '#638243', '#83905b', '#60773d', '#56783e', '#59703b', '#5b7046', '#918068', '#a9955f'][art],
+    ),
+    weiss = [1, 1, 1],
+    w = (i) => hash(i + art, 12),
+    pole = (a, b, r, s, t, n = 5) => f.walze(a, b, r, s, t, n, false);
+  const krone = (x, y, z, r, i) => {
+    const a = i * 2.399,
+      dx = cos(a) * r,
+      dy = sin(a) * r,
+      dz = r * (w(i + 3) - 0.45);
+    const p = (u, v) => [x + dx * u - dy * v * 0.33, y + dy * u + dx * v * 0.33, z + dz * u + v * r * 0.91];
+    const n = [cos(a) * 0.5, 0.87, sin(a) * 0.5];
+    blatt.viereck(
+      p(-1, -1),
+      p(1, -1),
+      p(1, 1),
+      p(-1, 1),
+      weiss.map(() => 0.8 + 0.43 * w(i + 1)),
+      [0, 0, 1, 1],
+      [n, n, n, n],
+    );
+  };
+  if (art <= 2) {
+    // Kleine Büschel mit überhängenden Ähren
+    for (let i = 0; i < (nah ? 20 : 7); i++) {
+      const x = w(i) * 1.5 - 0.75,
+        y = w(i + 40) * 1.5 - 0.75,
+        h = (art === 1 ? 2.15 : 1.75) * (0.7 + 0.4 * w(i + 68)),
+        s = sin(i * 4);
+      const e = [x + s * 0.21, y, h];
+      f.viereck([x - 0.04, y, -0.15], [x + 0.04, y, -0.15], [e[0] + 0.022, y, h], [e[0] - 0.022, y, h], korn);
+      f.viereck(
+        [x, y, 0.6],
+        [x + 0.07, y, 0.68],
+        [x + s * 0.36, y + 0.14, h * 0.78],
+        [x + s * 0.5, y + 0.21, h * 0.8],
+        farbe('#b6a14a'),
+      );
+      pole(e, [x + s * 0.36, y + 0.06, h + 0.28], 0.059, 0.024, korn, 3);
+    }
+  } else if (art === 3) {
+    pole([0, 0, -0.8], [0, 0, 3.8], 0.15, 0.095, hell);
+    for (const z of [1.65, 3.3]) pole([0, -3, z], [0, 3, z], 0.04, 0.04, borke, 3);
+    for (let i = 0; i < (nah ? 18 : 6); i++) krone(0.5 * sin(i), w(i) * 5.6 - 2.8, 2.1 + w(i + 3) * 1.3, 1.3, i);
+    if (nah)
+      for (let j = 0; j < 5; j++)
+        for (let i = 0; i < 6; i++)
+          f.kugel(
+            [0.63 * (j % 2 ? 1 : -1) + 0.14 * cos(4 * i), j - 2 + 0.12 * sin(4 * i), 2 - i * 0.095],
+            0.14,
+            rebe,
+            4,
+          );
+  } else if (art === 7) {
+    if (fern) pole([0, 0, -1], [0, 0, 21], 0.72, 0.59, stamm, 4);
+    else {
+      pole([0, 0, -1], [0.55, 0.1, 10], 0.73, 0.54, stamm, 7);
+      pole([0.55, 0.1, 10], [0, 0, 21], 0.54, 0.65, stamm, 7);
+    }
+    if (nah)
+      for (let i = 0; i < 36; i++) {
+        const z = i * 0.55,
+          x = 0.55 * (1 - abs(z / 10 - 1));
+        pole([x, 0, z], [x, 0, z + 0.31], 0.68, 0.56, hell, 8);
+      }
+    for (let i = 0; i < (fern ? 9 : 19); i++) {
+      const a = 2.4 * i,
+        s = sin(a),
+        c = cos(a),
+        neig = (i % 5) * 0.24;
+      const p = (r, q = 0, v = 0) => [c * r - s * q, s * r + c * q, 21 + (neig + 0.35) * r - 0.122 * r * r - v];
+      if (fern) {
+        f.viereck(p(0), p(4, -1), p(7), p(4, 1), gruen);
+        continue;
+      }
+      for (let j = 0; j < 5; j++) {
+        const l = 7 / 5,
+          z = j * l;
+        for (const seite of [-1, 1]) {
+          const e = [p(z), p(z + l), p(z + l, seite * (j === 4 ? 0.04 : 0.7), 0.33), p(z, seite * 0.72, 0.33)];
+          f.viereck(...e, i % 2 ? gruen : farbe('#728947'));
+          if (nah)
+            for (let k = 0; k < 4; k++) {
+              const u = z + (l * k) / 4;
+              f.dreieck(p(u), p(u + 0.21), p(u + 0.85, seite * (1.3 - u * 0.08), 0.7), gruen, [0, 1, 0]);
+            }
+        }
+      }
+    }
+    if (nah)
+      for (let i = 0; i < 7; i++)
+        for (let j = 0; j < 4; j++)
+          f.kugel([1.13 * sin(i), 1.13 * cos(i), 20 - j * 0.42], 0.55 - j * 0.05, farbe('#bf7528'), 5);
+  } else if (art === 9 || art === 10) {
+    for (let i = 0; i < (fern ? 1 : 4); i++) {
+      const a = i * 2.4,
+        l = art === 9 ? 5.3 : 1.65;
+      const x = cos(a) * l * 0.32,
+        y = sin(a) * l * 0.3;
+      if (art === 10) krone(x, y, 0.4, 1.3, i);
+      else
+        f.walze(
+          [x, y, -1.6],
+          [x + 0.4, y, l * (0.12 + 0.19 * w(i))],
+          l * 0.64,
+          l * (0.17 + 0.28 * w(i)),
+          i % 2 ? hell : farbe('#b39f81'),
+          fern ? 4 : 7,
+        );
+    }
+  } else {
+    const olive = art === 4 || art === 8,
+      h = olive ? 6.6 : art === 6 ? 5.1 : 7.3;
+    pole([0, 0, -1.2], [0.44, -0.22, h * 0.37], olive ? 0.78 : 0.44, olive ? 0.54 : 0.27, borke, nah ? 9 : 5);
+    if (fern) {
+      for (let i = 0; i < 4; i++) krone(0, 0, h, 5.4, i);
+    } else {
+      for (let i = 0; i < (nah ? 8 : 5); i++) {
+        const a = i * 2.4,
+          r = 2.6 + w(i) * 1.4,
+          x = r * cos(a),
+          y = r * sin(a),
+          z = h * (0.74 + 0.42 * w(i + 7));
+        const p = [0.44, -0.22, h * 0.33],
+          q = [x * 0.58, y * 0.53, h * 0.53],
+          e = [x, y, z];
+        pole(p, q, 0.32, 0.24, stamm);
+        pole(q, e, 0.23, 0.086, borke);
+        for (let j = 0; j < (nah ? 8 : 3); j++)
+          krone(x + sin(j) * 1.1, y + cos(j) * 1.2, z + sin(j * 3), 2.6 + w(i + j) * 0.9, 8 * i + j);
+        if (nah) {
+          pole(q, [x * 1.41, y * 1.4, z - 0.63], 0.12, 0.05, stamm);
+          if (art === 5 || art === 6)
+            for (let j = 0; j < 6; j++) {
+              const pt = [x * 1.32 + sin(j), y * 1.29 + cos(j), z - 0.4 - w(i + j) * 1.6],
+                r = art === 6 ? 0.18 : 0.105;
+              f.kugel(pt, r, farbe(art === 6 ? '#ad351c' : '#653553'), 6);
+              if (art === 6) pole([pt[0], pt[1], pt[2] - 0.16], [pt[0], pt[1], pt[2] - 0.24], 0.035, 0.069, korn);
+            }
+        }
+      }
+      for (let i = 0; i < (nah ? 15 : 4); i++) krone(1.1 * cos(i), 1.4 * sin(i), h + 1.5, 3.25, i + 62);
+    }
+  }
+  return [f.fertig(), ...(blatt.p.length ? [blatt.fertig()] : [])];
+}
+
 // ---------- Boden ----------
 /** Senkrechte auf dem Boden, für weiche Schatten */
 function neigung(x, y, d) {
@@ -34,55 +307,9 @@ function neigung(x, y, d) {
 }
 function landschaft() {
   const f = new Form(),
-    linien = (fest, a, b, fein) => {
-      const s = new Set(fest);
-      for (let v = a; v <= b; v += abs(v) < 32000 ? fein : 6000) s.add(v);
-      return [...s].sort((p, q) => p - q);
-    },
+    { X, Y, FEIN } = HEBE,
     S = STREIFEN / 2,
     H = HEILIG / 2,
-    fein = Array.from({ length: 57 }, (_, i) => (i - 28) * 550),
-    { FEIN } = HEBE,
-    // Um jede kleine Stadt eigene Linien, damit ihre Ränder gerade sind
-    um = (o) => (o.stamm === 'levi' ? [1500, 2500, 4500] : [1500]).flatMap((d) => [-d, d]),
-    X = linien(
-      [
-        ...fein,
-        -S,
-        S,
-        -RAND,
-        RAND,
-        -HALB,
-        HALB,
-        FEIN.x0,
-        FEIN.x1,
-        -100,
-        100,
-        ...ORTE.flatMap((o) => um(o).map((d) => o.x + d)),
-      ],
-      -168000,
-      168000,
-      1500,
-    ),
-    Y = linien(
-      [
-        ...fein.map((v) => HAUS.y + v),
-        NORDRAND.kohanim,
-        NORDRAND.leviim,
-        NORDRAND.stadt,
-        RAND,
-        -HALB,
-        HALB,
-        FEIN.y0,
-        FEIN.y1,
-        // Am Berg enger, damit die Straße überall aufliegt
-        ...Array.from({ length: 86 }, (_, i) => FEIN.y1 + i * 130),
-        ...ORTE.flatMap((o) => um(o).map((d) => o.y + d)),
-      ],
-      -204000,
-      114000,
-      1500,
-    ),
     // prettier-ignore
     T = Object.fromEntries(Object.entries({ kohanim: '#c9bf8d', leviim: '#a9b77c', migrasch: '#93b36a', stadt: '#b6aa93', aussen: '#b3ab82', nassi: '#bba982', haus: '#e6dcc0' }).map(([k, v]) => [k, farbe(v)])),
     FELDER = ['#b9b45c', '#8fa752', '#d2bd68', '#7f9a4a', '#a7b465', '#c3a85a'].map(farbe);
@@ -106,7 +333,7 @@ function landschaft() {
         k = 0.95 + hash(floor(x0 / 1500) + 9, floor(y0 / 1500)) * 0.1,
         p = (x, y) => [x, y, boden(x, y)],
         am = max(abs((x0 + x1) / 2 - HAUS.x), abs((y0 + y1) / 2 - HAUS.y)) < 19000, // hier ist es nicht eben
-        n = am && [[x0, y1], [x1, y1], [x1, y0], [x0, y0]].map(([x, y]) => neigung(x, y, 150)); // prettier-ignore
+        n = (am || max(abs(x0),abs(y0))>RAND) && [[x0, y1], [x1, y1], [x1, y0], [x0, y0]].map(([x, y]) => neigung(x, y, 150)); // prettier-ignore
       f.viereck(p(x0, y1), p(x1, y1), p(x1, y0), p(x0, y0), t.map((v) => v * k), undefined, n || undefined); // prettier-ignore
     }
   gipfel(f, H);
@@ -571,6 +798,18 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   // Boden, Strom, Mauer, Berg
   const glatt = stoff({ polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }),
     grundnetz = new THREE.Mesh(merke(landschaft()), glatt);
+  function ladeTextur(name, blatt = false) {
+    const t = merke(
+      new THREE.TextureLoader().load('./textures/' + name + '.webp', () => {
+        offen = lichtneu = true;
+      }),
+    );
+    if (blatt) t.colorSpace = THREE.SRGBColorSpace;
+    else t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = blatt && !klein ? 4 : 1;
+    return t;
+  }
+  const ernte = flurkarte(glatt, merke, ladeTextur);
   grundnetz.receiveShadow = true;
   stadt.add(grundnetz);
   const wasser = strom();
@@ -606,7 +845,19 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       return n;
     };
   netz(BAU.bergfeld(), stoff(), { schatten: false });
-  netz(BAU.strassen(), stoff(), { schatten: false });
+  const strassennetz = BAU.strassen();
+  netz(strassennetz, stoff(), { schatten: false });
+  // Bleibt die Fahrbahn unter einem Pixel, zeichnet eine dünne Linie ihren tatsächlichen Verlauf nach.
+  const wegeFern = new THREE.LineSegments(
+    merke(
+      new THREE.BufferGeometry().setAttribute(
+        'position',
+        new THREE.Float32BufferAttribute(strassennetz.userData.mitten, 3),
+      ),
+    ),
+    merke(new THREE.LineBasicMaterial({ color: '#664e36', transparent: true, opacity: 0.6, depthWrite: false })),
+  );
+  stadt.add(wegeFern);
   netz(BAU.bruecken(), stoff());
   const hausfern = netz(BAU.hausFern());
   const gemauert = (g) => g.setAttribute('fuge', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1)); // prettier-ignore
@@ -627,17 +878,200 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     return n;
   };
   vielfach(BAU.halle(), HEBE.HALLEN);
-  const leviorte = ORTE.filter((o) => o.stamm === 'levi'),
-    felder = vielfach(BAU.felder(), leviorte);
-  felder.frustumCulled = false;
-  /** Felder nur rund um die nächsten Städte; weiter weg genügt die Farbe des Bodens */
-  function zeigeFelder(x, y) {
-    let n = 0;
-    for (const o of leviorte)
-      if (hypot(o.x - x, o.y - y) < 16000) felder.setMatrixAt(n++, M.makeTranslation(o.x, o.h, o.y));
-    if (n || felder.count) felder.instanceMatrix.needsUpdate = true;
-    felder.count = n;
-    felder.visible = n > 0;
+  // Gleiche Nutzungsdaten in Draufsicht und Nahansicht. Pflanzen nur im Umkreis des Betrachters.
+  const bestand = new Map(),
+    landplaetze = HEBE.STANDORTE;
+  const blattstoff = new Map();
+  function laub(art) {
+    const name = art === 4 || art === 8 ? 'laub_olive' : 'laub_rund';
+    if (!blattstoff.has(name)) {
+      const m = stoff({ side: THREE.DoubleSide, alphaTest: 0.32, map: ladeTextur(name, true) });
+      blattstoff.set(name, m);
+    }
+    return blattstoff.get(name);
+  }
+  const holz = stoff({ side: THREE.DoubleSide });
+  // Mauerverband, Travertin, Glas und Schattenfugen im lokalen Maßstab der Höfe.
+  const hofstoff = stoff({ side: THREE.DoubleSide }),
+    steinbild = ladeTextur('quader_farbe');
+  hofstoff.onBeforeCompile = (p) => {
+    p.uniforms.steinbild = { value: steinbild };
+    p.vertexShader = p.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBau, vRichtung;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBau=position;vRichtung=normal;');
+    p.fragmentShader = p.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBau, vRichtung;uniform sampler2D steinbild;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+    {
+     bool oben=abs(vRichtung.y)>.75;
+     vec2 uv=oben?vBau.xz:vec2(abs(vRichtung.x)>.7?vBau.z:vBau.x,vBau.y);
+     vec3 c=diffuseColor.rgb;
+     vec3 fleck=texture2D(steinbild,uv/11.).rgb;
+     if(c.r>c.g && c.g>c.b && c.g>.13){
+       vec2 q=uv/(oben?vec2(2.4,1.8):vec2(3.2,1.28));
+       q.x+=mod(floor(q.y),2.)*.5;
+       vec2 w=fwidth(q)+.014;
+       vec2 stein=smoothstep(.5-w,.5+vec2(.01),abs(fract(q)-.5));
+       float k=1.-smoothstep(.2,.82,max(w.x,w.y));
+       c*=mix(vec3(1.),.61+.84*fleck,.76)*(1.-.33*max(stein.x,stein.y)*k);
+     }else if(c.b>c.r && c.r<.15){
+       float licht=clamp(vBau.y*.039,.0,1.);
+       c=mix(c,vec3(.37,.54,.67),.39*licht)*(.78+.36*fleck.r);
+     }
+     if(!oben)c*=.70+.30*smoothstep(.05,3.,vBau.y);
+     diffuseColor.rgb=c;
+    }`,
+      );
+  };
+  const modelle = new Map();
+  const gueter = landplaetze.map(([art, [x, y]]) => {
+    const vorlage = modelle.get(art);
+    const mesh = vorlage ? vorlage.clone() : netz(BAU.landgut(art), hofstoff);
+    if (vorlage) stadt.add(mesh);
+    else modelle.set(art, mesh);
+    mesh.position.set(x, boden(x, y), y);
+    return mesh;
+  });
+  let letzteFlur = '';
+  function zeigeFelder(x, y, h) {
+    const hoch = h > 2250,
+      schritt = h > 360 ? 110 : 32;
+    const A = Math.round(x / schritt) * schritt,
+      B = Math.round(y / schritt) * schritt;
+    const schluessel = h > 14000 ? 'fern' : A + '|' + B + '|' + (h > 360) + '|' + (h > 580) + '|' + hoch;
+    if (letzteFlur === schluessel) return;
+    letzteFlur = schluessel;
+    lichtneu = true;
+    for (const g of gueter) g.visible = h <= 14000 && hypot(g.position.x - A, g.position.z - B) < 19000;
+    for (const s of bestand.values()) for (const m of s) m.visible = false;
+    if (hoch || max(abs(A), abs(B)) < RAND - 2000) return;
+    const gruppen = new Map(),
+      nah = klein ? 64 : 99,
+      mittel = klein ? 172 : 245;
+    const pflanze = (art, u, v, g, i, zwingen = false) => {
+      const r = hypot(u - A, v - B);
+      if (!zwingen) {
+        if (HEBE.amWeg(u, v, art <= 3 ? 2 : 7)) return;
+        if (
+          landplaetze.some(
+            ([id, [p, q]]) =>
+              abs(u - p) < (id === 'regierung' ? 122 : art === 8 ? 62 : 87) &&
+              abs(v - q) < (id === 'regierung' ? 106 : 77),
+          )
+        )
+          return;
+        if (art === 8 && abs(u) < 750 && abs(v - HAUS.y) < 5000) return;
+      }
+      const stufe = r < nah && h < 360 ? 2 : r < mittel && h < 580 ? 1 : 0;
+      const key = art * 3 + stufe;
+      if (!gruppen.has(key)) gruppen.set(key, []);
+      gruppen.get(key).push([u, v, g, i]);
+    };
+    // Vorplätze mit freien Sicht- und Eingangslinien
+    for (const [id, [a, b]] of landplaetze) {
+      if (hypot(a - A, b - B) > 1800) continue;
+      if (id === 'hain') {
+        for (let s of [-1, 1])
+          for (let i = 0; i < 23; i++) {
+            const u = s * (13 + 74 * hash(i, s)),
+              v = hash(s, i) * 150 - 75;
+            pflanze(i % 4 ? 8 : 9, a + u, b + v, 0.7 + 0.81 * hash(i + 1, s), i, true);
+          }
+      } else if (id === 'regierung') {
+        for (let s of [-1, 1]) for (let i = 0; i < 7; i++) pflanze(4, a + s * 121, b + 21 * i - 68, 1.35, i * 5, true);
+        for (let s of [-1, 1]) for (let i = 0; i < 4; i++) pflanze(4, a + s * 51, b + 15 * i + 21, 1, i * 3, true);
+      } else if (id === 'residenz') {
+        for (let s of [-1, 1])
+          for (let i = 0; i < 9; i++) pflanze(i % 2 ? 6 : 5, a + s * 79, b + 16 * i - 64, 1, i, true);
+        for (let s of [-1, 1]) for (let i = 0; i < 5; i++) pflanze(4, a + s * 14, b + 15 * i + 54, 1.1, i, true);
+        pflanze(4, a - 17, b - 4, 1.35, 12, true);
+      } else if (id !== 'hain') {
+        for (let s of [-1, 1])
+          for (let i = 0; i < 7; i++)
+            pflanze(id === 'dattelhain' ? 7 : i % 2 ? 6 : 4, a + s * 71, b + 17 * i - 54, 1, i, true);
+      }
+    }
+    const aussen = klein ? 680 : 1030;
+    for (let i = floor((A - aussen) / 22); i <= (A + aussen) / 22; i++)
+      for (let j = floor((B - aussen) / 22); j <= (B + aussen) / 22; j++) {
+        const u = (i + 0.5) * 22,
+          v = (j + 0.5) * 22,
+          d = hypot(u - A, v - B),
+          art = ernte(u, v);
+        if (d > aussen || art < 4 || art > 10 || (art === 7 && d > aussen * 0.73)) continue;
+        const z = hash(i, j),
+          wild = art >= 8;
+        if (wild && z < (art === 8 ? 0.57 : 0.84)) continue;
+        const dx = (hash(j, i) - 0.5) * (wild ? 21 : 2),
+          dy = (hash(i, j + 5) - 0.5) * (wild ? 21 : 2);
+        if (ernte(u + dx, v + dy) !== art) continue;
+        pflanze(art, u + dx, v + dy, 0.8 + 0.45 * hash(i + 1, j + 1), z * 31);
+      }
+    if (h < 580) {
+      for (let i = floor((A - 260) / 8); i < (A + 260) / 8; i++)
+        for (let j = floor((B - 260) / 6); j < (B + 260) / 6; j++) {
+          if (ernte(i * 8, j * 6) === 3) pflanze(3, i * 8, j * 6, 0.99, 0);
+        }
+      // Ähren entlang der beiden Feldränder an der Kornmühle
+      for (const [art, [kx, ky]] of landplaetze)
+        if (art === 'kornmuehle' && h < 200 && hypot(x - kx, y - ky) < 250)
+          for (const s of [-1, 1])
+            for (let i = 0; i < 6; i++)
+              for (let j = -38; j <= 38; j++) {
+                const u = kx + s * (89 + 1.6 * i),
+                  v = ky + 1.6 * j;
+                if (hypot(u - x, v - y) > 34) pflanze(s < 0 ? 1 : 2, u, v, 0.88 + 0.2 * hash(i, j), hash(j, i));
+              }
+      if (h < 160)
+        for (let i = floor(A / 1.6) - 32; i <= floor(A / 1.6) + 32; i++)
+          for (let j = floor(B / 1.6) - 32; j <= floor(B / 1.6) + 32; j++) {
+            const u = i * 1.6,
+              v = j * 1.6,
+              a = ernte(u, v);
+            if ((a === 1 || a === 2) && hypot(u - x, v - y) < (klein ? 18 : 32))
+              pflanze(a, u, v, 0.84 + 0.22 * hash(i, j), hash(j, i));
+          }
+    }
+    for (const [k, liste] of gruppen) {
+      const art = floor(k / 3),
+        stufe = k % 3;
+      let netze = bestand.get(k);
+      if (!netze || netze[0].instanceMatrix.count < liste.length) {
+        const formen = netze ? netze.map((m) => m.geometry) : pflanzform(art, stufe).map(merke);
+        if (netze)
+          for (const m of netze) {
+            m.removeFromParent();
+            m.dispose();
+          }
+        netze = formen.map((g, i) => {
+          const m = new THREE.InstancedMesh(g, i ? laub(art) : holz, Math.max(32, Math.ceil(liste.length * 1.4)));
+          m.castShadow = stufe > 0;
+          m.receiveShadow = true;
+          m.frustumCulled = false;
+          stadt.add(m);
+          return m;
+        });
+        bestand.set(k, netze);
+      }
+      const c = new THREE.Color();
+      liste.forEach(([u, v, g, i], j) => {
+        M.makeRotationY(i * 2.4)
+          .scale(P0.set(art === 3 ? 1 : g, g, art === 3 ? 1 : g))
+          .setPosition(u, boden(u, v), v);
+        for (const m of netze) {
+          m.setMatrixAt(j, M);
+          m.setColorAt(j, c.setScalar(0.81 + 0.33 * hash(i, i + 1)));
+        }
+      });
+      for (const m of netze) {
+        m.visible = true;
+        m.count = liste.length;
+        m.instanceMatrix.needsUpdate = true;
+        m.instanceColor.needsUpdate = true;
+      }
+    }
   }
   const mauernetz = new THREE.Mesh(merke(mauer()), stoff());
   mauernetz.castShadow = mauernetz.receiveShadow = true;
@@ -647,7 +1081,18 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     const quer = t.seite === 'ost' || t.seite === 'west',
       s = t.seite === 'nord' || t.seite === 'west' ? -1 : 1,
       m = s * (HALB + 1500);
-    torwege.quader(quer ? { x: m, y: t.y, l: 3000, t: STRASSE.tor } : { x: t.x, y: m, l: STRASSE.tor, t: 3000 }, 0, 0.3, farbe('#cbb994')); // prettier-ignore
+    if (quer) {
+      // Vom Tor auf die Böschung: das gleiche Höhenraster wie der Boden.
+      const reihe = HEBE.X.filter((x) => x * s >= HALB && x * s <= HALB + 3000);
+      const p = (x, z) => [x, t.y + (z * STRASSE.tor) / 2, boden(x, t.y) + 0.3];
+      for (let j = 1; j < reihe.length; j++) {
+        const a = reihe[j - 1],
+          b = reihe[j];
+        torwege.viereck(p(a, 1), p(b, 1), p(b, -1), p(a, -1), farbe('#cbb994'));
+      }
+      continue;
+    }
+    torwege.quader( { x: t.x, y: m, l: STRASSE.tor, t: 3000 }, 0, 0.3, farbe('#cbb994')); // prettier-ignore
   }
   stadt.add(new THREE.Mesh(merke(torwege.fertig()), stoff()));
 
@@ -714,7 +1159,10 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   }
   // Pflaster: Fugen nach dem Ort im Gelände, nur aus der Nähe zu sehen
   for (const s of [glatt, bodenstoff, obenstoff]) {
+    const grundierung = s.onBeforeCompile;
+    if (s === glatt) s.customProgramCacheKey = () => 'flur-und-pflaster';
     s.onBeforeCompile = (p) => {
+      grundierung.call(s, p);
       p.vertexShader = p.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vOrt; varying float vObenauf;')
         .replace('#include <fog_vertex>', '#include <fog_vertex>\nvec4 ortW = modelMatrix * vec4(transformed, 1.0); vOrt = ortW.xyz; vObenauf = step(0.99, normal.y) * step(-5.0, transformed.y) * step(transformed.y, 0.5);'); // prettier-ignore
@@ -903,6 +1351,23 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     [['שַׁעַר הַמִּזְרָח', 'Osttor · Schuschan'], HAUS.x + HEILIG / 2, HEBE.ACHSE, 60, 2600],
     [['שַׁעֲרֵי חֻלְדָּה', 'Chulda-Tore'], HAUS.x, HAUS.y + HEILIG / 2, 60, 2600],
     [['לִשְׁכוֹת הַלְוִיִּם', 'Hallen der Torwächter'], 0, HEBE.HALLEN[0].y, 90, 9000],
+    ...Object.entries(HEBE.LANDORTE).map(([k, [x, y]]) => [
+      [
+        {
+          regierung: 'Regierungssitz',
+          residenz: 'Residenz',
+          kornmuehle: 'Kornmühle',
+          kelter: 'Kelter',
+          oelmuehle: 'Ölmühle',
+          dattelhain: 'Dattelhain',
+          hain: 'Hain der Kohanim',
+        }[k],
+      ],
+      x,
+      y,
+      155,
+      24000,
+    ]),
     ...ORTE.map((o, i) => [
       o.stamm === 'levi' ? ['עִיר הַלְוִיִּם', `Stadt der Leviim ${i + 1}`] : ['בָּתֵּי הַכֹּהֲנִים', `Ort der Kohanim ${i - 19}`], // prettier-ignore
       o.x,
@@ -1072,7 +1537,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     }
     zeigeFerne();
     zeigeBerg(kamera.position.x, kamera.position.z);
-    zeigeFelder(kamera.position.x, kamera.position.z);
+    zeigeFelder(mx, my, hoch);
+    wegeFern.visible = hoch > 3400;
+    wegeFern.material.opacity = min(0.63, max(0, (hoch - 3400) / 13000));
     schattenwurf(mx, my, hoch);
     bevoelkere(ruhig ? 40 : zeit, mx, my, belebt);
     mauernetz.visible = stand.mauer;
@@ -1220,6 +1687,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     entferne() {
       laeuft = false;
       hier?.entferne();
+      for (const gruppe of bestand.values()) for (const m of gruppe) m.dispose();
       for (const w of wegwerfen) w.dispose();
       karte?.gruppe.traverse((o) => {
         o.geometry?.dispose();

@@ -15,6 +15,9 @@ import {
   HOLZSTOSS,
   MAUER,
   NEBENWEGE,
+  LANDWEGE,
+  X,
+  Y,
   STAETTE,
   UEBERGANG,
   UMLAND,
@@ -31,7 +34,7 @@ import { TORSTAND } from '../mikdash/tore.js';
 import { bergboden } from '../mikdash/masse.js';
 import { GOLDM, LEUCHT, SILBER, WASSER, BRONZE } from '../mikdash/stoffe.js';
 
-const { sin, cos, min, max, abs, PI, sqrt, floor, ceil } = Math,
+const { sin, cos, min, max, abs, PI, sqrt, floor, ceil, hypot } = Math,
   H = HEILIG / 2;
 
 // ---------- Aus dem Mikdash übernommen ----------
@@ -391,18 +394,93 @@ export function strassen() {
     }
     lang(min(s * 82, s * 83.4), max(s * 82, s * 83.4), 6.4, DUNKEL, 130);
   }
-  for (const [x0, y0, x1, y1] of NEBENWEGE) {
-    const uebers = x0 === x1 && BRUECKEN.some((b) => b.x === x0 && (b.y - y0) * (b.y - y1) < 0);
-    band(x0, y0, x1, y1, -24, 24, 4.2, neben, uebers ? 60 : 1500, wegboden);
-    for (const s of [-1, 1]) band(x0, y0, x1, y1, min(s * 13, s * 18), max(s * 13, s * 18), 4.6, rad, uebers ? 60 : 1500, wegboden); // prettier-ignore
+  // Zwischen den Knicken des Höhenrasters ist jede Fahrbahnhälfte eben. Alle drei
+  // Beläge derselben Straße teilen ihre Stützstellen, auch beim schrägen Anstieg.
+  const mitten = [],
+    asphalt = farbe('#757679'),
+    bankett = farbe('#c0b59b'),
+    erde = farbe('#be9c71'),
+    strich = farbe('#eee3bd');
+  function landband(ax, ay, bx, by, breite, alt) {
+    const dx = bx - ax,
+      dy = by - ay,
+      d = hypot(dx, dy),
+      ux = dx / d,
+      uy = dy / d;
+    const werte = [0, 1];
+    const teile = (A, v, l) => {
+      if (l)
+        for (const t of A) {
+          const u = (t - v) / l;
+          if (u > 0 && u < 1) werte.push(u);
+        }
+    };
+    teile(X, ax, dx);
+    teile(Y, ay, dy);
+    if (alt && dx === 0)
+      for (const b of BRUECKEN)
+        if (b.x === ax && b.y > min(ay, by) && b.y < max(ay, by))
+          for (const s of [-1, 1]) for (let i = 0; i <= 10; i++) werte.push((b.y + s * (b.l - 13 * i) - ay) / dy);
+    werte.sort((a, b) => a - b);
+    const schnitt = [...werte];
+    for (let i = 1; i < werte.length; i++) {
+      const lo = werte[i - 1],
+        hi = werte[i],
+        m = (lo + hi) / 2,
+        x = ax + dx * m,
+        y = ay + dy * m,
+        ix = X.findIndex((a) => a > x),
+        iy = Y.findIndex((a) => a > y);
+      if (ix <= 0 || iy <= 0) continue;
+      const rx = X[ix] - X[ix - 1],
+        ry = Y[iy] - Y[iy - 1],
+        t = m + (1 - (x - X[ix - 1]) / rx - (y - Y[iy - 1]) / ry) / (dx / rx + dy / ry);
+      if (t > lo + 1e-6 && t < hi - 1e-6) schnitt.push(t);
+    }
+    schnitt.sort((a, b) => a - b);
+    const r = breite / 2,
+      hoehe = alt ? wegboden : boden;
+    for (let i = 1; i < schnitt.length; i++) {
+      const a = schnitt[i - 1],
+        b = schnitt[i];
+      if ((b - a) * d < 0.00001) continue;
+      const punkt = (k, q, z) => {
+        const x = ax + dx * k - uy * q,
+          y = ay + dy * k + ux * q;
+        return [x, y, hoehe(x, y) + z];
+      };
+      const spur = (links, rechts, ton, z) =>
+        f.viereck(punkt(a, rechts, z), punkt(b, rechts, z), punkt(b, links, z), punkt(a, links, z), ton);
+      const z = alt ? 0.34 : 0.16;
+      if (breite >= 7)
+        for (const k of [a, b]) {
+          const [x, y, h] = punkt(k, 0, 1);
+          mitten.push(x, h, y);
+        }
+      if (breite < 14) spur(-r, r, breite < 8 ? bankett : erde, z);
+      else {
+        const innen = alt ? 13 : r - 1.6;
+        spur(-innen, innen, asphalt, z);
+        for (const s of [-1, 1]) {
+          const ab = alt ? 18 : r;
+          spur(min(s * innen, s * ab), max(s * innen, s * ab), alt ? rad : bankett, z);
+          if (alt) spur(min(s * ab, s * r), max(s * ab, s * r), neben, z);
+        }
+        if (breite >= 22) spur(-0.15, 0.15, strich, z + 0.07);
+      }
+    }
   }
+  for (const linie of NEBENWEGE) landband(...linie, 48, true);
+  for (const linie of LANDWEGE) landband(...linie, false);
   // Die Halle der Bahn oben am Schiloach: offen, das Dach trägt Tafeln
   const B = BAHNHOF,
     hB = boden(B.x, B.y);
   f.quader({ x: B.x, y: B.y + 40, l: 150, t: 110 }, hB - 30, hB + 5, rand);
   for (const x of [-60, -20, 20, 60]) for (const y of [0, 40, 80]) f.walze([B.x + x, B.y + y, hB + 5], [B.x + x, B.y + y, hB + 23], 1, 0.8, SIMS, 8); // prettier-ignore
   f.quader({ x: B.x, y: B.y + 40, l: 144, t: 104 }, hB + 23, hB + 25, SIMS, { dach: farbe('#22364f') });
-  return f.fertig();
+  const netz = f.fertig();
+  netz.userData.mitten = mitten;
+  return netz;
 }
 export function bruecken() {
   const f = new Form();
@@ -490,5 +568,253 @@ export function parkgruen(plan) {
         baum(x, y, 11 + ((i * 3 + k) % 6), (i + k) % 2 ? blatt : blatt2);
       }
   });
+  return f.fertig();
+}
+
+// Entwürfe im Freiland. Die Formen entstehen einmal je Standort, relativ zu dessen Hofmitte.
+export function landgut(art) {
+  const f = new Form();
+  const [stein, hell, kante, holz, schatten, glas, metall, dach, pv, wasser, erde, gruen, kupfer, stahl, korn] = [
+    '#d4ba91',
+    '#f1e4ca',
+    '#ae8962',
+    '#765039',
+    '#423528',
+    '#41606a',
+    '#283e42',
+    '#e7d8be',
+    '#293f5a',
+    '#53a6a4',
+    '#b78e61',
+    '#688256',
+    '#9f5a32',
+    '#bec7c4',
+    '#d6ae61',
+  ].map(farbe);
+  const block = (x, y, l, t, h, z, c, oben = c, w = 0) => f.quader({ x, y, l, t, w }, h, z, c, { dach: oben }),
+    saeule = (x, y, r, h, z, c, r2 = r, n = 12) => f.walze([x, y, h], [x, y, z], r, r2, c, n),
+    balken = (a, b, r, c) => f.walze(a, b, r, r, c, 8),
+    hof = (x, y, l, t, c, z = 0.17) => block(x, y, l, t, -1, z, c),
+    sonne = (x, y, l, t, z) => {
+      for (let i = -l / 2 + 2; i < l / 2; i += 4)
+        for (let j = -t / 2 + 1.6; j < t / 2; j += 3.2) block(x + i, y + j, 3.8, 3, z, z + 0.28, pv);
+    };
+  // Tragwerk, Geschossbänder und hinter den Lamellen zurückgesetzte Verglasung
+  const fluegel = (x, y, l, t, etagen, material = stein) => {
+    const h = etagen * 8;
+    block(x, y, l, t, 0, h, material, dach);
+    for (let i = 0; i < etagen; i++) {
+      const z = 8 * i;
+      for (const s of [-1, 1]) {
+        const v = y + s * (t / 2 + 0.1);
+        block(x, v, l - 3, 0.3, z + 1.1, z + 6.6, glas);
+        for (let q = x - l / 2 + 1.5; q < x + l / 2; q += 3.2)
+          block(q, v + s * 0.32, 0.27, 0.82, z + 0.7, z + 7.3, holz);
+        block(x, v, l + 0.6, 1.3, z + 6.7, z + 7.2, hell);
+        for (let j = y - t / 2 + 3; j < y + t / 2 - 1; j += 4) {
+          block(x + s * (l / 2 + 0.1), j, 0.4, 2.4, z + 1.8, z + 6.3, glas);
+          block(x + s * (l / 2 + 0.3), j, 0.7, 2.8, z + 6.2, z + 6.5, kante);
+        }
+      }
+      block(x, y, l + 2, t + 2, z + 7.5, z + 8, kante, hell);
+    }
+    for (const s of [-1, 1]) block(x, y + (s * t) / 2, l, 0.45, h, h + 0.95, hell);
+    sonne(x, y, l - 6, t - 5, h);
+  };
+  const gang = (x, y, l, t, h, saeulen = false) => {
+    const n = Math.round(l / 7);
+    for (let i = 0; i <= n; i++) {
+      const u = x - l / 2 + (i * l) / n;
+      if (saeulen) {
+        saeule(u, y, 0.87, 0, h, hell, 0.7);
+        saeule(u, y, 1.18, 0, 0.8, kante);
+        saeule(u, y, 1, h - 1, h, stein, 1.25);
+      } else block(u, y, 0.55, 0.55, 0, h, holz);
+    }
+    block(x, y, l + 2, 0.85, h, h + 0.65, saeulen ? hell : holz);
+    for (let i = -l / 2; i <= l / 2; i += 1.35) block(x + i, y, 0.32, t, h + 0.66, h + 1.1, holz);
+  };
+  const becken = (x, y, l, t) => {
+    block(x, y, l + 1.8, t + 1.8, 0, 0.56, hell);
+    block(x, y, l, t, 0.56, 0.63, wasser);
+    for (let i = 0; i < 13; i++)
+      block(x + l * 0.32 * sin(i * 31), y + t * 0.4 * cos(i * 65), l * 0.11, 0.08, 0.635, 0.65, stahl);
+  };
+  const ruecke = (x, y, l, t, h) => {
+    block(x, y, l + 1, t + 1, h, h + 0.45, schatten);
+    for (let j = -t / 2; j <= t / 2; j += 1.3) block(x, y + j, l + 1, 0.7, h + 0.4, h + 0.8, kupfer);
+  };
+  const randsaum = (x, y, l, t) => {
+    block(x, y, l, t, 0, 0.5, stein);
+    block(x, y, l - 0.8, t - 0.8, 0.5, 0.95, gruen);
+    for (let i = 0; i < max(l, t) / 2; i++)
+      f.kugel([x + (l > t ? 2 * i - l / 2 : 0), y + (l > t ? 0 : 2 * i - t / 2), 1], 1.2 + 0.22 * sin(i), gruen, 5);
+  };
+  // Zufahrt und Vorplatz; im Norden der Kohanim nur ein Wanderweg mit Kalkbänken
+  if (art === 'hain') {
+    hof(0, 66, 5, 65, erde);
+    for (let i = 0; i < 34; i++) {
+      const x = 44 * sin(7 * i) + Math.sign(sin(7 * i)) * 16,
+        y = 57 * cos(5 * i);
+      for (let j = 0; j < 3; j++) {
+        const r = 4 + (i % 6) - j * 0.94;
+        f.walze(
+          [x + j * 0.7, y, j * 1.13 - 1.2],
+          [x + j * 0.7 + 0.4, y + 0.6, j * 1.13 + 0.7 + 0.49 * cos(i)],
+          r + 1,
+          r - 0.6,
+          j % 2 ? stein : kante,
+          6 + (i % 4),
+        );
+      }
+    }
+    return f.fertig();
+  }
+  const amt = art === 'regierung',
+    privat = art === 'residenz';
+  hof(0, 72, amt ? 20 : 11, 54, amt ? hell : erde, 0.12);
+  if (amt) {
+    // Empfangshof, Ratssaal unter einem gefalteten Oberlicht, zwei Verwaltungsflügel
+    hof(0, 0, 234, 184, stein);
+    for (let s of [-1, 1]) {
+      fluegel(78 * s, -6, 36, 125, 2, hell);
+      fluegel(72 * s, -64, 58, 25, 2);
+      for (let j = -55; j < 57; j += 8) saeule(53 * s, j, 0.86, 0, 14, hell, 0.74);
+      block(55 * s, 0, 9, 121, 14, 15.2, hell);
+      becken(29 * s, 43, 26, 49);
+      randsaum(48 * s, 43, 3, 56);
+      for (let j = 0; j < 4; j++) saeule(51 * s, 21 + 15 * j, 2.4, 0.15, 0.27, erde);
+      randsaum(104 * s, -5, 4, 125);
+      for (let j = -38; j <= 40; j += 13) block(s * 78, j, 40, 1.4, 16.3, 17.1, kante);
+    }
+    fluegel(0, -40, 106, 42, 3, hell);
+    block(0, -28, 34, 26, 0, 23, glas);
+    for (let i = -5; i <= 5; i++) block(i * 3, -14.5, 0.4, 1, 0, 22, kupfer);
+    for (let i = 0; i < 7; i++) block(0, -6 + i * 1.34, 86 + 2 * i, 14, 0, 0.42 + (6 - i) * 0.37, hell);
+    gang(0, -8, 94, 18, 21, true);
+    block(0, -8, 100, 19, 21.5, 23, hell);
+    for (let i = 0; i < 3; i++)
+      saeule(0, -39, 23 - i * 2, 24 + i * 2, 26 + i * 2, i === 1 ? glas : hell, 22 - i * 2, 32);
+    saeule(0, -39, 17, 30, 34, glas, 9, 32);
+    for (let i = 0; i < 24; i++) {
+      const a = (PI * i) / 12;
+      balken([17 * cos(a), -39 + 17 * sin(a), 30], [9 * cos(a), -39 + 9 * sin(a), 34.2], 0.18, kupfer);
+    }
+    saeule(0, -39, 9.3, 34, 34.45, kupfer, 9.3, 32);
+    for (let k = -3; k <= 3; k++) block(k * 3.1, 45, 0.26, 83, 0.18, 0.21, kante);
+    for (let y = 10; y <= 90; y += 4) block(0, y, 22, 0.13, 0.18, 0.21, kante);
+    for (const x of [-14, 14])
+      for (let y = 17; y < 85; y += 13) {
+        saeule(x, y, 0.4, 0, 3.2, metall);
+        saeule(x, y, 0.5, 3.2, 4.15, hell);
+      }
+  } else if (privat) {
+    // Ein niedriger Patio mit schattigen Loggien und getrennten Schlaf- und Wohnflügeln
+    hof(0, -6, 145, 124, kante);
+    hof(0, 0, 78, 79, hell, 0.22);
+    fluegel(0, -36, 116, 22, 1, hell);
+    fluegel(-43, -3, 19, 53, 1, hell);
+    fluegel(43, -3, 19, 53, 1, stein);
+    fluegel(-13, -42, 54, 18, 2, hell);
+    for (const s of [-1, 1]) {
+      ruecke(s * 43, 0, 22, 54, 8.2);
+      for (let i = -22; i < 26; i += 6) saeule(s * 27, i, 0.5, 0, 7.3, stein);
+      block(s * 30, 0, 8, 50, 7.2, 8, holz, kupfer);
+      block(s * 37, 42, 60, 1.6, 0, 4.3, stein, hell);
+      randsaum(s * 35, 46, 46, 3);
+      block(s * 8, 42, 2.5, 2.5, 0, 7.8, hell);
+      for (let q = -40; q < 42; q += 8) block(s * 65, q, 1.6, 8, 0, 4.4, stein, hell);
+    }
+    gang(0, -18, 54, 13, 7);
+    becken(12, 7, 17, 29);
+    randsaum(-4, 7, 2, 30);
+    gang(-16, 9, 15, 20, 5);
+    block(-16, 9, 16, 20, 5.9, 6.1, holz);
+    block(-16, 9, 8, 4, 0, 1.5, stein, hell);
+    for (let j = -2; j <= 2; j++) block(-16 + j * 1.45, 12, 0.9, 0.9, 0.2, 1.05, holz);
+    for (let i = 0; i < 7; i++) block(0, 41 + i, 14, 1, 0, 0.6, hell);
+  } else {
+    hof(0, 0, 124, 111, erde);
+    hof(0, 14, 105, 66, stein, 0.24);
+    fluegel(-9, -32, 75, 20, 1, hell);
+    gang(-8, -14, 72, 15, 7);
+    for (const s of [-1, 1]) {
+      block(39 * s, -11, 1, 22, 0, 7.6, holz);
+      block(39 * s, -11, 1.4, 22, 7.6, 8, stein);
+    }
+    // Rampe für elektrische Lieferfahrzeuge, Schatten- und Solardach
+    for (const x of [30, 51]) for (const y of [15, 40]) saeule(x, y, 0.34, 0, 8, metall);
+    block(40, 27, 26, 29, 8, 8.5, holz);
+    sonne(40, 27, 24, 27, 8.6);
+    for (const x of [31, 36]) {
+      block(x, 15, 1.6, 1.4, 0, 3.5, metall);
+      block(x, 15.8, 1, 0.25, 1.8, 3, glas);
+    }
+    if (art === 'kelter') {
+      // Gillo: Tretfläche, Klärgrube und Sammelbecken, hier mit zeitgenössischer Kelterei daneben.
+      for (const [x, y, l, t, fuellung] of [
+        [-16, 3, 26, 25, erde],
+        [-16, 22, 6, 9, kupfer],
+        [-16, 35, 16, 12, farbe('#702e3b')],
+      ]) {
+        block(x, y, l, t, 0, 1.35, hell);
+        block(x, y, l - 2, t - 2, 1.35, 1.41, fuellung);
+        for (const s of [-1, 1]) block(x + (s * l) / 2, y, 1.25, t, 1.3, 2.2, kante, hell);
+        for (const s of [-1, 1])
+          for (const a of [-1, 1]) block(x + a * (l / 4 + 0.5), y + (s * t) / 2, l / 2 - 1, 1, 1.3, 2.2, kante, hell);
+      }
+      for (const y of [16.5, 27.5]) block(-16, y, 1.3, 4, 1.36, 1.44, kupfer);
+      for (const x of [7, 17]) {
+        saeule(x, 5, 4.3, 0, 1.4, stein);
+        saeule(x, 5, 3.5, 1.4, 5.2, holz);
+        for (const z of [1.7, 4.9]) saeule(x, 5, 3.6, z, z + 0.38, metall);
+        for (const s of [-1, 1]) block(x + s * 4, 5, 0.65, 1, 0, 9, holz);
+        block(x, 5, 10, 1, 8.6, 9.6, holz);
+        saeule(x, 5, 0.42, 5, 10, metall);
+        balken([x - 3, 5, 10], [x + 3, 5, 10], 0.27, holz);
+      }
+      for (let j = 0; j < 5; j++)
+        for (let k = 0; k < 2; k++) {
+          const x = 3 + j * 4.4,
+            y = 26 + k * 9;
+          balken([x, y, 2.3], [x, y + 5, 2.3], 2, holz);
+          for (const u of [1, 4]) balken([x, y + u, 2.3], [x, y + u + 0.3, 2.3], 2.08, metall);
+        }
+    } else if (art === 'kornmuehle') {
+      saeule(-16, 17, 22, 0.2, 0.4, korn, 22, 40);
+      for (const x of [-33, -16, 1]) {
+        saeule(x, -44, 7.6, 0, 23, stahl, 7.6, 24);
+        saeule(x, -44, 7.7, 23, 27, metall, 0.8, 24);
+        for (let z = 3; z < 23; z += 3) saeule(x, -44, 7.75, z, z + 0.23, metall, 7.75, 24);
+      }
+      for (const x of [-17, 3]) {
+        saeule(x, 7, 4, 0, 1.6, kante);
+        saeule(x, 7, 3.65, 1.65, 3, hell);
+        saeule(x, 7, 0.6, 3, 4, holz);
+      }
+      for (let k = 0; k < 5; k++)
+        for (let j = 0; j < 4; j++) block(10 + k * 3.2, 18 + j * 4, 3, 3.8, 0, 2 + (j % 3) * 1.8, korn);
+    } else if (art === 'oelmuehle') {
+      saeule(-13, 10, 10, 0, 1.5, kante, 10, 24);
+      saeule(-13, 10, 9, 1.5, 1.7, stein, 9, 24);
+      for (const x of [-19, -10]) f.walze([x, 10, 5.3], [x + 3, 10, 5.3], 3.7, 3.7, hell, 24);
+      saeule(-13, 10, 0.5, 0, 9, holz);
+      balken([-23, 10, 5.3], [-3, 10, 5.3], 0.47, holz);
+      for (const x of [6, 14, 22]) {
+        saeule(x, 3, 3.2, 0, 9, stahl);
+        saeule(x, 3, 3.25, 9, 10, metall, 1);
+      }
+    } else {
+      becken(-18, 12, 31, 32);
+      for (const x of [14, 22]) saeule(x, 5, 3.6, 0, 11, stahl);
+    }
+    for (let j = 0; j < 8; j++) {
+      const x = -43 + (j % 2) * 4.4,
+        y = 8 + floor(j / 2) * 5;
+      block(x, y, 4, 4, 0, 2.6, holz);
+      for (let k = 0; k < 7; k++)
+        f.kugel([x + sin(k * 5), y + cos(k * 3), 2.6], 0.56, art === 'kelter' ? farbe('#543456') : gruen, 6);
+    }
+  }
   return f.fertig();
 }
