@@ -31,7 +31,7 @@ await Promise.all(
     await s.addInitScript(() => localStorage.setItem('minhal_3d_karte', 'offen'));
     try {
       await s.goto(adresse);
-      await s.waitForSelector('.ob-karte .ge-wahl', { timeout: 60000 });
+      await s.waitForSelector('.ob-karte .ge-wahl', { timeout: 90000 });
       // Geprüft wird der Text; das Bild dahinter darf stehen.
       await s.evaluate(async () => {
         const [{ DREI }, { setCountryScope }, { sim }, { zeigeMikdashOrt }] = await Promise.all([

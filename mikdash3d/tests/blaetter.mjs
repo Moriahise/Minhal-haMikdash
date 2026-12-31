@@ -33,7 +33,8 @@ await Promise.all(
     try {
       // Aus der Adresse
       await s.goto(`${adresse}&blatt=chatat`);
-      await s.waitForSelector('.db-ablauf');
+      // Das erste Laden dauert auf einem Rechner ohne Grafikkarte lange
+      await s.waitForSelector('.db-ablauf', { timeout: 90000 });
       // Hinter dem Blatt muss hier kein Bild entstehen.
       await s.evaluate(async () => {
         const { DREI } = await import('/src/scene/mesh3d.js');
@@ -93,7 +94,14 @@ await Promise.all(
       await s.locator('.db header .db-knopf').last().click();
       pruefe(!(await s.locator('.db').evaluate((d) => d.open)), `${wo}: das Kreuz schließt nicht`);
     } catch (e) {
-      pruefe(false, `${wo}: ${e.message.split('\n')[0]}`);
+      pruefe(
+        false,
+        `${wo}: ${e.stack
+          .split('\n')
+          .filter((z) => !/node_modules|Call log/.test(z))
+          .slice(0, 4)
+          .join(' ')}`,
+      );
     }
   }),
 );
