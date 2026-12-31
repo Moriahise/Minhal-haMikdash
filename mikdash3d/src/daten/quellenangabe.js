@@ -31,6 +31,7 @@ const MISCHNA = {
   Mikvaot: ['Mikwaot'],
   Negaim: ['Negaim'],
   Parah: ['Para'],
+  Peah: ['Pea'],
   Pesachim: ['Pessachim', 'Pesachim'],
   'Rosh Hashanah': ['Rosch HaSchana', 'Rosh HaShana'],
   Sanhedrin: ['Sanhedrin'],
@@ -123,6 +124,7 @@ const RAMBAM = {
   'Sabbatical Year and the Jubilee': ['Schmita', 'Schmita weJowel'],
   'Prayer and the Priestly Blessing': ['Tefilla'],
   Neighbors: ['Schechenim'],
+  'Damages to Property': ['Niskei Mamon'],
 };
 const ARUCH = {
   'Orach Chayim': ['Orach Chajim'],

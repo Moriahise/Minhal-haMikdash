@@ -285,7 +285,8 @@ export function suche(von, nach, mittel) {
     if (d > min(weit[kb.a] + B.s, weit[kb.b] + kb.l - B.s)) break;
     for (const k of knoten[n].an) {
       const q = kanten[k];
-      if (erlaubt(q, mittel))
+      // Über den Berg des Hauses geht nur, wer dorthin will oder von dort kommt
+      if (erlaubt(q, mittel) && (hinauf || q.art !== 'heilig'))
         rein(q.a === n ? q.b : q.a, d + q.l * (q.art === 'steil' && mittel === 'fuss' ? 1.4 : 1), k);
     }
   }
@@ -343,9 +344,16 @@ export function linie(teile, mittel) {
       q.push([a[0] + d0[0] * t, a[1] + d0[1] * t]);
     } else if (eben > 0 && hypot(a[0] - b[0], a[1] - b[1]) < 1.5) q.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
     else {
-      // Spurwechsel: schräg hinüber statt mit einem Sprung
-      const z = min(hypot(roh[i][1][0] - P[0], roh[i][1][1] - P[1]) * 0.45, 3 * hypot(a[0] - b[0], a[1] - b[1]));
-      q.push(a, [b[0] + d1[0] * z, b[1] + d1[1] * z]);
+      // Spurwechsel: schräg hinüber statt mit einem Sprung, und zwar auf der breiteren der beiden Straßen
+      const quer = 3 * hypot(a[0] - b[0], a[1] - b[1]),
+        lang = ([u, v]) => hypot(v[0] - u[0], v[1] - u[1]) * 0.45;
+      if (eben > 0 && roh[i - 1][2] > roh[i][2]) {
+        const z = min(lang(roh[i - 1]), quer);
+        q.push([a[0] - d0[0] * z, a[1] - d0[1] * z], b);
+      } else {
+        const z = min(lang(roh[i]), quer);
+        q.push(a, [b[0] + d1[0] * z, b[1] + d1[1] * z]);
+      }
     }
   }
   q.push(neben(roh.at(-1)[1], richt(roh.at(-1)), roh.at(-1)[2]));
@@ -438,7 +446,7 @@ export function aufStrasse(x, y, rand = 2.2) {
         const [a, b] = [p[i - 1], p[i]],
           l = hypot(b[0] - a[0], b[1] - a[1]),
           drin = new Set();
-        for (let s = 0; s <= l + 200; s += 200)
+        for (let s = 0; s <= l + 80; s += 80)
           for (const u of [-1, 0, 1])
             for (const v of [-1, 0, 1]) {
               const k = min(1, s / l);

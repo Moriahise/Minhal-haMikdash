@@ -304,6 +304,20 @@ h3.kj-gruppe + h4.kj-gruppe {
   font-weight: 400;
   text-align: left;
 }
+@media (max-width: 480px) {
+  /* Vier Knöpfe nebeneinander: Der Ort in der Mitte soll zu lesen bleiben */
+  .kj-leiste {
+    gap: 6px;
+  }
+  .kj-leiste .ob-knopf {
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 15px;
+  }
+  .kj-leiste .ob-pfeil:not(.kj-ort)::after {
+    display: none;
+  }
+}
 @media (max-width: 700px) {
   .kj-karte {
     max-height: 46%;

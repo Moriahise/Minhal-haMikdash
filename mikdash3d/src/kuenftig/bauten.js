@@ -9,6 +9,7 @@ import {
   BAHNHOF,
   BERGTORE,
   BRUECKEN,
+  RAMPE,
   FREI,
   HALLE,
   HAUPTWEG,
@@ -434,7 +435,8 @@ export function strassen() {
     if (alt && dx === 0)
       for (const b of BRUECKEN)
         if (b.x === ax && b.y > min(ay, by) && b.y < max(ay, by))
-          for (const s of [-1, 1]) for (let i = 0; i <= 10; i++) werte.push((b.y + s * (b.l - 13 * i) - ay) / dy);
+          for (const s of [-1, 1])
+            for (let i = 0; i <= 10; i++) werte.push((b.y + s * (b.l - (RAMPE / 10) * i) - ay) / dy);
     werte.sort((a, b) => a - b);
     const schnitt = [...werte];
     for (let i = 1; i < werte.length; i++) {

@@ -191,7 +191,7 @@ export function uferversatz(lauf, s) {
   let a = 14;
   for (const b of BRUECKEN) {
     const d = abs(b.x - lauf * (H + s));
-    if (d < 400) a = max(a, 14 + 156 * weich((400 - d) / 300));
+    if (d < 400) a = max(a, 14 + 236 * weich((400 - d) / 300));
   }
   return a;
 }
@@ -488,12 +488,16 @@ export const NEBENWEGE = [
     return [KOHENSTRASSE, ...y].slice(0, -1).map((a, i) => [x, a - (i ? FELD / 2 : 0), x, y[i] + FELD / 2]);
   }),
 ];
-/** Brücken, wo eine Straße den Strom kreuzt */
+/**
+ * Brücken, wo eine Straße den Strom kreuzt. Boote fahren hier keine (Joma 77b), darum genügt eine flache Brücke, und ihre
+ * Rampen sind für Bus und Rad nicht zu steil.
+ */
+export const RAMPE = 215;
 export const BRUECKEN = KOHENSPALTEN.map((x) => {
   const [seite, s] = [Math.sign(x), abs(x) - H],
     [, y] = strommitte(s, seite),
-    l = strombreite(s, seite) + 150;
-  return { x, y, l, h: 44, unten: landboden(x, y) };
+    l = strombreite(s, seite) + RAMPE + 15;
+  return { x, y, l, h: 18, unten: landboden(x, y) };
 });
 /** Höhe der Straße: Boden, auf Brücken ein flacher Bogen */
 export function wegboden(x, y) {
@@ -501,7 +505,7 @@ export function wegboden(x, y) {
   if (damm !== null) return max(damm, boden(x, y) + wegdamm(x, y));
   if (abs(x) < HAUPTWEG.breit / 2 + 4 && wegdamm(x, y)) return boden(x, y) + wegdamm(x, y);
   for (const b of BRUECKEN)
-    if (abs(x - b.x) < 30 && abs(y - b.y) < b.l) return b.unten + b.h * weich((b.l - abs(y - b.y)) / 130);
+    if (abs(x - b.x) < 30 && abs(y - b.y) < b.l) return b.unten + b.h * weich((b.l - abs(y - b.y)) / RAMPE);
   return boden(x, y);
 }
 
