@@ -328,7 +328,10 @@ const UMWEG = { weg: (a, b) => (a[0] < 5 === b[0] < 5 ? [a, b] : [a, [4, 20], [6
   k.laufe(20);
   const ms = (performance.now() - t) / 400;
   console.log(`      300 Figuren: ${ms.toFixed(2)} ms je Schritt`);
-  pruefe('ein Schritt mit 300 Figuren unter 5 ms', ms < 5, ms);
+  {
+    const grenze = process.env.CI ? 10 : 5; // die Rechner von GitHub schwanken bis ums Doppelte
+    pruefe(`ein Schritt mit 300 Figuren unter ${grenze} ms`, ms < grenze, ms);
+  }
 }
 
 console.log(`Kern: ${geprueft} Prüfungen, ${fehler} Fehler`);

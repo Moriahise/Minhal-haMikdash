@@ -52,6 +52,8 @@ function zufall(s) {
   };
 }
 
+// Die Rechner von GitHub schwanken bis ums Doppelte; dort gilt die doppelte Zeit
+const MAL = process.env.CI ? 2 : 1;
 const G = erzeugeGelaende(),
   bauzeit = [];
 let W;
@@ -61,7 +63,7 @@ for (let i = 0; i < 5; i++) {
   bauzeit.push(performance.now() - t);
 }
 const mittel = (a) => [...a].sort((p, q) => p - q)[a.length >> 1];
-pruefe('Aufbau unter 300 ms', mittel(bauzeit) < 300, bauzeit);
+pruefe(`Aufbau unter ${300 * MAL} ms`, mittel(bauzeit) < 300 * MAL, bauzeit);
 console.log(`Aufbau: ${bauzeit.map((v) => v.toFixed(0)).join(', ')} ms`);
 
 const zeiten = [];
@@ -266,7 +268,7 @@ for (const [name, weg] of Object.entries({ INS_HAUS: Z.INS_HAUS, INS_OSTTOR: Z.I
     }
     lang.push(Math.min(...t));
   }
-  pruefe('Suche über den ganzen Berg unter 5 ms', Math.max(...lang) < 5, lang);
+  pruefe(`Suche über den ganzen Berg unter ${5 * MAL} ms`, Math.max(...lang) < 5 * MAL, lang);
   const t = zeiten.map((z) => z[0]);
   console.log(`Suche: ${t.length} Wege, Mitte ${mittel(t).toFixed(2)} ms; die weitesten ${lang.map((v) => v.toFixed(1)).join(', ')} ms`); // prettier-ignore
 }

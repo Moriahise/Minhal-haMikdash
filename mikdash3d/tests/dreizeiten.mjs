@@ -26,7 +26,9 @@ await Promise.all(
     ['Telefon quer', { viewport: { width: 740, height: 360 }, hasTouch: true, isMobile: true }],
   ].map(async ([wo, optionen]) => {
     const s = await (await browser.newContext(optionen)).newPage();
-    s.setDefaultTimeout(20000);
+    // Ohne Grafikkarte steht jede Seite beim ersten Aufbau lange still, zu dritt schon auf schnellen Rechnern über 20 s
+    s.setDefaultTimeout(90000);
+    let stelle = 'Aufbau';
     s.on('pageerror', (e) => maengel.push(`${wo}: Skriptfehler ${e.message}`));
     await s.addInitScript(() => localStorage.setItem('minhal_3d_karte', 'offen'));
     try {
@@ -75,6 +77,7 @@ await Promise.all(
       for (const [thema, id] of Object.entries(ZUM_THEMA)) {
         const b = BLATT.get(id),
           imBild = bildzeit(thema);
+        stelle = thema;
         await s.evaluate((t) => P.setCountryScope(t), thema);
         await ruhig();
         const anfang = await karte();
@@ -162,7 +165,7 @@ await Promise.all(
     } catch (e) {
       pruefe(
         false,
-        `${wo}: ${e.stack
+        `${wo}, ${stelle}: ${e.stack
           .split('\n')
           .filter((z) => !/node_modules|Call log/.test(z))
           .slice(0, 4)
