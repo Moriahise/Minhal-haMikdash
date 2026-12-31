@@ -676,7 +676,7 @@ if (process.env.NUR !== 'rechnen') {
     if (!unten) {
       await p.goto(URL_NEU + '?ansicht=kuenftig&ort=strom');
       await p.waitForSelector('.kj[data-fertig]');
-      await knopf('zu Fuß folgen');
+      await knopf('Zu Fuß nach Osten');
       await titel('Der Strom beginnt');
       pruefe((await ist()).zuFuss, n + 'am Anfang des Stroms steht man gleich zu Fuß');
       await knopf('Tausend Ellen messen');
