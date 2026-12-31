@@ -1021,14 +1021,17 @@ if (process.env.NUR !== 'rechnen') {
   // Ohne Grafikkarte rechnet der Prozessor jedes Bild. Die Städte kommen darum nach den beiden Teilen zu Jerusalem an die
   // Reihe; zu dritt dauerte allein das Öffnen auf GitHub schon einmal länger als eine Minute.
   const [staedte, ...jerusalem] = teile;
-  const nur = process.env.NUR;
-  // NUR=stadt, staedte, karte, strom, reise oder bahn: nur dieser Teil
-  if (!nur || nur === 'stadt') await Promise.all(jerusalem.map((teil) => teil()));
-  if (!nur || nur === 'staedte') await staedte();
-  if (!nur || ['staedte', 'karte'].includes(nur)) await Promise.all([karte('Karte PC: ', PC), karte('Karte Telefon: ', TELEFON)]); // prettier-ignore
-  if (!nur || nur === 'strom') await Promise.all([strom('Strom Telefon: ', TELEFON, false), strom('Strom PC: ', PC, true)]); // prettier-ignore
-  if (!nur || nur === 'reise') await Promise.all([reisen('Reise PC: ', PC, true), reisen('Reise Telefon: ', TELEFON, false)]); // prettier-ignore
-  if (!nur || nur === 'bahn') await Promise.all([landbahn('Bahn PC: ', PC, true), landbahn('Bahn Telefon: ', TELEFON, false)]); // prettier-ignore
+  // NUR=stadt, staedte, karte, strom, reise oder bahn: nur dieser Teil; mehrere mit Komma
+  const TEILE = ['stadt', 'staedte', 'karte', 'strom', 'reise', 'bahn'],
+    nur = process.env.NUR ? process.env.NUR.split(',') : TEILE,
+    fremd = nur.filter((n) => !TEILE.includes(n));
+  if (fremd.length) throw new Error(`NUR=${fremd}: diesen Teil gibt es nicht (rechnen, ${TEILE.join(', ')})`);
+  if (nur.includes('stadt')) await Promise.all(jerusalem.map((teil) => teil()));
+  if (nur.includes('staedte')) await staedte();
+  if (nur.includes('staedte') || nur.includes('karte')) await Promise.all([karte('Karte PC: ', PC), karte('Karte Telefon: ', TELEFON)]); // prettier-ignore
+  if (nur.includes('strom')) await Promise.all([strom('Strom Telefon: ', TELEFON, false), strom('Strom PC: ', PC, true)]); // prettier-ignore
+  if (nur.includes('reise')) await Promise.all([reisen('Reise PC: ', PC, true), reisen('Reise Telefon: ', TELEFON, false)]); // prettier-ignore
+  if (nur.includes('bahn')) await Promise.all([landbahn('Bahn PC: ', PC, true), landbahn('Bahn Telefon: ', TELEFON, false)]); // prettier-ignore
   await browser.close();
 }
 console.log(fehler.length ? `\n${fehler.length} Fehler` : '\nAlles in Ordnung');

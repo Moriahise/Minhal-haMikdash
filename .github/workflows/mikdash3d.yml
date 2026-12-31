@@ -89,10 +89,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pruefung: ["rahmen menue erklaerung ort leistung geraete", "betrachten gemeinsam", "blaetter dreizeiten", kuenftig, erleben, themen, ablauf]
-    env:
-      # nur für »ablauf«; »erleben« liest NUR auch und übersprang damit alle seine Teile
-      NUR: ${{ matrix.pruefung == 'ablauf' && 'stufen' || '' }}
+        # name@teile führt nur diese Teile aus (NUR); »kuenftig« läuft geteilt, am Stück dauert es länger als dreißig Minuten
+        pruefung: ["rahmen menue erklaerung ort leistung geraete", "betrachten gemeinsam", "blaetter dreizeiten", "kuenftig@stadt,staedte", "kuenftig@strom,reise,bahn", erleben, themen, ablauf@stufen]
     defaults:
       run:
         working-directory: mikdash3d
@@ -113,7 +111,10 @@ jobs:
         run: |
           PRUEFUNG=1 npx vite --host 127.0.0.1 --port 5199 --strictPort &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:5199/ >/dev/null && break; sleep 1; done
-          for p in ${{ matrix.pruefung }}; do npm run test:$p; done
+          for p in ${{ matrix.pruefung }}; do
+            case $p in *@*) export NUR=${p#*@} ;; *) export NUR= ;; esac
+            npm run test:${p%@*}
+          done
 
   veroeffentlichen:
     needs: bauen
