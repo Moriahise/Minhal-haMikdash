@@ -228,6 +228,26 @@ def test_gelaende_der_muendung_fuehrt_vom_westrand_ins_salzmeer():
     assert x0 < -2000 < x1 and boden(x1, y1) <= kopf["wasser"] < boden(x0, y0)   # endet an der Wasserlinie
 
 
+def test_bahn_verbindet_die_hauptstaedte():
+    """Die Strecke ist lückenlos und flach, hält in zwölf Anteilen und Jerusalem und meidet das Land der Kohanim (48,14)."""
+    import zlib
+    from pathlib import Path
+
+    from staedtebau import bahn
+
+    roh = zlib.decompress((Path(__file__).parents[1] / "blaupause/data/land/bahn.hoehe").read_bytes())
+    i = roh.index(b"\n")
+    kopf, n = json.loads(roh[:i]), json.loads(roh[:i])["n"]
+    x, y, h = np.cumsum(np.frombuffer(roh, "<i4", 3 * n, i + 1).reshape(3, n).astype(np.int64), axis=1)
+    kacheln = len(kopf["kacheln"]) * kopf["block"] ** 2
+    assert len(roh) == i + 1 + 12 * n + 3 * kacheln
+    schritte = np.hypot(np.diff(x), np.diff(y))
+    assert abs(schritte - kopf["schritt"]).max() < 2          # Meter
+    assert (np.abs(np.diff(h)) / 10 / kopf["schritt"]).max() < 0.036
+    assert len(kopf["halte"]) == 13 and len({f["stamm"] for f in kopf["felder"]}) == 12 == len(kopf["sonne"])
+    assert not bahn._im(x / 1000, y / 1000, bahn.KODESCH, 0).any()
+
+
 def test_lauf_des_wassers_meidet_den_huegel():
     from staedtebau import land
 

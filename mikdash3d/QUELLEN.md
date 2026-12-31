@@ -961,3 +961,34 @@ Karte des Landes, `?ansicht=kuenftig&ort=land`. Texte in [`src/kuenftig/landkart
 
 Vier dieser Städte liegen heute im Libanon oder in Ägypten. Der Entwurf folgt nur der Weissagung und sagt nichts über Staaten, Eigentum oder
 Status. Regenmengen der neuen Orte sind geschätzt. Baurecht ist nirgends geprüft.
+
+## Bahn zwischen den Hauptstädten
+
+| Was man sieht                                                 | Stelle                                                                     |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Gerade Bahn durch Berg und Tal                                | Jeschajahu 40:3–4; Raschi: der Weg der Heimkehrenden, Radak: ein Gleichnis |
+| Die Strecke meidet das Land der Kohanim und Leviim            | Jecheskel 48:14                                                            |
+| Bahnhöfe außerhalb des freien Raums der Städte                | Arachin 9:8; Rambam Schmita weJowel 13:4–5                                 |
+| Am Schabbat steht der Zug                                     | Dewarim 5:14; Schulchan Aruch Orach Chajim 249:1                           |
+| Die Ecke des Feldes bleibt stehen, mehr als ein Sechzigstel   | Wajikra 23:22; Pea 1:2–3; Schabbat 23a                                     |
+| Rinder im Tal, Schafe und Ziegen nur in Wald und Wildnis      | Bawa Kamma 7:7; 79b; Rambam Niskei Mamon 5:2                               |
+| Zählen durch die enge Tür, jedes zehnte Tier mit rotem Strich | Bechorot 9:7; Rambam Bechorot 7:1                                          |
+
+**Annahme:** Verlauf, Tempo und Bahnhöfe, Lage der Felder und Sonnenfelder. Von einer Bahn spricht Jeschajahu nicht. Der Verlauf ist auf
+dem Gelände von heute gerechnet und nimmt keine Rücksicht auf heutige Orte.
+
+## Frei unterwegs in der Hebe
+
+| Was man sieht                                                  | Stelle                                              |
+| -------------------------------------------------------------- | --------------------------------------------------- |
+| Die andere Hälfte des Stroms läuft nach Westen zum großen Meer | Secharja 14:8 mit Raschi und Radak; Jecheskel 47:20 |
+| Reisen im Wagen nach Jerusalem                                 | Jeschajahu 66:20 mit Raschi und Radak               |
+| Gebahnte Straße ohne Steine                                    | Jeschajahu 62:10                                    |
+| Zu Fuß vom Schiloach hinauf                                    | Chagiga 1:1; Tehillim 122:2                         |
+| Kein Fahrzeug auf dem Berg, ohne Stab, Schuhe und Geldgürtel   | Berachot 9:5; Rambam Beit HaBechira 7:2             |
+| Der Berg ist keine Abkürzung; Wege führen außen herum          | Berachot 9:5; Rambam Beit HaBechira 7:2             |
+| Am Schabbat ruhen alle Fahrzeuge                               | Dewarim 5:14                                        |
+| Zu Fuß höchstens 2.000 Ellen über den Ort hinaus               | Eruvin 4:8; Rambam Schabbat 27:1–2                  |
+
+**Annahme:** Lauf und Breite des westlichen Stroms, Küste, alle Straßen, Haltestellen, Geschwindigkeiten und die Bergstraße. Einige
+Landstraßen folgen dem Gelände und sind mit bis zu 24 % noch steiler, als man sie bauen würde.

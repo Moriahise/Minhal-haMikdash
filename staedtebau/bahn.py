@@ -92,6 +92,8 @@ def halbmesser(p):
     u, v = b - a, c - b
     kreuz = np.abs(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0])
     r = np.hypot(*u.T) * np.hypot(*v.T) * np.hypot(*(c - a).T) / np.maximum(2 * kreuz, 1e-9)
+    # Wo die Strecke auf sich selbst zurückläuft, liegen a und c aufeinander: keine Gerade, sondern die engste Kurve
+    r = np.where((u * v).sum(1) < 0, 0, r)
     return np.pad(np.minimum(r * 1000, 99000), k, mode="edge")
 
 
@@ -161,6 +163,20 @@ def _weg(graph, form, a, b):
     return weg[::-1]
 
 
+def _meidet(graph, zug, a, xx, yy):
+    """Derselbe Graph, aber der Weg, auf dem die Bahn in den Bahnhof a gekommen ist, kostet ein Vielfaches: Der Zug soll
+    durch den Bahnhof fahren und nicht darin wenden."""
+    from scipy import sparse
+    from scipy.spatial import cKDTree
+    if len(zug) < 2:
+        return graph
+    q = _neu(np.asarray(zug, float), ZELLE)[-int(9 / ZELLE):]
+    nah = cKDTree(q).query(np.stack([xx, yy], -1), distance_upper_bound=2.4)[0] < 2.4
+    nah &= np.hypot(xx - a[0], yy - a[1]) > 0.7
+    k = sparse.diags(np.where(nah, 6.0, 1.0).ravel())
+    return (k @ graph @ k).tocsr()
+
+
 def staedte(wurzel: Path) -> list[dict]:
     """Die zwölf Hauptstädte von Norden nach Süden, dazwischen Jerusalem"""
     aus = []
@@ -202,7 +218,7 @@ def rechnen(wurzel: Path, hoch, decke):
         if a == JERUSALEM or b == JERUSALEM:
             stueck = [a, b]
         else:
-            stueck = [a] + [(float(bx[j]), float(by[i])) for i, j in _weg(graph, z.shape, zelle(a), zelle(b))][1:-1] + [b]
+            stueck = [a] + [(float(bx[j]), float(by[i])) for i, j in _weg(_meidet(graph, zug, a, xx, yy), z.shape, zelle(a), zelle(b))][1:-1] + [b]
         zug += stueck if not zug else stueck[1:]
     p = bogen(zug, [o["halt"] for o in orte], [(o["x"], o["y"], o["r"] + STAEDTISCH) for o in orte if o["r"]])
     g = np.array([_lesen(hoch, 1200, np.array([x]), np.array([y]), 1)[0, 0] for x, y in p])
@@ -224,8 +240,8 @@ def rand(stamm: str) -> tuple[float, float]:
 
 
 def sonnenfelder(o: dict, p, hoch, decke, orte) -> list[list[float]]:
-    """Kacheln von 500 m für den Strom eines Anteils: kahles Land oder Weide, eben, nahe an der Bahn. Nie Acker, Wald,
-    Wasser oder der freie Raum einer Stadt (Rambam, Schmita 13,4-5)."""
+    """Kacheln von 500 m für den Strom eines Anteils: kahles Land oder Weide, eben, nahe an der Bahn. Höchstens ein
+    Viertel einer Kachel ist Acker, Wald oder Wasser; nie der freie Raum einer Stadt (Rambam, Schmita 13,4-5)."""
     from scipy import ndimage as ndi
     from scipy.spatial import cKDTree
     a = 0.5

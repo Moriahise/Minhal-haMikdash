@@ -1,7 +1,7 @@
 // Künftiges Jerusalem und das Land: Maße nach Jecheskel 45 und 48, Bauregeln, Verkehr, Energie (Node) und die Ansicht
 // (Browser). Aufruf: npm run dev (Port 5199) in einem Fenster, dann: npm run test:kuenftig. NUR=rechnen lässt den Browser weg,
 // NUR=staedte prüft im Browser nur die Städte und die Karte des Landes, NUR=karte nur die Karte, NUR=strom nur den Strom,
-// NUR=reise nur Bahn, Bus, Wagen, Rad und Wege, NUR=stadt nur Jerusalem und die Hebe.
+// NUR=reise nur Bahn, Bus, Wagen, Rad und Wege, NUR=bahn nur die Bahn zwischen den Hauptstädten, NUR=stadt nur Jerusalem und die Hebe.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -13,6 +13,7 @@ import { BERG, SCHILOACH, STRASSE } from '../src/mikdash/masse.js';
 import * as L from '../src/kuenftig/land.js';
 import { BLICKE, FUSS, MAUER, STUFE, VORGABEN } from '../src/kuenftig/karten.js';
 import * as F from '../src/kuenftig/fluss.js';
+import * as BAHN from '../src/kuenftig/bahn.js';
 import * as WEG from '../src/kuenftig/hebewege.js';
 import * as ORT from '../src/kuenftig/ort.js';
 import { blickImOrt, punkteAusPlan } from '../src/kuenftig/ortkarten.js';
@@ -418,6 +419,43 @@ for (const { id, name } of L.STAEDTE) {
   }
 }
 
+// ---------- Bahn zwischen den Hauptstädten (8.5 c) ----------
+{
+  const B = BAHN.erzeugeBahn(await BAHN.entpackeBahn(readFileSync(new URL('../../blaupause/data/land/bahn.hoehe', import.meta.url))), () => 0), // prettier-ignore
+    staedte = B.halte.filter((h) => h.art === 'stadt'),
+    felder = B.halte.filter((h) => h.art === 'feld'),
+    stamm = (l) => new Set(l.map((h) => h.stamm).filter(Boolean)).size;
+  pruefe(staedte.length === 13 && stamm(staedte) === 12 && felder.length === 12 && stamm(felder) === 12, 'die Bahn hält in zwölf Hauptstädten und Jerusalem, dazu auf einem Feld in jedem Anteil'); // prettier-ignore
+  let [steil, eng, imLand] = [0, Infinity, 0];
+  const S = 100 / 0.48;
+  for (let s = S; s < B.LAENGE - S; s += S) {
+    const [a, o, c] = [B.ort(s - S), B.ort(s), B.ort(s + S)],
+      flaeche = abs((o.x - a.x) * (c.y - a.y) - (o.y - a.y) * (c.x - a.x));
+    steil = max(steil, abs(c.h - a.h) / (2 * S));
+    if (flaeche > 1) eng = min(eng, (S * S * 2 * S * 0.48) / (2 * flaeche));
+    // Land der Kohanim und Leviim: von ihrem Nordrand bis zum Streifen der Stadt
+    const y = o.y + M.HAUS.y;
+    if (abs(o.x) < M.STREIFEN / 2 && y > M.NORDRAND.kohanim && y < M.NORDRAND.stadt) imLand++;
+  }
+  pruefe(steil < 0.036 && eng > 250, `flach und mit weiten Bögen: höchstens ${(steil * 100).toFixed(1)} %, engster Bogen ${Math.round(eng)} m`); // prettier-ignore
+  pruefe(!imLand, `die Bahn fährt um das Land der Kohanim und Leviim herum (48:14) (${imLand})`);
+  const zug = { s: staedte[0].s, v: 0 };
+  let zeit = 0;
+  while (!B.fahre(zug, staedte[1].s, 0.5) && zeit < 4000) zeit += 0.5;
+  pruefe(zug.s === staedte[1].s && abs(zeit - B.dauer(staedte[0].s, staedte[1].s)) < 60, `der Zug hält genau am nächsten Bahnhof (${Math.round(zeit / 60)} Minuten)`); // prettier-ignore
+  const { ecke, ...K } = BAHN.HOF.korn;
+  pruefe(60 * ecke.a * ecke.b >= (K.a1 - K.a0) * (K.b1 - K.b0), 'die Ecke ist mehr als der sechzigste Teil des Feldes (Pea 1:2)'); // prettier-ignore
+  for (const { stamm: s } of felder) {
+    const hof = BAHN.erzeugeHof(B, s),
+      n = hof.tiere.length,
+      gezaehlt = hof.herde(0, n * BAHN.ZAEHLT + 5),
+      ruhe = hof.leute(0, { schabbat: true }).length;
+    if (gezaehlt.filter((q) => q.rot).length !== Math.floor(n / 10) || ruhe >= hof.leute(0).length || (hof.flur.herde === 'schaf') !== hof.tiere.some((q) => q.ziege)) pruefe(false, `Feld in ${s}: jedes zehnte Tier rot, am Schabbat ruht die Arbeit`); // prettier-ignore
+  }
+  pruefe(true, 'jedes zehnte Tier trägt den roten Strich (Bechorot 9:7), am Schabbat ruht die Arbeit');
+  pruefe(B.sonne.length > 100 && B.sonne.filter((q) => [0, 1, 4].includes(B.klasse(q.x, q.y))).length < B.sonne.length * 0.05, `${B.sonne.length} Sonnenfelder auf kargem Land und Weide, nicht auf Äckern`); // prettier-ignore
+}
+
 // ---------- Reisen in der Hebe (8.5 d) ----------
 {
   const { ZIELE, MITTEL, plane } = WEG,
@@ -687,6 +725,136 @@ if (process.env.NUR !== 'rechnen') {
     }
     await p.close();
   };
+  const offen = async (n, optionen, ort) => {
+    const p = await browser.newPage(optionen),
+      finger = !!optionen.hasTouch,
+      tippe = (l) => (finger ? l.tap() : l.click());
+    p.setDefaultTimeout(90000);
+    p.on('pageerror', (e) => pruefe(false, n + e.message));
+    p.on('console', (m) => m.type() === 'error' && /shader|webgl|three/i.test(m.text()) && pruefe(false, n + m.text()));
+    await p.goto(URL_NEU + '?ansicht=kuenftig&ort=' + ort);
+    await p.waitForSelector('.kj[data-fertig]');
+    const feld = p.locator('.ob-menue:not([hidden])');
+    return {
+      p,
+      tippe,
+      feld,
+      knopf: (text) => tippe(p.locator('.kj-weiter button', { hasText: text }).first()),
+      titel: (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent.startsWith(q), t),
+      meldung: (t) => p.waitForFunction((q) => { const e = document.querySelector('.kj-pegel'); return !e.hidden && e.textContent.includes(q); }, t), // prettier-ignore
+      /** Im Menü »Reise« ein Mittel und dann ein Ziel wählen */
+      reise: async (mittel, ziel) => {
+        if (!(await feld.locator('.kj-mittel').count()))
+          await tippe(p.locator('.kj-leiste button', { hasText: /^Reise$/ }));
+        await tippe(feld.locator('.kj-mittel button', { hasText: mittel }));
+        if (ziel) await tippe(feld.locator('button', { hasText: ziel }).first());
+      },
+      ist: () => p.evaluate(async () => { const { geher, stand, reise } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return { ...geher, ...stand, reise: reise.laeuft && reise.lage() }; }), // prettier-ignore
+    };
+  };
+  /** Fahren, gehen und selbst lenken in der Hebe: auf dem PC mit Bahn und Bus, auf dem Telefon mit Rad, Schabbat und Strand */
+  const reisen = async (n, optionen, unten) => {
+    const { p, tippe, feld, knopf, titel, meldung, reise, ist } = await offen(
+      n,
+      optionen,
+      unten ? 'fuss' : 'west-quelle',
+    );
+    if (unten) {
+      await reise('Bahn', 'Schiloach');
+      await titel('Zur Bahn: Schiloach');
+      await p.waitForFunction(() => document.querySelector('.kj-titel').textContent.startsWith('Bahn: Schiloach'));
+      const a = await ist();
+      await meldung('km/h');
+      await p.waitForFunction(async (y) => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.reise.lage().rest < y - 0.05, a.reise.rest); // prettier-ignore
+      pruefe((await ist()).reise.mittel === 'bahn', n + 'zu Fuß zum Bahnsteig, dann fährt die Bahn los');
+      await knopf('Von außen ansehen');
+      await p.locator('.kj-weiter button', { hasText: 'Wieder einsteigen' }).waitFor();
+      pruefe((await ist()).reise.aussen, n + 'von außen sieht man den eigenen Zug');
+      await knopf('Gleich dort sein');
+      await meldung('Angekommen');
+      const s = await ist();
+      pruefe(!s.reise && s.zuFuss && s.dort, n + 'angekommen am Schiloach, zu Fuß');
+      await knopf('Zu Fuß hinauf zum Haus');
+      await meldung('zu Fuß');
+      await p.waitForFunction(async (y) => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.geher.y < y - 40, s.y); // prettier-ignore
+      await knopf('Gleich dort sein');
+      await meldung('Angekommen');
+      const oben = await ist();
+      pruefe(hypot(oben.x - M.HAUS.x, oben.y - M.HAUS.y) < 1500, n + 'vom Schiloach zu Fuß hinauf vor das Haus');
+      await reise('Autobus', 'Mitte der Stadt');
+      await titel('Zum Autobus');
+      await knopf('Hier stehen bleiben');
+      pruefe(!(await ist()).reise, n + 'unterwegs kann man stehen bleiben');
+    } else {
+      await titel('Der Strom nach Westen');
+      const vier = await p.locator('.kj-leiste button').evaluateAll((l) => l.every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.height >= 44; })); // prettier-ignore
+      pruefe(vier && (await p.locator('.kj-leiste button').count()) === 4, n + 'vier Knöpfe passen nebeneinander');
+      await reise('Fahrrad', 'Strand am Mittelmeer');
+      await meldung('km/h');
+      pruefe((await ist()).reise.mittel === 'rad', n + 'mit dem Rad am Strom nach Westen');
+      await knopf('Gleich dort sein');
+      await titel('Am Mittelmeer');
+      const s = await ist();
+      pruefe(s.x < -121000 && H.stromtiefe(s.x, s.y) === 0, n + 'am Strand des Mittelmeers, trocken');
+      await reise('Fahrrad', 'Frei losfahren');
+      await titel('Fahrrad: Du lenkst');
+      const a = await ist(),
+        los = await p.locator('.kj-gang button', { hasText: 'Fahren' }).boundingBox();
+      await p.mouse.move(los.x + los.width / 2, los.y + los.height / 2);
+      await p.mouse.down();
+      await p.waitForFunction(async ([x, y]) => { const { geher: g } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return Math.hypot(g.x - x, g.y - y) > 20; }, [a.x, a.y]); // prettier-ignore
+      await p.mouse.up();
+      pruefe(true, n + 'selbst lenken, mit dem Finger auf »Fahren«');
+      await knopf('Aussteigen');
+      await tippe(p.locator('.kj-leiste button', { hasText: /^Mehr$/ }));
+      await tippe(feld.locator('button', { hasText: 'Schabbat' }).first());
+      await p.keyboard.press('Escape');
+      await tippe(p.locator('.kj-leiste button', { hasText: /^Reise$/ }));
+      const zu = await feld.locator('.kj-mittel button').evaluateAll((l) => l.filter((e) => e.disabled).length);
+      pruefe(zu === 6, n + 'am Schabbat ruhen alle Fahrzeuge, nur zu Fuß geht es weiter');
+    }
+    await p.close();
+  };
+  /** Die Bahn zwischen den Hauptstädten: einsteigen, fahren, auf dem Feld aussteigen, ernten und zählen */
+  const landbahn = async (n, optionen, feldhalt) => {
+    const { p, knopf, titel, meldung } = await offen(n, optionen, 'bahn'),
+      lage = () => p.evaluate(async () => { const { bahn } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene, { modus, halt, ziel, v, ernte, gezaehlt, tiere } = bahn.lage(); return { modus, halt: halt?.id, ziel: ziel?.id, v, ernte, gezaehlt, tiere }; }), // prettier-ignore
+      vor = (s) =>
+        p.evaluate(async (t) => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.bahn.vor(t), s);
+    await titel('Mit der Bahn');
+    const start = await lage();
+    await knopf('Nach ');
+    await meldung('km/h');
+    const unterwegs = await lage();
+    pruefe(unterwegs.ziel && unterwegs.ziel !== start.halt, n + 'der Zug fährt zur nächsten Hauptstadt');
+    await knopf('Von außen ansehen');
+    pruefe((await lage()).modus === 'aussen', n + 'der Zug von außen');
+    if (feldhalt) {
+      // Von Jerusalem aus liegt erst hinter dem nächsten Bahnhof ein Feld an der Strecke
+      const feld = () => p.evaluate(async () => !!(await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.bahn.feldVoraus()); // prettier-ignore
+      for (let i = 0; i < 3 && !(await feld()); i++) {
+        await vor(1e5);
+        await p.locator('.kj-weiter button', { hasText: 'Aussteigen:' }).waitFor();
+        await knopf('Nach ');
+      }
+      await knopf('Auf dem Feld in');
+      await vor(1e5);
+      await knopf('Aussteigen aufs Feld');
+      await titel('Feld');
+      await knopf('Feld ernten');
+      await vor(200);
+      pruefe((await lage()).ernte === 1, n + 'das Feld ist geerntet, die Ecke bleibt stehen');
+      await knopf('Herde zählen');
+      await vor(120);
+      const z = await lage();
+      pruefe(z.gezaehlt === z.tiere && z.tiere > 20, `${n}${z.gezaehlt} Tiere gezählt`);
+    } else {
+      await vor(1e5);
+      const da = await lage();
+      pruefe(da.halt === unterwegs.ziel && !da.v, n + 'er hält am Bahnhof ' + da.halt);
+    }
+    await p.close();
+  };
   const PC = { viewport: { width: 1280, height: 800 } },
     TELEFON = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
   const teile = [
@@ -830,11 +998,13 @@ if (process.env.NUR !== 'rechnen') {
   // Reihe; zu dritt dauerte allein das Öffnen auf GitHub schon einmal länger als eine Minute.
   const [staedte, ...jerusalem] = teile;
   const nur = process.env.NUR;
-  // NUR=stadt, staedte, karte oder strom: nur dieser Teil
+  // NUR=stadt, staedte, karte, strom, reise oder bahn: nur dieser Teil
   if (!nur || nur === 'stadt') await Promise.all(jerusalem.map((teil) => teil()));
   if (!nur || nur === 'staedte') await staedte();
   if (!nur || ['staedte', 'karte'].includes(nur)) await Promise.all([karte('Karte PC: ', PC), karte('Karte Telefon: ', TELEFON)]); // prettier-ignore
   if (!nur || nur === 'strom') await Promise.all([strom('Strom Telefon: ', TELEFON, false), strom('Strom PC: ', PC, true)]); // prettier-ignore
+  if (!nur || nur === 'reise') await Promise.all([reisen('Reise PC: ', PC, true), reisen('Reise Telefon: ', TELEFON, false)]); // prettier-ignore
+  if (!nur || nur === 'bahn') await Promise.all([landbahn('Bahn PC: ', PC, true), landbahn('Bahn Telefon: ', TELEFON, false)]); // prettier-ignore
   await browser.close();
 }
 console.log(fehler.length ? `\n${fehler.length} Fehler` : '\nAlles in Ordnung');
