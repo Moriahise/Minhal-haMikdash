@@ -16,7 +16,7 @@ const H = HEILIG / 2,
 /** v = Ellen je Sekunde in Wirklichkeit; darf = auf welchen Wegen; auge = Höhe der Augen über der Fahrbahn */
 const WAGEN = ['tor', 'ring', 'haupt', 'neben', 'land', 'berg', 'gasse'];
 export const MITTEL = {
-  fuss: { name: 'Zu Fuß', v: 3.1, darf: ['tor', 'ring', 'haupt', 'steil', 'neben', 'land', 'pfad', 'steg', 'gasse'], auge: 3.5, bremst: 9 }, // prettier-ignore
+  fuss: { name: 'Zu Fuß', v: 3.1, darf: ['tor', 'ring', 'haupt', 'steil', 'neben', 'land', 'pfad', 'steg', 'gasse', 'heilig'], auge: 3.5, bremst: 9 }, // prettier-ignore
   rad: { name: 'Fahrrad', v: 12.5, darf: ['tor', 'ring', 'haupt', 'neben', 'land', 'berg', 'pfad', 'gasse'], auge: 3.6, bremst: 4, selbst: true }, // prettier-ignore
   auto: { name: 'Auto', v: 52, darf: WAGEN, auge: 2.55, bremst: 6, selbst: true },
   taxi: { name: 'Taxi', v: 46, darf: WAGEN, auge: 2.6, bremst: 5 },
@@ -26,17 +26,8 @@ export const MITTEL = {
 };
 
 // ---------- Wege ----------
-const uferversatz = (lauf, s) => {
-  // An den Brücken weicht der Uferweg aus und quert die Straße dort, wo sie auf dem Boden liegt
-  let a = 14;
-  for (const b of HEBE.BRUECKEN) {
-    const d = abs(b.x - lauf * (H + s));
-    if (d < 400) a = max(a, 14 + 156 * HEBE.weich((400 - d) / 300));
-  }
-  return a;
-};
 /** Punkt auf dem Uferweg: s Ellen vor der Mauer; seite −1 = Norden, 1 = Süden; lauf 1 = Osten, −1 = Westen */
-export const amUferweg = (s, seite, lauf) => HEBE.amStrom(s, uferversatz(lauf, s), seite, lauf);
+export const amUferweg = (s, seite, lauf) => HEBE.amStrom(s, HEBE.uferversatz(lauf, s), seite, lauf);
 export const UFERENDE = { 1: 115000, '-1': 120300 };
 const uferweg = (seite, lauf) => {
   const p = [];
@@ -49,6 +40,8 @@ const M = [HAUS.x, HAUS.y],
   HOFPLATZ = [M[0], M[1] + 110], // vor den Höfen; weiter hinein führt das Mikdash
   VORFAHRT = HEBE.BERGSTRASSE.oben, // hier halten Busse und Wagen
   TEICH = [M[0] + 40, VERSATZ.weg.y + 1708];
+/** Am Mittelmeer, südlich der Mündung, einen Schritt vor dem Wasser */
+const STRAND = [-122060, amUferweg(UFERENDE[-1], 1, -1)[1] + 95];
 /** Wege nur für Fußgänger (steg) oder auch für Räder (pfad); alle werden gezeichnet, soweit nicht schon Pflaster liegt */
 export const PFADE = [
   ...[1, -1].flatMap((lauf) => [1, -1].map((seite) => ({ id: `ufer${lauf}${seite}`, art: 'pfad', w: 7, p: uferweg(seite, lauf) }))), // prettier-ignore
@@ -58,7 +51,10 @@ export const PFADE = [
     w: 9,
     p: [VORFAHRT, [95, -101915], [60, -101950], [60, -102095], [40, -102105], TEICH],
   },
-  { id: 'stufen', art: 'steg', w: 0, p: [TEICH, [40, M[1] + 110], HOFPLATZ] },
+  { id: 'aufgang', art: 'steg', w: 0, p: [TEICH, [40, M[1] + R]] },
+  // Auf dem Berg selbst: nur für den, der dorthin will. Als Abkürzung geht man nicht hinüber, man geht außen herum (Rambam,
+  // Beit HaBechira 7:2)
+  { id: 'stufen', art: 'heilig', w: 0, p: [[40, M[1] + R], [40, M[1] + 110], HOFPLATZ] }, // prettier-ignore
   {
     id: 'bahnsteig',
     art: 'steg',
@@ -70,12 +66,12 @@ export const PFADE = [
   },
   // Rund um den Berg im freien Raum; im Süden zu beiden Seiten hinab zum Vorplatz
   { id: 'ring', art: 'steg', w: 9, p: [[95, -101915], [330, -102050], [330, -102700], [250, M[1] + R], [R, M[1] + R], [R, M[1] - R], [-R, M[1] - R], [-R, M[1] + R], [-250, M[1] + R], [-330, -102700], [-330, -102050], [-95, -101915], [-60, -101950], [-60, -101990], [0, -101985]] }, // prettier-ignore
-  { id: 'kiponos', art: 'steg', w: 0, p: [[-R, ACHSE], [-H + 100, ACHSE], [-400, M[1] + 110], HOFPLATZ] },
-  { id: 'schuschan', art: 'steg', w: 0, p: [[R, ACHSE], [H - 100, ACHSE], [400, M[1] + 110], HOFPLATZ] },
+  { id: 'kiponos', art: 'heilig', w: 0, p: [[-R, ACHSE], [-H + 100, ACHSE], [-400, M[1] + 110], HOFPLATZ] },
+  { id: 'schuschan', art: 'heilig', w: 0, p: [[R, ACHSE], [H - 100, ACHSE], [400, M[1] + 110], HOFPLATZ] },
   { id: 'oelberg', art: 'steg', w: 7, p: [amUferweg(700, 1, 1), [2500, -104350], [3000, -104230], [3300, -104300]] },
   { id: 'uferzugang', art: 'pfad', w: 9, p: [[115600, -104900], amUferweg(UFERENDE[1], 1, 1)] },
-  { id: 'strandweg', art: 'pfad', w: 9, p: [[-120700, -104200], [-121500, amUferweg(UFERENDE[-1], 1, -1)[1] + 160]] }, // prettier-ignore
-  { id: 'meer', art: 'pfad', w: 7, p: [amUferweg(UFERENDE[-1], 1, -1), [-121500, amUferweg(UFERENDE[-1], 1, -1)[1] + 160]] }, // prettier-ignore
+  { id: 'strandweg', art: 'pfad', w: 9, p: [[-120700, -104200], amUferweg(UFERENDE[-1], 1, -1)] },
+  { id: 'meer', art: 'pfad', w: 7, p: [amUferweg(UFERENDE[-1], 1, -1), STRAND] },
 ];
 for (const q of PFADE)
   if (q.w)
@@ -211,12 +207,18 @@ export function anschluss([x, y], mittel) {
   });
   return beste;
 }
-/** Wie weit ist es von hier? Einmal gerechnet, dann für viele Ziele: gibt nach => Ellen (Infinity: kein Weg) */
-export function weiten(von, mittel) {
+/**
+ * Wie weit ist es von hier? Einmal gerechnet, dann für viele Ziele: gibt nach => { weg, zu } in Ellen; zu = was dabei zu Fuß zu
+ * gehen bleibt. null: Dafür taugt dieses Mittel nicht.
+ */
+export function weiten(start, mittel) {
+  const halte = { bahn: BAHNHOEFE, bus: HALTESTELLEN }[mittel],
+    ab = halte && haltBei(halte, start),
+    von = ab?.p ?? start,
+    oben = aufBerg(von);
   const { knoten, kanten } = wegenetz(),
     A = anschluss(von, mittel),
     weit = new Float64Array(knoten.length).fill(Infinity);
-  if (!A) return () => Infinity;
   const ka = kanten[A.n];
   let rand = new Set([ka.a, ka.b]);
   [weit[ka.a], weit[ka.b]] = [A.s, ka.l - A.s];
@@ -226,19 +228,27 @@ export function weiten(von, mittel) {
       for (const k of knoten[n].an) {
         const q = kanten[k],
           z = q.a === n ? q.b : q.a;
-        if (weit[n] + q.l < weit[z] - 0.01 && erlaubt(q, mittel)) ((weit[z] = weit[n] + q.l), neu.add(z));
+        if (weit[n] + q.l < weit[z] - 0.01 && erlaubt(q, mittel) && (oben || q.art !== 'heilig'))
+          ((weit[z] = weit[n] + q.l), neu.add(z));
       }
     rand = neu;
   }
-  return (nach) => {
-    const B = anschluss(nach, mittel),
-      kb = kanten[B.n];
-    if (B.n === A.n) return abs(A.s - B.s);
-    return min(weit[kb.a] + B.s, weit[kb.b] + kb.l - B.s);
+  return (ziel) => {
+    const an = halte && haltBei(halte, ziel);
+    if (halte && an === ab) return null;
+    const nach = an?.p ?? ziel,
+      B = anschluss(nach, mittel),
+      kb = kanten[B.n],
+      weg = B.n === A.n ? abs(A.s - B.s) : min(weit[kb.a] + B.s, weit[kb.b] + kb.l - B.s),
+      zu = hypot(start[0] - A.p[0], start[1] - A.p[1]) + hypot(ziel[0] - B.p[0], ziel[1] - B.p[1]);
+    if (weg === Infinity || (mittel !== 'fuss' && (weg < 200 || zu > ABWEG * hypot(start[0] - ziel[0], start[1] - ziel[1])))) return null; // prettier-ignore
+    return { weg, zu };
   };
 }
 /** Kürzester Weg im Netz: [{ p: [[x, y]…], art, w }] oder null */
+const aufBerg = ([x, y]) => max(abs(x - M[0]), abs(y - M[1])) < H + 8;
 export function suche(von, nach, mittel) {
+  const hinauf = aufBerg(von) || aufBerg(nach);
   const { knoten, kanten } = wegenetz(),
     [A, B] = [anschluss(von, mittel), anschluss(nach, mittel)];
   if (!A || !B) return null;
@@ -301,6 +311,8 @@ export function spur(art, w, mittel) {
   if (art === 'tor' || art === 'haupt') return mittel === 'bus' || mittel === 'shuttle' ? 24 : 15;
   return { ring: 5, neben: 6.5, berg: 5 }[art] ?? min(5, w / 4);
 }
+/** Geht man mehr als diesen Teil der Luftlinie zu Fuß, lohnt sich die Fahrt nicht */
+const ABWEG = 0.8;
 const SCHRITT = 8;
 /** Aus den Teilen des Weges eine glatte Linie auf der rechten Spur: { l, ort(s) → { x, y, w }, tempo(s) } */
 export function linie(teile, mittel) {
@@ -390,7 +402,7 @@ export function linie(teile, mittel) {
     ort(s) {
       const p = ort(s),
         [a, b] = [ort(s - zug / 2), ort(s + zug / 2)];
-      return { ...p, w: atan2(b[0] - a[0], -(b[1] - a[1])) };
+      return { ...p, w: atan2(b.x - a.x, a.y - b.y) };
     },
     /** So schnell darf man hier sein, damit man in Kurven und bis zum Halt bei bis rechtzeitig langsam wird */
     tempo(s, bis = l) {
@@ -404,7 +416,55 @@ export function linie(teile, mittel) {
 }
 /** Fahrzeit in Wirklichkeit, in Sekunden */
 export const dauer = (l, mittel) => l / (MITTEL[mittel].v * 0.92) + (mittel === 'fuss' ? 0 : 12);
+/** So stark gerafft, dass keine Fahrt länger als gut eine Minute dauert */
+export const RAFFUNG = { fuss: [1, 10, 40, 200], rad: [1, 10, 40, 100], sonst: [1, 10, 40] };
+export const raffungen = (mittel) => RAFFUNG[mittel] ?? RAFFUNG.sonst;
+export const raffung = (sekunden, mittel) =>
+  raffungen(mittel).find((r) => sekunden / r < 75) ?? raffungen(mittel).at(-1);
 export const kilometer = (l) => (l * ELLE) / 1000;
+
+// ---------- Selbst fahren ----------
+/** Halbe Breite der Fahrbahn ohne Rad- und Gehwege; wo nichts steht, gehört die ganze Straße den Wagen */
+const FAHRBAHN = { tor: 31.5, haupt: 31.5, ring: 13.2, neben: 15.2 };
+let faecher = null;
+/** Steht hier Pflaster für Wagen? Mit rand bleibt so viel Abstand zur Kante */
+export function aufStrasse(x, y, rand = 2.2) {
+  const G = 400;
+  if (!faecher) {
+    faecher = new Map();
+    for (const { p, art, w } of LINIEN) {
+      if (!WAGEN.includes(art)) continue;
+      for (let i = 1; i < p.length; i++) {
+        const [a, b] = [p[i - 1], p[i]],
+          l = hypot(b[0] - a[0], b[1] - a[1]),
+          drin = new Set();
+        for (let s = 0; s <= l + 200; s += 200)
+          for (const u of [-1, 0, 1])
+            for (const v of [-1, 0, 1]) {
+              const k = min(1, s / l);
+              drin.add(floor((a[0] + (b[0] - a[0]) * k + u * 60) / G) * 1e4 + floor((a[1] + (b[1] - a[1]) * k + v * 60) / G)); // prettier-ignore
+            }
+        for (const k of drin) {
+          if (!faecher.has(k)) faecher.set(k, []);
+          faecher.get(k).push([...a, ...b, FAHRBAHN[art] ?? w / 2]);
+        }
+      }
+    }
+  }
+  return (faecher.get(floor(x / G) * 1e4 + floor(y / G)) ?? []).some(([a, b, c, d, r]) => {
+    const [u, v] = [c - a, d - b],
+      t = min(1, max(0, ((x - a) * u + (y - b) * v) / (u * u + v * v)));
+    return hypot(x - a - t * u, y - b - t * v) <= r - rand;
+  });
+}
+/** Darf man hier mit diesem Mittel selbst fahren? Auf den Berg des Hauses geht man nur zu Fuß. */
+export function fahrbar(x, y, vx, vy, mittel) {
+  if (!HEBE.frei(x, y, vx, vy)) return false;
+  if (max(abs(x - M[0]), abs(y - M[1])) < H + 12) return false;
+  if (abs(x) < 330 && y < BAHNHOF.y - 45 && y > M[1]) return false; // vor den Toren und am Schiloach
+  if (HEBE.stromtiefe(x, y) > 0.6) return false;
+  return mittel === 'rad' || aufStrasse(x, y);
+}
 
 // ---------- Halte ----------
 /** Bahnhöfe der Bahn von den Toren durch die Stadt bis zum Schiloach */
@@ -424,7 +484,7 @@ export const HALTESTELLEN = [
   { id: 'mittelmeer', name: 'Strand am Mittelmeer', p: [-120700, -104200] },
   { id: 'uferost', name: 'Ostufer', p: [115600, -104900] },
   ...HEBE.STANDORTE.map(([art, [x, y]]) => ({ id: art + x, name: 'Landstraße', p: [x, y + 140] })),
-];
+].filter((h) => anschluss(h.p, 'bus').d < 60); // die Mühlen und Keltern abseits der Straßen haben keinen Halt
 const haltBei = (liste, [x, y]) => liste.reduce((a, b) => (hypot(b.p[0] - x, b.p[1] - y) < hypot(a.p[0] - x, a.p[1] - y) ? b : a)); // prettier-ignore
 
 // ---------- Ziele ----------
@@ -435,6 +495,7 @@ export const ZIELE = [
     id: 'haus',
     gruppe: 'Zum Haus hinauf',
     name: 'Auf den Berg, vor die Höfe',
+    blick: 'berg',
     fuss: [HOFPLATZ[0], HOFPLATZ[1] + 30, 0],
   },
   { id: 'quelle', gruppe: 'Zum Haus hinauf', name: 'Wo der Strom beginnt', fuss: [...amUferweg(60, 1, 1), -1.1] },
@@ -446,15 +507,17 @@ export const ZIELE = [
       quer = t.seite === 'ost' || t.seite === 'west';
     return { id: 'tor-' + t.id, gruppe: 'Jerusalem', name: 'Tor ' + t.name, fuss: quer ? [x, y + 43, t.seite === 'ost' ? PI / 2 : -PI / 2] : [x + 43, y, t.seite === 'nord' ? 0 : PI] }; // prettier-ignore
   }),
-  { id: 'mittelmeer', gruppe: 'Am Strom', name: 'Mittelmeer, wo der Strom mündet', fuss: [-121450, amUferweg(UFERENDE[-1], 1, -1)[1] + 150, -PI / 2] }, // prettier-ignore
+  { id: 'mittelmeer', gruppe: 'Am Strom', name: 'Strand am Mittelmeer', blick: 'west-meer', fuss: [...STRAND, -1.35] }, // prettier-ignore
   {
     id: 'uferwest',
     gruppe: 'Am Strom',
-    name: 'Westufer, zehn Meilen vor dem Berg',
+    name: 'Westufer',
+    blick: 'west-ufer',
     fuss: [...amUferweg(15000, 1, -1), -1.4],
   },
-  { id: 'uferost', gruppe: 'Am Strom', name: 'Ostufer, vor dem Abstieg zur Arawa', fuss: [...amUferweg(UFERENDE[1], 1, 1), PI / 2] }, // prettier-ignore
+  { id: 'uferost', gruppe: 'Am Strom', name: 'Ostufer vor der Arawa', fuss: [...amUferweg(UFERENDE[1], 1, 1), PI / 2] }, // prettier-ignore
 ];
+ZIELE.push({ id: 'quellewest', gruppe: 'Am Strom', name: 'Wo der Strom nach Westen beginnt', blick: 'west-quelle', fuss: [...amUferweg(70, 1, -1), -1.2] }); // prettier-ignore
 /** Orte aus den Ansichten, die einen Platz zum Gehen haben, kommen in karten.js dazu */
 export const dazu = (z) => ZIELE.some((q) => q.id === z.id) || ZIELE.push(z);
 
@@ -462,7 +525,7 @@ export const WANDERUNGEN = [
   { id: 'aufstieg', name: 'Vom Schiloach zum Haus', text: 'Die Stufen hinauf und durch das Chulda-Tor', mittel: ['fuss'], ueber: ['schiloach', 'haus'] }, // prettier-ignore
   { id: 'rundweg', name: 'Rund um den Berg', text: 'Im freien Raum vor der Mauer, mit Blick auf das Haus', mittel: ['fuss'], punkte: [[95, -101915], [R, M[1]], [0, M[1] - R], [-R, M[1]], [-95, -101915]], ende: 0 }, // prettier-ignore
   { id: 'oelberg', name: 'Auf den Ölberg', text: 'Am jungen Strom entlang und hinauf zur Aussicht', mittel: ['fuss'], ueber: ['quelle', 'aussicht'] }, // prettier-ignore
-  { id: 'strom-west', name: 'Am Strom zum Mittelmeer', text: 'Vom Berg bis an den Strand', mittel: ['fuss', 'rad'], ueber: ['uferwest0', 'mittelmeer'], punkte: [amUferweg(60, 1, -1), amUferweg(60000, 1, -1), amUferweg(UFERENDE[-1], 1, -1)], ende: -PI / 2 }, // prettier-ignore
+  { id: 'strom-west', name: 'Am Strom zum Mittelmeer', text: 'Vom Berg bis an den Strand', mittel: ['fuss', 'rad'], punkte: [amUferweg(60, 1, -1), amUferweg(60000, 1, -1), amUferweg(UFERENDE[-1], 1, -1)], ende: -PI / 2 }, // prettier-ignore
   { id: 'strom-ost', name: 'Am Strom nach Osten', text: 'Vom Berg bis vor den Abstieg zur Arawa', mittel: ['fuss', 'rad'], punkte: [amUferweg(60, 1, 1), amUferweg(60000, 1, 1), amUferweg(UFERENDE[1], 1, 1)], ende: PI / 2 }, // prettier-ignore
   { id: 'muehlen', name: 'Mühlen und Keltern', text: 'Rundfahrt über Landstraßen, Felder und Höfe', mittel: ['rad', 'fuss'], punkte: [[-34500, -34360], [-38900, -50300], [-53900, -41220], [-53900, -20320], [-38900, -5420], [-48000, -2860]], ende: 0 }, // prettier-ignore
   { id: 'leviim', name: 'Durch die Städte der Leviim', text: 'Auf der Straße zwischen den beiden Reihen', mittel: ['rad', 'fuss'], punkte: [[-37500, HEBE.LEVISTRASSE], [0, HEBE.LEVISTRASSE], [37500, HEBE.LEVISTRASSE]], ende: PI / 2 }, // prettier-ignore
@@ -545,7 +608,7 @@ export function plane(von, nach, mittel) {
   const gerade0 = hypot(von[0] - nach[0], von[1] - nach[1]),
     [s, e] = [fahrt.ort(0), fahrt.ort(fahrt.l)],
     zu = hypot(von[0] - s.x, von[1] - s.y) + hypot(nach[0] - e.x, nach[1] - e.y);
-  if (zu > gerade0 * 0.8) return null;
+  if (zu > gerade0 * ABWEG) return null;
   zuFuss(von, [s.x, s.y]);
   const halte = [];
   if (liste)

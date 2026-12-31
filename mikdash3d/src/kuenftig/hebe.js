@@ -186,6 +186,15 @@ export const amStrom = (s, a, seite = 1, lauf = 1) => {
 const amUebergang = (x, y) =>
   (x < UEBERGANG.x1 + 40 && x > UEBERGANG.x0 - 200 && abs(y - ACHSE) < 90) ||
   (x > STAETTE.x0 - 40 && x < STAETTE.x1 + 40 && y > STAETTE.y0 - 40 && y < STAETTE.y1 + 40);
+/** So weit neben dem Wasser geht der Uferweg. An den Brücken weicht er aus und quert die Straße dort, wo sie auf dem Boden liegt */
+export function uferversatz(lauf, s) {
+  let a = 14;
+  for (const b of BRUECKEN) {
+    const d = abs(b.x - lauf * (H + s));
+    if (d < 400) a = max(a, 14 + 156 * weich((400 - d) / 300));
+  }
+  return a;
+}
 /** Bäume an beiden Ufern (47:7), so weit man die Ellen misst; frei bleiben Übergang und Stätte */
 export const UFERBAEUME = uferbaeume({
   von: 60,
@@ -214,7 +223,12 @@ export function uferstueck(lauf, i) {
         reihen: 2,
         lauf: (s) => [...strommitte(s, lauf), 0],
         breite: (s) => strombreite(s, lauf),
-        frei: (x) => !BRUECKEN.some((b) => abs(b.x - x) < 44),
+        frei: (x, y) => {
+          if (!BRUECKEN.some((b) => abs(b.x - x) < 420)) return true;
+          // Der Uferweg bleibt frei, und unter der Brücke steht kein Baum
+          const s = abs(x) - H;
+          return !BRUECKEN.some((b) => abs(b.x - x) < 44) && abs(abs(y - strommitte(s, lauf)[1]) - strombreite(s, lauf) - uferversatz(lauf, s)) > 9; // prettier-ignore
+        },
       }),
     );
   }
@@ -484,14 +498,22 @@ export const BRUECKEN = KOHENSPALTEN.map((x) => {
 /** Höhe der Straße: Boden, auf Brücken ein flacher Bogen */
 export function wegboden(x, y) {
   const damm = bergstrasse(x, y);
-  if (damm !== null) return damm;
+  if (damm !== null) return max(damm, boden(x, y) + wegdamm(x, y));
+  if (abs(x) < HAUPTWEG.breit / 2 + 4 && wegdamm(x, y)) return boden(x, y) + wegdamm(x, y);
   for (const b of BRUECKEN)
     if (abs(x - b.x) < 30 && abs(y - b.y) < b.l) return b.unten + b.h * weich((b.l - abs(y - b.y)) / 130);
   return boden(x, y);
 }
 
-/** So hoch liegt der Belag des Hauptwegs über dem Boden */
-export const WEGHOCH = 0.6;
+/** So hoch liegt der Belag des Hauptwegs über dem Boden; an den Seiten und Enden läuft er aus */
+export const WEGHOCH = 1.3;
+export function wegdamm(x, y) {
+  const W = HAUPTWEG;
+  if (y > W.y0 || y < W.y1) return 0;
+  return (
+    WEGHOCH * min(1, max(0, (W.breit / 2 + 4 - abs(x - W.x)) / 4)) * weich((W.y0 - y) / 40) * weich((y - W.y1) / 25)
+  );
+}
 /** Bahnen und Wagen zwischen Stadt und Haus: [Art, Abstand von der Mitte, Lücke, Versatz, Ellen je Sekunde] */
 const LINIEN = [
   ['bahn', 5, 4200, 0, 42],
@@ -517,7 +539,7 @@ export function wegfahrt(t, x, y, r) {
           q = hin > 0 ? W.y0 - s : ende + s; // hin = nach Norden zum Haus
         if (abs(q - y) > r) continue;
         const dh = (boden(W.x, q - 20) - boden(W.x, q + 20)) / 40; // Anstieg nach Norden
-        aus.push({ art, x: W.x + weg * hin, y: q, h: boden(W.x, q) + WEGHOCH, w: hin > 0 ? -PI / 2 : PI / 2, steil: Math.atan(dh) * hin }); // prettier-ignore
+        aus.push({ art, x: W.x + weg * hin, y: q, h: boden(W.x, q) + WEGHOCH + 0.1, w: hin > 0 ? -PI / 2 : PI / 2, steil: Math.atan(dh) * hin }); // prettier-ignore
       }
     }
   }

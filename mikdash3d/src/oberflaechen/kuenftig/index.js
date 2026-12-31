@@ -9,6 +9,9 @@ import { BLAUPAUSE, BLICKE, FUSS, MAUER, STUFE, VORGABEN } from '../../kuenftig/
 import { blickImOrt, punkteAusPlan } from '../../kuenftig/ortkarten.js';
 import { STAEDTE, STAMM_VON } from '../../kuenftig/land.js';
 import { HEBEBLICK, naheBei } from '../../kuenftig/landkarten.js';
+import { MITTEL, SCHABBATWEG, WANDERUNGEN, ZIELE, ausserhalb, plane, planeWeg, raffungen, schabbatort } from '../../kuenftig/hebewege.js'; // prettier-ignore
+import { MITTELKARTE } from '../../kuenftig/reisekarten.js';
+import { reisemenue, strecke, wegpunkte } from './reisemenue.js';
 import { fruchtknopf } from '../../kuenftig/bahnkarten.js';
 import { HALT, REICHT } from '../../kuenftig/stromkarten.js';
 import { FELD, VIERTEL, ausViertel, bauart, bilanz, RICHTWERTE } from '../../kuenftig/plan.js';
@@ -82,9 +85,10 @@ async function baue() {
     ansicht = knopf('ob-pfeil', 'Ansicht'),
     ort = knopf('ob-pfeil kj-ort', ''),
     ortname = el('span', '', 'Ort'),
+    reiseknopf = knopf('ob-pfeil', 'Reise'),
     mehr = knopf('ob-pfeil', 'Mehr');
   ort.append(ortname);
-  leiste.append(ansicht, ort, mehr);
+  leiste.append(ansicht, ort, reiseknopf, mehr);
   const karte = el('section', 'kj-karte'),
     kopf = el('button', 'kj-kopf'),
     titel = el('span', 'kj-titel'),
@@ -122,7 +126,7 @@ async function baue() {
     szene = erzeugeSzene(flaeche, { klein, ruhig });
   warten.remove();
 
-  const wahl = { schabbat: false, nacht: false, mauer: true, grenzen: 'raschi', staedte: true, blick: 'stadt', raffung: 10, ...gemerkt() }; // prettier-ignore
+  const wahl = { schabbat: false, nacht: false, mauer: true, grenzen: 'raschi', staedte: true, blick: 'stadt', raffung: 10, mittel: 'bahn', ...gemerkt() }; // prettier-ignore
   const merke = () => {
     try {
       localStorage.setItem(SPEICHER, JSON.stringify(wahl));
@@ -135,6 +139,8 @@ async function baue() {
   function schreibe() {
     const b = blick(),
       fuss = szene.stand.zuFuss;
+    stelleGang();
+    if (szene.reise.laeuft) return schreibeReise();
     titel.textContent =
       fuss && !((b.gehen || b.bahn) && szene.stand.dort)
         ? szene.stand.dort
@@ -144,7 +150,7 @@ async function baue() {
     // Am Strom gehören Text und Knöpfe auch zu Fuß dazu: Man geht von Halt zu Halt
     const halt = (b.gehen || b.bahn) && fuss && szene.stand.dort;
     he.textContent = fuss && !halt ? '' : b.he;
-    weiter.replaceChildren(...(fuss && !halt ? [] : wege(b)));
+    weiter.replaceChildren(...(fuss && !szene.stand.dort ? [] : wege(b)));
     if (!fuss && !b.bahn) pegel.hidden = true;
     pegel.setAttribute('aria-live', b.bahn ? 'off' : 'polite');
     inhalt.replaceChildren(
@@ -164,8 +170,10 @@ async function baue() {
     kopf.classList.toggle('kj-zu', !offen);
     ortname.textContent = halt ? (b.kurz ?? b.name) : fuss ? 'Zu Fuß' : b.name;
     flaeche.setAttribute('aria-label', `${titel.textContent}. ${b.unterzeile}`);
-    gang.hidden = !fuss;
-    // Die Bildmitte liegt neben dem Textfeld, nicht dahinter. Zu Fuß bleibt sie in der Mitte.
+    rahme(fuss, halt);
+  }
+  /** Die Bildmitte liegt neben dem Textfeld, nicht dahinter. Zu Fuß bleibt sie in der Mitte. */
+  function rahme(fuss, halt) {
     const { width: kb, height: kh } = karte.getBoundingClientRect(),
       schmal = kb > innerWidth * 0.6;
     szene.ruecke(
@@ -185,14 +193,17 @@ async function baue() {
         reihe.append(k);
       };
     if (b.bahn) unterwegs(b, dazu);
-    for (const [text, id] of b.wege ?? []) dazu(text, () => reise(id));
+    for (const [text, id] of b.wege ?? [])
+      // Am Schabbat ruhen die Wagen
+      if (!wahl.schabbat || !id.startsWith('reise:') || id.endsWith(':fuss')) dazu(text, () => reise(id));
     if (b.stadt && STAMM_VON[b.stadt]) dazu('Zum Bahnhof', () => geh('bahn@' + b.stadt));
     if (b.stadt && STAMM_VON[b.stadt]) dazu('Anteil ' + STAMM_VON[b.stadt], () => geh('stamm-' + STAMM_VON[b.stadt].toLowerCase())); // prettier-ignore
     if (b.stadt || b.stamm || b.grenzorte || b.feld) dazu('Zur Karte des Landes', () => geh('land'));
     return [...(b.tipp ? [el('p', 'kj-tipp', b.tipp)] : []), ...(reihe.childElementCount ? [reihe] : [])];
   }
   kopf.onclick = () => {
-    offen = !offen;
+    if (szene.reise.laeuft) reiseoffen = !reiseoffen;
+    else offen = !offen;
     schreibe();
   };
   /** Die Stadt der Blaupause zu diesem Blick holen; null, wenn inzwischen etwas anderes gewählt wurde oder es nicht ging */
@@ -367,16 +378,24 @@ async function baue() {
       schreibe();
     }
   };
-  szene.aussen.wasser = ({ reicht, ellen, misst, halt }) => {
+  szene.aussen.wasser = ({ reicht, ellen, misst, halt, techum }) => {
     const b = blick();
-    if (b.bahn) return;
-    const text = halt ? HALT : misst ? `Ufer entlang: ${zahl(ellen)} Ellen von der Mauer` : REICHT[reicht];
+    if ((b.bahn && szene.stand.welt === 'ort') || meldung) return;
+    const text = techum
+      ? 'Schabbat: Weiter als 2.000 Ellen über den Ort hinaus geht man nicht (Rambam Schabbat 27:1–2)'
+      : halt
+        ? HALT
+        : misst
+          ? `Ufer entlang: ${zahl(ellen)} Ellen von der Mauer`
+          : REICHT[reicht];
     pegel.textContent = text;
     pegel.hidden = !text || !szene.stand.zuFuss || (misst && !b.gehen);
-    pegel.dataset.stufe = halt ? 'halt' : misst ? 'mass' : reicht;
+    pegel.dataset.stufe = halt || techum ? 'halt' : misst ? 'mass' : reicht;
   };
   /** Von der Karte in eine Stadt: erst hinfliegen, dann die Stadt selbst */
   async function reise(id) {
+    if (id.startsWith('reise:')) return starte(...id.split(':').slice(1));
+    if (id.startsWith('ansicht:')) return wechsle(id.slice(8));
     const s = STAEDTE.find((q) => q.id === id);
     if (szene.stand.welt === 'land' && s) {
       // Die Daten kommen schon unterwegs
@@ -386,6 +405,157 @@ async function baue() {
     }
     if (!weg) await geh(id);
   }
+  // ---------- Unterwegs in Jerusalem und der Hebe ----------
+  let reiseoffen = false, // unterwegs ist der Text zuerst zugeklappt: Die Aussicht geht vor
+    ziel = null, // wohin die Reise geht: { fuss, blick }
+    meldung = null; // was nach der Ankunft kurz dasteht
+  const MITTE = { x: 43, y: -330, w: -0.25 };
+  /** Von wo es losgeht: wo man steht, sonst beim gewählten Ort, sonst mitten in der Stadt */
+  function wo() {
+    const s = szene.stand,
+      b = blick(),
+      hier = s.welt === 'stadt' && s.zuFuss,
+      f = hier ? szene.geher : b.fuss && !b.stadt && !b.bahn && typeof b.fuss === 'object' ? b.fuss : MITTE,
+      nah = ZIELE.map((z) => [Math.hypot(z.fuss[0] - f.x, z.fuss[1] - f.y), z.name]).sort((p, q) => p[0] - q[0])[0];
+    return { p: [f.x, f.y], f, name: nah[0] < 420 ? nah[1] : 'hier' };
+  }
+  function stelleHin(f, dort = false) {
+    szene.baeume(1);
+    szene.zeige({ fuss: { x: f.x, y: f.y, w: f.w ?? 0 } }, true);
+    szene.stand.dort = dort;
+  }
+  function aufbruch(etappen, wie, wohin) {
+    if (!etappen) return sage('Dorthin geht es so nicht. Bitte ein anderes Mittel wählen.');
+    auftrag++;
+    warten.remove();
+    ziel = wohin;
+    meldung = null;
+    szene.fahreLos(etappen, wie);
+    schreibe();
+    flaeche.focus({ preventScroll: true });
+    // Wer keine Bewegung wünscht, ist gleich dort
+    if (ruhig && !szene.reise.frei) (szene.reise.vor(), angekommen());
+  }
+  function starte(id, mittel) {
+    const z = ZIELE.find((q) => q.id === id),
+      { p, f } = wo();
+    if (wahl.schabbat && mittel !== 'fuss') return sage('Am Schabbat ruhen alle Wagen (Dewarim 5:14)');
+    if (wahl.schabbat && ausserhalb(schabbatort(p), ...z.fuss) > SCHABBATWEG) return sage('Am Schabbat ist das zu weit: höchstens 2.000 Ellen über den Ort hinaus (Rambam Schabbat 27:1–2)'); // prettier-ignore
+    if (!(szene.stand.welt === 'stadt' && szene.stand.zuFuss)) stelleHin(f);
+    aufbruch(plane(p, z.fuss, mittel), { name: z.name }, { fuss: z.fuss, blick: z.blick, name: z.name });
+  }
+  function wandern(id, mittel) {
+    const t = WANDERUNGEN.find((q) => q.id === id),
+      punkte = wegpunkte(t),
+      z = t.ueber && ZIELE.find((q) => q.id === t.ueber.at(-1)),
+      etappen = planeWeg(punkte, mittel);
+    if (etappen) stelleHin(etappen[0].bahn.ort(0));
+    aufbruch(etappen, { name: t.name }, { fuss: z?.fuss, w: t.ende, blick: z?.blick, name: t.name });
+  }
+  /** Selbst gehen oder lenken */
+  function frei(mittel) {
+    const { p, f } = wo();
+    if (mittel === 'fuss') {
+      stelleHin(f);
+      schreibe();
+      return flaeche.focus({ preventScroll: true });
+    }
+    // Auf die nächste Fahrbahn
+    const weg = plane(p, [p[0] + 1, p[1] + 1500], mittel) ?? plane(p, [p[0] + 1, p[1] - 1500], mittel) ?? plane(p, ZIELE[5].fuss, mittel), // prettier-ignore
+      E = weg?.find((q) => q.mittel === mittel);
+    if (!E) return sage('Von hier führt keine Straße weg.');
+    if (szene.stand.welt !== 'stadt') stelleHin(f);
+    aufbruch({ mittel }, E.bahn.ort(0), null);
+  }
+  let sagezeit = 0;
+  function sage(text) {
+    meldung = text;
+    pegel.textContent = text;
+    pegel.hidden = false;
+    pegel.dataset.stufe = 'mass';
+    clearTimeout(sagezeit);
+    sagezeit = setTimeout(() => {
+      if (meldung !== text) return;
+      meldung = null;
+      if (pegel.textContent === text) pegel.hidden = true;
+    }, 6500);
+  }
+  function angekommen(selbst) {
+    const o = szene.reise.ende(),
+      z = ziel;
+    ziel = null;
+    if (!o) return;
+    const hin = !selbst && z?.fuss;
+    if (hin && z.blick) wahl.blick = z.blick;
+    stelleHin(
+      hin ? { x: hin[0], y: hin[1], w: hin[2] } : { ...o, w: selbst ? o.w : (z?.w ?? o.w) },
+      !!(hin && z.blick),
+    );
+    merke();
+    schreibe();
+    if (!selbst && z) sage('Angekommen: ' + z.name);
+  }
+  szene.aussen.angekommen = () => angekommen(szene.reise.lage()?.raus);
+  /** Tausenderfach gerafft wäre zu viel: jedes Mittel hat seine Stufen */
+  const tempo = (L) => {
+    const r = L.frei ? [1, 3] : raffungen(L.mittel);
+    return r[(r.indexOf(L.raff) + 1) % r.length];
+  };
+  function schreibeReise() {
+    const L = szene.reise.lage(),
+      m = MITTEL[L.mittel],
+      k = MITTELKARTE[L.mittel],
+      reihe = el('div', 'kj-wege'),
+      dazu = (text, tu) => {
+        const t = knopf('', text);
+        t.onclick = tu;
+        reihe.append(t);
+      };
+    titel.textContent = L.frei ? `${m.name}: Du lenkst` : `${L.dann && L.mittel === 'fuss' ? ZUM[L.dann] : m.name}: ${L.name}`; // prettier-ignore
+    he.textContent = k.he;
+    dazu(L.mittel === 'fuss' ? 'Hier stehen bleiben' : L.raus ? 'Hält am nächsten Halt' : 'Aussteigen', () => {
+      if (szene.reise.raus()) angekommen(true);
+      else schreibe();
+    });
+    dazu(L.raff === 1 ? 'Tempo: Echtzeit' : `Tempo: ${L.raff}-fach`, () => (szene.reise.raffe(tempo(L)), schreibe()));
+    if (L.mittel !== 'fuss') dazu(L.aussen ? 'Wieder einsteigen' : 'Von außen ansehen', () => (szene.schau(!L.aussen), schreibe())); // prettier-ignore
+    if (!L.frei) dazu('Gleich dort sein', () => (szene.reise.vor(), angekommen()));
+    weiter.replaceChildren(reihe);
+    inhalt.replaceChildren(punktliste(k.punkte));
+    inhalt.hidden = !reiseoffen;
+    kopf.setAttribute('aria-expanded', reiseoffen);
+    kopf.classList.toggle('kj-zu', !reiseoffen);
+    ortname.textContent = m.name;
+    pegel.setAttribute('aria-live', 'off');
+    flaeche.setAttribute('aria-label', titel.textContent);
+    rahme(!L.aussen, true);
+  }
+  let reisestand = '';
+  const ZUM = { bahn: 'Zur Bahn', bus: 'Zum Autobus', taxi: 'Zum Taxi', shuttle: 'Zum Shuttle', auto: 'Zum Auto', rad: 'Zum Fahrrad' }, // prettier-ignore
+    MIT = { bahn: 'mit der Bahn', bus: 'mit dem Autobus', taxi: 'im Taxi', shuttle: 'im Shuttle', auto: 'im Auto', rad: 'mit dem Rad' }; // prettier-ignore
+  szene.aussen.reise = (L) => {
+    const km = strecke(L.rest),
+      schnell = L.raff > 1 ? ` · gezeigt ${L.raff}-mal so schnell` : '',
+      text = L.frei
+        ? L.gehemmt
+          ? 'Hier geht es nicht weiter'
+          : `${zahl(L.kmh)} km/h${schnell}`
+        : L.halt
+          ? `Halt: ${L.halt}`
+          : L.mittel === 'fuss'
+            ? L.dann
+              ? `Noch ${strecke(L.restHier)} zu Fuß, dann ${strecke(L.rest - L.restHier)} ${MIT[L.dann]}${schnell}`
+              : `Noch ${km} zu Fuß${schnell}`
+            : `Noch ${km} · ${zahl(L.kmh)} km/h${L.naechster ? ' · nächster Halt: ' + L.naechster : ''}${schnell}`;
+    if (pegel.textContent !== text) pegel.textContent = text;
+    pegel.hidden = false;
+    pegel.dataset.stufe = L.gehemmt ? 'halt' : 'fahrt';
+    const s = [L.mittel, L.raff, L.aussen, L.raus, L.name].join();
+    if (s !== reisestand) {
+      reisestand = s;
+      schreibe();
+    }
+  };
   /** Auf der Karte angetippt */
   function tippe(x, y, weit) {
     const t = szene.treffer(x, y, weit);
@@ -414,6 +584,7 @@ async function baue() {
   }
   function schalte(neu) {
     Object.assign(wahl, neu);
+    if (neu.schabbat && szene.reise.laeuft) angekommen(true);
     szene.schalte(neu);
     if (neu.schabbat && blick().bahn) {
       const o = szene.bahn?.ruhe();
@@ -472,7 +643,9 @@ async function baue() {
       ['Verschieben', 'Zwei Finger, oder rechte Maustaste'],
       ['Näher und weiter', 'Zwei Finger auseinander, Mausrad, Pfeil auf und ab'],
       ['Karte des Landes', 'Stadt antippen: hinreisen; Fläche antippen: Anteil des Stammes'],
-      ['Zu Fuß', '»Gehen« gedrückt halten oder Taste W; Umsehen durch Ziehen'],
+      ['Zu Fuß', '»Gehen« gedrückt halten oder Taste W; Umsehen durch Ziehen; »1×« macht schneller'],
+      ['Reisen', 'Oben auf »Reise«: Bahn, Bus, Shuttle, Taxi, Auto, Fahrrad oder zu Fuß'],
+      ['Selbst fahren', '»Fahren« halten, mit ‹ und › lenken; Tasten W, A, S, D'],
     ])
       tafel.append(el('dt', '', was), el('dd', '', wie));
     e.append(tafel);
@@ -497,6 +670,16 @@ async function baue() {
           wahl: () => geh(b.id),
         })),
       ],
+    }),
+    erzeugeMenue({
+      knopf: reiseknopf,
+      titel: 'Reise',
+      inhalt: reisemenue({
+        wo,
+        wahl,
+        zu: () => menues[2].schliesse(),
+        tu: { ziel: starte, frei, wandern, land: () => geh('bahn@stadt') },
+      }),
     }),
     erzeugeMenue({
       knopf: mehr,
@@ -584,15 +767,23 @@ async function baue() {
   );
   // Gehen: gedrückt halten, sehen, wohin man will
   const haelt = new Set();
-  const lauf = () =>
+  const lauf = () => {
+    if (szene.reise.laeuft && !szene.reise.frei) {
+      // Wer selbst losgeht, ist von der Führung frei; im Fahrzeug bleibt man sitzen
+      if (!haelt.size || szene.reise.lage().mittel !== 'fuss') return;
+      angekommen(true);
+    }
     szene.geh(
       (haelt.has('vor') ? 1 : 0) - (haelt.has('rueck') ? 1 : 0),
       (haelt.has('rechts') ? 1 : 0) - (haelt.has('links') ? 1 : 0),
     );
+  };
+  const gangknopf = {};
   for (const [art, zeichen, name] of [
     ['links', '‹', 'Nach links gehen'],
     ['vor', 'Gehen', 'Vorwärts gehen, gedrückt halten'],
     ['rechts', '›', 'Nach rechts gehen'],
+    ['rueck', 'Zurück', 'Rückwärts fahren, gedrückt halten'],
   ]) {
     const b = knopf('', zeichen, name);
     b.onpointerdown = (e) => {
@@ -605,7 +796,30 @@ async function baue() {
       lauf();
     };
     b.oncontextmenu = (e) => e.preventDefault();
+    gangknopf[art] = b;
     gang.append(b);
+  }
+  // Wer weit gehen will, geht schneller
+  const eile = knopf('kj-eile', '1×', 'Gehtempo');
+  eile.onclick = () => {
+    const g = szene.geher;
+    g.eile = { 1: 4, 4: 15 }[g.eile ?? 1] ?? 1;
+    stelleGang();
+  };
+  gang.append(eile);
+  /** »Gehen« wird am Steuer zu »Fahren«; wer gefahren wird, braucht keine Knöpfe */
+  function stelleGang() {
+    const L = szene.reise.lage(),
+      lenkt = !!L?.frei;
+    gang.hidden = !(lenkt || (szene.stand.zuFuss && (!L || L.mittel === 'fuss')));
+    gangknopf.vor.textContent = lenkt ? 'Fahren' : 'Gehen';
+    gangknopf.vor.setAttribute('aria-label', (lenkt ? 'Vorwärts fahren' : 'Vorwärts gehen') + ', gedrückt halten');
+    for (const [k, s] of [['links', 'links'], ['rechts', 'rechts']]) gangknopf[k].setAttribute('aria-label', `Nach ${s} ${lenkt ? 'lenken' : 'gehen'}`); // prettier-ignore
+    gangknopf.rueck.hidden = !lenkt;
+    eile.hidden = !!L;
+    const n = szene.geher.eile ?? 1;
+    eile.textContent = n + '×';
+    eile.setAttribute('aria-label', `Gehtempo: ${n === 1 ? 'normal' : n + '-mal so schnell'}`);
   }
   const TASTEN = { w: 'vor', s: 'rueck', a: 'links', d: 'rechts', arrowup: 'vor', arrowdown: 'rueck' };
   const taste = (e) => {
@@ -616,7 +830,7 @@ async function baue() {
       if (runter) szene.drehe(k === 'arrowleft' ? 14 : -14, 0);
       return;
     }
-    if (szene.stand.zuFuss && TASTEN[k]) {
+    if ((szene.stand.zuFuss || szene.reise.frei) && TASTEN[k]) {
       haelt[runter ? 'add' : 'delete'](TASTEN[k]);
       lauf();
     } else if (runter && (k === 'arrowup' || k === '+')) szene.naeher(0.88);

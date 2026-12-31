@@ -169,6 +169,75 @@
   min-width: 56px;
   touch-action: none;
 }
+.kj-gang .ob-knopf[hidden] {
+  display: none;
+}
+.kj-mittel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 16px 10px;
+}
+.kj-mittel .ob-knopf[aria-pressed='true'] {
+  background: var(--ob-gold);
+  color: var(--ob-auf-gold);
+}
+.kj-mittel .ob-knopf:disabled {
+  opacity: 0.45;
+}
+.kj-wie {
+  margin: 0;
+  padding: 0 16px 10px;
+  color: var(--ob-text-leise);
+}
+.kj-gruppe {
+  margin: 0;
+  padding: 14px 16px 4px;
+  border-top: 1px solid var(--ob-linie);
+  color: var(--ob-gold-hell);
+  font: 600 15px/1.3 var(--ob-schrift);
+}
+h3.kj-gruppe {
+  color: var(--ob-text);
+  font-size: 17px;
+}
+h3.kj-gruppe + h4.kj-gruppe {
+  padding-top: 4px;
+  border-top: 0;
+}
+.kj-ziel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  min-height: var(--ob-tipp);
+  padding: 6px 16px;
+  border: 0;
+  background: none;
+  color: var(--ob-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.kj-ziel:hover {
+  background: var(--ob-flaeche-hell);
+}
+.kj-ziel:focus-visible {
+  outline: 2px solid var(--ob-gold-hell);
+  outline-offset: -2px;
+}
+.kj-zielname small {
+  display: block;
+  color: var(--ob-text-leise);
+  font-size: 14px;
+}
+.kj-weit {
+  flex: none;
+  color: var(--ob-text-leise);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
 .kj-warten {
   position: absolute;
   top: 45%;

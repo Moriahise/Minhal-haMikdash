@@ -12,6 +12,10 @@ import {
   FREI,
   HALLE,
   HAUPTWEG,
+  TALPLATZ,
+  BERGSTRASSE,
+  bergbau,
+  wegdamm,
   HOLZSTOSS,
   MAUER,
   NEBENWEGE,
@@ -377,22 +381,32 @@ export function strassen() {
     }
   };
   const W = HAUPTWEG;
-  // q zählt vom Weg nach Osten, weil er nach Norden läuft
-  const lang = (q0, q1, hoch, t, schritt) => band(W.x, W.y0, W.x, W.y1, q0, q1, hoch, t, schritt);
-  lang(-W.breit / 2, W.breit / 2, 4.6, weg, 130);
+  // q zählt vom Weg nach Osten, weil er nach Norden läuft. Der Belag liegt auf einem flachen Damm; die Schultern laufen aus.
+  const damm = (x, y) => boden(x, y) + wegdamm(max(-48, min(48, x)), y),
+    lang = (q0, q1, hoch, t, bis = W.y1) => band(W.x, W.y0, W.x, bis, q0, q1, hoch, t, 65, damm);
+  for (const [a, b] of [[-48, 0], [0, 48]]) lang(a, b, 0, weg); // prettier-ignore
   for (const s of [-1, 1]) {
-    lang(s * 5 - 1.7, s * 5 - 1.3, 5, gleis, 130);
-    lang(s * 5 + 1.3, s * 5 + 1.7, 5, gleis, 130);
-    lang(min(s * 31, s * 41), max(s * 31, s * 41), 4.8, rad, 130);
+    lang(s * 5 - 1.7, s * 5 - 1.3, 0.12, gleis);
+    lang(s * 5 + 1.3, s * 5 + 1.7, 0.12, gleis);
+    lang(min(s * 31, s * 41), max(s * 31, s * 41), 0.1, rad, TALPLATZ);
+    // Schulter
+    for (let y = W.y0; y > W.y1; y -= 65) {
+      const z = max(W.y1, y - 65),
+        p = (q, v) => [s * q, v, q > 50 ? boden(s * q, v) - 0.3 : damm(s * q, v)],
+        e = [p(48, y), p(53, y), p(53, z), p(48, z)];
+      f.viereck(...(s > 0 ? e : e.reverse()), weg);
+    }
   }
+  // In der Mitte des steilen Stücks greift das Zahnrad der Bahn
+  for (const s of [-1, 1]) band(W.x, TALPLATZ, W.x, W.y1 + 30, s * 5 - 0.35, s * 5 + 0.35, 0.16, DUNKEL, 65, damm);
   // Am Berg führt zu beiden Seiten ein Weg mit Stufen hinauf; gezeichnet sind je vier Stufen als ein Streifen
   for (const s of [-1, 1]) {
     const [a, b] = [min(s * 50, s * 82), max(s * 50, s * 82)];
-    for (let y = HAUS.y + 14600, k = 0; y > W.y1; y -= 8, k++) {
+    for (let y = TALPLATZ, k = 0; y > W.y1; y -= 8, k++) {
       const ende = max(W.y1, y - 8);
-      band(W.x, y, W.x, ende, a, b, 4.9, k % 2 ? stufe : rand, 60);
+      band(W.x, y, W.x, ende, a, b, 0.24, k % 2 ? stufe : rand, 60);
     }
-    lang(min(s * 82, s * 83.4), max(s * 82, s * 83.4), 6.4, DUNKEL, 130);
+    band(W.x, TALPLATZ, W.x, W.y1, min(s * 82, s * 83.4), max(s * 82, s * 83.4), 1.7, DUNKEL, 65);
   }
   // Zwischen den Knicken des Höhenrasters ist jede Fahrbahnhälfte eben. Alle drei
   // Beläge derselben Straße teilen ihre Stützstellen, auch beim schrägen Anstieg.
@@ -472,15 +486,83 @@ export function strassen() {
   }
   for (const linie of NEBENWEGE) landband(...linie, 48, true);
   for (const linie of LANDWEGE) landband(...linie, false);
-  // Die Halle der Bahn oben am Schiloach: offen, das Dach trägt Tafeln
+  // Die Halle der Bahn oben am Schiloach: offen, das Dach trägt Tafeln. Bahnsteige neigen sich mit dem Hang.
   const B = BAHNHOF,
-    hB = boden(B.x, B.y);
-  f.quader({ x: B.x, y: B.y + 40, l: 150, t: 110 }, hB - 30, hB + 5, rand);
-  for (const x of [-60, -20, 20, 60]) for (const y of [0, 40, 80]) f.walze([B.x + x, B.y + y, hB + 5], [B.x + x, B.y + y, hB + 23], 1, 0.8, SIMS, 8); // prettier-ignore
-  f.quader({ x: B.x, y: B.y + 40, l: 144, t: 104 }, hB + 23, hB + 25, SIMS, { dach: farbe('#22364f') });
+    dach = boden(B.x, B.y - 20) + 24;
+  for (const s of [-1, 1]) {
+    for (let y = B.y - 20; y < B.y + 100; y += 40) {
+      f.walze([B.x + s * 11, y, boden(B.x, y)], [B.x + s * 11, y, dach], 0.8, 0.7, SIMS, 8);
+      f.walze([B.x + s * 44, y, boden(B.x, y)], [B.x + s * 44, y, dach], 0.8, 0.7, SIMS, 8);
+    }
+    band(B.x, B.y + 104, B.x, B.y - 24, min(s * 8.6, s * 20), max(s * 8.6, s * 20), 0.42, rand, 32, damm);
+  }
+  f.quader({ x: B.x, y: B.y + 40, l: 104, t: 140 }, dach, dach + 2, SIMS, { dach: farbe('#22364f') });
+  // Die Bergstraße auf ihrem Damm: Belag, Mittelstrich, Stützmauern und eine niedrige Brüstung
+  {
+    const { p, H, richtung } = bergbau(),
+      r = BERGSTRASSE.breit / 2,
+      q = (i, a, h) => [p[i][0] - richtung[i][1] * a, p[i][1] + richtung[i][0] * a, h],
+      unten = (i, a) => {
+        const [x, y] = q(i, a, 0);
+        return [x, y, min(H[i] - 0.4, boden(x, y) - 1.5)];
+      };
+    for (let i = 1; i < p.length; i++) {
+      const [h0, h1] = [H[i - 1], H[i]],
+        streif = (a, b, z, ton) =>
+          f.viereck(q(i - 1, b, h0 + z), q(i, b, h1 + z), q(i, a, h1 + z), q(i - 1, a, h0 + z), ton);
+      streif(-r, -r + 1.5, 0.12, bankett);
+      streif(-r + 1.5, r - 1.5, 0.12, asphalt);
+      streif(r - 1.5, r, 0.12, bankett);
+      if (i % 2) streif(-0.15, 0.15, 0.18, strich);
+      mitten.push(p[i - 1][0], h0 + 1, p[i - 1][1], p[i][0], h1 + 1, p[i][1]);
+      const amEnde = i < 5 || i > p.length - 6;
+      for (const s of [-1, 1]) {
+        const a = s * (r + 0.1),
+          oben = amEnde ? 0.1 : 1.5,
+          w = [unten(i - 1, a), unten(i, a), q(i, a, h1 + oben), q(i - 1, a, h0 + oben)];
+        f.viereck(...(s > 0 ? w : [...w].reverse()), SIMS);
+        if (amEnde) continue;
+        const c = s * (r - 0.7),
+          v = [q(i - 1, c, h0), q(i, c, h1), q(i, c, h1 + 1.5), q(i - 1, c, h0 + 1.5)],
+          d = [q(i - 1, a, h0 + 1.5), q(i, a, h1 + 1.5), q(i, c, h1 + 1.5), q(i - 1, c, h0 + 1.5)];
+        f.viereck(...(s > 0 ? [...v].reverse() : v), SIMS);
+        f.viereck(...(s > 0 ? d : [...d].reverse()), rand);
+      }
+    }
+  }
   const netz = f.fertig();
   netz.userData.mitten = mitten;
   return netz;
+}
+/** Pfade und Uferwege: ein festgetretenes Band über dem Boden, breite Ellen breit, durch die Punkte p */
+export function pfadform(liste) {
+  const f = new Form(),
+    [mitte, saum] = ['#d9c79c', '#cdb98b'].map(farbe);
+  for (const { p, w } of liste) {
+    const q = [];
+    for (let i = 1; i < p.length; i++) {
+      const [a, b] = [p[i - 1], p[i]],
+        n = max(1, ceil(hypot(b[0] - a[0], b[1] - a[1]) / 9));
+      for (let k = i > 1 ? 1 : 0; k <= n; k++) q.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+    }
+    const quer = q.map((_, i) => {
+        const [a, b] = [q[max(0, i - 1)], q[min(q.length - 1, i + 1)]],
+          d = hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        return [-(b[1] - a[1]) / d, (b[0] - a[0]) / d];
+      }),
+      punkt = (i, a, hoch) => {
+        const [x, y] = [q[i][0] + quer[i][0] * a, q[i][1] + quer[i][1] * a];
+        return [x, y, boden(x, y) + hoch];
+      };
+    for (let i = 1; i < q.length; i++)
+      for (const [a, b, h0, h1, ton] of [
+        [-w / 2, -w / 4, 0.05, 0.2, saum],
+        [-w / 4, w / 4, 0.2, 0.2, mitte],
+        [w / 4, w / 2, 0.2, 0.05, saum],
+      ])
+        f.viereck(punkt(i - 1, b, h1), punkt(i, b, h1), punkt(i, a, h0), punkt(i - 1, a, h0), ton);
+  }
+  return f.fertig();
 }
 export function bruecken() {
   const f = new Form();

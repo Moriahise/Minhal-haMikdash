@@ -5,6 +5,8 @@ import { FELD } from './plan.js';
 import { STADTBLICKE } from './ortkarten.js';
 import { LANDBLICKE } from './landkarten.js';
 import { STROMBLICKE } from './stromkarten.js';
+import { WESTBLICKE } from './reisekarten.js';
+import { dazu } from './hebewege.js';
 import { BAHNBLICKE } from './bahnkarten.js';
 import { LANDORTE, ACHSE, KOHENSPALTEN, ORTE, STAETTE, UEBERGANG, VERSATZ } from './hebe.js';
 
@@ -353,10 +355,10 @@ export const BLICKE = [
     ort: von(0, HAUS.y + 8600, 2300, 338, 17, 0),
     punkte: [
       ['weise', 'Von Süden kommen alle herein, denn dort liegt die Stadt.', 'Raschi zu Jecheskel 40:2; Tosafot Jom Tow zu Middot 2:1'], // prettier-ignore
-      ['vorgabe', 'Bahn, Bus und Rad fahren mit Strom bis zum Schiloach. Zu beiden Seiten führen Stufen hinauf.'],
+      ['vorgabe', 'Alles fährt mit Strom und nur bis zum Schiloach. Zu beiden Seiten der Bahn führen Stufen hinauf.'],
       [
         'annahme',
-        'Verlauf, Breite und Bahnhof. Der Hang ist steiler als heutige Straßen; mit welcher Technik man dort fährt, ist offen.',
+        'Verlauf, Breite und Bahnhof. Der Hang ist zu steil für Straßen: Die Bahn fährt hier mit Zahnrad, Busse und Wagen nehmen die Bergstraße mit ihren Kehren.',
       ],
     ],
   },
@@ -368,6 +370,10 @@ export const BLICKE = [
     unterzeile: 'Teich und Stufenweg zu den Chulda-Toren',
     ort: von(HAUS.x + 5, VERSATZ.weg.y + 1540, 640, 342, 30, 0),
     fuss: { x: HAUS.x + 40, y: VERSATZ.weg.y + 1708, w: 0 },
+    wege: [
+      ['Zu Fuß hinauf zum Haus', 'reise:haus:fuss'],
+      ['Mit der Bahn in die Stadt', 'reise:mitte:bahn'],
+    ],
     punkte: [
       ['prophet', '»Die Wasser des Schiloach, die sacht dahingehen.«', 'Jeschajahu 8:6'],
       ['weise', 'Aus dem Schiloach füllt man an Sukkot den goldenen Krug.', 'Sukka 4:9'],
@@ -383,6 +389,10 @@ export const BLICKE = [
     unterzeile: '3.000 Ellen im Geviert',
     ort: von(HAUS.x, HAUS.y + 100, 4700, 322, 27),
     fuss: { x: HAUS.x + 40, y: HAUS.y + HEILIG / 2 - 60, w: 0 },
+    wege: [
+      ['Zu Fuß hinab zum Schiloach', 'reise:schiloach:fuss'],
+      ['Ins Mikdash hinein', 'ansicht:erleben'],
+    ],
     punkte: [
       ['vers', '500 Ruten im Geviert, auf einem sehr hohen Berg.', 'Jecheskel 40:2; 42:20'],
       [
@@ -447,7 +457,10 @@ export const BLICKE = [
     he: 'נַחַל',
     unterzeile: 'Nach Osten und nach Westen',
     ort: von(HAUS.x + 1500, HAUS.y, 23000, 322, 17),
-    wege: [['Dem Strom zu Fuß folgen', 'strom-quelle']],
+    wege: [
+      ['Zu Fuß nach Osten', 'strom-quelle'],
+      ['Zu Fuß nach Westen', 'west-quelle'],
+    ],
     punkte: [
       [
         'vers',
@@ -460,10 +473,21 @@ export const BLICKE = [
     ],
   },
   ...STROMBLICKE,
+  ...WESTBLICKE,
   ...STADTBLICKE,
   ...LANDBLICKE,
   ...BAHNBLICKE,
 ];
+// Was in Stadt und Hebe einen Platz zum Stehen hat, ist auch ein Reiseziel. Der Übergang der roten Kuh ist kein Weg für alle.
+for (const { id, gruppe, name, fuss, stadt, gehen } of BLICKE)
+  if (
+    fuss &&
+    !stadt &&
+    !gehen &&
+    typeof fuss !== 'function' &&
+    !['uebergang', 'oelberg', 'berg', 'schiloach'].includes(id)
+  )
+    dazu({ id, gruppe, name, blick: id, fuss: [fuss.x, fuss.y, fuss.w] });
 export const FUSS = {
   punkte: [
     ['weise', 'Am Schabbat darf man die ganze Stadt durchgehen und noch 2.000 Ellen darüber hinaus.', 'Rambam Schabbat 27:1–2'], // prettier-ignore

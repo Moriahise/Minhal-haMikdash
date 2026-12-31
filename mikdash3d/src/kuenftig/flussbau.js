@@ -32,9 +32,20 @@ function quer(breit, tief, innen, grob) {
 }
 /**
  * Band aus Bett und Ufern. lauf(s) → [x, y, Richtung]; breite(s), tiefe(s), spiegel(s); boden(x, y); ton(x, y) → Farbe des Landes
- * hinter dem Ufer
+ * hinter dem Ufer; strand(x) = 0 … 1: hier wächst kein Gras mehr
  */
-export function bettform({ stellen, lauf, breite, tiefe, spiegel, boden, ton, innen = 2, grob = false }) {
+export function bettform({
+  stellen,
+  lauf,
+  breite,
+  tiefe,
+  spiegel,
+  boden,
+  ton,
+  innen = 2,
+  grob = false,
+  strand = () => 0,
+}) {
   const [p, n, c, ix] = [[], [], [], []];
   let breitZahl = 0;
   stellen.forEach((s, j) => {
@@ -50,7 +61,7 @@ export function bettform({ stellen, lauf, breite, tiefe, spiegel, boden, ton, in
         d = abs(a) - b, // hinter der Wasserlinie
         fleck = zufall(floor(u / 7) * 31 + floor(v / 7) * 17),
         land = ton(u, v),
-        gras = mische(T.gras, T.gras2, fleck),
+        gras = mische(mische(T.gras, T.gras2, fleck), land, strand(u)),
         unten = mische(T.sand, T.tief, (spiegel(s) - h) / 5);
       let t = d < 0 ? mische(mische(T.nass, T.sand, -d / 3), unten, -d / 9) : d < 3 ? mische(T.nass, T.kies, d / 3) : mische(T.kies, gras, (d - 3) / 9); // prettier-ignore
       // Das Grün läuft ungleich weit in das Land aus
