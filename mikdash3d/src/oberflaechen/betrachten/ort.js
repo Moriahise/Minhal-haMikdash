@@ -46,6 +46,13 @@ const schetija = (gruppe) => ({
   wahl: () => wechsle('ort'),
 });
 
+const kuenftig = {
+  text: 'Künftiges Jerusalem',
+  unterzeile: 'Stadt und Land nach Jecheskel',
+  gruppe: 'Künftig',
+  wahl: () => wechsle('kuenftig'),
+};
+
 const kamera = () => {
   const c = orbit3();
   return [
@@ -76,6 +83,7 @@ export function ortmenue(knopf) {
       return [
         ...blicke(),
         schetija(HEILIGTUM),
+        kuenftig,
         {
           ...themen(gehe),
           unterzeile: 'Jerusalem, Land, Bikkurim, Neumond, Zufluchtsstädte, Para Aduma …',

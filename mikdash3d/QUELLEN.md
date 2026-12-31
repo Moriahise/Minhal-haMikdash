@@ -786,3 +786,41 @@ Welches wozu gehört, steht in `src/daten/geltung.js`. Lesen: Schalter auf der E
   Tempelberg betreten? Das Projekt entscheidet keine davon.
 - **Das Bild** zeigt überall »damals«, nur die Para Aduma ist schon die zehnte, die künftige (Rambam, Para Aduma 3:4). Der
   Schalter beginnt bei der Zeit des Bildes, und Antippen führt dorthin zurück.
+
+## Künftiges Jerusalem und das Land
+
+Ansicht `?ansicht=kuenftig`, Rechnung in [`src/kuenftig/`](src/kuenftig/), Texte in `karten.js`. Jeder Satz trägt seine Stufe:
+Jecheskel · Propheten · Weise und Erklärer · Bauregel · Annahme.
+
+**Nach den Quellen:**
+
+- **Stadt:** 4.500 Ruten im Geviert (48:16; 48:30–35), die Rute zu sechs Ellen, je Seite 13½ Mil (Malbim 48:30). Zwölf Tore
+  rundherum ab der Nordwestecke (48:31–34; Malbim 48:31). Rote Pfosten nach »Steine von Ekdach« (Jeschajahu 54:12 mit Raschi).
+- **Freier Raum:** 250 Ruten (48:17), leer, ohne Häuser und Felder (Raschi 48:17; Metzudat David 48:15).
+- **Hebe:** von Norden Kohanim, Leviim, Stadt; das Heiligtum in der Mitte der Kohanim (48:8–22; Raschi 48:10; »Zurat Beit
+  HaMikdasch« 77–80). Osten und Westen gehören dem Fürsten (48:21), Brotland der Stadt (48:18).
+- **Bauen in Jerusalem:** keine Gärten und Bäume außer dem Rosengarten, keine Vorsprünge, keine Brennöfen (Bawa Kamma 82b;
+  Rambam, Beit HaBechira 7:14); öffentliche Wege ab 16 Ellen (Bawa Batra 6:7); Brüstung (Dewarim 22:8); Synagoge am höchsten,
+  Türen im Osten (Rambam, Tefilla 11:2).
+- **Umland:** Ebene um die erhöhte Stadt (Secharja 14:10 mit Radak).
+- **Wasser:** aus dem Haus nach Osten (47:1–12), nach Secharja 14:8 zur Hälfte auch nach Westen.
+- **Land:** dreizehn Streifen (48:1–28), gleiche Anteile (47:14; Raschi 45:1).
+
+**Meinungen, umschaltbar:**
+
+- **Mauer:** »Deine Mauern nennst du Heil« (Jeschajahu 60:18) oder offen, ohne Mauer (Secharja 2:8 mit Raschi).
+- **Grenzen:** wie in der Tora, mit dem Jordan im Osten (Raschi 47:18), oder jeder Streifen 75 Mil breit (Sifrei Dewarim 315;
+  Raschi 48:1), wobei sich das Land weitet (Malbim 47:15–18). Der Radak (48:1) merkt an, dass der Vers für die Stammesstreifen
+  keine Breite nennt.
+
+**Annahmen:** eine Elle von 48 cm (nur für Umrechnungen); alle Straßen, Häuser und ihre Höhen; Lage der Tore in ihrer Seite; Höhe
+und Form von Mauer, Toren und Berg; Lauf des Wassers; Lage des Rosengartens; Orte der alten Grenzpunkte; alle Zahlen zu
+Einwohnern, Strom und Speicher. Die Städte der Blaupause stehen nicht bei Jecheskel.
+
+**Bauregeln des Auftraggebers** (31. Dezember 2026), keine Aussagen der Quellen: Strom ohne Erdöl, Gas und Kohle; elektrischer oder
+künftiger sauberer Antrieb; Bauweise der Blaupause.
+
+**Nicht gezeigt oder nur im Text:** dass Jerusalem drei Parsaot emporgehoben wird (Bawa Batra 75b); die Opfer aus 45:18–25. Der
+Tosafot Jom Tow nennt seine Erklärungen in »Zurat Beit HaMikdasch« selbst nicht sicher, hält aber daran fest, dass die Weissagung
+wörtlich gemeint ist (Kapitel 80). Vom Rambam ist zu dieser Aufteilung keine Auslegung bekannt, die wir gefunden hätten. Die Karte
+ist ein Lernmodell nach Jecheskel und keine Aussage über heutige Grenzen, Eigentum oder andere Orte.

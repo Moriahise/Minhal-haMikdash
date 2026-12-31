@@ -33,6 +33,7 @@
     "test:zeit": "node tests/zeit.mjs",
     "test:erklaerung": "node tests/erklaerung.mjs",
     "test:ort": "node tests/ort.mjs",
+    "test:kuenftig": "node tests/kuenftig.mjs",
     "test:themen": "node tests/themen.mjs",
     "test:geraete": "node tests/geraete.mjs",
     "test:pilger": "node tests/pilger.mjs",

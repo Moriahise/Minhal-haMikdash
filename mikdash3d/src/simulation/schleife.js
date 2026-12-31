@@ -33,6 +33,11 @@ function frame(ms) {
   }
   const dt = Math.max(0, Math.min(0.25, (ms - lastUI) / 1000 || 0));
   setLastUI(ms);
+  // Das künftige Jerusalem hat sein eigenes Bild; so lange ruht das Mikdash hier und kostet keine Rechenzeit.
+  if (document.body.dataset.oberflaeche === 'kuenftig') {
+    requestAnimationFrame(frame);
+    return;
+  }
   setElapsed(elapsed + dt);
   // Echtzeit und Ruhig folgen der Geräteuhr und warten deshalb auch nicht auf das Lied.
   if (!stelleNachUhr() && sim.running) {

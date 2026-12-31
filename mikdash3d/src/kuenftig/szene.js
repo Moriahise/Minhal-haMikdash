@@ -1,0 +1,1015 @@
+// Die Szene »Künftiges Jerusalem«: Stadt, freier Raum, Streifen und Berg des Hauses in wahrer Größe, dazu die Karte des
+// Landes. Eigene Zeichenfläche; das Mikdash ruht so lange. Gerechnet wird in plan.js, verkehr.js und land.js.
+// Achsen: x = Osten, y = Süden, h = Höhe; für three.js wird daraus (x, h, y).
+import * as THREE from 'three';
+import { Form, JOCH, farbe, schild, wandstoff } from './formen.js';
+import { HALB, HAUS, HEILIG, MIGRASCH, NORDRAND, STREIFEN, TIEFE, TORACHSEN, TORE } from './masse.js';
+import { FELD, STRASSE, SYNAGOGE, VIERTEL, ausViertel, bauart, imHaus } from './plan.js';
+import { FAHRZEUG, fahrende, menschen } from './verkehr.js';
+import * as LAND from './land.js';
+
+const { sin, cos, min, max, abs, PI, hypot, floor } = Math;
+const FERN = 600000,
+  NAH = 2300, // so weit um den Blickpunkt stehen die Viertel mit allen Einzelheiten
+  AUGE = 3.5;
+const GIPFEL = 4200, // »ein sehr hoher Berg« (Jecheskel 40:2); wie hoch, ist Annahme
+  TIEF = -900,
+  RAND = HALB + MIGRASCH;
+const weich = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+/** Höhe des Bodens: Die Stadt liegt erhöht, das Land um sie ist eine Ebene (Secharja 14:10); der Berg des Hauses ragt. */
+export function boden(x, y) {
+  const stadt = TIEF * weich((max(abs(x), abs(y)) - RAND) / 9000),
+    d = hypot(max(0, abs(x - HAUS.x) - HEILIG / 2 - 40), max(0, abs(y - HAUS.y) - HEILIG / 2 - 40)),
+    berg = TIEF + (GIPFEL - TIEF) * weich(1 - d / 13000);
+  return max(stadt, berg);
+}
+const hash = (a, b) => {
+  const s = sin(a * 12.9898 + b * 78.233) * 43758.5453;
+  return s - floor(s);
+};
+
+// ---------- Boden ----------
+function landschaft() {
+  const f = new Form(),
+    linien = (fest, a, b, fein) => {
+      const s = new Set(fest);
+      for (let v = a; v <= b; v += abs(v) < 32000 ? fein : 6000) s.add(v);
+      return [...s].sort((p, q) => p - q);
+    },
+    S = STREIFEN / 2,
+    H = HEILIG / 2,
+    fein = Array.from({ length: 57 }, (_, i) => (i - 28) * 550),
+    X = linien([...fein, -S, S, -RAND, RAND, -HALB, HALB, -H, H], -168000, 168000, 1500),
+    Y = linien(
+      [
+        ...fein.map((v) => HAUS.y + v),
+        NORDRAND.kohanim,
+        NORDRAND.leviim,
+        NORDRAND.stadt,
+        RAND,
+        -HALB,
+        HALB,
+        HAUS.y - H,
+        HAUS.y + H,
+      ],
+      -204000,
+      114000,
+      1500,
+    ),
+    // prettier-ignore
+    T = Object.fromEntries(Object.entries({ kohanim: '#c9bf8d', leviim: '#a9b77c', migrasch: '#93b36a', stadt: '#b6aa93', aussen: '#b3ab82', nassi: '#bba982', haus: '#e6dcc0' }).map(([k, v]) => [k, farbe(v)])),
+    FELDER = ['#b9b45c', '#8fa752', '#d2bd68', '#7f9a4a', '#a7b465', '#c3a85a'].map(farbe);
+  const ton = (x, y, i, j) => {
+    if (max(abs(x), abs(y)) < HALB) return T.stadt;
+    if (max(abs(x), abs(y)) < RAND) return T.migrasch;
+    const innen = abs(x) < S;
+    if (y < NORDRAND.kohanim || y > RAND) return T.aussen;
+    if (!innen) return T.nassi;
+    if (y > NORDRAND.stadt) return FELDER[floor(hash(i, j) * FELDER.length)];
+    if (max(abs(x - HAUS.x), abs(y - HAUS.y)) < H) return T.haus;
+    return y < NORDRAND.leviim ? T.kohanim : T.leviim;
+  };
+  for (let i = 0; i < X.length - 1; i++)
+    for (let j = 0; j < Y.length - 1; j++) {
+      const [x0, x1, y0, y1] = [X[i], X[i + 1], Y[j], Y[j + 1]],
+        t = ton((x0 + x1) / 2, (y0 + y1) / 2, i, j),
+        k = 0.95 + hash(i + 9, j) * 0.1,
+        p = (x, y) => [x, y, boden(x, y)];
+      f.viereck(p(x0, y1), p(x1, y1), p(x1, y0), p(x0, y0), t.map((v) => v * k)); // prettier-ignore
+    }
+  return f.fertig();
+}
+/** Ein Band über dem Boden entlang einer Linie; breit(i) in Ellen */
+function band(f, weg, breit, t, hoch = 4) {
+  for (let i = 0; i < weg.length - 1; i++) {
+    const [a, b] = [weg[i], weg[i + 1]],
+      l = hypot(b[0] - a[0], b[1] - a[1]),
+      [nx, ny] = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l],
+      p = (q, s, w) => [q[0] + nx * s * w, q[1] + ny * s * w, boden(q[0], q[1]) + hoch];
+    f.viereck(p(a, 1, breit(i)), p(b, 1, breit(i + 1)), p(b, -1, breit(i + 1)), p(a, -1, breit(i)), t);
+  }
+}
+/** Der Strom aus dem Haus: nach Osten (Jecheskel 47), die Hälfte nach Westen (Secharja 14:8). Verlauf ist Annahme. */
+function strom() {
+  const [wasser, baeume] = [new Form(), []],
+    t = farbe('#4f9ec4');
+  for (const [seite, voll] of [
+    [1, 420],
+    [-1, 300],
+  ]) {
+    const weg = Array.from({ length: 90 }, (_, i) => {
+      const s = i * 1300;
+      return [HAUS.x + seite * (HEILIG / 2 + s), HAUS.y + 250 + 2600 * sin(s / 21000) * weich(s / 30000)];
+    });
+    const breit = (i) => min(voll, 24 + i * 60); // nach viermal tausend Ellen nicht mehr zu durchschreiten (47:3–5)
+    band(wasser, weg, breit, t, 14);
+    // »am Ufer sehr viele Bäume, hüben und drüben« (47:7)
+    for (let i = 1; i < weg.length - 1; i++)
+      for (let k = 0; k < 14; k++) {
+        const u = hash(i, k * seite),
+          q = [weg[i][0] + (weg[i + 1][0] - weg[i][0]) * u, weg[i][1] + (weg[i + 1][1] - weg[i][1]) * u],
+          s = (k % 2 ? 1 : -1) * (breit(i) + 80 + hash(k, i) * 420);
+        baeume.push([q[0], q[1] + s, 60 + hash(i, k + 3) * 50]);
+      }
+  }
+  return { wasser: wasser.fertig(), baeume };
+}
+
+// ---------- Mauer und Tore ----------
+const TORHOCH = 86,
+  MAUERHOCH = 44;
+function mauer() {
+  const f = new Form(),
+    [t, d, r, z] = ['#dcc79a', '#c9b385', '#a8483a', '#f0e2bf'].map(farbe),
+    legen = (seite, u0, u1, tief, h0, h1, ton, dach) => {
+      const m = (u0 + u1) / 2,
+        fest = HALB + 8;
+      const [x, y] = { nord: [m, -fest], sued: [m, fest], ost: [fest, m], west: [-fest, m] }[seite],
+        quer = seite === 'ost' || seite === 'west';
+      f.quader({ x, y, l: quer ? tief : u1 - u0, t: quer ? u1 - u0 : tief }, h0, h1, ton, { dach });
+    };
+  for (const seite of ['nord', 'ost', 'sued', 'west']) {
+    let u = -HALB - 16;
+    for (const a of [...TORACHSEN, null]) {
+      const ende = a === null ? HALB + 16 : a - 86;
+      legen(seite, u, ende, 16, 0, MAUERHOCH, t, d);
+      for (let k = u + 420; k < ende - 200; k += 500) legen(seite, k, k + 40, 34, 0, MAUERHOCH + 12, t, d);
+      if (a === null) break;
+      // Zwei Türme, dazwischen das Tor: Pfosten und Sturz aus rotem Stein (»Steine von Ekdach«, Jeschajahu 54:12)
+      for (const s of [-1, 1]) legen(seite, a + s * 70 - 18, a + s * 70 + 18, 60, 0, TORHOCH + 10, z, d);
+      for (const s of [-1, 1]) legen(seite, a + s * 51 - 2.5, a + s * 51 + 2.5, 40, 0, TORHOCH - 26, r, r);
+      legen(seite, a - 52, a + 52, 40, TORHOCH - 26, TORHOCH - 16, r, r);
+      legen(seite, a - 52, a + 52, 34, TORHOCH - 16, TORHOCH, z, d);
+      u = a + 86;
+    }
+  }
+  return f.fertig();
+}
+/** Der Berg des Hauses: Umfassung und Baukörper nur angedeutet; das Haus nach Jecheskel 40–43 ist ein eigenes Paket. */
+function berg() {
+  const f = new Form(),
+    [t, w] = [farbe('#efe3c4'), farbe('#fbf5e6')],
+    h = boden(HAUS.x, HAUS.y),
+    H = HEILIG / 2;
+  for (const [x, y, l, b] of [
+    [0, -H, 2 * H, 30],
+    [0, H, 2 * H, 30],
+    [-H, 0, 30, 2 * H],
+    [H, 0, 30, 2 * H],
+  ])
+    f.quader({ x: HAUS.x + x, y: HAUS.y + y, l, t: b }, h - 40, h + 60, t);
+  f.quader({ x: HAUS.x, y: HAUS.y, l: 312, t: 312 }, h, h + 30, t);
+  f.quader({ x: HAUS.x - 60, y: HAUS.y, l: 100, t: 70 }, h + 30, h + 130, w);
+  return f.fertig();
+}
+
+// ---------- Viertel ----------
+// prettier-ignore
+const HAUSTON = { misch: ['#e8d3a6', '#efdcb4'], hoch: ['#ecdcb8', '#e4cfa3'], mittel: ['#efe0c0', '#e6d2a8', '#f1e6cb'], niedrig: ['#f0e4c8', '#e9d7b2', '#f3ead2'], gewerbe: ['#dccba6', '#e2d3b0'], gemein: ['#f4ead0', '#f0e2c0'] };
+const PV = farbe('#22364f'),
+  DACH = farbe('#d9cdb2'),
+  BLOCK = { platz: farbe('#e9ddc1'), gewerbe: farbe('#cbbf9f'), gemein: farbe('#e2d3ad') },
+  HOFTON = farbe('#d8c9a4');
+const hauston = (h, i) => {
+  const r = HAUSTON[h.zone];
+  return farbe(r[i % r.length]);
+};
+/** Von fern: jeder Block, jedes Haus als Kasten, das Dach mit seinem dunklen Streifen für den Strom der Sonne */
+function viertelFern(plan) {
+  const f = new Form();
+  for (const b of plan.bloecke) f.flaeche(b.p, 0.6, BLOCK[b.zone] ?? HOFTON);
+  plan.haeuser.forEach((h, i) => {
+    const t = hauston(h, i),
+      [c, s] = [cos(h.w), sin(h.w)],
+      p = (a, b) => [h.x + a * c - b * s, h.y + a * s + b * c, h.h];
+    f.quader(h, 0, h.h, t, { dach: null });
+    // Drei Streifen nebeneinander statt übereinander, damit von oben nichts flimmert
+    for (const [u, v, ton] of [
+      [-0.5, -0.3, DACH],
+      [-0.3, 0.3, PV],
+      [0.3, 0.5, DACH],
+    ])
+      f.viereck(p(-h.l / 2, v * h.t), p(h.l / 2, v * h.t), p(h.l / 2, u * h.t), p(-h.l / 2, u * h.t), ton);
+  });
+  return f.fertig();
+}
+/** Von nah: Fenster, Erdgeschoss mit Bögen, Brüstung (Dewarim 22:8) und schräge Tafeln, die nirgends überstehen */
+function viertelNah(plan) {
+  const [bodenf, wand, erd, oben] = [new Form(), new Form(), new Form(), new Form()],
+    BORD = farbe('#b7a883'),
+    ERD = 6.875,
+    BRUEST = 2.1; // zehn Tefachim hoch (Bawa Batra 61a) sind 1⅔ Ellen; etwas mehr ist Annahme
+  for (const b of plan.bloecke) {
+    bodenf.flaeche(b.p, 0.4, BLOCK[b.zone] ?? HOFTON);
+    b.p.forEach((a, i) => {
+      const c = b.p[(i + 1) % b.p.length];
+      bodenf.viereck([...a, 0], [...c, 0], [...c, 0.4], [...a, 0.4], BORD);
+      bodenf.viereck([...c, 0], [...a, 0], [...a, 0.4], [...c, 0.4], BORD);
+    });
+  }
+  plan.haeuser.forEach((h, i) => {
+    const t = hauston(h, i),
+      joche = (l) => max(1, Math.round(l / JOCH)) / 4;
+    erd.quader(h, 0, ERD, t, { dach: null, wand: (l) => [i % 4 / 4, 0, i % 4 / 4 + joche(l), 1] }); // prettier-ignore
+    wand.quader(h, ERD, h.h, t, { dach: null, wand: (l, k) => [i % 4 / 4, 0, i % 4 / 4 + joche(l), Math.round(k / ERD) / 4] }); // prettier-ignore
+    const innen = { ...h, l: h.l - 1.6, t: h.t - 1.6 },
+      [c, s] = [cos(h.w), sin(h.w)],
+      p = (a, b, z) => [h.x + a * c - b * s, h.y + a * s + b * c, z];
+    oben.quader(h, h.h, h.h + BRUEST, t, { dach: null });
+    // Innenseite und Krone der Brüstung
+    for (const [k, q] of [
+      [innen, h.h + BRUEST],
+      [h, h.h + BRUEST],
+    ]) {
+      if (k !== innen) continue;
+      const e = [[-1, 1], [1, 1], [1, -1], [-1, -1]]; // prettier-ignore
+      e.forEach(([a, b], j) => {
+        const [a2, b2] = e[(j + 1) % 4],
+          I = (u, v, z) => p((u * innen.l) / 2, (v * innen.t) / 2, z),
+          A = (u, v, z) => p((u * h.l) / 2, (v * h.t) / 2, z);
+        oben.viereck(I(a2, b2, h.h), I(a, b, h.h), I(a, b, q), I(a2, b2, q), t);
+        oben.viereck(A(a, b, q), A(a2, b2, q), I(a2, b2, q), I(a, b, q), DACH);
+      });
+    }
+    oben.viereck(...[[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => p((a * innen.l) / 2, (b * innen.t) / 2, h.h)), DACH); // prettier-ignore
+    // Tafeln in Reihen quer zum Dach
+    const n = floor((innen.l - 6) / 5.2);
+    for (let k = 0; k < n; k++) {
+      const a = -innen.l / 2 + 4 + k * 5.2,
+        b = innen.t / 2 - 2.6;
+      // Wie kleine Zelte: Hälfte nach der einen, Hälfte nach der anderen Seite, von überall dunkel
+      oben.viereck(p(a, b, h.h + 0.5), p(a + 2.4, b, h.h + 1.5), p(a + 2.4, -b, h.h + 1.5), p(a, -b, h.h + 0.5), PV);
+      oben.viereck(p(a + 2.4, b, h.h + 1.5), p(a + 4.8, b, h.h + 0.5), p(a + 4.8, -b, h.h + 0.5), p(a + 2.4, -b, h.h + 1.5), PV); // prettier-ignore
+    }
+    // Treppenhaus auf dem Dach
+    oben.quader({ ...h, x: p(innen.l / 2 - 2.4, 0, 0)[0], y: p(innen.l / 2 - 2.4, 0, 0)[1], l: 4, t: 5 }, h.h, h.h + 4.6, t, { dach: DACH }); // prettier-ignore
+  });
+  return [bodenf, wand, erd, oben].map((f) => f.fertig());
+}
+/** Synagoge: das höchste Haus, Türen im Osten, der Schrein nach Norden zum Heiligtum (Rambam, Tefilla 11:2) */
+function synagoge() {
+  const f = new Form(),
+    { b, t, h } = SYNAGOGE,
+    [st, gl, tu, di] = ['#f7eed8', '#3f5e78', '#7a5230', '#e3d3ab'].map(farbe);
+  f.quader({ x: 0, y: 0, l: b, t }, 0, h - 9, st, { dach: di });
+  f.quader({ x: 0, y: 0, l: b - 14, t: t - 14 }, h - 9, h, st, { dach: di });
+  f.quader({ x: 0, y: 0, l: b - 4, t: t - 4 }, h - 9, h - 6.5, st, { dach: di });
+  f.quader({ x: 0, y: -t / 2 - 1.5, l: 14, t: 5 }, 0, h - 12, di);
+  for (const s of [-1, 1])
+    for (let i = -2; i <= 2; i++) {
+      f.quader({ x: (s * b) / 2, y: i * 11, l: 0.8, t: 4.4 }, s > 0 && i === 0 ? 24 : 14, h - 14, gl);
+      f.quader({ x: s * (b / 2 - 7), y: i * 9, l: 0.8, t: 3 }, h - 6, h - 1.6, gl);
+    }
+  f.quader({ x: b / 2 + 0.4, y: 0, l: 1.6, t: 11 }, 0, 19, di);
+  f.quader({ x: b / 2 + 1, y: 0, l: 0.9, t: 8 }, 0, 17, tu);
+  for (let i = 0; i < 3; i++) f.quader({ x: b / 2 + 5 - i * 1.6, y: 0, l: 7 - i, t: 18 }, 0, 0.5 + i * 0.5, di);
+  return f.fertig();
+}
+/** Alles auf Plätzen und Straßen eines Viertels: Bänke, Brunnen, Lampen, Ladesäulen, Spuren der Fahrbahnen */
+function ausstattung(plan, mitte) {
+  const [f, lampen] = [new Form(), []],
+    // prettier-ignore
+    [bank, wasser, stein, gleis, rad, mast, saeule, beet, rose, blatt, gehweg] = ['#a78a5c', '#69b7d6', '#d6c59d', '#8b8778', '#b78f6b', '#5d5a50', '#3c7a63', '#8a7350', '#c8354e', '#4f7f3f', '#ddcfac'].map(farbe),
+    E = FELD / 2;
+  const strasse = (quer, a, von, bis, breit, tor) => {
+    const q = (u, v, l, b, h0, h1, t) =>
+      f.quader(quer ? { x: u, y: a + v, l, t: b } : { x: a + v, y: u, l: b, t: l }, h0, h1, t);
+    const [m, l] = [(von + bis) / 2, bis - von];
+    if (tor) {
+      for (const s of [-1, 1]) {
+        q(m, s * 5 - 1.5, l, 0.35, 0, 0.12, gleis);
+        q(m, s * 5 + 1.5, l, 0.35, 0, 0.12, gleis);
+        q(m, s * 34, l, 6, 0, 0.1, rad);
+        q(m, s * (STRASSE.tor / 2 - 5), l, 10, 0, 0.3, gehweg);
+      }
+      for (let u = von + 30; u < bis; u += 90)
+        for (const s of [-1, 1]) {
+          const [x, y] = quer ? [u, a + s * 29.5] : [a + s * 29.5, u];
+          f.walze([x, y, 0], [x, y, 13], 0.35, 0.22, mast, 6);
+          lampen.push([x, y, 13.4]);
+        }
+    }
+    if (breit)
+      for (let u = von + 60; u < bis; u += 120) {
+        const [x, y] = quer ? [u, a + breit / 2 - 1] : [a + breit / 2 - 1, u];
+        f.walze([x, y, 0], [x, y, 10], 0.3, 0.2, mast, 6);
+        lampen.push([x, y, 10.3]);
+      }
+  };
+  for (const [achse, quer] of [
+    ['x', true],
+    ['y', false],
+  ]) {
+    const tor = plan.tor.includes(achse);
+    strasse(quer, 0, -E, E, tor ? 0 : STRASSE.achse, tor);
+  }
+  // Der Platz in der Mitte: Bänke im Halbrund und Brunnen
+  for (let i = 0; i < 32; i++) {
+    const w = ((i + 0.5) / 32) * 2 * PI;
+    if (min(abs(cos(w)), abs(sin(w))) * 168 < 60) continue;
+    f.quader({ x: 168 * cos(w), y: 168 * sin(w), l: 9, t: 2, w: w + PI / 2 }, 0, 1.1, bank);
+    f.walze([184 * cos(w), 184 * sin(w), 0], [184 * cos(w), 184 * sin(w), 12], 0.3, 0.2, mast, 6);
+    lampen.push([184 * cos(w), 184 * sin(w), 12.4]);
+  }
+  for (let i = 0; i < 4; i++) {
+    const w = PI / 4 + (i * PI) / 2,
+      [x, y] = [105 * cos(w), 105 * sin(w)];
+    if (mitte) {
+      // Der einzige Garten der Stadt: der Rosengarten »aus den Tagen der ersten Propheten« (Bawa Kamma 82b). Lage Annahme.
+      for (let a = -2; a <= 2; a++)
+        for (let b = -2; b <= 2; b++) {
+          f.quader({ x: x + a * 11, y: y + b * 11, l: 8, t: 8 }, 0, 0.8, beet);
+          for (let k = 0; k < 9; k++) {
+            const [u, v] = [x + a * 11 + ((k % 3) - 1) * 2.4, y + b * 11 + (floor(k / 3) - 1) * 2.4];
+            f.kugel([u, v, 1.7], 1, blatt, 4);
+            f.kugel([u + 0.3, v, 2.7], 0.45, rose, 4);
+          }
+        }
+    } else {
+      f.walze([x, y, 0], [x, y, 1.4], 14, 14, stein, 20, false);
+      f.walze([x, y, 0], [x, y, 1], 13, 13, wasser, 20);
+      f.walze([x, y, 0], [x, y, 5], 1.6, 1, stein, 10);
+      f.walze([x, y, 5], [x, y, 5.6], 4, 4.4, stein, 14);
+    }
+  }
+  for (const b of plan.bloecke) {
+    if (b.zone !== 'platz') continue;
+    const m = b.p.reduce((q, p) => [q[0] + p[0] / b.p.length, q[1] + p[1] / b.p.length], [0, 0]);
+    for (let i = 0; i < 12; i++) {
+      const w = (i / 12) * 2 * PI;
+      f.quader({ x: m[0] + 54 * cos(w), y: m[1] + 54 * sin(w), l: 9, t: 2, w: w + PI / 2 }, 0.4, 1.5, bank);
+    }
+    f.walze([...m, 0], [...m, 1.8], 3, 3, stein, 12);
+    f.walze([...m, 0], [...m, 1.5], 2.6, 2.6, wasser, 12);
+  }
+  // Ladesäulen am Rand des Viertels, wo die Wagen halten
+  for (let u = -E + 120; u < E - 60; u += 60)
+    if (abs(u) > 90) {
+      f.quader({ x: u, y: E - 20.5, l: 0.9, t: 0.9 }, 0, 3, saeule);
+      f.quader({ x: E - 20.5, y: u, l: 0.9, t: 0.9 }, 0, 3, saeule);
+    }
+  const licht = new Form(),
+    gelb = [1, 1, 1];
+  for (const [x, y, h] of lampen) licht.kugel([x, y, h], 0.65, gelb, 6);
+  return [f.fertig(), licht.fertig()];
+}
+
+// ---------- Fahrzeuge und Menschen ----------
+function fahrzeugform(art) {
+  const f = new Form(),
+    { l, b, h } = FAHRZEUG[art],
+    // prettier-ignore
+    [weiss, glas, gold, blau, gruen, dunkel, haut, tuch] = ['#f4f2ea', '#27394a', '#c9a24a', '#2f6fa8', '#3c8c6a', '#2b2b2b', '#c99a74', '#3d4f7a'].map(farbe),
+    kiste = (x, y, l, t, h0, h1, c, d) => f.quader({ x, y, l, t }, h0, h1, c, { dach: d ?? c }),
+    rad = (x, y, r, dick = 0.5) => f.walze([x, y - dick, r], [x, y + dick, r], r, r, dunkel, 10);
+  if (art === 'bahn')
+    for (const m of [-1, 0, 1]) {
+      const x = m * 25.2;
+      kiste(x, 0, 24, b, 0.9, 3, weiss);
+      kiste(x, 0, 24, b, 3, 6, glas);
+      kiste(x, 0, 24, b, 6, h, weiss, PV);
+      kiste(x, 0, 24.1, b + 0.06, 1.9, 2.3, gold);
+      kiste(x, 0, 18, b - 1, 0.2, 0.9, dunkel);
+    }
+  else if (art === 'bus') {
+    kiste(0, 0, l, b, 0.9, 2.8, blau);
+    kiste(0, 0, l, b, 2.8, 5.4, glas);
+    kiste(0, 0, l, b, 5.4, h, weiss, PV);
+    for (const x of [-8, 8]) for (const y of [-2.3, 2.3]) rad(x, y, 1.05);
+  } else if (art === 'wagen') {
+    kiste(0, 0, l, b, 0.7, 2, weiss);
+    kiste(-0.4, 0, 5.4, b - 0.5, 2, h - 0.15, glas);
+    kiste(-0.4, 0, 5, b - 0.7, h - 0.15, h, weiss, PV);
+    for (const x of [-2.7, 2.7]) for (const y of [-1.6, 1.6]) rad(x, y, 0.72, 0.35);
+  } else if (art === 'liefer') {
+    kiste(-1.4, 0, 8.6, b, 0.9, h, gruen, PV);
+    kiste(4.4, 0, 3, b - 0.2, 0.9, 2.4, weiss);
+    kiste(4.1, 0, 2.2, b - 0.4, 2.4, 4.2, glas);
+    for (const x of [-3.6, 3.8]) for (const y of [-1.8, 1.8]) rad(x, y, 0.85, 0.4);
+  } else {
+    for (const x of [-1.15, 1.15]) f.walze([x, -0.06, 0.72], [x, 0.06, 0.72], 0.72, 0.72, dunkel, 12);
+    kiste(0, 0, 1.7, 0.16, 0.95, 1.2, gruen);
+    kiste(0.95, 0, 0.14, 1, 1.9, 2.02, dunkel);
+    f.walze([-0.35, 0, 1.5], [0.05, 0, 2.75], 0.42, 0.34, tuch, 8);
+    f.walze([0, 0.3, 2.5], [0.9, 0.36, 2.05], 0.11, 0.09, tuch, 5);
+    f.walze([0, -0.3, 2.5], [0.9, -0.36, 2.05], 0.11, 0.09, tuch, 5);
+    for (const s of [-1, 1]) f.walze([-0.3, s * 0.22, 1.6], [0.15, s * 0.24, 0.5], 0.2, 0.13, tuch, 6);
+    f.kugel([0.08, 0, 3.15], 0.34, haut, 8);
+    f.kugel([0.03, 0, 3.27], 0.35, weiss, 8);
+  }
+  return f.fertig();
+}
+function menschform() {
+  const [kleid, kopf] = [new Form(), new Form()],
+    [w, haut, tuch] = [[1, 1, 1], farbe('#c99a74'), farbe('#f2ecdc')];
+  kleid.walze([0, 0, 0.05], [0, 0, 1.7], 0.62, 0.46, w, 9);
+  kleid.walze([0, 0, 1.7], [0, 0, 2.75], 0.47, 0.5, w, 9);
+  kleid.walze([0, 0, 2.75], [0, 0, 2.95], 0.5, 0.18, w, 9);
+  for (const s of [-1, 1]) kleid.walze([0, s * 0.52, 2.75], [0.12, s * 0.66, 1.5], 0.17, 0.13, w, 6);
+  kopf.kugel([0.03, 0, 3.2], 0.33, haut, 8);
+  kopf.kugel([-0.04, 0, 3.3], 0.33, tuch, 8);
+  return [kleid.fertig(), kopf.fertig()];
+}
+const KLEIDER = ['#e9e2cf', '#8b6f4e', '#3f5a7d', '#f3efe4', '#6d7f5b', '#a4563f', '#cbb58a', '#54627a', '#d8d2c4'].map((c) => new THREE.Color(c)); // prettier-ignore
+
+// ---------- Karte des Landes ----------
+function landkarte() {
+  const gruppe = new THREE.Group(),
+    fest = new THREE.Group(),
+    arten = {},
+    netz = (f, o = {}) =>
+      new THREE.Mesh(f.fertig(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, ...o })),
+    // prettier-ignore
+    TOENE = ['#c9b87a', '#a9bd7d', '#d6c48d', '#93ae74', '#cdb374', '#b3c187', '#d9cb9b'].map(farbe),
+    S = LAND.HEBE,
+    marke = (z, x, y, h, o) => {
+      const s = schild(z, o);
+      s.position.set(x, h, y);
+      return s;
+    };
+  // Meer und Land als Grund
+  const g = new Form();
+  g.flaeche([[-1800, -1800], [1800, -1800], [1800, 1800], [-1800, 1800]], -6, farbe('#6f9fb5')); // prettier-ignore
+  const ufer = [...LAND.KUESTE, [-330, 90], [-330, 1800], [1800, 1800], [1800, -1800], [70, -1800], [60, -560]];
+  g.flaeche(ufer, -2, farbe('#b9b094'));
+  fest.add(netz(g));
+  for (const art of ['raschi', 'mass']) {
+    const G = new THREE.Group();
+    LAND.anteile(art).forEach((a, i) => {
+      const f = new Form(),
+        // Im vollen Maß reicht jeder Streifen vom Meer nach Osten; das Ende im Osten nennt der Malbim offen.
+        p =
+          art === 'raschi'
+            ? LAND.schnitt(LAND.UMRISS, a.y0, a.y1)
+            : LAND.schnitt([...ufer.slice(0, -2).filter(([x]) => x < 1799), [330, 1800], [330, -1800], [70, -1800], [60, -560]], a.y0, a.y1); // prettier-ignore
+      if (p.length < 3) return;
+      const h = 3,
+        t = a.hebe ? farbe('#d8c08a') : TOENE[i % TOENE.length];
+      f.flaeche(p, h, t);
+      p.forEach((q, k) => {
+        const r = p[(k + 1) % p.length];
+        f.viereck([...q, -2], [...r, -2], [...r, h], [...q, h], t.map((v) => v * 0.62)); // prettier-ignore
+      });
+      G.add(netz(f));
+      if (a.hebe) return;
+      const y = (a.y0 + a.y1) / 2,
+        xs = p.filter((q) => abs(q[1] - y) < (a.y1 - a.y0) * 0.75).map((q) => q[0]),
+        x = art === 'mass' ? 190 : xs.length ? (min(...xs) + max(...xs)) / 2 : 0;
+      G.add(marke([a.name + ' · ' + a.he], x, y, h + 2, { gross: 0.028 }));
+    });
+    // Die Hebe in wahrer Größe
+    const f = new Form(),
+      feld = ([y0, y1], x0, x1, h, t) =>
+        f.quader({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, l: x1 - x0, t: y1 - y0 }, 2, h, farbe(t));
+    feld(S.kohanim, -S.x, S.x, 5, '#efe3bf');
+    feld(S.leviim, -S.x, S.x, 5, '#b9cc8d');
+    feld(S.stadt, -S.x, S.x, 5, '#cfc06a');
+    feld([S.mitte - S.halb - 0.7, S.mitte + S.halb + 0.7], -S.halb - 0.7, S.halb + 0.7, 5.4, '#8fb768');
+    feld([S.mitte - S.halb, S.mitte + S.halb], -S.halb, S.halb, 7, '#f2dfae');
+    feld([-1.6, 1.6], -1.6, 1.6, 13, '#fff8e2');
+    G.add(netz(f));
+    G.add(marke(['Haus · הַבַּיִת'], 0, 0, 14, { gross: 0.03, grund: '#6b4a12e6' }));
+    G.add(marke(['Leviim · לְוִיִּם'], 0, (S.leviim[0] + S.leviim[1]) / 2, 6, { gross: 0.022 }));
+    G.add(marke(['Jerusalem · יְרוּשָׁלַיִם'], 0, S.mitte, 8, { gross: 0.03, grund: '#6b4a12e6' }));
+    arten[art] = G;
+    gruppe.add(G);
+  }
+  // Wasser und Städte der Blaupause liegen über den Streifen
+  const w = new Form(),
+    blau = farbe('#3f86ad');
+  w.flaeche(LAND.KINNERET, 6.2, blau);
+  w.flaeche(LAND.JAM_HAMELACH, 6.2, farbe('#5a9aa8'));
+  for (let i = 0; i < LAND.JORDAN.length - 1; i++) w.walze([...LAND.JORDAN[i], 5.6], [...LAND.JORDAN[i + 1], 5.6], 0.9, 0.9, blau, 6); // prettier-ignore
+  // Der Strom aus dem Haus: nach Osten bis zum Jam HaMelach (Jecheskel 47:8), nach Westen bis zum Meer. Der Lauf ist Annahme.
+  const ziel = (liste, y) => liste.reduce((a, b) => (abs(b[1] - y) < abs(a[1] - y) ? b : a));
+  for (const z of [ziel(LAND.JAM_HAMELACH, 0), ziel(LAND.KUESTE, -10)]) {
+    const m = [z[0] * 0.55, z[1] * 0.3 - 1.5];
+    w.walze([0, 0, 6], [...m, 6], 0.35, 0.6, blau, 6);
+    w.walze([...m, 6], [...z, 6], 0.6, 0.9, blau, 6);
+  }
+  fest.add(netz(w));
+  const st = new Form();
+  for (const s of LAND.STAEDTE) {
+    st.walze([s.x, s.y, 5], [s.x, s.y, 8.5], 2.1, 2.1, farbe('#b8552f'), 14);
+    st.walze([s.x, s.y, 8.5], [s.x, s.y, 9.6], 1.1, 1.1, farbe('#f4e3bd'), 12);
+  }
+  const staedte = new THREE.Group();
+  staedte.add(netz(st));
+  const namen = LAND.STAEDTE.map((s) => {
+    const m = marke([s.name.replace(/ \(.*/, '')], s.x, s.y, 10, { gross: 0.02, grund: '#7a3418e0' });
+    staedte.add(m);
+    return m;
+  });
+  gruppe.add(fest, staedte);
+  return { gruppe, arten, staedte, namen };
+}
+
+// ---------- Die Szene ----------
+export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
+  const maler = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
+  maler.shadowMap.enabled = true;
+  maler.shadowMap.type = THREE.PCFShadowMap;
+  maler.shadowMap.autoUpdate = false;
+  maler.toneMapping = THREE.ACESFilmicToneMapping;
+  const kamera = new THREE.PerspectiveCamera(50, 1, 1, FERN),
+    stadt = new THREE.Scene(),
+    land = new THREE.Scene(),
+    wegwerfen = [];
+  const merke = (x) => (wegwerfen.push(x), x),
+    stoff = (o) => merke(new THREE.MeshLambertMaterial({ vertexColors: true, ...o }));
+
+  // Himmel, Sonne
+  const himmelform = merke(new THREE.SphereGeometry(1, 24, 16)),
+    himmelfarben = new THREE.Float32BufferAttribute(new Float32Array(himmelform.attributes.position.count * 3), 3);
+  himmelform.setAttribute('color', himmelfarben);
+  const himmel = new THREE.Mesh(himmelform, merke(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false, toneMapped: false }))); // prettier-ignore
+  himmel.frustumCulled = false;
+  himmel.renderOrder = -10;
+  const sonne = new THREE.DirectionalLight('#fff1d6', 2.6),
+    umlicht = new THREE.HemisphereLight('#cfe2f5', '#b59f74', 1.5);
+  sonne.castShadow = true;
+  sonne.shadow.mapSize.set(klein ? 1024 : 2048, klein ? 1024 : 2048);
+  sonne.shadow.bias = -0.0006;
+  sonne.shadow.normalBias = 0.6;
+  stadt.add(himmel, sonne, sonne.target, umlicht);
+  stadt.fog = new THREE.Fog('#d9e4ea', 20000, 190000);
+
+  // Boden, Strom, Mauer, Berg
+  const glatt = stoff({ polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }),
+    grundnetz = new THREE.Mesh(merke(landschaft()), glatt);
+  grundnetz.receiveShadow = true;
+  stadt.add(grundnetz);
+  const wasser = strom();
+  stadt.add(new THREE.Mesh(merke(wasser.wasser), stoff({ side: THREE.DoubleSide })));
+  const baumform = new Form();
+  baumform.walze([0, 0, 0], [0, 0, 0.4], 0.06, 0.05, farbe('#6d5136'), 5);
+  baumform.kugel([0, 0, 0.7], 0.38, farbe('#4f7d3c'), 6);
+  const baeume = new THREE.InstancedMesh(merke(baumform.fertig()), stoff(), wasser.baeume.length),
+    M = new THREE.Matrix4();
+  wasser.baeume.forEach(([x, y, g], i) => baeume.setMatrixAt(i, M.makeScale(g, g, g).setPosition(x, boden(x, y), y)));
+  baeume.frustumCulled = false;
+  stadt.add(baeume, new THREE.Mesh(merke(berg()), stoff()));
+  const mauernetz = new THREE.Mesh(merke(mauer()), stoff());
+  mauernetz.castShadow = mauernetz.receiveShadow = true;
+  stadt.add(mauernetz);
+  const torwege = new Form();
+  for (const t of TORE) {
+    const quer = t.seite === 'ost' || t.seite === 'west',
+      s = t.seite === 'nord' || t.seite === 'west' ? -1 : 1,
+      m = s * (HALB + 1500);
+    torwege.quader(quer ? { x: m, y: t.y, l: 3000, t: STRASSE.tor } : { x: t.x, y: m, l: STRASSE.tor, t: 3000 }, 0, 0.3, farbe('#cbb994')); // prettier-ignore
+  }
+  stadt.add(new THREE.Mesh(merke(torwege.fertig()), stoff()));
+
+  // Viertel: von fern alle auf einmal, von nah nur wenige und dafür genau
+  const steinfern = stoff(),
+    fern = {},
+    bauteile = {},
+    wandbild = wandstoff('wand'),
+    erdbild = wandstoff('erd');
+  [wandbild, erdbild].forEach((b) => (merke(b.bild), merke(b.licht)));
+  const wandstoffe = [wandbild, erdbild].map((b) => stoff({ map: b.bild, emissiveMap: b.licht, emissive: '#ffffff', emissiveIntensity: 0 })), // prettier-ignore
+    bodenstoff = stoff({ polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
+    obenstoff = stoff(),
+    lampenstoff = merke(new THREE.MeshBasicMaterial({ color: '#fff3d0', toneMapped: false }));
+  const lage = (v) => new THREE.Matrix4().makeRotationY((-v.dreh * PI) / 2).setPosition(v.x, 0, v.y);
+  const plaetze = [],
+    sicht = new THREE.Frustum(),
+    kasten = new THREE.Box3();
+  for (const art of ['', 'y', 'xy']) {
+    const v = VIERTEL.filter((q) => q.art === art),
+      netz = new THREE.InstancedMesh(merke(viertelFern(bauart(art))), steinfern, v.length);
+    v.forEach((q, i) => {
+      netz.setMatrixAt(i, lage(q));
+      plaetze[q.i] = { v: q, art, lage: lage(q) };
+    });
+    netz.frustumCulled = false;
+    fern[art] = netz;
+    stadt.add(netz);
+  }
+  // Nur Viertel, die im Bild liegen und nicht schon genau dastehen, werden von fern gezeichnet.
+  function zeigeFerne() {
+    sicht.setFromProjectionMatrix(M.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse));
+    const n = { '': 0, y: 0, xy: 0 };
+    for (const { v, art, lage: l } of plaetze) {
+      kasten.min.set(v.x - FELD / 2, 0, v.y - FELD / 2);
+      kasten.max.set(v.x + FELD / 2, 70, v.y + FELD / 2);
+      if (!nahe.has(v.i) && sicht.intersectsBox(kasten)) fern[art].setMatrixAt(n[art]++, l);
+    }
+    for (const art in fern) {
+      fern[art].count = n[art];
+      fern[art].instanceMatrix.needsUpdate = true;
+    }
+  }
+  const syn = new THREE.InstancedMesh(merke(synagoge()), stoff(), 4 * VIERTEL.length);
+  VIERTEL.flatMap((v) => bauart(v.art).synagogen.map(([a, b]) => ausViertel(v, a, b))).forEach(([x, y], i) =>
+    syn.setMatrixAt(i, M.makeTranslation(x, 0.4, y)),
+  );
+  syn.castShadow = syn.receiveShadow = true;
+  syn.frustumCulled = false;
+  stadt.add(syn);
+  const nahe = new Map(); // Viertel → Gruppe
+  function teile(v) {
+    const mitte = v.x === 0 && v.y === 0,
+      k = v.art + (mitte ? 'm' : '');
+    if (!bauteile[k]) {
+      const plan = bauart(v.art);
+      bauteile[v.art + '-'] ??= viertelNah(plan).map(merke);
+      bauteile[k] = [...bauteile[v.art + '-'], ...ausstattung(plan, mitte).map(merke)];
+    }
+    return bauteile[k];
+  }
+  // Pflaster: Fugen nach dem Ort im Gelände, nur aus der Nähe zu sehen
+  for (const s of [glatt, bodenstoff, obenstoff]) {
+    s.onBeforeCompile = (p) => {
+      p.vertexShader = p.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vOrt; varying float vObenauf;')
+        .replace('#include <fog_vertex>', '#include <fog_vertex>\nvec4 ortW = modelMatrix * vec4(transformed, 1.0); vOrt = ortW.xyz; vObenauf = step(0.99, normal.y) * step(-5.0, vOrt.y) * step(vOrt.y, 0.5);'); // prettier-ignore
+      p.fragmentShader = p.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vOrt; varying float vObenauf;')
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          {
+            float weg = 1.0 - smoothstep(60.0, 420.0, distance(cameraPosition, vOrt));
+            vec2 q = vOrt.xz / vec2(3.0, 2.0);
+            q.x += 0.5 * mod(floor(q.y), 2.0);
+            vec2 f = abs(fract(q) - 0.5), b = fwidth(q) + 0.03;
+            float fuge = max(smoothstep(0.5 - b.x, 0.5, f.x), smoothstep(0.5 - b.y, 0.5, f.y));
+            float korn = fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
+            float stadtboden = step(max(abs(vOrt.x), abs(vOrt.z)), ${HALB}.0);
+            diffuseColor.rgb *= 1.0 + weg * step(0.99, vObenauf) * stadtboden * (korn * 0.09 - fuge * 0.13);
+          }`,
+        );
+    };
+  }
+  const nahstoffe = [bodenstoff, ...wandstoffe, obenstoff, obenstoff, lampenstoff];
+  function zeigeNahe(x, y, weit) {
+    let neu = false;
+    const soll = new Set();
+    if (weit)
+      for (const v of VIERTEL)
+        if (hypot(max(0, abs(v.x - x) - FELD / 2), max(0, abs(v.y - y) - FELD / 2)) < weit) soll.add(v.i);
+    for (const [i, g] of nahe)
+      if (!soll.has(i)) {
+        stadt.remove(g);
+        nahe.delete(i);
+        neu = true;
+      }
+    let frisch = 0;
+    for (const i of soll) {
+      if (nahe.has(i) || frisch > 1) continue; // je Bild höchstens zwei neue, damit nichts stockt
+      frisch++;
+      const p = plaetze[i],
+        g = new THREE.Group();
+      teile(p.v).forEach((form, k) => {
+        const n = new THREE.Mesh(form, nahstoffe[k]);
+        n.castShadow = k > 0 && k < 5;
+        n.receiveShadow = k < 5;
+        g.add(n);
+      });
+      lage(p.v).decompose(g.position, g.quaternion, g.scale);
+      stadt.add(g);
+      nahe.set(i, g);
+      neu = true;
+    }
+    return neu;
+  }
+
+  // Wer unterwegs ist
+  const VIELE = 700,
+    figuren = (form, n, o) => {
+      const m = new THREE.InstancedMesh(merke(form), stoff(o), n);
+      m.count = 0;
+      m.frustumCulled = false;
+      stadt.add(m);
+      return m;
+    },
+    wagen = Object.fromEntries(Object.keys(FAHRZEUG).map((a) => [a, figuren(fahrzeugform(a), 160)])),
+    [kleid, kopf] = menschform().map((f) => figuren(f, VIELE));
+  const Q = new THREE.Quaternion(),
+    OBEN = new THREE.Vector3(0, 1, 0),
+    [P, G] = [new THREE.Vector3(), new THREE.Vector3()];
+  const setze = (netz, i, x, y, h, w, g = 1) =>
+    netz.setMatrixAt(i, M.compose(P.set(x, h, y), Q.setFromAxisAngle(OBEN, -w), G.set(g, g, g)));
+  let gezaehlt = { fahrzeuge: 0, menschen: 0 };
+  function bevoelkere(t, x, y, belebt) {
+    const zahl = Object.fromEntries(Object.keys(wagen).map((a) => [a, 0]));
+    if (belebt && !stand.schabbat)
+      for (const f of fahrende(t, x, y, 1500)) if (zahl[f.art] < 160) setze(wagen[f.art], zahl[f.art]++, f.x, f.y, 0.1, f.w); // prettier-ignore
+    for (const a in wagen) {
+      wagen[a].count = zahl[a];
+      wagen[a].instanceMatrix.needsUpdate = true;
+    }
+    let n = 0;
+    if (belebt)
+      for (const i of nahe.keys()) {
+        const v = VIERTEL[i];
+        for (const m of menschen(v, bauart(v.art), ausViertel, t, stand.schabbat)) {
+          if (n >= VIELE || hypot(m.x - x, m.y - y) > 700) continue;
+          const g = m.art === 'kind' ? 0.62 : 1,
+            hoch = m.art === 'alt' ? -0.9 : 0.4 + (m.geht ? abs(sin(t * 5 + m.farbe * 9)) * 0.08 : 0);
+          setze(kleid, n, m.x, m.y, hoch, m.w, g);
+          setze(kopf, n, m.x, m.y, hoch, m.w, g);
+          kleid.setColorAt(n, stand.schabbat && m.farbe < 0.6 ? KLEIDER[3] : KLEIDER[floor(m.farbe * KLEIDER.length)]);
+          n++;
+        }
+      }
+    kleid.count = kopf.count = n;
+    kleid.instanceMatrix.needsUpdate = kopf.instanceMatrix.needsUpdate = true;
+    if (kleid.instanceColor) kleid.instanceColor.needsUpdate = true;
+    gezaehlt = { fahrzeuge: Object.values(zahl).reduce((a, b) => a + b, 0), menschen: n };
+  }
+
+  // Schilder in der Stadt
+  const schilder = new THREE.Group();
+  for (const t of TORE) {
+    const s = schild([t.he, 'Tor ' + t.name], { gross: 0.036 });
+    s.position.set(t.x, 130, t.y);
+    s.userData = { tor: true };
+    schilder.add(s);
+  }
+  for (const [zeilen, x, y, h] of [
+    [['הַר הַבַּיִת', 'Berg des Hauses'], HAUS.x, HAUS.y, boden(HAUS.x, HAUS.y) + 400],
+    [['כֹּהֲנִים', 'Anteil der Kohanim'], -48000, HAUS.y, 300],
+    [['לְוִיִּם', 'Anteil der Leviim'], 0, NORDRAND.leviim + TIEFE.leviim / 2, 300],
+    [['לֶחֶם לְעֹבְדֵי הָעִיר', 'Brot für die Stadt'], 45000, 0, 300],
+    [['לֶחֶם לְעֹבְדֵי הָעִיר', 'Brot für die Stadt'], -45000, 0, 300],
+    [['נָשִׂיא', 'Anteil des Fürsten'], 110000, -52000, 300],
+    [['נָשִׂיא', 'Anteil des Fürsten'], -110000, -52000, 300],
+  ]) {
+    const s = schild(zeilen, { gross: 0.036 });
+    s.position.set(x, max(h, boden(x, y) + h), y);
+    s.userData = { weit: true };
+    schilder.add(s);
+  }
+  stadt.add(schilder);
+
+  // Karte des Landes: erst, wenn man sie aufschlägt
+  let karte = null;
+  land.background = new THREE.Color('#6f9fb5');
+  const landsonne = new THREE.DirectionalLight('#fff2dc', 2.2);
+  landsonne.position.set(-300, 500, 200);
+  land.add(landsonne, new THREE.HemisphereLight('#ffffff', '#b8a98a', 1.7));
+
+  // ---------- Zustand ----------
+  const stand = {
+    welt: 'stadt',
+    schabbat: false,
+    nacht: false,
+    mauer: true,
+    grenzen: 'raschi',
+    staedte: true,
+    zuFuss: false,
+  };
+  const blick = { x: 0, y: 0, h: 0, d: 30000, az: 0.35, el: 0.75 }, // Blickpunkt, Abstand, Richtung (0 = nach Norden)
+    geher = { x: 0, y: 260, w: 0, neigung: 0.02, vor: 0, seit: 0 };
+  let [offen, laeuft, flug, lichtneu, alt, zeit, schatten] = [true, true, null, true, 0, 0, [1e9, 0, 0]];
+  let [breite, hoehe] = [1, 1];
+  const rand = { links: 0, unten: 0 }; // so viel deckt das Textfeld zu; die Bildmitte rückt daneben
+
+  function tageslicht() {
+    const n = stand.nacht,
+      f = (a) => new THREE.Color(a),
+      [oben, unten] = n ? [f('#0b1430'), f('#2c3a5c')] : [f('#5f97cf'), f('#dbe8ee')],
+      pos = himmelform.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const c = unten.clone().lerp(oben, weich(pos.getY(i) * 1.6));
+      himmelfarben.setXYZ(i, c.r, c.g, c.b);
+    }
+    himmelfarben.needsUpdate = true;
+    stadt.fog.color.copy(unten).convertLinearToSRGB().convertSRGBToLinear();
+    sonne.color.set(n ? '#9fb4e0' : '#fff1d6');
+    sonne.intensity = n ? 0.35 : 2.7;
+    umlicht.intensity = n ? 0.45 : 1.45;
+    umlicht.color.set(n ? '#7f97cf' : '#cfe2f5');
+    umlicht.groundColor.set(n ? '#3a3a46' : '#b59f74');
+    for (const w of wandstoffe) w.emissiveIntensity = n ? 0.85 : 0;
+    lampenstoff.color.set(n ? '#ffd890' : '#f4efdf');
+    maler.toneMappingExposure = n ? 1.05 : 0.95;
+    lichtneu = true;
+  }
+  function stelleKamera() {
+    if (stand.welt === 'stadt' && stand.zuFuss) {
+      const { x, y, w, neigung } = geher;
+      kamera.position.set(x, boden(x, y) + AUGE + 0.4, y);
+      kamera.up.set(0, 1, 0);
+      kamera.lookAt(x + sin(w) * cos(neigung), kamera.position.y + sin(neigung), y - cos(w) * cos(neigung));
+      kamera.near = 0.4;
+    } else {
+      const { x, y, h, d, az, el } = blick;
+      kamera.position.set(x - sin(az) * cos(el) * d, h + sin(el) * d, y + cos(az) * cos(el) * d);
+      if (stand.welt === 'stadt') {
+        const g = boden(kamera.position.x, kamera.position.z) + 6;
+        if (kamera.position.y < g) kamera.position.y = g;
+      }
+      kamera.lookAt(x, h, y);
+      const hoch = kamera.position.y;
+      kamera.near = stand.welt === 'land' ? max(1, d / 50) : hoch > 130 ? max(1, (hoch - 105) * 0.6) : 1;
+    }
+    if (rand.links || rand.unten) kamera.setViewOffset(breite, hoehe, -rand.links / 2, rand.unten / 2, breite, hoehe);
+    else kamera.clearViewOffset();
+    kamera.far = stand.welt === 'land' ? 6000 : FERN;
+    kamera.updateProjectionMatrix();
+    kamera.updateMatrixWorld();
+    const dunst = stand.zuFuss ? 0 : max(0, kamera.position.y);
+    [stadt.fog.near, stadt.fog.far] = [20000 + dunst * 1.6, 190000 + dunst * 4];
+    himmel.position.copy(kamera.position);
+    himmel.scale.setScalar(FERN * 0.9);
+  }
+  /** Wohin die Aufmerksamkeit geht: Mitte der genauen Viertel, der Schatten und der Leute */
+  function mitte() {
+    if (stand.zuFuss) return [geher.x, geher.y, 0];
+    return [blick.x, blick.y, kamera.position.y];
+  }
+  function schattenwurf(x, y, hoch) {
+    const weit = stand.zuFuss ? 260 : min(1800, max(200, blick.d * 0.75));
+    sonne.castShadow = hoch < 2600;
+    if (!lichtneu && hypot(x - schatten[0], y - schatten[1]) < weit * 0.2 && abs(weit / schatten[2] - 1) < 0.25) return;
+    schatten = [x, y, weit];
+    lichtneu = false;
+    // Vormittag: Die Sonne steht im Südosten.
+    sonne.position.set(x + 1500, 2200, y + 1300);
+    sonne.target.position.set(x, 0, y);
+    const k = sonne.shadow.camera;
+    [k.left, k.right, k.bottom, k.top, k.near, k.far] = [-weit, weit, -weit, weit, 200, 6000];
+    k.updateProjectionMatrix();
+    maler.shadowMap.needsUpdate = true;
+  }
+  function gehe(dt) {
+    const g = geher,
+      v = 7 * dt;
+    if (!g.vor && !g.seit) return;
+    const [dx, dy] = [(sin(g.w) * g.vor + cos(g.w) * g.seit) * v, (-cos(g.w) * g.vor + sin(g.w) * g.seit) * v],
+      frei = (x, y) => abs(x) < HALB - 3 && abs(y) < HALB - 3 && !imHaus(x, y);
+    // An der Wand entlang statt hindurch
+    if (frei(g.x + dx, g.y + dy)) ((g.x += dx), (g.y += dy));
+    else if (frei(g.x + dx, g.y)) g.x += dx;
+    else if (frei(g.x, g.y + dy)) g.y += dy;
+    offen = true;
+  }
+  function bild(ms) {
+    if (!laeuft) return;
+    requestAnimationFrame(bild);
+    const dt = min(0.1, (ms - alt) / 1000);
+    if (ms - alt < 30) return; // höchstens rund 30 Bilder je Sekunde: genug, und das Gerät bleibt kühl
+    alt = ms;
+    if (flug) {
+      flug.t = min(1, flug.t + dt / flug.dauer);
+      const k = weich(flug.t);
+      for (const s of ['x', 'y', 'h', 'az', 'el']) blick[s] = flug.a[s] + (flug.b[s] - flug.a[s]) * k;
+      blick.d = Math.exp(Math.log(flug.a.d) + (Math.log(flug.b.d) - Math.log(flug.a.d)) * k);
+      if (flug.t === 1) flug = null;
+      offen = true;
+    }
+    if (stand.zuFuss) gehe(dt);
+    const [mx, my, hoch] = mitte(),
+      belebt = stand.welt === 'stadt' && hoch < 1700 && !document.hidden;
+    if (!offen && !belebt) return;
+    zeit += dt;
+    offen = false;
+    male(mx, my, hoch, belebt);
+  }
+  function male(mx, my, hoch, belebt) {
+    stelleKamera();
+    if (stand.welt === 'land') {
+      for (const n of karte.namen) n.visible = blick.d < 330;
+      maler.render(land, kamera);
+      return;
+    }
+    if (zeigeNahe(mx, my, hoch < 4200 ? (klein ? 700 : min(NAH, 900 + hoch)) : 0)) {
+      lichtneu = true;
+      offen = true;
+    }
+    zeigeFerne();
+    schattenwurf(mx, my, hoch);
+    bevoelkere(ruhig ? 40 : zeit, mx, my, belebt);
+    mauernetz.visible = stand.mauer;
+    for (const s of schilder.children) {
+      const fern = kamera.position.distanceTo(s.position);
+      s.visible = s.userData.tor ? hoch < 60000 && (!stand.zuFuss || fern < 2500) : hoch > 25000;
+    }
+    maler.render(stadt, kamera);
+  }
+  function miss() {
+    [breite, hoehe] = [canvas.clientWidth || 1, canvas.clientHeight || 1];
+    maler.setPixelRatio(min(klein ? 1.5 : 2, devicePixelRatio || 1));
+    maler.setSize(breite, hoehe, false);
+    kamera.aspect = breite / hoehe;
+    kamera.fov = breite < hoehe ? 62 : 50;
+    offen = true;
+  }
+  tageslicht();
+  miss();
+  requestAnimationFrame(bild);
+
+  const begrenze = () => {
+    const weit = stand.welt === 'land' ? 420 : 160000;
+    blick.x = max(-weit, min(weit, blick.x));
+    blick.y = max(-weit * 1.25, min(weit, blick.y));
+    blick.el = max(0.04, min(1.55, blick.el));
+    blick.d = stand.welt === 'land' ? max(60, min(1400, blick.d)) : max(40, min(330000, blick.d));
+  };
+  return {
+    stand,
+    blick,
+    geher,
+    miss,
+    /** Schalter umlegen: { schabbat, nacht, mauer, grenzen, staedte } */
+    schalte(neu) {
+      Object.assign(stand, neu);
+      if ('nacht' in neu) tageslicht();
+      if (karte) {
+        for (const a in karte.arten) karte.arten[a].visible = a === stand.grenzen;
+        karte.staedte.visible = stand.staedte;
+      }
+      lichtneu = offen = true;
+    },
+    ruecke(neu) {
+      Object.assign(rand, neu);
+      offen = true;
+    },
+    /** Zu einem Blick: { welt, x, y, h, d, az, el } oder { fuss: { x, y, w } } */
+    zeige(b, sofort = ruhig) {
+      const welt = b.welt ?? 'stadt';
+      if (welt === 'land' && !karte) {
+        karte = landkarte();
+        land.add(karte.gruppe);
+        this.schalte({});
+      }
+      if (b.fuss) Object.assign(geher, { vor: 0, seit: 0, neigung: 0.04 }, b.fuss);
+      const ziel = b.fuss ? null : { h: 0, ...b },
+        weiter = welt === stand.welt && !stand.zuFuss && !b.fuss;
+      Object.assign(stand, { welt, zuFuss: !!b.fuss });
+      flug = null;
+      if (ziel) {
+        // Hochkant ist das Bild schmal: weiter zurück, damit das Ganze hineinpasst
+        if (breite < hoehe) ziel.d *= welt === 'land' ? 1.15 : ziel.d > 10000 ? 1.75 : 1;
+        if (weiter && !sofort) {
+          const a = { ...blick };
+          a.az = ziel.az + (((a.az - ziel.az + PI) % (2 * PI)) + 2 * PI) % (2 * PI) - PI; // prettier-ignore
+          flug = { a, b: ziel, t: 0, dauer: 2.2 };
+        } else Object.assign(blick, ziel);
+      }
+      lichtneu = offen = true;
+    },
+    drehe(dx, dy) {
+      if (stand.zuFuss) {
+        geher.w -= dx * 0.004;
+        geher.neigung = max(-0.9, min(1.1, geher.neigung + dy * 0.004));
+      } else {
+        blick.az -= dx * 0.005;
+        blick.el += dy * 0.004;
+      }
+      flug = null;
+      begrenze();
+      offen = true;
+    },
+    schiebe(dx, dy) {
+      if (stand.zuFuss) return;
+      const k = (blick.d * 1.1) / hoehe,
+        [c, s] = [cos(blick.az), sin(blick.az)],
+        tief = dy / max(0.35, sin(blick.el));
+      // Der Boden folgt dem Finger.
+      blick.x += (-dx * c + tief * s) * k;
+      blick.y += (-dx * s - tief * c) * k;
+      flug = null;
+      begrenze();
+      offen = true;
+    },
+    naeher(f) {
+      if (stand.zuFuss) return;
+      blick.d *= f;
+      flug = null;
+      begrenze();
+      offen = true;
+    },
+    geh(vor, seit = 0) {
+      Object.assign(geher, { vor, seit });
+      offen = true;
+    },
+    /** Für die Prüfung: ein Bild jetzt und was darin ist */
+    probe(t) {
+      if (t !== undefined) zeit = t;
+      for (let i = 0; i < 12; i++) {
+        offen = false;
+        const [x, y, h] = (stelleKamera(), mitte());
+        male(x, y, h, stand.welt === 'stadt' && h < 1700);
+        if (!offen) break;
+      }
+      return { ...gezaehlt, dreiecke: maler.info.render.triangles, aufrufe: maler.info.render.calls, nahe: nahe.size };
+    },
+    entferne() {
+      laeuft = false;
+      for (const w of wegwerfen) w.dispose();
+      karte?.gruppe.traverse((o) => {
+        o.geometry?.dispose();
+        o.material?.map?.dispose();
+        o.material?.dispose();
+      });
+      for (const s of schilder.children) (s.material.map.dispose(), s.material.dispose());
+      maler.dispose();
+      maler.forceContextLoss();
+    },
+  };
+}

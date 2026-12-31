@@ -22,6 +22,12 @@
   let WELT = null, PLAENE = {}, aktuell = null, blattNr = 2, karte = null, vb = null;
 
   // ============================================================ Zeichenhilfen
+  // Vorgabe: kein Erdöl, kein Gas, keine Kohle; aller Verkehr elektrisch. Dieselben Werte rechnet mikdash3d/src/kuenftig/plan.js.
+  const ENERGIE = { verkehr_kwh_je_ew_jahr: 900, feld_ha_je_mwp: 1.2, speicher_stunden: 14 };
+  function energie(k) {
+    const verkehr = k.einwohner * ENERGIE.verkehr_kwh_je_ew_jahr / 1e6, bedarf = k.strombedarf_gwh + verkehr, offen = Math.max(0, bedarf - k.pv_gwh);
+    return { verkehr, bedarf, offen, feld_ha: offen * 1000 / WELT.annahmen.pv_kwh_je_kwp * ENERGIE.feld_ha_je_mwp, speicher_mwh: bedarf * 1000 / 8760 * ENERGIE.speicher_stunden };
+  }
   function abbildung(sicht) {            // Meter (lokal) -> Blattkoordinaten
     const k = KS / sicht.s;
     return { k, X: (x) => KX + (x - sicht.x) * k, Y: (y) => KY + (sicht.y + sicht.s - y) * k };
@@ -301,10 +307,11 @@
       const inh = eRelief(A, p, 0.4) + eGitter(A, p, si, "#4a4438") + eBloecke(A, p, "verkehr", n) + kreise + eStrassen(A, p, "verkehr") + ePlatz(A, p) + eGebaeude(A, p, "verkehr", n)
         + eSpirale(A, p, "#1d4e89") + eZufahrt(A, p, "#1f2430", 5) + eZufahrt(A, p, "#f5c542", 2) + halt.join("") + eSonder(A, p, ["quartier"]);
       return rahmen(p, 4, inh, { sicht: si, legende: [["linie", "#1f2430", "Zufahrt / Anbindung (" + zahl(k.zufahrt_km, 1) + " km)"], ["linie", "#c0392b", "Hauptring mit Ringbus (18 m)"], ["linie", "#8a8f98", "Wohnringe, verkehrsberuhigt (12 m)"],
-        ["linie", "#e08a1e", "Hauptachsen: Treppen, Schrägaufzug (16 m)"], ["linie", "#b9b4a8", "Treppenwege (8 m)"], ["strich", "#1d4e89", "Spiralpromenade, stufenlos"], ["flaeche", "#c0392b", "Bushaltestelle"], ["strich", "#a04a92", "400-m-Gehradius Quartierszentrum"]],
+        ["linie", "#e08a1e", "Hauptachsen: Treppen, Schrägaufzug (16 m)"], ["linie", "#b9b4a8", "Treppenwege (8 m)"], ["strich", "#1d4e89", "Spiralpromenade, stufenlos"], ["flaeche", "#c0392b", "Bushaltestelle mit Ladepunkt"], ["strich", "#a04a92", "400-m-Gehradius Quartierszentrum"]],
       notiz: [k.zufahrt_art + ".", "Mittlere Steigung der Spiralpromenade: " + zahl(k.spirale_steigung_pct, 1) + " % (Ziel ≤ 6 % für Barrierefreiheit; örtlich steilere Abschnitte sind im Detail nachzuweisen).",
         "Kfz-Verkehr auf Zufahrt und Hauptring gebündelt; die Wohnringe sind Mischflächen. Am Schabbat bleibt die gesamte Stadt zu Fuß erreichbar (größte Entfernung zum Platz: Stadtradius).",
-        "Stellplätze in Hanggaragen unter den Terrassen der talseitigen Gebäudezeile."] });
+        "Stellplätze in Hanggaragen unter den Terrassen der talseitigen Gebäudezeile, jeder mit Ladepunkt.",
+        "Antrieb: Bahn, Bus, Auto, Lieferwagen und Fahrrad fahren elektrisch oder mit einem künftigen sauberen Antrieb, keiner mit Erdöl. Strom dafür: rund " + zahl(energie(k).verkehr, 1) + " GWh/Jahr."] });
     },
     function wasser(p) {
       const si = stadtSicht(p), A = abbildung(si), n = gebaut(p), k = p.kennzahlen, [cx, cy] = p.georef.zentrum;
@@ -320,6 +327,7 @@
       notiz: ["Wasserbedarf " + zahl(k.wasserbedarf_m3 / 1000) + " Tsd. m³/Jahr; Regenernte " + zahl(k.regenernte_m3 / 1000) + ", Brauchwasser " + zahl(k.brauchwasser_m3 / 1000) + " Tsd. m³ → Eigenanteil " + zahl(k.wasser_eigenanteil * 100) + " %, Fernwasser " + zahl(k.fernwasser_m3 / 1000) + " Tsd. m³.",
         (hb ? hb.info + ". " : "") + "Versorgung im freien Gefälle, soweit der Behälter über den Baufeldern liegt; sonst Druckerhöhung.", (ka ? ka.info + "." : ""),
         "Photovoltaik " + zahl(k.pv_mwp, 1) + " MWp ≈ " + zahl(k.pv_gwh, 1) + " GWh/Jahr = " + zahl(k.strom_eigenanteil * 100) + " % des Strombedarfs (" + zahl(k.strombedarf_gwh, 1) + " GWh).",
+        "Mit Verkehr " + zahl(energie(k).bedarf, 1) + " GWh/Jahr. Offen bleiben " + zahl(energie(k).offen, 1) + " GWh: nur aus Sonne und Wind im Umland (rund " + zahl(energie(k).feld_ha) + " ha Solarfeld), Speicher rund " + zahl(energie(k).speicher_mwh) + " MWh. Kein Erdöl, kein Gas, keine Kohle.",
         "Öffentlicher Freiraum: " + zahl(k.freiraum_m2_je_ew, 1) + " m² je Einwohner (Ziel 10). Mikwen werden aus Regenwasserzisternen gespeist."] });
     },
     function schnitte(p) {
@@ -477,7 +485,7 @@
       + "<h3>Plan (Endausbau)</h3>" + z("Einwohner", zahl(k.einwohner) + " (Ziel " + zahl(p.ziel_ew) + ")") + z("Wohneinheiten", zahl(k.wohneinheiten)) + z("Arbeitsplätze", zahl(k.arbeitsplaetze))
       + z("Stadtfläche", zahl(k.stadtflaeche_ha, 1) + " ha") + z("Bruttodichte", zahl(k.bruttodichte_ew_ha) + " EW/ha") + z("Gebäude", zahl(k.gebaeude)) + z("Freiraum", zahl(k.freiraum_m2_je_ew, 1) + " m²/EW")
       + z("Grundschulen (Bedarf)", k.grundschulen_bedarf) + z("Kita-Gruppen (Bedarf)", k.kita_gruppen_bedarf) + z("Synagogen", (k.synagogen_plan || 0) + " geplant, Bedarf " + k.synagogen_bedarf) + z("Batei Midrasch", k.batei_midrasch_plan || 0)
-      + z("Wasser-Eigenanteil", zahl(k.wasser_eigenanteil * 100) + " %") + z("Strom-Eigenanteil (PV)", zahl(k.strom_eigenanteil * 100) + " %") + z("Arbeitsplätze je Erwerbsperson", zahl(k.jobs_je_erwerbsperson, 2))
+      + z("Wasser-Eigenanteil", zahl(k.wasser_eigenanteil * 100) + " %") + z("Strom-Eigenanteil (PV)", zahl(k.strom_eigenanteil * 100) + " %") + z("Strombedarf mit Verkehr", zahl(energie(k).bedarf, 1) + " GWh/Jahr") + z("Solarfeld im Umland", "rund " + zahl(energie(k).feld_ha) + " ha") + z("Strom aus Erdöl, Gas, Kohle", "0 %") + z("Arbeitsplätze je Erwerbsperson", zahl(k.jobs_je_erwerbsperson, 2))
       + z("Ackerland-Verbrauch", zahl(k.ackerland_verbrauch_ha, 1) + " ha")
       + (k.zielerreichung < 0.9 ? "<p class='small warn'>Das Gelände trägt nur " + zahl(k.zielerreichung * 100) + " % des Bevölkerungsziels.</p>" : "")
       + (p.hinweis ? "<p class='small warn'>" + esc(p.hinweis) + "</p>" : "")
@@ -543,6 +551,10 @@
       + "<li><b>Judäa und Samaria.</b> Fünf davidische Orte (Keila, Sif, Maon, Tekoa, Baal-Hazor) liegen im Westjordanland. Hebron fehlt bewusst: Der Tell liegt mitten in der bestehenden Stadt, freies Land für eine Neugründung gibt es dort nicht. Der völker- und planungsrechtliche Status (Gebiete A/B/C), Eigentum und bestehende Nutzungen sind dort nicht geprüft; bestehende Ortschaften bleiben im Entwurf unangetastet. Die Pläne sind als solche gekennzeichnet.</li>"
       + "<li><b>Zuordnungen.</b> Die Gleichsetzung einzelner Ruinen mit biblischen Orten (z. B. Scha'arajim, Ziklag) ist teils umstritten und im Plan vermerkt.</li>"
       + "<li><b>Simulation.</b> Die Runden sind ein einfaches Wachstumsmodell (ein Jahr je Runde) ohne Kosten, Politik und Markt. Sie zeigen die Bauabfolge, keine Prognose.</li></ul>"
+      + "<h3>Feste Vorgaben</h3><ul><li><b>Energie:</b> kein Strom und keine Wärme aus Erdöl, Gas oder Kohle. Was die Dächer nicht liefern, kommt aus Sonne und Wind im Umland, dazu Speicher für die Nacht.</li>"
+      + "<li><b>Verkehr:</b> Vom Auto bis zum Fahrrad fährt alles elektrisch oder mit einem künftigen sauberen Antrieb.</li>"
+      + "<li><b>Rechenwerte dazu (Annahmen):</b> " + ENERGIE.verkehr_kwh_je_ew_jahr + " kWh Verkehrsstrom je Einwohner und Jahr, " + zahl(ENERGIE.feld_ha_je_mwp, 1) + " ha Solarfeld je MWp, Speicher für " + ENERGIE.speicher_stunden + " Stunden.</li>"
+      + "<li><b>Ziel:</b> <a href='../3d/?ansicht=kuenftig'>Künftiges Jerusalem und das Land nach Jecheskel 47–48</a>, gebaut nach denselben Ringen und Achsen.</li></ul>"
       + "<h3>Entwurfsregeln</h3><ul><li>Stadtzentrum: viel gut bebaubares Land im 600-m-Umkreis, bevorzugt auf Kuppe oder Sporn; bei davidischen Orten in Sichtweite der Ruine, außerhalb ihrer Schutzzone.</li>"
       + "<li>Ringe: Isolinien aus Weg plus fünffach gewichteter Höhendifferenz – im Flachen Kreise, am Hang höhenlinienparallele Terrassen.</li>"
       + "<li>Tabu: Hang über 30 %, Wadis mit 40-m-Streifen, Wald, bestehende Bebauung, Wasser, Denkmalzonen, OSM-Sperrflächen.</li>"

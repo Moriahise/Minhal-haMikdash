@@ -1,7 +1,7 @@
 # Arbeitspakete für die Agenten
 
-Überblick und Begründung: [`PLAN.md`](PLAN.md). Etappe 1 bis 5 sind erledigt, 6 läuft. Etappe 8 steht als Liste und
-wird erst zerlegt, wenn sie an der Reihe ist; Etappe 7 ist schon in Pakete geteilt.
+Überblick und Begründung: [`PLAN.md`](PLAN.md). Etappe 1 bis 5 sind erledigt, 6 läuft. Von Etappe 7 ist 7.1 gebaut; 7.2 ruht, weil
+der Auftrag vom 31. Dezember 2026 das künftige Jerusalem und das Land vorzieht (Etappe 8).
 
 ## Regeln für jeden Agenten
 
@@ -417,7 +417,7 @@ Prüfung, Bild von PC und Telefon.
 | Nr.  | Paket                       | Inhalt                                                                                                                                                                                                                                                                         |
 | ---- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 7.1  | Drei Zeiten ✓               | **Gebaut.** Baustein `src/daten/geltung.js` und Schalter Damals · Heute · Künftig; das Prüfprogramm weist ein Thema ohne alle drei zurück; Stand und Datum bei allem Heutigen                                                                                                  |
-| 7.2  | Gerichte                    | drei im Ort, 23 im Stadttor, die Gerichte am Tor des Tempelbergs und der Asara, 71 in der Lischkat HaGasit; der Weg einer Frage von unten nach oben (Sanhedrin 11:2); Zeugen und sieben Fragen (5:1), zwei Schreiber, drei Reihen Schüler (4:3–4). Rolle: Schüler in der Reihe |
+| 7.2  | Gerichte (ruht)             | drei im Ort, 23 im Stadttor, die Gerichte am Tor des Tempelbergs und der Asara, 71 in der Lischkat HaGasit; der Weg einer Frage von unten nach oben (Sanhedrin 11:2); Zeugen und sieben Fragen (5:1), zwei Schreiber, drei Reihen Schüler (4:3–4). Rolle: Schüler in der Reihe |
 | 7.3  | Strafen und Umkehr          | Ersatz, Kefel, Bußgeld; Makkot 39 mit Schätzung (Makkot 3:10–15); Galut; die vier Todesarten und Karet nur als Text; Warnung, Freispruch, Rückkehr in die Gemeinschaft; heute: Beit Din, Schiedsvertrag, Grenzen                                                               |
 | 7.4  | Zufluchtsstädte             | das vorhandene Verfahren (`src/data/recht.js`) zu Fuß: Flucht, Schilder, Stadttor, Gericht, zwei Begleiter, Leben in der Stadt, Lehrer und Schüler, die Mutter des Kohen Gadol (Makkot 2), Wege richten am 15. Adar; sechs und 42 Städte, künftig neun                         |
 | 7.5  | Ordnungshüter und Markt     | Schotrim auf Rundgang, Waagen, Maße, Preise; Lohn am selben Tag; Anschluss an Torhüter und Nachtwache                                                                                                                                                                          |
@@ -433,10 +433,22 @@ Prüfung, Bild von PC und Telefon.
 
 Reihenfolge, entschieden am 30. Dezember 2026: Etappe 6 vor Etappe 7.
 
-**8 Welt des künftigen Tempels.** Regeln und Rangfolge der Quellen: [`PLAN.md`](PLAN.md), »Zwei Welten«. Quellenblatt zu
+**8 Welt des künftigen Tempels.** Regeln, Rangfolge der Quellen und die festen Vorgaben zu Energie, Verkehr, Bauweise und Land:
+[`PLAN.md`](PLAN.md), »Zwei Welten«. Auftrag vom 31. Dezember 2026: zuerst Jerusalem, dann Israel.
+
+| Nr. | Paket                | Inhalt                                                                                                                                                                                                 | Stand   |
+| --- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
+| 8.1 | Künftiges Jerusalem  | eigene Ansicht `?ansicht=kuenftig`: Stadt in wahrer Größe mit zwölf Toren, 81 Viertel nach der Blaupause, elektrischer Verkehr, Schabbat, Nacht, zu Fuß; freier Raum, Brotland, Berg des Hauses, Strom | gebaut  |
+| 8.2 | Karte des Landes     | dreizehn Streifen, Hebe in wahrer Größe, zwei Meinungen zu den Grenzen, vierzehn Städte der Blaupause                                                                                                  | gebaut  |
+| 8.3 | Städte der Blaupause | eine Stadt mit echtem Gelände zum Begehen, dann die übrigen; dieselben Bauteile wie 8.1                                                                                                                | geplant |
+| 8.4 | Land zu Fuß          | Landschaft der Streifen, Strom mit Bäumen und Fischern bei En Gedi (47:7–12), Sonnenfelder, Bahn zwischen den Städten                                                                                  | geplant |
+| 8.5 | Haus und Höfe        | Tore und Torhallen (40), Haus (41), Kammern und äußerer Bereich (42), Altar (43); vorher das Quellenblatt                                                                                              | geplant |
+| 8.6 | Synagoge             | Innenraum der Hauptsynagoge aus dem Projekt Azara                                                                                                                                                      | geplant |
+
+Für 8.5 bleibt die frühere Liste gültig: Quellenblatt zu
 Jecheskel 40–48 Vers für Vers mit allen Meinungen, zuerst und von einem eigenen Quellen-Agenten geprüft · Weltenwahl, eigene
 Ortstabelle und Nachladen je Ort · Tore und Torhallen (40) · Haus (41) · Kammern und äußerer Bereich (42) · Altar (43) ·
 Stadt in wahrer Größe (48:15–35) · Wasser (47:1–12) · Land und Anteile (47:13–48:29) · Städte aus
 `blaupause/data/staedte/*.json` (Koordinaten in Metern) · Synagoge aus dem Projekt Azara; dafür muss dessen Repository für die
-Sitzung freigegeben sein. »Zurat HaBajit« und »Mischkenei Eljon« fehlen in der freien Textsammlung, die Raschi, Radak und
-Malbim liefert; eine lesbare Ausgabe ist vor Beginn zu finden.
+Sitzung freigegeben sein. »Zurat Beit HaMikdasch« ist gefunden (Sefaria, »The Third Beit HaMikdash«); von »Mischkenei Eljon«
+fehlt noch eine lesbare Ausgabe.

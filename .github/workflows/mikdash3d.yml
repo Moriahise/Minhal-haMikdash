@@ -89,7 +89,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pruefung: ["rahmen menue erklaerung ort leistung geraete", "betrachten gemeinsam", "blaetter dreizeiten", erleben, themen, ablauf]
+        pruefung: ["rahmen menue erklaerung ort leistung geraete", "betrachten gemeinsam", "blaetter dreizeiten", kuenftig, erleben, themen, ablauf]
     env:
       # nur für »ablauf«; »erleben« liest NUR auch und übersprang damit alle seine Teile
       NUR: ${{ matrix.pruefung == 'ablauf' && 'stufen' || '' }}

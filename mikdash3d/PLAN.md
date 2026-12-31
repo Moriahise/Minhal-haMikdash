@@ -128,7 +128,9 @@ Welt dazu, mit Haus, Stadt und Land. Oben in der Leiste wählt man die Welt; nic
 
 Jedes Bauteil trägt sichtbar seine Stufe: **Jecheskel · Zweiter Tempel · Erster Tempel · Annahme**. Widersprechen sich die
 Erklärer, sind ihre Meinungen genannt und, wo es sich zeigen lässt, umschaltbar. Herangezogen werden Raschi, Radak und
-Malbim zu Jecheskel, »Zurat HaBajit« (Autor des Tosafot Jom Tow) und »Mischkenei Eljon« (Ramchal).
+Malbim zu Jecheskel, »Zurat Beit HaMikdasch« (vom Verfasser des Tosafot Jom Tow) und »Mischkenei Eljon« (Ramchal). Das erste
+liegt frei lesbar bei Sefaria unter dem Titel »The Third Beit HaMikdash« und ist für Stadt und Land gelesen (Kapitel 75–83);
+das zweite ist noch zu finden.
 
 Dienste gibt es dort nur, soweit Quellen sie tragen. Die Opfer in 45:18–25 weichen von der Tora ab, und die Gemara
 überlässt ihre Auslegung Elijahu (Menachot 45a): Sie werden als Text erklärt, nicht vorgeführt. Kodesch HaKodaschim bleibt
@@ -154,8 +156,30 @@ verhüllt.
 - [Azara, die Synagoge](https://moriahise.github.io/azara/): wird das Innere der Hauptsynagoge, die jede Stadt der Blaupause
   schon am Platz hat. Zuerst als Tür mit Verweis, danach der Raum selbst
 
-**Reihenfolge in Etappe 8:** Weltenwahl und Quellenstufen · Haus und Höfe nach Jecheskel · Stadt mit zwölf Toren · Wasser und
-Land mit den Anteilen der Stämme (47–48) · eine Stadt der Blaupause als Probe, dann die übrigen · Synagoge.
+### Feste Vorgaben für Stadt und Land
+
+Festgelegt vom Auftraggeber am 31. Dezember 2026. Sie gelten für die Städte der Blaupause, die heute geplant werden, und für das
+künftige Jerusalem und das Land.
+
+1. **Energie:** kein Strom und keine Wärme aus Erdöl, Gas oder Kohle. Strom liefern die Dächer und Felder mit Sonne und Wind,
+   Speicher tragen durch die Nacht.
+2. **Verkehr:** Vom Auto bis zum Fahrrad fährt alles elektrisch oder mit einem besseren sauberen Antrieb, den es später gibt.
+3. **Bauweise:** nach der [Blaupause](https://moriahise.github.io/Minhal-haMikdash/blaupause/): Platz, Ringe, Achsen, nach außen
+   niedrigere Häuser, alles Tägliche in Gehweite.
+4. **Land:** die Aufteilung der Karte zu Jecheskel 45:1–8 und 47:13–48:35. Von Norden: Dan, Ascher, Naftali, Menasche, Efrajim,
+   Reuven, Jehuda · Hebe mit Kohanim und Heiligtum, Leviim, Stadt · Binjamin, Schimon, Jissachar, Sevulun, Gad.
+5. **Reihenfolge:** zuerst Jerusalem, dann das Land Israel.
+
+Die Quellen schreiben keine Technik vor; 1 und 2 sind Bauregeln dieses Projekts und so beschriftet. Zu ihnen passt, dass
+Jerusalem keine Brennöfen duldete, »wegen des Rauchs« (Bawa Kamma 82b; Beit HaBechira 7:14), und dass die Welt ihren Gang geht
+(Melachim 12:1). Wo die Blaupause und die Halacha für Jerusalem auseinandergehen, gilt die Halacha: keine Gärten und Bäume in der
+Stadt außer dem Rosengarten, keine Vorsprünge über der Straße, die Synagoge höher als alle Häuser (Tefilla 11:2).
+
+**Überschlag für Jerusalem** (`src/kuenftig/plan.js`, alles Annahme): rund 2,3 Millionen Menschen, 12,4 TWh im Jahr mit Verkehr.
+Die Dächer decken ein Drittel, der Rest braucht rund 58 km² Sonnenfeld im Land, dazu Speicher für rund 20 GWh.
+
+**Reihenfolge in Etappe 8:** Stadt mit zwölf Toren und Karte des Landes (gebaut, 8.1 und 8.2) · Haus und Höfe nach Jecheskel ·
+Wasser und Land zu Fuß · eine Stadt der Blaupause als Probe, dann die übrigen · Synagoge.
 
 ## Rollen, Zugang und Folgen
 
