@@ -680,7 +680,7 @@ await teil(
 /** Wartet, bis ein Flug begonnen hätte und keiner mehr unterwegs ist, auch wenn das Zeichnen lange dauert. */
 const angekommen = async (s) => {
   await s.evaluate(() => (P.still = performance.now()));
-  await s.waitForFunction(() => !P.a.mikdash.flug && performance.now() - P.still > 1500, null, { timeout: 60000 });
+  await s.waitForFunction(() => !P.a.mikdash.flug && performance.now() - P.still > 1500, null, { timeout: 150000 }); // der erste Aufbau dauert auf GitHub allein schon fast eine Minute
 };
 // Die Handelnden stehen groß genug im freien Teil des Bildes, nicht unter Leiste oder Karte und nicht hinter Mauern.
 for (const g of ['PC', 'Telefon', 'Telefon quer'])

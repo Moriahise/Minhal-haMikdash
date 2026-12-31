@@ -369,8 +369,11 @@ if (process.env.NUR !== 'rechnen') {
       // Ohne Verbindung bleibt man, wo man ist, und es steht da, warum
       await p.route('**/blaupause/data/staedte/tekoa.*', (q) => q.abort());
       await menue(2, 'Tekoa');
-      await p.waitForSelector('.kj-fehler');
-      pruefe((await probe(40)).ort === 'massada' && /ließ sich nicht laden/.test(await p.textContent('.kj-fehler')), n + 'misslingt das Laden, steht es da'); // prettier-ignore
+      // Der Hinweis verschwindet nach sieben Sekunden, darum gleich lesen und erst dann das Bild prüfen
+      const hinweis = await (
+        await p.waitForFunction(() => document.querySelector('.kj-fehler')?.textContent)
+      ).jsonValue();
+      pruefe((await probe(40)).ort === 'massada' && /ließ sich nicht laden/.test(hinweis), n + 'misslingt das Laden, steht es da'); // prettier-ignore
       await p.unroute('**/blaupause/data/staedte/tekoa.*');
       await menue(2, 'Tekoa');
       await titel('Tekoa');
