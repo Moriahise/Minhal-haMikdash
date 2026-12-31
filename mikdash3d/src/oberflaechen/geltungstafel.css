@@ -1,0 +1,150 @@
+/* Damals · Heute · Künftig: Schalter und Geltungsblätter. Aufbau: geltungstafel.js; Farben: menue.css */
+.ge-wahl {
+  display: flex;
+  min-width: 0;
+}
+:is(.ob-farben, .ob-menue) .ge-wahl button,
+:is(.ob-farben, .ob-menue) .ge-wahl button:hover {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--ob-text-leise);
+  font: 500 14px/1.2 var(--ob-schrift);
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+:is(.ob-farben, .ob-menue) .ge-wahl button:first-child {
+  margin-inline-start: -10px;
+}
+:is(.ob-farben, .ob-menue) .ge-wahl button:hover {
+  color: var(--ob-text);
+}
+:is(.ob-farben, .ob-menue) .ge-wahl button[aria-pressed='true'] {
+  color: var(--ob-text);
+  font-weight: 600;
+}
+.ge-wahl button[aria-pressed='true']::after {
+  position: absolute;
+  inset: auto 10px 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--ob-gold-hell);
+  content: '';
+}
+:is(.ob-farben, .ob-menue) .ge-wahl button:focus-visible {
+  outline: 2px solid var(--ob-gold-hell);
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+
+.ob-menue .ge-wahl {
+  margin-block-end: 8px;
+  border-block-end: 1px solid var(--ob-linie);
+}
+
+/* Text eines Blattes; die Größen folgen dem Ort, an dem er steht */
+.ge-punkte,
+.ge-meinungen {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ge-punkte > li + li {
+  margin-block-start: 18px;
+}
+:is(.db-blatt, .ob-erklaerung) .ge-punkte p {
+  margin: 0;
+}
+:is(.db-blatt, .ob-erklaerung) .ge-kurz {
+  margin-block: 10px 18px;
+}
+.ge-lage {
+  margin-inline-end: 4px;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--ob-gewaehlt);
+  color: var(--ob-text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+:is(.db-blatt, .ob-erklaerung) .ge-punkte .ge-he {
+  margin-block: 6px 4px;
+  color: var(--ob-gold-hell);
+  font-size: 1.15em;
+  line-height: 1.6;
+  text-align: right;
+}
+:is(.db-blatt, .ob-erklaerung) .ge-punkte :is(.ge-quelle, .ge-annahme),
+:is(.db-blatt, .ob-erklaerung) .ge-stand {
+  margin-block-start: 3px;
+  color: var(--ob-text-leise);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ge-quelle a {
+  display: inline-block;
+  padding-block: 2px;
+  color: var(--ob-gold-hell);
+  text-decoration-color: var(--ob-linie);
+  text-underline-offset: 3px;
+}
+.ge-quelle a:hover {
+  text-decoration-color: currentColor;
+}
+.ge-annahme b {
+  color: var(--ob-text);
+}
+.ge-meinungen {
+  margin-block-start: 10px;
+  padding-inline-start: 16px;
+}
+.ge-meinungen li + li {
+  margin-block-start: 8px;
+}
+.ge-praxis {
+  margin-block-start: 24px;
+  padding: 14px 16px 16px;
+  border-radius: 10px;
+  background: var(--ob-flaeche-hell);
+}
+.ge-praxis h4 {
+  margin: 0 0 8px;
+  color: var(--ob-text);
+  font: 600 16px/1.35 var(--ob-schrift);
+}
+:is(.db-blatt, .ob-erklaerung) .ge-stand {
+  margin-block-start: 20px;
+}
+.ge-uebersicht {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 16px;
+  margin: 0;
+}
+.ge-uebersicht dt {
+  color: var(--ob-text-leise);
+}
+.ge-uebersicht dd {
+  margin: 0;
+}
+.db .ge-lies,
+.db .ge-lies:hover {
+  min-height: 44px;
+  margin: 14px 0 0;
+  padding: 8px 14px;
+  border: 1px solid var(--ob-linie);
+  border-radius: 8px;
+  background: none;
+  color: var(--ob-text);
+  font: 500 15px/1.3 var(--ob-schrift);
+  cursor: pointer;
+}
+.db .ge-lies:hover {
+  background: #ffffff12;
+}

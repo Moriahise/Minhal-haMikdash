@@ -42,12 +42,12 @@ await Promise.all(
       });
       pruefe(/Chatat/.test(await s.locator('.db-blatt h2').textContent()), `${wo}: ?blatt=chatat öffnet das Blatt`);
       const kennungen = [];
-      const namen = await s.locator('.db-wahl').allTextContents();
+      const namen = await s.locator('.db-wahl:not(.db-geltung)').allTextContents();
       pruefe(namen.length === dateien.length, `${wo}: ${namen.length} Blätter in der Liste, ${dateien.length} Dateien`);
       for (const name of namen) {
         if (telefon) await s.locator('.db-zurueck').evaluate((k) => k.click());
         await s
-          .locator('.db-wahl')
+          .locator('.db-wahl:not(.db-geltung)')
           .getByText(name, { exact: true })
           .evaluate((k) => k.click());
         const id = blatt();

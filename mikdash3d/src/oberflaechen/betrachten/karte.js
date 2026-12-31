@@ -46,7 +46,10 @@ export function baueKarte(eltern, anfangsZu = false) {
   };
   return {
     /** Etwas im Bild wurde angetippt: Die Antwort steht in der Karte, also muss sie offen sein. */
-    oeffne: () => stelle(false),
+    oeffne() {
+      karte.zumBild();
+      stelle(false);
+    },
     entferne() {
       waechter.disconnect();
       karte.entferne();

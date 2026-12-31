@@ -10,6 +10,10 @@ const MISCHNA = {
   Bikkurim: ['Bikkurim'],
   Chagigah: ['Chagiga'],
   Chullin: ['Chullin'],
+  'Bava Batra': ['Bawa Batra'],
+  Berurah: ['Mischna Berura', 'Berura'], // »Mischna« am Anfang zählt beim Suchen nicht mit
+  Eduyot: ['Edujot'],
+  Terumot: ['Terumot'],
   'Avodah Zarah': ['Awoda Sara', 'Avoda Zara'],
   Beitzah: ['Beiza'],
   Eruvin: ['Eruvin'],
@@ -54,8 +58,11 @@ const TANACH = {
   'I Kings': ['I Melachim'],
   'II Kings': ['II Melachim'],
   Isaiah: ['Jeschajahu'],
+  Jeremiah: ['Jirmejahu'],
   Ezekiel: ['Jecheskel'],
+  Hosea: ['Hoschea'],
   Zechariah: ['Secharja'],
+  Malachi: ['Maleachi'],
   Psalms: ['Tehillim'],
   Proverbs: ['Mischlei'],
   Nehemiah: ['Nechemja'],
@@ -72,6 +79,8 @@ const BARAITA = {
   'Sifrei Devarim': ['Sifrei Devarim', 'Sifrei Dewarim'],
   'Tractate Semachot': ['Semachot'],
   'Pirkei Avot': ['Awot'],
+  'Vayikra Rabbah': ['Wajikra Rabba'],
+  'Sefer HaChinukh': ['Sefer HaChinuch'], // nach Geboten gezählt
 };
 const RAMBAM = {
   'Admission into the Sanctuary': ['Biat HaMikdasch'],
@@ -100,14 +109,23 @@ const RAMBAM = {
   'Red Heifer': ['Para Aduma'],
   'Offerings for Unintentional Transgressions': ['Schegagot'],
   'Defilement of Foods': ['Tumat Ochlin'],
-  'Murderer and the Preservation of Life': ['Rotzeach'],
+  'Murderer and the Preservation of Life': ['Rotzeach', 'Rozeach'],
   'Kings and Wars': ['Melachim'],
+  Mourning: ['Ewel'],
+  'Sabbatical Year and the Jubilee': ['Schmita'],
   'Prayer and the Priestly Blessing': ['Tefilla'],
+};
+const ARUCH = {
+  'Orach Chayim': ['Orach Chajim'],
+  "Yoreh De'ah": ['Jore Dea'],
+  'Even HaEzer': ['Ewen HaEser'],
+  'Choshen Mishpat': ['Choschen Mischpat'],
 };
 // Kommentare: »Bartenura zu Middot 1:1«. Nach Abschnitten statt nach Mischnajot zählt bei Sefaria nur Jachin (1:15 = Kapitel 1,
 // Abschnitt 15).
 const KOMMENTAR = {
   Bartenura: ['Bartenura'],
+  'Hasagot HaRaavad': ['Raawad'],
   Rashi: ['Raschi'],
   Radak: ['Radak'],
   Ralbag: ['Ralbag'],
@@ -137,6 +155,7 @@ const BUECHER = {
     tanach: verzeichnis(TANACH),
     rambam: verzeichnis(RAMBAM),
     baraita: verzeichnis(BARAITA),
+    aruch: verzeichnis(ARUCH),
   },
   KOMMENTARE = verzeichnis(KOMMENTAR);
 const DAF = /^(\d+)([ab])(?:–(\d*)([ab]))?$/;
@@ -152,12 +171,14 @@ function findeBuch(name, vorher) {
   }
   const rambam = /^Rambam\b/.test(name),
     mischna = /^Mischna\b/.test(name),
-    k = schluessel(name.replace(/^(Rambam|Mischna)\b/, ''));
+    aruch = /^Schulchan Aruch\b/.test(name),
+    k = schluessel(name.replace(/^(Rambam|Mischna|Schulchan Aruch)\b/, ''));
   const treffer = (art) => {
     const b = BUECHER[art].get(k);
-    return b && { art, titel: b[0], name: (art === 'rambam' ? 'Rambam ' : '') + b[1] };
+    return b && { art, titel: b[0], name: ({ rambam: 'Rambam ', aruch: 'Schulchan Aruch ' }[art] ?? '') + b[1] };
   };
   if (rambam) return k ? treffer('rambam') : { ...findeBuch('Rambam Beit HaBechira') };
+  if (aruch) return treffer('aruch');
   // »Rambam Ma’aser 3; Terumot 3:23«: das zweite Buch gehört noch zu Rambam. Nur »Schabbat« allein meint immer den Traktat.
   if (vorher?.art === 'rambam' && !mischna && k !== 'schabbat' && BUECHER.rambam.has(k)) return treffer('rambam');
   return treffer('mischna') || (!mischna && (treffer('tanach') || treffer('baraita')));
@@ -172,7 +193,10 @@ function stelleIn(buch, t, stand) {
     return { adresse: sefaria(zu + buch.titel, d[1] + d[2] + (d[4] ? `-${d[3] || d[1]}${d[4]}` : '')) };
   if (!v) return {};
   if (/^Piskei/.test(zu)) return { adresse: sefaria(zu + buch.titel, t.replace(':', '.')) };
-  const titel = zu + { mischna: 'Mishnah ', rambam: 'Mishneh Torah, ', tanach: '', baraita: '' }[buch.art] + buch.titel;
+  const titel =
+    zu +
+    { mischna: 'Mishnah ', rambam: 'Mishneh Torah, ', aruch: 'Shulchan Arukh, ', tanach: '', baraita: '' }[buch.art] +
+    buch.titel;
   const bis = v[4] ? `-${v[3] ? v[3] + '.' : ''}${v[4]}` : v[5] ? `-${v[5]}` : '';
   if (v[2]) {
     stand.kapitel = v[1];
@@ -181,7 +205,7 @@ function stelleIn(buch, t, stand) {
   // »46:1–3,12«: nach einem Vers zählt die nächste Zahl ohne Doppelpunkt im selben Kapitel
   if (stand.kapitel)
     return { adresse: sefaria(titel, `${stand.kapitel}.${v[1]}${bis}`), text: `${stand.kapitel}:${t}` };
-  return { adresse: sefaria(titel, v[1] + bis), pauschal: true };
+  return { adresse: sefaria(titel, v[1] + bis), pauschal: buch.titel !== 'Sefer HaChinukh' };
 }
 /** Zerlegt eine Quellenangabe in { buch, text, stelle, adresse, pauschal }; pauschal = nur Buch oder ganzes Kapitel */
 export function zerlege(angabe) {

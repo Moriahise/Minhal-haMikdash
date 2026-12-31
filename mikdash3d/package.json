@@ -52,6 +52,8 @@
     "test:mitdienen": "node tests/mitdienen.mjs",
     "test:tag": "node tests/tag.mjs",
     "test:blaetter": "node tests/blaetter.mjs",
+    "test:geltung": "node tests/geltung.mjs",
+    "test:dreizeiten": "node tests/dreizeiten.mjs",
     "test:ketoret": "node tests/ketoret.mjs",
     "test:mussaf": "node tests/mussaf.mjs",
     "test:kippur": "node tests/kippur.mjs",

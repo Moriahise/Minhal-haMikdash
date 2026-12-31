@@ -2,8 +2,10 @@
 // Meinungen und Folgen. Der Text kommt unverändert aus den Blättern, denen auch Tagesablauf und Rollen folgen.
 // Auf schmalen Schirmen steht entweder die Liste oder das Blatt. ?blatt=ola öffnet ein Blatt gleich beim Laden.
 import { seitenZumBlatt } from '../daten/ausarbeitungen.js';
+import { BLATTNAMEN, ZUM_DIENSTBLATT, ladeGeltung } from '../daten/geltung.js';
 import { zerlege } from '../daten/quellenangabe.js';
 import { neu, schreibe, setze, zeichen } from './betrachten/hilfen.js';
+import { zeichneGeltung, zeichneUebersicht } from './geltungstafel.js';
 import './dienstblaetter.css';
 
 /** Kennung (= Dateiname), Name in der Liste, Laden erst beim Öffnen, dazu bei Bedarf eine eigene Tafel vor dem Ablauf */
@@ -82,7 +84,9 @@ export const BLAETTER = [
     ],
   },
 ];
-const ALLE = new Map(BLAETTER.flatMap((g) => g.blaetter).map((b) => [b[0], b]));
+/** Die Geltungsblätter stehen in derselben Liste; »geltung-« trennt sie von gleichnamigen Dienstblättern */
+const GELTUNG = Object.entries(BLATTNAMEN).map(([id, name]) => [`geltung-${id}`, name]);
+const ALLE = new Map([...BLAETTER.flatMap((g) => g.blaetter), ...GELTUNG].map((b) => [b[0], b]));
 
 const gross = (t) => t[0].toUpperCase() + t.slice(1),
   punkt = (t) => (/[.!?»]$/.test(t) ? t : `${t}.`),
@@ -142,8 +146,11 @@ function seiten(id) {
 }
 export const teil = (titel, ...inhalt) => neu('section', 'db-teil', neu('h3', '', titel), ...inhalt);
 
-/** Ein Blatt als Artikel. S = schema.js (Orte, Zeiten, Tage); tafel = eigene Teile vor dem Ablauf */
-export function zeichneBlatt(b, S, tafel = []) {
+/**
+ * Ein Blatt als Artikel. S = schema.js (Orte, Zeiten, Tage); tafel = eigene Teile vor dem Ablauf; geltung = Blatt mit den
+ * drei Zeiten, das dazugehört
+ */
+export function zeichneBlatt(b, S, tafel = [], geltung = null) {
   const wer = (id) => b.rollen[id]?.name ?? id,
     nummer = new Map(b.ablauf.map((s, i) => [s.id, i + 1])),
     schritte = (l) => (l.length > 1 ? `den Schritten ${und(l)}` : `Schritt ${l[0]}`),
@@ -228,6 +235,10 @@ export function zeichneBlatt(b, S, tafel = []) {
     }
     blatt.append(teil('Wenn etwas schiefgeht', ul));
   }
+  if (geltung)
+    blatt.append(
+      teil('Damals · Heute · Künftig', ...zeichneUebersicht(geltung, (id) => oeffneDienstblaetter(`geltung-${id}`))),
+    );
   blatt.append(...seiten(b.id));
   blatt.append(
     neu('p', 'db-schluss', `${b.dauerAnnahme ? `Zur Dauer: ${punkt(b.dauerAnnahme)} ` : ''}Zum Lernen gedacht; über die Ausführung entscheiden die Lehrer der Halacha.`), // prettier-ignore
@@ -268,16 +279,16 @@ function baue() {
   zurueck.setAttribute('aria-label', 'Zurück zur Liste');
   nav.setAttribute('aria-label', 'Dienstblätter');
   feld.tabIndex = -1;
-  for (const { gruppe, blaetter } of BLAETTER) {
+  for (const { gruppe, blaetter } of [...BLAETTER, { gruppe: 'Damals · Heute · Künftig', blaetter: GELTUNG }]) {
     nav.append(neu('h2', '', gruppe));
     for (const [id, name] of blaetter) {
-      const k = neu('button', 'db-wahl', name);
+      const k = neu('button', blaetter === GELTUNG ? 'db-wahl db-geltung' : 'db-wahl', name);
       k.onclick = () => zeige(id);
       knoepfe.set(id, k);
       nav.append(k);
     }
   }
-  nav.append(neu('p', '', 'Jedes Blatt beschreibt einen Dienst nach den Quellen. Der Tagesablauf und die Rollen folgen ihnen. Was die Quellen offen lassen, steht als Annahme dabei.')); // prettier-ignore
+  nav.append(neu('p', '', 'Jedes Blatt beschreibt einen Dienst nach den Quellen. Der Tagesablauf und die Rollen folgen ihnen. Was die Quellen offen lassen, steht als Annahme dabei. »Damals · Heute · Künftig« sagt zu jedem Thema, was heute davon gilt.')); // prettier-ignore
   zu.onclick = () => dialog.close();
   zurueck.onclick = () => zeige(null);
   dialog.addEventListener('close', () => merkeAdresse(null));
@@ -292,9 +303,13 @@ function baue() {
     if (!id) return feld.replaceChildren(neu('p', 'db-leer', 'Wähle ein Blatt.'));
     try {
       const [, , laden, eigenes] = ALLE.get(id);
-      const [S, { default: b }, t] = await Promise.all([import('../dienste/schema.js'), laden(), eigenes?.()]);
+      const [G, S, m, t] = await Promise.all([ladeGeltung(), import('../dienste/schema.js'), laden?.(), eigenes?.()]);
       if (wunsch !== id) return;
-      feld.replaceChildren(zeichneBlatt(b, S, t?.zeichneTafel()));
+      feld.replaceChildren(
+        m
+          ? zeichneBlatt(m.default, S, t?.zeichneTafel(), G.get(ZUM_DIENSTBLATT[id]))
+          : zeichneGeltung(G.get(id.replace('geltung-', ''))),
+      );
       feld.scrollTop = 0;
       feld.focus({ preventScroll: true });
     } catch {

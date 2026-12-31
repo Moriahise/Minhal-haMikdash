@@ -4,6 +4,7 @@
 // Alles wird über textContent gesetzt, nie als HTML.
 import './erklaerung.css';
 import { BLATTNAME, blaetterZumDienst, seitenZumDienst } from '../daten/ausarbeitungen.js';
+import { ZEITEN, ZUM_DIENSTBLATT, ZUM_THEMA, bildzeit, geltung, ladeGeltung, wahl } from '../daten/geltung.js';
 import { zerlege } from '../daten/quellenangabe.js';
 import { STELLEN } from '../daten/stellen.js';
 import { BIK_SPECIES, BIK_STAGES, LAND_REGIONS, LAND_SITE_BY_ID, bikkurimEligibility, country } from '../data/orte.js';
@@ -21,6 +22,7 @@ import { LANDSCAPE_PRESETS, landscape } from '../scene/landschaft.js';
 import { ANSICHT } from '../scene/mesh3d.js';
 import { activeIndex, events, plan } from '../simulation/engine.js';
 import { roomView, selectedFixture } from '../ui/raumpanel.js';
+import { erzeugeZeitwahl, zeichneZeit } from './geltungstafel.js';
 import { erzeugeMenue, schliesseAlle } from './menue.js';
 
 export { zerlege };
@@ -508,6 +510,41 @@ export function kurz() {
   return { titel: g.titel, text: kuerze(g.text), quelle: quelleKurz(g.quellen) };
 }
 
+// ---------- Damals · Heute · Künftig ----------
+/** Kennung des Geltungsblatts zum Bild: im Mikdasch das des gezeigten Dienstes, sonst das des Themas */
+function blattZumBild() {
+  const dienst = country.scope === 'mikdash' && gezeigt().dienst,
+    zumDienst = dienst ? blaetterZumDienst(dienst, plan).map((id) => ZUM_DIENSTBLATT[id]) : [];
+  return zumDienst.find(Boolean) ?? ZUM_THEMA[country.scope];
+}
+/** Die Zeit, die gerade gilt: die gewählte oder die des Bildes */
+const zeitJetzt = () => wahl.zeit ?? bildzeit(country.scope);
+/** Was die Karte zeigt: zur Zeit des Bildes das Bild, sonst den Satz aus dem Geltungsblatt */
+function auskunft() {
+  const zeit = zeitJetzt(),
+    imBild = bildzeit(country.scope),
+    b = zeit !== imBild && geltung(blattZumBild());
+  if (!b) return kurz();
+  const z = b[zeit];
+  return {
+    titel: b.name,
+    text: z.kurz,
+    quelle: `${zerlege(z.punkte.find((p) => p.quelle).quelle)[0].text} · Bild: ${ZEITEN[imBild].toLowerCase()}`,
+  };
+}
+/** Stellt die Zeit; die Blätter kommen beim ersten Mal nach. Ohne Verbindung bleibt es, wie es war: false */
+async function waehleZeit(zeit) {
+  try {
+    const imBild = zeit === bildzeit(country.scope);
+    if (!imBild) await ladeGeltung();
+    wahl.zeit = imBild ? null : zeit;
+    if (hoerer.size) pruefe();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const neu = (tag, klasse, text) => {
   const n = document.createElement(tag);
   if (klasse) n.className = klasse;
@@ -611,8 +648,47 @@ function dialogknopf(g) {
   if (g.art === 'land') return ['countrysources', 'Alle Quellen zur Landkarte'];
   return null;
 }
-/** Ausführlicher Text mit Quellen, Meinungen und Annahmen; freier Inhalt für erzeugeMenue */
+/**
+ * Freier Inhalt für erzeugeMenue: oben die Wahl der Zeit. Darunter steht zur Zeit des Bildes das Bild ausführlich und was dann
+ * gilt, sonst die gewählte Zeit aus dem Geltungsblatt.
+ */
 export function mehr(el) {
+  const zeitwahl = erzeugeZeitwahl(async (zeit) => {
+      if (await waehleZeit(zeit)) return zeichne();
+      feld.append(neu('p', 'ob-erklaerung-leise', 'Das Geltungsblatt lässt sich gerade nicht laden.'));
+    }),
+    feld = neu('div', 'ob-erklaerung-huelle');
+  const zeichne = () => {
+    const b = geltung(blattZumBild()),
+      zeit = zeitJetzt();
+    zeitwahl.zeige(zeit);
+    if (zeit === bildzeit(country.scope) || !b) {
+      feld.replaceChildren(zumBild());
+      if (b) {
+        const teil = neu('section', 'ob-erklaerung-teil ob-erklaerung-geltung');
+        teil.append(neu('h4', '', `${ZEITEN[zeit]}: ${b.name}`), ...zeichneZeit(b, zeit));
+        feld.firstChild.append(teil);
+      }
+    } else {
+      const blatt = neu('article', 'ob-erklaerung ob-erklaerung-geltung'),
+        titel = neu('h3', '', b.name);
+      titel.append(' ', hebraeisch(b.he));
+      blatt.append(titel, ...zeichneZeit(b, zeit), absatz(b.bild, 'ob-erklaerung-leise'));
+      feld.replaceChildren(blatt);
+    }
+    feld.closest('.ob-menue-inhalt')?.scrollTo(0, 0);
+  };
+  zeichne();
+  if (!geltung(blattZumBild()))
+    ladeGeltung().then(
+      () => el.contains(feld) && zeichne(),
+      () => {},
+    );
+  for (const n of [...el.children]) if (n.matches('.ob-erklaerung-huelle, .ge-wahl')) n.remove();
+  el.append(zeitwahl.el, feld);
+}
+/** Ausführlicher Text zum Bild mit Quellen, Meinungen und Annahmen */
+function zumBild() {
   const g = gezeigt(),
     { text, annahme, meinung } = gliedere(g),
     blatt = neu('article', 'ob-erklaerung'),
@@ -658,17 +734,16 @@ export function mehr(el) {
     };
     blatt.append(knopf);
   }
-  for (const n of [...el.children]) if (n.classList.contains('ob-erklaerung')) n.remove();
-  el.append(blatt);
+  return blatt;
 }
 
 const TAKT = 250;
 const hoerer = new Set();
 let uhr = 0,
   stand = '';
-const merkmal = (k) => [k.titel, k.text, k.quelle].join('\n');
+const merkmal = (k) => [k.titel, k.text, k.quelle, zeitJetzt()].join('\n');
 function pruefe() {
-  const k = kurz(),
+  const k = auskunft(),
     m = merkmal(k);
   if (m === stand) return;
   stand = m;
@@ -681,13 +756,13 @@ function pruefe() {
   }
 }
 /**
- * Meldet jede Änderung von kurz(); liefert eine Funktion zum Abmelden.
+ * Meldet jede Änderung dessen, was die Karte zeigt; liefert eine Funktion zum Abmelden.
  * Der Bestand meldet Wechsel nicht. Darum schaut ein gemeinsamer Takt nach, solange jemand zuhört.
  */
 export function wechsel(rueckruf) {
   const h = (k) => rueckruf(k);
   if (!hoerer.size) {
-    stand = merkmal(kurz());
+    stand = merkmal(auskunft());
     uhr = setInterval(pruefe, TAKT);
   }
   hoerer.add(h);
@@ -699,29 +774,39 @@ export function wechsel(rueckruf) {
   };
 }
 
-/** Fertige Karte (Titel, zwei Zeilen, Quelle, »Mehr«); der Aufrufer hängt el ein und setzt sie. */
+/** Fertige Karte (Titel, zwei Zeilen, Quelle, Wahl der Zeit, »Mehr«); der Aufrufer hängt el ein und setzt sie. */
 export function erzeugeKarte() {
   const el = neu('aside', 'ob-karte'),
     titel = neu('div', 'ob-karte-titel'),
     text = neu('p', 'ob-karte-text'),
     fuss = neu('div', 'ob-karte-fuss'),
-    quelle = neu('span', 'ob-karte-quelle'),
-    knopf = neu('button', 'ob-karte-mehr', 'Mehr');
+    quelle = neu('div', 'ob-karte-quelle'),
+    knopf = neu('button', 'ob-karte-mehr', 'Mehr'),
+    zeitwahl = erzeugeZeitwahl(async (zeit) => {
+      if (await waehleZeit(zeit)) zeige(auskunft());
+      else quelle.textContent = 'Lässt sich gerade nicht laden.';
+    });
   el.setAttribute('aria-label', 'Erklärung zum Bild');
   knopf.type = 'button';
-  fuss.append(quelle, knopf);
-  el.append(titel, text, fuss);
+  fuss.append(zeitwahl.el, knopf);
+  el.append(titel, text, quelle, fuss);
   const zeige = (k) => {
     titel.textContent = k.titel;
     text.textContent = k.text;
     quelle.textContent = k.quelle;
     quelle.classList.toggle('ist-annahme', k.quelle === ANNAHME);
+    zeitwahl.zeige(zeitJetzt());
   };
-  zeige(kurz());
+  zeige(auskunft());
   const ab = wechsel(zeige),
     menue = erzeugeMenue({ knopf, titel: 'Erklärung', inhalt: mehr });
   return {
     el,
+    /** Etwas im Bild wurde angetippt: Die Antwort gehört zum Bild, also zu seiner Zeit. */
+    zumBild() {
+      wahl.zeit = null;
+      zeige(kurz());
+    },
     entferne() {
       ab();
       menue.entferne?.();

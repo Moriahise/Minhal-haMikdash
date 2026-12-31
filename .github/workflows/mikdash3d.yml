@@ -41,6 +41,7 @@ jobs:
           npm run test:wege
           npm run test:testpilger
           npm run test:dienstblatt
+          npm run test:geltung
           npm run test:bewegungen
           npm run test:wache
           npm run test:raum
@@ -88,7 +89,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pruefung: ["rahmen menue erklaerung ort leistung geraete", "betrachten gemeinsam", erleben, themen, ablauf]
+        pruefung: ["rahmen menue erklaerung ort leistung geraete", "betrachten gemeinsam", "blaetter dreizeiten", erleben, themen, ablauf]
     env:
       # nur für »ablauf«; »erleben« liest NUR auch und übersprang damit alle seine Teile
       NUR: ${{ matrix.pruefung == 'ablauf' && 'stufen' || '' }}

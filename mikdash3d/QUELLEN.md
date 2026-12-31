@@ -769,3 +769,20 @@ Kanals unter dem Pflaster; Zahl und Ordnung der Geräte auf dem Tisch.
   im Süden von Osten nach Westen Schimon, Jissachar, Sevulun, im Westen von Süden nach Norden Gad, Ascher, Naftali. In 13.1
   waren beide Seiten vertauscht. Die Straße der Stämme folgt der neuen Ordnung.
 - »Alle Räume« öffnet wieder; in 13.1 brach die Liste mit einem Fehler ab.
+
+## Damals · Heute · Künftig
+
+Vierzehn Geltungsblätter in [`src/geltung/`](src/geltung/), eines für jedes Thema und für jede Gruppe von Dienstblättern.
+Welches wozu gehört, steht in `src/daten/geltung.js`. Lesen: Schalter auf der Erklärkarte, »Mehr«, oder
+»☰ › Dienstblätter lesen«, dort die letzte Gruppe (`?blatt=geltung-korbanot`).
+
+- **Damals, Künftig:** jeder Satz mit Stelle. Was nicht ausdrücklich dasteht, ist Annahme, etwa dass die Egla Arufa mit den
+  übrigen Rechten wiederkehrt (geschlossen aus Rambam, Melachim 11:1).
+- **Heute** meint die Halacha in unserer Zeit, mit dem Tag des Nachsehens. Darunter steht getrennt, wie es gehandhabt wird, mit
+  Seite und Datum. Älteres als ein Jahr meldet `npm run test:geltung` als Hinweis.
+- **Streitfragen** stehen ohne Vorzug nebeneinander: Bleibt die Weihe von Haus und Stadt (Rambam) oder nicht (Raawad)? Baut der
+  König das Haus (Rambam) oder kommt es fertig vom Himmel (Raschi zu Sukka 41a)? Kommen alle Opfer wieder (Rambam) oder nur
+  der Dank (Wajikra Rabba 9:7)? Gelten Teruma und Zehnte heute aus der Tora oder von den Weisen (Jore Dea 331:2)? Darf man den
+  Tempelberg betreten? Das Projekt entscheidet keine davon.
+- **Das Bild** zeigt überall »damals«, nur die Para Aduma ist schon die zehnte, die künftige (Rambam, Para Aduma 3:4). Der
+  Schalter beginnt bei der Zeit des Bildes, und Antippen führt dorthin zurück.

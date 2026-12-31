@@ -17,6 +17,7 @@ src/ui/               Karte, Kamera, Räume, Bedienfelder
 src/oberflaechen/     Umschaltbare Ansichten: Rahmen, Betrachten, Ort der Welt, Klassisch
 src/daten/            Genaue Quellenstellen, Lesen von Quellenangaben, Heiligkeitsstufen
 src/dienste/          Dienstblätter: jeder Dienst eine Datei, dazu Aufbau und Prüfung (schema.js)
+src/geltung/          Geltungsblätter: was zu einem Thema damals galt, heute gilt und künftig wiederkommt (schema.js)
 public/models/        Figuren und Tiere (GLB)
 public/textures/      Steine, Metalle, Stoffe (WebP)
 werkzeuge/            Erzeugen Figuren und Texturen, werden nicht ausgeliefert
@@ -77,6 +78,8 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:mussaf`     | Mussaf aller fertigen Feste, Omer, zwei Brote, Bikkurim: Tiere, Reihenfolge und Verweise         |
 | `npm run test:kippur`     | Jom Kippur in zehn Jahren: Reihenfolge, Gewänder, fünfzehn Tiere, fertig vor der Nacht           |
 | `npm run test:blaetter`   | Leseseite der Dienstblätter auf PC und Telefon: vollständig, belegt, nichts zu breit             |
+| `npm run test:geltung`    | Geltungsblätter: jedes Thema und jedes Dienstblatt hat eines, jede Zeit belegt, »Heute« mit Tag  |
+| `npm run test:dreizeiten` | Schalter Damals · Heute · Künftig auf Karte, »Mehr« und Leseseite, PC und Telefon                |
 | `npm run test:mikwen`     | Mikwen: Schritte belegt, Lage und Maße, jeder Platz erreichbar, Untertauchen verhüllt            |
 | `npm run test:kohen`      | Kohen: vier Lose nachgerechnet, Asche in der Folge der Mischna, wer wann wo sein darf            |
 | `npm run test:bewegungen` | alle Figuren und Tiere: Lider, Aufwand; Schleifen ohne Sprung, keine gleitenden Füße             |

@@ -188,7 +188,7 @@ heute wirklich gilt. Daraus wird Etappe 7; die Pakete stehen in [`AUFTRAEGE.md`]
 
 Viele dieser Gesetze galten schon im Zweiten Tempel nicht mehr oder nur zum Teil. Wer sie dort einfach hineinstellt, zeigt
 etwas Falsches. Deshalb trägt jedes Thema ein **Geltungsblatt**: wann es galt, was heute gilt, was künftig wiederkommt, jedes
-mit Quelle. Oben im Bild wählt man **Damals · Heute · Künftig**. »Heute« heißt: die Halacha in unserer Zeit und daneben, klar
+mit Quelle. Auf der Erklärkarte wählt man **Damals · Heute · Künftig**. »Heute« heißt: die Halacha in unserer Zeit und daneben, klar
 getrennt, wie es tatsächlich gehandhabt wird, mit Datum. Das Projekt lehrt; es entscheidet keine Halacha.
 
 | Thema                       | Damals                                                                                                                                                                                                                                                                               | Heute                                                                                                                                                                        | Künftig                                                                                                     |
