@@ -205,6 +205,17 @@ async function baue() {
       el('p', 'kj-grund', `Überschlag mit den Richtwerten der Blaupause: ${zahl(RICHTWERTE.strom)} kWh je Mensch und Jahr, dazu ${zahl(RICHTWERTE.verkehr)} kWh für den Verkehr. Alle Werte sind Annahmen.`), // prettier-ignore
     );
   };
+  const bedienung = (e) => {
+    const tafel = el('dl', 'kj-zahlen kj-griffe');
+    for (const [was, wie] of [
+      ['Drehen und neigen', 'Ziehen mit einem Finger oder der Maus'],
+      ['Verschieben', 'Zwei Finger, oder rechte Maustaste'],
+      ['Näher und weiter', 'Zwei Finger auseinander, Mausrad, Pfeil auf und ab'],
+      ['Zu Fuß', '»Gehen« gedrückt halten oder Taste W; Umsehen durch Ziehen'],
+    ])
+      tafel.append(el('dt', '', was), el('dd', '', wie));
+    e.append(tafel);
+  };
   const menues = [
     erzeugeMenue({
       knopf: ansicht,
@@ -243,6 +254,7 @@ async function baue() {
         umschalter('Karte: Städte der Blaupause', wahl.staedte, { staedte: !wahl.staedte }, '', 'Meinungen'),
         { text: 'Unsere Bauregeln', unterzeile: 'Energie, Verkehr, Bauweise, Land', gruppe: 'Nachlesen', wahl: () => blatt('Unsere Bauregeln', vorgaben) }, // prettier-ignore
         { text: 'Strom für die Stadt', unterzeile: 'Überschlag in Zahlen', gruppe: 'Nachlesen', wahl: () => blatt('Strom für die Stadt', energie) }, // prettier-ignore
+        { text: 'Bedienung', unterzeile: 'Drehen, schieben, gehen', gruppe: 'Nachlesen', wahl: () => blatt('Bedienung', bedienung) }, // prettier-ignore
       ],
     }),
   ];

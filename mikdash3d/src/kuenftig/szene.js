@@ -958,7 +958,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         geher.w -= dx * 0.004;
         geher.neigung = max(-0.9, min(1.1, geher.neigung + dy * 0.004));
       } else {
-        blick.az -= dx * 0.005;
+        blick.az += dx * 0.005;
         blick.el += dy * 0.004;
       }
       flug = null;

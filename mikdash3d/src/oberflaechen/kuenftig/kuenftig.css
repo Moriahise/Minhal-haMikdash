@@ -194,6 +194,13 @@
   font-weight: 600;
   text-align: right;
 }
+.kj-griffe {
+  grid-template-columns: minmax(110px, auto) 1fr;
+}
+.kj-griffe dd {
+  font-weight: 400;
+  text-align: left;
+}
 @media (max-width: 700px) {
   .kj-karte {
     max-height: 46%;
