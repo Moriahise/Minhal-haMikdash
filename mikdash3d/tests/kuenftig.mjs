@@ -481,7 +481,11 @@ if (process.env.NUR !== 'rechnen') {
       await p.close();
     },
   ];
-  await Promise.all(teile.slice(0, process.env.NUR === 'staedte' ? 1 : 3).map((teil) => teil()));
+  // Ohne Grafikkarte rechnet der Prozessor jedes Bild. Die Städte kommen darum nach den beiden Teilen zu Jerusalem an die
+  // Reihe; zu dritt dauerte allein das Öffnen auf GitHub schon einmal länger als eine Minute.
+  const [staedte, ...jerusalem] = teile;
+  if (process.env.NUR !== 'staedte') await Promise.all(jerusalem.map((teil) => teil()));
+  await staedte();
   await browser.close();
 }
 console.log(fehler.length ? `\n${fehler.length} Fehler` : '\nAlles in Ordnung');
