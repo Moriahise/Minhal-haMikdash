@@ -1,4 +1,22 @@
+import { createReadStream, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+
+// Die Städte im Land laden ihre Entwürfe aus /blaupause/ neben /3d/. Beim Entwickeln und in der Vorschau liefert dieser
+// kleine Zusatz sie aus dem Ordner des Repositorys.
+const blaupause = () => {
+  const liefere = (server) =>
+    void server.middlewares.use((anfrage, antwort, weiter) => {
+      const name = /\/blaupause\/data\/staedte\/([a-z_]+\.(?:json|hoehe))$/.exec(
+          (anfrage.url ?? '').split('?')[0],
+        )?.[1],
+        datei = name && fileURLToPath(new URL('../blaupause/data/staedte/' + name, import.meta.url));
+      if (!datei || !existsSync(datei)) return weiter();
+      antwort.setHeader('Content-Type', name.endsWith('json') ? 'application/json' : 'application/octet-stream');
+      createReadStream(datei).pipe(antwort);
+    });
+  return { name: 'blaupause', configureServer: liefere, configurePreviewServer: liefere };
+};
 
 // base './' statt eines festen Repository-Pfads: Die gebaute Seite läuft damit
 // unter /Minhal-haMikdash/3d/ genauso wie in der lokalen Vorschau.
@@ -6,6 +24,7 @@ import { defineConfig } from 'vite';
 // auch app/, seker/ und blaupause/ liegen, die unberührt bleiben müssen.
 export default defineConfig({
   base: './',
+  plugins: [blaupause()],
   // Für Prüfungen (PRUEFUNG=1 npx vite …) ohne Überwachung: Sonst liefert der Server geänderte Module mit ?t=… ein
   // zweites Mal aus, und eine Prüfung spricht mit einem anderen Exemplar als die Seite.
   server: process.env.PRUEFUNG ? { watch: null, hmr: false } : {},

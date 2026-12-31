@@ -57,7 +57,9 @@ def restriktionen(a, dem, wc, denkmale=(), sperre=None) -> dict:
             "baubar": ~tabu, "eignung": (~tabu) * f_hang * f_lc, "acker": wc == 40}
 
 
-def zentrum_finden(a, R: dict, antik_px=None, kern_m: float = 0, rand_m: float = 1100):
+def zentrum_finden(a, R: dict, antik_px=None, kern_m: float = 0, rand_m: float = 1100,
+                   max_m: float = 1500, hangfuss_m: float | None = None, richtung=None,
+                   min_m: float = 0):
     """Sucht das Stadtzentrum: viel gut bebaubares Land im 600-m-Umkreis,
     bevorzugt auf einer Kuppe/einem Sporn; bei davidischen Orten in
     Sichtweite der Ruine, aber außerhalb ihrer Schutzzone."""
@@ -69,12 +71,19 @@ def zentrum_finden(a, R: dict, antik_px=None, kern_m: float = 0, rand_m: float =
     # nicht auf bestehende Orte setzen: Bebauung im Umkreis drückt die Bewertung stark
     bebaut = signal.fftconvolve(R["bestand"].astype(np.float32), _scheibe(int(600 / px)), mode="same")
     wert = wert * np.clip(1 - 2.5 * bebaut, 0.05, 1)
+    if hangfuss_m is not None:      # Leitbild »am Fuß der Felswand«: nah am Steilhang, aber nicht darin
+        gross = ndi.binary_opening(R["steil"], iterations=int(100 / px))
+        d_steil = ndi.distance_transform_edt(~gross) * px
+        wert = wert * np.exp(-((d_steil - hangfuss_m) / 450) ** 2)
     yy, xx = np.mgrid[0:h, 0:w]
     r = int(rand_m / px)
     ok = R["baubar"] & (yy >= r) & (yy < h - r) & (xx >= r) & (xx < w - r)
     if antik_px is not None:
         dist = np.hypot(yy - antik_px[0], xx - antik_px[1]) * px
-        ok &= (dist >= kern_m + C.DENKMAL_PUFFER_M + 350) & (dist <= 1500)
+        ok &= (dist >= max(min_m, kern_m + C.DENKMAL_PUFFER_M + 350)) & (dist <= max_m)
+        if richtung is not None:    # nur in diesem Winkel von der Stätte aus gesehen (0 = Osten, 90 = Norden)
+            winkel = np.degrees(np.arctan2(antik_px[0] - yy, xx - antik_px[1])) % 360
+            ok &= (winkel >= richtung[0]) & (winkel <= richtung[1])
     if not ok.any():
         ok = R["baubar"] & (yy >= r // 2) & (yy < h - r // 2) & (xx >= r // 2) & (xx < w - r // 2)
     if not ok.any():
@@ -88,7 +97,7 @@ def zentrum_finden(a, R: dict, antik_px=None, kern_m: float = 0, rand_m: float =
 class Polar:
     """Ringradien r[b, Winkel] des Stadtfelds um das Zentrum."""
 
-    def __init__(self, a, z_roh, zr: float, zs: float):
+    def __init__(self, a, z_roh, zr: float, zs: float, kern_m: float = C.KERN_RADIUS):
         self.a, self.zr, self.zs, px = a, zr, zs, a.pixel
         h, w = z_roh.shape
         yy, xx = np.mgrid[0:h, 0:w]
@@ -106,7 +115,7 @@ class Polar:
         X = zs + rs[None, :] * np.cos(self.th)[:, None] / px
         Y = zr - rs[None, :] * np.sin(self.th)[:, None] / px
         gp = np.maximum.accumulate(ndi.map_coordinates(feld, [Y, X], order=1, mode="nearest"), axis=1)
-        stufen = C.KERN_RADIUS + C.RING_ABSTAND * np.arange(C.MAX_RINGE + 1)
+        stufen = kern_m + C.RING_ABSTAND * np.arange(C.MAX_RINGE + 1)
         rb = np.empty((len(stufen), NT))
         for b, s in enumerate(stufen):
             erreicht = gp >= s
@@ -143,7 +152,8 @@ def _flach(x, y):
     return [round(float(v), 1) for p in zip(np.atleast_1d(x), np.atleast_1d(y)) for v in p]
 
 
-def bloecke_bilden(P: Polar, R: dict, B: int, t0: int, ziel_ew: int) -> list[dict]:
+def bloecke_bilden(P: Polar, R: dict, B: int, t0: int, ziel_ew: int, achse0_m: float = C.STRASSE["achse"],
+                  geschosse_max: int = 99) -> list[dict]:
     px2 = P.a.pixel ** 2
     out = []
     rel0 = ((P.ti - t0) % NT)
@@ -158,12 +168,13 @@ def bloecke_bilden(P: Polar, R: dict, B: int, t0: int, ziel_ew: int) -> list[dic
             if n < 12:
                 continue
             ta, tb = t0 + int(round(s * schritt)), t0 + int(round((s + 1) * schritt))
-            achse_a, achse_b = (s * C.HAUPTACHSEN) % K == 0, ((s + 1) * C.HAUPTACHSEN) % K == 0
+            def breite(i):          # Straße entlang des Strahls i; der erste Strahl ist die Hauptachse
+                return achse0_m if i % K == 0 else C.STRASSE["achse" if (i * C.HAUPTACHSEN) % K == 0 else "radial"]
             w_in = C.STRASSE["hauptring" if b - 1 == 1 else "ring"] / 2
             w_out = C.STRASSE["hauptring" if b == 1 else "ring"] / 2
             r_mitte = float(P.rb[b - 1:b + 1, np.arange(ta, tb) % NT].mean())
-            da = int(math.ceil((C.STRASSE["achse" if achse_a else "radial"] / 2) / r_mitte / (2 * math.pi) * NT))
-            db = int(math.ceil((C.STRASSE["achse" if achse_b else "radial"] / 2) / r_mitte / (2 * math.pi) * NT))
+            da = int(math.ceil((breite(s) / 2) / r_mitte / (2 * math.pi) * NT))
+            db = int(math.ceil((breite(s + 1) / 2) / r_mitte / (2 * math.pi) * NT))
             tis = np.arange(ta + da, tb - db + 1)
             if len(tis) < 3:
                 continue
@@ -224,6 +235,7 @@ def bloecke_bilden(P: Polar, R: dict, B: int, t0: int, ziel_ew: int) -> list[dic
     A = C.ANNAHMEN
     for k in out:
         grz, gesch, wohn = C.ZONEN.get(k["zone"], (0, 0, 0, 0, 0))[:3]
+        gesch = min(gesch, geschosse_max)
         bgf = k["flaeche"] * k["fb"] * grz * gesch
         k["geschosse"] = gesch
         k["bgf"] = round(bgf)
@@ -233,14 +245,15 @@ def bloecke_bilden(P: Polar, R: dict, B: int, t0: int, ziel_ew: int) -> list[dic
     return out
 
 
-def gebaeude_setzen(P: Polar, R: dict, bloecke: list[dict]) -> list[list]:
+def gebaeude_setzen(P: Polar, R: dict, bloecke: list[dict], frei=()) -> list[list]:
     """Gebäudezeilen entlang der Ringstraßen (Baulinie = Ring), tangential
-    ausgerichtet; nur auf bebaubaren Zellen."""
+    ausgerichtet; nur auf bebaubaren Zellen. frei = Kreise (x, y, r) ohne Häuser."""
     out = []
     for i, k in enumerate(bloecke):
         if k["zone"] not in C.ZONEN:
             continue
-        _, gesch, _, laenge, tiefe = C.ZONEN[k["zone"]]
+        laenge, tiefe = C.ZONEN[k["zone"]][3:]
+        gesch = k["geschosse"]
         b, (ta, tb) = k["band"], k["t"]
         w_in = C.STRASSE["hauptring" if b - 1 == 1 else "ring"] / 2
         w_out = C.STRASSE["hauptring" if b == 1 else "ring"] / 2
@@ -259,7 +272,7 @@ def gebaeude_setzen(P: Polar, R: dict, bloecke: list[dict]) -> list[list]:
                 x1, y1 = P.xy(rf(t - 2), t - 2)
                 x2, y2 = P.xy(rf(t + 2), t + 2)
                 zr, zs = P.zelle(float(x), float(y))
-                if R["baubar"][zr, zs]:
+                if R["baubar"][zr, zs] and all(math.hypot(x - fx, y - fy) > fr + laenge / 2 for fx, fy, fr in frei):
                     out.append([round(float(x), 1), round(float(y), 1), laenge, tiefe,
                                 round(math.degrees(math.atan2(y2 - y1, x2 - x1)), 1), gesch, i])
                 t += schritt
@@ -295,7 +308,11 @@ def entwerfen(a, dem, wc, ort: dict, zentrum_px, denkmale=(), sperre=None, stras
     px = a.pixel
     R = restriktionen(a, dem, wc, denkmale, sperre)
     zr, zs = zentrum_px
-    P = Polar(a, dem, zr, zs)
+    leit = ort.get("leitbild") or {}
+    if "boden_max_m" in leit:               # kein Haus so hoch am Hang, dass es die Synagoge überragt
+        R["baubar"] = R["baubar"] & (dem <= float(dem[zr, zs]) + leit["boden_max_m"])
+    P = Polar(a, dem, zr, zs, leit.get("kern_m", C.KERN_RADIUS))
+    achse0_m = leit.get("achse_m", C.STRASSE["achse"])
     A = C.ANNAHMEN
     # Hauptachse: bei davidischen Orten Sichtachse zur Ruine, sonst talwärts
     if denkmale and denkmale[0].get("haupt"):
@@ -303,11 +320,15 @@ def entwerfen(a, dem, wc, ort: dict, zentrum_px, denkmale=(), sperre=None, stras
         t0 = int(round(math.atan2(zr - d0["zeile"], d0["spalte"] - zs) / (2 * math.pi) * NT)) % NT
     else:
         t0 = int(np.argmax(P.rb[min(4, P.b_max)])) if P.b_max else 0
+    if leit.get("achse_gegen_ruine"):       # die Ruine steht dann hinter dem großen Bau
+        t0 = (t0 + NT // 2) % NT
+    if "achse_grad" in leit:
+        t0 = int(round(leit["achse_grad"] / 360 * NT)) % NT
     # Stadtgröße: so viele Ringe, wie das Bevölkerungsziel braucht
     # (Zonierung hängt von der Ringzahl ab, deshalb wird je Ringzahl neu gerechnet)
     B, bloecke = P.b_max, []
     for b in range(min(3, P.b_max), P.b_max + 1):
-        B, bloecke = b, bloecke_bilden(P, R, b, t0, ort["ziel_ew"])
+        B, bloecke = b, bloecke_bilden(P, R, b, t0, ort["ziel_ew"], achse0_m, leit.get("geschosse_max", 99))
         if sum(k["ew"] for k in bloecke) >= ort["ziel_ew"]:
             break
     # Bauabschnitte: von innen nach außen, quartiersweise im Uhrzeigersinn
@@ -318,7 +339,11 @@ def entwerfen(a, dem, wc, ort: dict, zentrum_px, denkmale=(), sperre=None, stras
         k["rang"] = i
         kum += k["ew"]
         k["phase"] = min(5, 1 + int(5 * (kum - k["ew"] / 2) / ew_ges))
-    gebaeude = gebaeude_setzen(P, R, bloecke)
+    kreisel = None
+    if leit.get("kreisel_band"):            # runder Platz, wo die Hauptachse diesen Ring kreuzt
+        kx_, ky_ = P.xy(float(P.rb[min(leit["kreisel_band"], B), t0 % NT]), t0)
+        kreisel = (float(kx_), float(ky_), 34.0)
+    gebaeude = gebaeude_setzen(P, R, bloecke, [kreisel] if kreisel else [])
 
     # --- Straßennetz --------------------------------------------------------
     alle = np.arange(0, NT + 1, 2)
@@ -331,7 +356,7 @@ def entwerfen(a, dem, wc, ort: dict, zentrum_px, denkmale=(), sperre=None, stras
         t = t0 + int(round(j * NT / C.HAUPTACHSEN))
         rr = np.linspace(P.rb[0, t % NT] * 0.55, P.rb[B, t % NT], 12)
         x, y = P.xy(rr, np.full(12, t))
-        radiale.append({"kl": "achse", "p": _flach(x, y)})
+        radiale.append({"kl": "achse", "p": _flach(x, y), **({"haupt": True, "b": achse0_m} if leit and j == 0 else {})})
     for b in range(1, B + 1):
         K = _sektoren(P, b)
         for s in range(K):
@@ -359,7 +384,10 @@ def entwerfen(a, dem, wc, ort: dict, zentrum_px, denkmale=(), sperre=None, stras
     stadt = P.band <= B
     kosten = 1 + (R["hang"] / 8) ** 2 + 25 * (R["tabu"] & ~stadt) + 400 * R["kern"] + 60 * R["wadi_maske"]
     h, w = dem.shape
-    if strassen_px is not None and len(strassen_px):
+    if ort.get("zufahrt_ost"):              # die nächste Straße läge oben auf der Felswand
+        ziele = np.array([(i, w - 3) for i in range(2, h - 2)])
+        ziel_art = "Trassenkorridor nach Osten zur Uferstraße, Anschluss außerhalb des Planausschnitts"
+    elif strassen_px is not None and len(strassen_px):
         ziele = np.asarray(strassen_px, int)
         ziel_art = "Anschluss an bestehende Hauptstraße (OSM)"
     else:
@@ -439,6 +467,11 @@ def entwerfen(a, dem, wc, ort: dict, zentrum_px, denkmale=(), sperre=None, stras
     zentral = [("Hauptsynagoge", "synagoge", "s"), ("Beit Midrasch", "beitmidrasch", "m"),
                ("Mikwe", "zentral", "z"), ("Rathaus", "zentral", "z"), ("Markthalle", "zentral", "z"),
                ("Kulturhaus & Bibliothek", "zentral", "z")]
+    if leit.get("art") == "terrassen":      # die Synagoge steht auf der Höhe der Stadt (Rambam, Tefilla 11,2)
+        zentral = zentral[1:]
+        x, y = a.lokal(zr, zs)
+        sonder.append({"typ": "synagoge", "name": "Hauptsynagoge", "x": float(x), "y": float(y), "rang": -1, "haupt": True,
+                       "info": "auf der obersten Terrasse, erster Bauabschnitt"})
     for (name, typ, art), (x, y, t) in zip(zentral, plaetze):
         bau(x, y, t, 34, 16, 3, -1, art)
         sonder.append({"typ": typ, "name": name, "x": x, "y": y, "rang": -1, "haupt": True,
@@ -494,6 +527,20 @@ def entwerfen(a, dem, wc, ort: dict, zentrum_px, denkmale=(), sperre=None, stras
         orte_syn.append((g[0], g[1]))
         sonder.append({"typ": "synagoge", "name": f"Nachbarschaftssynagoge {nr}", "rang": i, "x": g[0], "y": g[1],
                        "info": f"Ring {bloecke[i]['band']}, Quartier {bloecke[i]['quartier'] + 1}"})
+    if kreisel:
+        sonder.append({"typ": "kreisel", "name": "Rondell an der Hauptachse", "x": kreisel[0], "y": kreisel[1],
+                       "r": 24, "info": "offener Rundbau in der Mitte"})
+    if leit.get("garten_m"):
+        # Ein Quadrat freies, ebenes Land vor der Stadt, so nah wie möglich
+        g_m = leit["garten_m"]
+        n = int(g_m / 2 / px) + 1           # das Quadrat liegt nach den Himmelsrichtungen
+        gut = ndi.minimum_filter((R["baubar"] & (R["hang"] < 9)).astype(np.uint8), size=2 * n + 1) > 0
+        gut &= (P.d > r_aussen + 60 + g_m / 2) & (P.d < P.rmax - g_m)
+        if gut.any():
+            gr, gs = np.unravel_index(int(np.argmin(np.where(gut, P.d, 1e9))), dem.shape)
+            gx, gy = a.lokal(gr, gs)
+            sonder.append({"typ": "garten", "name": "Palmen- und Balsamgarten", "x": float(gx), "y": float(gy), "a": g_m,
+                           "info": "500 × 500 Ellen, das Maß des besten Landes bei Jericho (Raschi zu Bamidbar 10,32)"})
     for s in sonder:
         s["x"], s["y"] = round(s["x"], 1), round(s["y"], 1)
 
@@ -606,7 +653,7 @@ def entwerfen(a, dem, wc, ort: dict, zentrum_px, denkmale=(), sperre=None, stras
         "spirale": _flach(sx, sy), "zufahrt": _flach(zx, zy), "bloecke": bloecke,
         "gebaeude": gebaeude, "sonder": sonder, "denkmale": dm, "verdacht": vd,
         "schnitte": schnitte, "kennzahlen": kenn, "zonen_bilanz": zonen_bilanz,
-        "platz_radius": round(float(P.rb[0].mean()) * 0.5, 1),
+        "platz_radius": round(float(P.rb[0].mean()) * 0.5, 1), "leitbild": leit.get("art"),
     }
     # Analysebild: Restriktionsklassen
     bild = np.full(dem.shape + (3,), (236, 240, 226), np.uint8)       # gut bebaubar

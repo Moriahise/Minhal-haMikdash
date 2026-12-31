@@ -6,6 +6,7 @@ import { erzeugeMenue } from '../menue.js';
 import { liste, wechsle } from '../rahmen.js';
 import { zerlege } from '../erklaerung.js';
 import { BLAUPAUSE, BLICKE, FUSS, MAUER, STUFE, VORGABEN } from '../../kuenftig/karten.js';
+import { blickImOrt, punkteAusPlan } from '../../kuenftig/ortkarten.js';
 import { FELD, VIERTEL, ausViertel, bauart, bilanz, RICHTWERTE } from '../../kuenftig/plan.js';
 
 const el = (art, klasse, text) => {
@@ -117,13 +118,22 @@ async function baue() {
   function schreibe() {
     const b = blick(),
       fuss = szene.stand.zuFuss;
-    titel.textContent = fuss ? (szene.stand.dort ? 'Zu Fuß: ' + b.name : 'Zu Fuß durch die Stadt') : b.name;
+    titel.textContent = fuss
+      ? szene.stand.dort
+        ? 'Zu Fuß: ' + (b.zuFuss ?? b.name)
+        : 'Zu Fuß durch die Stadt'
+      : b.name;
     he.textContent = fuss ? '' : b.he;
     inhalt.replaceChildren(
       punktliste(
         fuss && !szene.stand.dort
           ? FUSS.punkte
-          : [...b.punkte, ...(b.zusatz?.[wahl.grenzen] ?? []), ...(b.id === 'tor' ? MAUER : [])],
+          : [
+              ...b.punkte,
+              ...(b.stadt && szene.ort ? punkteAusPlan(szene.ort) : []),
+              ...(b.zusatz?.[wahl.grenzen] ?? []),
+              ...(b.id === 'tor' ? MAUER : []),
+            ],
       ),
     );
     inhalt.hidden = !offen;
@@ -143,8 +153,42 @@ async function baue() {
     offen = !offen;
     schreibe();
   };
-  function geh(id, sofort) {
+  /** Die Stadt der Blaupause zu diesem Blick holen; null, wenn inzwischen etwas anderes gewählt wurde oder es nicht ging */
+  let auftrag = 0;
+  async function hole(b) {
+    const nr = ++auftrag;
+    warten.textContent = b.name + ' wird geladen …';
+    warten.classList.remove('kj-fehler');
+    wurzel.append(warten);
+    try {
+      // Ein Bild abwarten, damit der Hinweis zu sehen ist, bevor gebaut wird
+      await new Promise((r) => setTimeout(r, 60));
+      const o = await szene.lade(b.stadt);
+      if (weg || nr !== auftrag) return null;
+      warten.remove();
+      return o;
+    } catch (e) {
+      if (weg || nr !== auftrag) return null;
+      console.error('Stadt der Blaupause', b.stadt, e);
+      warten.textContent = b.name + ' ließ sich nicht laden. Bitte die Verbindung prüfen und noch einmal wählen.';
+      warten.classList.add('kj-fehler');
+      setTimeout(() => nr === auftrag && warten.remove(), 7000);
+      return null;
+    }
+  }
+  async function geh(id, sofort) {
     const b = BLICKE.find((q) => q.id === id) ?? BLICKE[0];
+    if (b.stadt) {
+      const stadt = await hole(b);
+      if (!stadt) return;
+      wahl.blick = b.id;
+      szene.zeige(blickImOrt(stadt, b.ort), sofort);
+      merke();
+      schreibe();
+      return;
+    }
+    auftrag++;
+    warten.remove();
     wahl.blick = b.id;
     let o = (wahl.grenzen === 'mass' && b.weit) || b.ort;
     if (!o) {
@@ -157,8 +201,12 @@ async function baue() {
   }
   /** dort: beim gewählten Ort; sonst auf dem Gehweg der Torstraße, nördlich vom Platz in der Mitte der Stadt */
   function zuFuss(dort) {
-    const von = dort === true && blick().fuss;
-    szene.zeige({ fuss: von || { x: 43, y: -330, w: -0.25 } });
+    const b = blick(),
+      von = dort === true && b.fuss;
+    if (von && b.stadt) {
+      const o = szene.ort;
+      szene.zeige(blickImOrt(o, { ...von, a: von.a < 2 ? von.a * o.platz : von.a }, true));
+    } else szene.zeige({ fuss: von || { x: 43, y: -330, w: -0.25 } });
     szene.stand.dort = !!von;
     schreibe();
     flaeche.focus();
@@ -186,7 +234,7 @@ async function baue() {
       s.append(el('h3', '', v.name), el('p', '', v.text), el('p', 'kj-grund', v.grund), quellen(v.quelle));
       e.append(s);
     }
-    const a = el('a', '', 'Zur Blaupause mit ihren vierzehn Städten');
+    const a = el('a', '', 'Zur Blaupause mit ihren sechzehn Städten');
     Object.assign(a, { href: BLAUPAUSE, target: '_blank', rel: 'noopener' });
     e.append(
       el('p', 'kj-grund', 'Die Quellen schreiben keine Technik vor. Diese Regeln sind für das Modell festgelegt.'),
@@ -232,7 +280,7 @@ async function baue() {
       knopf: ort,
       titel: 'Wohin?',
       inhalt: () => [
-        ...(blick().fuss ? [{ text: 'Hier zu Fuß weiter', unterzeile: blick().name, gruppe: '', aktiv: szene.stand.zuFuss && szene.stand.dort, wahl: () => zuFuss(true) }] : []), // prettier-ignore
+        ...(blick().fuss ? [{ text: 'Hier zu Fuß weiter', unterzeile: blick().zuFuss ?? blick().name, gruppe: '', aktiv: szene.stand.zuFuss && szene.stand.dort, wahl: () => zuFuss(true) }] : []), // prettier-ignore
         { text: 'Zu Fuß durch die Stadt', unterzeile: 'Vom Platz in der Mitte aus', gruppe: '', aktiv: szene.stand.zuFuss && !szene.stand.dort, wahl: () => zuFuss(false) }, // prettier-ignore
         ...BLICKE.map((b) => ({
           text: b.name,
@@ -370,8 +418,14 @@ async function baue() {
 
   szene.schalte({ schabbat: wahl.schabbat, nacht: wahl.nacht, mauer: wahl.mauer, grenzen: wahl.grenzen, staedte: wahl.staedte }); // prettier-ignore
   const gewuenscht = new URLSearchParams(location.search).get('ort');
+  const start = BLICKE.find((b) => b.id === (gewuenscht || wahl.blick));
   if (gewuenscht === 'fuss') zuFuss(false);
-  else geh(BLICKE.some((b) => b.id === gewuenscht) ? gewuenscht : wahl.blick, true);
+  else {
+    // Bis eine Stadt der Blaupause geladen ist, steht schon Jerusalem da; dort bleibt man auch, wenn das Laden misslingt.
+    if (start?.stadt) await geh('stadt', true);
+    await geh(start?.id ?? 'stadt', true);
+    if (weg) return;
+  }
   bau.szene = szene;
   wurzel.dataset.fertig = '1';
   bau.entferne = () => {

@@ -61,12 +61,14 @@ const TANACH = {
   Jeremiah: ['Jirmejahu'],
   Ezekiel: ['Jecheskel'],
   Hosea: ['Hoschea'],
+  Amos: ['Amos'],
   Zechariah: ['Secharja'],
   Malachi: ['Maleachi'],
   Psalms: ['Tehillim'],
   Proverbs: ['Mischlei'],
   Nehemiah: ['Nechemja'],
   Ecclesiastes: ['Kohelet'],
+  'Song of Songs': ['Schir HaSchirim'],
   'I Chronicles': ['Divrei HaYamim I', 'I Chronik'],
   'II Chronicles': ['Divrei HaYamim II', 'II Chronik'],
 };
@@ -77,6 +79,7 @@ const BARAITA = {
   'Tosefta Menachot': ['Tosefta Menachot'],
   'Tosefta Pesachim': ['Tosefta Pessachim'],
   'Sifrei Devarim': ['Sifrei Devarim', 'Sifrei Dewarim'],
+  'Sifrei Bamidbar': ['Sifrei Bamidbar'],
   'Kohelet Rabbah': ['Kohelet Rabba'],
   // des Tosafot Jom Tow, nach Abschnitten gezählt
   'The Third Beit HaMikdash': ['Zurat Beit HaMikdasch'],
@@ -117,6 +120,7 @@ const RAMBAM = {
   Mourning: ['Ewel'],
   'Sabbatical Year and the Jubilee': ['Schmita', 'Schmita weJowel'],
   'Prayer and the Priestly Blessing': ['Tefilla'],
+  Neighbors: ['Schechenim'],
 };
 const ARUCH = {
   'Orach Chayim': ['Orach Chajim'],

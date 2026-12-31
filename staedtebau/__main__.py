@@ -37,6 +37,12 @@ def plaene_sichern(w: Path, neu: bool, nur=None, osm_index=None) -> dict:
             vorh[oid] = stadt.planen(stadt.ort_von_id(oid), w, osm_index)
         except Exception as e:  # noqa: BLE001 – ein Ort darf den Lauf nicht stoppen
             print(f"[FEHLER] Plan {oid}: {e}")
+    for oid in ([nur] if nur else C.GRUENDUNGSFOLGE):
+        if oid in vorh:
+            try:
+                stadt.hoehen_sichern(vorh[oid], w)
+            except Exception as e:  # noqa: BLE001 – ohne Gelände bleibt nur die 3D-Ansicht dieses Ortes aus
+                print(f"[FEHLER] Gelände {oid}: {e}")
     return vorh
 
 
@@ -49,6 +55,8 @@ def welt_schreiben(w: Path, welt: dict, plaene: dict) -> None:
                               "plan_ew": p["kennzahlen"]["einwohner"], "osm": p["osm"], "bezug": p["bezug"],
                               "hinweis": p.get("hinweis")}
                           for o, p in plaene.items()}
+    for o in plaene:                    # neue Orte erscheinen sofort als »geplant«, nicht erst nach der nächsten Runde
+        welt.setdefault("staedte", {}).setdefault(o, simulation.neue_stadt())
     _welt_pfad(w).parent.mkdir(parents=True, exist_ok=True)
     _welt_pfad(w).write_text(json.dumps(welt, ensure_ascii=False, indent=1) + "\n", "utf-8")
 

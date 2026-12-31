@@ -24,6 +24,18 @@ def _im_fenster(a, lon, lat, rand=5):
     return (z, s) if rand <= z < a.hoehe - rand and rand <= s < a.breite - rand else None
 
 
+def _fundstellen(a, fundorte: list, vorhanden: list) -> list[dict]:
+    """Katalogisierte Fundstellen im Ausschnitt, soweit sie nicht schon in einer Kernzone liegen"""
+    neu = []
+    for f in fundorte:
+        fl, fb = f["geometry"]["coordinates"]
+        p = _im_fenster(a, fl, fb)
+        if p and all(np.hypot(p[0] - d["zeile"], p[1] - d["spalte"]) * a.pixel > d["radius"] for d in [*vorhanden, *neu]):
+            neu.append({"name": f["properties"]["name"], "art": "fundstelle", "zeile": p[0], "spalte": p[1],
+                        "radius": C.FUNDSTELLE_RADIUS_M, "puffer": 40})
+    return neu
+
+
 def _osm(a, osm_index):
     """-> (Sperrflächen-Raster | None, Pixel bestehender Hauptstraßen | None)"""
     if osm_index is None:
@@ -87,13 +99,16 @@ def planen(ort: dict, wurzel: Path, osm_index=None, log=print) -> dict:
     davidisch = "antik" in ort
     suche = None
     if davidisch:
-        a0 = gelaende.ausschnitt_um(ort["lon"], ort["lat"])
+        a0 = gelaende.ausschnitt_um(ort["lon"], ort["lat"], ort.get("such_px", C.FENSTER_PX))
         dem0, wc0 = gelaende.fenster_laden(a0)
         az, as_ = a0.pixel_von_lonlat(ort["lon"], ort["lat"])
         haupt = {"zeile": az, "spalte": as_, "radius": ort["kern_m"], "puffer": C.DENKMAL_PUFFER_M}
         sperre0, _ = _osm(a0, osm_index)
-        R0 = entwurf.restriktionen(a0, dem0, wc0, [haupt], sperre0)
-        zr, zs, _ = entwurf.zentrum_finden(a0, R0, (az, as_), ort["kern_m"])
+        weitere = _fundstellen(a0, _seker(wurzel)[0], [haupt]) if "such_px" in ort else []
+        R0 = entwurf.restriktionen(a0, dem0, wc0, [haupt, *weitere], sperre0)
+        zr, zs, _ = entwurf.zentrum_finden(a0, R0, (az, as_), ort["kern_m"], max_m=ort.get("max_m", 1500),
+                                           hangfuss_m=ort.get("hangfuss_m"), richtung=ort.get("richtung"),
+                                           min_m=ort.get("min_m", 0))
         lon, lat = a0.lonlat(zr, zs)
     else:
         lon, lat, suche = standort_suchen(ort, osm_index)
@@ -108,12 +123,7 @@ def planen(ort: dict, wurzel: Path, osm_index=None, log=print) -> dict:
             denkmale.append({"name": f"{ort['antik']} ({ort['name']})", "art": "hauptdenkmal", "haupt": True,
                              "zeile": p[0], "spalte": p[1], "radius": ort["kern_m"], "puffer": C.DENKMAL_PUFFER_M})
     fundorte, kandidaten = _seker(wurzel)
-    for f in fundorte:
-        fl, fb = f["geometry"]["coordinates"]
-        p = _im_fenster(a, fl, fb)
-        if p and all(np.hypot(p[0] - d["zeile"], p[1] - d["spalte"]) * a.pixel > d["radius"] for d in denkmale):
-            denkmale.append({"name": f["properties"]["name"], "art": "fundstelle", "zeile": p[0], "spalte": p[1],
-                             "radius": C.FUNDSTELLE_RADIUS_M, "puffer": 40})
+    denkmale += _fundstellen(a, fundorte, denkmale)
     verdacht = []
     for f in kandidaten:
         fl, fb = f["geometry"]["coordinates"]
@@ -143,6 +153,53 @@ def planen(ort: dict, wurzel: Path, osm_index=None, log=print) -> dict:
     log(f"[plan] {ort['id']:<15} {k['einwohner']:>6} EW in {k['ringe']} Ringen, {k['gebaeude']} Gebäude, "
         f"{len(plan['bloecke'])} Blöcke, Zielerreichung {k['zielerreichung']:.0%}")
     return plan
+
+
+def hoehen_sichern(plan: dict, wurzel: Path, log=print) -> bool:
+    """Gelände für die begehbare 3D-Ansicht: <id>.hoehe. Fein 4,8 x 4,8 km mit 20 m, dazu die Umgebung
+    40 x 40 km mit 250 m. Aufbau: eine Zeile JSON, dann Differenzen als int16 (Zeilen von Norden nach Süden,
+    Dezimeter), alles mit zlib gepackt. Wird nur neu geschrieben, wenn das Planfenster ein anderes ist."""
+    import zlib
+    from scipy import ndimage as ndi
+    ziel = wurzel / "blaupause/data/staedte" / f"{plan['id']}.hoehe"
+    g = plan["georef"]
+    lage = [g["x0"], g["y0"], g["zentrum"][0], g["zentrum"][1]]
+    if ziel.exists():
+        try:
+            if json.loads(zlib.decompress(ziel.read_bytes()).split(b"\n", 1)[0])["lage"] == lage:
+                return False
+        except (ValueError, KeyError, zlib.error):
+            pass                        # unlesbar: neu schreiben
+    n = int(g["groesse_m"] / C.PIXEL_M)
+    fein = gelaende.Ausschnitt(C.EPSG, g["x0"], g["y0"] + g["groesse_m"], n, n)
+    mx, my = g["x0"] + g["zentrum"][0], g["y0"] + g["zentrum"][1]
+    grob = gelaende.Ausschnitt(C.EPSG, mx - 20125, my + 20125, 161, 161, 250.0)
+    kopf, teile = {"lage": lage}, []
+    pegel = None
+    for name, a, schritt in (("grob", grob, 1), ("fein", fein, 2)):
+        dem, wc = gelaende.fenster_laden(a)
+        wasser = wc == 80
+        # Nur das Salzmeer wird als Wasserfläche gezeigt; kleine Teiche nicht
+        if name == "grob" and (wasser & (dem < -380)).sum() > 60:
+            pegel = round(float(np.median(dem[wasser & (dem < -380)])), 1)
+        if name == "fein":
+            dem = gelaende.glaetten(dem, 1.2)
+        if pegel is not None:
+            dem = np.where(wasser & (dem < pegel + 12), pegel - 8, dem)
+        if schritt > 1:                 # auf Gitterpunkte bei 0, 20, 40 … m
+            m = a.hoehe // schritt + 1
+            zz, ss = np.mgrid[0:m, 0:m] * float(schritt) - 0.5
+            dem = ndi.map_coordinates(dem, [zz, ss], order=1, mode="nearest")
+        q = np.round(dem * 10).astype(np.int32)
+        d = np.diff(q, axis=1, prepend=0)
+        d[1:, 0] = np.diff(q[:, 0])     # erste Spalte: Differenz zur Zeile darüber
+        teile.append(d.astype("<i2").tobytes())
+        kopf[name] = {"n": int(q.shape[0]), "schritt": a.pixel * schritt}
+    kopf["wasser"] = pegel
+    roh = json.dumps(kopf).encode() + b"\n" + b"".join(teile)
+    ziel.write_bytes(zlib.compress(roh, 9))
+    log(f"[gelände] {plan['id']:<15} {ziel.stat().st_size // 1024} kB" + (f", Salzmeer bei {pegel} m" if pegel else ""))
+    return True
 
 
 def ort_von_id(oid: str) -> dict:

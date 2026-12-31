@@ -1,6 +1,6 @@
 {
  "jahr": 66,
- "stand": "2026-12-31T09:39:25+00:00",
+ "stand": "2026-12-31T13:07:11+00:00",
  "version": "1.0.0",
  "plan_version": "1.1.0",
  "folge": [
@@ -17,7 +17,9 @@
   "tekoa",
   "neu_arava",
   "baal_hazor",
-  "engedi"
+  "engedi",
+  "jericho",
+  "massada"
  ],
  "annahmen": {
   "haushalt_personen": 3.4,
@@ -260,6 +262,36 @@
    "osm": true,
    "bezug": "1 Sam 24,1 – Bergfesten von En Gedi. Naturschutzgebiet und Steilstufe begrenzen die Bebaubarkeit stark.",
    "hinweis": null
+  },
+  "jericho": {
+   "name": "Bik'at Jericho (Arbeitstitel)",
+   "he": "בִּקְעַת יְרֵחוֹ",
+   "art": "davidisch",
+   "antik": "Tell es-Sultan",
+   "lonlat": [
+    35.413343,
+    31.914272
+   ],
+   "ziel_ew": 16000,
+   "plan_ew": 19326,
+   "osm": true,
+   "bezug": "2 Sam 10,5 – David: »Bleibt in Jericho, bis euer Bart wächst«; Dewarim 34,3 – die Ebene von Jericho, die Palmenstadt. Der alte Hügel bleibt unbebaut, und die neue Stadt heißt nicht Jericho (Jehoschua 6,26; Sanhedrin 113a).",
+   "hinweis": "Der Standort liegt in Judäa und Samaria (Westjordanland). Der völker- und planungsrechtliche Status (Gebiete A/B/C), Eigentumsverhältnisse und bestehende Nutzungen sind nicht geprüft; bestehende Ortschaften bleiben im Entwurf unangetastet."
+  },
+  "massada": {
+   "name": "Massada",
+   "he": "מְצָדָה",
+   "art": "davidisch",
+   "antik": "Massada, Bergfestung",
+   "lonlat": [
+    35.356236,
+    31.332724
+   ],
+   "ziel_ew": 14000,
+   "plan_ew": 14505,
+   "osm": true,
+   "bezug": "1 Sam 24,1 – David in den Bergfesten von En Gedi. Ob eine davon Massada war, ist nicht belegt. Die Festung selbst (Nationalpark, Welterbe) bleibt unberührt.",
+   "hinweis": "Die Daten enthalten den Nationalpark, nicht aber das große Naturschutzgebiet Wüste Juda. Ob hier gebaut werden dürfte, ist nicht geprüft."
   }
  },
  "staedte": {
@@ -3496,6 +3528,32 @@
    "we": 0,
    "bloecke_gebaut": 0,
    "schulen": 0,
+   "meilensteine": [],
+   "verlauf": [],
+   "bilanz": {}
+  },
+  "jericho": {
+   "status": "geplant",
+   "gruendung": null,
+   "ew": 0,
+   "we": 0,
+   "bloecke_gebaut": 0,
+   "schulen": 0,
+   "synagogen": 0,
+   "batei_midrasch": 0,
+   "meilensteine": [],
+   "verlauf": [],
+   "bilanz": {}
+  },
+  "massada": {
+   "status": "geplant",
+   "gruendung": null,
+   "ew": 0,
+   "we": 0,
+   "bloecke_gebaut": 0,
+   "schulen": 0,
+   "synagogen": 0,
+   "batei_midrasch": 0,
    "meilensteine": [],
    "verlauf": [],
    "bilanz": {}

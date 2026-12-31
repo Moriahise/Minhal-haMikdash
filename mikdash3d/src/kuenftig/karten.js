@@ -2,11 +2,14 @@
 // vermischt wird: was der Vers sagt, was Erklärer sagen, was als Bauregel vorgegeben ist und was nur Annahme ist.
 import { HALB, HAUS, HEILIG, NORDRAND } from './masse.js';
 import { FELD } from './plan.js';
+import { STADTBLICKE } from './ortkarten.js';
 import { ACHSE, KOHENSPALTEN, ORTE, STAETTE, UEBERGANG, VERSATZ } from './hebe.js';
 
 export const STUFE = {
+  tora: 'Tora',
   vers: 'Jecheskel',
   prophet: 'Propheten',
+  schrift: 'Schriften',
   weise: 'Weise und Erklärer',
   vorgabe: 'Bauregel',
   annahme: 'Annahme',
@@ -333,6 +336,7 @@ export const BLICKE = [
       ['annahme', 'Höhe des Berges und Lauf des Wassers.'],
     ],
   },
+  ...STADTBLICKE,
   {
     id: 'land',
     gruppe: 'Das Land',
@@ -344,7 +348,7 @@ export const BLICKE = [
     punkte: [
       ['vers', 'Dan, Ascher, Naftali, Menasche, Efrajim, Reuven, Jehuda; die Hebe; Binjamin, Schimon, Jissachar, Sevulun, Gad.', 'Jecheskel 48:1–28'], // prettier-ignore
       ['weise', 'Alle Anteile sind gleich, wie die Reihen eines Weinbergs.', 'Raschi zu Jecheskel 45:1'],
-      ['vorgabe', 'Rote Punkte: die vierzehn Städte der Blaupause an ihrem dort geplanten Ort. Näher heran erscheinen die Namen.'], // prettier-ignore
+      ['vorgabe', 'Rote Punkte: die sechzehn Städte der Blaupause an ihrem dort geplanten Ort. Näher heran erscheinen die Namen. Besuchen kann man jede unter »Städte im Land«.'], // prettier-ignore
     ],
     zusatz: {
       raschi: [

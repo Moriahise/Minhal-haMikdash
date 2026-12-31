@@ -64,6 +64,36 @@ DAVIDISCH += [
               "samarischen Berglands (1.016 m).", "hinweis": HINWEIS_JS},
 ]
 
+# --- Zwei Städte nach Bildern des Auftraggebers -------------------------------
+# Eigenes Leitbild: ein großer Bau in der Mitte, dafür ein weiterer Kern und eine
+# breitere Hauptachse. such_px: größeres Suchfenster, weil um beide Stätten wenig
+# freies Land liegt; hangfuss_m: bevorzugter Abstand zur Felswand; richtung: nur auf
+# dieser Seite der Stätte (Grad, 0 = Osten, 90 = Norden).
+# Jericho: »Verflucht sei, wer diese Stadt baut« (Jehoschua 6,26). Baraita: weder
+# Jericho unter dem Namen einer anderen Stadt noch eine andere Stadt unter dem Namen
+# Jericho (Sanhedrin 113a; Tosefta Sanhedrin 14). Darum bleibt der alte Hügel frei,
+# und die neue Stadt trägt nur den Namen der Ebene (Dewarim 34,3) als Arbeitstitel.
+DAVIDISCH += [
+    {"id": "jericho", "name": "Bik'at Jericho (Arbeitstitel)", "he": "בִּקְעַת יְרֵחוֹ", "antik": "Tell es-Sultan",
+     "lon": 35.4442, "lat": 31.8712, "kern_m": 260, "ziel_ew": 16000, "regen_mm": 160,
+     "such_px": 1200, "max_m": 5600, "hangfuss_m": 800, "richtung": (90, 130),
+     "leitbild": {"art": "palmen", "kern_m": 200, "achse_m": 46, "achse_grad": 263, "garten_m": 240,
+                  "geschosse_max": 3},
+     "bezug": "2 Sam 10,5 – David: »Bleibt in Jericho, bis euer Bart wächst«; Dewarim 34,3 – die Ebene von Jericho, "
+              "die Palmenstadt. Der alte Hügel bleibt unbebaut, und die neue Stadt heißt nicht Jericho "
+              "(Jehoschua 6,26; Sanhedrin 113a).", "hinweis": HINWEIS_JS},
+    {"id": "massada", "name": "Massada", "he": "מְצָדָה", "antik": "Massada, Bergfestung",
+     "lon": 35.3537, "lat": 31.3157, "kern_m": 650, "ziel_ew": 14000, "regen_mm": 45,
+     "such_px": 760, "min_m": 1900, "max_m": 2900, "hangfuss_m": 700, "richtung": (20, 100), "zufahrt_ost": True,
+     "leitbild": {"art": "terrassen", "kern_m": 200, "achse_m": 28, "kreisel_band": 2, "achse_gegen_ruine": True,
+                  # Die Synagoge auf der obersten Terrasse (65 m) überragt jedes Haus (Orach Chajim 150:2)
+                  "boden_max_m": 42},
+     "bezug": "1 Sam 24,1 – David in den Bergfesten von En Gedi. Ob eine davon Massada war, ist nicht belegt. "
+              "Die Festung selbst (Nationalpark, Welterbe) bleibt unberührt.",
+     "hinweis": "Die Daten enthalten den Nationalpark, nicht aber das große Naturschutzgebiet Wüste Juda. "
+                "Ob hier gebaut werden dürfte, ist nicht geprüft."},
+]
+
 # --- Suchräume für völlig neue Städte (Standort wird berechnet) ------------
 SUCHRAEUME = [
     {"id": "neu_negev_nord", "name": "Ir David ha-Negev (Arbeitstitel)", "he": "עִיר דָּוִד הַנֶּגֶב",
@@ -79,7 +109,7 @@ SUCHRAEUME = [
 
 GRUENDUNGSFOLGE = ["schaarajim", "neu_negev_nord", "adullam", "keila", "gat",
                    "neu_lachisch", "sif", "ziklag", "maon", "beerscheba", "tekoa",
-                   "neu_arava", "baal_hazor", "engedi"]
+                   "neu_arava", "baal_hazor", "engedi", "jericho", "massada"]
 
 # --- Geländeregeln ----------------------------------------------------------
 HANG_TABU = 30.0            # % – darüber keine Bebauung

@@ -1,5 +1,6 @@
 // Künftiges Jerusalem und das Land: Maße nach Jecheskel 45 und 48, Bauregeln, Verkehr, Energie (Node) und die Ansicht
-// (Browser). Aufruf: npm run dev (Port 5199) in einem Fenster, dann: npm run test:kuenftig. NUR=rechnen lässt den Browser weg.
+// (Browser). Aufruf: npm run dev (Port 5199) in einem Fenster, dann: npm run test:kuenftig. NUR=rechnen lässt den Browser weg,
+// NUR=staedte prüft im Browser nur die Städte im Land.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -10,6 +11,8 @@ import * as H from '../src/kuenftig/hebe.js';
 import { BERG, SCHILOACH, STRASSE } from '../src/mikdash/masse.js';
 import * as L from '../src/kuenftig/land.js';
 import { BLICKE, FUSS, MAUER, STUFE, VORGABEN } from '../src/kuenftig/karten.js';
+import * as ORT from '../src/kuenftig/ort.js';
+import { blickImOrt, punkteAusPlan } from '../src/kuenftig/ortkarten.js';
 import { zerlege } from '../src/daten/quellenangabe.js';
 
 const fehler = [];
@@ -156,7 +159,7 @@ for (const [text, ist, soll] of [
   ['in die Tiefe des Teichs geht niemand', gehe(WG.x + 130, WG.y + SCHILOACH.y0 - 8, WG.x + 130, WG.y + (SCHILOACH.y0 + SCHILOACH.y1) / 2), /^bei/], // prettier-ignore
 ])
   pruefe(soll.test(ist), `zu Fuß: ${text} (${ist})`);
-for (const q of BLICKE.filter((k) => k.fuss)) {
+for (const q of BLICKE.filter((k) => k.fuss && !k.stadt)) {
   const { x, y, w } = q.fuss,
     a = [x + 3 * Math.sin(w), y - 3 * Math.cos(w)];
   pruefe(H.frei(x, y) && gehe(x, y, ...a) === 'an', `»${q.name}«: Der Platz zum Losgehen ist frei`);
@@ -229,15 +232,71 @@ for (const art of ['raschi', 'mass']) {
   pruefe(gleich(breit(a.slice(0, 7))) && gleich(breit(a.slice(8))), `Karte »${art}«: gleiche Anteile (47:14)`);
   if (art === 'mass') pruefe(a.filter((q) => !q.hebe).every((q) => abs(q.y1 - q.y0 - 72) < 1e-6), '75 Mil = 72 km je Streifen'); // prettier-ignore
 }
-pruefe(L.STAEDTE.length === 14, 'vierzehn Städte der Blaupause');
+pruefe(L.STAEDTE.length === 16, 'sechzehn Städte der Blaupause');
 const uebersicht = JSON.parse(lies('blaupause/data/welt.json')).uebersicht;
 pruefe(
   L.STAEDTE.every((s) => uebersicht[s.id] && hypot(...L.karte(uebersicht[s.id].lonlat).map((q, i) => q - [s.x, s.y][i])) < 0.1), // prettier-ignore
   'sie stehen, wo die Blaupause sie plant',
 );
 
+// ---------- Städte der Blaupause ----------
+const STADTBLICKE = BLICKE.filter((b) => b.stadt);
+pruefe(
+  L.STAEDTE.every((s) => STADTBLICKE.some((b) => b.stadt === s.id)),
+  'jede Stadt lässt sich besuchen',
+);
+const roh = (id, art) => readFileSync(new URL(`../../blaupause/data/staedte/${id}.${art}`, import.meta.url));
+for (const { id, name } of L.STAEDTE) {
+  const plan = JSON.parse(roh(id, 'json')),
+    ort = ORT.erzeugeOrt(plan, await ORT.entpacke(roh(id, 'hoehe'))),
+    n = name + ': ',
+    { bauten } = ort;
+  // Häuser, die einander durchdringen; so kurz, dass man es sieht, wird dabei keines
+  const r = bauten.map((h) => hypot(h.l, h.t) / 2);
+  let paare = 0;
+  bauten.forEach((h, i) => {
+    for (let j = i + 1; j < bauten.length; j++)
+      if (hypot(h.x - bauten[j].x, h.y - bauten[j].y) < r[i] + r[j] && P.schneidet(h, bauten[j])) paare++;
+  });
+  pruefe(bauten.length >= plan.gebaeude.length - 2 && !paare && min(...bauten.map((h) => h.l)) > 10, `${n}${bauten.length} Häuser, keines steht im anderen`); // prettier-ignore
+  let wagen = 0,
+    leute = 0,
+    schlecht = 0;
+  for (const t of [40, 400, 1234]) {
+    const f = ORT.fahrende(ort, t, 0, 0, 1e5),
+      m = ORT.menschen(ort, t, 0, 0, 1e5, false);
+    wagen += f.length;
+    leute += m.length;
+    schlecht += f.filter((q) => ort.hausBei(q.x, q.y, 0)).length + m.filter((q) => ort.hausBei(q.x, q.y, 0)).length;
+  }
+  pruefe(
+    wagen > 100 && leute > 100 && !schlecht,
+    `${n}niemand fährt oder geht durch ein Haus (${wagen}, ${leute}, ${schlecht})`,
+  );
+  for (const b of STADTBLICKE.filter((q) => q.stadt === id)) {
+    const a = b.fuss.a < 2 ? b.fuss.a * ort.platz : b.fuss.a,
+      { fuss } = blickImOrt(ort, { ...b.fuss, a }, true);
+    pruefe(
+      !ort.hausBei(fuss.x, fuss.y, 1) && ort.frei(fuss.x, fuss.y, fuss.x, fuss.y),
+      `${b.name}: zu Fuß beginnt im Freien`,
+    );
+  }
+  pruefe(
+    punkteAusPlan(ort).length === 3 && plan.kennzahlen.synagogen_plan >= plan.kennzahlen.synagogen_bedarf,
+    n + 'genug Synagogen',
+  );
+  if (id === 'massada') {
+    const { r: ringe, stufe, krone } = ORT.HUEGEL;
+    pruefe(max(...bauten.map((h) => h.h)) < ort.h0 + ringe.length * stufe + krone.h, 'kein Haus überragt die Synagoge (Orach Chajim 150:2)'); // prettier-ignore
+  }
+  if (id === 'jericho') {
+    pruefe(max(...plan.gebaeude.map((g) => g[5])) <= 3, 'niedrige Häuser wie auf dem Bild');
+    pruefe(abs(plan.sonder.find((s) => s.typ === 'garten').a / 0.48 - 500) < 1, 'der Garten misst 500 Ellen (Sifrei Bamidbar 81)'); // prettier-ignore
+  }
+}
+
 // ---------- Texte ----------
-const punkte = [...BLICKE.flatMap((q) => [...q.punkte, ...Object.values(q.zusatz ?? {}).flat()]), ...FUSS.punkte, ...MAUER]; // prettier-ignore
+const punkte = [...punkteAusPlan({ bauten: [], plan: { kennzahlen: { einwohner: 1 } } }), ...BLICKE.flatMap((q) => [...q.punkte, ...Object.values(q.zusatz ?? {}).flat()]), ...FUSS.punkte, ...MAUER]; // prettier-ignore
 pruefe(
   punkte.every(([s]) => STUFE[s]),
   'jeder Satz hat eine Stufe',
@@ -281,13 +340,56 @@ if (process.env.NUR !== 'rechnen') {
     for (const id of orte) {
       const o = BLICKE.find((q) => q.id === id);
       if (id !== orte[0]) await menue(2, o.name);
+      await p.waitForFunction((t) => document.querySelector('.kj-titel').textContent === t, o.name);
       const r = await probe(40);
       pruefe((await p.textContent('.kj-titel')) === o.name && r.dreiecke > 1000 && (await passt()), `${n}${o.name}: ${r.dreiecke} Dreiecke`); // prettier-ignore
     }
     return { p, probe, menue, passt };
   };
-  await Promise.all([
-    (async () => {
+  // NUR=staedte lässt die beiden Teile zu Jerusalem weg
+  const teile = [
+    async () => {
+      const n = 'Städte im Land: ',
+        { p, probe, menue, passt } = await seite(n, 960, 600, ['jericho', 'massada']);
+      const titel = (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent === q, t);
+      const r = await probe(40);
+      pruefe(r.ort === 'massada' && r.fahrzeuge > 50 && r.menschen > 50 && r.dreiecke < 2.4e6, `${n}Massada: ${r.fahrzeuge} Wagen, ${r.menschen} Menschen`); // prettier-ignore
+      await menue(2, 'Hier zu Fuß weiter');
+      await titel('Zu Fuß: Massada');
+      const wo = () => p.evaluate(async () => (({ x, y }) => [x, y])((await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.geher)); // prettier-ignore
+      const start = await wo();
+      await p.keyboard.down('w');
+      await p.waitForFunction(async ([x, y]) => { const g = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.geher; return Math.hypot(g.x - x, g.y - y) > 2; }, start); // prettier-ignore
+      await p.keyboard.up('w');
+      pruefe(await passt(), n + 'zu Fuß die Treppe hinauf');
+      await menue(3, 'Schabbat');
+      await p.keyboard.press('Escape');
+      const ruhe = await probe(40);
+      pruefe(ruhe.fahrzeuge === 0 && ruhe.menschen > 50, n + 'am Schabbat fährt nichts');
+      // Ohne Verbindung bleibt man, wo man ist, und es steht da, warum
+      await p.route('**/blaupause/data/staedte/tekoa.*', (q) => q.abort());
+      await menue(2, 'Tekoa');
+      await p.waitForSelector('.kj-fehler');
+      pruefe((await probe(40)).ort === 'massada' && /ließ sich nicht laden/.test(await p.textContent('.kj-fehler')), n + 'misslingt das Laden, steht es da'); // prettier-ignore
+      await p.unroute('**/blaupause/data/staedte/tekoa.*');
+      await menue(2, 'Tekoa');
+      await titel('Tekoa');
+      pruefe((await probe(40)).ort === 'tekoa', n + 'danach geht es weiter');
+      // Zwei Städte schnell hintereinander, die erste kommt später an: Es gilt die zweite
+      await p.route('**/blaupause/data/staedte/gat.*', (q) => setTimeout(() => q.continue(), 9000));
+      const spaet = p.waitForResponse('**/blaupause/data/staedte/gat.json', { timeout: 60000 });
+      await menue(2, 'Gat');
+      await menue(2, 'En Gedi');
+      await titel('En Gedi');
+      await spaet;
+      await p.waitForTimeout(1500);
+      pruefe((await probe(40)).ort === 'engedi' && (await p.textContent('.kj-titel')) === 'En Gedi', n + 'die zuletzt gewählte Stadt gilt'); // prettier-ignore
+      await menue(2, 'Torstraße');
+      await titel('Torstraße');
+      pruefe((await probe(40)).dreiecke > 1000, n + 'und zurück nach Jerusalem');
+      await p.close();
+    },
+    async () => {
       const n = '1280 × 800: ',
         { p, probe, menue, passt } = await seite(n, 1280, 800, ['strasse', 'land']);
       await menue(2, 'Torstraße');
@@ -366,8 +468,8 @@ if (process.env.NUR !== 'rechnen') {
       pruefe((await uhr()) > steht, n + 'und läuft danach weiter');
       pruefe((await p.locator('.kj').count()) === 0 && (await p.isVisible('.layout')), n + 'zurück ohne Rückstände');
       await p.close();
-    })(),
-    (async () => {
+    },
+    async () => {
       const { p, menue } = await seite('390 × 844: ', 390, 844, ['stadt', 'platz']);
       const auf = () => p.getAttribute('.kj-kopf', 'aria-expanded');
       pruefe((await auf()) === 'false', '390 × 844: das Textfeld ist zuerst klein');
@@ -377,8 +479,9 @@ if (process.env.NUR !== 'rechnen') {
       await p.waitForSelector('.bt-ort', { timeout: 120000 });
       pruefe((await p.locator('.kj').count()) === 0, '390 × 844: zurück zu »Betrachten«');
       await p.close();
-    })(),
-  ]);
+    },
+  ];
+  await Promise.all(teile.slice(0, process.env.NUR === 'staedte' ? 1 : 3).map((teil) => teil()));
   await browser.close();
 }
 console.log(fehler.length ? `\n${fehler.length} Fehler` : '\nAlles in Ordnung');

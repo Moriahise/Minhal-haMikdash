@@ -140,7 +140,7 @@
     return "<path d='" + pfad(A, p.zufahrt) + "' fill='none' stroke='" + farbe + "' stroke-width='" + breit + "' stroke-linecap='round' stroke-linejoin='round'/>";
   }
   const eSpirale = (A, p, farbe) => "<path d='" + pfad(A, p.spirale) + "' fill='none' stroke='" + farbe + "' stroke-width='1.8' stroke-dasharray='7 3' stroke-linejoin='round'/>";
-  const SYM = { synagoge: ["#1d4e89", "✡"], beitmidrasch: ["#8a5a17", "ת"], hochbehaelter: ["#1d6fb8", "W"], klaeranlage: ["#6d4c2f", "K"], rueckhalt: ["#3aa0d8", "R"], zentral: ["#b8892b", "★"], quartier: ["#a04a92", "Q"] };
+  const SYM = { synagoge: ["#1d4e89", "✡"], beitmidrasch: ["#8a5a17", "ת"], hochbehaelter: ["#1d6fb8", "W"], klaeranlage: ["#6d4c2f", "K"], rueckhalt: ["#3aa0d8", "R"], zentral: ["#b8892b", "★"], quartier: ["#a04a92", "Q"], garten: ["#2f7d3b", "❀"], kreisel: ["#5b6472", "◎"] };
   function eSonder(A, p, typen, blau, n) {
     return p.sonder.filter((s) => typen.includes(s.typ)).map((s) => {
       const [f, z] = SYM[s.typ], X = A.X(s.x), Y = A.Y(s.y), kurz = s.typ === "rueckhalt" || s.typ === "zentral" || ((s.typ === "synagoge" || s.typ === "beitmidrasch") && !s.haupt);
@@ -282,7 +282,7 @@
     function master(p) {
       const si = stadtSicht(p), A = abbildung(si), n = gebaut(p);
       const inh = eRelief(A, p, 0.55) + eGitter(A, p, si, "#4a4438") + eKonturen(A, p, "#8a7458", false) + eWadis(A, p, "#2b7fc2") + eBloecke(A, p, "nutzung", n) + eStrassen(A, p, "plan") + ePlatz(A, p)
-        + eGebaeude(A, p, "nutzung", n) + eSpirale(A, p, "#1d4e89") + eZufahrt(A, p, "#1f2430", 4) + eZufahrt(A, p, "#fbf8f0", 1.6) + eDenkmale(A, p) + eSchnittlinien(A, p, "#1f2430") + eSonder(A, p, ["zentral", "quartier", "hochbehaelter", "klaeranlage", "beitmidrasch", "synagoge"], false, n);
+        + eGebaeude(A, p, "nutzung", n) + eSpirale(A, p, "#1d4e89") + eZufahrt(A, p, "#1f2430", 4) + eZufahrt(A, p, "#fbf8f0", 1.6) + eDenkmale(A, p) + eSchnittlinien(A, p, "#1f2430") + eSonder(A, p, ["garten", "kreisel", "zentral", "quartier", "hochbehaelter", "klaeranlage", "beitmidrasch", "synagoge"], false, n);
       const k = p.kennzahlen;
       return rahmen(p, 2, inh, { sicht: si, legende: zonenLegende(p).concat([["strich", "#1d4e89", "Spiralpromenade (stufenlos, " + zahl(k.spirale_km, 1) + " km)"], ["punkt", "#1d4e89", "✡  Synagoge (" + (k.synagogen_plan || 0) + " geplant, Bedarf " + k.synagogen_bedarf + ")"], ["punkt", "#8a5a17", "ת  Beit Midrasch (" + (k.batei_midrasch_plan || 0) + ")"], ["punkt", "#b8892b", "★  Zentrale Einrichtung am Platz"], ["punkt", "#a04a92", "Q  Quartierszentrum"]]),
         notiz: [zahl(k.einwohner) + " Einwohner in " + zahl(k.wohneinheiten) + " Wohnungen, " + zahl(k.arbeitsplaetze) + " Arbeitsplätze, " + k.ringe + " Ringe; Bruttodichte " + zahl(k.bruttodichte_ew_ha) + " EW/ha.",
@@ -293,7 +293,7 @@
     function blau(p) {
       const si = stadtSicht(p), A = abbildung(si), n = gebaut(p);
       const inh = eGitter(A, p, si, "#fff") + eKonturen(A, p, "#fff", true) + eWadis(A, p, "#9fd0ff") + eStrassen(A, p, "blau") + ePlatz(A, p, true) + eGebaeude(A, p, "blau", n)
-        + eSpirale(A, p, "#ffd27a") + eZufahrt(A, p, "#fff", 2) + eDenkmale(A, p, true) + eSchnittlinien(A, p, "#ffd27a") + eSonder(A, p, ["zentral", "hochbehaelter", "klaeranlage", "beitmidrasch", "synagoge"], true, n);
+        + eSpirale(A, p, "#ffd27a") + eZufahrt(A, p, "#fff", 2) + eDenkmale(A, p, true) + eSchnittlinien(A, p, "#ffd27a") + eSonder(A, p, ["garten", "kreisel", "zentral", "hochbehaelter", "klaeranlage", "beitmidrasch", "synagoge"], true, n);
       return rahmen(p, 3, inh, { blau: true, sicht: si, legende: [["flaeche", "#eaf2ff", "Gebäude (" + zahl(p.kennzahlen.gebaeude) + " Baukörper)"], ["linie", "#fff", "Ringstraßen und Achsen (Straßenachse)"], ["strich", "#fff", "Treppenwege zwischen den Ringen"],
         ["flaeche", "#ffd27a", "Synagoge"], ["flaeche", "#f3a35c", "Beit Midrasch"], ["strich", "#ffd27a", "Spiralpromenade"], ["strich", "#9fd0ff", "Wadi / Grünzug"], ["linie", "#fff", "Höhenlinien 10 m"]],
       notiz: ["Baustruktur als Schwarzplan in Blaupausen-Darstellung: Baukörper, Straßenachsen und Gelände.", "Gestrichelte Baukörper sind im gewählten Ausbaustand noch nicht errichtet.",
@@ -500,7 +500,7 @@
     };
     $("#s-stadt").value = id;
     if (PLAENE[id]) return fertig(PLAENE[id]);
-    lade("data/staedte/" + id + ".json").then((p) => { PLAENE[id] = p; fertig(p); }).catch((e) => { $("#blatt").textContent = "Plan nicht ladbar: " + e.message; });
+    lade("data/staedte/" + id + ".json").then((p) => { PLAENE[id] = p; if ($("#s-stadt").value === id) fertig(p); }).catch((e) => { $("#blatt").textContent = "Plan nicht ladbar: " + e.message; });
   }
   function jahrText() { const sl = $("#s-jahr"); $("#s-jahr-text").textContent = +sl.value >= +sl.max ? "Endausbau (Planzustand)" : "Jahr " + sl.value; }
 

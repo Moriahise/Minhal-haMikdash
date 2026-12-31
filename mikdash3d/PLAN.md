@@ -181,7 +181,7 @@ Die Dächer decken ein Drittel, der Rest braucht rund 58 km² Sonnenfeld im Land
 
 **Reihenfolge in Etappe 8:** Stadt mit zwölf Toren und Karte des Landes (gebaut, 8.1 und 8.2) · die Hebe
 mit Berg, Schiloach, Übergang und Städten der Leviim und Kohanim (gebaut, 8.3) · Haus und Höfe nach Jecheskel ·
-Wasser und Land zu Fuß · eine Stadt der Blaupause als Probe, dann die übrigen · Synagoge.
+Wasser und Land zu Fuß · die sechzehn Städte der Blaupause (gebaut, 8.4) · Synagoge.
 
 ## Rollen, Zugang und Folgen
 

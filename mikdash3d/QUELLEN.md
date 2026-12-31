@@ -845,3 +845,44 @@ künftiger sauberer Antrieb; Bauweise der Blaupause.
 Tosafot Jom Tow nennt seine Erklärungen in »Zurat Beit HaMikdasch« selbst nicht sicher, hält aber daran fest, dass die Weissagung
 wörtlich gemeint ist (Kapitel 80). Vom Rambam ist zu dieser Aufteilung keine Auslegung bekannt, die wir gefunden hätten. Die Karte
 ist ein Lernmodell nach Jecheskel und keine Aussage über heutige Grenzen, Eigentum oder andere Orte.
+
+## Städte im Land
+
+Ansicht `?ansicht=kuenftig&ort=<stadt>`, Texte in [`src/kuenftig/ortkarten.js`](src/kuenftig/ortkarten.js), Rechnung in `ort.js`.
+Straßen, Häuser und Plätze stammen aus den Entwürfen der Blaupause, die Höhen aus dem Copernicus-Geländemodell.
+
+**Für alle Städte:**
+
+- **Synagoge:** am höchsten Platz und höher als die Häuser (Rambam, Tefilla 11:2; Schulchan Aruch, Orach Chajim 150:2); der Schrein an
+  der Wand nach Jerusalem, die Tür gegenüber (150:5). Jede Synagoge ist, vom eigenen Boden gemessen, ein Geschoss höher als das
+  höchste Haus. **Offen:** Am Hang stehen Häuser weiter oben trotzdem höher; nur in Massada ist das im Entwurf ausgeschlossen.
+- **Bäume:** 25 Ellen rund um die Stadt ohne Bäume, »der Schönheit der Stadt wegen« (Bawa Batra 2:7; Rambam, Schechenim 10:1). Für
+  Johannisbrot und Sykomore gelten 50 Ellen; solche Bäume stehen nicht da.
+- **Annahmen:** Wagen fahren nur auf Ringstraßen und Zufahrt, die Achsen gehören den Fußgängern; Fassaden, Lampen, Bänke, Brunnen.
+  Orte von heute bleiben unberührt und sind nicht gezeichnet. Ob gebaut werden darf, ist nicht geprüft.
+
+**Ebene von Jericho:**
+
+- **Der Fluch:** Jehoschua 6:26, eingetroffen in I Melachim 16:34. Sanhedrin 113a: weder Jericho unter anderem Namen noch eine
+  andere Stadt unter dem Namen Jericho (so auch Raschi dort). Darum bleibt der alte Hügel unbebaut, die Stadt liegt
+  gut fünf Kilometer entfernt und trägt nur den Namen der Ebene (Dewarim 34:3). Er ist ein Arbeitstitel; ob selbst er dem Namen
+  zu nahe kommt, entscheidet ein Rabbiner. In der Zeit der Propheten wohnten Menschen in Jericho (II Melachim 2:5; 2:19–22).
+- **Haus der halben Wache:** Taanit 27a: Zog eine Wache hinauf, kam die Hälfte aus Jericho, um die Brüder in Jerusalem mit Wasser und
+  Speise zu versorgen. Dass es dafür ein Haus gab, steht nirgends; das Gebäude ist **Annahme**.
+- **Palmengarten:** 500 mal 500 Ellen, das Beste von Jericho, für den bestimmt, in dessen Anteil das Heiligtum gebaut wird (Sifrei
+  Bamidbar 81; Raschi zu Bamidbar 10:32). Ort des Gartens und Pflanzung sind Annahme.
+- **Nach dem Bild des Auftraggebers:** Kanal mit Stegen, Halbrund mit großem Bogen, Rundbau mit Kuppel, niedrige Häuser mit
+  Dachgärten.
+
+**Massada:**
+
+- **Name:** David wohnte in Bergfesten (I Schmuel 22:4–5; 23:14; 24:1). Dass eine davon Massada war, ist nicht belegt. Die Festung
+  bleibt unberührt; die Stadt liegt nordöstlich an ihrem Fuß.
+- **Synagoge auf der obersten Terrasse:** Kein Haus überragt sie; oberhalb dieser Höhe wird nicht gebaut (Orach Chajim 150:2).
+- **Salzmeer:** geheilt, voller Fische, Netze am Ufer, Sümpfe für das Salz (Jecheskel 47:8–11 mit Metzudat David). Höhe und Ufer des
+  Meeres sind wie heute, das ist Annahme.
+- **Wüste:** Jeschajahu 35:1.
+- **Nach dem Bild des Auftraggebers:** Terrassen, Bogengang, Auffahrt, Rondell mit Rundbau.
+
+**Die übrigen vierzehn** tragen je eine Stelle, an der ihr Name vorkommt. Umstritten oder ungeklärt ist die Lage von Scha’arajim und
+Ziklag. Kirjat Lachisch, Ir David ha-Negev und Neve Arava sind neu; für sie stehen Jirmejahu 33:13 und Jeschajahu 35:1.

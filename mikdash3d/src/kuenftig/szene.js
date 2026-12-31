@@ -3,13 +3,16 @@
 // Gerechnet wird in plan.js, hebe.js, verkehr.js und land.js, die Formen der Hebe stehen in bauten.js.
 // Achsen: x = Osten, y = Süden, h = Höhe; für three.js wird daraus (x, h, y).
 import * as THREE from 'three';
-import { Form, JOCH, farbe, schild, wandstoff } from './formen.js';
+import { Form, farbe, schild, wandstoff } from './formen.js';
+import { BLOCK, DACH, HOFTON, PV, hauston, viertelNah } from './haeuser.js';
 import { HALB, HAUS, HEILIG, MIGRASCH, NORDRAND, STREIFEN, TIEFE, TORACHSEN, TORE } from './masse.js';
 import { FELD, STRASSE, SYNAGOGE, ausViertel, bauart } from './plan.js';
 import { FAHRZEUG, fahrende, menschen } from './verkehr.js';
 import * as HEBE from './hebe.js';
 import * as BAU from './bauten.js';
 import * as LAND from './land.js';
+import * as ORT from './ort.js';
+import { baueOrt, ladeOrt } from './ortwelt.js';
 import { imSchiloach } from '../mikdash/schiloach.js';
 
 const { sin, cos, min, max, abs, PI, hypot, floor } = Math,
@@ -240,16 +243,6 @@ function mauer() {
   return f.fertig();
 }
 // ---------- Viertel ----------
-// prettier-ignore
-const HAUSTON = { misch: ['#e8d3a6', '#efdcb4'], hoch: ['#ecdcb8', '#e4cfa3'], mittel: ['#efe0c0', '#e6d2a8', '#f1e6cb'], niedrig: ['#f0e4c8', '#e9d7b2', '#f3ead2'], gewerbe: ['#dccba6', '#e2d3b0'], gemein: ['#f4ead0', '#f0e2c0'] };
-const PV = farbe('#22364f'),
-  DACH = farbe('#d9cdb2'),
-  BLOCK = { platz: farbe('#e9ddc1'), gewerbe: farbe('#cbbf9f'), gemein: farbe('#e2d3ad') },
-  HOFTON = farbe('#d8c9a4');
-const hauston = (h, i) => {
-  const r = HAUSTON[h.zone];
-  return farbe(r[i % r.length]);
-};
 /** Von fern: jeder Block, jedes Haus als Kasten, das Dach mit seinem dunklen Streifen für den Strom der Sonne */
 function viertelFern(plan) {
   const f = new Form();
@@ -285,59 +278,6 @@ function viertelWeit(plan) {
     );
   });
   return f.fertig();
-}
-/** Von nah: Fenster, Erdgeschoss mit Bögen, Brüstung (Dewarim 22:8) und schräge Tafeln, die nirgends überstehen */
-function viertelNah(plan) {
-  const [bodenf, wand, erd, oben] = [new Form(), new Form(), new Form(), new Form()],
-    BORD = farbe('#b7a883'),
-    ERD = 6.875,
-    BRUEST = 2.1; // zehn Tefachim hoch (Bawa Batra 61a) sind 1⅔ Ellen; etwas mehr ist Annahme
-  for (const b of plan.bloecke) {
-    bodenf.flaeche(b.p, 0.4, BLOCK[b.zone] ?? HOFTON);
-    b.p.forEach((a, i) => {
-      const c = b.p[(i + 1) % b.p.length];
-      bodenf.viereck([...a, 0], [...c, 0], [...c, 0.4], [...a, 0.4], BORD);
-      bodenf.viereck([...c, 0], [...a, 0], [...a, 0.4], [...c, 0.4], BORD);
-    });
-  }
-  plan.haeuser.forEach((h, i) => {
-    const t = hauston(h, i),
-      joche = (l) => max(1, Math.round(l / JOCH)) / 4;
-    erd.quader(h, 0, ERD, t, { dach: null, wand: (l) => [i % 4 / 4, 0, i % 4 / 4 + joche(l), 1] }); // prettier-ignore
-    wand.quader(h, ERD, h.h, t, { dach: null, wand: (l, k) => [i % 4 / 4, 0, i % 4 / 4 + joche(l), Math.round(k / ERD) / 4] }); // prettier-ignore
-    const innen = { ...h, l: h.l - 1.6, t: h.t - 1.6 },
-      [c, s] = [cos(h.w), sin(h.w)],
-      p = (a, b, z) => [h.x + a * c - b * s, h.y + a * s + b * c, z];
-    oben.quader(h, h.h, h.h + BRUEST, t, { dach: null });
-    // Innenseite und Krone der Brüstung
-    for (const [k, q] of [
-      [innen, h.h + BRUEST],
-      [h, h.h + BRUEST],
-    ]) {
-      if (k !== innen) continue;
-      const e = [[-1, 1], [1, 1], [1, -1], [-1, -1]]; // prettier-ignore
-      e.forEach(([a, b], j) => {
-        const [a2, b2] = e[(j + 1) % 4],
-          I = (u, v, z) => p((u * innen.l) / 2, (v * innen.t) / 2, z),
-          A = (u, v, z) => p((u * h.l) / 2, (v * h.t) / 2, z);
-        oben.viereck(I(a2, b2, h.h), I(a, b, h.h), I(a, b, q), I(a2, b2, q), t);
-        oben.viereck(A(a, b, q), A(a2, b2, q), I(a2, b2, q), I(a, b, q), DACH);
-      });
-    }
-    oben.viereck(...[[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([a, b]) => p((a * innen.l) / 2, (b * innen.t) / 2, h.h)), DACH); // prettier-ignore
-    // Tafeln in Reihen quer zum Dach
-    const n = floor((innen.l - 6) / 5.2);
-    for (let k = 0; k < n; k++) {
-      const a = -innen.l / 2 + 4 + k * 5.2,
-        b = innen.t / 2 - 2.6;
-      // Wie kleine Zelte: Hälfte nach der einen, Hälfte nach der anderen Seite, von überall dunkel
-      oben.viereck(p(a, b, h.h + 0.5), p(a + 2.4, b, h.h + 1.5), p(a + 2.4, -b, h.h + 1.5), p(a, -b, h.h + 0.5), PV);
-      oben.viereck(p(a + 2.4, b, h.h + 1.5), p(a + 4.8, b, h.h + 0.5), p(a + 4.8, -b, h.h + 0.5), p(a + 2.4, -b, h.h + 1.5), PV); // prettier-ignore
-    }
-    // Treppenhaus auf dem Dach
-    oben.quader({ ...h, x: p(innen.l / 2 - 2.4, 0, 0)[0], y: p(innen.l / 2 - 2.4, 0, 0)[1], l: 4, t: 5 }, h.h, h.h + 4.6, t, { dach: DACH }); // prettier-ignore
-  });
-  return [bodenf, wand, erd, oben].map((f) => f.fertig());
 }
 /** Synagoge: das höchste Haus, Türen im Osten, der Schrein nach Norden zum Heiligtum (Rambam, Tefilla 11:2) */
 function synagoge() {
@@ -607,6 +547,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   const kamera = new THREE.PerspectiveCamera(50, 1, 1, FERN),
     stadt = new THREE.Scene(),
     land = new THREE.Scene(),
+    ortwelt = new THREE.Scene(), // eine Stadt der Blaupause; Himmel, Sonne und Leute ziehen mit um
     wegwerfen = [];
   const merke = (x) => (wegwerfen.push(x), x),
     stoff = (o) => merke(new THREE.MeshLambertMaterial({ vertexColors: true, ...o }));
@@ -625,7 +566,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   sonne.shadow.bias = -0.0006;
   sonne.shadow.normalBias = 0.6;
   stadt.add(himmel, sonne, sonne.target, umlicht);
-  stadt.fog = new THREE.Fog('#d9e4ea', 20000, 190000);
+  stadt.fog = ortwelt.fog = new THREE.Fog('#d9e4ea', 20000, 190000);
 
   // Boden, Strom, Mauer, Berg
   const glatt = stoff({ polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }),
@@ -718,6 +659,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     erdbild = wandstoff('erd');
   [wandbild, erdbild].forEach((b) => (merke(b.bild), merke(b.licht)));
   const wandstoffe = [wandbild, erdbild].map((b) => stoff({ map: b.bild, emissiveMap: b.licht, emissive: '#ffffff', emissiveIntensity: 0 })), // prettier-ignore
+    // Für die Terrassen und das Halbrund von beiden Seiten zu sehen
+    waende = [...wandstoffe, ...[wandbild, erdbild].map((b) => stoff({ map: b.bild, emissiveMap: b.licht, emissive: '#ffffff', emissiveIntensity: 0, side: THREE.DoubleSide }))], // prettier-ignore
     bodenstoff = stoff({ polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }),
     obenstoff = stoff(),
     lampenstoff = merke(new THREE.MeshBasicMaterial({ color: '#fff3d0', toneMapped: false }));
@@ -872,11 +815,25 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     if (steil) Q.multiply(Q2.setFromAxisAngle(QUER, steil));
     netz.setMatrixAt(i, M.compose(P.set(x, h, y), Q, G.set(g, g, g)));
   };
+  // Die Stadt der Blaupause, die gerade steht; grund = Boden der Welt, in der man ist
+  let hier = null,
+    grund = boden;
+  const unterwegs = [...Object.values(wagen), kleid, kopf, himmel, sonne, sonne.target, umlicht];
+  function zieheUm(welt) {
+    if (welt === 'land') return;
+    (welt === 'ort' ? ortwelt : stadt).add(...unterwegs);
+    grund = welt === 'ort' ? hier.ort.boden : boden;
+  }
   let gezaehlt = { fahrzeuge: 0, menschen: 0 };
   function bevoelkere(t, x, y, belebt) {
     const zahl = Object.fromEntries(Object.keys(wagen).map((a) => [a, 0]));
     if (belebt && !stand.schabbat)
-      for (const f of max(abs(x), abs(y)) < HALB + 2000 ? fahrende(t, x, y, 1500) : HEBE.wegfahrt(t, x, y, 1500))
+      for (const f of stand.welt === 'ort'
+        ? ORT.fahrende(hier.ort, t, x, y, 1700)
+        : max(abs(x), abs(y)) < HALB + 2000
+          ? fahrende(t, x, y, 1500)
+          : HEBE.wegfahrt(t, x, y, 1500))
+        // prettier-ignore
         if (zahl[f.art] < 160) setze(wagen[f.art], zahl[f.art]++, f.x, f.y, f.h ?? 0.1, f.w, 1, f.steil);
     for (const a in wagen) {
       wagen[a].count = zahl[a];
@@ -893,7 +850,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       n++;
     };
     kuh.visible = false;
-    if (belebt) {
+    if (belebt && stand.welt === 'ort')
+      for (const m of ORT.menschen(hier.ort, t, x, y, 690, stand.schabbat)) steht(m, m.h);
+    else if (belebt) {
       for (const i of nahe.keys()) {
         const v = ALLE[i];
         for (const m of menschen(v, bauart(v.art), ausViertel, t, stand.schabbat)) steht(m, v.h + 0.4);
@@ -968,7 +927,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
 
   // ---------- Zustand ----------
   const stand = {
-    welt: 'stadt',
+    welt: 'stadt', // 'stadt' (Jerusalem mit der Hebe), 'land' (Karte) oder 'ort' (Stadt der Blaupause)
     schabbat: false,
     nacht: false,
     mauer: true,
@@ -979,13 +938,19 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   const blick = { x: 0, y: 0, h: 0, d: 30000, az: 0.35, el: 0.75 }, // Blickpunkt, Abstand, Richtung (0 = nach Norden)
     geher = { x: 0, y: 260, w: 0, neigung: 0.02, vor: 0, seit: 0 };
   let [offen, laeuft, flug, lichtneu, alt, zeit, schatten] = [true, true, null, true, 0, 0, [1e9, 0, 0]];
-  let [breite, hoehe] = [1, 1];
+  let [breite, hoehe] = [1, 1],
+    gezeigt = null, // die Stadt, die zuletzt im Bild war
+    ladung = 0;
   const rand = { links: 0, unten: 0 }; // so viel deckt das Textfeld zu; die Bildmitte rückt daneben
 
+  // Auf den Bildern des Auftraggebers steht die Sonne tief: in Massada über dem Salzmeer im Osten, bei Jericho im Westen
+  const TIEF = { terrassen: [2500, 1250, -700], palmen: [-2300, 1250, 1300] };
+  const tief = () => stand.welt === 'ort' && !stand.nacht && TIEF[hier.ort.art];
   function tageslicht() {
     const n = stand.nacht,
+      warm = tief(),
       f = (a) => new THREE.Color(a),
-      [oben, unten] = n ? [f('#0b1430'), f('#2c3a5c')] : [f('#5f97cf'), f('#dbe8ee')],
+      [oben, unten] = n ? [f('#0b1430'), f('#2c3a5c')] : warm ? [f('#6d93bd'), f('#f3dcbb')] : [f('#5f97cf'), f('#dbe8ee')], // prettier-ignore
       pos = himmelform.attributes.position;
     for (let i = 0; i < pos.count; i++) {
       const c = unten.clone().lerp(oben, weich(pos.getY(i) * 1.6));
@@ -993,32 +958,32 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     }
     himmelfarben.needsUpdate = true;
     stadt.fog.color.copy(unten).convertLinearToSRGB().convertSRGBToLinear();
-    sonne.color.set(n ? '#9fb4e0' : '#fff1d6');
-    sonne.intensity = n ? 0.35 : 2.7;
-    umlicht.intensity = n ? 0.45 : 1.45;
+    sonne.color.set(n ? '#9fb4e0' : warm ? '#ffcf94' : '#fff1d6');
+    sonne.intensity = n ? 0.35 : warm ? 3.3 : 2.7;
+    umlicht.intensity = n ? 0.45 : warm ? 1.2 : 1.45;
     umlicht.color.set(n ? '#7f97cf' : '#cfe2f5');
     umlicht.groundColor.set(n ? '#3a3a46' : '#b59f74');
-    for (const w of wandstoffe) w.emissiveIntensity = n ? 0.85 : 0;
+    for (const w of waende) w.emissiveIntensity = n ? 0.85 : warm ? 0.22 : 0;
     lampenstoff.color.set(n ? '#ffd890' : '#f4efdf');
     maler.toneMappingExposure = n ? 1.05 : 0.95;
     lichtneu = true;
   }
   function stelleKamera() {
-    if (stand.welt === 'stadt' && stand.zuFuss) {
+    if (stand.zuFuss) {
       const { x, y, w, neigung } = geher;
-      kamera.position.set(x, HEBE.stand(x, y) + AUGE + (max(abs(x), abs(y)) < HALB ? 0.4 : 0.2), y);
+      kamera.position.set(x, (stand.welt === 'ort' ? hier.ort.stand(x, y) : HEBE.stand(x, y) + (max(abs(x), abs(y)) < HALB ? 0.4 : 0.2)) + AUGE, y); // prettier-ignore
       kamera.up.set(0, 1, 0);
       kamera.lookAt(x + sin(w) * cos(neigung), kamera.position.y + sin(neigung), y - cos(w) * cos(neigung));
       kamera.near = 0.4;
     } else {
       const { x, y, h, d, az, el } = blick;
       kamera.position.set(x - sin(az) * cos(el) * d, h + sin(el) * d, y + cos(az) * cos(el) * d);
-      if (stand.welt === 'stadt') {
-        const g = boden(kamera.position.x, kamera.position.z) + 6;
+      if (stand.welt !== 'land') {
+        const g = grund(kamera.position.x, kamera.position.z) + 6;
         if (kamera.position.y < g) kamera.position.y = g;
       }
       kamera.lookAt(x, h, y);
-      const hoch = kamera.position.y - boden(kamera.position.x, kamera.position.z);
+      const hoch = kamera.position.y - grund(kamera.position.x, kamera.position.z);
       kamera.near = stand.welt === 'land' ? max(1, d / 50) : hoch > 130 ? max(1, min(d * 0.2, (hoch - 105) * 0.6)) : 1;
     }
     if (rand.links || rand.unten) kamera.setViewOffset(breite, hoehe, -rand.links / 2, rand.unten / 2, breite, hoehe);
@@ -1026,15 +991,16 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     kamera.far = stand.welt === 'land' ? 6000 : FERN;
     kamera.updateProjectionMatrix();
     kamera.updateMatrixWorld();
-    const dunst = stand.zuFuss ? 0 : max(0, kamera.position.y - boden(blick.x, blick.y));
-    [stadt.fog.near, stadt.fog.far] = [20000 + dunst * 1.6, 190000 + dunst * 4];
+    const dunst = stand.zuFuss ? 0 : max(0, kamera.position.y - grund(blick.x, blick.y));
+    // Um eine Stadt im Land reicht das Gelände zwanzig Kilometer weit; dahinter verdeckt Dunst das Ende
+    [stadt.fog.near, stadt.fog.far] = stand.welt === 'ort' ? [9000 + dunst, 40000] : [20000 + dunst * 1.6, 190000 + dunst * 4]; // prettier-ignore
     himmel.position.copy(kamera.position);
     himmel.scale.setScalar(FERN * 0.9);
   }
   /** Wohin die Aufmerksamkeit geht: Mitte der genauen Viertel, der Schatten und der Leute */
   function mitte() {
     if (stand.zuFuss) return [geher.x, geher.y, 0];
-    return [blick.x, blick.y, kamera.position.y - boden(blick.x, blick.y)];
+    return [blick.x, blick.y, kamera.position.y - grund(blick.x, blick.y)];
   }
   function schattenwurf(x, y, hoch) {
     const weit = stand.zuFuss ? 260 : min(1800, max(200, blick.d * 0.75));
@@ -1043,8 +1009,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     schatten = [x, y, weit];
     lichtneu = false;
     // Vormittag: Die Sonne steht im Südosten.
-    const h = boden(x, y);
-    sonne.position.set(x + 1500, h + 2200, y + 1300);
+    const h = grund(x, y),
+      [sx, sh, sy] = tief() || [1500, 2200, 1300];
+    sonne.position.set(x + sx, h + sh, y + sy);
     sonne.target.position.set(x, h, y);
     const k = sonne.shadow.camera;
     [k.left, k.right, k.bottom, k.top, k.near, k.far] = [-weit, weit, -weit, weit, 200, 6000];
@@ -1056,7 +1023,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       v = 7 * dt;
     if (!g.vor && !g.seit) return;
     const [dx, dy] = [(sin(g.w) * g.vor + cos(g.w) * g.seit) * v, (-cos(g.w) * g.vor + sin(g.w) * g.seit) * v],
-      frei = (x, y) => HEBE.frei(x, y, g.x, g.y);
+      frei = (x, y) => (stand.welt === 'ort' ? hier.ort : HEBE).frei(x, y, g.x, g.y);
     // An der Wand entlang statt hindurch
     if (frei(g.x + dx, g.y + dy)) ((g.x += dx), (g.y += dy));
     else if (frei(g.x + dx, g.y)) g.x += dx;
@@ -1079,7 +1046,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     }
     if (stand.zuFuss) gehe(dt);
     const [mx, my, hoch] = mitte(),
-      belebt = stand.welt === 'stadt' && hoch < 1700 && !document.hidden;
+      belebt = stand.welt !== 'land' && hoch < 1700 && !document.hidden;
     if (!offen && !belebt) return;
     zeit += dt;
     offen = false;
@@ -1090,6 +1057,13 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     if (stand.welt === 'land') {
       for (const n of karte.namen) n.visible = blick.d < 330;
       maler.render(land, kamera);
+      return;
+    }
+    if (stand.welt === 'ort') {
+      schattenwurf(mx, my, hoch);
+      bevoelkere(ruhig ? 40 : zeit, mx, my, belebt);
+      hier.beschilder(kamera.position, stand.zuFuss);
+      maler.render(ortwelt, kamera);
       return;
     }
     if (zeigeNahe(mx, my, hoch < 4200 ? (klein ? 700 : min(NAH, 900 + hoch)) : 0)) {
@@ -1122,11 +1096,11 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   requestAnimationFrame(bild);
 
   const begrenze = () => {
-    const weit = stand.welt === 'land' ? 420 : 160000;
+    const weit = { land: 420, ort: 9000, stadt: 160000 }[stand.welt];
     blick.x = max(-weit, min(weit, blick.x));
     blick.y = max(-weit * 1.25, min(weit, blick.y));
     blick.el = max(0.04, min(1.55, blick.el));
-    blick.d = stand.welt === 'land' ? max(60, min(1400, blick.d)) : max(40, min(330000, blick.d));
+    blick.d = stand.welt === 'land' ? max(60, min(1400, blick.d)) : max(40, min(stand.welt === 'ort' ? 12000 : 330000, blick.d)); // prettier-ignore
   };
   return {
     stand,
@@ -1147,7 +1121,24 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       Object.assign(rand, neu);
       offen = true;
     },
-    /** Zu einem Blick: { welt, x, y, h, d, az, el } oder { fuss: { x, y, w } } */
+    /** Holt und baut eine Stadt der Blaupause; danach kann zeige({ welt: 'ort', … }) sie zeigen */
+    async lade(id) {
+      const nr = ++ladung;
+      if (hier?.ort.id === id) return hier.ort;
+      const ort = await ladeOrt(id);
+      // Wer inzwischen eine andere Stadt gewählt hat, bekommt nur diese
+      if (!laeuft || nr !== ladung || hier?.ort.id === id) return ort;
+      if (stand.welt === 'ort') {
+        // erst wieder nach Hause, dann abreißen
+        stand.welt = 'stadt';
+        zieheUm('stadt');
+      }
+      hier?.entferne();
+      hier = baueOrt(ort, { stoff, waende, lampen: lampenstoff, klein });
+      ortwelt.add(hier.gruppe);
+      return ort;
+    },
+    /** Zu einem Blick: { welt, x, y, h, d, az, el } oder { welt, fuss: { x, y, w } }; a und b statt x und y: an der Hauptachse */
     zeige(b, sofort = ruhig) {
       const welt = b.welt ?? 'stadt';
       if (welt === 'land' && !karte) {
@@ -1156,9 +1147,12 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         this.schalte({});
       }
       if (b.fuss) Object.assign(geher, { vor: 0, seit: 0, neigung: 0.04 }, b.fuss);
-      const ziel = b.fuss ? null : { ...b, h: (b.h ?? 0) + (welt === 'stadt' ? boden(b.x, b.y) : 0) }, // h = über dem Boden
-        weiter = welt === stand.welt && !stand.zuFuss && !b.fuss;
+      const weiter = welt === stand.welt && !stand.zuFuss && !b.fuss && gezeigt === (welt === 'ort' ? hier : null);
+      zieheUm(welt);
+      gezeigt = welt === 'ort' ? hier : null;
+      const ziel = b.fuss ? null : { ...b, h: (b.h ?? 0) + (welt === 'land' ? 0 : grund(b.x, b.y)) }; // h = über dem Boden
       Object.assign(stand, { welt, zuFuss: !!b.fuss });
+      if (welt !== 'land') tageslicht();
       flug = null;
       if (ziel) {
         // Hochkant ist das Bild schmal: weiter zurück, damit das Ganze hineinpasst
@@ -1189,10 +1183,10 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         [c, s] = [cos(blick.az), sin(blick.az)],
         tief = dy / max(0.35, sin(blick.el));
       // Der Boden folgt dem Finger.
-      blick.h -= boden(blick.x, blick.y);
+      if (stand.welt !== 'land') blick.h -= grund(blick.x, blick.y);
       blick.x += (-dx * c + tief * s) * k;
       blick.y += (-dx * s - tief * c) * k;
-      blick.h += boden(blick.x, blick.y);
+      if (stand.welt !== 'land') blick.h += grund(blick.x, blick.y);
       flug = null;
       begrenze();
       offen = true;
@@ -1214,13 +1208,18 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       for (let i = 0; i < 12; i++) {
         offen = false;
         const [x, y, h] = (stelleKamera(), mitte());
-        male(x, y, h, stand.welt === 'stadt' && h < 1700);
+        male(x, y, h, stand.welt !== 'land' && h < 1700);
         if (!offen) break;
       }
-      return { ...gezaehlt, dreiecke: maler.info.render.triangles, aufrufe: maler.info.render.calls, nahe: nahe.size };
+      return { ...gezaehlt, dreiecke: maler.info.render.triangles, aufrufe: maler.info.render.calls, nahe: nahe.size, ort: stand.welt === 'ort' ? hier.ort.id : null, baeume: hier?.baeume ?? 0 }; // prettier-ignore
+    },
+    /** Die Stadt der Blaupause, die gerade steht */
+    get ort() {
+      return hier?.ort;
     },
     entferne() {
       laeuft = false;
+      hier?.entferne();
       for (const w of wegwerfen) w.dispose();
       karte?.gruppe.traverse((o) => {
         o.geometry?.dispose();

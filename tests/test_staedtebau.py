@@ -154,3 +154,52 @@ def test_tagesrunden_nachholen_und_doppelte_starts():
     assert tagesrunden(alt, jetzt) == (1, heute)
     assert tagesrunden({**alt, "letzte_tagesrunde": "2026-11-24"}, jetzt) == (0, heute)
     assert tagesrunden({**alt, "letzte_tagesrunde": "2026-11-21"}, jetzt) == (3, heute)
+
+
+def test_leitbild_palmen_hat_achse_garten_und_niedrige_haeuser():
+    a, dem, wc = _huegel()
+    wc[:] = 60                                                        # überall offenes Land, damit der Garten Platz hat
+    ort = dict(ORT, leitbild={"art": "palmen", "kern_m": 200, "achse_m": 46, "achse_grad": 270, "garten_m": 240,
+                              "geschosse_max": 3})
+    p, _, _ = entwurf.entwerfen(a, np.full_like(dem, 300.0), wc, ort, (240, 240))
+    assert p["leitbild"] == "palmen" and p["georef"]["hauptachse_grad"] == 270
+    assert p["gebaeude"] and max(g[5] for g in p["gebaeude"]) <= 3
+    haupt = [r for r in p["radiale"] if r.get("haupt")]
+    assert len(haupt) == 1 and haupt[0]["b"] == 46
+    garten, = [s for s in p["sonder"] if s["typ"] == "garten"]
+    assert garten["a"] == 240                                         # 500 Ellen (Sifrei Bamidbar 81)
+    assert all(np.hypot(x - garten["x"], y - garten["y"]) > 120 for x, y, *_ in p["gebaeude"])
+
+
+def test_leitbild_terrassen_kein_haus_ueberragt_die_synagoge():
+    """Orach Chajim 150:2: Am Hang wird oberhalb der Grenze nicht gebaut; ohne die Grenze stünden dort Häuser."""
+    a, dem, wc = _huegel(hoehe=120.0)
+    hoch = []
+    for grenze in ({}, {"boden_max_m": 25}):
+        ort = dict(ORT, leitbild=dict({"art": "terrassen", "kern_m": 200, "kreisel_band": 2}, **grenze))
+        p, _, _ = entwurf.entwerfen(a, dem, wc, ort, (240, 340))
+        boden = [float(dem[int(y / a.pixel), int(x / a.pixel)]) - float(dem[240, 340]) for x, y, *_ in p["gebaeude"]]
+        hoch.append(max(boden))
+        haupt, = [s for s in p["sonder"] if s["typ"] == "synagoge" and s.get("haupt")]
+        assert [haupt["x"], haupt["y"]] == p["georef"]["zentrum"]     # sie steht auf der obersten Terrasse
+        rondell, = [s for s in p["sonder"] if s["typ"] == "kreisel"]
+        assert all(np.hypot(x - rondell["x"], y - rondell["y"]) > rondell["r"] for x, y, *_ in p["gebaeude"])
+    assert hoch[0] > 40 and hoch[1] <= 27
+
+
+def test_veroeffentlichte_entwuerfe_haben_hoehen_und_verschonen_die_alten_staetten():
+    """Jede Stadt der Übersicht hat Entwurf und Höhen; der Hügel des alten Jericho und die Festung bleiben frei."""
+    import pathlib
+
+    daten = pathlib.Path(__file__).resolve().parents[1] / "blaupause" / "data"
+    welt = json.loads((daten / "welt.json").read_text("utf-8"))
+    assert set(C.GRUENDUNGSFOLGE) == set(welt["uebersicht"]) and {"jericho", "massada"} <= set(welt["uebersicht"])
+    for oid in C.GRUENDUNGSFOLGE:
+        assert (daten / "staedte" / f"{oid}.hoehe").stat().st_size > 10000, oid
+    for oid in ("jericho", "massada"):
+        p = json.loads((daten / "staedte" / f"{oid}.json").read_text("utf-8"))
+        (l0, b0), (l1, b1) = p["georef"]["zentrum_lonlat"], p["antik_lonlat"]
+        antik = (l1 - l0) * 111_320 * np.cos(np.radians(b0)), (b0 - b1) * 110_900
+        mx, my = p["georef"]["zentrum"]
+        nah = min(np.hypot(x - mx - antik[0], y - my - antik[1]) for x, y, *_ in p["gebaeude"])
+        assert p["hinweis"] and nah > next(o for o in C.DAVIDISCH if o["id"] == oid)["kern_m"] + C.DENKMAL_PUFFER_M, oid

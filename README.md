@@ -91,11 +91,12 @@ Untersuchungsraum: 23 Regionen mit 777 Kacheln – Israel westlich des Jordan, d
 
 ### ▶ [Blaupause im Browser öffnen](https://moriahise.github.io/Minhal-haMikdash/blaupause/)
 
-Generative Stadtplanung auf realem Gelände: Neugründungen **neben** davidischen Orten (Scha'arajim, Adullam, Gat, Ziklag, Be'er Scheva, En Gedi sowie in Judäa und Samaria Keila, Sif, Maon, Tekoa, Baal-Hazor) und völlig neue Städte, deren Standort berechnet wird.
+Generative Stadtplanung auf realem Gelände: Neugründungen **neben** davidischen Orten (Scha'arajim, Adullam, Gat, Ziklag, Be'er Scheva, En Gedi, Massada sowie in Judäa und Samaria Keila, Sif, Maon, Tekoa, Baal-Hazor und die Ebene von Jericho) und völlig neue Städte, deren Standort berechnet wird.
 
 - **Reale Gegebenheiten:** Höhenmodell, Hangneigung, Wadis, Landbedeckung, OpenStreetMap, dazu Fundstellen und Verdachtsflächen aus Seker. Antike Stätten bleiben mit Kern- und Pufferzone unbebaut.
 - **Neun Planblätter je Stadt:** Lage, Standortanalyse, Masterplan, Blaupause (Baustruktur), Verkehr, Wasser/Grün/Energie, Geländeschnitte, Bautypologien, Bauabschnitte – maßhaltig, mit Plankopf, Maßstab und Legende, als SVG speicherbar.
 - **Läuft selbständig:** Eine GitHub-Action rechnet täglich eine Runde (ein Jahr). Städte wachsen entlang ihrer Bauabschnitte, neue werden gegründet, Wasser-, Energie- und Versorgungsbilanzen werden fortgeschrieben.
+- **In 3D zu begehen:** alle sechzehn Städte unter [`3d/?ansicht=kuenftig`](https://moriahise.github.io/Minhal-haMikdash/3d/?ansicht=kuenftig&ort=jericho), Menü »Städte im Land«.
 - **Einordnung:** städtebaulicher Vorentwurf aus offenen Daten – kein Rechtsplan, keine Ausführungsplanung.
 
 ```
