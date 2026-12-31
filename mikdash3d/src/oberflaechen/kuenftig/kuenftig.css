@@ -133,6 +133,27 @@
   color: var(--ob-gold-hell);
   text-underline-offset: 3px;
 }
+.kj-pegel {
+  position: absolute;
+  top: calc(72px + env(safe-area-inset-top));
+  left: 50%;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 9px 16px;
+  border: 1px solid var(--ob-linie);
+  border-radius: 14px;
+  background: var(--ob-flaeche);
+  box-shadow: var(--ob-schatten);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.kj-pegel[hidden] {
+  display: none;
+}
 .kj-gang {
   position: absolute;
   right: calc(12px + env(safe-area-inset-right));

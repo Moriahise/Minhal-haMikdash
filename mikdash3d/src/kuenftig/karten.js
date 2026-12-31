@@ -4,6 +4,7 @@ import { HALB, HAUS, HEILIG, NORDRAND } from './masse.js';
 import { FELD } from './plan.js';
 import { STADTBLICKE } from './ortkarten.js';
 import { LANDBLICKE } from './landkarten.js';
+import { STROMBLICKE } from './stromkarten.js';
 import { LANDORTE, ACHSE, KOHENSPALTEN, ORTE, STAETTE, UEBERGANG, VERSATZ } from './hebe.js';
 
 export const STUFE = {
@@ -444,6 +445,7 @@ export const BLICKE = [
     he: 'נַחַל',
     unterzeile: 'Nach Osten und nach Westen',
     ort: von(HAUS.x + 1500, HAUS.y, 23000, 322, 17),
+    wege: [['Dem Strom zu Fuß folgen', 'strom-quelle']],
     punkte: [
       [
         'vers',
@@ -455,6 +457,7 @@ export const BLICKE = [
       ['annahme', 'Höhe des Berges und Lauf des Wassers.'],
     ],
   },
+  ...STROMBLICKE,
   ...STADTBLICKE,
   ...LANDBLICKE,
 ];

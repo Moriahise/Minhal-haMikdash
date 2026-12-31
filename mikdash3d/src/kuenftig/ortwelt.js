@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { entpacke, erzeugeOrt } from './ort.js';
 import { malePlan } from './ortbild.js';
 import * as BAU from './ortbau.js';
-import { Form, farbe, schild } from './formen.js';
+import { schild } from './formen.js';
 
 const { floor, ceil, max, min } = Math;
 /** Die Entwürfe liegen auf derselben Seite neben /3d/; eine zweite Kopie gibt es nicht. */
@@ -29,7 +29,7 @@ export function ladeOrt(id) {
 }
 
 const ZEICHEN = { synagoge: ['בֵּית הַכְּנֶסֶת', 1500], beitmidrasch: ['בֵּית הַמִּדְרָשׁ', 1300], hochbehaelter: ['מַיִם', 5000], klaeranlage: ['מַיִם', 4000], garten: ['דֻּשְׁנָהּ שֶׁל יְרִיחוֹ', 7000] }; // prettier-ignore
-export function baueOrt(ort, { stoff, waende, lampen, klein }) {
+export function baueOrt(ort, { stoff, waende, lampen, klein, meer }) {
   const gruppe = new THREE.Group(),
     weg = [],
     merke = (x) => (weg.push(x), x),
@@ -74,10 +74,9 @@ export function baueOrt(ort, { stoff, waende, lampen, klein }) {
   netz(BAU.umgebung(ort), weit, false);
   if (ort.pegel != null) {
     // Das Salzmeer, geheilt nach Jecheskel 47:8–9
-    const f = new Form(),
-      R = 41600;
-    f.viereck([-R, R, ort.pegel], [R, R, ort.pegel], [R, -R, ort.pegel], [-R, -R, ort.pegel], farbe('#4f93ab'));
-    netz(f.fertig(), fest, false);
+    const m = new THREE.Mesh(merke(meer.form(41600, ort.pegel)), meer.stoff);
+    m.renderOrder = 1;
+    gruppe.add(m);
   }
   for (const [wand, erd, dach] of BAU.haeuser(ort)) {
     netz(wand, waende[0]);
@@ -153,7 +152,7 @@ export function baueOrt(ort, { stoff, waende, lampen, klein }) {
   };
 }
 /** Feines Korn auf dem Boden, nur aus der Nähe, damit das Bild unter den Füßen nicht verschwimmt */
-function koernung(p) {
+export function koernung(p) {
   p.vertexShader = p.vertexShader
     .replace('#include <common>', '#include <common>\nvarying vec3 vOrt; varying float vSteil;')
     .replace(

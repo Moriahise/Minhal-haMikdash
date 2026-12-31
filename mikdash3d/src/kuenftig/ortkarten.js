@@ -4,7 +4,16 @@ import { STAEDTE, STAMM_VON } from './land.js';
 
 const GRUPPE = 'Städte im Land';
 /** Rechnet einen Blick, der an der Hauptachse der Stadt hängt, in Stadtkoordinaten um */
-export function blickImOrt(ort, { a = 0, b = 0, d, el, dreh = 0, h = 0, w = 0, steg }, fuss) {
+export function blickImOrt(ort, { a = 0, b = 0, d, el, dreh = 0, h = 0, w = 0, steg, ufer }, fuss) {
+  if (ufer) {
+    // Am Meer: ufer = Ellen landeinwärts vom Wasser, Blick hinaus
+    const u = ort.ufer,
+      [x, y] = [u.x - ufer * Math.cos(u.w) - b * Math.sin(u.w), u.y - ufer * Math.sin(u.w) + b * Math.cos(u.w)],
+      az = u.w + Math.PI / 2 + (dreh * Math.PI) / 180;
+    return fuss
+      ? { welt: 'ort', fuss: { x, y, w: az, neigung: -0.03 } }
+      : { welt: 'ort', x, y, h, d, az, el: (el * Math.PI) / 180 };
+  }
   if (steg !== undefined) a = ort.kanal.stege[steg].a;
   const [x, y] = ort.aus(a, b),
     // Blick von der großen Straße auf die Mitte
@@ -147,6 +156,24 @@ const allgemein = Object.entries(TEXTE).map(([id, [he, unterzeile, punkte]]) => 
   punkte,
 }));
 export const STADTBLICKE = [
+  {
+    id: 'engedi-ufer',
+    stadt: 'engedi',
+    gruppe: GRUPPE,
+    name: 'En Gedi: am Ufer',
+    he: 'עַל שְׂפַת הַיָּם',
+    unterzeile: 'Fischer, Netze und Boote',
+    ort: { ufer: 60, d: 330, el: 13, dreh: -52 },
+    fuss: { ufer: 95, b: -30, dreh: 24 },
+    zuFuss: 'Am Ufer von En Gedi',
+    wege: [['Zum Strom, wo er ins Meer kommt', 'strom-muendung']],
+    punkte: [
+      ['vers', '»Fischer werden an ihm stehen, von En Gedi bis En Eglajim, ein Platz zum Ausbreiten der Netze.«', 'Jecheskel 47:10'],
+      ['prophet', 'En Gedi ist Chazezon Tamar.', 'II Diwrei HaJamim 20:2'],
+      ['weise', 'Man breitet die Netze aus, damit sie in der Sonne trocknen.', 'Metzudat David zu Jecheskel 47:10'],
+      ['annahme', 'Höhe und Ufer des Meeres sind wie heute.'],
+    ],
+  }, // prettier-ignore
   {
     id: 'jericho',
     stadt: 'jericho',

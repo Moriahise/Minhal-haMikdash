@@ -205,3 +205,35 @@ def test_veroeffentlichte_entwuerfe_haben_hoehen_und_verschonen_die_alten_staett
         assert nah > o["kern_m"] + C.DENKMAL_PUFFER_M - C.PIXEL_M, o["id"]
         assert p["hinweis"] or o["id"] not in ("jericho", "massada"), o["id"]
     assert set(C.HAUPTSTAEDTE.values()) <= set(C.GRUENDUNGSFOLGE) and len(set(C.HAUPTSTAEDTE.values())) == 12
+
+
+def test_gelaende_der_muendung_fuehrt_vom_westrand_ins_salzmeer():
+    """Jecheskel 47,8: Der Strom kommt ins Meer. Die Datei ist gepackt wie die Höhen der Städte."""
+    import zlib
+    from pathlib import Path
+
+    roh = zlib.decompress((Path(__file__).parents[1] / "blaupause/data/land/muendung.hoehe").read_bytes())
+    i = roh.index(b"\n")
+    kopf, rest = json.loads(roh[:i]), np.frombuffer(roh[i + 1:], "<i2").astype(np.int64)
+    n, m = kopf["grob"]["n"], kopf["fein"]["n"]
+    assert rest.size == n * n + m * m and kopf["wasser"] < -400
+    d = rest[n * n:].reshape(m, m).copy()
+    d[:, 0] = np.cumsum(d[:, 0])
+    z = np.cumsum(d, axis=1) / 10
+    schritt = kopf["fein"]["schritt"]
+
+    def boden(x, y):
+        return z[round(y / schritt + (m - 1) / 2), round(x / schritt + (m - 1) / 2)]
+    (x0, y0), (x1, y1) = kopf["strom"][0], kopf["strom"][-1]
+    assert x0 < -2000 < x1 and boden(x1, y1) <= kopf["wasser"] < boden(x0, y0)   # endet an der Wasserlinie
+
+
+def test_lauf_des_wassers_meidet_den_huegel():
+    from staedtebau import land
+
+    b = np.arange(-20, 21) / 10
+    xx, yy = np.meshgrid(b, b)
+    z = -5 * xx + 60 * np.exp(-((xx ** 2 + yy ** 2) / 0.3))
+    weg = land.lauf(z, b, b, xx > 1.95, (-2.0, 0.0), 0.05, 3)
+    assert weg[0] == [-2.0, 0.0] and weg[-1][0] == 2.0
+    assert min(np.hypot(x, y) for x, y in weg) > 0.4

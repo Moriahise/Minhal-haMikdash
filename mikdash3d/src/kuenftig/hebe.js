@@ -7,6 +7,7 @@
 // der Übergang mit »Bögen über Bögen« zum Ölberg (Para 3:6). ANNAHME: jede Höhe, jede Lage im Streifen, jeder Straßenlauf.
 import { HALB, HAUS, HEILIG, MIGRASCH, NORDRAND, STREIFEN, TIEFE, TORE } from './masse.js';
 import { FELD, VIERTEL, imHaus, steht } from './plan.js';
+import { HUEFTE, mitBett, uferbaeume, wassertiefe } from './fluss.js';
 import {
   ASARA,
   BERG,
@@ -46,10 +47,13 @@ export const ACHSE = VERSATZ.haus.y + ASARA.mitte;
 /** Mitte des Stroms, s Ellen vor der Mauer; seite 1 = Osten (47:1–12), −1 = Westen (Secharja 14:8). Verlauf: Annahme */
 export const strommitte = (s, seite) => [HAUS.x + seite * (H + s), HAUS.y + 250 + 2600 * sin(s / 21000) * weich(s / 30000)]; // prettier-ignore
 /** Halbe Breite: nach viermal tausend Ellen nicht mehr zu durchschreiten (47:3–5) */
-export const strombreite = (s, seite) => min(seite > 0 ? 420 : 300, 24 + s * 0.046);
+export const strombreite = (s, seite) =>
+  seite < 0
+    ? min(300, 24 + s * 0.046)
+    : 1.5 + s * 0.03 + (min(420, 24 + s * 0.046) - 1.5 - s * 0.03) * von(5400, 12000, s);
 export const STROMLAENGE = 116000;
 /** So tief liegt der Strom unter der Mauer: östlich erst hinab ins Tal, dann in der Schlucht durch den Ölberg */
-const bett = (s) => -14 - 176 * von(0, 480, s) - 100 * min(1, max(0, s - 480) / 2900);
+const bett = (s) => -14 - 176 * von(0, 480, s) - 100 * min(1, max(0, s - 480) / 4600);
 
 // ---------- Übergang und Ölberg ----------
 /** Der Übergang vom Osttor des Berges zum Ölberg (Para 3:6). Breite wie ein öffentlicher Weg; alle Zahlen sind Annahme. */
@@ -116,8 +120,8 @@ function gelaende(x, y) {
   return max(stadt, TIEF + (GIPFEL + relief(u, v) - TIEF) * weich(1 - d / 11000));
 }
 /** Hier wird das Gelände fein gezeichnet und das Bett des Stroms ausgehoben */
-export const FEIN = { x0: HAUS.x - 3600, x1: HAUS.x + 5200, y0: HAUS.y - 2400, y1: HAUS.y + 3600 };
-const imFeinen = (s, seite) => 1 - von(seite > 0 ? 3000 : 1100, seite > 0 ? 3650 : 2000, s);
+export const FEIN = { x0: HAUS.x - 3600, x1: HAUS.x + 6900, y0: HAUS.y - 2400, y1: HAUS.y + 3600 };
+const imFeinen = (s, seite) => 1 - von(seite > 0 ? 5000 : 1100, seite > 0 ? 5600 : 2000, s);
 function rohhoehe(s, seite) {
   const [x, y] = strommitte(s, seite),
     g = gelaende(x, y),
@@ -144,8 +148,12 @@ export function boden(x, y) {
     const seite = x > HAUS.x ? 1 : -1,
       s = abs(x - HAUS.x) - H;
     if (s > 0 && imFeinen(s, seite)) {
-      const weg = abs(y - strommitte(s, seite)[1]) - strombreite(s, seite) - 14;
-      if (weg < 400) z = min(z, stromhoehe(s, seite) - 6 + 1.5 * max(0, weg));
+      const ab = abs(y - strommitte(s, seite)[1]),
+        weg = ab - strombreite(s, seite) - 14;
+      if (seite > 0) {
+        // Nach Osten geht man an ihm entlang und hinein: Bett und Ufer genau
+        if (weg < 700) z = mitBett(z, stromhoehe(s, 1), ab, strombreite(s, 1), wassertiefe(s));
+      } else if (weg < 400) z = min(z, stromhoehe(s, seite) - 6 + 1.5 * max(0, weg));
     }
     // Unter dem Stufenweg vom Schiloach und den Treppen vor den Chulda-Toren
     const [p, q] = [x - VERSATZ.weg.x, y - VERSATZ.weg.y];
@@ -164,6 +172,30 @@ export function boden(x, y) {
   }
   return z;
 }
+
+/** So weit geht man zu Fuß am Strom entlang: viermal tausend Ellen und noch ein Stück */
+export const STROMWEG = 5000;
+/** Wie tief das Wasser des Stroms nach Osten hier steht; 0 = trocken */
+export function stromtiefe(x, y) {
+  const s = x - HAUS.x - H;
+  if (s <= 0 || s > FEIN.x1 - HAUS.x - H || abs(y - strommitte(s, 1)[1]) >= strombreite(s, 1)) return 0;
+  return max(0, stromhoehe(s, 1) - boden(x, y));
+}
+/** Punkt am Strom nach Osten: s Ellen vor der Mauer, a Ellen neben dem Wasser; seite −1 = Norden, 1 = Süden */
+export const amStrom = (s, a, seite = 1) => {
+  const [x, y] = strommitte(s, 1);
+  return [x, y + seite * (strombreite(s, 1) + a)];
+};
+/** Bäume an beiden Ufern (47:7), so weit man zu Fuß kommt; frei bleiben Übergang und Stätte */
+export const UFERBAEUME = uferbaeume({
+  von: 60,
+  bis: 5300,
+  schritt: 25,
+  reihen: 3,
+  lauf: (s) => [...strommitte(s, 1), 0],
+  breite: (s) => strombreite(s, 1),
+  frei: (x, y) => !(x < UEBERGANG.x1 + 40 && abs(y - ACHSE) < 90) && !(x > STAETTE.x0 - 40 && x < STAETTE.x1 + 40 && y > STAETTE.y0 - 40 && y < STAETTE.y1 + 40), // prettier-ignore
+});
 
 // ---------- Städte im Streifen der Leviim und der Kohanim ----------
 /**
@@ -587,7 +619,10 @@ export function frei(x, y, vx = x, vy = y) {
     if (tief !== null && tief > SCHILOACH.wasser + 1.4) return false; // weiter als bis zur Hüfte geht es nicht hinein
   }
   const s = abs(x - HAUS.x) - H;
-  if (s > 0 && abs(y - strommitte(s, Math.sign(x - HAUS.x))[1]) < strombreite(s, Math.sign(x - HAUS.x)) && !BRUECKEN.some((b) => abs(b.x - x) < 24 && abs(b.y - y) < b.l)) return imLauf(x, y); // prettier-ignore
+  // Nach Osten geht man in den Strom hinein, so weit das Wasser bis zu den Hüften reicht (Jecheskel 47:3–5; Joma 77b)
+  if (x > HAUS.x && s > 0 && s < STROMWEG) {
+    if (stromtiefe(x, y) >= HUEFTE) return imLauf(x, y);
+  } else if (s > 0 && abs(y - strommitte(s, Math.sign(x - HAUS.x))[1]) < strombreite(s, Math.sign(x - HAUS.x)) && !BRUECKEN.some((b) => abs(b.x - x) < 24 && abs(b.y - y) < b.l)) return imLauf(x, y); // prettier-ignore
   return abs(stand(x, y) - stand(vx, vy)) < 1.2 + 0.9 * hypot(x - vx, y - vy);
 }
 

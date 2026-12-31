@@ -1,6 +1,6 @@
 // Künftiges Jerusalem und das Land: Maße nach Jecheskel 45 und 48, Bauregeln, Verkehr, Energie (Node) und die Ansicht
 // (Browser). Aufruf: npm run dev (Port 5199) in einem Fenster, dann: npm run test:kuenftig. NUR=rechnen lässt den Browser weg,
-// NUR=staedte prüft im Browser nur die Städte und die Karte des Landes, NUR=karte nur die Karte.
+// NUR=staedte prüft im Browser nur die Städte und die Karte des Landes, NUR=karte nur die Karte, NUR=strom nur den Strom.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -11,6 +11,7 @@ import * as H from '../src/kuenftig/hebe.js';
 import { BERG, SCHILOACH, STRASSE } from '../src/mikdash/masse.js';
 import * as L from '../src/kuenftig/land.js';
 import { BLICKE, FUSS, MAUER, STUFE, VORGABEN } from '../src/kuenftig/karten.js';
+import * as F from '../src/kuenftig/fluss.js';
 import * as ORT from '../src/kuenftig/ort.js';
 import { blickImOrt, punkteAusPlan } from '../src/kuenftig/ortkarten.js';
 import { zerlege } from '../src/daten/quellenangabe.js';
@@ -159,7 +160,7 @@ for (const [text, ist, soll] of [
   ['in die Tiefe des Teichs geht niemand', gehe(WG.x + 130, WG.y + SCHILOACH.y0 - 8, WG.x + 130, WG.y + (SCHILOACH.y0 + SCHILOACH.y1) / 2), /^bei/], // prettier-ignore
 ])
   pruefe(soll.test(ist), `zu Fuß: ${text} (${ist})`);
-for (const q of BLICKE.filter((k) => k.fuss && !k.stadt)) {
+for (const q of BLICKE.filter((k) => k.fuss && !k.stadt && !k.muendung)) {
   const { x, y, w } = q.fuss,
     a = [x + 3 * Math.sin(w), y - 3 * Math.cos(w)];
   pruefe(H.frei(x, y) && gehe(x, y, ...a) === 'an', `»${q.name}«: Der Platz zum Losgehen ist frei`);
@@ -179,6 +180,90 @@ for (let t = 0; t < 900; t += 7) {
   for (const q of H.pilger(t)) if (abs(H.stand(q.x, q.y) - q.h) > 1.2) daneben++;
 }
 pruefe(zug > 1000 && !daneben, `der Zug mit der Kuh und die Pilger gehen auf dem Boden (${daneben} daneben)`);
+
+// ---------- Der Strom zu Fuß (47:3–12) ----------
+{
+  const ost = (s) => H.strommitte(s, 1),
+    tief = (s) => H.stromtiefe(...ost(s)),
+    // Von Ufer zu Ufer durch das Wasser, genau quer
+    hinueber = (s, von = 1) => {
+      const [x, y] = ost(s),
+        r = von * (H.strombreite(s, 1) + 6);
+      return gehe(x, y + r, x, y - r);
+    };
+  pruefe([1000, 2000, 3000].map((s) => F.reicht(tief(s))).join() === '1,2,3', 'tausend Ellen: Knöchel, zweitausend: Knie, dreitausend: Hüften (47:3–4)'); // prettier-ignore
+  pruefe([1000, 2000, 3000].every((s) => hinueber(s) === 'an' && hinueber(s, -1) === 'an'), 'dreimal geht man hindurch, von beiden Ufern'); // prettier-ignore
+  pruefe([4000, 4600].every((s) => hinueber(s) !== 'an' && hinueber(s, -1) !== 'an'), 'nach viertausend Ellen kommt niemand hinüber (47:5)'); // prettier-ignore
+  let [flacher, zuTief, schmaler, ueber] = [0, 0, 0, 0];
+  for (let s = 20; s < H.STROMWEG; s += 10) {
+    if (tief(s + 10) < tief(s) - 0.02) flacher++;
+    if (H.strombreite(s + 10, 1) < H.strombreite(s, 1)) schmaler++;
+    for (let a = -1; a <= 1; a += 0.1) {
+      const p = [ost(s)[0], ost(s)[1] + a * H.strombreite(s, 1)];
+      if (H.frei(...p) && H.stromtiefe(...p) >= F.HUEFTE && abs(p[1] - H.ACHSE) > 40) zuTief++;
+    }
+    for (const seite of [-1, 1]) {
+      const p = H.amStrom(s, 8, seite);
+      if (H.stromtiefe(...p) > 0 || !H.frei(...p)) ueber++;
+    }
+  }
+  pruefe(!flacher && !schmaler, 'der Strom wird auf dem ganzen Weg tiefer und breiter');
+  pruefe(!zuTief, 'tiefer als bis zu den Hüften geht man nirgends hinein (Joma 77b)');
+  pruefe(!ueber, 'an beiden Ufern kann man die ganze Strecke trocken gehen (Raschi 47:4)');
+  const seiten = [-1, 1].map((q) => H.UFERBAEUME.filter((b) => (b.y - ost(b.s)[1]) * q > 0).length),
+    nass = H.UFERBAEUME.filter(
+      (b) => H.stromtiefe(b.x, b.y) > 0 || abs(b.y - ost(b.s)[1]) < H.strombreite(b.s, 1) + 15,
+    );
+  pruefe(min(...seiten) > 500 && !nass.length, `sehr viele Bäume hüben und drüben: ${seiten} (47:7)`);
+  pruefe(
+    H.UFERBAEUME.every((b) => [4, 5, 6, 7].includes(b.art)),
+    'jeder Baum trägt essbare Frucht (47:12)',
+  );
+  const halte = BLICKE.filter((q) => q.halt !== undefined);
+  pruefe(halte.length === 10 && halte.every((q) => q.wege.every(([, id]) => BLICKE.some((b) => b.id === id))), 'zehn Halte, jeder Knopf führt an einen Ort'); // prettier-ignore
+  pruefe(
+    halte.slice(0, 5).every((q) => q.kahl) && halte[5].wuchs,
+    'die Bäume stehen erst auf dem Rückweg da (Raschi 47:7)',
+  );
+
+  // Die Mündung am Salzmeer
+  const W = F.erzeugeMuendung(await ORT.entpacke(readFileSync(new URL('../../blaupause/data/land/muendung.hoehe', import.meta.url)))); // prettier-ignore
+  let [auf, trocken] = [0, 0];
+  for (let s = 0; s < W.muendung; s += 20) {
+    if (W.spiegel(s + 20) > W.spiegel(s) + 1e-9) auf++;
+    if (s > 40 && W.wasserBei(...W.lauf.ort(s)) < 0.5 && !W.INSELN.some((i) => hypot(i.x - W.lauf.ort(s)[0], i.y - W.lauf.ort(s)[1]) < i.l)) trocken++; // prettier-ignore
+  }
+  pruefe(!auf && !trocken && W.spiegel(W.muendung) < 1.5, `an der Mündung: bergab bis ins Meer (${auf}, ${trocken})`);
+  const amWasser = (f) => W.wasserBei(f.x, f.y) < 0.5 && W.wasserBei(f.x + 20 * Math.cos(f.w), f.y + 20 * Math.sin(f.w)) > 0.8; // prettier-ignore
+  pruefe(
+    W.FISCHER.length >= 14 && W.FISCHER.every(amWasser),
+    'die Fischer stehen am Ufer, höchstens bis zu den Knöcheln im Wasser, und werfen ins Wasser (47:10)',
+  );
+  pruefe(
+    W.NETZE.every((n) => W.wasserBei(n.x, n.y) <= 0),
+    'die Netze trocknen auf dem Trockenen',
+  );
+  pruefe(W.BOOTE.every((b) => [0, 1, 2, 3, 4, 5].every((k) => { const [x, y] = [b.x + 60 * Math.cos(k), b.y + 60 * Math.sin(k)], [s, d] = W.naechst(x, y); return W.boden(x, y) < -1 && (s >= W.muendung || d > W.breite(s)); })), 'Boote fahren nur auf dem Meer, nicht auf dem Strom (Joma 77b)'); // prettier-ignore
+  pruefe(W.LACHEN.every((l) => { const [s, d] = W.naechst(l.x, l.y); return d > W.breite(s) + 300 && W.wasserBei(l.x, l.y) > 0.2 && l.h > 1; }), 'die Lachen für das Salz liegen getrennt vom Strom und vom Meer (47:11)'); // prettier-ignore
+  const wohin = W.baeume.filter((b) => W.wasserBei(b.x, b.y) > 0).length,
+    je = [-1, 1].map((q) => W.baeume.filter((b) => { const [x, y, w] = W.lauf.ort(W.naechst(b.x, b.y)[0]); return (-(b.x - x) * Math.sin(w) + (b.y - y) * Math.cos(w)) * q > 0; }).length); // prettier-ignore
+  pruefe(!wohin && min(...je) > 300, `auch hier Bäume auf beiden Seiten: ${je}`);
+  for (const q of BLICKE.filter((b) => b.muendung)) {
+    const { x, y, w } = q.fuss(W).fuss,
+      a = [x + 3 * Math.sin(w), y - 3 * Math.cos(w)];
+    pruefe(W.frei(x, y) && W.frei(...a, x, y) && W.wasserBei(x, y) <= 0 && !W.baeume.some((b) => hypot(b.x - x, b.y - y) < 9), `»${q.name}«: Der Platz zum Losgehen ist frei`); // prettier-ignore
+  }
+  const da = W.leute(40, false),
+    ruhe = W.leute(40, true);
+  pruefe(
+    da.length > 40 && da.every((m) => W.wasserBei(m.x, m.y) < F.HUEFTE),
+    `${da.length} Leute, niemand im tiefen Wasser`,
+  );
+  pruefe(
+    ruhe.length < da.length && ruhe.every((m) => m.geht),
+    'am Schabbat stehen dort weder Fischer noch Salzsammler',
+  );
+}
 
 // ---------- Verkehr ----------
 pruefe(Object.keys(V.FAHRZEUG).join() === 'bahn,bus,wagen,liefer,rad', 'Bahn, Bus, Wagen, Lieferwagen, Rad');
@@ -428,6 +513,74 @@ if (process.env.NUR !== 'rechnen') {
     pruefe(true, n + 'und wieder zurück auf die Karte');
     await p.close();
   };
+  /** Der Strom mit Knöpfen und eigenen Schritten; auf dem Telefon mit dem Finger. Hier mit Bewegung, damit man die Meile geht */
+  const strom = async (n, optionen, unten) => {
+    const p = await browser.newPage(optionen),
+      finger = !!optionen.hasTouch,
+      tippe = (l) => (finger ? l.tap() : l.click()),
+      knopf = (text) => tippe(p.locator('.kj-weiter button', { hasText: text })),
+      titel = (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent.startsWith(q), t),
+      ist = () => p.evaluate(async () => { const { geher, stand } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return { ...geher, ...stand }; }), // prettier-ignore
+      // Mitten in den Strom stellen und selbst weitergehen
+      stelle = (s, a) => p.evaluate(async ([q, b]) => { const Q = await import('/src/kuenftig/hebe.js'), { geher } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene, [x, y] = Q.amStrom(q, b, -1); Object.assign(geher, { x, y, w: Math.PI }); }, [s, a]), // prettier-ignore
+      meldung = (t) => p.waitForFunction((q) => { const e = document.querySelector('.kj-pegel'); return !e.hidden && e.textContent.includes(q); }, t); // prettier-ignore
+    p.setDefaultTimeout(90000);
+    p.on('pageerror', (e) => pruefe(false, n + e.message));
+    p.on('console', (m) => m.type() === 'error' && /shader|webgl|three/i.test(m.text()) && pruefe(false, n + m.text()));
+    if (!unten) {
+      await p.goto(URL_NEU + '?ansicht=kuenftig&ort=strom');
+      await p.waitForSelector('.kj[data-fertig]');
+      await knopf('zu Fuß folgen');
+      await titel('Der Strom beginnt');
+      pruefe((await ist()).zuFuss, n + 'am Anfang des Stroms steht man gleich zu Fuß');
+      await knopf('Tausend Ellen messen');
+      await titel('Tausend Ellen');
+      await meldung('Ellen von der Mauer');
+      await p.waitForFunction(async () => { const Q = await import('/src/kuenftig/hebe.js'), { geher } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return Math.abs(geher.x - Q.amStrom(1000, 0)[0]) < 1; }); // prettier-ignore
+      pruefe(true, n + 'die tausend Ellen geht man am Ufer entlang bis zum nächsten Halt');
+      await stelle(1000, 2);
+      const los = await p.locator('.kj-gang button', { hasText: 'Gehen' }).boundingBox();
+      await p.mouse.move(los.x + los.width / 2, los.y + los.height / 2);
+      await p.mouse.down();
+      await meldung('Knöcheln');
+      await p.mouse.up();
+      pruefe(true, n + 'ein paar Schritte hinein: Das Wasser reicht bis zu den Knöcheln');
+      await stelle(4000, 1);
+      await p.mouse.down();
+      await meldung('Weiter geht es nicht');
+      await p.mouse.up();
+      const { x, y } = await ist();
+      pruefe(H.stromtiefe(x, y) < F.HUEFTE, n + 'bei viertausend Ellen hält das Wasser auf');
+    } else {
+      await p.goto(URL_NEU + '?ansicht=kuenftig&ort=strom-schwimmen');
+      await p.waitForSelector('.kj[data-fertig]');
+      await knopf('Weiter');
+      await titel('Zurück am Ufer');
+      pruefe(true, n + 'zurück am Ufer: die Bäume');
+      await knopf('Weiter');
+      await titel('Hinab in die Arawa');
+      pruefe((await ist()).welt === 'land', n + 'die Karte zeigt den Weg hinab');
+      for (const [text, name] of [
+        ['An der Mündung', 'Der Strom kommt ins Meer'],
+        ['Zu den Fischern', 'Fischer und Netze'],
+        ['Salzlachen', 'Lachen für das Salz'],
+      ]) {
+        // prettier-ignore
+        await knopf(text);
+        await titel(name);
+        const s = await ist();
+        pruefe(s.welt === 'ort' && s.zuFuss, `${n}${name}: zu Fuß dort`);
+      }
+      await knopf('Zurück');
+      await titel('Fischer und Netze');
+      await knopf('En Gedi');
+      await titel('En Gedi: am Ufer');
+      pruefe(true, n + 'und weiter ans Ufer von En Gedi');
+    }
+    await p.close();
+  };
+  const PC = { viewport: { width: 1280, height: 800 } },
+    TELEFON = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
   // NUR=staedte lässt die beiden Teile zu Jerusalem weg
   const teile = [
     async () => {
@@ -569,12 +722,11 @@ if (process.env.NUR !== 'rechnen') {
   // Ohne Grafikkarte rechnet der Prozessor jedes Bild. Die Städte kommen darum nach den beiden Teilen zu Jerusalem an die
   // Reihe; zu dritt dauerte allein das Öffnen auf GitHub schon einmal länger als eine Minute.
   const [staedte, ...jerusalem] = teile;
-  if (!['staedte', 'karte'].includes(process.env.NUR)) await Promise.all(jerusalem.map((teil) => teil()));
-  if (process.env.NUR !== 'karte') await staedte();
-  await Promise.all([
-    karte('Karte PC: ', { viewport: { width: 1280, height: 800 } }),
-    karte('Karte Telefon: ', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }),
-  ]);
+  const nur = process.env.NUR;
+  if (!['staedte', 'karte', 'strom'].includes(nur)) await Promise.all(jerusalem.map((teil) => teil()));
+  if (!['karte', 'strom'].includes(nur)) await staedte();
+  if (nur !== 'strom') await Promise.all([karte('Karte PC: ', PC), karte('Karte Telefon: ', TELEFON)]);
+  if (!nur || nur === 'strom') await Promise.all([strom('Strom Telefon: ', TELEFON, false), strom('Strom PC: ', PC, true)]); // prettier-ignore
   await browser.close();
 }
 console.log(fehler.length ? `\n${fehler.length} Fehler` : '\nAlles in Ordnung');

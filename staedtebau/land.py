@@ -3,7 +3,7 @@
 Quellen: Höhen Copernicus GLO-90, Bodenbedeckung ESA WorldCover 2021. Kartenraum in Kilometern um den
 Berg des Hauses, x nach Osten, y nach Süden, wie in mikdash3d/src/kuenftig/land.js.
 
-  python -m staedtebau land      schreibt blaupause/data/land/{land.hoehe,nah.jpg,fern.jpg}
+  python -m staedtebau land      schreibt blaupause/data/land/{land.hoehe,nah.jpg,fern.jpg,muendung.hoehe}
 """
 from __future__ import annotations
 
@@ -105,10 +105,10 @@ def ausschnitt(a: dict, je_grad: int, aussen: dict | None = None) -> dict:
             "gitter": _lesen(hoch, je_grad, gx, gy, 1)}
 
 
-def lauf(z: np.ndarray, bx, by, ziel: np.ndarray) -> list[list[float]]:
+def lauf(z: np.ndarray, bx, by, ziel: np.ndarray, von=HAUS, grob=0.3, stellen=2) -> list[list[float]]:
     """Leichtester Weg des Wassers vom Haus zum Ziel: bergab umsonst, bergauf sehr teuer."""
     p = bx[1] - bx[0]
-    start = int(np.argmin(np.abs(by - HAUS[1]))), int(np.argmin(np.abs(bx - HAUS[0])))
+    start = int(np.argmin(np.abs(by - von[1]))), int(np.argmin(np.abs(bx - von[0])))
     beste, her, haufen = {start: 0.0}, {}, [(0.0, start)]
     while haufen:
         k, (i, j) = heapq.heappop(haufen)
@@ -120,7 +120,7 @@ def lauf(z: np.ndarray, bx, by, ziel: np.ndarray) -> list[list[float]]:
                 weg.append(her[weg[-1]])
             weg = weg[::-1]
             pkt = [[float(bx[s]), float(by[r])] for r, s in weg]
-            return [[round(v, 2) for v in q] for q in vereinfacht(pkt, 0.3)]
+            return [[round(v, stellen) for v in q] for q in vereinfacht(pkt, grob)]
         for di in (-1, 0, 1):
             for dj in (-1, 0, 1):
                 n = i + di, j + dj
@@ -176,5 +176,28 @@ def schreiben(wurzel: Path, log=print) -> None:
                       "tief": int(q.min()), "hoch": int(q.max())}
         _jpg(ziel / f"{name}.jpg", r["bild"], 80)
     (ziel / "land.hoehe").write_bytes(zlib.compress(json.dumps(kopf).encode() + b"\n" + b"".join(teile), 9))
+    muendung_schreiben(ziel, kopf["strom"]["ost"][-1])
     for p in sorted(ziel.iterdir()):
         log(f"[land] {p.name:<12} {p.stat().st_size // 1024} kB")
+
+
+def muendung_schreiben(ziel: Path, ort: list[float]) -> None:
+    """Gelände, wo der Strom das Salzmeer erreicht (Jecheskel 47,8-11), gepackt wie die .hoehe der Städte.
+    strom = leichtester Weg von Westen durch das feine Fenster zum Meer, Meter um die Mitte, y nach Süden."""
+    from . import config as C, gelaende, stadt
+    lon, lat = MITTE[0] + ort[0] / KX, MITTE[1] - ort[1] / KY
+    fein = gelaende.ausschnitt_um(lon, lat)
+    mx, my = fein.x0 + fein.breite * fein.pixel / 2, fein.y1 - fein.hoehe * fein.pixel / 2
+    grob = gelaende.Ausschnitt(C.EPSG, mx - 20125, my + 20125, 161, 161, 250.0)
+    dem, wc = gelaende.fenster_laden(fein)
+    z = gelaende.glaetten(dem, 2)[::2, ::2]
+    p = fein.pixel * 2
+    bx, by = (np.arange(n) * p + p / 2 - n * p / 2 for n in z.shape[::-1])
+    see = ((wc == 80) & (dem < float(dem.min()) + 8))[::2, ::2]   # nur das Meer, keine Teiche am Ufer
+    # Eintritt ist die tiefste Rinne am Westrand
+    rand = z[:, 0]
+    start = float(bx[0]), float(by[int(np.argmin(np.where(np.abs(by) < 1600, rand, 1e9)))])
+    weg = lauf(z, bx / 1000, by / 1000, see, (start[0] / 1000, start[1] / 1000), 0.03, 3)
+    kopf = {"lage": [fein.x0, fein.y0, mx - fein.x0, my - fein.y0], "lonlat": [round(lon, 5), round(lat, 5)],
+            "strom": [[round(x * 1000), round(y * 1000)] for x, y in weg]}
+    (ziel / "muendung.hoehe").write_bytes(stadt.hoehen_packen(kopf, fein, grob))

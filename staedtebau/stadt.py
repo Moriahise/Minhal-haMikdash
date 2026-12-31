@@ -158,27 +158,12 @@ def planen(ort: dict, wurzel: Path, osm_index=None, log=print) -> dict:
     return plan
 
 
-def hoehen_sichern(plan: dict, wurzel: Path, log=print) -> bool:
-    """Gelände für die begehbare 3D-Ansicht: <id>.hoehe. Fein 4,8 x 4,8 km mit 20 m, dazu die Umgebung
-    40 x 40 km mit 250 m. Aufbau: eine Zeile JSON, dann Differenzen als int16 (Zeilen von Norden nach Süden,
-    Dezimeter), alles mit zlib gepackt. Wird nur neu geschrieben, wenn das Planfenster ein anderes ist."""
+def hoehen_packen(kopf: dict, fein, grob) -> bytes:
+    """Gelände für die begehbare 3D-Ansicht. Fein 20 m, dazu die Umgebung mit 250 m. Aufbau: eine Zeile JSON, dann
+    Differenzen als int16 (Zeilen von Norden nach Süden, Dezimeter), alles mit zlib gepackt."""
     import zlib
     from scipy import ndimage as ndi
-    ziel = wurzel / "blaupause/data/staedte" / f"{plan['id']}.hoehe"
-    g = plan["georef"]
-    lage = [g["x0"], g["y0"], g["zentrum"][0], g["zentrum"][1]]
-    if ziel.exists():
-        try:
-            if json.loads(zlib.decompress(ziel.read_bytes()).split(b"\n", 1)[0])["lage"] == lage:
-                return False
-        except (ValueError, KeyError, zlib.error):
-            pass                        # unlesbar: neu schreiben
-    n = int(g["groesse_m"] / C.PIXEL_M)
-    fein = gelaende.Ausschnitt(C.EPSG, g["x0"], g["y0"] + g["groesse_m"], n, n)
-    mx, my = g["x0"] + g["zentrum"][0], g["y0"] + g["zentrum"][1]
-    grob = gelaende.Ausschnitt(C.EPSG, mx - 20125, my + 20125, 161, 161, 250.0)
-    kopf, teile = {"lage": lage}, []
-    pegel = None
+    teile, pegel = [], None
     for name, a, schritt in (("grob", grob, 1), ("fein", fein, 2)):
         dem, wc = gelaende.fenster_laden(a)
         wasser = wc == 80
@@ -199,8 +184,29 @@ def hoehen_sichern(plan: dict, wurzel: Path, log=print) -> bool:
         teile.append(d.astype("<i2").tobytes())
         kopf[name] = {"n": int(q.shape[0]), "schritt": a.pixel * schritt}
     kopf["wasser"] = pegel
-    roh = json.dumps(kopf).encode() + b"\n" + b"".join(teile)
-    ziel.write_bytes(zlib.compress(roh, 9))
+    return zlib.compress(json.dumps(kopf).encode() + b"\n" + b"".join(teile), 9)
+
+
+def hoehen_sichern(plan: dict, wurzel: Path, log=print) -> bool:
+    """<id>.hoehe zu einem Plan: 4,8 x 4,8 km fein, 40 x 40 km grob. Wird nur neu geschrieben, wenn das
+    Planfenster ein anderes ist."""
+    import zlib
+    ziel = wurzel / "blaupause/data/staedte" / f"{plan['id']}.hoehe"
+    g = plan["georef"]
+    lage = [g["x0"], g["y0"], g["zentrum"][0], g["zentrum"][1]]
+    if ziel.exists():
+        try:
+            if json.loads(zlib.decompress(ziel.read_bytes()).split(b"\n", 1)[0])["lage"] == lage:
+                return False
+        except (ValueError, KeyError, zlib.error):
+            pass                        # unlesbar: neu schreiben
+    n = int(g["groesse_m"] / C.PIXEL_M)
+    fein = gelaende.Ausschnitt(C.EPSG, g["x0"], g["y0"] + g["groesse_m"], n, n)
+    mx, my = g["x0"] + g["zentrum"][0], g["y0"] + g["zentrum"][1]
+    grob = gelaende.Ausschnitt(C.EPSG, mx - 20125, my + 20125, 161, 161, 250.0)
+    kopf = {"lage": lage}
+    ziel.write_bytes(hoehen_packen(kopf, fein, grob))
+    pegel = kopf["wasser"]
     log(f"[gelände] {plan['id']:<15} {ziel.stat().st_size // 1024} kB" + (f", Salzmeer bei {pegel} m" if pegel else ""))
     return True
 

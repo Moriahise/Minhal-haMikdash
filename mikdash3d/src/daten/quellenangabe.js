@@ -61,6 +61,7 @@ const TANACH = {
   Jeremiah: ['Jirmejahu'],
   Ezekiel: ['Jecheskel'],
   Hosea: ['Hoschea'],
+  Joel: ['Joel'],
   Amos: ['Amos'],
   Zechariah: ['Secharja'],
   Malachi: ['Maleachi'],
@@ -70,7 +71,7 @@ const TANACH = {
   Ecclesiastes: ['Kohelet'],
   'Song of Songs': ['Schir HaSchirim'],
   'I Chronicles': ['Divrei HaYamim I', 'I Diwrei HaJamim', 'I Chronik'],
-  'II Chronicles': ['Divrei HaYamim II', 'II Chronik'],
+  'II Chronicles': ['Divrei HaYamim II', 'II Diwrei HaJamim', 'II Chronik'],
 };
 // Was neben Mischna und Talmud steht; der Titel gilt bei Sefaria so, wie er hier steht.
 const BARAITA = {
@@ -78,6 +79,7 @@ const BARAITA = {
   'Tosefta Berakhot': ['Tosefta Berachot'],
   'Tosefta Menachot': ['Tosefta Menachot'],
   'Tosefta Pesachim': ['Tosefta Pessachim'],
+  'Tosefta Sukkah': ['Tosefta Sukka'],
   'Sifrei Devarim': ['Sifrei Devarim', 'Sifrei Dewarim'],
   'Sifrei Bamidbar': ['Sifrei Bamidbar'],
   'Kohelet Rabbah': ['Kohelet Rabba'],

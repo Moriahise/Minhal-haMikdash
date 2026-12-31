@@ -9,6 +9,7 @@ import { BLAUPAUSE, BLICKE, FUSS, MAUER, STUFE, VORGABEN } from '../../kuenftig/
 import { blickImOrt, punkteAusPlan } from '../../kuenftig/ortkarten.js';
 import { STAEDTE, STAMM_VON } from '../../kuenftig/land.js';
 import { HEBEBLICK, naheBei } from '../../kuenftig/landkarten.js';
+import { HALT, REICHT } from '../../kuenftig/stromkarten.js';
 import { FELD, VIERTEL, ausViertel, bauart, bilanz, RICHTWERTE } from '../../kuenftig/plan.js';
 
 const el = (art, klasse, text) => {
@@ -95,8 +96,11 @@ async function baue() {
   karte.append(kopf, weiter, inhalt);
   const gang = el('div', 'kj-gang');
   gang.hidden = true;
-  const warten = el('p', 'kj-warten', 'Die Stadt wird gebaut …');
-  wurzel.append(flaeche, leiste, gang, karte, warten);
+  const warten = el('p', 'kj-warten', 'Die Stadt wird gebaut …'),
+    pegel = el('p', 'kj-pegel'); // zu Fuß am Strom: wie weit das Wasser reicht
+  pegel.hidden = true;
+  pegel.setAttribute('role', 'status');
+  wurzel.append(flaeche, leiste, gang, karte, pegel, warten);
   document.body.append(wurzel);
 
   let weg = false;
@@ -127,13 +131,17 @@ async function baue() {
   function schreibe() {
     const b = blick(),
       fuss = szene.stand.zuFuss;
-    titel.textContent = fuss
-      ? szene.stand.dort
-        ? 'Zu Fuß: ' + (b.zuFuss ?? b.name)
-        : 'Zu Fuß durch die Stadt'
-      : b.name;
-    he.textContent = fuss ? '' : b.he;
-    weiter.replaceChildren(...(fuss ? [] : wege(b)));
+    titel.textContent =
+      fuss && !(b.gehen && szene.stand.dort)
+        ? szene.stand.dort
+          ? 'Zu Fuß: ' + (b.zuFuss ?? b.name)
+          : 'Zu Fuß durch die Stadt'
+        : b.name;
+    // Am Strom gehören Text und Knöpfe auch zu Fuß dazu: Man geht von Halt zu Halt
+    const halt = b.gehen && fuss && szene.stand.dort;
+    he.textContent = fuss && !halt ? '' : b.he;
+    weiter.replaceChildren(...(fuss && !halt ? [] : wege(b)));
+    if (!fuss) pegel.hidden = true;
     inhalt.replaceChildren(
       punktliste(
         fuss && !szene.stand.dort
@@ -149,14 +157,18 @@ async function baue() {
     inhalt.hidden = !offen;
     kopf.setAttribute('aria-expanded', offen);
     kopf.classList.toggle('kj-zu', !offen);
-    ortname.textContent = fuss ? 'Zu Fuß' : b.name;
+    ortname.textContent = halt ? (b.kurz ?? b.name) : fuss ? 'Zu Fuß' : b.name;
     flaeche.setAttribute('aria-label', `${titel.textContent}. ${b.unterzeile}`);
     gang.hidden = !fuss;
     // Die Bildmitte liegt neben dem Textfeld, nicht dahinter. Zu Fuß bleibt sie in der Mitte.
     const { width: kb, height: kh } = karte.getBoundingClientRect(),
       schmal = kb > innerWidth * 0.6;
     szene.ruecke(
-      fuss ? { links: 0, unten: 0 } : schmal ? { links: 0, unten: kh } : { links: offen ? kb : 0, unten: 0 },
+      fuss
+        ? { links: 0, unten: halt && schmal ? kh * 0.7 : 0 }
+        : schmal
+          ? { links: 0, unten: kh }
+          : { links: offen ? kb : 0, unten: 0 },
     );
   }
   /** Knöpfe, die von hier weiterführen */
@@ -201,6 +213,8 @@ async function baue() {
   }
   async function geh(id, sofort) {
     const b = BLICKE.find((q) => q.id === id) ?? BLICKE[0];
+    if (b.gehen) return amStrom(b, sofort);
+    szene.baeume(1);
     if (b.stadt) {
       const stadt = await hole(b);
       if (!stadt) return;
@@ -225,6 +239,36 @@ async function baue() {
     merke();
     schreibe();
   }
+  /** Halt am Strom: gleich zu Fuß. Vom letzten Halt geht es am Ufer entlang, »er maß tausend Ellen« (47:3) */
+  async function amStrom(b, sofort) {
+    const vorher = szene.stand.zuFuss && szene.stand.dort ? blick() : null;
+    let o;
+    if (b.muendung) {
+      const W = await hole(b, () => szene.lade('muendung'));
+      if (!W) return;
+      o = b.fuss(W);
+    } else {
+      auftrag++;
+      warten.remove();
+      o = { fuss: b.fuss };
+    }
+    wahl.blick = b.id;
+    // »Als ich zurückkam«: Erst dort stehen die Bäume; auf dem Hinweg sieht man die leeren Ufer
+    if (b.wuchs && vorher?.kahl) szene.baeume('waechst');
+    else szene.baeume(b.kahl ? 0 : 1);
+    if (sofort || !b.s || !vorher?.s || !szene.wandere(b.fuss, vorher.s, b.s)) szene.zeige(o, true);
+    szene.stand.dort = true;
+    merke();
+    schreibe();
+    flaeche.focus({ preventScroll: true });
+  }
+  szene.aussen.wasser = ({ reicht, ellen, misst, halt }) => {
+    const b = blick(),
+      text = halt ? HALT : misst ? `Ufer entlang: ${zahl(ellen)} Ellen von der Mauer` : REICHT[reicht];
+    pegel.textContent = text;
+    pegel.hidden = !text || !szene.stand.zuFuss || (misst && !b.gehen);
+    pegel.dataset.stufe = halt ? 'halt' : misst ? 'mass' : reicht;
+  };
   /** Von der Karte in eine Stadt: erst hinfliegen, dann die Stadt selbst */
   async function reise(id) {
     const s = STAEDTE.find((q) => q.id === id);
@@ -251,6 +295,8 @@ async function baue() {
   function zuFuss(dort) {
     const b = blick(),
       von = dort === true && b.fuss;
+    if (von && b.gehen) return amStrom(b, true);
+    szene.baeume(1);
     if (von && b.stadt) {
       const o = szene.ort;
       szene.zeige(blickImOrt(o, { ...von, a: von.a < 2 ? von.a * o.platz : von.a }, true));
@@ -329,13 +375,13 @@ async function baue() {
       knopf: ort,
       titel: 'Wohin?',
       inhalt: () => [
-        ...(blick().fuss ? [{ text: 'Hier zu Fuß weiter', unterzeile: blick().zuFuss ?? blick().name, gruppe: '', aktiv: szene.stand.zuFuss && szene.stand.dort, wahl: () => zuFuss(true) }] : []), // prettier-ignore
+        ...(blick().fuss && !blick().gehen ? [{ text: 'Hier zu Fuß weiter', unterzeile: blick().zuFuss ?? blick().name, gruppe: '', aktiv: szene.stand.zuFuss && szene.stand.dort, wahl: () => zuFuss(true) }] : []), // prettier-ignore
         { text: 'Zu Fuß durch die Stadt', unterzeile: 'Vom Platz in der Mitte aus', gruppe: '', aktiv: szene.stand.zuFuss && !szene.stand.dort, wahl: () => zuFuss(false) }, // prettier-ignore
         ...BLICKE.map((b) => ({
           text: b.name,
           unterzeile: b.unterzeile,
           gruppe: b.gruppe,
-          aktiv: !szene.stand.zuFuss && wahl.blick === b.id,
+          aktiv: wahl.blick === b.id && (!szene.stand.zuFuss || (!!b.gehen && !!szene.stand.dort)),
           wahl: () => geh(b.id),
         })),
       ],

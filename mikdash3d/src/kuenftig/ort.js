@@ -40,7 +40,7 @@ export async function entpacke(puffer) {
 }
 
 /** Ein Gitter mit Höhen; zwischen den Punkten gelten genau die Dreiecke, die auch gezeichnet werden */
-function gitter(n, schritt, x0, y0, h) {
+export function gitter(n, schritt, x0, y0, h) {
   return {
     n,
     schritt,
@@ -401,7 +401,19 @@ export function erzeugeOrt(plan, hoehe) {
           break;
         }
       }
+  // Fischer am Ufer, »von En Gedi bis En Eglajim« (Jecheskel 47:10): Sie stehen, wo das Trockene endet
+  const fischer = [];
+  if (ufer)
+    for (let i = 0; i < 9; i++) {
+      const b = (i - 4) * 31 + zufall(i + 0.2) * 12;
+      let a = -400;
+      const p = () => [ufer.x + a * cos(ufer.w) - b * sin(ufer.w), ufer.y + a * sin(ufer.w) + b * cos(ufer.w)];
+      while (a < 200 && boden(...p()) > pegel + 0.5) a += 2;
+      const [x, y] = p();
+      fischer.push({ x, y, h: boden(x, y), w: ufer.w, takt: zufall(i + 0.4) * 9, farbe: zufall(i + 7) });
+    }
   return {
+    fischer,
     id: plan.id,
     plan,
     art,
@@ -518,6 +530,9 @@ export function menschen(ort, t, x, y, r, schabbat) {
       }
     });
   });
+  // Am Schabbat ruhen Fischer und Netze
+  if (!schabbat)
+    for (const f of ort.fischer) if (hypot(f.x - x, f.y - y) < r) reihe.push({ ...f, geht: false, art: 'gross' });
   // Auf dem Platz und in den Parks spielen Kinder, Ältere sitzen auf den Bänken
   const plaetze = ort.bloecke.filter((b) => b.zone === 'park').map((b) => [...schwerpunkt(b.p), 1]);
   if (!ort.art) plaetze.push([0, 0, 2.2]);

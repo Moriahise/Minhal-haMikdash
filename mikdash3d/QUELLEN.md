@@ -887,6 +887,34 @@ Straßen, Häuser und Plätze stammen aus den Entwürfen der Blaupause, die Höh
 **Die übrigen vierzehn der ersten sechzehn** tragen je eine Stelle, an der ihr Name vorkommt. Umstritten oder ungeklärt ist die Lage von Scha’arajim und
 Ziklag. Kirjat Lachisch, Ir David ha-Negev und Neve Arava sind neu; für sie stehen Jirmejahu 33:13 und Jeschajahu 35:1.
 
+## Der Strom zu Fuß
+
+Ansicht `?ansicht=kuenftig&ort=strom-quelle` und neun weitere Halte. Texte in [`src/kuenftig/stromkarten.js`](src/kuenftig/stromkarten.js),
+Rechnung in [`src/kuenftig/fluss.js`](src/kuenftig/fluss.js), Gelände der Mündung in `blaupause/data/land/muendung.hoehe`.
+
+| Gezeigt                                                                 | Stelle                                                                      |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Das Wasser kommt schmal aus der Mauer, südlich vom Altar her            | Jecheskel 47:1–2; Raschi und Radak dort; Joma 77b–78a; Tosefta Sukka 3:3    |
+| Tausend Ellen, gemessen **außerhalb** der Mauer                         | Raschi 47:3                                                                 |
+| Knöchel, Knie, Hüften; danach nicht mehr zu durchschreiten              | Jecheskel 47:3–5; bei den Knöcheln nur der Fuß bedeckt: Metzudat David 47:3 |
+| Tiefer als bis zu den Hüften lässt einen die Ansicht nicht ins Wasser   | Joma 77b; Raschi 47:4                                                       |
+| Die vierten tausend Ellen geht man trocken am Ufer                      | Raschi 47:4                                                                 |
+| Kein Boot auf dem Strom, auch kein großes                               | Joma 77b; Tosefta Sukka 3:3, nach Jeschajahu 33:21                          |
+| Bäume erst auf dem Rückweg, auf beiden Seiten, alle mit essbarer Frucht | Jecheskel 47:7, 12; Raschi und Malbim 47:7                                  |
+| Der Strom teilt sich vor dem Meer                                       | Raschi 47:9                                                                 |
+| Fischer stehen am Wasser, Netze trocknen in der Sonne                   | Jecheskel 47:10; Metzudat David dort                                        |
+| Lachen, die salzig bleiben, abseits vom Strom                           | Jecheskel 47:11; Raschi und Metzudat David dort                             |
+
+- **Annahmen:** Breite und Tiefe in Zahlen (Mitte bei 1.000, 2.000, 3.000, 4.000 Ellen rund 0,24, 1, 2 und 5 Ellen); Form der Ufer;
+  Arten der Bäume (Ölbaum, Feige, Granatapfel, Dattelpalme) und ihr Abstand; Schilf; Lage der Mündung; Sandbänke; Zahl der Fischer,
+  Netze und Boote; Lage, Größe und Gerät der Salzlachen.
+- **Mehrere Meere:** Nach der Tosefta und Raschi 47:8 kommt der Strom auch in das Meer von Tiberias und in das große Meer. Zu Fuß
+  gezeigt ist nur die Mündung in das Salzmeer.
+- **En Eglajim:** Die Lage ist unbekannt. Die Quelle En Feschcha ist einer von mehreren
+  [Vorschlägen](https://www.openbible.info/geo/ancient/ad44943/eneglaim). Die Mündung hier folgt aus dem Gelände, nicht aus dem Ort.
+- **Schabbat:** Fischer, Salzsammler und Boote ruhen; Menschen gehen am Ufer spazieren.
+- **Gelände:** Copernicus GLO-30 und ESA WorldCover 2021, Nachweis im nächsten Abschnitt. Wasserstand des Salzmeers wie in den Daten.
+
 ## Relief, Grenzorte und Hauptstädte
 
 Karte des Landes, `?ansicht=kuenftig&ort=land`. Texte in [`src/kuenftig/landkarten.js`](src/kuenftig/landkarten.js), Daten in

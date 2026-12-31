@@ -13,6 +13,21 @@ import * as BAU from './bauten.js';
 import { baueLand, ladeLand } from './landbild.js';
 import * as ORT from './ort.js';
 import { baueOrt, ladeOrt } from './ortwelt.js';
+import { HUEFTE, reicht, wassertiefe } from './fluss.js';
+import {
+  baueMuendung,
+  bettform,
+  imBand,
+  belebe,
+  ladeMuendung,
+  meerform,
+  schilf,
+  schilforte,
+  uferkorn,
+  wasserform,
+  wasserstoff,
+  wurfnetze,
+} from './flussbau.js';
 import { imSchiloach } from '../mikdash/schiloach.js';
 
 const { sin, cos, min, max, abs, PI, hypot, floor } = Math,
@@ -339,6 +354,30 @@ function landschaft() {
   gipfel(f, H);
   return f.fertig();
 }
+const BERGTON = ['#b3b67c', '#c6bb8b', '#b5a27a', '#e6dcc0'].map(farbe);
+function bergton(x, y, steil) {
+  const [gras, trocken, fels, hof] = BERGTON,
+    k = 1 + sin(x * 0.004) * cos(y * 0.005) * 0.05,
+    u = weich(steil * 5),
+    g = max(abs(x - HAUS.x), abs(y - HAUS.y)) < HEILIG / 2 ? hof : gras.map((v, q) => v + (trocken[q] - v) * (0.5 + 0.5 * sin(x * 0.0031 + y * 0.0023))); // prettier-ignore
+  return g.map((v, q) => (v + (fels[q] - v) * u) * k);
+}
+/** Der Strom nach Osten liegt, so weit man an ihm entlanggeht, in einem eigenen feinen Band */
+const BAND0 = 8,
+  BANDENDE = 5390;
+function amStrom(x0, x1, y0, y1) {
+  const o = HAUS.x + HEILIG / 2;
+  if (x0 < o + BAND0 - 0.1 || x1 > o + BANDENDE + 0.1) return false;
+  return [x0, x1].every((x) => [y0, y1].every((y) => imBand(y - HEBE.strommitte(x - o, 1)[1], HEBE.strombreite(x - o, 1)))); // prettier-ignore
+}
+const STROMMASSE = {
+  stellen: [...Array.from({ length: 62 }, (_, i) => BAND0 + i * 8), ...Array.from({ length: 188 }, (_, i) => 510 + i * 26), BANDENDE], // prettier-ignore
+  lauf: (s) => [...HEBE.strommitte(s, 1), 0],
+  breite: (s) => HEBE.strombreite(s, 1),
+  tiefe: wassertiefe,
+  spiegel: (s) => HEBE.stromhoehe(s, 1),
+  boden,
+};
 /** Der Berg mit Tal, Ölberg und Schlucht: engmaschig und mit weichen Schatten; die Hochfläche selbst ist eben. */
 function gipfel(f, H) {
   const { FEIN } = HEBE,
@@ -350,9 +389,18 @@ function gipfel(f, H) {
       s.add(b);
       return [...s].sort((p, q) => p - q).filter((v, i, l) => !i || v - l[i - 1] > 0.5);
     },
-    X = reihe(FEIN.x0, FEIN.x1, [HAUS.x - A, HAUS.x + A, HAUS.x - 80, HAUS.x + 75, HAUS.x + 26, HAUS.x + 54]),
+    X = reihe(FEIN.x0, FEIN.x1, [
+      HAUS.x + H + BAND0,
+      HAUS.x + H + BANDENDE,
+      HAUS.x - A,
+      HAUS.x + A,
+      HAUS.x - 80,
+      HAUS.x + 75,
+      HAUS.x + 26,
+      HAUS.x + 54,
+    ]),
     Y = reihe(FEIN.y0, FEIN.y1, [HAUS.y - A, HAUS.y + A, HAUS.y + HEILIG / 2 + 56]),
-    [gras, trocken, fels, hof] = ['#b3b67c', '#c6bb8b', '#b5a27a', '#e6dcc0'].map(farbe),
+    [, trocken, , hof] = BERGTON,
     h = X.map((x) => Y.map((y) => boden(x, y))),
     n = X.map((x, i) =>
       Y.map((y, j) => {
@@ -367,12 +415,10 @@ function gipfel(f, H) {
     for (let j = 0; j < Y.length - 1; j++) {
       const [x, y] = [(X[i] + X[i + 1]) / 2, (Y[j] + Y[j + 1]) / 2];
       if (max(abs(x - HAUS.x), abs(y - HAUS.y)) < A) continue;
+      if (amStrom(X[i], X[i + 1], Y[j], Y[j + 1])) continue; // dort liegt das feine Band
       if (imSchiloach(X[i] + 1 - teich.x, Y[j] + 1 - teich.y) && imSchiloach(X[i + 1] - 1 - teich.x, Y[j + 1] - 1 - teich.y)) continue; // prettier-ignore
-      const steil = 1 - n[i][j][1],
-        k = 0.94 + hash(i, j * 3) * 0.1 + sin(x * 0.004) * cos(y * 0.005) * 0.05,
-        u = weich(steil * 5),
-        g = max(abs(x - HAUS.x), abs(y - HAUS.y)) < H ? hof : gras.map((v, q) => v + (trocken[q] - v) * (0.5 + 0.5 * sin(x * 0.0031 + y * 0.0023))), // prettier-ignore
-        t = g.map((v, q) => (v + (fels[q] - v) * u) * k),
+      const k = 0.94 + hash(i, j * 3) * 0.1,
+        t = bergton(x, y, 1 - n[i][j][1]).map((v) => v * k),
         p = (a, b) => [X[a], Y[b], h[a][b]];
       f.viereck(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), t, undefined, [n[i][j + 1], n[i + 1][j + 1], n[i + 1][j], n[i][j]]); // prettier-ignore
     }
@@ -398,13 +444,13 @@ function strom() {
     t = farbe('#4f9ec4'),
     // Vom Haus bis zur Mauer nur ein schmaler Lauf, »wie aus dem Mund eines Kruges« (47:2; Joma 77b)
     q = (x0, x1, y0, y1, h) => wasser.viereck([x0, y1, h], [x1, y1, h], [x1, y0, h], [x0, y0, h], t);
-  q(HAUS.x + 178, HAUS.x + HEILIG / 2 + 8, HAUS.y + 248.5, HAUS.y + 251.5, HEBE.GIPFEL - 9.7);
+  q(HAUS.x + 178, HAUS.x + HEILIG / 2 + 1, HAUS.y + 248.5, HAUS.y + 251.5, HEBE.GIPFEL - 9.7);
   q(HAUS.x + 178, HAUS.x + 181, HAUS.y - 40, HAUS.y + 248.5, HEBE.GIPFEL - 9.6);
   for (const seite of [1, -1]) {
-    let s = 0;
+    let s = seite > 0 ? BANDENDE - 6 : 0; // davor: das feine Band
     const stelle = (a) => [...HEBE.strommitte(a, seite), HEBE.stromhoehe(a, seite)];
     while (s < HEBE.STROMLAENGE - 1300) {
-      const b = s + (s < 4000 ? 40 : 650),
+      const b = s + (s < 4000 ? 40 : s < 9000 ? 160 : 650),
         [p, r] = [stelle(s), stelle(b)],
         [w, z] = [HEBE.strombreite(s, seite), HEBE.strombreite(b, seite)];
       const e = [[p[0], p[1] + w, p[2]], [r[0], r[1] + z, r[2]], [r[0], r[1] - z, r[2]], [p[0], p[1] - w, p[2]]]; // prettier-ignore
@@ -414,8 +460,9 @@ function strom() {
     // »am Ufer sehr viele Bäume, hüben und drüben« (47:7)
     for (let i = 1; i < 88; i++)
       for (let k = 0; k < 22; k++) {
-        const a = (i + hash(i, k * seite)) * 1300,
-          [x, y] = HEBE.strommitte(a, seite),
+        const a = (i + hash(i, k * seite)) * 1300;
+        if (seite > 0 && a < 5300) continue; // dort stehen einzelne Fruchtbäume
+        const [x, y] = HEBE.strommitte(a, seite),
           ab = (k % 2 ? 1 : -1) * (HEBE.strombreite(a, seite) + 40 + hash(k, i) * 420);
         if (HEBE.BRUECKEN.some((b) => abs(b.x - x) < 60) || (a < 1900 && abs(y + ab - HEBE.ACHSE) < 160)) continue; // Brücken, Übergang und Stätte bleiben frei
         baeume.push([x, y + ab, 30 + hash(i, k + 3) * 34]);
@@ -743,6 +790,33 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     P0 = new THREE.Vector3(),
     oelbaeume = pflanze(oelform, wasser.oelbaeume);
   pflanze(baumform, wasser.baeume);
+  // Der Strom nach Osten, an dem man zu Fuß entlanggeht: Bett, Wasser und beidseits Bäume (47:3–7)
+  const wellen = ladeTextur('wasser_normal'),
+    flussnass = merke(wasserstoff(wellen)),
+    seenass = merke(wasserstoff(wellen, { lauf: 0.15, seicht: '#7fbfb6', tief: '#1b6384' })), // das Salzmeer vor den Städten
+    ufergrund = stoff();
+  ufergrund.onBeforeCompile = uferkorn(ladeTextur('boden_farbe'));
+  {
+    const bett = new THREE.Mesh(merke(bettform({ ...STROMMASSE, ton: (x, y) => bergton(x, y, 1 - neigung(x, y, 12)[1]) })), ufergrund), // prettier-ignore
+      flaeche = new THREE.Mesh(merke(wasserform(STROMMASSE)), flussnass);
+    bett.receiveShadow = true;
+    flaeche.renderOrder = 2;
+    // Öffnung in der Stützmauer, aus der es hervorkommt
+    const f = new Form(),
+      [x, y] = [HAUS.x + HEILIG / 2 + HEBE.MAUER.dick, HEBE.strommitte(0, 1)[1]],
+      h = HEBE.stromhoehe(6, 1),
+      [stein, dunkel] = ['#e8d9b4', '#2b2a24'].map(farbe);
+    f.quader({ x: x + 1.2, y, l: 1.4, t: 3.6 }, h - 1.5, h + 2.6, dunkel);
+    for (const s of [-1, 1]) f.quader({ x: x + 1.4, y: y + s * 2.4, l: 2.8, t: 1.2 }, h - 1.5, h + 2.6, stein);
+    f.quader({ x: x + 1.4, y, l: 2.8, t: 6 }, h + 2.6, h + 3.8, stein);
+    const rohr = schilforte({ von: 90, bis: 5200, schritt: 7, ...STROMMASSE });
+    stadt.add(bett, flaeche, new THREE.Mesh(merke(f.fertig()), stoff()), schilf(rohr, stoff({ side: THREE.DoubleSide }), merke)); // prettier-ignore
+  }
+  const uferfern = pflanze(
+    baumform,
+    HEBE.UFERBAEUME.map((q) => [q.x, q.y, 17 * q.g]),
+  ); // aus der Höhe
+  let wuchs = 1; // 0 … 1: »Als ich zurückkam, siehe, am Ufer des Stroms sehr viele Bäume« (47:7)
 
   // Die Hebe: Berg mit Mauer, Haus, Schiloach, Übergang und Stätte; Straßen, Hallen, Felder
   const hausstein = stoff(),
@@ -799,6 +873,12 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     }
     return blattstoff.get(name);
   }
+  const pflanzformen = new Map();
+  const formVon = (art, stufe) => {
+    const k = art * 3 + stufe;
+    if (!pflanzformen.has(k)) pflanzformen.set(k, pflanzform(art, stufe).map(merke));
+    return pflanzformen.get(k);
+  };
   const holz = stoff({ side: THREE.DoubleSide });
   // Mauerverband, Travertin, Glas und Schattenfugen im lokalen Maßstab der Höfe.
   const hofstoff = stoff({ side: THREE.DoubleSide }),
@@ -849,7 +929,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       schritt = h > 360 ? 110 : 32;
     const A = Math.round(x / schritt) * schritt,
       B = Math.round(y / schritt) * schritt;
-    const schluessel = h > 14000 ? 'fern' : A + '|' + B + '|' + (h > 360) + '|' + (h > 580) + '|' + hoch;
+    uferfern.visible = hoch && wuchs === 1;
+    const schluessel = h > 14000 ? 'fern' : wuchs + '|' + A + '|' + B + '|' + (h > 360) + '|' + (h > 580) + '|' + hoch;
     if (letzteFlur === schluessel) return;
     letzteFlur = schluessel;
     lichtneu = true;
@@ -902,6 +983,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
             pflanze(id === 'dattelhain' ? 7 : i % 2 ? 6 : 4, a + s * 71, b + 17 * i - 54, 1, i, true);
       }
     }
+    if (wuchs && hypot(A - HAUS.x - 3000, B - HAUS.y) < 9000)
+      for (const q of HEBE.UFERBAEUME) pflanze(q.art, q.x, q.y, q.g * wuchs, q.dreh, true);
     const aussen = klein ? 680 : 1030;
     for (let i = floor((A - aussen) / 22); i <= (A + aussen) / 22; i++)
       for (let j = floor((B - aussen) / 22); j <= (B + aussen) / 22; j++) {
@@ -948,7 +1031,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         stufe = k % 3;
       let netze = bestand.get(k);
       if (!netze || netze[0].instanceMatrix.count < liste.length) {
-        const formen = netze ? netze.map((m) => m.geometry) : pflanzform(art, stufe).map(merke);
+        const formen = formVon(art, stufe);
         if (netze)
           for (const m of netze) {
             m.removeFromParent();
@@ -1181,15 +1264,20 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     (welt === 'ort' ? ortwelt : stadt).add(...unterwegs);
     grund = welt === 'ort' ? hier.ort.boden : boden;
   }
+  const sonnenseite = new THREE.Vector3();
+  /** Die Mündung des Stroms ist keine Stadt: Dort sind nur die Leute am Wasser */
+  const hierSind = () => stand.welt === 'ort' && !!hier.ort.leute;
   let gezaehlt = { fahrzeuge: 0, menschen: 0 };
   function bevoelkere(t, x, y, belebt) {
     const zahl = Object.fromEntries(Object.keys(wagen).map((a) => [a, 0]));
     if (belebt && !stand.schabbat)
-      for (const f of stand.welt === 'ort'
-        ? ORT.fahrende(hier.ort, t, x, y, 1700)
-        : max(abs(x), abs(y)) < HALB + 2000
-          ? fahrende(t, x, y, 1500)
-          : HEBE.wegfahrt(t, x, y, 1500))
+      for (const f of hierSind()
+        ? []
+        : stand.welt === 'ort'
+          ? ORT.fahrende(hier.ort, t, x, y, 1700)
+          : max(abs(x), abs(y)) < HALB + 2000
+            ? fahrende(t, x, y, 1500)
+            : HEBE.wegfahrt(t, x, y, 1500))
         // prettier-ignore
         if (zahl[f.art] < 160) setze(wagen[f.art], zahl[f.art]++, f.x, f.y, f.h ?? 0.1, f.w, 1, f.steil);
     for (const a in wagen) {
@@ -1208,7 +1296,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     };
     kuh.visible = false;
     if (belebt && stand.welt === 'ort')
-      for (const m of ORT.menschen(hier.ort, t, x, y, 690, stand.schabbat)) steht(m, m.h);
+      for (const m of hierSind() ? hier.ort.leute(t, stand.schabbat) : ORT.menschen(hier.ort, t, x, y, 690, stand.schabbat)) steht(m, m.h); // prettier-ignore
     else if (belebt) {
       for (const i of nahe.keys()) {
         const v = ALLE[i];
@@ -1314,6 +1402,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   const blick = { x: 0, y: 0, h: 0, d: 30000, az: 0.35, el: 0.75 }, // Blickpunkt, Abstand, Richtung (0 = nach Norden)
     geher = { x: 0, y: 260, w: 0, neigung: 0.02, vor: 0, seit: 0 };
   let [offen, laeuft, flug, lichtneu, alt, zeit, schatten] = [true, true, null, true, 0, 0, [1e9, 0, 0]];
+  let [waechst, schrittzeit, wanderung, amWasser] = [true, 0, null, '0'];
   let [breite, hoehe] = [1, 1],
     gezeigt = null, // die Stadt, die zuletzt im Bild war
     ladung = 0;
@@ -1402,8 +1491,46 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     if (frei(g.x + dx, g.y + dy)) ((g.x += dx), (g.y += dy));
     else if (frei(g.x + dx, g.y)) g.x += dx;
     else if (frei(g.x, g.y + dy)) g.y += dy;
+    // Weiter hinein geht es nicht: Das Wasser stünde über den Hüften
+    const voraus = [g.x + dx * 3, g.y + dy * 3],
+      tief =
+        stand.welt === 'ort' ? hier.ort.wasserBei?.(...voraus) : stand.welt === 'stadt' && HEBE.stromtiefe(...voraus);
+    if (tief >= HUEFTE) gehemmt = zeit + 2.5;
     offen = true;
   }
+  /** Tausend Ellen am Ufer entlang: der Weg vom letzten Halt zum nächsten, dabei zählt die Meile mit */
+  function wandere(dt) {
+    const w = wanderung;
+    w.t = min(1, w.t + dt / w.dauer);
+    const k = weich(w.t),
+      s = w.s0 + (w.s1 - w.s0) * k,
+      [x, y] = HEBE.amStrom(s, 9),
+      ein = weich(w.t * 9), // vom Platz ans Ufer
+      aus = weich((w.t - 0.92) / 0.08), // und am Ende zum Halt
+      m = (a, b, u) => a + (b - a) * u;
+    geher.x = m(m(w.von.x, x, ein), w.nach.x, aus);
+    geher.y = m(m(w.von.y, y, ein), w.nach.y, aus);
+    const richtung = w.s1 > w.s0 ? PI / 2 : -PI / 2,
+      dreh = (a, b, u) => a + (((((b - a + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI) * u;
+    geher.w = dreh(dreh(w.von.w, richtung, ein), w.nach.w, aus);
+    geher.neigung = m(m(w.von.neigung, -0.04, ein), w.nach.neigung ?? 0.02, aus);
+    offen = true;
+    if (w.t === 1) wanderung = null;
+  }
+  /** Sagt der Oberfläche, wie weit einem das Wasser reicht und wie viele Ellen gemessen sind; nur, wenn sich etwas ändert */
+  let gehemmt = 0;
+  function melde() {
+    const { x, y } = geher,
+      amLauf = stand.welt === 'stadt' && x > HAUS.x + HEILIG / 2 && hypot(x - HAUS.x - 3000, y - HAUS.y) < 5000,
+      tief = stand.welt === 'ort' ? (hier.ort.wasserBei?.(x, y) ?? 0) : amLauf ? HEBE.stromtiefe(x, y) : 0,
+      ellen = amLauf ? Math.round((x - HAUS.x - HEILIG / 2) / 10) * 10 : null,
+      m = { reicht: reicht(tief), ellen, misst: !!wanderung, halt: gehemmt > zeit },
+      k = JSON.stringify(m);
+    if (k === amWasser) return;
+    amWasser = k;
+    aussen.wasser?.(m);
+  }
+  const aussen = {}; // was die Oberfläche hören will: wasser(m)
   function bild(ms) {
     if (!laeuft) return;
     requestAnimationFrame(bild);
@@ -1420,11 +1547,16 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       if (flug.t === 1) flug = null;
       offen = true;
     }
-    if (stand.zuFuss) gehe(dt);
+    if (stand.zuFuss) {
+      if (wanderung) wandere(min(0.5, takt));
+      else gehe(dt);
+      melde();
+    }
     const [mx, my, hoch] = mitte(),
       belebt = stand.welt !== 'land' && hoch < 1700 && !document.hidden;
     if (!offen && !belebt) return;
     zeit += dt;
+    schrittzeit = min(0.5, takt);
     offen = false;
     male(mx, my, hoch, belebt);
   }
@@ -1438,6 +1570,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       return;
     }
     if (stand.welt === 'ort') {
+      belebe(seenass, ruhig ? 40 : zeit, wetter());
+      if (hier.bewege?.(ruhig ? 40 : zeit, mx, my, wetter())) lichtneu = true;
       schattenwurf(mx, my, hoch);
       bevoelkere(ruhig ? 40 : zeit, mx, my, belebt);
       hier.beschilder(kamera.position, stand.zuFuss);
@@ -1450,7 +1584,13 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     }
     zeigeFerne();
     zeigeBerg(kamera.position.x, kamera.position.z);
+    if (waechst && wuchs < 1) {
+      // Auf langsamen Geräten in größeren Schritten; ohne Bewegung sofort
+      wuchs = ruhig ? 1 : min(1, wuchs + max(0.04, schrittzeit / 4));
+      offen = lichtneu = true;
+    }
     zeigeFelder(mx, my, hoch);
+    belebe(flussnass, ruhig ? 40 : zeit, wetter());
     wegeFern.visible = hoch > 3400;
     wegeFern.material.opacity = min(0.63, max(0, (hoch - 3400) / 13000));
     schattenwurf(mx, my, hoch);
@@ -1462,6 +1602,13 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       s.visible = bis ? fern < (stand.zuFuss ? min(bis, 2600) : bis) && fern > bis * 0.04 : tor ? hoch < 60000 && fern < (stand.zuFuss ? 2500 : 90000) : hoch > 25000; // prettier-ignore
     }
     maler.render(stadt, kamera);
+  }
+  /** Was das Wasser vom Himmel wissen muss */
+  const himmelton = new THREE.Color();
+  function wetter() {
+    himmelton.set(stand.nacht ? '#26365c' : '#9cc3dc');
+    sonnenseite.copy(sonne.position).sub(sonne.target.position).normalize();
+    return { schabbat: stand.schabbat, zuFuss: stand.zuFuss, himmel: himmelton, licht: stand.nacht ? 0.34 : 1, sonne: sonnenseite }; // prettier-ignore
   }
   function miss() {
     [breite, hoehe] = [canvas.clientWidth || 1, canvas.clientHeight || 1];
@@ -1487,6 +1634,23 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     blick,
     geher,
     miss,
+    aussen,
+    /**
+     * Zu Fuß am Strom vom jetzigen Platz zu einem Halt: { x, y, w } bei s Ellen. Wer nicht am Strom steht oder keine
+     * Bewegung wünscht, ist sofort dort.
+     */
+    wandere(nach, s0, s1) {
+      if (ruhig || !stand.zuFuss || stand.welt !== 'stadt') return false;
+      Object.assign(geher, { vor: 0, seit: 0 });
+      wanderung = { von: { ...geher }, nach, s0, s1, t: 0, dauer: 2 + abs(s1 - s0) / 170 };
+      return true;
+    },
+    /** Bäume am Oberlauf: 0 = noch keine; 'waechst' = sie wachsen jetzt heran; 1 = sie stehen */
+    baeume(art) {
+      if (art === 'waechst') [wuchs, waechst] = [0, true];
+      else [wuchs, waechst] = [art, !!art];
+      lichtneu = offen = true;
+    },
     /** Schalter umlegen: { schabbat, nacht, mauer, grenzen, staedte } */
     schalte(neu) {
       Object.assign(stand, neu);
@@ -1502,7 +1666,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     async lade(id) {
       const nr = ++ladung;
       if (hier?.ort.id === id) return hier.ort;
-      const ort = await ladeOrt(id);
+      const ort = await (id === 'muendung' ? ladeMuendung() : ladeOrt(id));
       // Wer inzwischen eine andere Stadt gewählt hat, bekommt nur diese
       if (!laeuft || nr !== ladung || hier?.ort.id === id) return ort;
       if (stand.welt === 'ort') {
@@ -1511,7 +1675,15 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         zieheUm('stadt');
       }
       hier?.entferne();
-      hier = baueOrt(ort, { stoff, waende, lampen: lampenstoff, klein });
+      hier = id === 'muendung' ? baueMuendung(ort, { stoff, wellen, krume: ladeTextur('boden_farbe'), klein, pflanzen: (art, stufe) => formVon(art, stufe).map((g, i) => [g, i ? laub(art) : holz]) }) : baueOrt(ort, { stoff, waende, lampen: lampenstoff, klein, meer: { stoff: seenass, form: meerform } }); // prettier-ignore
+      if (ort.fischer?.length) {
+        const weg = [],
+          netze = wurfnetze(ort.fischer, () => ort.pegel, (g) => (weg.push(g), g)); // prettier-ignore
+        hier.gruppe.add(netze.gruppe);
+        hier.bewege = (t, x, y, { schabbat }) => void netze.bewege(t, schabbat);
+        const { entferne } = hier;
+        hier.entferne = () => (weg.forEach((g) => g.dispose()), entferne());
+      }
       ortwelt.add(hier.gruppe);
       return ort;
     },
@@ -1540,6 +1712,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     /** Zu einem Blick: { welt, x, y, h, d, az, el } oder { welt, fuss: { x, y, w } }; a und b statt x und y: an der Hauptachse */
     zeige(b, sofort = ruhig) {
       const welt = b.welt ?? 'stadt';
+      wanderung = null;
       if (b.fuss) Object.assign(geher, { vor: 0, seit: 0, neigung: 0.04 }, b.fuss);
       const weiter = welt === stand.welt && !stand.zuFuss && !b.fuss && gezeigt === (welt === 'ort' ? hier : null);
       zieheUm(welt);
@@ -1594,6 +1767,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       offen = true;
     },
     geh(vor, seit = 0) {
+      if ((vor || seit) && wanderung) wanderung = null; // wer selbst geht, bleibt, wo er ist
       Object.assign(geher, { vor, seit });
       offen = true;
     },
