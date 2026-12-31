@@ -1,6 +1,6 @@
 // Die Städte der Blaupause im Menü und was bei ihnen zu lesen ist. Zahlen kommen aus dem Entwurf selbst.
 // a = Ellen von der Mitte zur großen Straße hin, b = quer dazu; dreh = Grad neben dem Blick zur Mitte.
-import { STAEDTE } from './land.js';
+import { STAEDTE, STAMM_VON } from './land.js';
 
 const GRUPPE = 'Städte im Land';
 /** Rechnet einen Blick, der an der Hauptachse der Stadt hängt, in Stadtkoordinaten um */
@@ -31,6 +31,8 @@ export function punkteAusPlan(ort) {
 }
 const UMZUG = ['prophet', '»In den Städten des Berglands, der Schefela und des Negev … ziehen wieder Herden vorüber.«', 'Jirmejahu 33:13']; // prettier-ignore
 const HOCH = ['weise', 'Die Synagoge steht an der höchsten Stelle und überragt alle Häuser.', 'Rambam Tefilla 11:2; Schulchan Aruch Orach Chajim 150:2']; // prettier-ignore
+
+const AUSLAND = (wo) => ['annahme', `Dieser Ort liegt heute ${wo}. Der Entwurf folgt nur den Grenzen der Weissagung und sagt nichts über heutige Staaten oder Eigentum.`]; // prettier-ignore
 
 // prettier-ignore
 const TEXTE = {
@@ -68,6 +70,53 @@ const TEXTE = {
     ['prophet', '»Freuen sollen sich Wüste und Öde, die Arava juble und blühe.«', 'Jeschajahu 35:1'],
     ['annahme', 'Eine neue Stadt; der Name ist ein Arbeitstitel.'],
   ]],
+  lewo_chamat: ['לְבוֹא חֲמָת', 'Bei den Quellen des Orontes', [
+    ['schrift', 'David versammelte ganz Israel bis nach Lewo Chamat, um die Lade zu holen.', 'I Diwrei HaJamim 13:5'],
+    ['vers', 'Ein Ort der Nordgrenze.', 'Jecheskel 47:20; 48:1'],
+    ['karte', 'Der alte Ort wird meist bei Labweh gesucht. Ganz sicher ist das nicht.', 'Encyclopaedia Judaica', 'https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/lebo-hamath'],
+    AUSLAND('im Libanon'),
+  ]],
+  berotai: ['בֵּרֹתַי', 'Am Rand der Bekaa', [
+    ['prophet', 'Aus Berotai brachte König David sehr viel Erz.', 'II Schmuel 8:8'],
+    ['vers', 'Berota steht auch in der Liste der Nordgrenze.', 'Jecheskel 47:16'],
+    ['annahme', 'Die Lage bei Brital ist nur ein Vorschlag nach dem ähnlichen Namen.'],
+    AUSLAND('im Libanon'),
+  ]],
+  neu_naftali: ['עִיר נַפְתָּלִי', 'Neu, über der südlichen Bekaa', [
+    UMZUG,
+    ['karte', 'Unten in der Ebene liegt Kamid el-Loz. Ausgegraben sind dort Paläste und Tempel der alten Stadt Kumidi. In der Schrift kommt sie nicht vor.', 'LMU München, Kamid el-Loz', 'https://www.pekuli.vfp-archaeologie.lmu.de/the-site/index.html'],
+    ['annahme', 'Eine neue Stadt; der Name ist ein Arbeitstitel.'],
+    AUSLAND('im Libanon'),
+  ]],
+  awel_bet_maacha: ['אָבֵל בֵּית מַעֲכָה', 'Über der Hule-Ebene', [
+    ['prophet', 'Eine kluge Frau rettete die Stadt vor Joaw. Sie nannte sie »eine Stadt und Mutter in Israel«.', 'II Schmuel 20:16–22'],
+    ['karte', 'Der Hügel wird seit 2013 ausgegraben. Gefunden wurden auch Schichten aus der Zeit der ersten Könige.', 'Hebräische Universität Jerusalem', 'https://archaeology.huji.ac.il/node/97324'],
+  ]],
+  chazor: ['חָצוֹר', 'Am Hang über der Hule-Ebene', [
+    ['prophet', '»Chazor war früher das Haupt all dieser Königreiche.«', 'Jehoschua 11:10'],
+    ['prophet', 'König Schlomo baute Chazor aus.', 'I Melachim 9:15'],
+    ['annahme', 'Der alte Hügel mit den Grabungen bleibt frei. Die neue Stadt liegt südlich davon.'],
+  ]],
+  jisreel: ['יִזְרְעֶאל', 'In der großen Ebene', [
+    ['prophet', '»Die Erde antwortet mit Korn, Most und Öl, und sie antworten Jisreel.«', 'Hoschea 2:24'],
+    ['prophet', 'An der Quelle bei Jisreel lagerte Israel vor der letzten Schlacht Schauls.', 'I Schmuel 29:1'],
+    ['karte', 'Auf dem alten Hügel fand man eine große befestigte Anlage der Königszeit. Ihr genaues Alter ist umstritten.', 'Tel Jezreel, Überblick der Grabungen', 'https://en.wikipedia.org/wiki/Tel_Jezreel'],
+  ]],
+  ramot_negev: ['רָמוֹת נֶגֶב', 'Neu, im Sand des Negev', [
+    ['prophet', 'David schickte den Ältesten von Ramot Negev einen Teil der Beute.', 'I Schmuel 30:26–27'],
+    ['tora', 'In dieser Gegend wird auch der Brunnen Rechowot gesucht: »Nun hat uns der Ewige Raum geschaffen.«', 'Bereschit 26:22'],
+    ['annahme', 'Wo der alte Ort lag, ist unbekannt; der Name ist ein Arbeitstitel.'],
+  ]],
+  jerachmeel: ['עִיר הַיְּרַחְמְאֵלִי', 'Neu, im mittleren Negev', [
+    ['prophet', 'Auch die Städte der Jerachmeeli bekamen von David einen Teil der Beute.', 'I Schmuel 30:29'],
+    ['annahme', 'Dass sie hier lagen, legt nur der ähnliche Name Jerucham nahe. Der Name der Stadt ist ein Arbeitstitel.'],
+  ]],
+  kadesch: ['קָדֵשׁ בַּרְנֵעַ', 'An der Südgrenze', [
+    ['tora', 'In Kadesch lagerte Israel in der Wüste. Dort kam Wasser aus dem Felsen.', 'Bamidbar 20:1–11'],
+    ['vers', 'Bis zu den Wassern von Meriwat Kadesch reicht die Grenze von Gad.', 'Jecheskel 48:28'],
+    ['karte', 'Am Tell el-Qudeirat wurden Festungen der Königszeit ausgegraben. Die meisten Forscher halten ihn für Kadesch Barnea.', 'Biblical Archaeology Society', 'https://www.biblicalarchaeology.org/daily/biblical-sites-places/biblical-archaeology-places/wilderness-wanderings-where-is-kadesh/'],
+    AUSLAND('in Ägypten, auf dem Sinai'),
+  ]],
 };
 const JERICHO = [
   ['tora', '»Die Ebene von Jericho, die Palmenstadt.«', 'Dewarim 34:3'],
@@ -92,7 +141,7 @@ const allgemein = Object.entries(TEXTE).map(([id, [he, unterzeile, punkte]]) => 
   gruppe: GRUPPE,
   name: NAME[id],
   he,
-  unterzeile,
+  unterzeile: STAMM_VON[id] ? `Hauptstadt von ${STAMM_VON[id]} · ${unterzeile}` : unterzeile,
   ort: { el: 27, dreh: 24 },
   fuss: { a: 0.75 }, // Anteil des Platzhalbmessers: am Rand des Platzes, Blick zur Mitte
   punkte,

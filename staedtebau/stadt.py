@@ -96,6 +96,9 @@ def standort_suchen(such: dict, osm_index=None) -> tuple[float, float, dict]:
 def planen(ort: dict, wurzel: Path, osm_index=None, log=print) -> dict:
     """Erzeugt Plan und Bilder für einen Ort und schreibt sie nach blaupause/data/staedte/."""
     from prospektion.png import schreibe_png
+    if osm_index is not None and "osm" in ort:
+        from prospektion import osm
+        osm_index = osm.mit_ausland(osm_index, ort["osm"], ort["lon"], ort["lat"], wurzel / ".cache/osm")
     davidisch = "antik" in ort
     suche = None
     if davidisch:

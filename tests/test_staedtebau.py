@@ -196,10 +196,12 @@ def test_veroeffentlichte_entwuerfe_haben_hoehen_und_verschonen_die_alten_staett
     assert set(C.GRUENDUNGSFOLGE) == set(welt["uebersicht"]) and {"jericho", "massada"} <= set(welt["uebersicht"])
     for oid in C.GRUENDUNGSFOLGE:
         assert (daten / "staedte" / f"{oid}.hoehe").stat().st_size > 10000, oid
-    for oid in ("jericho", "massada"):
-        p = json.loads((daten / "staedte" / f"{oid}.json").read_text("utf-8"))
-        (l0, b0), (l1, b1) = p["georef"]["zentrum_lonlat"], p["antik_lonlat"]
-        antik = (l1 - l0) * 111_320 * np.cos(np.radians(b0)), (b0 - b1) * 110_900
-        mx, my = p["georef"]["zentrum"]
-        nah = min(np.hypot(x - mx - antik[0], y - my - antik[1]) for x, y, *_ in p["gebaeude"])
-        assert p["hinweis"] and nah > next(o for o in C.DAVIDISCH if o["id"] == oid)["kern_m"] + C.DENKMAL_PUFFER_M, oid
+    from rasterio.warp import transform
+    for o in C.DAVIDISCH:
+        p = json.loads((daten / "staedte" / f"{o['id']}.json").read_text("utf-8"))
+        g = p["georef"]
+        x, y = (v[0] for v in transform("EPSG:4326", f"EPSG:{g['epsg']}", [o["lon"]], [o["lat"]]))
+        nah = min(np.hypot(hx - x + g["x0"], hy - y + g["y0"]) for hx, hy, *_ in p["gebaeude"])
+        assert nah > o["kern_m"] + C.DENKMAL_PUFFER_M - C.PIXEL_M, o["id"]
+        assert p["hinweis"] or o["id"] not in ("jericho", "massada"), o["id"]
+    assert set(C.HAUPTSTAEDTE.values()) <= set(C.GRUENDUNGSFOLGE) and len(set(C.HAUPTSTAEDTE.values())) == 12

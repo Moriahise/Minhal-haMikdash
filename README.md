@@ -96,7 +96,7 @@ Generative Stadtplanung auf realem Gelände: Neugründungen **neben** davidische
 - **Reale Gegebenheiten:** Höhenmodell, Hangneigung, Wadis, Landbedeckung, OpenStreetMap, dazu Fundstellen und Verdachtsflächen aus Seker. Antike Stätten bleiben mit Kern- und Pufferzone unbebaut.
 - **Neun Planblätter je Stadt:** Lage, Standortanalyse, Masterplan, Blaupause (Baustruktur), Verkehr, Wasser/Grün/Energie, Geländeschnitte, Bautypologien, Bauabschnitte – maßhaltig, mit Plankopf, Maßstab und Legende, als SVG speicherbar.
 - **Läuft selbständig:** Eine GitHub-Action rechnet täglich eine Runde (ein Jahr). Städte wachsen entlang ihrer Bauabschnitte, neue werden gegründet, Wasser-, Energie- und Versorgungsbilanzen werden fortgeschrieben.
-- **In 3D zu begehen:** alle sechzehn Städte unter [`3d/?ansicht=kuenftig`](https://moriahise.github.io/Minhal-haMikdash/3d/?ansicht=kuenftig&ort=jericho), Menü »Städte im Land«.
+- **In 3D zu begehen:** alle fünfundzwanzig Städte unter [`3d/?ansicht=kuenftig`](https://moriahise.github.io/Minhal-haMikdash/3d/?ansicht=kuenftig&ort=jericho), Menü »Städte im Land«.
 - **Einordnung:** städtebaulicher Vorentwurf aus offenen Daten – kein Rechtsplan, keine Ausführungsplanung.
 
 ```

@@ -7,6 +7,8 @@ import { liste, wechsle } from '../rahmen.js';
 import { zerlege } from '../erklaerung.js';
 import { BLAUPAUSE, BLICKE, FUSS, MAUER, STUFE, VORGABEN } from '../../kuenftig/karten.js';
 import { blickImOrt, punkteAusPlan } from '../../kuenftig/ortkarten.js';
+import { STAEDTE, STAMM_VON } from '../../kuenftig/land.js';
+import { HEBEBLICK, naheBei } from '../../kuenftig/landkarten.js';
 import { FELD, VIERTEL, ausViertel, bauart, bilanz, RICHTWERTE } from '../../kuenftig/plan.js';
 
 const el = (art, klasse, text) => {
@@ -22,8 +24,14 @@ const knopf = (klasse, text, beschriftung) => {
   return b;
 };
 const zahl = (n, k = 0) => n.toLocaleString('de-DE', { maximumFractionDigits: k, minimumFractionDigits: k });
-function quellen(angabe) {
+function quellen(angabe, netz) {
   const p = el('span', 'kj-quelle');
+  if (netz) {
+    const a = el('a', '', angabe);
+    Object.assign(a, { href: netz, target: '_blank', rel: 'noopener' });
+    p.append(a);
+    return p;
+  }
   zerlege(angabe).forEach(({ text, adresse }, i) => {
     if (i) p.append(' · ');
     if (!adresse) return p.append(text);
@@ -35,11 +43,11 @@ function quellen(angabe) {
 }
 function punktliste(punkte) {
   const ul = el('ul', 'kj-punkte');
-  for (const [stufe, text, quelle] of punkte) {
+  for (const [stufe, text, quelle, netz] of punkte) {
     const li = el('li');
     li.append(Object.assign(el('span', 'kj-stufe', STUFE[stufe])), el('span', 'kj-satz', text));
     li.firstChild.dataset.stufe = stufe;
-    if (quelle) li.append(quellen(quelle));
+    if (quelle) li.append(quellen(quelle, netz));
     ul.append(li);
   }
   return ul;
@@ -77,13 +85,14 @@ async function baue() {
     kopf = el('button', 'kj-kopf'),
     titel = el('span', 'kj-titel'),
     he = el('span', 'kj-he'),
+    weiter = el('div', 'kj-weiter'), // auch bei zugeklapptem Text zu sehen
     inhalt = el('div', 'kj-inhalt');
   kopf.type = 'button';
   he.lang = 'he';
   he.dir = 'rtl';
   karte.setAttribute('aria-live', 'polite');
   kopf.append(titel, he);
-  karte.append(kopf, inhalt);
+  karte.append(kopf, weiter, inhalt);
   const gang = el('div', 'kj-gang');
   gang.hidden = true;
   const warten = el('p', 'kj-warten', 'Die Stadt wird gebaut …');
@@ -124,6 +133,7 @@ async function baue() {
         : 'Zu Fuß durch die Stadt'
       : b.name;
     he.textContent = fuss ? '' : b.he;
+    weiter.replaceChildren(...(fuss ? [] : wege(b)));
     inhalt.replaceChildren(
       punktliste(
         fuss && !szene.stand.dort
@@ -149,13 +159,26 @@ async function baue() {
       fuss ? { links: 0, unten: 0 } : schmal ? { links: 0, unten: kh } : { links: offen ? kb : 0, unten: 0 },
     );
   }
+  /** Knöpfe, die von hier weiterführen */
+  function wege(b) {
+    const reihe = el('div', 'kj-wege'),
+      dazu = (text, tu) => {
+        const k = knopf('', text);
+        k.onclick = tu;
+        reihe.append(k);
+      };
+    for (const [text, id] of b.wege ?? []) dazu(text, () => reise(id));
+    if (b.stadt && STAMM_VON[b.stadt]) dazu('Anteil ' + STAMM_VON[b.stadt], () => geh('stamm-' + STAMM_VON[b.stadt].toLowerCase())); // prettier-ignore
+    if (b.stadt || b.stamm || b.grenzorte) dazu('Zur Karte des Landes', () => geh('land'));
+    return [...(b.tipp ? [el('p', 'kj-tipp', b.tipp)] : []), ...(reihe.childElementCount ? [reihe] : [])];
+  }
   kopf.onclick = () => {
     offen = !offen;
     schreibe();
   };
   /** Die Stadt der Blaupause zu diesem Blick holen; null, wenn inzwischen etwas anderes gewählt wurde oder es nicht ging */
   let auftrag = 0;
-  async function hole(b) {
+  async function hole(b, laden = () => szene.lade(b.stadt)) {
     const nr = ++auftrag;
     warten.textContent = b.name + ' wird geladen …';
     warten.classList.remove('kj-fehler');
@@ -163,13 +186,13 @@ async function baue() {
     try {
       // Ein Bild abwarten, damit der Hinweis zu sehen ist, bevor gebaut wird
       await new Promise((r) => setTimeout(r, 60));
-      const o = await szene.lade(b.stadt);
+      const o = (await laden()) ?? true;
       if (weg || nr !== auftrag) return null;
       warten.remove();
       return o;
     } catch (e) {
       if (weg || nr !== auftrag) return null;
-      console.error('Stadt der Blaupause', b.stadt, e);
+      console.error('Laden', b.id, e);
       warten.textContent = b.name + ' ließ sich nicht laden. Bitte die Verbindung prüfen und noch einmal wählen.';
       warten.classList.add('kj-fehler');
       setTimeout(() => nr === auftrag && warten.remove(), 7000);
@@ -187,10 +210,13 @@ async function baue() {
       schreibe();
       return;
     }
+    if (typeof b.ort === 'function' && !(await hole(b, () => szene.ladeLand()))) return;
     auftrag++;
     warten.remove();
     wahl.blick = b.id;
-    let o = (wahl.grenzen === 'mass' && b.weit) || b.ort;
+    if (b.raschi && wahl.grenzen !== 'raschi') szene.schalte({ grenzen: (wahl.grenzen = 'raschi') });
+    szene.schalte({ stamm: b.stamm ?? null, grenzorte: !!b.grenzorte });
+    let o = typeof b.ort === 'function' ? b.ort(wahl.grenzen) : b.ort;
     if (!o) {
       const [x, y] = kinderplatz();
       o = { x, y, h: 0, d: 150, az: 0.7, el: 0.42 };
@@ -198,6 +224,28 @@ async function baue() {
     szene.zeige(o, sofort);
     merke();
     schreibe();
+  }
+  /** Von der Karte in eine Stadt: erst hinfliegen, dann die Stadt selbst */
+  async function reise(id) {
+    const s = STAEDTE.find((q) => q.id === id);
+    if (szene.stand.welt === 'land' && s) {
+      // Die Daten kommen schon unterwegs
+      for (const art of ['json', 'hoehe']) fetch(new URL(`../blaupause/data/staedte/${id}.${art}`, document.baseURI)).catch(() => {}); // prettier-ignore
+      szene.zeige(naheBei(s.x, s.y, 42));
+      if (!(await szene.angekommen())) return;
+    }
+    if (!weg) await geh(id);
+  }
+  /** Auf der Karte angetippt */
+  function tippe(x, y, weit) {
+    const t = szene.treffer(x, y, weit);
+    if (!t) return;
+    if (t.eng) szene.zeige(naheBei(...t.eng, 165));
+    else if (t.stadt) reise(t.stadt);
+    else if (t.stamm) geh('stamm-' + t.stamm.toLowerCase());
+    else if (t.grenze) szene.zeige(naheBei(t.x, t.y, 110));
+    else if (t.ort === 'hebe') szene.zeige(HEBEBLICK);
+    else geh(t.ort);
   }
   /** dort: beim gewählten Ort; sonst auf dem Gehweg der Torstraße, nördlich vom Platz in der Mitte der Stadt */
   function zuFuss(dort) {
@@ -214,7 +262,7 @@ async function baue() {
   function schalte(neu) {
     Object.assign(wahl, neu);
     szene.schalte(neu);
-    if (neu.grenzen) geh('land');
+    if (neu.grenzen) geh(blick().stamm ? wahl.blick : 'land');
     merke();
     schreibe();
   }
@@ -234,7 +282,7 @@ async function baue() {
       s.append(el('h3', '', v.name), el('p', '', v.text), el('p', 'kj-grund', v.grund), quellen(v.quelle));
       e.append(s);
     }
-    const a = el('a', '', 'Zur Blaupause mit ihren sechzehn Städten');
+    const a = el('a', '', 'Zur Blaupause mit ihren Städten');
     Object.assign(a, { href: BLAUPAUSE, target: '_blank', rel: 'noopener' });
     e.append(
       el('p', 'kj-grund', 'Die Quellen schreiben keine Technik vor. Diese Regeln sind für das Modell festgelegt.'),
@@ -265,6 +313,7 @@ async function baue() {
       ['Drehen und neigen', 'Ziehen mit einem Finger oder der Maus'],
       ['Verschieben', 'Zwei Finger, oder rechte Maustaste'],
       ['Näher und weiter', 'Zwei Finger auseinander, Mausrad, Pfeil auf und ab'],
+      ['Karte des Landes', 'Stadt antippen: hinreisen; Fläche antippen: Anteil des Stammes'],
       ['Zu Fuß', '»Gehen« gedrückt halten oder Taste W; Umsehen durch Ziehen'],
     ])
       tafel.append(el('dt', '', was), el('dd', '', wie));
@@ -306,7 +355,7 @@ async function baue() {
         ),
         umschalter('Karte: Grenzen wie in der Tora', wahl.grenzen === 'raschi', { grenzen: 'raschi' }, 'Raschi 47:18', 'Meinungen'), // prettier-ignore
         umschalter('Karte: volles Maß, 75 Mil', wahl.grenzen === 'mass', { grenzen: 'mass' }, 'Sifrei; Malbim', 'Meinungen'), // prettier-ignore
-        umschalter('Karte: Städte der Blaupause', wahl.staedte, { staedte: !wahl.staedte }, '', 'Meinungen'),
+        umschalter('Karte: Städte zeigen', wahl.staedte, { staedte: !wahl.staedte }, '', 'Meinungen'),
         { text: 'Unsere Bauregeln', unterzeile: 'Energie, Verkehr, Bauweise, Land', gruppe: 'Nachlesen', wahl: () => blatt('Unsere Bauregeln', vorgaben) }, // prettier-ignore
         { text: 'Strom für die Stadt', unterzeile: 'Überschlag in Zahlen', gruppe: 'Nachlesen', wahl: () => blatt('Strom für die Stadt', energie) }, // prettier-ignore
         { text: 'Bedienung', unterzeile: 'Drehen, schieben, gehen', gruppe: 'Nachlesen', wahl: () => blatt('Bedienung', bedienung) }, // prettier-ignore
@@ -328,15 +377,25 @@ async function baue() {
 
   // ---------- Bedienung ----------
   const finger = new Map();
-  let abstand = 0;
+  let abstand = 0,
+    druck = null; // ein Finger, der sich kaum bewegt, tippt an
   flaeche.onpointerdown = (e) => {
     flaeche.setPointerCapture(e.pointerId);
     finger.set(e.pointerId, [e.clientX, e.clientY]);
+    druck = finger.size === 1 && !e.button ? { x: e.clientX, y: e.clientY, zeit: e.timeStamp } : null;
     abstand = 0;
   };
   flaeche.onpointermove = (e) => {
     const alt = finger.get(e.pointerId);
-    if (!alt) return;
+    if (!alt) {
+      if (e.pointerType === 'mouse' && szene.stand.welt === 'land') flaeche.style.cursor = szene.treffer(e.clientX, e.clientY, 16) ? 'pointer' : ''; // prettier-ignore
+      return;
+    }
+    if (druck) {
+      // Erst wenn klar ist, dass gezogen wird, bewegt sich das Bild
+      if (Math.hypot(e.clientX - druck.x, e.clientY - druck.y) < 8) return;
+      druck = null;
+    }
     const [dx, dy] = [e.clientX - alt[0], e.clientY - alt[1]];
     finger.set(e.pointerId, [e.clientX, e.clientY]);
     if (finger.size === 1) {
@@ -353,6 +412,8 @@ async function baue() {
   flaeche.onpointerup = flaeche.onpointercancel = (e) => {
     finger.delete(e.pointerId);
     abstand = 0;
+    if (druck && e.type === 'pointerup' && e.timeStamp - druck.zeit < 600 && szene.stand.welt === 'land') tippe(e.clientX, e.clientY, e.pointerType === 'mouse' ? 16 : 20); // prettier-ignore
+    druck = null;
   };
   flaeche.oncontextmenu = (e) => e.preventDefault();
   flaeche.addEventListener(

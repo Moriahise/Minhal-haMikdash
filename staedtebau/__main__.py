@@ -1,6 +1,7 @@
 """Kommandozeile:
   python -m staedtebau plaene [--neu] [--id ORT]   Pläne erzeugen
   python -m staedtebau runde [-n 1]                Simulation um n Jahre fortschreiben
+  python -m staedtebau land                        Relief des ganzen Landes für die 3D-Karte
 """
 import argparse
 import datetime as dt
@@ -83,8 +84,13 @@ def main() -> int:
     b.add_argument("-n", type=int, default=1)
     b.add_argument("--taeglich", action="store_true", help="Fehlende Tagesrunden bis zum fälligen UTC-Tag nachholen")
     b.add_argument("--ohne-osm", action="store_true")
+    sub.add_parser("land")
     args = ap.parse_args()
     w = args.wurzel
+    if args.cmd == "land":
+        from . import land
+        land.schreiben(w)
+        return 0
     welt = json.loads(_welt_pfad(w).read_text("utf-8")) if _welt_pfad(w).exists() else {"jahr": 0}
     if args.cmd == "runde":
         jetzt = dt.datetime.now(dt.timezone.utc)

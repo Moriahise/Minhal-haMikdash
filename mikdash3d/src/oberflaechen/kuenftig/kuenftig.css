@@ -102,6 +102,16 @@
   padding: 0 16px 16px;
   list-style: none;
 }
+.kj-tipp {
+  margin: 0;
+  padding: 0 16px 12px;
+}
+.kj-wege {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 14px;
+}
 .kj-stufe {
   display: block;
   color: var(--ob-gold-hell);

@@ -17,6 +17,9 @@ import requests
 from . import config as C
 
 URL = "https://download.geofabrik.de/asia/{name}-latest.osm.pbf"
+# Für Hauptstädte außerhalb Israels (Blaupause); gleicher Datenbestand, Auszüge von openstreetmap.fr
+URL_AUSLAND = {"lebanon": "https://download.openstreetmap.fr/extracts/asia/lebanon-latest.osm.pbf",
+               "egypt": "https://download.openstreetmap.fr/extracts/africa/egypt-latest.osm.pbf"}
 EXTRAKTE = ("israel-and-palestine", "jordan")
 _SCHLUESSEL = ("highway", "railway", "aeroway", "power", "man_made", "barrier", "landuse",
                "historic", "leisure", "boundary")
@@ -41,12 +44,11 @@ def _art(tags) -> int | None:
     return None
 
 
-def pbf_indizieren(pbf: Path) -> dict:
+def pbf_indizieren(pbf: Path, bbox=None) -> dict:
+    """bbox (w, s, e, n): nur dieser Ausschnitt; sonst alle Regionen der Prospektion"""
     import osmium
-    w = min(r["bbox"][0] for r in C.REGIONEN) - 0.1
-    s = min(r["bbox"][1] for r in C.REGIONEN) - 0.1
-    e = max(r["bbox"][2] for r in C.REGIONEN) + 0.1
-    n = max(r["bbox"][3] for r in C.REGIONEN) + 0.1
+    w, s, e, n = bbox or (min(r["bbox"][0] for r in C.REGIONEN) - 0.1, min(r["bbox"][1] for r in C.REGIONEN) - 0.1,
+                          max(r["bbox"][2] for r in C.REGIONEN) + 0.1, max(r["bbox"][3] for r in C.REGIONEN) + 0.1)
     wege, arten, boxen, orte, haupt = [], [], [], [], []
 
     def ort(o, lon, lat, typ):
@@ -114,6 +116,31 @@ def _extrakt(name: str, cache: Path, max_alter_tage: float) -> dict:
     return idx
 
 
+def vereinen(teile: list[dict]) -> dict:
+    return {"wege": [w for i in teile for w in i["wege"]],
+            "arten": np.concatenate([i["arten"] for i in teile]),
+            "haupt": np.concatenate([i["haupt"] for i in teile]),
+            "boxen": np.concatenate([i["boxen"] for i in teile]),
+            "orte": [o for i in teile for o in i["orte"]],
+            "stand": min(i["stand"] for i in teile)}
+
+
+def mit_ausland(idx: dict, land: str, lon: float, lat: float, cache: Path, grad: float = 0.15) -> dict:
+    """Ergänzt den Index um die Umgebung eines Ortes aus dem Extrakt eines Nachbarlandes (nur für neue Pläne)."""
+    pbf = cache / f"{land}-latest.osm.pbf"
+    if not pbf.exists():
+        with requests.get(URL_AUSLAND[land], stream=True, timeout=300, headers={"User-Agent": C.USER_AGENT}) as r:
+            r.raise_for_status()
+            tmp = pbf.with_suffix(".teil")
+            with open(tmp, "wb") as f:
+                for block in r.iter_content(1 << 20):
+                    f.write(block)
+            tmp.replace(pbf)
+    teil = pbf_indizieren(pbf, (lon - grad, lat - grad, lon + grad, lat + grad))
+    teil["stand"] = time.strftime("%Y-%m-%d", time.gmtime(pbf.stat().st_mtime))
+    return vereinen([idx, teil])
+
+
 def index_laden(cache: Path, log=print, max_alter_tage: float = 6) -> dict | None:
     """Lädt alle Extrakte (falls nötig) und gibt den vereinigten Index zurück.
     Fehlt auch nur einer, gibt es None: eine halbe Maske wäre irreführend."""
@@ -121,12 +148,7 @@ def index_laden(cache: Path, log=print, max_alter_tage: float = 6) -> dict | Non
         cache.mkdir(parents=True, exist_ok=True)
         t = time.time()
         teile = [_extrakt(n, cache, max_alter_tage) for n in EXTRAKTE]
-        idx = {"wege": [w for i in teile for w in i["wege"]],
-               "arten": np.concatenate([i["arten"] for i in teile]),
-               "haupt": np.concatenate([i["haupt"] for i in teile]),
-               "boxen": np.concatenate([i["boxen"] for i in teile]),
-               "orte": [o for i in teile for o in i["orte"]],
-               "stand": min(i["stand"] for i in teile)}
+        idx = vereinen(teile)
         log(f"OSM bereit: {len(idx['wege'])} Wege, {len(idx['orte'])} Fundstellen aus "
             f"{len(teile)} Extrakten ({time.time() - t:.0f} s)")
         return idx

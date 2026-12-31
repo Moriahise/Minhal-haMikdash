@@ -94,6 +94,68 @@ DAVIDISCH += [
                 "Ob hier gebaut werden dürfte, ist nicht geprüft."},
 ]
 
+# --- Hauptstädte der Stammesanteile (Jecheskel 48) -----------------------------
+# Jecheskel nennt nur eine Stadt mit Namen (48,35). Dass jeder Anteil eine Hauptstadt
+# bekommt, ist eine Vorgabe des Auftraggebers; die Auswahl der Orte ist ein Vorschlag:
+# ein Ort der Schrift mit bekannter Stätte im Streifen, möglichst mit Bezug zu David.
+# Drei Anteile haben schon eine Stadt (Baal-Hazor, Beerscheba, Arava). richtung hält die
+# neue Stadt innerhalb ihres Streifens. osm: eigener Extrakt für Orte außerhalb Israels.
+HINWEIS_AUSLAND = ("Der Standort liegt heute {}. Der Entwurf folgt allein den Grenzen der Weissagung (Jecheskel 47–48) "
+                   "und sagt nichts über heutige Staaten, Eigentum oder Status; bestehende Orte bleiben im Entwurf "
+                   "unangetastet. Naturschutz und Baurecht sind nicht geprüft.")
+_LIBANON, _SINAI = HINWEIS_AUSLAND.format("im Libanon"), HINWEIS_AUSLAND.format("in Ägypten (Sinai)")
+DAVIDISCH += [
+    {"id": "lewo_chamat", "name": "Lewo Chamat", "he": "לְבוֹא חֲמָת", "antik": "Labweh (wahrscheinlich)",
+     "lon": 36.352392, "lat": 34.197317, "kern_m": 300, "ziel_ew": 18000, "regen_mm": 280, "osm": "lebanon",
+     "such_px": 1000, "max_m": 4000,
+     "bezug": "1 Chr 13,5 – David versammelt ganz Israel bis Lewo Chamat; Jecheskel 47,20 und 48,1 – Nordgrenze. "
+              "Hauptstadt im Anteil Dan. Die Gleichsetzung mit Labweh ist wahrscheinlich, nicht sicher.",
+     "hinweis": _LIBANON},
+    {"id": "berotai", "name": "Berotai", "he": "בֵּרֹתַי", "antik": "Brital (Vorschlag)",
+     "lon": 36.150833, "lat": 33.935278, "kern_m": 300, "ziel_ew": 18000, "regen_mm": 450, "osm": "lebanon",
+     "such_px": 1000, "max_m": 4000,
+     "bezug": "2 Sam 8,8 – David nimmt Erz aus Betach und Berotai; Jecheskel 47,16 – Berota an der Nordgrenze. "
+              "Hauptstadt im Anteil Ascher. Die Lage bei Brital (Bereitan) ist ein Vorschlag der Forschung.",
+     "hinweis": _LIBANON},
+    {"id": "neu_naftali", "name": "Ir Naftali (Arbeitstitel)", "he": "עִיר נַפְתָּלִי", "antik": "Kamid el-Loz (Kumidi)",
+     "lon": 35.818611, "lat": 33.618333, "kern_m": 350, "ziel_ew": 18000, "regen_mm": 600, "osm": "lebanon",
+     "such_px": 1000, "max_m": 4000,
+     "bezug": "Hauptstadt im Anteil Naftali (Jecheskel 48,3–4). Kumidi ist als Stadt der Bronzezeit ausgegraben, in der "
+              "Schrift aber nicht genannt; darum trägt die neue Stadt den Namen des Stammes.",
+     "hinweis": _LIBANON},
+    {"id": "awel_bet_maacha", "name": "Awel Bet Maacha", "he": "אָבֵל בֵּית מַעֲכָה", "antik": "Tell Abil el-Qameh",
+     "lon": 35.581007, "lat": 33.258051, "kern_m": 300, "ziel_ew": 18000, "regen_mm": 700, "osm": "lebanon",
+     "such_px": 900, "max_m": 3500, "richtung": (180, 360),
+     "bezug": "2 Sam 20,14–22 – die kluge Frau rettet die Stadt, »eine Stadt und Mutter in Israel« (20,19). "
+              "Hauptstadt im Anteil Menasche."},
+    {"id": "chazor", "name": "Chazor", "he": "חָצוֹר", "antik": "Tel Chazor",
+     "lon": 35.569167, "lat": 33.018333, "kern_m": 550, "ziel_ew": 20000, "regen_mm": 500,
+     "such_px": 900, "max_m": 3500, "richtung": (190, 350),
+     "bezug": "Jehoschua 11,10 – einst das Haupt aller jener Königreiche; 1 Kön 9,15 – von Schlomo ausgebaut. "
+              "Hauptstadt im Anteil Efrajim. Die Grabung (Welterbe) bleibt unbebaut."},
+    {"id": "jisreel", "name": "Jisreel", "he": "יִזְרְעֶאל", "antik": "Tel Jisreel",
+     "lon": 35.327953, "lat": 32.557853, "kern_m": 350, "ziel_ew": 20000, "regen_mm": 430,
+     "such_px": 900, "max_m": 3500,
+     "bezug": "1 Sam 29,1 – Israel lagert an der Quelle bei Jisreel, David wird dort zurückgeschickt; "
+              "Hoschea 2,2.24–25 – »groß ist der Tag von Jisreel«. Hauptstadt im Anteil Reuven."},
+    {"id": "jerachmeel", "name": "Ir ha-Jerachmeeli (Arbeitstitel)", "he": "עִיר הַיְּרַחְמְאֵלִי",
+     "antik": "Tel Jerucham (Tel Rachma)",
+     "lon": 34.904636, "lat": 30.985131, "kern_m": 250, "ziel_ew": 15000, "regen_mm": 110,
+     "such_px": 900, "max_m": 3500, "richtung": (180, 360),
+     "bezug": "1 Sam 27,10; 30,29 – David sendet von der Beute an die Städte des Jerachmeeli. "
+              "Hauptstadt im Anteil Jissachar. Die Verbindung mit Jerucham stützt sich nur auf den Klang des Namens."},
+    {"id": "kadesch", "name": "Kadesch Barnea", "he": "קָדֵשׁ בַּרְנֵעַ", "antik": "Tell el-Qudeirat",
+     "lon": 34.422222, "lat": 30.648333, "kern_m": 300, "ziel_ew": 12000, "regen_mm": 60, "osm": "egypt",
+     "such_px": 900, "max_m": 3500, "richtung": (0, 180),
+     "bezug": "Jecheskel 48,28 – die Grenze Gads geht bis zu den Wassern von Meriwat Kadesch; Bemidbar 34,4. "
+              "Hauptstadt im Anteil Gad.",
+     "hinweis": _SINAI},
+]
+# Von Norden nach Süden (48,1–7; 48,23–28)
+HAUPTSTAEDTE = {"Dan": "lewo_chamat", "Ascher": "berotai", "Naftali": "neu_naftali", "Menasche": "awel_bet_maacha",
+                "Efrajim": "chazor", "Reuven": "jisreel", "Jehuda": "baal_hazor", "Binjamin": "beerscheba",
+                "Schimon": "ramot_negev", "Jissachar": "jerachmeel", "Sevulun": "neu_arava", "Gad": "kadesch"}
+
 # --- Suchräume für völlig neue Städte (Standort wird berechnet) ------------
 SUCHRAEUME = [
     {"id": "neu_negev_nord", "name": "Ir David ha-Negev (Arbeitstitel)", "he": "עִיר דָּוִד הַנֶּגֶב",
@@ -105,11 +167,18 @@ SUCHRAEUME = [
     {"id": "neu_arava", "name": "Neve Arava (Arbeitstitel)", "he": "נְוֵה עֲרָבָה",
      "bbox": (35.08, 30.78, 35.26, 30.98), "ziel_ew": 12000, "regen_mm": 45,
      "bezug": "Oasenstadt in der nördlichen Arava mit vollständigem Wasserkreislauf."},
+    {"id": "ramot_negev", "name": "Ramot Negev (Arbeitstitel)", "he": "רָמוֹת נֶגֶב",
+     "bbox": (34.655, 31.012, 34.80, 31.115), "ziel_ew": 15000, "regen_mm": 100,
+     "bezug": "1 Sam 30,27 – David sendet von der Beute auch nach Ramot Negev; der alte Ort ist nicht gefunden. "
+              "Hauptstadt im Anteil Schimon. In der Nähe wird der Brunnen Rechowot vermutet (Bereschit 26,22); "
+              "dort ist aber alles Land geschützt oder gesperrt."},
 ]
 
 GRUENDUNGSFOLGE = ["schaarajim", "neu_negev_nord", "adullam", "keila", "gat",
                    "neu_lachisch", "sif", "ziklag", "maon", "beerscheba", "tekoa",
-                   "neu_arava", "baal_hazor", "engedi", "jericho", "massada"]
+                   "neu_arava", "baal_hazor", "engedi", "jericho", "massada",
+                   "jisreel", "chazor", "awel_bet_maacha", "ramot_negev", "jerachmeel",
+                   "neu_naftali", "berotai", "lewo_chamat", "kadesch"]
 
 # --- Geländeregeln ----------------------------------------------------------
 HANG_TABU = 30.0            # % – darüber keine Bebauung

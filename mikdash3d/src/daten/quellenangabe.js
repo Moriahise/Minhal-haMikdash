@@ -69,7 +69,7 @@ const TANACH = {
   Nehemiah: ['Nechemja'],
   Ecclesiastes: ['Kohelet'],
   'Song of Songs': ['Schir HaSchirim'],
-  'I Chronicles': ['Divrei HaYamim I', 'I Chronik'],
+  'I Chronicles': ['Divrei HaYamim I', 'I Diwrei HaJamim', 'I Chronik'],
   'II Chronicles': ['Divrei HaYamim II', 'II Chronik'],
 };
 // Was neben Mischna und Talmud steht; der Titel gilt bei Sefaria so, wie er hier steht.

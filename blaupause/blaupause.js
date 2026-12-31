@@ -515,7 +515,7 @@
         + "<span class='marke " + (u.art === "davidisch" ? "dav'>davidischer Ort" : "neu'>Neugründung") + "</span> <span class=marke>" + (an ? "gegründet Jahr " + st.gruendung : "geplant") + "</span>"
         + "<div class=balken><b style='width:" + Math.round((b.ausbau || 0) * 100) + "%'></b></div>"
         + "<div class=werte><div><b>" + zahl(st.ew || 0) + "</b>Einwohner</div><div><b>" + zahl(u.plan_ew) + "</b>Plan</div><div><b>" + Math.round((b.ausbau || 0) * 100) + " %</b>Ausbau</div><div><b>" + (b.lebensqualitaet || "–") + "</b>Lebensqual.</div></div>"
-        + (u.antik ? "<div class='small muted'>neben " + esc(u.antik) + (u.hinweis ? " · Judäa und Samaria" : "") + "</div>" : "") + "</div>";
+        + (u.antik ? "<div class='small muted'>neben " + esc(u.antik) + ((/Judäa und Samaria|heute im Libanon|heute in Ägypten/.exec(u.hinweis) || [""])[0].replace(/^(?=.)/, " · ")) + "</div>" : "") + "</div>";
     });
     $("#staedte").innerHTML = h;
     karte = L.map("map").setView([31.45, 35.0], 9);
@@ -550,6 +550,7 @@
       + "<li><b>Bodendenkmale.</b> Antike Stätten bleiben mit Kern- und Pufferzone unbebaut. Bauen in ihrer Nähe erfordert in Israel eine Freigabe der Antikenbehörde (IAA) und in der Regel Vorerkundungen.</li>"
       + "<li><b>Judäa und Samaria.</b> Fünf davidische Orte (Keila, Sif, Maon, Tekoa, Baal-Hazor) liegen im Westjordanland. Hebron fehlt bewusst: Der Tell liegt mitten in der bestehenden Stadt, freies Land für eine Neugründung gibt es dort nicht. Der völker- und planungsrechtliche Status (Gebiete A/B/C), Eigentum und bestehende Nutzungen sind dort nicht geprüft; bestehende Ortschaften bleiben im Entwurf unangetastet. Die Pläne sind als solche gekennzeichnet.</li>"
       + "<li><b>Zuordnungen.</b> Die Gleichsetzung einzelner Ruinen mit biblischen Orten (z. B. Scha'arajim, Ziklag) ist teils umstritten und im Plan vermerkt.</li>"
+      + "<li><b>Hauptstädte der Stammesanteile.</b> Zwölf Städte sind als Hauptstädte der Anteile nach Jecheskel 48 gewählt, neun davon sind dafür neu entworfen. Jecheskel nennt solche Hauptstädte nicht; das ist eine Vorgabe des Auftraggebers. Vier Standorte liegen heute im Libanon oder in Ägypten. Der Entwurf folgt allein der Weissagung und sagt nichts über heutige Staaten, Eigentum oder Status; bestehende Orte bleiben unangetastet. Zu sehen auf der <a href='../3d/?ansicht=kuenftig&amp;ort=land'>Karte des Landes in 3D</a>.</li>"
       + "<li><b>Simulation.</b> Die Runden sind ein einfaches Wachstumsmodell (ein Jahr je Runde) ohne Kosten, Politik und Markt. Sie zeigen die Bauabfolge, keine Prognose.</li></ul>"
       + "<h3>Feste Vorgaben</h3><ul><li><b>Energie:</b> kein Strom und keine Wärme aus Erdöl, Gas oder Kohle. Was die Dächer nicht liefern, kommt aus Sonne und Wind im Umland, dazu Speicher für die Nacht.</li>"
       + "<li><b>Verkehr:</b> Vom Auto bis zum Fahrrad fährt alles elektrisch oder mit einem künftigen sauberen Antrieb.</li>"

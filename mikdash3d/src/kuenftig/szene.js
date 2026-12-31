@@ -10,7 +10,7 @@ import { FELD, STRASSE, SYNAGOGE, ausViertel, bauart } from './plan.js';
 import { FAHRZEUG, fahrende, menschen } from './verkehr.js';
 import * as HEBE from './hebe.js';
 import * as BAU from './bauten.js';
-import * as LAND from './land.js';
+import { baueLand, ladeLand } from './landbild.js';
 import * as ORT from './ort.js';
 import { baueOrt, ladeOrt } from './ortwelt.js';
 import { imSchiloach } from '../mikdash/schiloach.js';
@@ -446,97 +446,6 @@ function menschform() {
 const KLEIDER = ['#e9e2cf', '#8b6f4e', '#3f5a7d', '#f3efe4', '#6d7f5b', '#a4563f', '#cbb58a', '#54627a', '#d8d2c4'].map((c) => new THREE.Color(c)); // prettier-ignore
 
 // ---------- Karte des Landes ----------
-function landkarte() {
-  const gruppe = new THREE.Group(),
-    fest = new THREE.Group(),
-    arten = {},
-    netz = (f, o = {}) =>
-      new THREE.Mesh(f.fertig(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, ...o })),
-    // prettier-ignore
-    TOENE = ['#c9b87a', '#a9bd7d', '#d6c48d', '#93ae74', '#cdb374', '#b3c187', '#d9cb9b'].map(farbe),
-    S = LAND.HEBE,
-    marke = (z, x, y, h, o) => {
-      const s = schild(z, o);
-      s.position.set(x, h, y);
-      return s;
-    };
-  // Meer und Land als Grund
-  const g = new Form();
-  g.flaeche([[-1800, -1800], [1800, -1800], [1800, 1800], [-1800, 1800]], -6, farbe('#6f9fb5')); // prettier-ignore
-  const ufer = [...LAND.KUESTE, [-330, 90], [-330, 1800], [1800, 1800], [1800, -1800], [70, -1800], [60, -560]];
-  g.flaeche(ufer, -2, farbe('#b9b094'));
-  fest.add(netz(g));
-  for (const art of ['raschi', 'mass']) {
-    const G = new THREE.Group();
-    LAND.anteile(art).forEach((a, i) => {
-      const f = new Form(),
-        // Im vollen Maß reicht jeder Streifen vom Meer nach Osten; das Ende im Osten nennt der Malbim offen.
-        p =
-          art === 'raschi'
-            ? LAND.schnitt(LAND.UMRISS, a.y0, a.y1)
-            : LAND.schnitt([...ufer.slice(0, -2).filter(([x]) => x < 1799), [330, 1800], [330, -1800], [70, -1800], [60, -560]], a.y0, a.y1); // prettier-ignore
-      if (p.length < 3) return;
-      const h = 3,
-        t = a.hebe ? farbe('#d8c08a') : TOENE[i % TOENE.length];
-      f.flaeche(p, h, t);
-      p.forEach((q, k) => {
-        const r = p[(k + 1) % p.length];
-        f.viereck([...q, -2], [...r, -2], [...r, h], [...q, h], t.map((v) => v * 0.62)); // prettier-ignore
-      });
-      G.add(netz(f));
-      if (a.hebe) return;
-      const y = (a.y0 + a.y1) / 2,
-        xs = p.filter((q) => abs(q[1] - y) < (a.y1 - a.y0) * 0.75).map((q) => q[0]),
-        x = art === 'mass' ? 190 : xs.length ? (min(...xs) + max(...xs)) / 2 : 0;
-      G.add(marke([a.name + ' · ' + a.he], x, y, h + 2, { gross: 0.028 }));
-    });
-    // Die Hebe in wahrer Größe
-    const f = new Form(),
-      feld = ([y0, y1], x0, x1, h, t) =>
-        f.quader({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, l: x1 - x0, t: y1 - y0 }, 2, h, farbe(t));
-    feld(S.kohanim, -S.x, S.x, 5, '#efe3bf');
-    feld(S.leviim, -S.x, S.x, 5, '#b9cc8d');
-    feld(S.stadt, -S.x, S.x, 5, '#cfc06a');
-    feld([S.mitte - S.halb - 0.7, S.mitte + S.halb + 0.7], -S.halb - 0.7, S.halb + 0.7, 5.4, '#8fb768');
-    feld([S.mitte - S.halb, S.mitte + S.halb], -S.halb, S.halb, 7, '#f2dfae');
-    feld([-1.6, 1.6], -1.6, 1.6, 13, '#fff8e2');
-    G.add(netz(f));
-    G.add(marke(['Haus · הַבַּיִת'], 0, 0, 14, { gross: 0.03, grund: '#6b4a12e6' }));
-    G.add(marke(['Leviim · לְוִיִּם'], 0, (S.leviim[0] + S.leviim[1]) / 2, 6, { gross: 0.022 }));
-    G.add(marke(['Jerusalem · יְרוּשָׁלַיִם'], 0, S.mitte, 8, { gross: 0.03, grund: '#6b4a12e6' }));
-    arten[art] = G;
-    gruppe.add(G);
-  }
-  // Wasser und Städte der Blaupause liegen über den Streifen
-  const w = new Form(),
-    blau = farbe('#3f86ad');
-  w.flaeche(LAND.KINNERET, 6.2, blau);
-  w.flaeche(LAND.JAM_HAMELACH, 6.2, farbe('#5a9aa8'));
-  for (let i = 0; i < LAND.JORDAN.length - 1; i++) w.walze([...LAND.JORDAN[i], 5.6], [...LAND.JORDAN[i + 1], 5.6], 0.9, 0.9, blau, 6); // prettier-ignore
-  // Der Strom aus dem Haus: nach Osten bis zum Jam HaMelach (Jecheskel 47:8), nach Westen bis zum Meer. Der Lauf ist Annahme.
-  const ziel = (liste, y) => liste.reduce((a, b) => (abs(b[1] - y) < abs(a[1] - y) ? b : a));
-  for (const z of [ziel(LAND.JAM_HAMELACH, 0), ziel(LAND.KUESTE, -10)]) {
-    const m = [z[0] * 0.55, z[1] * 0.3 - 1.5];
-    w.walze([0, 0, 6], [...m, 6], 0.35, 0.6, blau, 6);
-    w.walze([...m, 6], [...z, 6], 0.6, 0.9, blau, 6);
-  }
-  fest.add(netz(w));
-  const st = new Form();
-  for (const s of LAND.STAEDTE) {
-    st.walze([s.x, s.y, 5], [s.x, s.y, 8.5], 2.1, 2.1, farbe('#b8552f'), 14);
-    st.walze([s.x, s.y, 8.5], [s.x, s.y, 9.6], 1.1, 1.1, farbe('#f4e3bd'), 12);
-  }
-  const staedte = new THREE.Group();
-  staedte.add(netz(st));
-  const namen = LAND.STAEDTE.map((s) => {
-    const m = marke([s.name.replace(/ \(.*/, '')], s.x, s.y, 10, { gross: 0.02, grund: '#7a3418e0' });
-    staedte.add(m);
-    return m;
-  });
-  gruppe.add(fest, staedte);
-  return { gruppe, arten, staedte, namen };
-}
-
 // ---------- Die Szene ----------
 export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   const maler = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
@@ -928,6 +837,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   // ---------- Zustand ----------
   const stand = {
     welt: 'stadt', // 'stadt' (Jerusalem mit der Hebe), 'land' (Karte) oder 'ort' (Stadt der Blaupause)
+    stamm: null, // auf der Karte hervorgehoben
+    grenzorte: false,
     schabbat: false,
     nacht: false,
     mauer: true,
@@ -978,10 +889,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     } else {
       const { x, y, h, d, az, el } = blick;
       kamera.position.set(x - sin(az) * cos(el) * d, h + sin(el) * d, y + cos(az) * cos(el) * d);
-      if (stand.welt !== 'land') {
-        const g = grund(kamera.position.x, kamera.position.z) + 6;
-        if (kamera.position.y < g) kamera.position.y = g;
-      }
+      const g = stand.welt === 'land' ? karte.h(kamera.position.x, kamera.position.z) + 2 : grund(kamera.position.x, kamera.position.z) + 6; // prettier-ignore
+      if (kamera.position.y < g) kamera.position.y = g;
       kamera.lookAt(x, h, y);
       const hoch = kamera.position.y - grund(kamera.position.x, kamera.position.z);
       kamera.near = stand.welt === 'land' ? max(1, d / 50) : hoch > 130 ? max(1, min(d * 0.2, (hoch - 105) * 0.6)) : 1;
@@ -1033,11 +942,13 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   function bild(ms) {
     if (!laeuft) return;
     requestAnimationFrame(bild);
-    const dt = min(0.1, (ms - alt) / 1000);
+    const takt = (ms - alt) / 1000,
+      dt = min(0.1, takt);
     if (ms - alt < 30) return; // höchstens rund 30 Bilder je Sekunde: genug, und das Gerät bleibt kühl
     alt = ms;
     if (flug) {
-      flug.t = min(1, flug.t + dt / flug.dauer);
+      // Auf langsamen Geräten weniger Bilder, aber kein längerer Flug
+      flug.t = min(1, flug.t + min(0.5, takt) / flug.dauer);
       const k = weich(flug.t);
       for (const s of ['x', 'y', 'h', 'az', 'el']) blick[s] = flug.a[s] + (flug.b[s] - flug.a[s]) * k;
       blick.d = Math.exp(Math.log(flug.a.d) + (Math.log(flug.b.d) - Math.log(flug.a.d)) * k);
@@ -1055,7 +966,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   function male(mx, my, hoch, belebt) {
     stelleKamera();
     if (stand.welt === 'land') {
-      for (const n of karte.namen) n.visible = blick.d < 330;
+      land.fog.near = blick.d + 260;
+      land.fog.far = blick.d + 950;
+      karte.ordne(kamera, breite, hoehe, blick.d);
       maler.render(land, kamera);
       return;
     }
@@ -1100,7 +1013,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     blick.x = max(-weit, min(weit, blick.x));
     blick.y = max(-weit * 1.25, min(weit, blick.y));
     blick.el = max(0.04, min(1.55, blick.el));
-    blick.d = stand.welt === 'land' ? max(60, min(1400, blick.d)) : max(40, min(stand.welt === 'ort' ? 12000 : 330000, blick.d)); // prettier-ignore
+    blick.d = stand.welt === 'land' ? max(30, min(1400, blick.d)) : max(40, min(stand.welt === 'ort' ? 12000 : 330000, blick.d)); // prettier-ignore
   };
   return {
     stand,
@@ -1111,10 +1024,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     schalte(neu) {
       Object.assign(stand, neu);
       if ('nacht' in neu) tageslicht();
-      if (karte) {
-        for (const a in karte.arten) karte.arten[a].visible = a === stand.grenzen;
-        karte.staedte.visible = stand.staedte;
-      }
+      karte?.schalte(stand);
       lichtneu = offen = true;
     },
     ruecke(neu) {
@@ -1138,19 +1048,36 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       ortwelt.add(hier.gruppe);
       return ort;
     },
+    /** Holt und baut das Relief des Landes; danach kann zeige({ welt: 'land', … }) es zeigen */
+    async ladeLand() {
+      const daten = await ladeLand();
+      if (karte || !laeuft) return;
+      karte = baueLand(daten, { klein });
+      land.background = karte.himmel;
+      land.fog = new THREE.Fog(land.background, 900, 1600);
+      land.add(karte.gruppe);
+      karte.schalte(stand);
+    },
+    /** Auf der Karte: Was liegt unter diesem Punkt? Siehe landbild.js */
+    treffer(px, py, weit) {
+      if (stand.welt !== 'land' || !karte) return null;
+      stelleKamera();
+      return karte.treffer(px, py, kamera, breite, hoehe, blick.d, weit);
+    },
+    /** Fertig, wenn der Flug zu Ende ist oder ein anderer begonnen hat */
+    async angekommen() {
+      const f = flug;
+      while (f && flug === f && laeuft) await new Promise((w) => setTimeout(w, 40));
+      return !f || (f.t === 1 && !flug);
+    },
     /** Zu einem Blick: { welt, x, y, h, d, az, el } oder { welt, fuss: { x, y, w } }; a und b statt x und y: an der Hauptachse */
     zeige(b, sofort = ruhig) {
       const welt = b.welt ?? 'stadt';
-      if (welt === 'land' && !karte) {
-        karte = landkarte();
-        land.add(karte.gruppe);
-        this.schalte({});
-      }
       if (b.fuss) Object.assign(geher, { vor: 0, seit: 0, neigung: 0.04 }, b.fuss);
       const weiter = welt === stand.welt && !stand.zuFuss && !b.fuss && gezeigt === (welt === 'ort' ? hier : null);
       zieheUm(welt);
       gezeigt = welt === 'ort' ? hier : null;
-      const ziel = b.fuss ? null : { ...b, h: (b.h ?? 0) + (welt === 'land' ? 0 : grund(b.x, b.y)) }; // h = über dem Boden
+      const ziel = b.fuss ? null : { ...b, h: (b.h ?? 0) + (welt === 'land' ? karte.h(b.x, b.y) : grund(b.x, b.y)) }; // h = über dem Boden
       Object.assign(stand, { welt, zuFuss: !!b.fuss });
       if (welt !== 'land') tageslicht();
       flug = null;
@@ -1183,10 +1110,11 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         [c, s] = [cos(blick.az), sin(blick.az)],
         tief = dy / max(0.35, sin(blick.el));
       // Der Boden folgt dem Finger.
-      if (stand.welt !== 'land') blick.h -= grund(blick.x, blick.y);
+      const unten = (x, y) => (stand.welt === 'land' ? karte.h(x, y) : grund(x, y));
+      blick.h -= unten(blick.x, blick.y);
       blick.x += (-dx * c + tief * s) * k;
       blick.y += (-dx * s - tief * c) * k;
-      if (stand.welt !== 'land') blick.h += grund(blick.x, blick.y);
+      blick.h += unten(blick.x, blick.y);
       flug = null;
       begrenze();
       offen = true;
@@ -1221,11 +1149,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       laeuft = false;
       hier?.entferne();
       for (const w of wegwerfen) w.dispose();
-      karte?.gruppe.traverse((o) => {
-        o.geometry?.dispose();
-        o.material?.map?.dispose();
-        o.material?.dispose();
-      });
+      karte?.entferne();
       for (const s of schilder.children) (s.material.map.dispose(), s.material.dispose());
       maler.dispose();
       maler.forceContextLoss();

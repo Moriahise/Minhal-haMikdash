@@ -7,12 +7,15 @@ import { defineConfig } from 'vite';
 const blaupause = () => {
   const liefere = (server) =>
     void server.middlewares.use((anfrage, antwort, weiter) => {
-      const name = /\/blaupause\/data\/staedte\/([a-z_]+\.(?:json|hoehe))$/.exec(
+      const name = /\/blaupause\/data\/((?:staedte|land)\/[a-z_]+\.(?:json|hoehe|jpg))$/.exec(
           (anfrage.url ?? '').split('?')[0],
         )?.[1],
-        datei = name && fileURLToPath(new URL('../blaupause/data/staedte/' + name, import.meta.url));
+        datei = name && fileURLToPath(new URL('../blaupause/data/' + name, import.meta.url));
       if (!datei || !existsSync(datei)) return weiter();
-      antwort.setHeader('Content-Type', name.endsWith('json') ? 'application/json' : 'application/octet-stream');
+      antwort.setHeader(
+        'Content-Type',
+        { json: 'application/json', jpg: 'image/jpeg' }[name.split('.')[1]] ?? 'application/octet-stream',
+      );
       createReadStream(datei).pipe(antwort);
     });
   return { name: 'blaupause', configureServer: liefere, configurePreviewServer: liefere };

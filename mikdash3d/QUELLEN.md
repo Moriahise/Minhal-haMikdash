@@ -884,5 +884,52 @@ Straßen, Häuser und Plätze stammen aus den Entwürfen der Blaupause, die Höh
 - **Wüste:** Jeschajahu 35:1.
 - **Nach dem Bild des Auftraggebers:** Terrassen, Bogengang, Auffahrt, Rondell mit Rundbau.
 
-**Die übrigen vierzehn** tragen je eine Stelle, an der ihr Name vorkommt. Umstritten oder ungeklärt ist die Lage von Scha’arajim und
+**Die übrigen vierzehn der ersten sechzehn** tragen je eine Stelle, an der ihr Name vorkommt. Umstritten oder ungeklärt ist die Lage von Scha’arajim und
 Ziklag. Kirjat Lachisch, Ir David ha-Negev und Neve Arava sind neu; für sie stehen Jirmejahu 33:13 und Jeschajahu 35:1.
+
+## Relief, Grenzorte und Hauptstädte
+
+Karte des Landes, `?ansicht=kuenftig&ort=land`. Texte in [`src/kuenftig/landkarten.js`](src/kuenftig/landkarten.js), Daten in
+`blaupause/data/land/`, erzeugt mit `python -m staedtebau land`.
+
+- **Höhen:** Copernicus GLO-90 (Kacheln 90 m), auf der Karte ein Gitter von 1 km, vierfach überhöht. Gipfel sind darum im Mittel je
+  Quadratkilometer angegeben und etwas niedriger als gemessen. **Farben und Ufer:** ESA WorldCover 2021, also das Land von heute;
+  Orte von heute sind wie Umland gefärbt. Küste, Kinneret, Salzmeer und Jordan sind aus denselben Daten abgeleitet.
+- **Nachweis:** Höhen © DLR e.V. 2010–2014 und © Airbus Defence and Space GmbH 2014–2018, bereitgestellt unter COPERNICUS von der
+  Europäischen Union und der ESA. Bodenbedeckung © ESA WorldCover project 2021, enthält veränderte Copernicus-Sentinel-Daten
+  (CC BY 4.0).
+- **Strom:** nach Osten (Jecheskel 47:8) und nach Westen (Secharja 14:8). Der Lauf ist der leichteste Weg bergab auf dem Gelände von
+  heute, eine **Annahme**.
+- **Grenzorte** (Jecheskel 47:15–20; 48:1, 28), Lage nach heutiger Forschung:
+
+| Ort             | auf der Karte              | wie sicher                                                        |
+| --------------- | -------------------------- | ----------------------------------------------------------------- |
+| Lewo Chamat     | Labweh                     | wahrscheinlich, nicht sicher                                      |
+| Zedad           | Sadad                      | Name passt; so auch in Kommentaren zu Bamidbar 34                 |
+| Chazar Enan     | el-Qarjatein               | nur ein Vorschlag                                                 |
+| Chawran         | Bergland des Hauran        | als Landschaft gut, die Linie dort ist Annahme                    |
+| Tamar           | En Chazewa                 | umstritten; **Raschi 47:19: Jericho**, die Palmenstadt            |
+| Meriwat Kadesch | Quellen von el-Qudeirat    | von den meisten so angenommen; Raschi: die Wüste Zin              |
+| Bach Ägyptens   | Mündung des Wadi el-Arisch | üblich; das Targum Jonatan zu Bamidbar 34:5 sagt »Nilus Ägyptens« |
+
+- **Hauptstädte:** Dass jeder Anteil eine hat, ist eine **Vorgabe des Auftraggebers**; Jecheskel nennt nur die eine Stadt (48:35). Die
+  Auswahl ist ein Vorschlag: ein Ort der Schrift mit bekannter Stätte im eigenen Streifen, möglichst mit Bezug zu David. Sie
+  gilt für die Karte mit den Grenzen der Tora; im vollen Maß lägen manche in einem anderen Streifen.
+
+| Anteil    | Hauptstadt        | Stelle                             | Lage                                                                                |
+| --------- | ----------------- | ---------------------------------- | ----------------------------------------------------------------------------------- |
+| Dan       | Lewo Chamat       | I Diwrei HaJamim 13:5              | bei Labweh, heute Libanon                                                           |
+| Ascher    | Berotai           | II Schmuel 8:8; Jecheskel 47:16    | bei Brital, heute Libanon; nur nach dem Namen                                       |
+| Naftali   | Ir Naftali (neu)  | keine                              | über Kamid el-Loz (Kumidi), heute Libanon                                           |
+| Menasche  | Awel Bet Maacha   | II Schmuel 20:14–22                | neben Tell Abil el-Qameh                                                            |
+| Efrajim   | Chazor            | Jehoschua 11:10; I Melachim 9:15   | südlich von Tel Chazor                                                              |
+| Reuven    | Jisreel           | I Schmuel 29:1; Hoschea 2:24       | westlich von Tel Jisreel                                                            |
+| Jehuda    | Baal-Hazor        | II Schmuel 13:23                   | schon vorhanden                                                                     |
+| Binjamin  | Be’er Scheva      | Bereschit 26:33                    | schon vorhanden                                                                     |
+| Schimon   | Ramot Negev (neu) | I Schmuel 30:27                    | alter Ort unbekannt; um Ruheibe (Rechowot, Bereschit 26:22) ist alles Land gesperrt |
+| Jissachar | Ir ha-Jerachmeeli | I Schmuel 27:10; 30:29             | bei Jerucham, nur nach dem Klang des Namens                                         |
+| Sevulun   | Neve Arava        | Jeschajahu 35:1                    | schon vorhanden                                                                     |
+| Gad       | Kadesch Barnea    | Jecheskel 48:28; Bamidbar 20; 34:4 | nördlich von Tell el-Qudeirat, heute Ägypten                                        |
+
+Vier dieser Städte liegen heute im Libanon oder in Ägypten. Der Entwurf folgt nur der Weissagung und sagt nichts über Staaten, Eigentum oder
+Status. Regenmengen der neuen Orte sind geschätzt. Baurecht ist nirgends geprüft.

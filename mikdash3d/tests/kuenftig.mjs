@@ -1,6 +1,6 @@
 // Künftiges Jerusalem und das Land: Maße nach Jecheskel 45 und 48, Bauregeln, Verkehr, Energie (Node) und die Ansicht
 // (Browser). Aufruf: npm run dev (Port 5199) in einem Fenster, dann: npm run test:kuenftig. NUR=rechnen lässt den Browser weg,
-// NUR=staedte prüft im Browser nur die Städte im Land.
+// NUR=staedte prüft im Browser nur die Städte und die Karte des Landes, NUR=karte nur die Karte.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -222,6 +222,12 @@ const b = P.bilanz();
 pruefe(abs(b.dachstrom + b.rest - b.bedarf) < 1e-9 && b.rest > 0, 'Dächer und Sonnenfelder decken den ganzen Bedarf');
 
 // ---------- Land ----------
+/** Abstand eines Punktes von einer Strecke */
+const abstand = ([x, y], [ax, ay], [bx, by]) => {
+  const l = (bx - ax) ** 2 + (by - ay) ** 2 || 1,
+    k = max(0, min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / l));
+  return hypot(x - ax - k * (bx - ax), y - ay - k * (by - ay));
+};
 const FOLGE = 'Dan Ascher Naftali Menasche Efrajim Reuven Jehuda Hebe Binjamin Schimon Jissachar Sevulun Gad';
 for (const art of ['raschi', 'mass']) {
   const a = L.anteile(art);
@@ -232,11 +238,41 @@ for (const art of ['raschi', 'mass']) {
   pruefe(gleich(breit(a.slice(0, 7))) && gleich(breit(a.slice(8))), `Karte »${art}«: gleiche Anteile (47:14)`);
   if (art === 'mass') pruefe(a.filter((q) => !q.hebe).every((q) => abs(q.y1 - q.y0 - 72) < 1e-6), '75 Mil = 72 km je Streifen'); // prettier-ignore
 }
-pruefe(L.STAEDTE.length === 16, 'sechzehn Städte der Blaupause');
+pruefe(L.STAEDTE.length === 25, 'fünfundzwanzig Städte der Blaupause');
 const uebersicht = JSON.parse(lies('blaupause/data/welt.json')).uebersicht;
 pruefe(
   L.STAEDTE.every((s) => uebersicht[s.id] && hypot(...L.karte(uebersicht[s.id].lonlat).map((q, i) => q - [s.x, s.y][i])) < 0.1), // prettier-ignore
   'sie stehen, wo die Blaupause sie plant',
+);
+
+// Relief: Höhen aus Copernicus, dazu die Hauptstädte der zwölf Anteile
+const relief = await L.entpackeLand(readFileSync(new URL('../../blaupause/data/land/land.hoehe', import.meta.url)));
+for (const [name, lon, lat, von, bis] of [
+  ['Chermon', 35.857, 33.416, 2400, 2830],
+  ['Jerusalem', 35.2354, 31.778, 680, 820],
+  ['Kinneret', 35.59, 32.8, -220, -200],
+  ['Salzmeer', 35.5, 31.5, -440, -420],
+  ['großes Meer', 34, 32, -1, 1],
+]) {
+  const h = relief.hoehe(...L.karte([lon, lat]));
+  pruefe(h >= von && h <= bis, `Relief: ${name} auf ${Math.round(h)} m`);
+}
+const plaene = lies('staedtebau/config.py');
+for (const a of L.anteile('raschi').filter((q) => !q.hebe)) {
+  const s = L.STAEDTE.find((q) => q.id === L.HAUPTSTADT[a.name]),
+    b = BLICKE.find((q) => q.stamm === a.name);
+  pruefe(
+    s && L.anteilBei('raschi', s.x, s.y)?.name === a.name && plaene.includes(`"${a.name}": "${s.id}"`),
+    `Hauptstadt von ${a.name}: ${s?.name}, im eigenen Streifen`,
+  );
+  pruefe(b?.wege[0][1] === s.id && BLICKE.some((q) => q.id === s.id), `Anteil ${a.name}: der Weg zur Hauptstadt`);
+}
+pruefe(
+  Object.entries({ west: [L.KUESTE, 3], ost: [L.JAM_HAMELACH, 3] }).every(([k, [ufer, nah]]) => {
+    const p = relief.strom[k];
+    return hypot(...p[0]) < 1 && ufer.some((q, i) => i && abstand(p.at(-1), ufer[i - 1], q) < nah);
+  }),
+  'der Strom läuft vom Haus zu beiden Meeren (Secharja 14:8)',
 );
 
 // ---------- Städte der Blaupause ----------
@@ -302,7 +338,11 @@ pruefe(
   'jeder Satz hat eine Stufe',
 );
 pruefe(punkte.every(([s, , q]) => q || s === 'vorgabe' || s === 'annahme'), 'was die Quellen sagen, nennt die Stelle'); // prettier-ignore
-const ohne = [...punkte.map((q) => q[2]), ...VORGABEN.map((v) => v.quelle)].filter(Boolean).flatMap(zerlege).filter((z) => !z.adresse); // prettier-ignore
+const ohne = [...punkte.filter((q) => !q[3]).map((q) => q[2]), ...VORGABEN.map((v) => v.quelle)].filter(Boolean).flatMap(zerlege).filter((z) => !z.adresse); // prettier-ignore
+pruefe(
+  punkte.every(([s, , , netz]) => (s === 'karte' ? /^https:\/\//.test(netz) : !netz || s === 'weise')),
+  'Landeskunde nennt ihre Seite im Netz',
+);
 pruefe(!ohne.length, 'jede Stelle ist verlinkt ' + ohne.map((z) => z.text).join());
 pruefe(VORGABEN.map((v) => v.id).join() === 'energie,antrieb,bauweise,land', 'vier Bauregeln');
 
@@ -345,6 +385,48 @@ if (process.env.NUR !== 'rechnen') {
       pruefe((await p.textContent('.kj-titel')) === o.name && r.dreiecke > 1000 && (await passt()), `${n}${o.name}: ${r.dreiecke} Dreiecke`); // prettier-ignore
     }
     return { p, probe, menue, passt };
+  };
+  /** Die Karte des Landes mit Finger oder Maus: Anteil antippen, Stadt antippen, zurück */
+  const karte = async (n, optionen) => {
+    const p = await browser.newPage({ ...optionen, reducedMotion: 'reduce' }),
+      finger = !!optionen.hasTouch;
+    p.setDefaultTimeout(60000);
+    p.on('pageerror', (e) => pruefe(false, n + e.message));
+    await p.goto(URL_NEU + '?ansicht=kuenftig&ort=land');
+    await p.waitForSelector('.kj[data-fertig]');
+    const titel = (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent === q, t),
+      // Eine freie Stelle des Bildes suchen, unter der das Gewünschte liegt
+      stelle = (soll) =>
+        p.evaluate(async (q) => {
+          const { szene } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig;
+          szene.probe();
+          for (let y = 70; y < innerHeight; y += 4)
+            for (let x = 4; x < innerWidth; x += 4) {
+              if (document.elementFromPoint(x, y)?.className !== 'kj-bild') continue;
+              const t = szene.treffer(x, y, 20);
+              if (t && Object.keys(q).every((k) => t[k] === q[k])) return [x, y];
+            }
+          return null;
+        }, soll),
+      tippe = async (soll) => {
+        const o = await stelle(soll);
+        pruefe(o, `${n}${Object.values(soll)} ist auf der Karte zu treffen`);
+        if (o) await (finger ? p.touchscreen.tap(...o) : p.mouse.click(...o));
+      },
+      knopf = (text) => p.locator('.kj-weiter button', { hasText: text }).click();
+    await tippe({ stamm: 'Naftali' });
+    await titel('Anteil Naftali');
+    await tippe({ stadt: 'chazor' });
+    await titel('Chazor');
+    pruefe(true, n + 'ein Tipp auf die Stadt führt hinein');
+    await knopf('Anteil Efrajim');
+    await titel('Anteil Efrajim');
+    await knopf('Zur Hauptstadt');
+    await titel('Chazor');
+    await knopf('Karte des Landes');
+    await titel('Karte des Landes');
+    pruefe(true, n + 'und wieder zurück auf die Karte');
+    await p.close();
   };
   // NUR=staedte lässt die beiden Teile zu Jerusalem weg
   const teile = [
@@ -487,8 +569,12 @@ if (process.env.NUR !== 'rechnen') {
   // Ohne Grafikkarte rechnet der Prozessor jedes Bild. Die Städte kommen darum nach den beiden Teilen zu Jerusalem an die
   // Reihe; zu dritt dauerte allein das Öffnen auf GitHub schon einmal länger als eine Minute.
   const [staedte, ...jerusalem] = teile;
-  if (process.env.NUR !== 'staedte') await Promise.all(jerusalem.map((teil) => teil()));
-  await staedte();
+  if (!['staedte', 'karte'].includes(process.env.NUR)) await Promise.all(jerusalem.map((teil) => teil()));
+  if (process.env.NUR !== 'karte') await staedte();
+  await Promise.all([
+    karte('Karte PC: ', { viewport: { width: 1280, height: 800 } }),
+    karte('Karte Telefon: ', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }),
+  ]);
   await browser.close();
 }
 console.log(fehler.length ? `\n${fehler.length} Fehler` : '\nAlles in Ordnung');

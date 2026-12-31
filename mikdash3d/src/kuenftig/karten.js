@@ -3,6 +3,7 @@
 import { HALB, HAUS, HEILIG, NORDRAND } from './masse.js';
 import { FELD } from './plan.js';
 import { STADTBLICKE } from './ortkarten.js';
+import { LANDBLICKE } from './landkarten.js';
 import { ACHSE, KOHENSPALTEN, ORTE, STAETTE, UEBERGANG, VERSATZ } from './hebe.js';
 
 export const STUFE = {
@@ -11,6 +12,7 @@ export const STUFE = {
   prophet: 'Propheten',
   schrift: 'Schriften',
   weise: 'Weise und Erklärer',
+  karte: 'Landeskunde',
   vorgabe: 'Bauregel',
   annahme: 'Annahme',
 };
@@ -337,30 +339,7 @@ export const BLICKE = [
     ],
   },
   ...STADTBLICKE,
-  {
-    id: 'land',
-    gruppe: 'Das Land',
-    name: 'Karte des Landes',
-    he: 'אֶרֶץ יִשְׂרָאֵל',
-    unterzeile: 'Dreizehn Streifen und die Städte der Blaupause',
-    ort: { welt: 'land', ...von(0, -70, 560, 0, 66) },
-    weit: { welt: 'land', ...von(40, -40, 1090, 0, 74) }, // für das volle Maß
-    punkte: [
-      ['vers', 'Dan, Ascher, Naftali, Menasche, Efrajim, Reuven, Jehuda; die Hebe; Binjamin, Schimon, Jissachar, Sevulun, Gad.', 'Jecheskel 48:1–28'], // prettier-ignore
-      ['weise', 'Alle Anteile sind gleich, wie die Reihen eines Weinbergs.', 'Raschi zu Jecheskel 45:1'],
-      ['vorgabe', 'Rote Punkte: die sechzehn Städte der Blaupause an ihrem dort geplanten Ort. Näher heran erscheinen die Namen. Besuchen kann man jede unter »Städte im Land«.'], // prettier-ignore
-    ],
-    zusatz: {
-      raschi: [
-        ['weise', 'Diese Karte: die Grenzen wie in der Tora, mit dem Jordan im Osten. Die Streifen teilen sich den Platz.', 'Jecheskel 47:15–20; Raschi zu Jecheskel 47:18'], // prettier-ignore
-        ['annahme', 'Die Lage der alten Grenzorte ist nicht sicher.'],
-      ],
-      mass: [
-        ['weise', 'Diese Karte: jeder Streifen 75 Mil breit. Dann reicht das Land nach Norden bis an den Euphrat.', 'Sifrei Dewarim 315:3; Raschi zu Jecheskel 48:1; Zurat Beit HaMikdasch 80'], // prettier-ignore
-        ['weise', 'Der Malbim sagt darum: Die Grenzen werden weiter als früher, und im Osten ist kein Ende genannt.', 'Malbim zu Jecheskel 47:15; 47:18'], // prettier-ignore
-      ],
-    },
-  },
+  ...LANDBLICKE,
 ];
 export const FUSS = {
   punkte: [

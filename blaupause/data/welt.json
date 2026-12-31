@@ -1,6 +1,6 @@
 {
  "jahr": 66,
- "stand": "2026-12-31T13:07:11+00:00",
+ "stand": "2026-12-31T17:00:58+00:00",
  "version": "1.0.0",
  "plan_version": "1.1.0",
  "folge": [
@@ -19,7 +19,16 @@
   "baal_hazor",
   "engedi",
   "jericho",
-  "massada"
+  "massada",
+  "jisreel",
+  "chazor",
+  "awel_bet_maacha",
+  "ramot_negev",
+  "jerachmeel",
+  "neu_naftali",
+  "berotai",
+  "lewo_chamat",
+  "kadesch"
  ],
  "annahmen": {
   "haushalt_personen": 3.4,
@@ -292,6 +301,141 @@
    "osm": true,
    "bezug": "1 Sam 24,1 – David in den Bergfesten von En Gedi. Ob eine davon Massada war, ist nicht belegt. Die Festung selbst (Nationalpark, Welterbe) bleibt unberührt.",
    "hinweis": "Die Daten enthalten den Nationalpark, nicht aber das große Naturschutzgebiet Wüste Juda. Ob hier gebaut werden dürfte, ist nicht geprüft."
+  },
+  "jisreel": {
+   "name": "Jisreel",
+   "he": "יִזְרְעֶאל",
+   "art": "davidisch",
+   "antik": "Tel Jisreel",
+   "lonlat": [
+    35.295586,
+    32.556486
+   ],
+   "ziel_ew": 20000,
+   "plan_ew": 27742,
+   "osm": true,
+   "bezug": "1 Sam 29,1 – Israel lagert an der Quelle bei Jisreel, David wird dort zurückgeschickt; Hoschea 2,2.24–25 – »groß ist der Tag von Jisreel«. Hauptstadt im Anteil Reuven.",
+   "hinweis": null
+  },
+  "chazor": {
+   "name": "Chazor",
+   "he": "חָצוֹר",
+   "art": "davidisch",
+   "antik": "Tel Chazor",
+   "lonlat": [
+    35.551546,
+    32.997078
+   ],
+   "ziel_ew": 20000,
+   "plan_ew": 22453,
+   "osm": true,
+   "bezug": "Jehoschua 11,10 – einst das Haupt aller jener Königreiche; 1 Kön 9,15 – von Schlomo ausgebaut. Hauptstadt im Anteil Efrajim. Die Grabung (Welterbe) bleibt unbebaut.",
+   "hinweis": null
+  },
+  "awel_bet_maacha": {
+   "name": "Awel Bet Maacha",
+   "he": "אָבֵל בֵּית מַעֲכָה",
+   "art": "davidisch",
+   "antik": "Tell Abil el-Qameh",
+   "lonlat": [
+    35.589968,
+    33.256321
+   ],
+   "ziel_ew": 18000,
+   "plan_ew": 20102,
+   "osm": true,
+   "bezug": "2 Sam 20,14–22 – die kluge Frau rettet die Stadt, »eine Stadt und Mutter in Israel« (20,19). Hauptstadt im Anteil Menasche.",
+   "hinweis": null
+  },
+  "ramot_negev": {
+   "name": "Ramot Negev (Arbeitstitel)",
+   "he": "רָמוֹת נֶגֶב",
+   "art": "neu",
+   "antik": null,
+   "lonlat": [
+    34.688712,
+    31.071622
+   ],
+   "ziel_ew": 15000,
+   "plan_ew": 18550,
+   "osm": true,
+   "bezug": "1 Sam 30,27 – David sendet von der Beute auch nach Ramot Negev; der alte Ort ist nicht gefunden. Hauptstadt im Anteil Schimon. In der Nähe wird der Brunnen Rechowot vermutet (Bereschit 26,22); dort ist aber alles Land geschützt oder gesperrt.",
+   "hinweis": null
+  },
+  "jerachmeel": {
+   "name": "Ir ha-Jerachmeeli (Arbeitstitel)",
+   "he": "עִיר הַיְּרַחְמְאֵלִי",
+   "art": "davidisch",
+   "antik": "Tel Jerucham (Tel Rachma)",
+   "lonlat": [
+    34.927434,
+    30.971842
+   ],
+   "ziel_ew": 15000,
+   "plan_ew": 18239,
+   "osm": true,
+   "bezug": "1 Sam 27,10; 30,29 – David sendet von der Beute an die Städte des Jerachmeeli. Hauptstadt im Anteil Jissachar. Die Verbindung mit Jerucham stützt sich nur auf den Klang des Namens.",
+   "hinweis": null
+  },
+  "neu_naftali": {
+   "name": "Ir Naftali (Arbeitstitel)",
+   "he": "עִיר נַפְתָּלִי",
+   "art": "davidisch",
+   "antik": "Kamid el-Loz (Kumidi)",
+   "lonlat": [
+    35.784635,
+    33.596235
+   ],
+   "ziel_ew": 18000,
+   "plan_ew": 18780,
+   "osm": true,
+   "bezug": "Hauptstadt im Anteil Naftali (Jecheskel 48,3–4). Kumidi ist als Stadt der Bronzezeit ausgegraben, in der Schrift aber nicht genannt; darum trägt die neue Stadt den Namen des Stammes.",
+   "hinweis": "Der Standort liegt heute im Libanon. Der Entwurf folgt allein den Grenzen der Weissagung (Jecheskel 47–48) und sagt nichts über heutige Staaten, Eigentum oder Status; bestehende Orte bleiben im Entwurf unangetastet. Naturschutz und Baurecht sind nicht geprüft."
+  },
+  "berotai": {
+   "name": "Berotai",
+   "he": "בֵּרֹתַי",
+   "art": "davidisch",
+   "antik": "Brital (Vorschlag)",
+   "lonlat": [
+    36.170148,
+    33.926506
+   ],
+   "ziel_ew": 18000,
+   "plan_ew": 18902,
+   "osm": true,
+   "bezug": "2 Sam 8,8 – David nimmt Erz aus Betach und Berotai; Jecheskel 47,16 – Berota an der Nordgrenze. Hauptstadt im Anteil Ascher. Die Lage bei Brital (Bereitan) ist ein Vorschlag der Forschung.",
+   "hinweis": "Der Standort liegt heute im Libanon. Der Entwurf folgt allein den Grenzen der Weissagung (Jecheskel 47–48) und sagt nichts über heutige Staaten, Eigentum oder Status; bestehende Orte bleiben im Entwurf unangetastet. Naturschutz und Baurecht sind nicht geprüft."
+  },
+  "lewo_chamat": {
+   "name": "Lewo Chamat",
+   "he": "לְבוֹא חֲמָת",
+   "art": "davidisch",
+   "antik": "Labweh (wahrscheinlich)",
+   "lonlat": [
+    36.314293,
+    34.196347
+   ],
+   "ziel_ew": 18000,
+   "plan_ew": 19819,
+   "osm": true,
+   "bezug": "1 Chr 13,5 – David versammelt ganz Israel bis Lewo Chamat; Jecheskel 47,20 und 48,1 – Nordgrenze. Hauptstadt im Anteil Dan. Die Gleichsetzung mit Labweh ist wahrscheinlich, nicht sicher.",
+   "hinweis": "Der Standort liegt heute im Libanon. Der Entwurf folgt allein den Grenzen der Weissagung (Jecheskel 47–48) und sagt nichts über heutige Staaten, Eigentum oder Status; bestehende Orte bleiben im Entwurf unangetastet. Naturschutz und Baurecht sind nicht geprüft."
+  },
+  "kadesch": {
+   "name": "Kadesch Barnea",
+   "he": "קָדֵשׁ בַּרְנֵעַ",
+   "art": "davidisch",
+   "antik": "Tell el-Qudeirat",
+   "lonlat": [
+    34.415074,
+    30.674425
+   ],
+   "ziel_ew": 12000,
+   "plan_ew": 13110,
+   "osm": true,
+   "bezug": "Jecheskel 48,28 – die Grenze Gads geht bis zu den Wassern von Meriwat Kadesch; Bemidbar 34,4. Hauptstadt im Anteil Gad.",
+   "hinweis": "Der Standort liegt heute in Ägypten (Sinai). Der Entwurf folgt allein den Grenzen der Weissagung (Jecheskel 47–48) und sagt nichts über heutige Staaten, Eigentum oder Status; bestehende Orte bleiben im Entwurf unangetastet. Naturschutz und Baurecht sind nicht geprüft."
   }
  },
  "staedte": {
@@ -3546,6 +3690,123 @@
    "bilanz": {}
   },
   "massada": {
+   "status": "geplant",
+   "gruendung": null,
+   "ew": 0,
+   "we": 0,
+   "bloecke_gebaut": 0,
+   "schulen": 0,
+   "synagogen": 0,
+   "batei_midrasch": 0,
+   "meilensteine": [],
+   "verlauf": [],
+   "bilanz": {}
+  },
+  "jisreel": {
+   "status": "geplant",
+   "gruendung": null,
+   "ew": 0,
+   "we": 0,
+   "bloecke_gebaut": 0,
+   "schulen": 0,
+   "synagogen": 0,
+   "batei_midrasch": 0,
+   "meilensteine": [],
+   "verlauf": [],
+   "bilanz": {}
+  },
+  "chazor": {
+   "status": "geplant",
+   "gruendung": null,
+   "ew": 0,
+   "we": 0,
+   "bloecke_gebaut": 0,
+   "schulen": 0,
+   "synagogen": 0,
+   "batei_midrasch": 0,
+   "meilensteine": [],
+   "verlauf": [],
+   "bilanz": {}
+  },
+  "awel_bet_maacha": {
+   "status": "geplant",
+   "gruendung": null,
+   "ew": 0,
+   "we": 0,
+   "bloecke_gebaut": 0,
+   "schulen": 0,
+   "synagogen": 0,
+   "batei_midrasch": 0,
+   "meilensteine": [],
+   "verlauf": [],
+   "bilanz": {}
+  },
+  "ramot_negev": {
+   "status": "geplant",
+   "gruendung": null,
+   "ew": 0,
+   "we": 0,
+   "bloecke_gebaut": 0,
+   "schulen": 0,
+   "synagogen": 0,
+   "batei_midrasch": 0,
+   "meilensteine": [],
+   "verlauf": [],
+   "bilanz": {}
+  },
+  "jerachmeel": {
+   "status": "geplant",
+   "gruendung": null,
+   "ew": 0,
+   "we": 0,
+   "bloecke_gebaut": 0,
+   "schulen": 0,
+   "synagogen": 0,
+   "batei_midrasch": 0,
+   "meilensteine": [],
+   "verlauf": [],
+   "bilanz": {}
+  },
+  "neu_naftali": {
+   "status": "geplant",
+   "gruendung": null,
+   "ew": 0,
+   "we": 0,
+   "bloecke_gebaut": 0,
+   "schulen": 0,
+   "synagogen": 0,
+   "batei_midrasch": 0,
+   "meilensteine": [],
+   "verlauf": [],
+   "bilanz": {}
+  },
+  "berotai": {
+   "status": "geplant",
+   "gruendung": null,
+   "ew": 0,
+   "we": 0,
+   "bloecke_gebaut": 0,
+   "schulen": 0,
+   "synagogen": 0,
+   "batei_midrasch": 0,
+   "meilensteine": [],
+   "verlauf": [],
+   "bilanz": {}
+  },
+  "lewo_chamat": {
+   "status": "geplant",
+   "gruendung": null,
+   "ew": 0,
+   "we": 0,
+   "bloecke_gebaut": 0,
+   "schulen": 0,
+   "synagogen": 0,
+   "batei_midrasch": 0,
+   "meilensteine": [],
+   "verlauf": [],
+   "bilanz": {}
+  },
+  "kadesch": {
    "status": "geplant",
    "gruendung": null,
    "ew": 0,
