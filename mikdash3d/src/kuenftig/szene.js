@@ -1986,7 +1986,12 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     },
     /** Schritt ohne Uhr, für ruhige Ansicht und Prüfung: fährt sekunden weiter; true = angekommen */
     ruecke1(sekunden) {
-      if (!reise.laeuft && stand.zuFuss) for (let s = 0; s < sekunden; s += 0.1) (gehe(0.1), (stand.welt === 'ort' ? hier.ort : HEBE).stand(geher.x, geher.y)); // prettier-ignore
+      if (!reise.laeuft && stand.zuFuss)
+        for (let s = 0; s < sekunden; s += 0.1) {
+          if (geher.fest != null) amPlatz(0.1);
+          else (gehe(0.1), (stand.welt === 'ort' ? hier.ort : HEBE).stand(geher.x, geher.y));
+          if (stand.welt === 'ort' && hier.lesung?.geh(0.1)) aussen.lesung?.();
+        }
       for (let s = 0; s < sekunden && reise.laeuft; s += 0.25) if (reise.fahre(0.25)) return true;
       return !reise.laeuft;
     },

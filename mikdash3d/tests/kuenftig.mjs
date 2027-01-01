@@ -1013,6 +1013,15 @@ if (process.env.NUR !== 'rechnen') {
     for (const ende = Date.now() + ms; !(await p.evaluate(fn, arg)); await p.waitForTimeout(120))
       if (Date.now() > ende) throw new Error('vergeblich gewartet: ' + fn);
   };
+  // Ohne Grafikkarte kommt ein Bild je Sekunde, und jedes Bild rückt nur eine Zehntelsekunde weiter. Darum sieht die Prüfung
+  // zu, bis die Bewegung im Bild begonnen hat, und spult den Rest vor: So hängt sie nicht am Tempo des Rechners.
+  const spule = (p, fn) => warte(p, async (q) => { const { kuenftig } = await import('/src/oberflaechen/kuenftig/index.js'); return (0, eval)(q)(kuenftig.szene) || (kuenftig.szene.ruecke1(0.5), false); }, String(fn)); // prettier-ignore
+  const gegangen = async (p) => {
+    const ort = () => p.evaluate(async () => { const { geher: g, rute } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return [g.x, g.y, rute().geht]; }), // prettier-ignore
+      a = await ort();
+    await warte(p, async ([x, y, geht]) => { const { geher: g, rute } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return !geht || !rute().geht || Math.hypot(g.x - x, g.y - y) > 0.01; }, a); // prettier-ignore
+    await spule(p, (z) => !z.rute().geht);
+  };
   const seite = async (n, width, height, orte) => {
     const p = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     p.setDefaultTimeout(60000);
@@ -1096,7 +1105,7 @@ if (process.env.NUR !== 'rechnen') {
       titel = (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent === q, t),
       // malen = erst ein Bild rechnen; ohne Grafikkarte dauert das, darum nur, wo das Gebaute zählt
       ist = (malen) => p.evaluate(async (m) => { const z = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene, dreiecke = m ? z.probe().dreiecke : 0; return { ...z.geher, ...z.stand, ...z.rute(), ...z.hoefe(), dreiecke, gang: !document.querySelector('.kj-gang').hidden, pegel: document.querySelector('.kj-pegel').hidden ? '' : document.querySelector('.kj-pegel').textContent }; }, !!malen), // prettier-ignore
-      angekommen = () => warte(p, async () => !(await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.rute().geht), // prettier-ignore
+      angekommen = () => gegangen(p),
       passt = () => p.evaluate(() => [...document.querySelectorAll('.kj-karte, .kj-leiste button')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; })), // prettier-ignore
       dort = (b, z) => hypot(z.x - b.schau.x, z.y - b.schau.y) < 0.01 && abs(z.fest - b.schau.fest) < 0.01;
     p.setDefaultTimeout(90000);
@@ -1166,7 +1175,8 @@ if (process.env.NUR !== 'rechnen') {
       knopf = (text) => tippe(p.locator('.kj-weiter button', { hasText: text }).first()),
       titel = (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent.startsWith(q), t),
       ist = (malen) => p.evaluate(async (m) => { const z = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene, dreiecke = m ? z.probe().dreiecke : 0, L = z.saal?.lesung; return { ...z.geher, ...z.stand, ...z.rute(), dreiecke, stufe: L?.stufe, ruf: L?.ruf, leute: z.saal?.gezaehlt(), gang: !document.querySelector('.kj-gang').hidden, pegel: document.querySelector('.kj-pegel').hidden ? '' : document.querySelector('.kj-pegel').textContent }; }, !!malen), // prettier-ignore
-      steht = () => warte(p, async () => !(await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.rute().geht), // prettier-ignore
+      steht = () => gegangen(p),
+      sagt = (muster) => spule(p, `() => ${muster}.test(document.querySelector('.kj-pegel').textContent)`),
       passt = () => p.evaluate(() => [...document.querySelectorAll('.kj-karte, .kj-leiste button, .kj-pegel:not([hidden])')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; })), // prettier-ignore
       bei = (z, punkt) => hypot(z.x - S.ort(punkt)[0], z.y - S.ort(punkt)[1]) < 0.01;
     p.setDefaultTimeout(90000);
@@ -1198,16 +1208,16 @@ if (process.env.NUR !== 'rechnen') {
       await steht();
       await knopf('Die Parochet öffnen');
       await knopf('Die Rolle herausnehmen');
-      await p.waitForFunction(() => /rechten Seite/.test(document.querySelector('.kj-pegel').textContent));
+      await sagt(/rechten Seite/);
       pruefe((await ist()).stufe === 'arm', n + 'man tritt heran und nimmt die Rolle in den Arm');
       await knopf('Zur Bima tragen');
-      await p.waitForFunction(() => /liegt auf der Bima/.test(document.querySelector('.kj-pegel').textContent));
+      await sagt(/liegt auf der Bima/);
       const liegt = await ist(true);
       pruefe(bei(liegt, 'bima') && liegt.stufe === 'liegt', n + 'und trägt sie zur Bima');
       await knopf('Die Schrift zeigen');
       await knopf('Den ersten aufrufen');
-      await p.waitForFunction(() => /^1 von 3, ein Kohen/.test(document.querySelector('.kj-pegel').textContent));
-      await p.waitForFunction(() => /^1 von 3 gelesen/.test(document.querySelector('.kj-pegel').textContent));
+      await sagt(/^1 von 3, ein Kohen/);
+      await sagt(/^1 von 3 gelesen/);
       pruefe(true, n + 'der Kohen kommt und liest');
       await knopf('Hinaus');
       await titel('Zu Fuß: Vor der Synagoge');
