@@ -182,6 +182,26 @@ TEILE.mikwen = () =>
     pruefe('und man steht wieder im Hof', (await h.geher()).fest == null);
   });
 
+/** Das Telefon quer: Auch ein langer Text bleibt unter der Leiste, und der Knopf ist zu sehen */
+TEILE.quer = () =>
+  seite({ ...TELEFON, viewport: { width: 844, height: 390 } }, async (s, h) => {
+    await s.evaluate(() => document.querySelector('.e3-bild').probe.beginneRolle('mikwen', { nr: 0 }));
+    await h.bei(0);
+    const maße = await s.evaluate(() => {
+      const r = (q) => document.querySelector(q).getBoundingClientRect(),
+        kasten = document.querySelector('.er-aufgabe .er-kasten');
+      return { oben: r('.er-aufgabe .er-kasten').top, unten: r('.er-aufgabe .er-tat').bottom, ueber: kasten.scrollHeight - kasten.clientHeight }; // prettier-ignore
+    });
+    pruefe('quer steht der lange Text unter der Leiste', maße.oben >= 50 && maße.unten <= 390, maße);
+    await s.locator('.er-aufgabe .er-kasten').evaluate((k) => k.scrollTo(0, 999));
+    const unten = await s.evaluate(() => {
+      const k = document.querySelector('.er-aufgabe .er-kasten').getBoundingClientRect(),
+        q = document.querySelector('.er-aufgabe .er-quelle').getBoundingClientRect();
+      return k.bottom - q.bottom;
+    });
+    pruefe('und lässt sich bis zur Quelle schieben', unten >= -1, unten);
+  });
+
 /** Der Dienst am Altar auf dem Telefon: Kasten, Liste, Einklappen, Zoom */
 TEILE.telefon = () =>
   seite(TELEFON, async (s, h) => {
@@ -190,6 +210,10 @@ TEILE.telefon = () =>
     pruefe('die Rolle bleibt, auch gleich nach dem Öffnen', (await h.rolle())?.id === 'tamid', await h.rolle());
     await h.tat();
     await s.waitForFunction(() => document.querySelector('.e3-bild').probe.rolle().phase === 'getan');
+    // Der Kasten folgt mit dem nächsten Bild
+    await s
+      .waitForFunction(() => !/^0 /.test(document.querySelector('.er-fp-zahl').textContent), null, { timeout: 5000 })
+      .catch(() => {});
     const zahl = await s.locator('.er-fp-zahl').textContent();
     pruefe('nach dem Sprengen ist der Schritt abgehakt', /^1 von 39/.test(zahl), zahl);
     const offen = await s.locator('.er-kasten').boundingBox();

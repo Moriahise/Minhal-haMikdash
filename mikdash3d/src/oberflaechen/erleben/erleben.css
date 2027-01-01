@@ -388,9 +388,15 @@
     max-width: 340px;
     transform: none;
   }
+  /* Ein langer Text bleibt unter der Leiste und lässt sich schieben */
   .er-kasten {
+    overflow: hidden auto;
+    grid-auto-rows: max-content;
+    max-height: calc(100dvh - 136px);
     padding: 8px 14px;
     font-size: 14px;
+    overscroll-behavior: contain;
+    pointer-events: auto;
   }
   .er-spruch {
     font-size: 17px;
