@@ -41,7 +41,7 @@ const KARTEN = {
     punkte: [
       ['vers', 'Nach Süden führt die Rampe. Oben auf dem Altar ist der Ariel, zwölf mal zwölf Ellen.', 'Jecheskel 43:16–17'],
       ['weise', 'Zwölf Ellen von der Mitte nach jeder Seite, zusammen vierundzwanzig: So groß ist der Platz des Feuers.', 'Raschi zu Jecheskel 43:16; Middot 3:1'],
-      ['vers', '»Das Feuer soll immer auf dem Altar brennen, es darf nicht verlöschen.«', 'Wajikra 6:6'],
+      ['tora', '»Das Feuer soll immer auf dem Altar brennen, es darf nicht verlöschen.«', 'Wajikra 6:6'],
       ['annahme', 'Kijor und Holz gehören in die Zeit vor Tagesanbruch. Das Bild zeigt den hellen Hof, damit du alles siehst.'],
     ],
   },
@@ -54,7 +54,7 @@ const KARTEN = {
     punkte: [
       ['vers', 'In der Halle des Tores stehen zwei Tische hier und zwei dort, für Ganzopfer, Sündopfer und Schuldopfer.', 'Jecheskel 40:39'],
       ['weise', 'Diese Halle ist heilig wie der innere Hof.', 'Raschi zu Jecheskel 40:39'],
-      ['vers', 'Ein Lamm am Morgen und eines am Nachmittag, jeden Tag.', 'Bamidbar 28:3–4'],
+      ['tora', 'Ein Lamm am Morgen und eines am Nachmittag, jeden Tag.', 'Bamidbar 28:3–4'],
       ['annahme', 'Dass ein Levi das Lamm bis hierher bringt. Im Zweiten Tempel holte man es aus der Kammer der Lämmer; eine solche Kammer nennt Jecheskel nicht.'],
     ],
   },
@@ -173,10 +173,10 @@ const KARTEN = {
     punkte: [['weise', 'Die zweite Maaracha liegt im Südwesten. Ihre Glut ist für das Ketoret.', 'Tamid 2:5; Rambam Temidin 2:4–5']],
   },
   umfuellen: { punkte: [] },
-  glut: { punkte: [['vers', 'Auf dem goldenen Altar räuchert man jeden Morgen, wenn man die Lampen richtet.', 'Schemot 30:7']] },
+  glut: { punkte: [['tora', 'Auf dem goldenen Altar räuchert man jeden Morgen, wenn man die Lampen richtet.', 'Schemot 30:7']] },
   ketoret: {
     punkte: [
-      ['vers', '»Morgen für Morgen, wenn er die Lampen richtet, soll er es in Rauch aufgehen lassen.«', 'Schemot 30:7'],
+      ['tora', '»Morgen für Morgen, wenn er die Lampen richtet, soll er es in Rauch aufgehen lassen.«', 'Schemot 30:7'],
       ['weise', 'Der Rauch steigt gerade auf wie ein Stab.', 'Joma 53a'],
     ],
   },
@@ -185,14 +185,14 @@ const KARTEN = {
     kapitel: ['Tamid: Segen, Feuer, Lied', 'Von den Stufen des Ulam bis zum Ende des Dienstes'],
     unterzeile: 'Auf den Stufen des Ulam',
     punkte: [
-      ['vers', '»So sollt ihr die Kinder Israel segnen.«', 'Bamidbar 6:23'],
+      ['tora', '»So sollt ihr die Kinder Israel segnen.«', 'Bamidbar 6:23'],
       ['weise', 'Israel steht im Osten des Hofes auf seinem Platz, siebzehn Ellen tief.', 'Zurat Beit HaMikdasch 26'],
     ],
   },
   feuer: {
     tipp: 'Nimm Kopf und Bein von der Rampe und trag sie auf den Altar.',
     punkte: [
-      ['vers', '»… und der Kohen lässt das Ganze auf dem Altar in Rauch aufgehen.«', 'Wajikra 1:9'],
+      ['tora', '»… und der Kohen lässt das Ganze auf dem Altar in Rauch aufgehen.«', 'Wajikra 1:9'],
       ['weise', 'Die Hörner sind nach oben gewandt, vier an der Zahl.', 'Jecheskel 43:15'],
     ],
   },
@@ -241,6 +241,8 @@ export const DIENSTBLICKE = SCHRITTE.map((s) => {
     dienst: { nr: s.nr, fuss: { x, y, w: s.w, neigung: s.neigung, fest }, zug: s.zug.map(welt) },
     weiter: nachbar(s.nr + 1),
     zurueck: nachbar(s.nr - 1),
+    ...(s.nr === SCHRITTE.length - 1 && { schluss: 'Das Tamid am Morgen ist dargebracht. Am Nachmittag folgt das zweite.', vonvorn: 'tamid-kleider' }), // prettier-ignore
+    hinaus: ['Hinaus in den Hof', 'innenhof'],
   };
   return aus;
 });

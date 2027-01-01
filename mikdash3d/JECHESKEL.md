@@ -136,9 +136,23 @@ die dieses Hauses.
 
 Annahmen: die Zahl der Umstehenden, ihre Plätze und die Dauer der Handgriffe; der helle Hof bei Schritten vor Tagesanbruch.
 
+### Das Backen
+
+Gebaut in 31 Schritten (Paket 8.8 b). Jecheskel nennt für das Backen nur das Mehlopfer und seinen Ort; alles andere kommt aus Tora,
+Mischna und Rambam.
+
+| Was                            | Wo                                             | Art             | Stelle                                       |
+| ------------------------------ | ---------------------------------------------- | --------------- | -------------------------------------------- |
+| Mehlopfer, Chawitin            | Küche der Kohanim, innerer Hof                 | Jecheskel       | 46:19–20; Rambam Maasse HaKorbanot 12:22–23  |
+| Dankopfer, Nasir               | Kochhof im Nordosten, also außerhalb der Asara | Rambam, Annahme | Maasse HaKorbanot 9:24; Jecheskel 46:21–24   |
+| Lechem HaPanim, die zwei Brote | draußen geknetet, drinnen gebacken             | Mischna         | Menachot 11:1–2                              |
+| Form des Lechem HaPanim        | offene Kiste nach Rabbi Chanina                | Gemara          | Menachot 94b; Rabbi Jochanan: wie ein Schiff |
+
+Annahmen: dass man im Kochhof auch bäckt und in welchem der vier; Tische, Öfen und ihre Maße; die Dauer der Handgriffe.
+
 ## Noch nicht gebaut
 
-Das zweite Lamm, die Brote, die Opfer der Einzelnen und die Feste folgen (8.8 b bis d). Das Lied hört man noch nicht, nur die Trompeten.
+Das zweite Lamm, die Opfer der Einzelnen und die Feste folgen (8.8 c und d). Das Lied hört man noch nicht, nur die Trompeten.
 Der Weg zum Schma ist nicht gezeigt. Außerhalb des Dienstes ist der Altar ohne Feuer, die Menora ohne Licht, der Tisch ohne Brote. Zwischen
 Ulam und Altar geht zu Fuß niemand (Kelim 1:9); der Rundgang folgt dort der Schau des Propheten und sagt das dazu.
 Der Zweite Tempel nach Middot bleibt mit allen Rollen unverändert.

@@ -351,7 +351,7 @@ async function baue() {
       });
     if (b.weiter) dazu('Weiter: ' + b.weiter.name, () => geh(b.weiter.id));
     if (b.zurueck) dazu('Zurück', () => geh(b.zurueck.id));
-    dazu('Hinaus in den Hof', () => geh('innenhof'));
+    dazu(b.hinaus[0], () => geh(b.hinaus[1]));
   }
   // ---------- Dienst im Haus ----------
   let gesagt = '', // steht oben im Bild
@@ -360,11 +360,12 @@ async function baue() {
     klang = 0;
   /** Zu einem Schritt des Tamid: zum nächsten geht man den Weg, sonst steht man gleich dort */
   async function amAltar(b, sofort) {
-    const vorher = szene.stand.zuFuss && szene.stand.dort && szene.dienst?.an ? blick() : null;
-    if (!szene.dienst && !(await hole(b, () => szene.ladeDienst()))) return;
+    const art = b.dienst.art ?? 'tamid',
+      vorher = szene.stand.zuFuss && szene.stand.dort && szene.dienst?.an && szene.dienst.art === art ? blick() : null;
+    if (szene.dienst?.art !== art && !(await hole(b, () => szene.ladeDienst(art)))) return;
     clearTimeout(klang);
     const { nr, fuss, zug: weg } = b.dienst,
-      geht = !sofort && vorher?.dienst?.nr === nr - 1;
+      geht = !sofort && !b.dienst.sprung && vorher?.dienst?.nr === nr - 1;
     // Wer noch unterwegs ist und schon weiterwill, beginnt am Ende dieses Weges
     if (geht && szene.rute().geht) szene.zeige({ fuss: vorher.dienst.fuss, dienst: true }, true);
     wahl.blick = b.id;
@@ -388,10 +389,10 @@ async function baue() {
   }
   const diensttipp = (b) => {
     const phase = szene.dienst?.dienst.z.phase;
-    if (phase === 'getan' && b.dienst.nr && !b.weiter) return 'Das Tamid am Morgen ist dargebracht. Am Nachmittag folgt das zweite.'; // prettier-ignore
+    if (phase === 'getan' && b.schluss) return b.schluss;
     if (phase !== 'da') return b.tat ? null : b.tipp;
     const t = gefragt ? b.tipp : b.frage.text;
-    return wahl.nacht && b.dienst.nr > 2
+    return wahl.nacht && !b.dienst.art && b.dienst.nr > 2
       ? t + ' (Der Dienst gehört zum Tag: Die Nacht stellst du unter »Mehr« aus.)'
       : t;
   };
@@ -403,7 +404,7 @@ async function baue() {
     const g = szene.geher,
       wo = ([x, y, h]) => (([a, c]) => ({ x: a, y: c, z: GIPFEL + h }))(nachWelt(x, y));
     ton.hoerer(g.x, g.y, (g.fest ?? 0) + 3.5, Math.PI - g.w);
-    ton.quelle('altar', { art: 'feuer', ...wo([7, -2, 17]) });
+    ton.quelle('altar', { art: 'feuer', ...wo(b.dienst.feuer ?? [7, -2, 17]) });
     if (!b.klang) return;
     const [name, nach, ort] = b.klang;
     ton.halteBereit(name);
@@ -431,9 +432,9 @@ async function baue() {
         sageDienst(b.dabei ?? '');
       });
     if (b.weiter && phase !== 'tut') dazu('Weiter: ' + b.weiter.name, () => geh(b.weiter.id));
-    if (!b.weiter && phase === 'getan') dazu('Von vorn', () => geh('tamid-kleider'));
+    if (b.vonvorn && phase === 'getan') dazu('Von vorn', () => geh(b.vonvorn));
     if (b.zurueck && phase !== 'tut') dazu('Zurück', () => geh(b.zurueck.id));
-    dazu('Hinaus in den Hof', () => geh('innenhof'));
+    dazu(b.hinaus[0], () => geh(b.hinaus[1]));
   }
   // ---------- In der Synagoge ----------
   const drinnen = () => !!blick().saal && !!szene.saal && szene.stand.welt === 'ort';

@@ -1364,7 +1364,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     maserung = null, // Holz im Saal der Synagoge
     grund = boden;
   const unterwegs = [...Object.values(wagen), kleid, kopf, himmel, sonne, sonne.target, umlicht];
-  let dienst = null; // das Tamid am Morgen, siehe dienstbau.js
+  let dienst = null; // wobei man eben mittut: das Tamid (dienstbau.js) oder das Backen (brotebau.js)
+  const dienste = {};
   function zieheUm(welt) {
     if (welt === 'land') return;
     (welt === 'ort' ? ortwelt : stadt).add(...unterwegs);
@@ -1974,14 +1975,18 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     get saal() {
       return hier?.lesung ? hier : null;
     },
-    /** Das Tamid am Morgen: laden, dann steht es unter »dienst« bereit; siehe dienstbau.js */
-    async ladeDienst() {
-      if (dienst) return dienst;
-      const { baueDienst } = await import('./dienstbau.js'),
-        [x, y] = HAUSMASSE.nachWelt(0, 0),
-        neu = await baueDienst({ maler, welt: stadt, ursprung: [x, HEBE.GIPFEL, y], ruhig });
-      if (!laeuft || dienst) neu.entferne();
-      else (dienst = neu).an = false;
+    /** Wobei man mittut, laden; dann steht es unter »dienst« bereit: tamid (dienstbau.js) oder brote (brotebau.js) */
+    async ladeDienst(art = 'tamid') {
+      if (!dienste[art]) {
+        const baue =
+            art === 'brote' ? (await import('./brotebau.js')).baueBrote : (await import('./dienstbau.js')).baueDienst,
+          [x, y] = HAUSMASSE.nachWelt(0, 0),
+          neu = await baue({ maler, welt: stadt, ursprung: [x, HEBE.GIPFEL, y], ruhig });
+        if (!laeuft || dienste[art]) neu.entferne();
+        else (dienste[art] = neu).an = false;
+      }
+      if (dienst && dienst !== dienste[art]) dienst.an = false;
+      dienst = dienste[art];
       return dienst;
     },
     get dienst() {
@@ -2201,7 +2206,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       laeuft = false;
       rolleEin();
       hier?.entferne();
-      dienst?.entferne();
+      for (const d of Object.values(dienste)) d.entferne();
       for (const gruppe of bestand.values()) for (const m of gruppe) m.dispose();
       for (const w of wegwerfen) w.dispose();
       karte?.entferne();

@@ -3,7 +3,7 @@
 // NUR=staedte prüft im Browser nur die Städte und die Karte des Landes, NUR=karte nur die Karte, NUR=strom nur den Strom,
 // NUR=reise nur Bahn, Bus, Wagen, Rad und Wege, NUR=bahn nur die Bahn zwischen den Hauptstädten, NUR=wege nur Straßen und Pfade
 // im ganzen Land, NUR=stadt nur Jerusalem und die Hebe, NUR=rute nur den Rundgang mit der Messrute durch das Haus,
-// NUR=saal nur die Synagoge von innen, NUR=dienst nur das Tamid im künftigen Haus.
+// NUR=saal nur die Synagoge von innen, NUR=dienst nur das Tamid, NUR=brote nur das Backen im künftigen Haus.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -28,6 +28,8 @@ import * as J from '../src/kuenftig/jecheskel.js';
 import * as HB from '../src/kuenftig/hausbau.js';
 import * as S from '../src/kuenftig/saal.js';
 import * as D from '../src/kuenftig/dienst.js';
+import * as BROT from '../src/kuenftig/brote.js';
+import { BROTBLICKE } from '../src/kuenftig/brotekarten.js';
 import { DIENSTBLICKE } from '../src/kuenftig/dienstkarten.js';
 import { amRing, liegend as liegtDa } from '../src/mikdash/blutdienst.js';
 import { SAALBLICKE } from '../src/kuenftig/saalkarten.js';
@@ -344,6 +346,32 @@ function getroffen(dreiecke, [ax, ay, ah], [bx, by, bh]) {
             }
           }
           pruefe(!schlecht.length, `${n}das Tamid in ${D.SCHRITTE.length} Schritten: Böden, Wege und Plätze sind frei ${[...new Set(schlecht)].slice(0, 8).join(' | ')}`); // prettier-ignore
+        }
+        // Das Backen: Boden unter den Füßen und unter dem Tisch, niemand in Wand, Tisch, Ofen oder Herd
+        {
+          const hoch = ([x, y, h], d) => ruteWelt([x, y, h + d]),
+            boden = (o) => 2 - 5 * getroffen(dreiecke, hoch(o, 2), hoch(o, -3))[0],
+            schlecht = [],
+            { TISCH: T, OFEN: O, HERD: E } = BROT;
+          for (const [ort, { mitte, ofen }] of Object.entries(BROT.BACKPLATZ)) {
+            const da = (x, y) => [mitte[0] + x, mitte[1] + y, mitte[2]],
+              stehen = [...BROT.SCHRITTE.filter((s) => s.ort === ort).map((s) => [s.steht[0] - mitte[0], s.steht[1] - mitte[1], s.id]), ...BROT.LEUTE[ort].map(([modell, x, y], i) => [x, y, modell + i])]; // prettier-ignore
+            for (const [x, y, wer] of [
+              ...stehen,
+              [-T.lang, 0, 'Tisch'],
+              [T.lang, 0, 'Tisch'],
+              [O.x + ofen, 0, 'Ofen'],
+              [E.x - 0.9, 0, 'Herd'],
+            ]) {
+              // prettier-ignore
+              if (!(abs(boden(da(x, y))) < 0.15)) schlecht.push(`${ort} ${wer}: Boden ${boden(da(x, y)).toFixed(2)}`);
+              for (const d of [1.2, 3.5])
+                if (getroffen(dreiecke, hoch(da(0, 1.85), d), hoch(da(x, y), d)).length) schlecht.push(`${ort} ${wer}: Wand`); // prettier-ignore
+            }
+            for (const [x, y, wer] of stehen)
+              if ((abs(x) < T.lang + 0.3 && abs(y) < T.tief + 0.3) || hypot(x - O.x, y) < ofen + 0.3 || (abs(x - E.x) < 1.2 && abs(y) < 1.2)) schlecht.push(`${ort}: ${wer} steht in einem Gerät`); // prettier-ignore
+          }
+          pruefe(!schlecht.length, `${n}das Backen in ${BROT.SCHRITTE.length} Schritten: Boden und Plätze sind frei ${[...new Set(schlecht)].slice(0, 8).join(' | ')}`); // prettier-ignore
         }
         // Aufgeschnitten sieht man in den Heichal bis auf den Boden, über dem Kodesch HaKodaschim liegt ein Tuch
         const auf = [HB.haus(art, { offen: true })].flatMap(({ stein: s, glatt: g }) => [s, g]).flatMap((g) => { const p = g.attributes.position.array; return Array.from({ length: p.length / 9 }, (_, i) => p.subarray(i * 9, i * 9 + 9)); }), // prettier-ignore
@@ -1043,6 +1071,16 @@ pruefe(
   pruefe(!d.geh(1) && d.geh(4) && d.z.phase === 'getan' && d.seit('suedwest') === -1 && d.seit('kabala') === 1000, 'eine Handlung hat Anfang und Ende'); // prettier-ignore
   pruefe(D.LEVIIM.filter((l) => l[2] === 'kinnor').length === 9 && D.LEVIIM.filter((l) => l[2] === 'nevel').length === 2 && D.LEVIIM.length === 12, 'zwölf Leviim, neun Kinnorot, zwei Newalim (Arachin 2:3–6)'); // prettier-ignore
 }
+{
+  // Wo geknetet und gebacken wird: Dankopfer und Nasir draußen (Rambam, Maasse HaKorbanot 9:24), Mincha und Chawitin ganz drinnen,
+  // Lechem HaPanim und die zwei Brote draußen geknetet, drinnen gebacken (Menachot 11:1–2)
+  const wo = (name) => [...new Set(BROT.folge(name).map((s) => s.ort))].join('>');
+  pruefe(BROT.FOLGEN.map(wo).join() === 'volk,volk,kohanim,kohanim,volk>kohanim,volk>kohanim', 'jedes Brot wird an seinem Ort geknetet und gebacken'); // prettier-ignore
+  pruefe(BROT.folge('toda').map((s) => s.id).join(' ') === 'mehl sauerteig chametz challot rekikin rewucha ofen kruste braten bestreichen auslegen teruma', 'die vier Arten des Dankopfers in ihrer Folge'); // prettier-ignore
+  const vier = ['chametz', 'challot', 'rekikin', 'rewucha'].map((id) => BROT.SCHRITTE[BROT.nummer(id)].n);
+  pruefe(vier.join() === '10,10,10,10' && BROT.SCHRITTE[BROT.nummer('teruma')].n === 4 && BROT.SCHRITTE[BROT.nummer('zwoelf')].n === 12, 'zehn Brote von jeder Art, vier für die Kohanim; zwölf Chawitin'); // prettier-ignore
+  pruefe(BROTBLICKE.every((b, i) => b.name && b.he && b.punkte.length && b.tat && b.dabei && b.hinaus.length === 2 && BLICKE.some((c) => c.id === b.hinaus[1]) && (!b.frage || b.frage.wahl.length === 2) && (b.weiter ? b.weiter.id === BROTBLICKE[i + 1].id : i === BROTBLICKE.length - 1)), 'jeder Schritt des Backens hat Namen, Handlung, Quelle und Ausgang'); // prettier-ignore
+}
 pruefe(!ohne.length, 'jede Stelle ist verlinkt ' + ohne.map((z) => z.text).join());
 pruefe(VORGABEN.map((v) => v.id).join() === 'energie,antrieb,bauweise,land', 'vier Bauregeln');
 
@@ -1209,6 +1247,53 @@ if (process.env.NUR !== 'rechnen') {
       await knopf('Zurück', true);
       await titel(B('wein').name);
       pruefe(dort(B('wein'), await ist()), n + 'und auch zurück');
+    }
+    await p.close();
+  };
+  /** Das Backen: auf dem Telefon alle Schritte von der Küche aus, mit Wechsel zum Tamid; auf dem PC Ofen, Sprung und Ende */
+  const brote = async (n, optionen, pc) => {
+    const p = await browser.newPage(optionen),
+      knopf = (text, genau) => { const l = p.locator('.kj-weiter button', { hasText: genau ? new RegExp(`^${text}$`) : text }).first(); return pc ? l.evaluate((b) => b.click()) : l.tap(); }, // prettier-ignore
+      titel = (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent === q, t),
+      ist = (malen) => p.evaluate(async (m) => { const z = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; if (m) z.probe(); return { ...z.geher, ...z.stand, ...z.rute(), ...z.dienst?.dienst.z, an: !!z.dienst?.an, art: z.dienst?.art, leute: m ? z.dienst.gezaehlt().figuren : 0 }; }, !!malen), // prettier-ignore
+      passt = () => p.evaluate(() => [...document.querySelectorAll('.kj-karte, .kj-leiste button')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; })), // prettier-ignore
+      B = (id) => BROTBLICKE.find((b) => b.id === 'brot-' + id),
+      dort = (b, z) => z.art === 'brote' && z.an && hypot(z.x - b.dienst.fuss.x, z.y - b.dienst.fuss.y) < 0.01 && abs(z.fest - b.dienst.fuss.fest) < 0.01; // prettier-ignore
+    p.setDefaultTimeout(90000);
+    p.on('pageerror', (e) => pruefe(false, n + e.message));
+    p.on('console', (m) => m.type() === 'error' && /shader|webgl|three/i.test(m.text()) && pruefe(false, n + m.text()));
+    await p.goto(URL_NEU + '?ansicht=kuenftig&ort=' + (pc ? 'brot-ofen' : 'kueche'));
+    await p.waitForSelector('.kj[data-fertig]');
+    if (pc) {
+      const da = await ist(true);
+      pruefe(dort(B('ofen'), da) && da.zuFuss && da.phase === 'da' && da.leute === BROT.LEUTE.volk.length, n + 'der Link führt an den Ofen'); // prettier-ignore
+      await knopf(B('ofen').tat, true);
+      pruefe((await ist()).phase === 'tut', n + 'die Brote kommen in den Ofen');
+      await spule(p, (z) => z.dienst.dienst.z.phase === 'getan');
+      await p.goto(URL_NEU + '?ansicht=kuenftig&ort=brot-zwei-hoerner');
+      await p.waitForSelector('.kj[data-fertig]');
+      await knopf('Weiter: ');
+      await titel(B('zwei-ofen').name);
+      const drin = await ist(true);
+      pruefe(!drin.geht && dort(B('zwei-ofen'), drin) && drin.leute === BROT.LEUTE.kohanim.length, n + 'vom Kneten draußen zum Ofen drinnen springt das Bild'); // prettier-ignore
+      await knopf('Hinaus ');
+      await titel(BLICKE.find((b) => b.id === B('zwei-ofen').hinaus[1]).name);
+      pruefe(!(await ist()).an, n + 'draußen ruht das Backen');
+    } else {
+      await knopf('Das Brot des Dankopfers backen');
+      for (const b of BROTBLICKE) {
+        await titel(b.name);
+        if (b.frage) await knopf(b.frage.wahl[b.frage.richtig]);
+        await knopf(b.tat, true);
+        const malen = b.dienst.nr % 10 === 8,
+          z = await ist(malen);
+        pruefe(dort(b, z) && z.phase === 'getan' && (!malen || z.leute > 2) && (await passt()), n + b.name);
+        if (b.weiter) await knopf('Weiter: ');
+      }
+      await knopf('Von vorn', true);
+      await titel(B('zwei-teig').name);
+      pruefe(dort(B('zwei-teig'), await ist()), n + 'und noch einmal von vorn');
+      await knopf('Hinaus ');
     }
     await p.close();
   };
@@ -1804,10 +1889,10 @@ if (process.env.NUR !== 'rechnen') {
   // Ohne Grafikkarte rechnet der Prozessor jedes Bild. Die Städte kommen darum nach den beiden Teilen zu Jerusalem an die
   // Reihe; zu dritt dauerte allein das Öffnen auf GitHub schon einmal länger als eine Minute.
   const [staedte, ...jerusalem] = teile;
-  // NUR=stadt, rute, saal, dienst, staedte, karte, strom, reise oder bahn: nur dieser Teil; mehrere mit Komma
-  const TEILE = ['stadt', 'rute', 'saal', 'dienst', 'staedte', 'karte', 'strom', 'reise', 'bahn', 'wege'],
+  // NUR=stadt, rute, saal, dienst, brote, staedte, karte, strom, reise oder bahn: nur dieser Teil; mehrere mit Komma
+  const TEILE = ['stadt', 'rute', 'saal', 'dienst', 'brote', 'staedte', 'karte', 'strom', 'reise', 'bahn', 'wege'],
     nur = process.env.NUR ? process.env.NUR.split(',') : TEILE,
-    fremd = nur.filter((n) => ![...TEILE, 'dienst-telefon', 'dienst-pc'].includes(n));
+    fremd = nur.filter((n) => ![...TEILE, 'dienst-telefon', 'dienst-pc', 'brote-telefon', 'brote-pc'].includes(n));
   if (fremd.length) throw new Error(`NUR=${fremd}: diesen Teil gibt es nicht (rechnen, ${TEILE.join(', ')})`);
   if (nur.includes('stadt')) await Promise.all(jerusalem.map((teil) => teil()));
   if (nur.includes('rute')) await Promise.all([rute('Messrute PC: ', { ...PC, reducedMotion: 'no-preference' }, true), rute('Messrute Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false)]); // prettier-ignore
@@ -1816,6 +1901,8 @@ if (process.env.NUR !== 'rechnen') {
   // ohne Grafikkarte dem Telefon die Zeit
   if (nur.includes('dienst') || nur.includes('dienst-telefon')) await dienst('Tamid Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false); // prettier-ignore
   if (nur.includes('dienst') || nur.includes('dienst-pc')) await dienst('Tamid PC: ', { ...PC, viewport: { width: 640, height: 420 }, reducedMotion: 'no-preference' }, true); // prettier-ignore
+  if (nur.includes('brote') || nur.includes('brote-telefon')) await brote('Brote Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false); // prettier-ignore
+  if (nur.includes('brote') || nur.includes('brote-pc')) await brote('Brote PC: ', { ...PC, viewport: { width: 640, height: 420 }, reducedMotion: 'no-preference' }, true); // prettier-ignore
   if (nur.includes('staedte')) await staedte();
   if (nur.includes('staedte') || nur.includes('karte')) await Promise.all([karte('Karte PC: ', PC), karte('Karte Telefon: ', TELEFON)]); // prettier-ignore
   if (nur.includes('strom')) await Promise.all([strom('Strom Telefon: ', TELEFON, false), strom('Strom PC: ', PC, true)]); // prettier-ignore

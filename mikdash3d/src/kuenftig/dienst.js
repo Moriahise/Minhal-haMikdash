@@ -150,17 +150,17 @@ export const wegZu = (nr) => (nr ? [SCHRITTE[nr - 1].steht, ...SCHRITTE[nr].zug,
  * Bei welchem Schritt man ist: da = man liest und wartet, tut = die Handlung läuft, getan. Alles im Bild hängt nur von nr, phase
  * und s ab; was davor lag, gilt als geschehen. So kann man bei jedem Schritt beginnen.
  */
-export function erzeugeDienst() {
+export function erzeugeDienst(schritte = SCHRITTE) {
   const z = { nr: 0, phase: 'da', s: -1 };
   return {
     z,
     get schritt() {
-      return SCHRITTE[z.nr];
+      return schritte[z.nr];
     },
     betrete(nr) {
       Object.assign(z, {
-        nr: max(0, min(SCHRITTE.length - 1, nr)),
-        phase: SCHRITTE[nr]?.dauer ? 'da' : 'getan',
+        nr: max(0, min(schritte.length - 1, nr)),
+        phase: schritte[nr]?.dauer ? 'da' : 'getan',
         s: -1,
       });
     },
@@ -171,13 +171,13 @@ export function erzeugeDienst() {
     geh(dt) {
       if (z.phase === 'da') return false;
       z.s += dt;
-      if (z.phase !== 'tut' || z.s < SCHRITTE[z.nr].dauer) return false;
+      if (z.phase !== 'tut' || z.s < schritte[z.nr].dauer) return false;
       z.phase = 'getan';
       return true;
     },
     /** Sekunden seit Beginn der Handlung id: −1 davor, 1000 wenn ein späterer Schritt dran ist */
     seit(id) {
-      const n = nummer(id);
+      const n = schritte.findIndex((s) => s.id === id);
       return z.nr > n ? 1000 : z.nr < n || z.phase === 'da' ? -1 : z.s;
     },
   };

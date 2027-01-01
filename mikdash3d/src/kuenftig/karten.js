@@ -9,6 +9,7 @@ import { WESTBLICKE } from './reisekarten.js';
 import { dazu } from './hebewege.js';
 import { BAHNBLICKE } from './bahnkarten.js';
 import { WEGBLICKE } from './landwegkarten.js';
+import { BROTBLICKE } from './brotekarten.js';
 import { DIENSTBLICKE } from './dienstkarten.js';
 import { RUTEBLICKE } from './rutekarten.js';
 import { nachWelt } from './jecheskel.js';
@@ -549,7 +550,7 @@ export const BLICKE = [
       ],
       [
         'annahme',
-        'Der Dienst selbst folgt als eigenes Paket; der Altar ist noch ohne Feuer. Größe der kleinen Kammern, Lage und Bögen der Nischen.',
+        'Außerhalb des Dienstes ist der Altar ohne Feuer. Größe der kleinen Kammern, Lage und Bögen der Nischen.',
       ],
     ],
     lesarten: {
@@ -582,7 +583,10 @@ export const BLICKE = [
     unterzeile: 'Vier Höfe ohne Dach, vierzig mal dreißig',
     ort: von(...nachWelt(130, -136), 120, 30, 40, 4),
     fuss: platz(126, -139, 60),
-    wege: [['Zur Küche der Kohanim', 'rute-kueche']],
+    wege: [
+      ['Das Brot des Dankopfers backen', 'brot-mehl'],
+      ['Zur Küche der Kohanim', 'rute-kueche'],
+    ],
     punkte: [
       [
         'vers',
@@ -620,6 +624,7 @@ export const BLICKE = [
     ],
   },
   ...DIENSTBLICKE,
+  ...BROTBLICKE,
   ...RUTEBLICKE,
   {
     id: 'uebergang',

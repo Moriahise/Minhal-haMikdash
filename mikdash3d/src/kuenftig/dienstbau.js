@@ -77,7 +77,7 @@ function abspuelen(m, { kamera: { auge, d }, ziel, tut, s, zeit, geht }) {
 }
 
 /** Nach außen weicher Fleck unter den Füßen */
-function schattenfleck() {
+export function schattenfleck() {
   const c = document.createElement('canvas'),
     g = c.getContext('2d');
   c.width = c.height = 64;
@@ -88,7 +88,7 @@ function schattenfleck() {
   return new THREE.CanvasTexture(c);
 }
 /** Ein kleiner Himmel, der sich in Gold, Bronze und Silber spiegelt */
-function spiegel(maler) {
+export function spiegel(maler) {
   const g = new THREE.SphereGeometry(50, 24, 12),
     n = g.attributes.position.count,
     f = new Float32Array(n * 3),
@@ -297,6 +297,7 @@ export async function baueDienst({ maler, welt, ursprung, ruhig = false }) {
     lage = new THREE.Matrix4();
   let gezaehlt = { figuren: 0 };
   const bau = {
+    art: 'tamid',
     gruppe,
     dienst: d,
     get an() {
