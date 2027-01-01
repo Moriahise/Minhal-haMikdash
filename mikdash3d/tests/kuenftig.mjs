@@ -37,6 +37,8 @@ import { opferkarten } from '../src/kuenftig/opferkarten.js';
 import { OPFER, OPFERBLICKE, dienstVon } from '../src/kuenftig/opferliste.js';
 import { amRing, liegend as liegtDa } from '../src/mikdash/blutdienst.js';
 import { SAALBLICKE } from '../src/kuenftig/saalkarten.js';
+import { ABSCHNITTE as WOCHEN, GESANG, wochenabschnitt } from '../src/kuenftig/aufnahmen.js';
+import * as RAT from '../src/kuenftig/rat.js';
 import { ABSATZ, TERUMA } from '../src/kuenftig/teruma.js';
 
 const fehler = [];
@@ -312,6 +314,16 @@ function getroffen(dreiecke, [ax, ay, ah], [bx, by, bh]) {
           for (let k = 1; k < kette.length; k++)
             for (const d of [1.2, 3.5])
               if (getroffen(dreiecke, hoch(kette[k - 1], d), hoch(kette[k], d)).length) fehlt.push(`${b.id}: Wand nach ${kette[k - 1].map(Math.round)}`); // prettier-ignore
+          // Der Mann mit der Messrute steht auf dem Boden, und keine Wand verdeckt ihn
+          if (b.mann) {
+            const g = b.mann.slice(0, 3),
+              boden = getroffen(dreiecke, hoch(g, 2), hoch(g, -3))[0];
+            if (boden === undefined || abs(2 - 5 * boden) > 0.4)
+              fehlt.push(
+                `${b.id}: Der Mann schwebt (${boden === undefined ? 'kein Boden' : (2 - 5 * boden).toFixed(2)})`,
+              );
+            if (getroffen(dreiecke, hoch(s, 3.5), hoch(g, 2)).length) fehlt.push(b.id + ': Der Mann ist verdeckt');
+          } else if (b.id !== 'rute-wand') fehlt.push(b.id + ': ohne Mann');
           for (const m of b.masse) {
             const wort = m.text.split(': ').at(-1).split(' ')[0];
             if (!(abs(hypot(...m.von.map((v, j) => m.bis[j] - v)) - ZAHL[wort]) < 1e-9))
@@ -1014,6 +1026,44 @@ for (const { id, name } of L.STAEDTE) {
   const seite = (id) => S.lageVon(id).seite;
   pruefe(seite('beerscheba') === 'Nordosten' && seite('chazor') === 'Süden' && /osten/i.test(seite('gat')) && /westen/i.test(seite('jericho')), 'der Aron zeigt nach Jerusalem: aus Be’er Schewa nach Nordosten, aus Chazor nach Süden'); // prettier-ignore
   pruefe(orte.every((o) => { const [x, , y] = S.sonneIm(o.w); return abs(Math.atan2(x, -y) + o.w - (Math.PI - 0.86)) % (2 * Math.PI) < 0.01 || abs(abs(Math.atan2(x, -y) + o.w - (Math.PI - 0.86)) - 2 * Math.PI) < 0.01; }), 'die Sonne steht für alle im Südosten, wie der Saal auch gedreht ist'); // prettier-ignore
+  // Die Synagoge am Berg: außerhalb der Höfe, frei begehbar ringsum, der Aron zum Haus
+  {
+    const { x, y } = J.AM_BERG,
+      berg = S.lageVon('azara'),
+      an = (a, b) => H.frei(...J.nachWelt(x + a, y + b));
+    pruefe(y + P.SYNAGOGE.b / 2 < -J.HOF.aussenAussen && berg.seite === 'Westen' && berg.tor === 'gegenueber', 'Synagoge am Berg: vor den Höfen, der Aron im Westen, das Tor im Osten'); // prettier-ignore
+    pruefe(!an(0, 0) && !an(0, 20) && !an(28, 0) && [[36, 0], [-36, 0], [0, 28], [0, -28]].every(([a, b]) => an(a, b)), 'man geht um sie herum, nicht durch die Wand'); // prettier-ignore
+  }
+  // Die 71 Bilder: höher als ein Mensch, keines verdeckt ein anderes, der Aw Beit Din rechts vom Nasi
+  {
+    const { NAMEN, REIHE, TAFELN, KANTE, ERSTER } = RAT,
+      wer = (i) => NAMEN[REIHE[i]][1],
+      eng = TAFELN.filter((a, i) => TAFELN.some((b, j) => j > i && hypot(a.x - b.x, a.y - b.y) < KANTE));
+    pruefe(NAMEN.length === 71 && new Set(REIHE).size === 71 && TAFELN.length === 71 && !eng.length, 'einundsiebzig Bilder (Rambam Sanhedrin 1:3), jedes an seinem Platz'); // prettier-ignore
+    pruefe(
+      TAFELN.every((q) => q.h - KANTE / 2 > 5),
+      'höher als ein Mensch (Mischna Berura 90:71)',
+    );
+    // Der Nasi blickt zum Aron; seine rechte Hand ist auf der Seite, auf der x wächst
+    pruefe(wer(ERSTER) === 'Nasi' && wer(ERSTER + 1) === 'Aw Beit Din' && TAFELN[ERSTER].w === Math.PI && abs(TAFELN[ERSTER].x) < KANTE && TAFELN[ERSTER + 1].x > TAFELN[ERSTER].x, 'der Nasi in der Mitte, rechts von ihm der Aw Beit Din'); // prettier-ignore
+  }
+  // Der Abschnitt der Woche im Land Israel, auch an den Rändern der Jahre
+  for (const [tag, soll] of [
+    ['2027-01-01', 'Schemot'],
+    ['2026-03-14', 'Wajakhel + Pekudei'],
+    ['2026-09-05', 'Nizawim + Wajelech'],
+    ['2027-04-10', 'Tasria'],
+    ['2027-10-25', 'Bereschit'],
+    ['2028-05-20', 'Behar + Bechukotai'],
+    ['2029-07-14', 'Matot + Masei'],
+    ['2029-09-15', 'Wajelech'],
+    ['2035-07-28', 'Matot'],
+  ]) {
+    const [j, m, t] = tag.split('-').map(Number),
+      ist = wochenabschnitt(new Date(j, m - 1, t)).map((i) => WOCHEN[i].name).join(' + '); // prettier-ignore
+    pruefe(ist === soll, `Wochenabschnitt ${tag}: ${ist}`);
+  }
+  pruefe(WOCHEN.length === 53 && [...WOCHEN.map((a) => a.ganz), ...WOCHEN.map((a) => a.kurz).filter(Boolean), ...GESANG.map((g) => g.url)].every((u) => /^https:\/\/(www\.pizmonim\.org\/MP3|moriahise\.github\.io\/azara\/parashat)\/[^ ]+\.mp3$/.test(u)), 'die Aufnahmen kommen von dort, wo sie veröffentlicht sind'); // prettier-ignore
   // Die Lesung
   pruefe(TERUMA.length === 39 && TERUMA.every((v) => /^[א-ת ]+$/.test(v)) && !TERUMA.join(' ').split(' ').some((w) => /^ו?[בלמכ]?(י.?ה.?ו.?ה|אלהים|אלהי|אלהיך|שדי|אדני|צבאות)$/.test(w)), 'Schemot 25:2–40 ohne den Namen'); // prettier-ignore
   pruefe(Object.keys(ABSATZ).join() === '9,22,30', 'Absätze nach 25:9, 25:22 und 25:30');
@@ -1582,7 +1632,7 @@ if (process.env.NUR !== 'rechnen') {
       await p.goto(URL_NEU + '?ansicht=kuenftig&ort=saal-tor@engedi');
       await p.waitForSelector('.kj[data-fertig]');
       await titel('Am Tor der Synagoge · En Gedi');
-      for (const [i, b] of SAALBLICKE.entries()) {
+      for (const [i, b] of SAALBLICKE.filter((q) => !q.nurIn).entries()) {
         await titel(b.name);
         const z = await ist(i % 3 === 0);
         pruefe(
@@ -1622,6 +1672,68 @@ if (process.env.NUR !== 'rechnen') {
       await titel('Am Tor der Synagoge · En Gedi');
       pruefe(true, n + 'und aus der Stadt wieder hinein');
     }
+    await p.close();
+  };
+  /** Die Synagoge am Berg: die 71 Bilder und die Aufnahmen. Der Ton kommt hier aus einer kleinen Datei, nicht von draußen */
+  const azara = async (n, optionen) => {
+    const p = await browser.newPage(optionen),
+      tippe = (l) => (optionen.hasTouch ? l.tap() : l.click()),
+      knopf = (text) => tippe(p.locator('.kj-weiter button', { hasText: text }).first()),
+      titel = (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent.startsWith(q), t),
+      name = () => p.locator('.kj-bildnis strong').textContent(),
+      sagt = (muster) => p.waitForFunction((q) => new RegExp(q).test(document.querySelector('.kj-hoeren')?.textContent), muster), // prettier-ignore
+      geholt = [];
+    p.setDefaultTimeout(60000);
+    p.on('pageerror', (e) => pruefe(false, n + e.message));
+    p.on('console', (m) => m.type() === 'error' && /shader|webgl|three/i.test(m.text()) && pruefe(false, n + m.text()));
+    // Acht Sekunden Stille als WAV
+    const stille = Buffer.alloc(44 + 64000, 128);
+    (stille.write('RIFF', 0), stille.writeUInt32LE(64036, 4), stille.write('WAVEfmt ', 8));
+    [[16, 16, 4], [20, 1, 2], [22, 1, 2], [24, 8000, 4], [28, 8000, 4], [32, 1, 2], [34, 8, 2], [40, 64000, 4]].forEach(([o, v, b]) => stille.writeUIntLE(v, o, b)); // prettier-ignore
+    stille.write('data', 36);
+    await p.route(/\.mp3$/, (r) => {
+      geholt.push(r.request().url());
+      return /pizmonim/.test(r.request().url()) ? r.abort() : r.fulfill({ contentType: 'audio/wav', body: stille });
+    });
+    await p.goto(URL_NEU + '?ansicht=kuenftig&ort=azara');
+    await p.waitForSelector('.kj[data-fertig]');
+    await knopf('Das erste Beit Din Gadol');
+    await titel('Das erste Beit Din Gadol');
+    await knopf('Die Bilder ansehen');
+    const nasi = await name();
+    await knopf('Nächstes Bild');
+    const aw = await name();
+    pruefe(nasi === 'Ovadia Abergel' && aw === 'Yosef Somekh', `${n}zuerst der Nasi, dann der Aw Beit Din`);
+    // Ein Bild antippen: das übernächste in der Reihe, dort, wo es gemalt ist
+    const i = RAT.ERSTER + 3,
+      wo = await p.evaluate(async (k) => {
+        const z = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene;
+        z.probe();
+        for (let y = 60; y < innerHeight - 20; y += 6)
+          for (let x = 20; x < innerWidth - 10; x += 6)
+            if (document.elementFromPoint(x, y)?.classList.contains('kj-bild') && z.bildnis(x, y, 5) === k) return [x, y]; // prettier-ignore
+        return null;
+      }, i);
+    if (wo) await (optionen.hasTouch ? p.touchscreen.tap(...wo) : p.mouse.click(...wo));
+    pruefe(wo && (await name()) === RAT.NAMEN[RAT.REIHE[i]][0], n + 'ein Bild antippen zeigt Gesicht und Namen');
+    await knopf('Weiter: Hören');
+    await titel('Die Lesung hören');
+    pruefe(!geholt.length, n + 'kein Ton, bevor man ihn wählt');
+    await p.locator('.kj-wahl').selectOption({ label: 'Noach' });
+    await knopf('Noach: kurz');
+    await sagt('Noach · \\d:\\d\\d\\. Quelle: Projekt Azara');
+    await knopf('Anhalten');
+    await sagt('angehalten');
+    await knopf('Weiter hören');
+    await sagt('\\d:\\d\\d');
+    await knopf('Noach: ganz');
+    await sagt('Abe Zami · Die Aufnahme ist gerade nicht erreichbar');
+    pruefe(geholt.length >= 2, n + 'hören, anhalten, weiterhören; fällt eine Quelle aus, steht es da');
+    await knopf('Hawdala');
+    await sagt('Hawdala · \\d');
+    await knopf('Hinaus');
+    await titel('Zu Fuß: Die Synagoge am Berg');
+    pruefe((await p.locator('.kj-hoeren').count()) === 0, n + 'draußen vor dem Tor ist der Ton aus');
     await p.close();
   };
   /** Der Strom mit Knöpfen und eigenen Schritten; auf dem Telefon mit dem Finger. Hier mit Bewegung, damit man die Meile geht */
@@ -2044,11 +2156,12 @@ if (process.env.NUR !== 'rechnen') {
   // Ohne Grafikkarte rechnet der Prozessor jedes Bild. Die Städte kommen darum nach den beiden Teilen zu Jerusalem an die
   // Reihe; zu dritt dauerte allein das Öffnen auf GitHub schon einmal länger als eine Minute.
   const [staedte, ...jerusalem] = teile;
-  // NUR=stadt, rute, saal, dienst, brote, staedte, karte, strom, reise oder bahn: nur dieser Teil; mehrere mit Komma
+  // NUR=stadt, rute, saal, azara, dienst, brote, staedte, karte, strom, reise oder bahn: nur dieser Teil; mehrere mit Komma
   const TEILE = [
       'stadt',
       'rute',
       'saal',
+      'azara',
       'dienst',
       'brote',
       'opfer',
@@ -2068,6 +2181,7 @@ if (process.env.NUR !== 'rechnen') {
   if (nur.includes('stadt')) await Promise.all(jerusalem.map((teil) => teil()));
   if (nur.includes('rute')) await Promise.all([rute('Messrute PC: ', { ...PC, reducedMotion: 'no-preference' }, true), rute('Messrute Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false)]); // prettier-ignore
   if (nur.includes('saal')) await Promise.all([saal('Synagoge PC: ', { ...PC, reducedMotion: 'no-preference' }, true), saal('Synagoge Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false)]); // prettier-ignore
+  if (nur.includes('azara')) await Promise.all([azara('Azara PC: ', { ...PC, reducedMotion: 'no-preference' }), azara('Azara Telefon: ', { ...TELEFON, reducedMotion: 'reduce' })]); // prettier-ignore
   // Zwei Teile, wählbar mit NUR=dienst-telefon und NUR=dienst-pc: Auf dem PC bewegt sich das Bild ohne Pause, das nähme
   // ohne Grafikkarte dem Telefon die Zeit
   if (nur.includes('dienst') || nur.includes('dienst-telefon')) await dienst('Tamid Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false); // prettier-ignore

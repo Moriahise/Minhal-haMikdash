@@ -456,10 +456,11 @@ Kuh, Wohngebiete der Leviim und Kohanim, Stadt), dann Israel.
 | 8.8 b | Die Brote                  | auf Wunsch des Auftraggebers (1. Januar 2027): backen Schritt für Schritt in 31 Handlungen; Mehlopfer in der Küche der Kohanim (46:20), Brot der Einzelnen im Kochhof des äußeren Hofes (46:21–24): Dankopfer mit vierzig Broten (Chametz, Challot, Rekikin, Rewucha), Nasir, Chawitin des Hohepriesters, Lechem HaPanim, zwei Brote von Schawuot, Menachot aus Pfanne, Tiegel und Ofen                                            | gebaut |
 | 8.8 c | Alle Opfer                 | Opfer der Einzelnen (Ola, Chatat, Ascham, Schelamim, Toda, Mincha), Tamid am Nachmittag, Ketoret, Pilger durch die Tore; Dienst der Leviim                                                                                                                                                                                                                                                                                         | gebaut |
 | 8.8 d | Schabbat und alle Feste    | Mussafim, Lechem HaPanim, Pessach, Omer, Schawuot, Bikkurim, Rosch HaSchana, Jom Kippur, Sukkot; inneres Osttor nur an Schabbat und Rosch Chodesch offen (46:1–3), an Festen gegenüber hinaus (46:9); 45:18–25 nur als Text (Menachot 45a)                                                                                                                                                                                         | gebaut |
+| 8.8 e | Was noch fehlte            | Schnitt des Omer, Torhüter, Wachen der Kohanim und Leviim, Weg des Pilgers; Schatten des Kodesch HaKodaschim unter dem Tuch und des Mannes mit der Messrute; Synagoge am Berg mit dem ersten Beit Din Gadol (71 Bilder aus Azara) und den Aufnahmen zum Abschnitt der Woche                                                                                                                                                        | gebaut |
 
 Zu 8.7: Maße, Wege und Ablauf stehen in `src/kuenftig/saal.js`, die Sätze mit ihren Quellen in `saalkarten.js`, der Text der
-Rolle in `teruma.js`. Aus Azara sind nur Maße und Einrichtung übernommen und neu gebaut; Bilder von Rabbinern und Aufnahmen
-bleiben dort, weil die Rechte nicht geklärt sind. Alle Synagogen teilen sich diesen einen Saal, auch wo die Blaupause das Haus
+Rolle in `teruma.js`. Aus Azara sind Maße und Einrichtung übernommen und neu gebaut; Bilder und Aufnahmen gibt es nur in der
+Synagoge am Berg (8.8 e, vom Auftraggeber freigegeben). Alle Synagogen teilen sich diesen einen Saal, auch wo die Blaupause das Haus
 außen kleiner zeichnet. Gezeigt wird immer Schemot 25:2–40, in gedruckter Schrift; 25:1 fehlt, weil der Vers den Namen enthält.
 
 Zu 8.8: Alle Opfer und alle Feste des Zweiten Tempels kommen hinüber (entschieden am 1. Januar 2027). Ablauf und Plätze stehen in
@@ -492,8 +493,18 @@ Zu 8.8 c und d, auf Wunsch des Auftraggebers zusammen gebaut (1. Januar 2027: »
   Ort rückt nach Jecheskel. Wer dort auf dem Boden steht, steht auch hier auf dem Boden. Auf jeder Karte steht, woher der Platz kommt.
 - Die Zahl der Tiere ist die der Tora. Jecheskel 45:18–25 und 46:4–7 stehen als Text dabei: Der Rambam bezieht sie auf die Einweihung
   (Maasse HaKorbanot 2:14–15), Rabbi Jochanan überlässt sie Elijahu (Menachot 45a).
-- Nicht übernommen: der Schnitt des Omer auf dem Feld, die Wache am Tor und in der Nacht, der Fahrplan des Pilgers von zu Hause bis
-  zum Mahl. Sie bleiben im Zweiten Tempel.
+- Schnitt des Omer, Torhüter, Wachen und Weg des Pilgers kamen mit 8.8 e dazu.
+
+Zu 8.8 e, entschieden vom Auftraggeber am 1. Januar 2027 (»wenn es das im dritten Tempel nicht gibt, ok, ansonsten übernehmen«):
+
+- Schnitt des Omer auf dem Feld, Torhüter, Wache der Kohanim, Wache der Leviim und der Weg des Pilgers von zu Hause bis zum Mahl. Jetzt
+  34 Dienste. Die vier neuen Abläufe stehen in `src/kuenftig/eigen.js`, ihr Bild in `eigenbau.js`.
+- Der Kodesch HaKodaschim scheint im aufgeschnittenen Haus blass durch das Tuch. Der Mann mit der Messrute steht als Schatten an zwölf
+  von dreizehn Halten (`mannbau.js`).
+- Synagoge am Berg (`?ansicht=kuenftig&ort=azara`): die 71 Bilder als erstes Beit Din Gadol (`rat.js`, `ratbau.js`, ein Blatt
+  `public/bilder/beit-din.webp`) und die Aufnahmen (`aufnahmen.js`). Der Ton wird nicht mitgeliefert, sondern von Azara und vom Sephardic
+  Pizmonim Project abgespielt, erst auf Tippen und mit Quelle. Der Abschnitt der Woche ist für das Land Israel gerechnet und über sechzig
+  Jahre mit einem zweiten Kalender verglichen.
 
 Das Quellenblatt zu 8.6 steht in `JECHESKEL.md` (Kapitel 40–44 und 46, mit den Erklärern gelesen und im Code nachgerechnet). Aus
 der früheren Liste bleibt gültig: Weltenwahl, eigene

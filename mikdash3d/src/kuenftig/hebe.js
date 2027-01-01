@@ -6,8 +6,9 @@
 // Städte (45:5; Malbim) und zwanzig Hallen der Torwächter am Rand der Kohanim (Raschi, Radak, Metzudat David);
 // der Übergang mit »Bögen über Bögen« zum Ölberg (Para 3:6). ANNAHME: jede Höhe, jede Lage im Streifen, jeder Straßenlauf.
 import { HALB, HAUS, HEILIG, MIGRASCH, NORDRAND, STREIFEN, TIEFE, TORACHSEN, TORE } from './masse.js';
-import { FELD, VIERTEL, imHaus, steht } from './plan.js';
+import { FELD, SYNAGOGE, VIERTEL, imHaus, steht } from './plan.js';
 import {
+  AM_BERG,
   ACHSE,
   FESTLANG,
   ORT,
@@ -976,6 +977,8 @@ function amBau(x, y) {
   }
   return false;
 }
+/** Die Synagoge am Berg: quer gestellt, darum ist ihre Länge von Westen nach Osten */
+const anSynagoge = (a, b) => abs(a - AM_BERG.x) < SYNAGOGE.t / 2 + 1 && abs(b - AM_BERG.y) < SYNAGOGE.b / 2 + 1;
 let mauerSteht = true;
 /** Ohne Mauer (Secharja 2:8) geht man überall aus der Stadt */
 export const setzeMauer = (steht) => (mauerSteht = steht);
@@ -992,6 +995,7 @@ export function frei(x, y, vx = x, vy = y) {
   if (amBau(x, y) || (o && steht(o, x, y))) return false;
   if (inMauer(x, y)) return false;
   if (beiHoefen(x, y) && versperrt(...nachHaus(x, y))) return false;
+  if (anSynagoge(...nachHaus(x, y))) return false;
   const P = HOLZSTOSS;
   if (abs(x - P.x) < P.l / 2 + 1 && abs(y - P.y) < P.b / 2 + 1) return false;
   if (imWegfeld(x, y)) {

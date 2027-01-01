@@ -13,6 +13,7 @@ import { HEBEBLICK, naheBei } from '../../kuenftig/landkarten.js';
 import { MITTEL, SCHABBATWEG, WANDERUNGEN, ZIELE, ausserhalb, plane, planeWeg, schabbatort } from '../../kuenftig/hebewege.js'; // prettier-ignore
 import { MITTELKARTE } from '../../kuenftig/reisekarten.js';
 import { LANDKARTE } from '../../kuenftig/landwegkarten.js';
+import { erzeugeAzara } from './azara.js';
 import { erzeugeLandreise } from './landreise.js';
 import { reisemenue, strecke, wegpunkte } from './reisemenue.js';
 import { fruchtknopf } from '../../kuenftig/bahnkarten.js';
@@ -143,7 +144,8 @@ async function baue() {
     }
   };
   let offen = !klein;
-  const blick = () => BLICKE.find((b) => b.id === wahl.blick) ?? BLICKE[0];
+  const blick = () => BLICKE.find((b) => b.id === wahl.blick) ?? BLICKE[0],
+    azara = erzeugeAzara({ el, szene, neu: () => schreibe() });
   /** Ansichten, bei denen man gleich selbst dort steht */
   const amPlatz = (b) => b.gehen || b.bahn || b.weg || b.schau || b.saal || b.dienst;
   function schreibe() {
@@ -212,6 +214,7 @@ async function baue() {
       };
     if (b.bahn) unterwegs(b, dazu);
     if (b.schau) messrute(b, dazu);
+    const mehr = b.nurIn ? azara.tafel(b, dazu) : [];
     if (b.saal) imDienst(b, dazu);
     if (b.dienst) mittun(b, dazu);
     if (b.weg) {
@@ -227,7 +230,7 @@ async function baue() {
     if (b.stadt && STAMM_VON[b.stadt]) dazu('Anteil ' + STAMM_VON[b.stadt], () => geh('stamm-' + STAMM_VON[b.stadt].toLowerCase())); // prettier-ignore
     if (b.stadt || b.stamm || b.grenzorte || b.feld) dazu('Zur Karte des Landes', () => geh('land'));
     const tipp = b.saal ? saaltipp(b) : b.dienst ? diensttipp(b) : b.tipp;
-    return [...(tipp ? [el('p', 'kj-tipp', tipp)] : []), ...(reihe.childElementCount ? [reihe] : [])];
+    return [...(tipp ? [el('p', 'kj-tipp', tipp)] : []), ...mehr, ...(reihe.childElementCount ? [reihe] : [])];
   }
   kopf.onclick = () => {
     if (szene.reise.laeuft) reiseoffen = !reiseoffen;
@@ -270,6 +273,7 @@ async function baue() {
     }));
   }
   async function geh(wohin, sofort) {
+    if (!wohin.startsWith('saal-')) azara.weg();
     if (wohin.startsWith('opfer-') && !(await holeKarten(wohin))) return;
     const [id, von] = wohin.split('@'), // »bahn@chazor«: am Bahnhof von Chazor
       b = BLICKE.find((q) => q.id === id) ?? BLICKE[0],
@@ -463,6 +467,7 @@ async function baue() {
   let danach = null; // was am Ziel des Weges geschieht
   /** Zu einem Halt im Saal; von = Ort der Synagoge. Wer schon darin ist, geht den Weg */
   async function imSaal(b, von = wahl.saal, sofort, dann) {
+    von = b.nurIn ?? von;
     const drin = szene.saal?.ort.lage.von === von && szene.stand.welt === 'ort';
     danach = null;
     if (!(await hole(b, () => szene.lade('saal:' + von)))) return;
@@ -471,6 +476,7 @@ async function baue() {
       vorher = drin && szene.stand.zuFuss && !sofort;
     wahl.blick = b.id;
     wahl.saal = von;
+    azara.weg(b);
     gleiteZu(s, vorher, () => {
       szene.stand.dort = true;
       dann?.();
@@ -558,7 +564,9 @@ async function baue() {
     // Mit der Rolle im Arm führt nur ein Weg weiter
     if (b.weiter && (L.stufe === 'zu' || halt !== 'aron')) dazu('Weiter: ' + b.weiter.name, () => geh(b.weiter.id));
     if (b.zurueck && (L.stufe === 'zu' || halt !== L.ort)) dazu('Zurück', () => geh(b.zurueck.id));
-    dazu('Hinaus', () => (wahl.saal === 'jerusalem' ? geh('synagoge', true).then(() => zuFuss(true)) : geh(stadtblick(wahl.saal)))); // prettier-ignore
+    const amBerg = wahl.saal === 'azara';
+    if (amBerg && b.amBerg) dazu('Weiter: ' + b.amBerg.name, () => geh(b.amBerg.id));
+    dazu('Hinaus', () => (amBerg || wahl.saal === 'jerusalem' ? geh(amBerg ? 'azara' : 'synagoge', true).then(() => zuFuss(true)) : geh(stadtblick(wahl.saal)))); // prettier-ignore
   }
   const blickVon = (id) => BLICKE.find((q) => q.id === id),
     stadtblick = (stadt) => BLICKE.find((q) => q.stadt === stadt).id;
@@ -1092,6 +1100,10 @@ async function baue() {
     finger.delete(e.pointerId);
     abstand = 0;
     if (druck && e.type === 'pointerup' && e.timeStamp - druck.zeit < 600 && szene.stand.welt === 'land') tippe(e.clientX, e.clientY, e.pointerType === 'mouse' ? 16 : 20); // prettier-ignore
+    if (druck && e.type === 'pointerup' && e.timeStamp - druck.zeit < 600 && blick().id === 'saal-rat' && drinnen()) {
+      const i = szene.bildnis(e.clientX, e.clientY, 24);
+      if (i != null) azara.waehle(i);
+    }
     druck = null;
   };
   flaeche.oncontextmenu = (e) => e.preventDefault();
@@ -1211,6 +1223,7 @@ async function baue() {
     for (const m of menues) m.entferne();
     clearTimeout(klang);
     ton?.ende();
+    azara.weg();
     szene.entferne();
     wurzel.remove();
   };

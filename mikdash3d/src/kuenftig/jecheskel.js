@@ -76,6 +76,8 @@ export const HOF = { innen: I, innenAussen: IA, aussen: A, aussenAussen: AA, wes
 export const ACHSE = HAUS.y - 67.5;
 export const ORT = { x: HAUS.x - 65.5, y: ACHSE };
 export const nachWelt = (x, y) => [ORT.x + x, ORT.y + y];
+/** Die Synagoge am Berg, außerhalb der Höfe im Nordosten, das Tor im Osten (Joma 7:1; Raschi zu Joma 68b). Lage und Größe: Annahme */
+export const AM_BERG = { x: 300, y: -235 };
 export const nachHaus = (x, y) => [x - ORT.x, y - ORT.y];
 
 // ---------- Höhen ----------

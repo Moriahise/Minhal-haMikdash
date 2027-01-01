@@ -23,7 +23,13 @@ const HALTE = [
       ['weise', 'Man benutzt sie nicht als Abkürzung, auch nicht, wenn sie in Trümmern liegt.', 'Megilla 3:3'],
       ['weise', 'Die Synagogen und Lehrhäuser Babels werden einst im Land Israel stehen.', 'Megilla 29a'],
     ],
-    nur: (lage) => lage.von === 'jerusalem'
+    nur: (lage) => lage.von === 'azara'
+      ? [
+          ['weise', 'Hier liegt das Tor im Osten und zugleich dem Aron gegenüber, denn das Haus steht im Westen.', 'Rambam Tefilla 11:2; Schulchan Aruch Orach Chajim 150:5'],
+          ['haus2', 'Auf dem Berg des Hauses stand eine Synagoge, nahe beim Hof. Ihr Diener reichte am Jom Kippur die Rolle weiter, bis zum Kohen Gadol.', 'Joma 7:1; Raschi zu Joma 68b'],
+          ['annahme', 'Das Haus selbst bleibt höher als die Synagoge.'],
+        ]
+      : lage.von === 'jerusalem'
       ? [
           ['weise', 'Das Tor liegt im Osten, wie am Zelt der Begegnung.', 'Rambam Tefilla 11:2; Bamidbar 3:38'],
           ['haus2', 'In Jerusalem gab es 394 Gerichte und ebenso viele Synagogen, Lehrhäuser und Schulen. Eine andere Überlieferung zählt 480 Synagogen.', 'Ketubot 105a; Jeruschalmi Megilla 3:1'],
@@ -62,7 +68,9 @@ const HALTE = [
       ['weise', '»Wenn ihr betet, wisst, vor wem ihr steht.« Daran erinnert die Schrift über dem Aron.', 'Berachot 28b'],
       ['haus2', 'Wenn die Wache an der Reihe war, ging ein Teil der Männer nach Jerusalem. Die anderen kamen in ihren Städten zusammen und lasen von der Schöpfung.', 'Taanit 4:2'],
     ],
-    nur: (lage) => [lage.von === 'jerusalem'
+    nur: (lage) => [lage.von === 'azara'
+      ? ['weise', 'Wer beim Haus betet, richtet sein Herz zum Kodesch HaKodaschim.', 'Berachot 30a']
+      : lage.von === 'jerusalem'
       ? ['weise', 'Wer in Jerusalem betet, richtet sein Herz zum Haus.', 'Berachot 30a']
       : ['weise', 'Wer im Land Israel betet, richtet sein Herz nach Jerusalem.', 'Berachot 30a']],
   },
@@ -81,7 +89,7 @@ const HALTE = [
       ['weise', 'Man hält die Rolle rechts und nie mit bloßer Hand am Pergament.', 'Schulchan Aruch Orach Chajim 134:2; 147:1'],
       ['weise', 'Der Vorhang vor dem Aron hat dieselbe Würde wie der Mantel der Rolle.', 'Rambam Tefilla 11:15'],
     ],
-    nur: (lage) => [['annahme', `Von hier sind es rund ${Math.round(lage.km)} Kilometer ${lage.zum}, in Richtung ${lage.seite}.${lage.von === 'jerusalem' ? ' Das Haus steht in unserem Modell nördlich der Stadt, in der Hebe des Landes.' : ' Gerechnet bis zum Berg in Jerusalem.'}`]],
+    nur: (lage) => [['annahme', `Von hier sind es rund ${lage.km < 1 ? Math.round(lage.km * 100) * 10 + ' Meter' : Math.round(lage.km) + ' Kilometer'} ${lage.zum}, in Richtung ${lage.seite}.${lage.von === 'azara' ? '' : lage.von === 'jerusalem' ? ' Das Haus steht in unserem Modell nördlich der Stadt, in der Hebe des Landes.' : ' Gerechnet bis zum Berg in Jerusalem.'}`]],
   },
   {
     id: 'saal-bima',
@@ -134,6 +142,43 @@ const HALTE = [
       ['annahme', 'Tisch und Bücher stehen hinten im Saal, wie in vielen Synagogen.'],
     ],
   },
+  {
+    id: 'saal-rat',
+    nurIn: 'azara',
+    name: 'Das erste Beit Din Gadol',
+    kurz: 'Die 71',
+    he: 'בֵּית דִּין הַגָּדוֹל',
+    unterzeile: '71 Bilder an der Brüstung der Empore',
+    punkt: 'aron',
+    fest: true,
+    w: 180,
+    neigung: 0.24,
+    punkte: [
+      ['prophet', '»Ich gebe dir deine Richter zurück wie am Anfang und deine Ratgeber wie zu Beginn. Dann nennt man dich Stadt der Gerechtigkeit, treue Stadt.«', 'Jeschajahu 1:26'],
+      ['weise', 'Einundsiebzig sitzen im Halbkreis, damit alle einander sehen. An der Spitze der Nasi, rechts von ihm der Aw Beit Din.', 'Rambam Sanhedrin 1:3'],
+      ['haus2', 'An Schabbat und Feiertagen saßen sie nicht in der Quaderhalle, sondern im Lehrhaus auf dem Berg des Hauses.', 'Rambam Sanhedrin 3:1; Tosefta Sanhedrin 7:1'],
+      ['weise', 'Stimmen alle Weisen im Land Israel zu, können sie wieder Richter ordinieren. So scheint es Rambam, aber er schreibt dazu: Das muss noch entschieden werden.', 'Rambam Sanhedrin 4:11'],
+      ['weise', 'Vor Bildern betet man nicht, sie lenken ab. Darum hängen sie hier hinter den Betenden und höher als ein Mensch.', 'Schulchan Aruch Orach Chajim 90:23; Mischna Berura 90:71'],
+      ['annahme', 'Die 71 sind erdachte Gestalten aus dem Projekt Azara, Gesichter und Namen. Dieses Projekt stellt sie als erstes Beit Din Gadol vor; eingesetzt ist damit niemand. Außer den beiden in der Mitte hängen sie ohne Rangfolge.', 'Projekt Azara', AZARA],
+    ],
+  },
+  {
+    id: 'saal-klang',
+    nurIn: 'azara',
+    name: 'Die Lesung hören',
+    kurz: 'Hören',
+    he: 'קְרִיאַת הַתּוֹרָה',
+    unterzeile: 'Der Abschnitt der Woche und Gesang',
+    punkt: 'gang',
+    w: -14,
+    neigung: 0.05,
+    punkte: [
+      ['weise', 'In einem Jahr liest man die ganze Tora, angefangen am Schabbat nach Sukkot. Im Land Israel las man früher drei Jahre daran.', 'Megilla 29b; Rambam Tefilla 13:1'],
+      ['weise', 'Gelesen wird mit Melodie, nicht einfach gesprochen.', 'Megilla 32a'],
+      ['weise', 'Seinen eigenen Abschnitt liest man jede Woche zweimal in der Schrift und einmal in der Übersetzung, zusammen mit der Gemeinde.', 'Berachot 8a'],
+      ['annahme', 'Die Aufnahmen sind aus dem Projekt Azara und werden von dort abgespielt. Wer auf den kurzen singt, ist dort nicht vermerkt. Die ganzen Lesungen liest Abe Zami nach der Überlieferung aus Aleppo (Sephardic Pizmonim Project). Es sind nicht die Stimmen der 71.', 'Projekt Azara', AZARA],
+    ],
+  },
 ];
 export const SAALBLICKE = HALTE.map((h, i) => {
   const wert = (x, lage) => (typeof x === 'function' ? x(lage) : x);
@@ -142,7 +187,10 @@ export const SAALBLICKE = HALTE.map((h, i) => {
     ...h,
     /** Wo man steht und wohin man sieht, je nach Ort der Synagoge */
     saal: (lage) => ({ punkt: wert(h.punkt, lage), w: grad(wert(h.w, lage)), neigung: h.neigung, fest: !!h.fest }),
-    weiter: HALTE[i + 1] && { id: HALTE[i + 1].id, name: HALTE[i + 1].kurz ?? HALTE[i + 1].name },
+    weiter: HALTE[i + 1] &&
+      !HALTE[i + 1].nurIn === !h.nurIn && { id: HALTE[i + 1].id, name: HALTE[i + 1].kurz ?? HALTE[i + 1].name },
     zurueck: HALTE[i - 1] && { id: HALTE[i - 1].id },
+    /** In der Synagoge am Berg geht der Rundgang weiter */
+    amBerg: !h.nurIn && HALTE[i + 1]?.nurIn && { id: HALTE[i + 1].id, name: HALTE[i + 1].kurz },
   };
 });

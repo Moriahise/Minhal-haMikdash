@@ -582,7 +582,8 @@ function viertelWeit(plan) {
   return f.fertig();
 }
 /** Synagoge: das höchste Haus, Türen im Osten, der Schrein nach Norden zum Heiligtum (Rambam, Tefilla 11:2) */
-function synagoge() {
+/** tor = 'seite': an der Längsseite wie in Jerusalem; 'ende': dem Aron gegenüber */
+function synagoge(tor = 'seite') {
   const f = new Form(),
     { b, t, h } = SYNAGOGE,
     [st, gl, tu, di] = ['#f7eed8', '#3f5e78', '#7a5230', '#e3d3ab'].map(farbe);
@@ -595,9 +596,12 @@ function synagoge() {
       f.quader({ x: (s * b) / 2, y: i * 11, l: 0.8, t: 4.4 }, s > 0 && i === 0 ? 24 : 14, h - 14, gl);
       f.quader({ x: s * (b / 2 - 7), y: i * 9, l: 0.8, t: 3 }, h - 6, h - 1.6, gl);
     }
-  f.quader({ x: b / 2 + 0.4, y: 0, l: 1.6, t: 11 }, 0, 19, di);
-  f.quader({ x: b / 2 + 1, y: 0, l: 0.9, t: 8 }, 0, 17, tu);
-  for (let i = 0; i < 3; i++) f.quader({ x: b / 2 + 5 - i * 1.6, y: 0, l: 7 - i, t: 18 }, 0, 0.5 + i * 0.5, di);
+  // u = aus der Wand hinaus, q = längs der Wand
+  const k = (tor === 'ende' ? t : b) / 2,
+    vor = (u, lu, lq) => (tor === 'ende' ? { x: 0, y: k + u, l: lq, t: lu } : { x: k + u, y: 0, l: lu, t: lq });
+  f.quader(vor(0.4, 1.6, 11), 0, 19, di);
+  f.quader(vor(1, 0.9, 8), 0, 17, tu);
+  for (let i = 0; i < 3; i++) f.quader(vor(5 - i * 1.6, 7 - i, 18), 0, 0.5 + i * 0.5, di);
   return f.fertig();
 }
 /** Alles auf Plätzen und Straßen eines Viertels: Bänke, Brunnen, Lampen, Ladesäulen, Spuren der Fahrbahnen */
@@ -1242,6 +1246,15 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   syn.castShadow = syn.receiveShadow = true;
   syn.frustumCulled = false;
   stadt.add(syn);
+  {
+    // Die Synagoge am Berg: der Aron im Westen, das Tor im Osten
+    const s = new THREE.Mesh(merke(synagoge('ende')), stoff()),
+      [x, y] = HAUSMASSE.nachWelt(HAUSMASSE.AM_BERG.x, HAUSMASSE.AM_BERG.y);
+    s.position.set(x, HEBE.stand(x, y), y);
+    s.rotation.y = PI / 2;
+    s.castShadow = s.receiveShadow = true;
+    stadt.add(s);
+  }
   const nahe = new Map(); // Viertel → Gruppe
   function teile(v) {
     const mitte = v.x === 0 && v.y === 0,
@@ -1462,6 +1475,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       [['לִשְׁכוֹת הַקֹּדֶשׁ', 'Heilige Kammern'], -100, -82, 52],
       [['לִשְׁכוֹת הַקֹּדֶשׁ', 'Heilige Kammern'], -100, 82, 52],
       [['בֵּית הַמְבַשְּׁלִים', 'Küche des Volkes'], 136, -141, 26],
+      [['בֵּית הַכְּנֶסֶת', 'Synagoge am Berg'], HAUSMASSE.AM_BERG.x, HAUSMASSE.AM_BERG.y, 62],
       [['שַׁעַר הַקָּדִים', 'Osttor des Hofes'], 166, 0, 78],
       [['שַׁעַר הַצָּפוֹן', 'Nordtor'], 0, -166, 78],
       [['שַׁעַר הַדָּרוֹם', 'Südtor'], 0, 166, 78],
@@ -2123,6 +2137,19 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       if (stand.welt !== 'land' || !karte) return null;
       stelleKamera();
       return karte.treffer(px, py, kamera, breite, hoehe, blick.d, weit);
+    },
+    /** Ein Bild des Beit Din Gadol: Nummer in der Reihe unter dem Finger, oder null */
+    bildnis(px, py, weit) {
+      if (stand.welt !== 'ort' || !hier?.rat) return null;
+      stelleKamera();
+      kamera.updateMatrixWorld();
+      return hier.rat.bei((px / breite) * 2 - 1, 1 - (py / hoehe) * 2, (weit * 2) / breite, (weit * 2) / hoehe);
+    },
+    /** An seinem Platz bleiben und sich einem Punkt [x, y, h] zuwenden */
+    wendeZu({ w, neigung }) {
+      if (ruhig) Object.assign(geher, { w, neigung });
+      else drehung = { a: { w: geher.w, neigung: geher.neigung }, b: { w, neigung }, t: 0 };
+      offen = true;
     },
     /** Fertig, wenn der Flug zu Ende ist oder ein anderer begonnen hat */
     async angekommen() {

@@ -1,8 +1,9 @@
 // Der Saal der Synagoge als Szene. Maße, Plätze und der Gang der Lesung stehen in saal.js; hier wird daraus Form und Farbe.
-// Einrichtung nach dem Projekt Azara (moriahise.github.io/azara), neu gebaut. Bilder von Menschen und Aufnahmen von dort sind
-// nicht übernommen. Achsen wie überall: x rechts, y zur Rückwand, h hoch; die Himmelsrichtung steckt nur im Stand der Sonne.
+// Einrichtung nach dem Projekt Azara (moriahise.github.io/azara), neu gebaut. Die 71 Bilder von dort hängen nur in
+// der Synagoge am Berg (ratbau.js). Achsen wie überall: x rechts, y zur Rückwand, h hoch; die Himmelsrichtung steckt nur im Stand der Sonne.
 import * as THREE from 'three';
 import { Form, farbe } from './formen.js';
+import { baueRat } from './ratbau.js';
 import { AELTESTE, ARON, BIMA, DAUER, EMPORE, FENSTER, SAAL, SAEULEN, SITZE, TISCH, TREPPE, erzeugeLesung, frei, gezeigt, lageVon, leute, sonneIm, stand } from './saal.js'; // prettier-ignore
 import { ABSATZ, TERUMA } from './teruma.js';
 
@@ -616,10 +617,10 @@ export function baueSaal(lage, { stoff, waende, holztextur, kamera, geher, klein
       g.strokeRect(16, 16, b - 32, h - 32);
       g.textAlign = 'center';
       g.font = `700 92px ${SCHRIFT}`;
-      g.fillText(lage.von === 'jerusalem' ? 'בית המקדש' : 'ירושלים', b / 2, 140);
+      g.fillText(lage.zum === 'zum Haus' ? 'בית המקדש' : 'ירושלים', b / 2, 140);
       g.font = `500 52px ${SCHRIFT}`;
       g.fillStyle = '#f1e6c8';
-      g.fillText(`${lage.zum} · ${Math.round(lage.km)} km`, b / 2, 228);
+      g.fillText(`${lage.zum} · ${lage.km < 1 ? Math.round(lage.km * 100) * 10 + ' m' : Math.round(lage.km) + ' km'}`, b / 2, 228); // prettier-ignore
       g.fillText(`Blick nach ${lage.seite}`, b / 2, 306);
     }),
     6, 3, -11, 7.6, -Y + 0.06,
@@ -906,6 +907,8 @@ export function baueSaal(lage, { stoff, waende, holztextur, kamera, geher, klein
   ner.position.set(0, 9.6, -22);
   gruppe.add(...leuchter, ner);
 
+  // Am Berg: die 71 Bilder an der Brüstung der Empore
+  const rat = lage.von === 'azara' ? baueRat({ gruppe, merke, netz, stoff, kamera }) : null;
   const lesung = erzeugeLesung({ ruhig });
   let [uhr, zahl, stehen, nachts] = [null, 0, -1, null];
   const aus = {
@@ -922,6 +925,7 @@ export function baueSaal(lage, { stoff, waende, holztextur, kamera, geher, klein
     },
     gruppe,
     lesung,
+    rat,
     beschilder() {},
     /** zeit in Sekunden; true, wenn sich die Schatten ändern */
     bewege(zeit, x, y, { schabbat, nacht }) {

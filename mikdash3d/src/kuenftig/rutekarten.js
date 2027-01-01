@@ -35,7 +35,7 @@ const HALTE = [
     he: 'שֻׁלְחָנוֹת לָעוֹלָה',
     unterzeile: 'In der Kammer zum Waschen, am inneren Nordtor',
     steht: [10.9, -46.4, hi, 124, -0.38],
-    mann: [19.2, -42, hi],
+    mann: [20, -45, hi],
     masse: [
       [[13.85, -43.25, hi + 1.06], [15.35, -43.25, hi + 1.06], 'lang: anderthalb Ellen', 'Jecheskel 40:42'],
       [[13.75, -43.15, hi + 1.06], [13.75, -41.65, hi + 1.06], 'breit: anderthalb Ellen', 'Jecheskel 40:42'],
@@ -300,6 +300,7 @@ export const RUTEBLICKE = HALTE.map(({ steht, mann, hin = [], masse = [], ...h }
     ...h,
     schau: { x: a, y: b, w: grad(w), neigung, fest, mann: mann && [...welt(mann), mann[3] ?? 0] },
     steht,
+    mann,
     hin,
     nr: i,
     zurueck: nachbar(i - 1),

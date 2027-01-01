@@ -82,6 +82,7 @@ const BARAITA = {
   'Tosefta Megillah': ['Tosefta Megilla'],
   'Tosefta Menachot': ['Tosefta Menachot'],
   'Tosefta Pesachim': ['Tosefta Pessachim'],
+  'Tosefta Sanhedrin': ['Tosefta Sanhedrin'],
   'Tosefta Sukkah': ['Tosefta Sukka'],
   'Sifrei Devarim': ['Sifrei Devarim', 'Sifrei Dewarim'],
   'Sifrei Bamidbar': ['Sifrei Bamidbar'],
@@ -125,6 +126,9 @@ const RAMBAM = {
   'Murderer and the Preservation of Life': ['Rotzeach', 'Rozeach'],
   'Kings and Wars': ['Melachim'],
   Mourning: ['Ewel'],
+  'The Sanhedrin and the Penalties within their Jurisdiction': ['Sanhedrin'],
+  Testimony: ['Edut'],
+  Rebels: ['Mamrim'],
   'Sabbatical Year and the Jubilee': ['Schmita', 'Schmita weJowel'],
   'Prayer and the Priestly Blessing': ['Tefilla'],
   Neighbors: ['Schechenim'],
@@ -198,8 +202,9 @@ function findeBuch(name, vorher) {
     const b = BUECHER.mischna.get(k.replace(/^jeruschalmi/, ''));
     return b && { art: 'jeruschalmi', titel: b[0], name: 'Jeruschalmi ' + b[1] };
   }
-  // »Rambam Ma’aser 3; Terumot 3:23«: das zweite Buch gehört noch zu Rambam. Nur »Schabbat« allein meint immer den Traktat.
-  if (vorher?.art === 'rambam' && !mischna && k !== 'schabbat' && BUECHER.rambam.has(k)) return treffer('rambam');
+  // »Rambam Ma’aser 3; Terumot 3:23«: das zweite Buch gehört noch zu Rambam. Nur »Schabbat« und »Sanhedrin« allein meinen immer den Traktat.
+  if (vorher?.art === 'rambam' && !mischna && !['schabbat', 'sanhedrin'].includes(k) && BUECHER.rambam.has(k))
+    return treffer('rambam');
   return treffer('mischna') || (!mischna && (treffer('tanach') || treffer('baraita')));
 }
 const sefaria = (titel, stelle) =>

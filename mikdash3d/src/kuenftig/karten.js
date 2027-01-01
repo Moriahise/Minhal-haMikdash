@@ -13,7 +13,7 @@ import { BROTBLICKE } from './brotekarten.js';
 import { DIENSTBLICKE } from './dienstkarten.js';
 import { OPFERBLICKE } from './opferliste.js';
 import { RUTEBLICKE } from './rutekarten.js';
-import { nachWelt } from './jecheskel.js';
+import { AM_BERG, nachWelt } from './jecheskel.js';
 import { SAALBLICKE } from './saalkarten.js';
 import { IN_JERUSALEM } from './saal.js';
 import { LANDORTE, ACHSE, KOHENSPALTEN, ORTE, STAETTE, UEBERGANG, VERSATZ } from './hebe.js';
@@ -626,6 +626,44 @@ export const BLICKE = [
         'haus2',
         'Auf dem Tuch liegt ein Schatten: zwanzig Ellen im Geviert, im Westen der Stein Schetija, drei Finger hoch. Form und Größe des Steins sind Annahme; ob der Aron dort steht, zeigen wir nicht.',
         'Joma 5:2; Rambam Beit HaBechira 4:1',
+      ],
+    ],
+  },
+  {
+    id: 'azara',
+    gruppe: 'Haus und Höfe',
+    name: 'Die Synagoge am Berg',
+    he: 'בֵּית הַכְּנֶסֶת בְּהַר הַבַּיִת',
+    unterzeile: 'Azara, mit dem ersten Beit Din Gadol',
+    ort: von(...nachWelt(AM_BERG.x, AM_BERG.y), 330, 62, 20, 16),
+    fuss: platz(AM_BERG.x + 62, AM_BERG.y + 8, -96),
+    wege: [
+      ['Hinein in die Synagoge', 'saal-tor@azara'],
+      ['Das erste Beit Din Gadol', 'saal-rat@azara'],
+      ['Die Lesung hören', 'saal-klang@azara'],
+      ['Das ganze Haus', 'haus'],
+    ],
+    punkte: [
+      [
+        'haus2',
+        'Auf dem Berg des Hauses stand eine Synagoge, nahe beim Hof. Ihr Diener reichte am Jom Kippur die Rolle weiter, bis zum Kohen Gadol.',
+        'Joma 7:1; Raschi zu Joma 68b',
+      ],
+      [
+        'haus2',
+        'An Schabbat und Feiertagen saß der große Sanhedrin im Lehrhaus auf dem Berg.',
+        'Rambam Sanhedrin 3:1; Tosefta Sanhedrin 7:1',
+      ],
+      [
+        'weise',
+        'Das Tor liegt im Osten wie am Zelt der Begegnung, der Aron im Westen, zum Haus hin.',
+        'Rambam Tefilla 11:2; Bamidbar 3:38',
+      ],
+      [
+        'annahme',
+        'Jecheskel nennt hier keine Synagoge. Platz, Größe und Bau sind unsere Annahme. Der Saal folgt dem Projekt Azara.',
+        'Projekt Azara',
+        'https://moriahise.github.io/azara/',
       ],
     ],
   },

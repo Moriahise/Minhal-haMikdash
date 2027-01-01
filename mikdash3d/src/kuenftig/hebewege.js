@@ -7,7 +7,7 @@ import { ELLE, HALB, HAUS, HEILIG, NORDRAND, TORACHSEN, TORE } from './masse.js'
 import { FELD } from './plan.js';
 import { GRENZEN } from './verkehr.js';
 import * as HEBE from './hebe.js';
-import { FESTWEG, nachWelt } from './jecheskel.js';
+import { AM_BERG, FESTWEG, nachWelt } from './jecheskel.js';
 import { HANGSTRASSEN } from './hangstrassen.js';
 
 const { min, max, abs, hypot, floor, sqrt, PI, atan2, ceil } = Math;
@@ -60,6 +60,13 @@ export const PFADE = [
   // In den Höfen: durch das Südtor hinein und auf dem Festweg außen herum (46:9); in den inneren Hof bis zum Platz Israels
   { id: 'aeussererhof', art: 'heilig', w: 0, p: [HOFPLATZ, ...[...FESTWEG].reverse().slice(1, -1).map(([x, y]) => nachWelt(x, y)), nachWelt(0, -190)] }, // prettier-ignore
   { id: 'vordemosttor', art: 'heilig', w: 0, p: [HOFPLATZ, nachWelt(195, 190), nachWelt(214, 170), nachWelt(214, 6)] },
+  // Zur Synagoge am Berg: vom Osttor der Höfe nach Norden, zu ihrem Tor im Osten
+  {
+    id: 'amberg',
+    art: 'heilig',
+    w: 0,
+    p: [nachWelt(214, 6), nachWelt(300, -140), nachWelt(AM_BERG.x + 62, AM_BERG.y + 8)],
+  },
   { id: 'innererhof', art: 'heilig', w: 0, p: [nachWelt(0, 116), nachWelt(0, 52), nachWelt(0, 48.6), nachWelt(3, 48), nachWelt(33, 48), nachWelt(36.5, 46), nachWelt(36.5, 4)] }, // prettier-ignore
   {
     id: 'bahnsteig',

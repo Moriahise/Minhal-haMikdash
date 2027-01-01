@@ -3,6 +3,7 @@
 // mit Parochet. Genau so groß steht die Synagoge außen schon in jedem Viertel (plan.js, SYNAGOGE).
 // Blatt des Saals in Ellen: Nullpunkt ist die Mitte der Bima, y = −28 die Wand mit dem Aron, x = rechts davon.
 import { ELLE, HAUS } from './masse.js';
+import { AM_BERG, nachWelt } from './jecheskel.js';
 import { FELD, SYNAGOGE, VIERTEL, ausViertel, bauart } from './plan.js';
 import { STAEDTE, karte } from './land.js';
 
@@ -170,8 +171,12 @@ export const IN_JERUSALEM = (() => {
     .synagogen.map(([a, b]) => ausViertel(v, a, b))
     .sort((p, q) => p[1] - q[1])[0];
 })();
-/** von = 'jerusalem' oder der Name einer Stadt der Blaupause → wohin der Aron zeigt und wo das Tor ist */
+/** von = 'jerusalem', 'azara' (am Berg des Hauses) oder der Name einer Stadt der Blaupause → wohin der Aron zeigt und wo das Tor ist */
 export function lageVon(von) {
+  if (von === 'azara') {
+    const [x, y] = nachWelt(AM_BERG.x, AM_BERG.y);
+    return { von, name: 'Azara', tor: 'gegenueber', w: -PI / 2, km: (hypot(HAUS.x - x, HAUS.y - y) * ELLE) / 1000, seite: 'Westen', zum: 'zum Haus' }; // prettier-ignore
+  }
   const s = STAEDTE.find((q) => q.id === von);
   if (!s) {
     const [x, y] = IN_JERUSALEM;

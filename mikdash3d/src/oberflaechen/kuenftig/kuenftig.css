@@ -112,6 +112,43 @@
   gap: 8px;
   padding: 0 16px 14px;
 }
+.kj-bildnis {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 0 16px 14px;
+}
+.kj-bildnis > div:last-child {
+  display: grid;
+  gap: 2px;
+}
+.kj-foto {
+  flex: none;
+  width: 112px;
+  height: 112px;
+  border: 1px solid var(--ob-gold);
+  border-radius: var(--ob-ecke-klein);
+}
+.kj-leise {
+  color: var(--ob-text-leise);
+  font-size: 14px;
+}
+.kj-wahl {
+  display: block;
+  width: calc(100% - 32px);
+  min-height: var(--ob-tipp);
+  margin: 0 16px 12px;
+  padding: 0 10px;
+  border: 1px solid var(--ob-linie);
+  border-radius: var(--ob-ecke-klein);
+  background: var(--ob-flaeche-hell);
+  color: var(--ob-text);
+  font: inherit;
+}
+.kj-hoeren a {
+  color: var(--ob-gold-hell);
+  text-underline-offset: 3px;
+}
 .kj-stufe {
   display: block;
   color: var(--ob-gold-hell);
