@@ -582,7 +582,7 @@ export const BLICKE = [
     name: 'Das Haus aufgeschnitten',
     he: 'תָּכְנִית הַבַּיִת',
     unterzeile: 'Von oben hinein: Ulam, Heichal, Zellen',
-    ort: von(...nachWelt(-99, 0), 150, 318, 52, 14),
+    ort: von(...nachWelt(-98, 0), 128, 322, 56, 14),
     offen: true,
     wege: [
       ['Mit der Messrute ins Haus', 'rute-tische'],

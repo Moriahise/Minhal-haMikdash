@@ -235,7 +235,7 @@ export function hausbau(B) {
     const W = taefelung(B, 'x', E.x0, 1, -E.halb, E.halb, E.hoch);
     W.wand();
     W.zier(-E.halb, E.halb, 6.8);
-    for (const v of [-1, 1]) W.Z.palme(v * 7, 0.35, 5.6, [F.HELLGOLD, F.TIEFGOLD]);
+    if (schnitt > H) for (const v of [-1, 1]) W.Z.palme(v * 7, 0.35, 5.6, [F.HELLGOLD, F.TIEFGOLD]);
     for (const v of [-1, 1]) {
       g(E.x0 + 0.1, E.x0 + 0.3, v * 0.06, v * D.halb, hu, hu + D.hoch, F.GOLD);
       g(E.x0 + 0.1, E.x0 + 0.5, v * D.halb, v * (D.halb + 0.5), hu, hu + D.hoch + 0.5, F.TIEFGOLD); // eckige Pfosten (41:21)
@@ -309,7 +309,10 @@ export function hausbau(B) {
     for (let i = 0; i < FREI.stufen; i++) q(FREI.x0, FREI.x1, v * FREI.y1, v * (FREI.y1 + i + 1), hi, hu - 0.5 * (i + 1), F.SIMS); // prettier-ignore
   }
   // Die Decke über dem Kodesch HaKodaschim im aufgeschnittenen Haus: ein Tuch statt eines Blickes hinein
-  if (schnitt < H) g(K.x0, K.x1, -K.halb, K.halb, schnitt, schnitt + 0.06, F.ROT);
+  if (schnitt < H) {
+    const [a, b, c, d] = [[K.x0, -1], [K.x1, -1], [K.x1, 1], [K.x0, 1]].map(([x, v]) => p(x, v * K.halb, schnitt + 0.1)); // prettier-ignore
+    for (const t of [[a, b, c], [a, c, d]]) glatt.dreieck(...t, F.VORHANG, [0, 1, 0]); // prettier-ignore
+  }
 }
 
 /** Tisch im Norden, Menora im Süden, goldener Altar dazwischen; noch ohne Dienst, darum ohne Brote, Licht und Räucherwerk */

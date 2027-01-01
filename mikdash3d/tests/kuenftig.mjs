@@ -306,6 +306,10 @@ function getroffen(dreiecke, [ax, ay, ah], [bx, by, bh]) {
             if (getroffen(dreiecke, hoch(s, 3.5), ruteWelt(m.von.map((v, j) => (v + m.bis[j]) / 2))).length) fehlt.push(`${b.id}: ${m.text} ist verdeckt`); // prettier-ignore
           }
         }
+        // Aufgeschnitten sieht man in den Heichal bis auf den Boden, über dem Kodesch HaKodaschim liegt ein Tuch
+        const auf = [HB.haus(art, { offen: true })].flatMap(({ stein: s, glatt: g }) => [s, g]).flatMap((g) => { const p = g.attributes.position.array; return Array.from({ length: p.length / 9 }, (_, i) => p.subarray(i * 9, i * 9 + 9)); }), // prettier-ignore
+          tief = (x, y) => 100 - 100 * getroffen(auf, ruteWelt([x, y, J.HOCH.ulam + 100]), ruteWelt([x, y, J.HOCH.ulam]))[0]; // prettier-ignore
+        pruefe(!(tief(-85, 3) > 0.1) && [-133, -124, -115].every((x) => [-9, 1, 9].every((y) => tief(x, y) > 4)), n + 'das aufgeschnittene Haus zeigt den Heichal, nicht den Kodesch HaKodaschim'); // prettier-ignore
         pruefe(!fehlt.length, `${n}mit der Messrute durch ${RUTEBLICKE.length} Halte: Boden, Türen und Maße stimmen ${fehlt.slice(0, 4).join(' | ')}`); // prettier-ignore
       }
       const liegend = dreiecke.filter((p) => abs(p[1] - p[4]) < 0.01 && abs(p[1] - p[7]) < 0.01),
