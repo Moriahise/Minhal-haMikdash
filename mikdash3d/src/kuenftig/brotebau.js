@@ -812,6 +812,7 @@ export async function baueBrote({ maler, welt, ursprung, ruhig = false }) {
     male(m);
     return m.finish().vertices.slice(0, m.count * 10);
   };
+  let gezeigt = 0;
   const bau = {
     art: 'brote',
     gruppe,
@@ -825,6 +826,9 @@ export async function baueBrote({ maler, welt, ursprung, ruhig = false }) {
       welt.environmentIntensity = 0.55;
     },
     gezaehlt: () => ({ figuren: leute.length }),
+    /** Seit dem letzten Bild kam eine Figur an: Dann muss man neu zeichnen, auch wenn sonst alles ruht */
+    nachgeladen: () => gezeigt !== Object.keys(figuren.modelle).length,
+    gezeigt: () => gezeigt,
     tu() {
       d.tu();
       if (ruhig && d.z.phase === 'tut') Object.assign(d.z, { phase: 'getan', s: d.schritt.dauer + 2 });
@@ -850,6 +854,7 @@ export async function baueBrote({ maler, welt, ursprung, ruhig = false }) {
       const auge = kamera.position,
         pixel = (kamera.projectionMatrix.elements[5] * hoehe) / 2;
       leute = LEUTE[a.ort].map(([modell, x, y, dreh, clip, prop], i) => ({ modell, id: 8600 + i, x, y, z: 0, k: 1.1, clip, dreh, props: [prop ?? []].flat(), weich: 0.35 })); // prettier-ignore
+      gezeigt = Object.keys(figuren.modelle).length;
       figuren.setze(leute, zeit, {
         sichtbar: () => true,
         groesse: (x, h, y, hoch) => (hoch * pixel) / max(0.1, hypot(x + ox - auge.x, h + oh - auge.y, y + oy - auge.z)),
@@ -879,6 +884,7 @@ export async function baueBrote({ maler, welt, ursprung, ruhig = false }) {
       umwelt.dispose();
     },
   };
+  figuren.sofort = ruhig;
   await Promise.all([figuren.lade(), geladen()]);
   welt.add(gruppe);
   return bau;

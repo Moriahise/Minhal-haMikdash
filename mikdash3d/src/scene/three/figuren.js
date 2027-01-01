@@ -603,6 +603,8 @@ export class Figuren {
       return n;
     }
     s.gesehen = zeit;
+    // Bei reduzierter Bewegung steht die Uhr still: Dann wendet sich niemand allmählich, sondern steht gleich richtig
+    if (this.sofort) return Object.assign(s, { x: a.x, y: a.y, zeit, tempo: 0, dreh: a.dreh ?? s.dreh });
     const dt = zeit - s.zeit;
     if (dt < 0.04 && dt >= 0) return s;
     const dx = a.x - s.x,

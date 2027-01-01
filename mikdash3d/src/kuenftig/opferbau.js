@@ -247,6 +247,7 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
     lage = new THREE.Matrix4();
   let letzterOrt = null,
     gezaehlt = { figuren: 0 },
+    gezeigt = 0,
     zuletzt = 0;
   const bau = {
     gruppe,
@@ -276,6 +277,9 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
       welt.environmentIntensity = 0.55;
     },
     gezaehlt: () => gezaehlt,
+    /** Seit dem letzten Bild kam eine Figur an: Dann muss man neu zeichnen, auch wenn sonst alles ruht */
+    nachgeladen: () => gezeigt !== Object.keys(figuren.modelle).length,
+    gezeigt: () => gezeigt,
     tu() {
       d.tu();
       folge = null;
@@ -342,6 +346,7 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
         });
         baeume.setze(halme, { ...sicht, schluessel: [auge.x, auge.y, auge.z, geher.w, geher.neigung].map((v) => v.toFixed(2)).join() }, 60); // prettier-ignore
       }
+      gezeigt = Object.keys(figuren.modelle).length;
       figuren.setze(liste, zeit, {
         ...sicht,
       }, { nah: 190, ab: 60, genau: 8 }); // prettier-ignore
@@ -399,6 +404,7 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
     },
   };
   bau.waehle(art);
+  figuren.sofort = ruhig;
   await Promise.all([figuren.lade(), geladen()]);
   welt.add(gruppe);
   return bau;

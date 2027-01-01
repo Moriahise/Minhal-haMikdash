@@ -1859,7 +1859,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       if (dienst?.an) {
         if (!gang && dienst.dienst.geh(min(0.25, takt))) aussen.dienst?.();
         dienst.folge?.(geher, gang);
-        if (!ruhig) offen = true;
+        if (!ruhig || dienst.nachgeladen?.()) offen = true;
       }
       melde();
     }

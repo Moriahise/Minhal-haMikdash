@@ -295,7 +295,8 @@ export async function baueDienst({ maler, welt, ursprung, ruhig = false }) {
     produkt = new THREE.Matrix4(),
     kugel = new THREE.Sphere(),
     lage = new THREE.Matrix4();
-  let gezaehlt = { figuren: 0 };
+  let gezaehlt = { figuren: 0 },
+    gezeigt = 0;
   const bau = {
     art: 'tamid',
     gruppe,
@@ -310,6 +311,9 @@ export async function baueDienst({ maler, welt, ursprung, ruhig = false }) {
     },
     /** Zahl der Figuren im letzten Bild, für die Prüfung */
     gezaehlt: () => gezaehlt,
+    /** Seit dem letzten Bild kam eine Figur an: Dann muss man neu zeichnen, auch wenn sonst alles ruht */
+    nachgeladen: () => gezeigt !== Object.keys(figuren.modelle).length,
+    gezeigt: () => gezeigt,
     tu() {
       d.tu();
       if (ruhig && d.z.phase === 'tut') Object.assign(d.z, { phase: 'getan', s: d.schritt.dauer + 2 });
@@ -334,6 +338,7 @@ export async function baueDienst({ maler, welt, ursprung, ruhig = false }) {
       kegel.setFromProjectionMatrix(produkt.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse));
       const auge = kamera.position,
         pixel = (kamera.projectionMatrix.elements[5] * hoehe) / 2;
+      gezeigt = Object.keys(figuren.modelle).length;
       figuren.setze(liste, zeit, {
         sichtbar: (x, h, y, r) => (kugel.center.set(x + ox, h + oh, y + oy), (kugel.radius = r), kegel.intersectsSphere(kugel)), // prettier-ignore
         groesse: (x, h, y, hoch) => (hoch * pixel) / max(0.1, hypot(x + ox - auge.x, h + oh - auge.y, y + oy - auge.z)),
@@ -378,6 +383,7 @@ export async function baueDienst({ maler, welt, ursprung, ruhig = false }) {
       umwelt.dispose();
     },
   };
+  figuren.sofort = ruhig;
   await Promise.all([figuren.lade(), geladen()]);
   welt.add(gruppe);
   return bau;

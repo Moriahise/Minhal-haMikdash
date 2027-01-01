@@ -1466,6 +1466,23 @@ if (process.env.NUR !== 'rechnen') {
     p.on('pageerror', (e) => pruefe(false, n + e.message));
     p.on('console', (m) => m.type() === 'error' && /shader|webgl|three/i.test(m.text()) && pruefe(false, n + m.text()));
     if (pc === 'opfer-pc') {
+      // Auf Geräten mit reduzierter Bewegung wird nur auf Anlass gezeichnet: Kommt eine Figur erst nach dem ersten Bild an,
+      // muss sie trotzdem erscheinen, und jeder steht gleich richtig
+      const q = await browser.newPage({ ...TELEFON, reducedMotion: 'reduce' });
+      q.on('pageerror', (e) => pruefe(false, n + e.message));
+      let her;
+      const spaeter = new Promise((r) => (her = r));
+      await q.route(/gelehrter\.glb/, async (r) => (await spaeter, r.continue()));
+      await q.goto(URL_NEU + '?ansicht=kuenftig&ort=opfer-gericht');
+      await q.waitForSelector('.kj[data-fertig]');
+      const offen = () => q.evaluate(async () => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.dienst.nachgeladen()); // prettier-ignore
+      await warte(q, async () => !(await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.dienst.nachgeladen()); // prettier-ignore
+      const bilder = () => q.evaluate(async () => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.dienst.gezeigt()); // prettier-ignore
+      const vorher = await bilder();
+      her();
+      await warte(q, async (v) => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.dienst.gezeigt() > v, vorher); // prettier-ignore
+      pruefe(!(await offen()), n + 'kommt eine Figur später an, erscheint sie auch ohne Bewegung');
+      await q.close();
       const K = opferkarten('altardienst'),
         k = (id) => K.find((q) => q.id === 'opfer-altardienst-' + id),
         [a, b] = [k('kabala'), k('kabala').weiter];
