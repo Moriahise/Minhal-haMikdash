@@ -3,7 +3,7 @@
 // NUR=staedte prüft im Browser nur die Städte und die Karte des Landes, NUR=karte nur die Karte, NUR=strom nur den Strom,
 // NUR=reise nur Bahn, Bus, Wagen, Rad und Wege, NUR=bahn nur die Bahn zwischen den Hauptstädten, NUR=wege nur Straßen und Pfade
 // im ganzen Land, NUR=stadt nur Jerusalem und die Hebe, NUR=rute nur den Rundgang mit der Messrute durch das Haus,
-// NUR=saal nur die Synagoge von innen.
+// NUR=saal nur die Synagoge von innen, NUR=dienst nur das Tamid im künftigen Haus.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -27,6 +27,9 @@ import { zerlege } from '../src/daten/quellenangabe.js';
 import * as J from '../src/kuenftig/jecheskel.js';
 import * as HB from '../src/kuenftig/hausbau.js';
 import * as S from '../src/kuenftig/saal.js';
+import * as D from '../src/kuenftig/dienst.js';
+import { DIENSTBLICKE } from '../src/kuenftig/dienstkarten.js';
+import { amRing, liegend as liegtDa } from '../src/mikdash/blutdienst.js';
 import { SAALBLICKE } from '../src/kuenftig/saalkarten.js';
 import { ABSATZ, TERUMA } from '../src/kuenftig/teruma.js';
 
@@ -309,6 +312,38 @@ function getroffen(dreiecke, [ax, ay, ah], [bx, by, bh]) {
               fehlt.push(`${b.id}: ${m.text}`);
             if (getroffen(dreiecke, hoch(s, 3.5), ruteWelt(m.von.map((v, j) => (v + m.bis[j]) / 2))).length) fehlt.push(`${b.id}: ${m.text} ist verdeckt`); // prettier-ignore
           }
+        }
+        // Das Tamid: überall Boden unter den Füßen und keine Wand im Weg; wer gießt, beugt sich über den Rand (Tamid 7:3)
+        {
+          const hoch = ([x, y, h], d) => ruteWelt([x, y, h + d]),
+            boden = (o) => 2 - 5 * getroffen(dreiecke, hoch(o, 2), hoch(o, -3))[0],
+            schlecht = [],
+            ring = { ...amRing([137.5, 37.5]), liegend: liegtDa };
+          for (const s of D.SCHRITTE) {
+            const zug = D.wegZu(s.nr);
+            if (!(abs(boden(s.steht)) < 0.15) && s.id !== 'wein')
+              schlecht.push(`${s.id}: Boden ${boden(s.steht).toFixed(2)}`);
+            for (let k = 1; k < zug.length; k++)
+              for (const d of [1.2, 3.5])
+                if (getroffen(dreiecke, hoch(zug[k - 1], d), hoch(zug[k], d)).length) schlecht.push(`${s.id}: Wand nach ${zug[k - 1].map(Math.round)}`); // prettier-ignore
+            // Auch die anderen stehen auf dem Boden, und niemand in einem anderen
+            for (const zeit of [-1, 0.5, s.dauer - 0.5]) {
+              const d = D.erzeugeDienst();
+              d.betrete(s.nr);
+              if (zeit >= 0 && s.dauer) Object.assign(d.z, { phase: 'tut', s: zeit });
+              const leute = D.besetzung(d, { ich: [...s.steht.slice(0, 2), s.w], ring }).filter(
+                (a) => a.modell !== 'schaf',
+              );
+              for (const [i, a] of leute.entries()) {
+                if (!(abs(boden([a.x, a.y, a.z])) < 0.2))
+                  schlecht.push(`${s.id}: ${a.id} steht ${boden([a.x, a.y, a.z]).toFixed(2)}`);
+                if (new Set(leute.map((b) => b.id)).size !== leute.length) schlecht.push(s.id + ': Kennung doppelt');
+                const eng = [...leute.slice(i + 1), { x: s.steht[0], y: s.steht[1], id: 'ich' }].find((b) => hypot(a.x - b.x, a.y - b.y) < 0.75); // prettier-ignore
+                if (eng) schlecht.push(`${s.id}: ${a.id} steht in ${eng.id}`);
+              }
+            }
+          }
+          pruefe(!schlecht.length, `${n}das Tamid in ${D.SCHRITTE.length} Schritten: Böden, Wege und Plätze sind frei ${[...new Set(schlecht)].slice(0, 8).join(' | ')}`); // prettier-ignore
         }
         // Aufgeschnitten sieht man in den Heichal bis auf den Boden, über dem Kodesch HaKodaschim liegt ein Tuch
         const auf = [HB.haus(art, { offen: true })].flatMap(({ stein: s, glatt: g }) => [s, g]).flatMap((g) => { const p = g.attributes.position.array; return Array.from({ length: p.length / 9 }, (_, i) => p.subarray(i * 9, i * 9 + 9)); }), // prettier-ignore
@@ -994,6 +1029,20 @@ pruefe(
   ),
   'Landeskunde nennt ihre Seite im Netz',
 );
+{
+  // Die Folge des Dienstes nach Rambam, Temidin 6:1–5, mit Abba Schaul bei den zwei Lampen (Joma 33a)
+  const folge = D.SCHRITTE.map((s) => s.id).join(' '),
+    d = D.erzeugeDienst();
+  pruefe(folge === 'kleider kijor holz traenken platz teni fuenf-lampen halten schechita kabala nordost suedwest rest zwei-lampen hafschata nituach abspuelen rampe kohlen umfuellen glut ketoret verneigen segen feuer wein lied', 'das Tamid geht in der Folge der Mischna'); // prettier-ignore
+  pruefe(DIENSTBLICKE.every((b) => b.name && b.he && b.punkte.length && (!b.tat || b.dabei) && (b.tat || b.id === 'tamid-platz') && (!b.frage || b.frage.wahl.length === 2)), 'jeder Schritt hat Namen, Handlung und Quelle'); // prettier-ignore
+  const an = (id, phase, s) => (d.betrete(D.nummer(id)), phase && Object.assign(d.z, { phase, s }), D.lampen(d).length);
+  pruefe([an('kijor'), an('halten'), an('zwei-lampen', 'tut', 2), an('rampe')].join() === '2,7,6,7', 'zwei Lampen brennen von der Nacht, dann sieben; beim Richten ist eine aus'); // prettier-ignore
+  d.betrete(D.nummer('nordost'));
+  pruefe(!d.geh(9) && d.z.phase === 'da', 'es geschieht nichts, bevor man es tut');
+  d.tu();
+  pruefe(!d.geh(1) && d.geh(4) && d.z.phase === 'getan' && d.seit('suedwest') === -1 && d.seit('kabala') === 1000, 'eine Handlung hat Anfang und Ende'); // prettier-ignore
+  pruefe(D.LEVIIM.filter((l) => l[2] === 'kinnor').length === 9 && D.LEVIIM.filter((l) => l[2] === 'nevel').length === 2 && D.LEVIIM.length === 12, 'zwölf Leviim, neun Kinnorot, zwei Newalim (Arachin 2:3–6)'); // prettier-ignore
+}
 pruefe(!ohne.length, 'jede Stelle ist verlinkt ' + ohne.map((z) => z.text).join());
 pruefe(VORGABEN.map((v) => v.id).join() === 'energie,antrieb,bauweise,land', 'vier Bauregeln');
 
@@ -1095,6 +1144,72 @@ if (process.env.NUR !== 'rechnen') {
     await knopf('Karte des Landes');
     await titel('Karte des Landes');
     pruefe(true, n + 'und wieder zurück auf die Karte');
+    await p.close();
+  };
+  /** Das Tamid am Morgen: auf dem Telefon alle Schritte hintereinander, auf dem PC Gehen, Frage, Bewegung und Blut */
+  const dienst = async (n, optionen, pc) => {
+    const p = await browser.newPage(optionen),
+      knopf = (text, genau) => { const l = p.locator('.kj-weiter button', { hasText: genau ? new RegExp(`^${text}$`) : text }).first(); return pc ? l.evaluate((b) => b.click()) : l.tap(); }, // prettier-ignore
+      titel = (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent === q, t),
+      ist = (malen) => p.evaluate(async (m) => { const z = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; if (m) z.probe(); const t = document.querySelector('.kj-pegel'); return { ...z.geher, ...z.stand, ...z.rute(), ...z.dienst?.dienst.z, an: !!z.dienst?.an, leute: m ? z.dienst.gezaehlt().figuren : 0, pegel: t.hidden ? '' : t.textContent }; }, !!malen), // prettier-ignore
+      passt = () => p.evaluate(() => [...document.querySelectorAll('.kj-karte, .kj-leiste button')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; })), // prettier-ignore
+      B = (id) => DIENSTBLICKE.find((b) => b.id === 'tamid-' + id),
+      dort = (b, z) => { const f = b.dienst.fuss; return hypot(z.x - f.x, z.y - f.y) < 0.01 && abs(z.fest - f.fest) < 0.01; }; // prettier-ignore
+    p.setDefaultTimeout(90000);
+    p.on('pageerror', (e) => pruefe(false, n + e.message));
+    p.on('console', (m) => m.type() === 'error' && /shader|webgl|three/i.test(m.text()) && pruefe(false, n + m.text()));
+    await p.goto(URL_NEU + '?ansicht=kuenftig&ort=' + (pc ? 'tamid-kabala' : 'innenhof'));
+    await p.waitForSelector('.kj[data-fertig]');
+    if (pc) {
+      const da = await ist(true);
+      pruefe(da.an && da.zuFuss && dort(B('kabala'), da) && da.phase === 'da' && da.leute > 20, `${n}der Link führt an den Platz, ${da.leute} sind dabei`); // prettier-ignore
+      await knopf(B('kabala').tat, true);
+      pruefe((await ist()).phase === 'tut', n + 'das Blut wird empfangen');
+      await spule(p, (z) => z.dienst.dienst.z.phase === 'getan');
+      await knopf('Weiter: ');
+      await titel(B('nordost').name);
+      pruefe((await ist()).geht, n + 'mit dem Blut geht man zur Ecke');
+      await gegangen(p);
+      pruefe(dort(B('nordost'), await ist()), n + 'und steht vor der Nordostecke');
+      const f = B('nordost').frage;
+      if (f) {
+        await knopf(f.wahl[1 - f.richtig]);
+        pruefe((await ist()).pegel === f.falsch, n + 'eine falsche Antwort wird erklärt');
+      }
+      await knopf(B('nordost').tat, true);
+      await spule(p, (z) => z.dienst.dienst.z.phase === 'getan');
+      // Wer unterwegs schon handelt, ist gleich dort
+      await knopf('Weiter: ');
+      await titel(B('suedwest').name);
+      await knopf(B('suedwest').tat, true);
+      const eilig = await ist();
+      pruefe(
+        !eilig.geht && dort(B('suedwest'), eilig) && eilig.phase === 'tut',
+        n + 'wer unterwegs handelt, ist gleich dort',
+      );
+      await p.goto(URL_NEU + '?ansicht=kuenftig&ort=tamid-lied');
+      await p.waitForSelector('.kj[data-fertig]');
+      await knopf(B('lied').tat, true);
+      await spule(p, (z) => z.dienst.dienst.z.phase === 'getan');
+      pruefe((await ist(true)).leute > 35, n + 'zum Lied sind Leviim und Israel da');
+      await knopf('Hinaus in den Hof');
+      await titel('Innerer Hof und Altar');
+      pruefe(!(await ist()).an, n + 'draußen ruht der Dienst');
+    } else {
+      await knopf('Tamid am Morgen mittun');
+      for (const b of DIENSTBLICKE) {
+        await titel(b.name);
+        if (b.frage) await knopf(b.frage.wahl[b.frage.richtig]);
+        if (b.tat) await knopf(b.tat, true);
+        const malen = b.dienst.nr % 9 === 8,
+          z = await ist(malen);
+        pruefe(dort(b, z) && z.phase === 'getan' && (!malen || z.leute > 20) && (await passt()), n + b.name);
+        if (b.weiter) await knopf('Weiter: ');
+      }
+      await knopf('Zurück', true);
+      await titel(B('wein').name);
+      pruefe(dort(B('wein'), await ist()), n + 'und auch zurück');
+    }
     await p.close();
   };
   /** Mit der Messrute durch das Haus: auf dem Telefon alle Halte, auf dem PC der Weg mit Bewegung und das aufgeschnittene Haus */
@@ -1689,14 +1804,18 @@ if (process.env.NUR !== 'rechnen') {
   // Ohne Grafikkarte rechnet der Prozessor jedes Bild. Die Städte kommen darum nach den beiden Teilen zu Jerusalem an die
   // Reihe; zu dritt dauerte allein das Öffnen auf GitHub schon einmal länger als eine Minute.
   const [staedte, ...jerusalem] = teile;
-  // NUR=stadt, rute, saal, staedte, karte, strom, reise oder bahn: nur dieser Teil; mehrere mit Komma
-  const TEILE = ['stadt', 'rute', 'saal', 'staedte', 'karte', 'strom', 'reise', 'bahn', 'wege'],
+  // NUR=stadt, rute, saal, dienst, staedte, karte, strom, reise oder bahn: nur dieser Teil; mehrere mit Komma
+  const TEILE = ['stadt', 'rute', 'saal', 'dienst', 'staedte', 'karte', 'strom', 'reise', 'bahn', 'wege'],
     nur = process.env.NUR ? process.env.NUR.split(',') : TEILE,
-    fremd = nur.filter((n) => !TEILE.includes(n));
+    fremd = nur.filter((n) => ![...TEILE, 'dienst-telefon', 'dienst-pc'].includes(n));
   if (fremd.length) throw new Error(`NUR=${fremd}: diesen Teil gibt es nicht (rechnen, ${TEILE.join(', ')})`);
   if (nur.includes('stadt')) await Promise.all(jerusalem.map((teil) => teil()));
   if (nur.includes('rute')) await Promise.all([rute('Messrute PC: ', { ...PC, reducedMotion: 'no-preference' }, true), rute('Messrute Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false)]); // prettier-ignore
   if (nur.includes('saal')) await Promise.all([saal('Synagoge PC: ', { ...PC, reducedMotion: 'no-preference' }, true), saal('Synagoge Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false)]); // prettier-ignore
+  // Zwei Teile, wählbar mit NUR=dienst-telefon und NUR=dienst-pc: Auf dem PC bewegt sich das Bild ohne Pause, das nähme
+  // ohne Grafikkarte dem Telefon die Zeit
+  if (nur.includes('dienst') || nur.includes('dienst-telefon')) await dienst('Tamid Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false); // prettier-ignore
+  if (nur.includes('dienst') || nur.includes('dienst-pc')) await dienst('Tamid PC: ', { ...PC, viewport: { width: 640, height: 420 }, reducedMotion: 'no-preference' }, true); // prettier-ignore
   if (nur.includes('staedte')) await staedte();
   if (nur.includes('staedte') || nur.includes('karte')) await Promise.all([karte('Karte PC: ', PC), karte('Karte Telefon: ', TELEFON)]); // prettier-ignore
   if (nur.includes('strom')) await Promise.all([strom('Strom Telefon: ', TELEFON, false), strom('Strom PC: ', PC, true)]); // prettier-ignore

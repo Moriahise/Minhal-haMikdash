@@ -118,8 +118,27 @@ der Waschkammer; Herd, Ofen, Bänke und Fächer; Lage der Nischen entlang der Ma
 
 Die Cheruwim sind nur als flacher Umriss gezeichnet, ohne Gesichtszüge.
 
+## Dienst
+
+Das Tamid am Morgen ist gebaut (Paket 8.8 a), in 27 Schritten zum Mittun. Die Reihenfolge ist die der Mischna (Tamid 1–7), die Orte sind
+die dieses Hauses.
+
+| Was              | Wie gebaut                                                                                        | Art                 | Stelle                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------- | ------------------- | -------------------------------------- |
+| Wer dient        | Söhne Zadoks am Altar; Leviim an den Toren und beim Lied                                          | Jecheskel           | 44:10–16                               |
+| Gewänder         | im Kammerhaus angelegt und dort gelassen; Leinen                                                  | Jecheskel, Erklärer | 42:14; 44:17–19                        |
+| Große Maaracha   | im Osten des Ariel, kleine im Südwesten                                                           | Mischna             | Tamid 2:4–5                            |
+| Rampe            | im Süden                                                                                          | Erklärer            | Raschi zu 43:17                        |
+| Fleisch          | auf die Steintische, gesalzen auf der Rampe                                                       | Jecheskel, Mischna  | 40:41–43; 43:24; Tamid 4:2–3           |
+| Lamm am Morgen   | am Morgen wie in der Tora; dass in 46:13–15 das Lamm des Nachmittags fehlt, erklären die Ausleger | Erklärer            | Radak, Malbim, Metzudat David zu 46:13 |
+| Reihe der Lampen | fünf vor, zwei nach dem Blut                                                                      | Mischna             | Tamid 3:9; 6:1; Joma 33a–b             |
+| Lied             | zwölf Leviim, zwei Trompeten                                                                      | Mischna             | Arachin 2:3–6; Tamid 7:3               |
+
+Annahmen: die Zahl der Umstehenden, ihre Plätze und die Dauer der Handgriffe; der helle Hof bei Schritten vor Tagesanbruch.
+
 ## Noch nicht gebaut
 
-Dienst, Opfer und Rollen kommen in Paket 8.8. Bis dahin ist der Altar ohne Feuer, die Menora ohne Licht, der Tisch ohne Brote. Zwischen
+Das zweite Lamm, die Brote, die Opfer der Einzelnen und die Feste folgen (8.8 b bis d). Das Lied hört man noch nicht, nur die Trompeten.
+Der Weg zum Schma ist nicht gezeigt. Außerhalb des Dienstes ist der Altar ohne Feuer, die Menora ohne Licht, der Tisch ohne Brote. Zwischen
 Ulam und Altar geht zu Fuß niemand (Kelim 1:9); der Rundgang folgt dort der Schau des Propheten und sagt das dazu.
 Der Zweite Tempel nach Middot bleibt mit allen Rollen unverändert.

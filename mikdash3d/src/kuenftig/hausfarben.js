@@ -6,4 +6,4 @@ export const [MAUERTON, STEIN, HELL, SIMS, PLATTEN, INNEN, DACH, SCHATTEN, ZEDER
 export const SCHNITTFLAECHE = farbe('#b5835a');
 /** Gold an den Wänden des Heichal, die Zeichnung darauf und die goldenen Geräte; Leinen und Silber */
 export const [WANDGOLD, HELLGOLD, TIEFGOLD, GERAET] = ['#e6b45a', '#fff3cf', '#a8701f', '#ffd560'].map(farbe);
-export const [LEINEN, SILBER, VORHANG] = ['#f7f3e8', '#c9ccd0', '#7d3f74'].map(farbe);
+export const [LEINEN, SILBER, VORHANG, WASSER] = ['#f7f3e8', '#c9ccd0', '#7d3f74', '#8fb9c4'].map(farbe);

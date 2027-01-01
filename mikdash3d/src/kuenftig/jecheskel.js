@@ -211,6 +211,8 @@ export const ALTAR = {
   hoerner: 10, // 43:15
   rampe: { halb: 8, y1: 46 }, // im Süden, sechzehn breit, dreißig am Boden (Middot 3:3; 5:2; Jecheskel 43:17)
 };
+/** Oben brennt es an zwei Stellen: die große Maaracha im Osten, die zweite im Südwesten für das Ketoret (Tamid 2:4–5); [x0, y0, x1, y1] */
+export const MAARACHA = { gross: [3, -6.5, 12, 2.5], klein: [-9.4, 8.2, -6, 11.2] };
 /** Zwei kleine Rampen neben der großen: im Osten zum Sowew, im Westen zum Jesod, je drei Ellen lang für eine hoch (Sewachim 62b–63a) */
 export const KLEINE_RAMPEN = [
   { x0: 8.2, x1: 10.7, y0: 15.2, hoch: 6 },

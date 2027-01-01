@@ -53,7 +53,7 @@ const HALTE = [
     he: 'אֻלָם הַבַּיִת',
     unterzeile: 'Das Tor ohne Flügel, vierzehn Ellen breit',
     steht: [-38.5, 0, hu - 4, -90, 0.12],
-    hin: [[7, -45, hi], [-8, -38, hi], [-26, -27, hi], [-33.4, -8, hi]],
+    hin: [[8.45, -45, hi], [8.45, -41, hi], [-8, -38, hi], [-26, -27, hi], [-33.4, -8, hi]],
     masse: [
       [[-49.8, -7, hu + 2.5], [-49.8, 7, hu + 2.5], 'das Tor: vierzehn Ellen', 'Zurat Beit HaMikdasch 48'],
       [[-50, 6.9, hu + 4], [-55, 6.9, hu + 4], 'die Wand: fünf Ellen', 'Jecheskel 40:48'],

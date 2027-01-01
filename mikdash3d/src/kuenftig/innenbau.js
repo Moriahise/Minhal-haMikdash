@@ -351,8 +351,9 @@ function geraete({ g, glatt, p, walze }) {
     }
   for (let i = -3; i <= 3; i++)
     walze(glatt, M.x, M.y + i * 0.42, hu + M.hoch - 0.14, hu + M.hoch, 0.07, F.GERAET, 8, 0.15);
-  // Der Stein mit drei Stufen davor (Tamid 3:9; Rambam 3:11)
-  for (let i = 0; i < 3; i++) g(M.x + 0.9 + i * 0.4, M.x + 2.1, M.y - 0.7, M.y + 0.7, hu, hu + 0.3 * (i + 1), F.STEIN);
+  // Der Stein mit drei Stufen davor (Tamid 3:9; Rambam 3:11): von Osten hinauf, die oberste liegt an der Menora
+  for (let i = 0; i < 3; i++)
+    g(M.x + 0.9, M.x + 2.1 - i * 0.4, M.y - 0.7, M.y + 0.7, hu + 0.3 * i, hu + 0.3 * (i + 1), F.STEIN);
 }
 
 /** Stufen rund um eine Säule, von Geschoss zu Geschoss je eine Umdrehung, hinauf bis auf das Dach (41:7, Raschi) */
@@ -427,7 +428,7 @@ export function waschkammer(B, l) {
   }
   // Becken zum Abspülen (Annahme)
   q(l.x0 + 3, l.x1 - 2, l.y0 + 0.3, l.y0 + 2, hi, hi + 1.6, F.STEIN);
-  g(l.x0 + 3.3, l.x1 - 2.3, l.y0 + 0.6, l.y0 + 1.7, hi + 1.55, hi + 1.62, F.SCHATTEN);
+  g(l.x0 + 3.3, l.x1 - 2.3, l.y0 + 0.6, l.y0 + 1.7, hi + 1.55, hi + 1.62, F.WASSER);
 }
 
 /** Eine der heiligen Kammern: vorn essen die Kohanim, hinten liegen die Gewänder (42:13–14). Einrichtung: Annahme */

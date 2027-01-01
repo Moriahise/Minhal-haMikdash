@@ -1364,6 +1364,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     maserung = null, // Holz im Saal der Synagoge
     grund = boden;
   const unterwegs = [...Object.values(wagen), kleid, kopf, himmel, sonne, sonne.target, umlicht];
+  let dienst = null; // das Tamid am Morgen, siehe dienstbau.js
   function zieheUm(welt) {
     if (welt === 'land') return;
     (welt === 'ort' ? ortwelt : stadt).add(...unterwegs);
@@ -1599,7 +1600,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       kamera.position.set(x, geher.sitz?.h ?? (geher.fest ?? (stand.welt === 'ort' ? hier.ort.stand(x, y) : HEBE.stand(x, y) + (max(abs(x), abs(y)) < HALB ? 0.4 : 0.2))) + AUGE, y); // prettier-ignore
       kamera.up.set(0, 1, 0);
       kamera.lookAt(x + sin(w) * cos(neigung), kamera.position.y + sin(neigung), y - cos(w) * cos(neigung));
-      kamera.near = 0.4;
+      kamera.near = dienst?.an ? 0.2 : 0.4; // die eigenen Hände sind nah
     } else {
       const { x, y, h, d, az, el } = blick;
       kamera.position.set(x - sin(az) * cos(el) * d, h + sin(el) * d, y + cos(az) * cos(el) * d);
@@ -1833,6 +1834,10 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       if (geher.fest != null) amPlatz(min(0.25, takt));
       else if (wanderung) wandere(min(0.5, takt));
       else if (!zug || ['feld', 'weg'].includes(zug.lage().modus)) gehe(dt);
+      if (dienst?.an) {
+        if (!gang && dienst.dienst.geh(min(0.25, takt))) aussen.dienst?.();
+        if (!ruhig) offen = true;
+      }
       melde();
     }
     const [mx, my, hoch] = mitte(),
@@ -1887,6 +1892,10 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       const fern = kamera.position.distanceTo(s.position);
       const { tor, bis, raum } = s.userData;
       s.visible = raum ? stand.offen && !stand.zuFuss && fern < 700 : geher.fest != null && stand.zuFuss ? false : stand.offen && fern < 700 ? false : bis ? fern < (stand.zuFuss ? min(bis, 2600) : bis) && fern > bis * 0.04 : tor ? hoch < 60000 && fern < (stand.zuFuss ? 2500 : 90000) : hoch > 25000; // prettier-ignore
+    }
+    if (dienst?.an) {
+      const g = gang && { s: weich(gang.t) * gang.lang, lang: gang.lang };
+      dienst.zeichne({ zeit: ruhig ? 40 : zeit, geher, gang: g, kamera, hoehe, nacht: stand.nacht });
     }
     maler.render(stadt, kamera);
   }
@@ -1965,6 +1974,19 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     get saal() {
       return hier?.lesung ? hier : null;
     },
+    /** Das Tamid am Morgen: laden, dann steht es unter »dienst« bereit; siehe dienstbau.js */
+    async ladeDienst() {
+      if (dienst) return dienst;
+      const { baueDienst } = await import('./dienstbau.js'),
+        [x, y] = HAUSMASSE.nachWelt(0, 0),
+        neu = await baueDienst({ maler, welt: stadt, ursprung: [x, HEBE.GIPFEL, y], ruhig });
+      if (!laeuft || dienst) neu.entferne();
+      else (dienst = neu).an = false;
+      return dienst;
+    },
+    get dienst() {
+      return dienst;
+    },
     /** Unterwegs in der Hebe oder im Land, siehe reise.js */
     get reise() {
       return reise;
@@ -1988,6 +2010,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     ruecke1(sekunden) {
       if (!reise.laeuft && stand.zuFuss)
         for (let s = 0; s < sekunden; s += 0.1) {
+          if (dienst?.an && !gang && dienst.dienst.geh(0.1)) aussen.dienst?.();
           if (geher.fest != null) amPlatz(0.1);
           else (gehe(0.1), (stand.welt === 'ort' ? hier.ort : HEBE).stand(geher.x, geher.y));
           if (stand.welt === 'ort' && hier.lesung?.geh(0.1)) aussen.lesung?.();
@@ -2088,6 +2111,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       const welt = b.welt ?? 'stadt';
       wanderung = ruheort = gang = drehung = geher.fest = null;
       rolleEin();
+      if (dienst) dienst.an = !!b.dienst;
       if (!b.reise) (hebereise.ende(), reise.ende());
       if (b.fuss) Object.assign(geher, { vor: 0, seit: 0, neigung: 0.04 }, b.fuss);
       const weiter = welt === stand.welt && !stand.zuFuss && !b.fuss && gezeigt === (welt === 'ort' ? hier : null);
@@ -2177,6 +2201,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       laeuft = false;
       rolleEin();
       hier?.entferne();
+      dienst?.entferne();
       for (const gruppe of bestand.values()) for (const m of gruppe) m.dispose();
       for (const w of wegwerfen) w.dispose();
       karte?.entferne();

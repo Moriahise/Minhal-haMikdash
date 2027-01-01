@@ -22,6 +22,7 @@ import {
   LESARTEN,
   LISCHKAHOCH,
   LISCHKOT,
+  MAARACHA,
   NISCHE,
   ORT,
   SECHZIG,
@@ -238,7 +239,7 @@ export function haus(art, { offen = false } = {}) {
     g(s * (a2 - 1) - 0.05, s * (a2 - 1) + 0.05, -a2 + 0.95, a2 - 0.95, hi + 4.9, hi + 5.1, ROT);
     for (const v of [-1, 1]) q(s * (a2 - 2), s * (a2 - 3), v * (a2 - 2), v * (a2 - 3), hi + hoch, hi + hoerner, HELL);
   }
-  g(-6, 6, -6, 6, hi + hoch, hi + hoch + 0.15, GLUT);
+  for (const [x0, y0, x1, y1] of Object.values(MAARACHA)) g(x0, x1, y0, y1, hi + hoch, hi + hoch + 0.15, GLUT);
   {
     const r = rampe.halb,
       [u, o, y0, y1] = [hi, hi + hoch, a2 - 2, rampe.y1];
@@ -347,6 +348,10 @@ function torbau(t, L, { q, g, decke, saeule }) {
     if (zu) {
       fluegel(0, v * TOR.halb, 2.6, 3.4, ZEDER, 0, L.tor);
       for (let k = 4; k < L.tor; k += 7.5) fluegel(0, v * TOR.halb, 2.5, 3.5, TUERGOLD, k, k + 0.8);
+    } else if (!aussen && t.seite === 'sued') {
+      // Vor dem inneren Südtor beginnt schon die Rampe: Hier liegen die Flügel flach an der Wand
+      fluegel(v * TOR.halb, v * (TOR.halb + 4.5), -1.4, -0.8, ZEDER, 0, L.tor);
+      for (let k = 4; k < L.tor; k += 7.5) fluegel(v * (TOR.halb + 0.1), v * (TOR.halb + 4.5), -1.5, -0.8, TUERGOLD, k, k + 0.8); // prettier-ignore
     } else {
       fluegel(v * (TOR.halb - 0.02), v * (TOR.halb + 0.6), -5.4, -0.9, ZEDER, 0, L.tor);
       for (let k = 4; k < L.tor; k += 7.5) fluegel(v * (TOR.halb - 0.1), v * (TOR.halb + 0.7), -5.4, -1, TUERGOLD, k, k + 0.8); // prettier-ignore

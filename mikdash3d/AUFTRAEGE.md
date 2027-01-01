@@ -452,12 +452,34 @@ Kuh, Wohngebiete der Leviim und Kohanim, Stadt), dann Israel.
 | 8.6 a | Haus und Höfe              | Quellenblatt [`JECHESKEL.md`](JECHESKEL.md); äußerer und innerer Hof mit sechs Toren, Zellen und Hallen, vier lange Kammerhäuser, dreißig Kammern, vier Küchenhöfe, Altar mit Rampe, das Haus von außen; alles in wahrer Größe und zu Fuß, mit Festweg vom Nordtor zum Südtor (46:9); umschaltbar nach Raschi oder Malbim                                                                                                          | gebaut  |
 | 8.6 b | Im Inneren                 | Rundgang »Mit der Messrute« in dreizehn Halten (40:38–42:14; 46:19–20): Steintische, Ulam, Heichal mit Cheruwim und Palmen, Tisch, Menora und goldener Altar, die Wand vor dem verhüllten Kodesch HaKodaschim, Zellen, Wendeltreppe, Dach, freier Platz, Küche der Kohanim, Kammer, schmaler Weg; an jedem Halt misst man selbst; dazu das aufgeschnittene Haus, Nischen und kleine Rampen                                         | gebaut  |
 | 8.7   | Synagoge                   | Rundgang »In der Synagoge« in sieben Halten, aus Jerusalem und aus jeder Stadt der Blaupause: Saal nach dem Projekt Azara (22 × 28 Meter, 71 Sitze, Bima in der Mitte, Aron mit Parochet), Aron immer zum Heiligtum hin, Tor in Jerusalem im Osten, sonst gegenüber; man hilft dem Diener der Synagoge bei der Tora-Lesung Schritt für Schritt (drei Aufrufe am Werktag, sieben am Schabbat); dazu fester Platz, Empore, Lerntisch | gebaut  |
-| 8.8   | Dienst im künftigen Haus   | die Rollen und Opfer aus dem Zweiten Tempel Schritt für Schritt an ihre Orte nach Jecheskel, zuerst Pilger und Tamid; Altar (43:13–17), Tische an den Toren (40:39–43), Söhne Zadoks (44:15), inneres Osttor nur an Schabbat und Rosch Chodesch offen (46:1), an Festen gegenüber hinaus (46:9); 45:18–25 nur als Text (Menachot 45a). Der Zweite Tempel bleibt unverändert                                                        | geplant |
+| 8.8 a | Tamid am Morgen            | im künftigen Haus von Hand zu Hand mittun: 27 Schritte vom Anlegen der Gewänder bis zum Lied der Leviim, jeder an seinem Ort nach Jecheskel; Altar mit Ariel und Rampe (43:13–17), Steintische (40:39–43), Kijor, Menora, goldener Altar; Söhne Zadoks (44:15); mit Fragen, Ton und Quellen; der Zweite Tempel bleibt unverändert                                                                                                  | gebaut  |
+| 8.8 b | Die Brote                  | auf Wunsch des Auftraggebers (1. Januar 2027): backen in der Küche der Kohanim (46:20) Schritt für Schritt, in allen Arten: Dankopfer mit vierzig Broten (Chametz, Challot, Rekikin, Rewucha), Nasir, Chawitin des Hohepriesters, Lechem HaPanim, zwei Brote von Schawuot, Menachot aus Pfanne, Tiegel und Ofen                                                                                                                    | geplant |
+| 8.8 c | Alle Opfer                 | Opfer der Einzelnen (Ola, Chatat, Ascham, Schelamim, Toda, Mincha), Tamid am Nachmittag, Ketoret, Pilger durch die Tore; Dienst der Leviim                                                                                                                                                                                                                                                                                         | geplant |
+| 8.8 d | Schabbat und alle Feste    | Mussafim, Lechem HaPanim, Pessach, Omer, Schawuot, Bikkurim, Rosch HaSchana, Jom Kippur, Sukkot; inneres Osttor nur an Schabbat und Rosch Chodesch offen (46:1–3), an Festen gegenüber hinaus (46:9); 45:18–25 nur als Text (Menachot 45a)                                                                                                                                                                                         | geplant |
 
 Zu 8.7: Maße, Wege und Ablauf stehen in `src/kuenftig/saal.js`, die Sätze mit ihren Quellen in `saalkarten.js`, der Text der
 Rolle in `teruma.js`. Aus Azara sind nur Maße und Einrichtung übernommen und neu gebaut; Bilder von Rabbinern und Aufnahmen
 bleiben dort, weil die Rechte nicht geklärt sind. Alle Synagogen teilen sich diesen einen Saal, auch wo die Blaupause das Haus
 außen kleiner zeichnet. Gezeigt wird immer Schemot 25:2–40, in gedruckter Schrift; 25:1 fehlt, weil der Vers den Namen enthält.
+
+Zu 8.8: Alle Opfer und alle Feste des Zweiten Tempels kommen hinüber (entschieden am 1. Januar 2027). Ablauf und Plätze stehen in
+`src/kuenftig/dienst.js`, die Sätze und Quellen in `dienstkarten.js`, Figuren und Geräte in `dienstbau.js`. Handgriffe und Texte sind
+die des Zweiten Tempels (`src/daten/tamid.js`), nur die Orte sind nach Jecheskel gesetzt.
+
+Zu 8.8 b, am Text geprüft:
+
+- Das Brot des Dankopfers wird heilig durch die Schechita. Wird geschächtet, bevor alle Brote im Ofen eine Kruste haben, ist es nicht
+  heilig (Menachot 7:3; Rambam, Pesulei HaMukdaschin 12:17). Man bäckt also zuerst.
+- Bricht ein Brot, wird es unrein oder kommt es hinaus: vor der Schechita bringt man anderes Brot und schächtet dann; nach der
+  Schechita wird das Blut gesprengt und das Fleisch gegessen, das Brot ist untauglich und das Gelübde nicht erfüllt; nach dem Sprengen
+  nimmt man die Teruma vom Ganzen für das Gebrochene (Menachot 46a; Rambam, Pesulei HaMukdaschin 12:14).
+- Die vier Arten halten einander auf; gebacken wird außerhalb der Asara (Rambam, Maasse HaKorbanot 9:24). Vier Brote genügen im
+  Notfall, vierzig sind das Gebot (9:22).
+- Maße: zwanzig Isaron, zehn für zehn Chametz-Brote, zehn für dreißig Mazzot; ein halber Log Öl, davon ein Viertel für Rewucha, je ein
+  Achtel für Challot und Rekikin (Menachot 7:1; 9:3; Rambam, Maasse HaKorbanot 9:17–21).
+- »Alle Opfer hören auf, das Dankopfer nicht« (Wajikra Rabba 9:7) steht als Wort des Midrasch da, nicht als Halacha.
+- Das Mehlopfer der Kohanim wird in ihrer Küche gebacken (Jecheskel 46:20). Das Brot des Dankopfers gehört nicht dorthin: Es entsteht
+  außerhalb der Asara. Der Platz dafür ist noch zu bestimmen.
 
 Das Quellenblatt zu 8.6 steht in `JECHESKEL.md` (Kapitel 40–44 und 46, mit den Erklärern gelesen und im Code nachgerechnet). Aus
 der früheren Liste bleibt gültig: Weltenwahl, eigene

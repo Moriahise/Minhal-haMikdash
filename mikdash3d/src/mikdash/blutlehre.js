@@ -136,9 +136,9 @@ function wein(w, t) {
   if (t > 1.8 && t < 3.9) weinguss(w.m);
 }
 /** Der Strahl vom Krug in das Loch auf dem Jesod; dort nehmen ihn die Schitin auf. Ringsum bleibt der Stein feucht. */
-export function weinguss(m) {
-  guss(m, WEINMUND, [WEINORT.x, WEINORT.y, A.z + A.jesod], WEINROT, 0.036, 14);
-  m.ellipsoid(WEINORT.x, WEINORT.y, A.z + A.jesod + 0.004, 0.15, 0.15, 0.012, WEINROT, 12, 3, WASSER);
+export function weinguss(m, unten = A.z + A.jesod) {
+  guss(m, WEINMUND, [WEINORT.x, WEINORT.y, unten], WEINROT, 0.036, 14);
+  m.ellipsoid(WEINORT.x, WEINORT.y, unten + 0.004, 0.15, 0.15, 0.012, WEINROT, 12, 3, WASSER);
 }
 
 /**

@@ -9,6 +9,7 @@ import { WESTBLICKE } from './reisekarten.js';
 import { dazu } from './hebewege.js';
 import { BAHNBLICKE } from './bahnkarten.js';
 import { WEGBLICKE } from './landwegkarten.js';
+import { DIENSTBLICKE } from './dienstkarten.js';
 import { RUTEBLICKE } from './rutekarten.js';
 import { nachWelt } from './jecheskel.js';
 import { SAALBLICKE } from './saalkarten.js';
@@ -524,7 +525,10 @@ export const BLICKE = [
     unterzeile: 'Hundert mal hundert, der Altar in der Mitte',
     ort: von(...nachWelt(0, 0), 190, 312, 42, 10),
     fuss: platz(41.5, 2, -90),
-    wege: [['Mit der Messrute ins Haus', 'rute-tische']],
+    wege: [
+      ['Tamid am Morgen mittun', 'tamid-kleider'],
+      ['Mit der Messrute ins Haus', 'rute-tische'],
+    ],
     punkte: [
       ['vers', 'Der Hof misst hundert mal hundert Ellen, und der Altar steht vor dem Haus.', 'Jecheskel 40:47'],
       ['vers', 'Unten zwei Ellen, dann vier, dann mit den Hörnern noch einmal vier: zusammen zehn. Die Feuerstelle misst vierundzwanzig im Geviert.', 'Jecheskel 43:14–16; Malbim zu Jecheskel 43:15; Raschi zu Jecheskel 43:16'], // prettier-ignore
@@ -615,6 +619,7 @@ export const BLICKE = [
       ['annahme', 'Der Schnitt liegt vier Ellen über dem Boden. Über dem Kodesch HaKodaschim liegt ein Tuch; hineinsehen kann man auch hier nicht.'], // prettier-ignore
     ],
   },
+  ...DIENSTBLICKE,
   ...RUTEBLICKE,
   {
     id: 'uebergang',

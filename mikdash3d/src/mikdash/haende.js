@@ -118,7 +118,8 @@ const EIGENE = {
   pfanne_silber: pfanne(F.silber, SILBER),
   pfanne_gold: pfanne(F.gold, GOLDM),
   glut: (m) => kohlen(m, -0.24, 0.24, -0.56, 0.03, 0.08),
-  blut: (m) => m.cylinder(0, 0, 0.17, 0.235, 0.012, FRISCH, 20, 0.235),
+  /** Über dem Spiegel des Misrak (geraete.js), sonst bliebe es darunter verborgen */
+  blut: (m) => m.cylinder(0, 0, 0.226, 0.246, 0.008, FRISCH, 20, 0.248),
   wasserspiegel: (m) => m.cylinder(0, 0, 0.5, 0.1, 0.01, '#a9cfe0', 14, 0.1, WASSER),
   weinspiegel: (m) => m.cylinder(0, 0, 0.5, 0.1, 0.01, WEINROT, 14, 0.1),
   /** Schaufel des Altars: Blatt vorn, Stiel zu einem her */
@@ -1431,7 +1432,7 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
   (TAT[art] ?? trage)();
 }
 /** Die Glut auf dem goldenen Altar: erst ein Haufen, dann eine ebene Schicht; darauf das Ketoret, von hinten nach vorn */
-function glutschicht(m, [x, y, z], eben, belegt) {
+export function glutschicht(m, [x, y, z], eben, belegt) {
   const breit = 0.18 + 0.2 * eben;
   for (let i = 0; i < 46; i++) {
     const a = i * 2.4,
