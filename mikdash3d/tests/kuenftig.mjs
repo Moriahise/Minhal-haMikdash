@@ -1124,7 +1124,12 @@ pruefe(
       }
       if (!k.name || !k.he || !k.tipp || !k.tat || !k.dabei || k.punkte.length < 2 || (k.frage && !(k.frage.wahl.length === 2 && k.frage.falsch && k.frage.quelle))) falsch.karte.push(n); // prettier-ignore
       if (!k.punkte.every(([stufe, text, quelle]) => STUFE[stufe] && text && (quelle || stufe === 'annahme') && (!quelle || zerlege(quelle).every((z) => z.adresse)))) falsch.karte.push(n + ' Quelle'); // prettier-ignore
-      if (/Zwergsäule|Esrat Naschim|Nikanor|Wassertor|\bRing\b/.test([k.tipp, k.dabei, k.schluss].join()))
+      // Der Ring in der Steinplatte über den Schlüsseln (Middot 1:9) ist kein Ring am Schlachtplatz
+      if (
+        /Zwergsäule|Esrat Naschim|Nikanor|Wassertor|\bRing\b/.test(
+          [k.tipp, k.dabei, k.schluss].join().replace(s.id === 'schluessel' ? 'Ring' : '', ''),
+        )
+      )
         falsch.karte.push(n + ' alter Ort');
       if (
         [k.weiter?.id, k.zurueck?.id, k.vonvorn, k.hinaus[1]].some((z) => z && !gibtEs.has(z)) ||
@@ -1136,7 +1141,7 @@ pruefe(
   const laute = alle.flatMap(({ D: dienst, karten }) => karten.flatMap((k, i) => (k.klang ? [[k.klang, dienst.schritte[i].steht]] : []))); // prettier-ignore
   pruefe(laute.length === 15 && laute.every(([[name, nach, ort], steht]) => ['tekiot', 'schofar', 'magrefa'].includes(name) && nach < 4 && hypot(...ort.map((v, i) => v - steht[i])) < 60), `${laute.length} Handlungen klingen: Trompeten, Schofar, Magrefa`); // prettier-ignore
   const n = kennungen.length;
-  pruefe(alle.length === 29 && n > 250 && new Set(kennungen).size === n && OPFERBLICKE.every((b) => BLICKE.includes(b) && kennungen.includes(b.id)), `${alle.length} Dienste mit ${n} Schritten, jeder mit eigener Adresse`); // prettier-ignore
+  pruefe(alle.length === 34 && n > 290 && new Set(kennungen).size === n && OPFERBLICKE.every((b) => BLICKE.includes(b) && kennungen.includes(b.id)), `${alle.length} Dienste mit ${n} Schritten, jeder mit eigener Adresse`); // prettier-ignore
   for (const [art, text] of Object.entries({
     boden: 'jeder steht auf seinem Boden',
     frei: 'nichts steht im Weg',

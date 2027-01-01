@@ -1,5 +1,6 @@
 // Das Haus und was darin ist (40:38–42; 40:48–42:14; 46:19–20). Maße in jecheskel.js, Quellen in JECHESKEL.md.
 // Der Kodesch HaKodaschim bleibt ein geschlossener Körper: »Und er kam hinein« – er allein (41:3, Metzudat David).
+// Im aufgeschnittenen Haus liegt ein Tuch darüber; Raum und Stein zeichnen sich nur als Schatten darauf ab.
 import * as F from './hausfarben.js';
 import {
   BAU,
@@ -18,7 +19,7 @@ import {
   zellenIm,
 } from './jecheskel.js';
 
-const { PI, cos, sin, min, max } = Math;
+const { PI, abs, cos, hypot, max, min, sin } = Math;
 const H = HOCH.haus,
   [ha, hi, hu] = [HOCH.aussen, HOCH.innen, HOCH.ulam];
 
@@ -310,9 +311,29 @@ export function hausbau(B) {
   }
   // Die Decke über dem Kodesch HaKodaschim im aufgeschnittenen Haus: ein Tuch statt eines Blickes hinein
   if (schnitt < H) {
-    const [a, b, c, d] = [[K.x0, -1], [K.x1, -1], [K.x1, 1], [K.x0, 1]].map(([x, v]) => p(x, v * K.halb, schnitt + 0.1)); // prettier-ignore
-    for (const t of [[a, b, c], [a, c, d]]) glatt.dreieck(...t, F.VORHANG, [0, 1, 0]); // prettier-ignore
+    const n = 48,
+      s = (2 * K.halb) / n,
+      ecke = (i, k) => p(K.x0 + i * s, -K.halb + k * s, schnitt + 0.1);
+    for (let i = 0; i < n; i++)
+      for (let k = 0; k < n; k++) {
+        const dunkel = schattenIm((i + 0.5) * s, (k + 0.5) * s - K.halb, K.halb),
+          f = F.VORHANG.map((v) => v * (1 - dunkel));
+        glatt.dreieck(ecke(i, k), ecke(i + 1, k), ecke(i + 1, k + 1), f, [0, 1, 0]);
+        glatt.dreieck(ecke(i, k), ecke(i + 1, k + 1), ecke(i, k + 1), f, [0, 1, 0]);
+      }
   }
+}
+
+/**
+ * Wie dunkel das Tuch über dem Kodesch HaKodaschim an einer Stelle ist: am Rand der Schatten der Wände, im Westen der des
+ * Steins (Joma 5:2; Rambam Beit HaBechira 4:1). a = Ellen von der Westwand, b = Ellen von der Mitte nach Süden.
+ * Form und Größe des Steins nennen die Quellen nicht.
+ */
+function schattenIm(a, b, halb) {
+  const sanft = (v) => ((v = min(1, max(0, v))), v * v * (3 - 2 * v)),
+    rand = min(a, 2 * halb - a, halb - abs(b)),
+    stein = hypot((a - 5.2) / 2.5, b / 3.1);
+  return 0.2 + 0.34 * (1 - sanft(rand / 1.6)) + 0.42 * (1 - sanft((stein - 0.72) / 0.5));
 }
 
 /** Tisch im Norden, Menora im Süden, goldener Altar dazwischen; noch ohne Dienst, darum ohne Brote, Licht und Räucherwerk */

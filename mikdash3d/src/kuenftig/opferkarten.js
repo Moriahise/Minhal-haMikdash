@@ -1,6 +1,6 @@
 // Die Karten der Opfer und Feste im künftigen Haus. Die Texte sind die des Zweiten Tempels (daten/mitdienen.js); hier kommt dazu, wo der
 // Schritt nach Jecheskel geschieht, und was dort anders ist. Wird erst geladen, wenn man zu einem Opfer geht (oberflaechen/kuenftig/index.js).
-import { FOLGE, GRUPPEN, OPFER, kennung } from './opferliste.js';
+import { FOLGE, OPFER, kennung } from './opferliste.js';
 import { opferdienst, rueck } from './opfer.js';
 import { GIPFEL } from './hebe.js';
 import { nachWelt } from './jecheskel.js';
@@ -80,12 +80,12 @@ const MAGREFA = [-25, 12, 10.5];
 const satz = (t) => ((t = t.trim()), t[0].toUpperCase() + t.slice(1) + (/[.!?«]$/.test(t) ? '' : '.'));
 /** Woher ein Satz kommt: aus der Tora, aus Jecheskel, von Propheten, aus den Schriften, aus Mischna und Gemara oder von den Weisen danach */
 export function stufeVon(quelle) {
-  const erste = quelle.split(/[ ,;]/)[0];
+  const erste = quelle.replace(/^I+ /, '').split(/[ ,;]/)[0];
   if (/^(Bereschit|Schemot|Wajikra|Bamidbar|Devarim)$/.test(erste) && !/^Wajikra Rabba/.test(quelle)) return 'tora';
   if (erste === 'Jecheskel') return 'vers';
   if (/^(Jeschajahu|Jirmejahu|Secharja|Malachi|Schmuel|Melachim|Hoschea|Amos|Micha)$/.test(erste)) return 'prophet';
-  if (/^(Tehillim|Mischlei|Esra|Nechemja|Daniel|Diwrej)$/.test(erste)) return 'schrift';
-  return /^(Rambam|Raschi|Bartenura|Tosafot|Rema|Ramban|Radak|Malbim|Metzudat|Wajikra)$/.test(erste)
+  if (/^(Tehillim|Mischlei|Esra|Nechemja|Daniel|Chronik)$/.test(erste)) return 'schrift';
+  return /^(Rambam|Raschi|Bartenura|Tosafot|Rema|Ramban|Radak|Malbim|Metzudat|Sifrei|Wajikra)$/.test(erste)
     ? 'weise'
     : 'haus2';
 }
@@ -93,11 +93,11 @@ export function stufeVon(quelle) {
 /** Alle Karten eines Dienstes, in der Folge des Tages */
 export function opferkarten(id) {
   const { dienst, schritte, iso } = opferdienst(id),
-    { name } = OPFER.find((o) => o.id === id),
+    { name, gruppe } = OPFER.find((o) => o.id === id),
     kapitel = typeof dienst.KAPITEL === 'function' ? dienst.KAPITEL(iso) : dienst.KAPITEL,
     { SCHLUSS } = dienst,
     i = FOLGE.indexOf(id),
-    danach = FOLGE[i + 1];
+    danach = OPFER[i + 1]?.gruppe === gruppe ? FOLGE[i + 1] : null;
   const nachbar = (s) => s && { id: kennung(id, s.nr && s.id), name: s.roh.titel };
   return schritte.map((s, n) => {
     const { roh } = s,
@@ -114,7 +114,7 @@ export function opferkarten(id) {
     ];
     const karte = {
       id: kennung(id, n && s.id),
-      gruppe: GRUPPEN.opfer,
+      gruppe,
       name: roh.titel,
       he: roh.he ?? roh.spruch,
       unterzeile: `${name}${teil && kapitel.length > 1 ? ' · ' + teil.name : ''} · ${n + 1} von ${schritte.length}`,
@@ -127,8 +127,8 @@ export function opferkarten(id) {
       zurueck: nachbar(schritte[n - 1]),
       schluss: letzter ? ersetze(SCHLUSS?.text) : null,
       vonvorn: letzter ? kennung(id) : null,
-      hinaus: ['Hinaus in den Hof', 'innenhof'],
-      abend: id === 'beit-haschoewa',
+      hinaus: ['pilger', 'omer-schnitt'].includes(id) ? ['Zum Berg des Hauses', 'berg'] : ['Hinaus in den Hof', 'innenhof'], // prettier-ignore
+      abend: roh.abend ?? ['beit-haschoewa', 'omer-schnitt'].includes(id),
     };
     // Wo man steht, rechnet erst, wer hingeht: Jeder Schritt braucht dafür den ganzen Tag
     let ort = null;

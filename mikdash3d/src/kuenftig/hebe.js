@@ -800,6 +800,15 @@ export function hangstrasse(x, y) {
   return h;
 }
 
+/**
+ * Das Gerstenfeld für den Omer im Land neben der Stadt, dessen »Ertrag denen zum Brot dient, die an der Stadt arbeiten« (Jecheskel
+ * 48:18). Gebaut wie im Zweiten Tempel (mikdash/feld.js); x, y = seine Ecke im Nordwesten. ANNAHME: diese Stelle.
+ */
+export const OMERFELD = { x: 16170, y: -12060, lang: 62, tief: 128 };
+/** Hier wächst sonst nichts */
+export const imOmerfeld = (x, y, luft = 12) =>
+  x > OMERFELD.x - luft && x < OMERFELD.x + OMERFELD.lang + luft && y > OMERFELD.y - luft && y < OMERFELD.y + OMERFELD.tief + luft; // prettier-ignore
+
 // ---------- Menschen und die rote Kuh ----------
 const zufall = (n) => {
   const s = sin(n * 127.1 + 311.7) * 43758.5453;

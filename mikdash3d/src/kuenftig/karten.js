@@ -622,6 +622,11 @@ export const BLICKE = [
       ['weise', 'Von Norden nach Süden: zwanzig innen, dann auf jeder Seite Mauer sechs, Zelle vier, Wand sechs, Gang drei, Wand sechs.', 'Zurat Beit HaMikdasch 61–64; Middot 4:7'], // prettier-ignore
       ['vers', '»Schreibe es vor ihren Augen auf, damit sie seine ganze Gestalt bewahren.«', 'Jecheskel 43:11'],
       ['annahme', 'Der Schnitt liegt vier Ellen über dem Boden. Über dem Kodesch HaKodaschim liegt ein Tuch; hineinsehen kann man auch hier nicht.'], // prettier-ignore
+      [
+        'haus2',
+        'Auf dem Tuch liegt ein Schatten: zwanzig Ellen im Geviert, im Westen der Stein Schetija, drei Finger hoch. Form und Größe des Steins sind Annahme; ob der Aron dort steht, zeigen wir nicht.',
+        'Joma 5:2; Rambam Beit HaBechira 4:1',
+      ],
     ],
   },
   ...DIENSTBLICKE,

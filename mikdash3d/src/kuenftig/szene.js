@@ -19,6 +19,7 @@ import { baueLand, ladeLand } from './landbild.js';
 import * as ORT from './ort.js';
 import { baueOrt, ladeOrt } from './ortwelt.js';
 import { baueBahn, ladeBahn } from './bahnbau.js';
+import { baueMann } from './mannbau.js';
 import { baueSaal, lageVon } from './saalbau.js';
 import { HUEFTE, reicht, wassertiefe } from './fluss.js';
 import {
@@ -928,7 +929,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   let hoefe = null;
   function zeigeHoefe() {
     const art = HAUSMASSE.welcheLesart(),
-      neu = [art, stand.offen, ...HAUSMASSE.TORE.map((t) => +HAUSMASSE.torZu(t.id))].join();
+      neu = [art, stand.offen, HAUSMASSE.torVonHand(), ...HAUSMASSE.TORE.map((t) => +HAUSMASSE.torZu(t.id))].join(); // prettier-ignore
     if (hoefe?.stand === neu) return;
     const { stein, glatt } = HAUSBAU.haus(art, { offen: stand.offen }),
       formen = [gemauert(stein), glatt];
@@ -1038,7 +1039,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     const pflanze = (art, u, v, g, i, zwingen = false) => {
       const r = hypot(u - A, v - B);
       if (!zwingen) {
-        if (HEBE.amWeg(u, v, art <= 3 ? 2 : 7)) return;
+        if (HEBE.amWeg(u, v, art <= 3 ? 2 : 7) || HEBE.imOmerfeld(u, v)) return;
         if (
           landplaetze.some(
             ([id, [p, q]]) =>
@@ -1502,7 +1503,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   for (const [zeilen, a, b] of [
     [['אוּלָם', 'Ulam'], -60, 0],
     [['הֵיכָל', 'Heichal'], -90, 0],
-    [['קֹדֶשׁ הַקֳּדָשִׁים', 'verhüllt, geschlossen'], -124, 0],
+    [['קֹדֶשׁ הַקֳּדָשִׁים', 'verhüllt, geschlossen'], -117.5, 0],
     [['צְלָעוֹת', 'Zellen'], -107, 18],
     [['מְסִבָּה', 'Wendeltreppe'], -71.6, -27.5],
   ]) {
@@ -1603,6 +1604,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       kamera.position.set(x, geher.sitz?.h ?? (geher.fest ?? (stand.welt === 'ort' ? hier.ort.stand(x, y) : HEBE.stand(x, y) + (max(abs(x), abs(y)) < HALB ? 0.4 : 0.2))) + AUGE, y); // prettier-ignore
       kamera.up.set(0, 1, 0);
       kamera.lookAt(x + sin(w) * cos(neigung), kamera.position.y + sin(neigung), y - cos(w) * cos(neigung));
+      if (mann.gruppe.visible) mann.wende(kamera.position);
       kamera.near = dienst?.an ? 0.2 : 0.4; // die eigenen Hände sind nah
     } else {
       const { x, y, h, d, az, el } = blick;
@@ -1731,6 +1733,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       aussen.amHalt?.();
     }
   }
+  /** Der Mann mit der Messrute geht voraus: ein Schatten an jedem Halt im Haus */
+  const mann = baueMann();
+  stadt.add(mann.gruppe);
   /** Die Messschnur: gespannte Schnüre mit ihrer Zahl */
   const schnuere = new THREE.Group();
   stadt.add(schnuere);
@@ -1949,6 +1954,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     gleite(nach, zug) {
       if (ruhig || !stand.zuFuss || geher.fest == null) return false;
       rolleEin();
+      mann.stelle(nach.mann);
       drehung = null;
       const Z = [[geher.x, geher.y, geher.fest], ...zug, [nach.x, nach.y, nach.fest]],
         bis = [0];
@@ -1969,7 +1975,12 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       offen = true;
     },
     /** Für die Prüfung: gespannte Schnüre und ob man noch unterwegs ist */
-    rute: () => ({ schnuere: schnuere.children.map((g) => g.userData.lang), geht: !!gang, h: geher.fest }),
+    rute: () => ({
+      mann: mann.gruppe.visible,
+      schnuere: schnuere.children.map((g) => g.userData.lang),
+      geht: !!gang,
+      h: geher.fest,
+    }),
     /** Neu zeichnen, auch wenn sonst alles still steht */
     regt() {
       offen = true;
@@ -2124,6 +2135,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       const welt = b.welt ?? 'stadt';
       wanderung = ruheort = gang = drehung = geher.fest = null;
       rolleEin();
+      mann.stelle(b.fuss?.mann);
       if (dienst) dienst.an = !!b.dienst;
       if (!b.reise) (hebereise.ende(), reise.ende());
       if (b.fuss) Object.assign(geher, { vor: 0, seit: 0, neigung: 0.04 }, b.fuss);
@@ -2213,6 +2225,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     entferne() {
       laeuft = false;
       rolleEin();
+      mann.entferne();
       hier?.entferne();
       for (const d of Object.values(dienste)) d.entferne();
       for (const gruppe of bestand.values()) for (const m of gruppe) m.dispose();

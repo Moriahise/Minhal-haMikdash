@@ -124,6 +124,10 @@ export const setzeLesart = (neu) => (lesart = LESARTEN[neu] ? neu : 'raschi');
 export const setzeSchabbat = (ja) => (schabbat = !!ja);
 export const welcheLesart = () => lesart;
 export const torZu = (id) => LESARTEN[lesart].zu(id, schabbat);
+/** Das Tor, dessen Flügel gerade jemand bewegt (eigenbau.js): hausbau.js lässt sie dort weg */
+let vonHand = null;
+export const setzeVonHand = (id) => (vonHand = id);
+export const torVonHand = () => vonHand;
 
 // ---------- Tore ----------
 /**

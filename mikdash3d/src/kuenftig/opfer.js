@@ -7,11 +7,13 @@
 import { MITDIENEN } from '../daten/mitdienen.js';
 import { erzeugeTamid } from '../kern/rollen/tamid.js';
 import { standVon } from '../mikdash/begleiten.js';
-import { LEUCHTER, standhoehe } from '../mikdash/masse.js';
+import { FELD } from '../mikdash/feld.js';
+import { LEUCHTER, standhoehe, talboden } from '../mikdash/masse.js';
 import { tagesplan } from '../simulation/kalender.js';
 import { schedule } from '../simulation/tagesablauf.js';
 import { AUGE, aufZug, hoeheBei } from './dienst.js';
-import { GIPFEL, VERSATZ } from './hebe.js';
+import { EIGENE, dauerVon, grundBei, wo } from './eigen.js';
+import { GIPFEL, OMERFELD, VERSATZ } from './hebe.js';
 import { DUCHAN, HOCH, INNEN, nachHaus, versperrt } from './jecheskel.js';
 import { OPFER } from './opferliste.js';
 
@@ -64,6 +66,14 @@ const Z = {
     weit: 70,
     hier: WASSER,
   },
+  /** Das Gerstenfeld; es liegt auf dem Gelände, darum wird hier nur die Höhe über dem Boden mitgenommen */
+  feld: {
+    d: [nachHaus(OMERFELD.x - FELD.x0, 0)[0], nachHaus(0, OMERFELD.y - FELD.saat[0])[1], 0],
+    flur: true,
+    fern: true,
+    weit: 190,
+    hier: ['vers', '»Und sein Ertrag dient denen zum Brot, die an der Stadt arbeiten«: das Land neben der Stadt. Den Omer bringt man möglichst aus der Nähe.', 'Jecheskel 48:18; Menachot 10:2'], // prettier-ignore
+  },
   leuchter: { d: [115 - LEUCHTER[0][0], -22.5 - LEUCHTER[0][1], ha - 6], weit: 60, hier: HOFAUSSEN },
   osttor: { nach: [77.5, 0], weit: 45, hier: OSTTOR },
   duchan: { d: [-142, -76.5, hi + 2.5 - 16], weit: 30, hier: LEVIIM },
@@ -102,6 +112,7 @@ const EIGEN = {
     weit: 8,
     hier: SAENGER,
   },
+  'omer-schnitt/*': Z.feld,
   'schofar-rosch-haschana/*': Z.osttor,
   'chazozrot/tore': { nach: [39, -3], weit: 9, hier: ['vers', '»Am Tag des Schabbat soll es geöffnet werden.« An Werktagen bleibt das innere Osttor zu; geblasen wird trotzdem, wenn man die Tore öffnet.', 'Jecheskel 46:1; Sukka 5:5'] }, // prettier-ignore
   'isch-iti/geleit': { nach: [-2, -49], dreh: 1, weit: 16, hier: NORDTOR },
@@ -169,6 +180,7 @@ function ortVon(dienst, s, p) {
 /** Ein Punkt aus dem Tageslauf an seinem Ort auf dem Blatt des Hauses */
 export function rueck(ort, x, y, h) {
   const [dx, dy, dz] = ort.d;
+  if (ort.flur) return [x + dx, y + dy, h - talboden(x, y) + grundBei(x + dx, y + dy)];
   if (!ort.dreh) return [x + dx, y + dy, h + dz];
   const [ux, uy] = ort.um,
     w = (-ort.dreh * PI) / 2,
@@ -178,6 +190,7 @@ export function rueck(ort, x, y, h) {
 /** Und zurück: was auf dem Blatt des Hauses bei (x, y, h) ist, in den Maßen des Tageslaufs */
 export function rueckwaerts(ort, x, y, h) {
   const [dx, dy, dz] = ort.d;
+  if (ort.flur) return [x - dx, y - dy, h - grundBei(x, y) + talboden(x - dx, y - dy)];
   if (!ort.dreh) return [x - dx, y - dy, h - dz];
   const [ux, uy] = ort.um,
     w = (ort.dreh * PI) / 2,
@@ -219,6 +232,7 @@ const gebaut = new Map();
  */
 export function opferdienst(id) {
   if (gebaut.has(id)) return gebaut.get(id);
+  if (EIGENE[id]) return gebaut.set(id, eigenerDienst(id)).get(id);
   const { iso } = OPFER.find((o) => o.id === id),
     dienst = MITDIENEN.find((m) => m.id === id),
     liste = schedule(tagesplan(iso)),
@@ -287,6 +301,57 @@ export function opferdienst(id) {
   const aus = { id, iso, dienst, liste, schritte, gibt: (nr) => kern.gibt(nr) };
   gebaut.set(id, aus);
   return aus;
+}
+
+/** Ein Dienst aus eigen.js. Seine Orte stehen dort; nur beim Opfer des Pilgers kommen Zeit und Ort aus dem Tageslauf */
+function eigenerDienst(id) {
+  const dienst = EIGENE[id],
+    opfer = dienst.schritte.some((s) => s.tag) ? opferdienst('altardienst') : null;
+  const schritte = dienst.schritte.map((roh, nr) => {
+    if (roh.tag) return ausDemTag(id, { ...roh, wer: EIGNER }, nr, opfer);
+    const [ux, uy] = roh.um ?? [0, 0],
+      ort = { d: [ux, uy, roh.um ? grundBei(ux, uy) : 0], weit: Infinity, fern: true, hier: roh.hier },
+      dauer = dauerVon(roh),
+      [a, b, dreh] = wo(roh, 0),
+      steht = [ux + a, uy + b, grundBei(ux + a, uy + b) + (roh.hoch ?? 0)],
+      ziel = rueck(ort, ...roh.schau);
+    return {
+      nr,
+      id: roh.id,
+      roh,
+      ort,
+      eigen: true,
+      zeit: { halt: 0, ende: dauer },
+      platz: [a, b, steht[2] - ort.d[2]],
+      steht,
+      dauer,
+      w: dreh === null ? atan2(ziel[0] - steht[0], steht[1] - ziel[1]) : PI - dreh,
+      neigung: max(-1.2, min(0.6, atan2(ziel[2] - steht[2] - AUGE, hypot(ziel[0] - steht[0], ziel[1] - steht[1])))),
+    };
+  });
+  return { id, iso: opfer?.iso ?? null, dienst, liste: opfer?.liste, schritte, gibt: () => true };
+}
+const EIGNER = 3710; // wem im Tageslauf das Rind gehört (Schelamim; tageslauf.js, korbanJachid)
+function ausDemTag(id, roh, nr, { iso, schritte }) {
+  const um = schritte.find((s) => s.id === 'tenufa').zeit.halt,
+    zeit = { halt: um + roh.tag[0], ende: um + roh.tag[1] },
+    p = standVon(EIGNER, iso, zeit.halt),
+    platz = [...(roh.platz ?? [p.x, p.y]), p.z],
+    ort = { ...ortVon(id, roh, platz), hier: roh.hier },
+    steht = stelle(ort, ...platz),
+    z = rueck(ort, ...roh.schau);
+  return {
+    nr,
+    id: roh.id,
+    roh,
+    ort,
+    zeit,
+    platz,
+    steht,
+    dauer: zeit.ende - zeit.halt,
+    w: atan2(z[0] - steht[0], steht[1] - z[1]),
+    neigung: max(-1.2, min(0.6, atan2(z[2] - steht[2] - AUGE, hypot(z[0] - steht[0], z[1] - steht[1])))),
+  };
 }
 
 // ---------- Was um einen herum zu sehen ist ----------

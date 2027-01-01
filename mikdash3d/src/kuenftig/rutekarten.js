@@ -1,5 +1,6 @@
 // »Mit der Messrute durch das Haus«: dem Weg des Propheten nach (Jecheskel 40:35–42:14; 46:19–20), Halt für Halt.
-// Man steht still, sieht sich um und misst; jede Schnur ist so lang wie ihre Zahl. Den Mann mit der Rute (40:3) zeigen wir nicht.
+// Man steht still, sieht sich um und misst; jede Schnur ist so lang wie ihre Zahl.
+// Der Mann mit der Rute (40:3) geht als Schatten voraus; mann = [x, y, Höhe, Neigung der Rute].
 // Alle Punkte liegen auf dem Blatt des Hauses [x, y, Höhe]; welt() trägt sie in die Landschaft.
 import { GIPFEL } from './hebe.js';
 import { BAU, GESCHOSS, HOCH, WENDEL, nachWelt } from './jecheskel.js';
@@ -34,6 +35,7 @@ const HALTE = [
     he: 'שֻׁלְחָנוֹת לָעוֹלָה',
     unterzeile: 'In der Kammer zum Waschen, am inneren Nordtor',
     steht: [10.9, -46.4, hi, 124, -0.38],
+    mann: [19.2, -42, hi],
     masse: [
       [[13.85, -43.25, hi + 1.06], [15.35, -43.25, hi + 1.06], 'lang: anderthalb Ellen', 'Jecheskel 40:42'],
       [[13.75, -43.15, hi + 1.06], [13.75, -41.65, hi + 1.06], 'breit: anderthalb Ellen', 'Jecheskel 40:42'],
@@ -44,7 +46,8 @@ const HALTE = [
       ['vers', '»Ein Mann … eine Schnur aus Leinen in der Hand und die Messrute, und er stand am Tor.«', 'Jecheskel 40:3'],
       ['vers', 'Vier Tische aus behauenem Stein für das Ganzopfer; darauf legt man die Geräte, mit denen man schlachtet.', 'Jecheskel 40:42'],
       ['vers', 'In dieser Kammer spült man das Ganzopfer ab.', 'Jecheskel 40:38'],
-      ['annahme', 'Dass die vier Tische in dieser Kammer stehen, das Becken und die Geräte darauf. Den Mann der Vision zeigen wir nicht, nur Schnur und Zahl.'],
+      ['weise', 'Der Mann in der Schau ist ein Engel in Gestalt eines Menschen. Darum siehst du nur einen Schatten ohne Gesicht: Ein erhabenes Bild von Engeln macht man nicht.', 'Radak zu Jecheskel 40:3; Schulchan Aruch Jore Dea 141:4'],
+      ['annahme', 'Wo der Schatten steht, seine Größe. Dass die vier Tische in dieser Kammer stehen, das Becken und die Geräte darauf.'],
     ],
   },
   {
@@ -53,6 +56,7 @@ const HALTE = [
     he: 'אֻלָם הַבַּיִת',
     unterzeile: 'Das Tor ohne Flügel, vierzehn Ellen breit',
     steht: [-38.5, 0, hu - 4, -90, 0.12],
+    mann: [-51, 4.9, hu],
     hin: [[8.45, -45, hi], [8.45, -41, hi], [-8, -38, hi], [-26, -27, hi], [-33.4, -8, hi]],
     masse: [
       [[-49.8, -7, hu + 2.5], [-49.8, 7, hu + 2.5], 'das Tor: vierzehn Ellen', 'Zurat Beit HaMikdasch 48'],
@@ -71,6 +75,7 @@ const HALTE = [
     he: 'פֶּתַח הַהֵיכָל',
     unterzeile: 'Im Ulam, vor den goldenen Flügeln',
     steht: [-56.4, 1.5, hu, -90, 0.1],
+    mann: [-64.4, 7, hu],
     hin: [[-45, 0, hu]],
     masse: [
       [[-60.5, -10, hu + 0.15], [-60.5, 10, hu + 0.15], 'der Ulam, lang: zwanzig Ellen', 'Jecheskel 40:49'],
@@ -94,6 +99,7 @@ const HALTE = [
     he: 'הַהֵיכָל',
     unterzeile: 'Vierzig Ellen lang, zwanzig breit',
     steht: [-74.5, 0, hu, -90, 0.06],
+    mann: [-85, 6, hu],
     masse: [
       [[-72, -9, hu + 0.3], [-112, -9, hu + 0.3], 'lang: vierzig Ellen', 'Jecheskel 41:2'],
       [[-84, -10, hu + 1.2], [-84, 10, hu + 1.2], 'breit: zwanzig Ellen', 'Jecheskel 41:2'],
@@ -113,6 +119,7 @@ const HALTE = [
     he: 'הַשֻּׁלְחָן אֲשֶׁר לִפְנֵי ה׳',
     unterzeile: 'In der inneren Hälfte des Heichal',
     steht: [-95.2, 1.4, hu, -37, -0.16],
+    mann: [-104.2, -6.4, hu],
     hin: [[-88, 0, hu], [-92, 2.2, hu]],
     masse: [
       [[-98.95, -4.35, hu], [-98.95, -4.35, hu + 3], 'hoch: drei Ellen', 'Jecheskel 41:22'],
@@ -124,7 +131,7 @@ const HALTE = [
       ['weise', 'Erst Altar, dann Tisch: Steht das Haus, sühnt der Altar. Jetzt sühnt der Tisch des Menschen, wenn er Gäste aufnimmt.', 'Menachot 97a; Raschi zu Jecheskel 41:22'],
       ['weise', 'Tisch und Menora stehen je fünf Ellen von der Wand, der goldene Altar dazwischen, etwas nach Osten.', 'Zurat Beit HaMikdasch 55–57'],
       ['weise', 'Die Menora nennt der Prophet nicht ausdrücklich. Auch sie wird da sein, mit geraden Armen, wie Rambam sie zeichnet.', 'Zurat Beit HaMikdasch 57'],
-      ['annahme', 'Der Tisch ist eine Elle breit wie in der Tora (Schemot 25:23). Brote, Licht und Räucherwerk fehlen noch; sie kommen mit dem Dienst.'],
+      ['annahme', 'Der Tisch ist eine Elle breit wie in der Tora (Schemot 25:23). Brote, Licht und Räucherwerk siehst du im Dienst, unter »Opfer und Feste«.'],
     ],
   },
   {
@@ -141,11 +148,11 @@ const HALTE = [
     ],
     punkte: [
       ['vers', '»Und er kam nach innen und maß«: die Wand zwei Ellen, die Tür sechs, ihre Breite sieben.', 'Jecheskel 41:3'],
-      ['weise', 'Er ging allein hinein. Der Prophet blieb draußen.', 'Metzudat David zu Jecheskel 41:3'],
+      ['weise', 'Er ging allein hinein. Der Prophet blieb draußen. Darum siehst du seinen Schatten hier nicht.', 'Metzudat David zu Jecheskel 41:3'],
       ['vers', 'Zwanzig Ellen lang und zwanzig breit. »Und er sprach zu mir: Dies ist der Kodesch HaKodaschim.«', 'Jecheskel 41:4'],
       ['haus2', 'Hinein geht nur der Kohen Gadol, am Jom Kippur zur Stunde des Dienstes.', 'Wajikra 16:2; Kelim 1:9'],
       ['weise', 'Hier trennt wieder eine Wand mit Tür wie im Ersten Tempel. Im Zweiten waren es zwei Vorhänge.', 'Zurat Beit HaMikdasch 58; Joma 51b'],
-      ['annahme', 'Der Raum dahinter ist nicht gebaut. Auch im aufgeschnittenen Haus liegt ein Tuch darüber.'],
+      ['annahme', 'Der Raum dahinter ist nicht gebaut. Im aufgeschnittenen Haus liegt ein Tuch darüber, und darauf zeichnet sich nur ein Schatten ab.'],
     ],
   },
   {
@@ -154,6 +161,7 @@ const HALTE = [
     he: 'הַצֵּלָע',
     unterzeile: 'Durch die kleine Pforte, zwischen Wand und Wand',
     steht: [-72.3, -18.3, hu, -84, -0.04],
+    mann: [-79.4, -17.4, hu, 0.8],
     hin: [[-99, 0.6, hu], [-92, 2.2, hu], [-88, 0, hu], [-63.6, 0, hu], [-62.6, -5, hu], [-63.6, -8.4, hu], [-70.5, -8.4, hu], [-70.5, -17, hu]],
     masse: [
       [[-77.5, -16, hu + 1.5], [-77.5, -20, hu + 1.5], 'breit: vier Ellen', 'Jecheskel 41:5'],
@@ -175,6 +183,7 @@ const HALTE = [
     he: 'וְנָסְבָה לְמַעְלָה',
     unterzeile: 'Im dritten Geschoss, zwei Ellen breiter als unten',
     steht: [-72.3, -17, oben, -84, -0.04],
+    mann: [-79.4, -15.6, oben, 0.8],
     hin: [...zurTreppe(hu), ...treppe(0, 2), ...zurTreppe(oben).reverse()],
     masse: [
       [[-77.5, -14, oben + 1.5], [-77.5, -20, oben + 1.5], 'breit: sechs Ellen', 'Jecheskel 41:7; Raschi zu Jecheskel 41:7'],
@@ -193,6 +202,7 @@ const HALTE = [
     he: 'גַּג הַצְּלָעוֹת',
     unterzeile: 'Blick über den Platz der zwanzig Ellen',
     steht: [-84, -33, dach, -68, -0.12],
+    mann: [-91.5, -33, dach],
     hin: [...zurTreppe(oben), ...treppe(2, 3), [-73.6, WENDEL.y, dach], [-80, -32, dach]],
     masse: [
       [[-90, -35, dach + 1.9], [-90, -55, dach + 1.9], 'der Platz: zwanzig Ellen', 'Jecheskel 41:10'],
@@ -210,6 +220,7 @@ const HALTE = [
     he: 'מָקוֹם הַמֻּנָּח',
     unterzeile: 'Fünf Ellen vor der Tür der Zellen',
     steht: [-60.4, -18.7, hu, -88, -0.08],
+    mann: [-64.2, -20.3, hu],
     hin: [[-80, -32, dach], [-73.6, WENDEL.y, dach], ...treppe(0, 3).reverse(), ...zurTreppe(hu).reverse(), [-72, -18, hu], [-62.5, -18, hu]],
     masse: [
       [[-60, -20.6, hu + 0.3], [-65, -20.6, hu + 0.3], 'frei: fünf Ellen', 'Jecheskel 41:11'],
@@ -228,6 +239,7 @@ const HALTE = [
     he: 'יְבַשְּׁלוּ שָׁם הַכֹּהֲנִים',
     unterzeile: 'Am westlichen Ende des Platzes',
     steht: [-127, -43, hi, -62, -0.12],
+    mann: [-136.5, -46, hi],
     hin: [[-62.5, -33, hu], [-62.5, -47, hi], [-64, -49, hi], [-90, -45.5, hi]],
     masse: [
       [[-141, -35, hi + 2.2], [-141, -55, hi + 2.2], 'der Platz: zwanzig Ellen', 'Jecheskel 41:10'],
@@ -237,7 +249,7 @@ const HALTE = [
       ['vers', 'Sie tragen es nicht in den äußeren Hof hinaus.', 'Jecheskel 46:20'],
       ['weise', 'Der Platz liegt zwischen Haus und Kammern, im Westen.', 'Jecheskel 46:19; Raschi zu Jecheskel 46:19'],
       ['weise', 'Ob es auch im Süden eine Küche gibt, lässt der Tosafot Jom Tow offen.', 'Zurat Beit HaMikdasch 70'],
-      ['annahme', 'Herd, Kessel, Ofen und Tisch. Das Feuer kommt mit dem Dienst.'],
+      ['annahme', 'Herd, Kessel, Ofen und Tisch. Das Feuer brennt, wenn du hier backst.'],
     ],
   },
   {
@@ -247,6 +259,7 @@ const HALTE = [
     he: 'לִשְׁכַּת הַקֹּדֶשׁ',
     unterzeile: 'Vorn der Tisch, hinten die Gewänder',
     steht: [-90, -65.5, ha, 14, -0.06],
+    mann: [-87.5, -73, ha],
     hin: [[-90, -50, hi], [-90, -56, hi], [-90, -64.2, ha]],
     punkte: [
       ['vers', 'Hier essen die Kohanim das Hochheilige, hier legen sie Mehlopfer, Sündopfer und Schuldopfer nieder.', 'Jecheskel 42:13'],
@@ -262,6 +275,7 @@ const HALTE = [
     he: 'דֶּרֶךְ אַמָּה אֶחָת',
     unterzeile: 'Zurück in den inneren Hof',
     steht: [-49.5, -45.6, hi, 0, -0.08],
+    mann: [-49.5, -52, hi],
     hin: [[-90, -64.2, ha], [-90, -56, hi], [-90, -47, hi], [-64, -51.5, hi], [-59, -52.5, hi], [-49.5, -52.5, hi]],
     masse: [
       [[-50, -50.1, hi + 2], [-49, -50.1, hi + 2], 'eine Elle', 'Jecheskel 42:4'],
@@ -277,14 +291,14 @@ const HALTE = [
 
 /** Blatt → Welt */
 export const welt = ([x, y, h]) => [...nachWelt(x, y), GIPFEL + h];
-export const RUTEBLICKE = HALTE.map(({ steht, hin = [], masse = [], ...h }, i) => {
+export const RUTEBLICKE = HALTE.map(({ steht, mann, hin = [], masse = [], ...h }, i) => {
   const [x, y, z, w, neigung] = steht,
     [a, b, fest] = welt([x, y, z]),
     nachbar = (k) => HALTE[k] && { id: HALTE[k].id, name: HALTE[k].kurz ?? HALTE[k].name };
   return {
     gruppe: 'Mit der Messrute',
     ...h,
-    schau: { x: a, y: b, w: grad(w), neigung, fest },
+    schau: { x: a, y: b, w: grad(w), neigung, fest, mann: mann && [...welt(mann), mann[3] ?? 0] },
     steht,
     hin,
     nr: i,

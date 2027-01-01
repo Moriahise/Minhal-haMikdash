@@ -41,6 +41,7 @@ import {
   herd,
   saeulenreihe,
   stufenVon,
+  torVonHand,
   torZu,
   torsaeulen,
 } from './jecheskel.js';
@@ -343,7 +344,7 @@ function torbau(t, L, { q, g, decke, saeule }) {
   f(q, -12, 12, -1.6, WAND + 1.6, h + L.tor + 5, h + L.tor + 6.4, SIMS);
   // Türfluegel aus Zeder mit Beschlag: offen an den Wänden, sonst quer im Tor
   const zu = torZu(t.id);
-  for (const v of [-1, 1]) {
+  for (const v of torVonHand() === t.id ? [] : [-1, 1]) {
     const fluegel = (a, b, c, d, ton, h0, h1) => f(g, a, b, c, d, h + h0, h + h1, ton);
     if (zu) {
       fluegel(0, v * TOR.halb, 2.6, 3.4, ZEDER, 0, L.tor);
