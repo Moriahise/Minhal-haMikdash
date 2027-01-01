@@ -1869,14 +1869,31 @@ if (process.env.NUR !== 'rechnen') {
     p.on('console', (m) => m.type() === 'error' && /shader|webgl|three/i.test(m.text()) && pruefe(false, n + m.text()));
     await p.goto(URL_NEU + '?ansicht=kuenftig&ort=' + ort);
     await p.waitForSelector('.kj[data-fertig]');
+    // Eine Meldung steht nur wenige Sekunden da. Auf einem langsamen Rechner ist sie fort, ehe man nachsieht: also mitschreiben
+    await p.evaluate(() => {
+      const e = document.querySelector('.kj-pegel');
+      window.gesagt = [];
+      new MutationObserver(() => !e.hidden && window.gesagt.push(e.textContent)).observe(e, { attributes: true, childList: true, characterData: true, subtree: true }); // prettier-ignore
+    });
     const feld = p.locator('.ob-menue:not([hidden])');
     return {
       p,
       tippe,
       feld,
-      knopf: (text) => tippe(p.locator('.kj-weiter button', { hasText: text }).first()),
+      knopf: async (text) => {
+        const l = p.locator('.kj-weiter button', { hasText: text }).first();
+        await l.waitFor();
+        await p.evaluate(() => (window.gesagt.length = 0)); // ab hier zählt, was danach gesagt wird
+        await tippe(l);
+      },
       titel: (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent.startsWith(q), t),
-      meldung: (t) => p.waitForFunction((q) => { const e = document.querySelector('.kj-pegel'); return !e.hidden && e.textContent.includes(q); }, t), // prettier-ignore
+      meldung: (t) =>
+        p.waitForFunction((q) => {
+          const e = document.querySelector('.kj-pegel'),
+            i = window.gesagt.findIndex((text) => text.includes(q));
+          if (i >= 0) window.gesagt.splice(0, i + 1);
+          return i >= 0 || (!e.hidden && e.textContent.includes(q));
+        }, t),
       /** Im Menü »Reise« ein Mittel und dann ein Ziel wählen */
       reise: async (mittel, ziel) => {
         if (!(await feld.locator('.kj-mittel').count()))
