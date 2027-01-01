@@ -1,6 +1,6 @@
 # Haus und Höfe nach Jecheskel 40–43
 
-Quellenblatt zu Paket 8.6. Gerechnet wird in `src/kuenftig/jecheskel.js`, gebaut in `src/kuenftig/hausbau.js`. Alle Maße in Ellen.
+Quellenblatt zu Paket 8.6. Gerechnet wird in `src/kuenftig/jecheskel.js`, gebaut in `src/kuenftig/hausbau.js` und `src/kuenftig/innenbau.js`. Der Rundgang durch das Innere steht in `src/kuenftig/rutekarten.js`. Alle Maße in Ellen.
 
 **Gelesen:** Jecheskel 40–44 und 46 mit Raschi, Radak, Malbim, Metzudat David und Metzudat Zion (hebräisch, Sefaria); »Zurat Beit
 HaMikdasch« des Tosafot Jom Tow, Kapitel 1–83 (englische Übersetzung, Sefaria); der
@@ -74,9 +74,37 @@ Der Altar steht dadurch in der Mitte beider Höfe; so beschreibt es auch der Run
 
 - **Altar (43:15).** Raschi liest die oberen vier Ellen ohne die Hörner; der Altar wäre dann elf hoch.
 - **Mauer, Halle, Zellen am Haus.** Bei Malbim ist die äußere Mauer 13 dick, die Halle hat andere Maße, und die Zellen am Haus liegen
-  in Doppelreihen. Die Lesart »Malbim« behält hier den Grundriss Raschis.
+  in Doppelreihen (41:9, 11). Die Lesart »Malbim« behält hier den Grundriss Raschis.
 - **Höhe des Hauses (41:8).** Malbim erwartet mehrere hundert Ellen. Der Tosafot Jom Tow lässt sie offen.
 - **Oberstes Geschoss der Kammern (42:5–6).** Raschi: »Ich habe sie gar nicht verstanden.« Abarbanel (bei Zurat 71): Es ist schmaler.
+
+## Das Innere
+
+Gezeigt als Rundgang »Mit der Messrute« in dreizehn Halten, dem Weg des Propheten nach. Man steht still, sieht sich um und misst; jede
+Schnur ist so lang wie ihre Zahl (im Test nachgerechnet). Den Mann mit der Messrute (40:3) zeigen wir nicht, nur Schnur und Zahl.
+
+| Was                              | Stand im Modell                                                                  | Stufe                     | Quelle                                                    |
+| -------------------------------- | -------------------------------------------------------------------------------- | ------------------------- | --------------------------------------------------------- |
+| Ulam                             | 20 lang, 11 tief; Tor 14 breit, daneben je 3, Wand 5                             | Jecheskel, Erklärer       | 40:48–49; Zurat 47–48                                     |
+| Tor des Heichal                  | 10 breit, Schultern 5, Wand 6; Flügel geteilt und klappbar                       | Jecheskel                 | 41:1–2, 23–25                                             |
+| Höhe des Tores, vier Flügel      | 20; zwei vorn in der Laibung, zwei innen                                         | Zweiter Tempel            | Middot 4:1                                                |
+| zwei kleine Pforten              | die südliche zu, die nördliche offen, Gang in der Mauer zur ersten Zelle         | Zweiter Tempel            | Middot 4:2; Tamid 3:7; 44:2                               |
+| Heichal                          | 40 × 20; Höhe 40                                                                 | Jecheskel; Zweiter Tempel | 41:2; Middot 4:6                                          |
+| Täfelung, Cheruwim und Palmen    | vom Boden bis über die Tür, eine Palme zwischen je zwei Cheruwim, zwei Gesichter | Jecheskel, Erklärer       | 41:16–20, 25 mit Raschi, Radak, Malbim                    |
+| Tisch                            | 3 hoch, 2 lang, im Norden                                                        | Jecheskel, Erklärer       | 41:22; Zurat 56                                           |
+| Menora, goldener Altar           | im Süden, gerade Arme; dazwischen, etwas nach Osten                              | Tora, Erklärer            | Schemot 25; 30:2; Zurat 55, 57                            |
+| Wand vor dem Kodesch HaKodaschim | 2 dick, Tür 7 breit und 6 hoch, geschlossen                                      | Jecheskel, Erklärer       | 41:3, 21, 23 mit Raschi; Zurat 58                         |
+| Kodesch HaKodaschim              | 20 × 20, nicht gebaut: ein geschlossener Körper, im Schnitt ein Tuch darüber     | Jecheskel                 | 41:4; Metzudat David 41:3                                 |
+| Zellen                           | 33: je Geschoss 5 · 5 · 1; 4, 5, 6 breit, weil die Mauer zurücktritt             | Jecheskel, Erklärer       | 41:5–7 mit Raschi; Zurat 61–64                            |
+| Länge der Zellen                 | 11, Wände dazwischen 5 (Rabbenu Schemaja); Raschi selbst: 12                     | Erklärer                  | Zurat 64                                                  |
+| Wendeltreppe                     | rund um eine Säule, im Gang von 3 Ellen im Nordosten                             | Jecheskel, Erklärer       | 41:7 mit Raschi; Middot 4:5, 7                            |
+| freier Platz                     | 5 breit vor der ersten Zelle, im Norden und Süden                                | Jecheskel, Erklärer       | 41:9, 11 mit Raschi                                       |
+| schmaler Weg                     | 1 Elle, zwischen Hofmauer und Ecke des Ulam                                      | Jecheskel, Erklärer       | 42:4 mit Raschi; Zurat 72                                 |
+| Küche der Kohanim                | am westlichen Ende des Platzes der zwanzig Ellen, im Norden                      | Jecheskel, Erklärer       | 46:19–20 mit Raschi; Zurat 70                             |
+| heilige Kammer                   | eine von innen: vorn Tische, hinten Fächer für die Gewänder                      | Jecheskel                 | 42:13–14                                                  |
+| vier Steintische                 | 1½ × 1½, 1 hoch                                                                  | Jecheskel                 | 40:42                                                     |
+| Nischen                          | 25 lang, 5 tief, in der Dicke der inneren Mauer, an drei Seiten                  | Jecheskel, Erklärer       | 40:30 mit Raschi; Zurat 21                                |
+| kleine Rampen                    | im Osten zum Sowew, im Westen zum Jesod, je 3 Ellen lang für 1 hoch              | Zweiter Tempel            | Sewachim 62b–63a; Rambam Beit HaBechira 2:13–14; Zurat 44 |
 
 ## Annahmen
 
@@ -84,11 +112,14 @@ Höhe der Torzellen, der Hallen, der Säulenreihe, der inneren Mauer, der Küche
 Tiefe und Säulen der Galerie; Maße der kleinen Kammern und der Tische; Herdreihe nur an einer Wand; Fenster, Farben, Gesimse und
 Wandpfeiler; der genaue Abstand zu den Mauern des Berges und das Gefälle.
 
-## Noch nicht gebaut (8.6 b)
+Im Inneren: Zahl und Höhe der Bilderreihen, Fenster, Decken; Breite und Höhe der Zellentüren; Platz und Stufen der Wendeltreppe und dass sie
+aufs Dach führt; Stufen zum freien Platz und hinab in die Kammer; Breite des Tisches (eine Elle, Schemot 25:23); Lage der vier Steintische in
+der Waschkammer; Herd, Ofen, Bänke und Fächer; Lage der Nischen entlang der Mauer und ihre fünf Bögen (Radak zählt die 25 zusammen).
 
-Das Innere von Ulam und Heichal (der Kodesch HaKodaschim bleibt verhüllt), Cheruwim und Palmen an den Wänden (41:18–20, 25), der
-Tisch (41:22), die Wendeltreppe (41:7), der schmale Zugang und die Küche der Kohanim im Platz der zwanzig Ellen (42:4; 46:19–20), die
-Nischen in der inneren Mauer (40:30), die vier Steintische (40:42), das Innere der Kammern, die kleinen Rampen am Altar.
+Die Cheruwim sind nur als flacher Umriss gezeichnet, ohne Gesichtszüge.
 
-Dienst, Opfer und Rollen kommen in Paket 8.8. Bis dahin ist der Altar ohne Feuer. Zwischen Ulam und Altar geht niemand (Kelim 1:9).
+## Noch nicht gebaut
+
+Dienst, Opfer und Rollen kommen in Paket 8.8. Bis dahin ist der Altar ohne Feuer, die Menora ohne Licht, der Tisch ohne Brote. Zwischen
+Ulam und Altar geht zu Fuß niemand (Kelim 1:9); der Rundgang folgt dort der Schau des Propheten und sagt das dazu.
 Der Zweite Tempel nach Middot bleibt mit allen Rollen unverändert.

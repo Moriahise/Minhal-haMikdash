@@ -197,6 +197,7 @@ export const BAU = {
   vorn: { x0: -60, x1: -50, halb: 50 },
   leib: { x0: -140, x1: -60, halb: 16 }, // Heichal und Kodesch HaKodaschim mit ihren Wänden: die »Gisra«, das hohe Haus
   zellen: { x0: -150, x1: -65, halb: 35 }, // die niedrigeren Zellen ringsum (Raschi 41:12); davor fünf Ellen frei (41:9, 11)
+  sockel: 6, // Haus und Zellen stehen eine Rute über dem Hof (41:8 mit Malbim; Middot 4:6)
   zellhoch: 15, // drei Geschosse (41:6), zusammen fünfzehn hoch (Malbim 41:12)
   tor: 7, // vierzehn breit: zwanzig weniger drei und drei (40:48)
   torhoch: 40, // Middot 3:7
@@ -210,6 +211,13 @@ export const ALTAR = {
   hoerner: 10, // 43:15
   rampe: { halb: 8, y1: 46 }, // im Süden, sechzehn breit, dreißig am Boden (Middot 3:3; 5:2; Jecheskel 43:17)
 };
+/** Zwei kleine Rampen neben der großen: im Osten zum Sowew, im Westen zum Jesod, je drei Ellen lang für eine hoch (Sewachim 62b–63a) */
+export const KLEINE_RAMPEN = [
+  { x0: 8.2, x1: 10.7, y0: 15.2, hoch: 6 },
+  { x0: -10.7, x1: -8.2, y0: 16.2, hoch: 2 },
+].map((k) => ({ ...k, y1: k.y0 + 3 * k.hoch }));
+/** Nischen in der Mauer des inneren Hofes: fünfundzwanzig lang, fünf tief (40:30, Raschi), fünf Bögen zu fünf (Radak). Lage und Höhe: Annahme */
+export const NISCHE = { s0: 24.4, s1: 49.4, tief: 5, hoch: 12 };
 /** Zwischen dem Platz Israels und dem der Kohanim, siebzehn und siebzehn Ellen (Zurat 26) */
 export const DUCHAN = { x0: 30.5, x1: 33, y0: 8, y1: 45.5, hoch: 2.5 }; // drei Stufen und ein Absatz (Middot 2:6)
 /** Kammern im inneren Hof (40:38, 44–46); Maße: Annahme. tuer = wohin sie blickt */
@@ -231,6 +239,49 @@ export const STEINTISCHE = [12, 14.6, 17.2, 19.8].map((x) => [x, -42.4]);
 /** Acht niedrige Säulen mit Haken im Norden (40:43 nach Raschi; Middot 3:5) */
 export const HAKEN = [-1, 1].flatMap((q) => [-12, -4, 4, 12].map((x) => [x, -29 + q * 3.4]));
 export const KIJOR = [-26, 12]; // zwischen Ulam und Altar, nach Süden gerückt (Middot 3:6; Zurat 45)
+// ---------- Das Innere (41:1–42:14; 46:19–20) ----------
+/** Heichal und was davor und dahinter liegt; x0 = Westen */
+export const INNEN = {
+  ulam: { x0: -66, x1: -55, halb: 10 }, // zwanzig lang, elf tief (40:49)
+  tor: { halb: 5, hoch: 20 }, // zehn breit (41:2); Höhe: Middot 4:1
+  heichal: { x0: -112, x1: -72, halb: 10, hoch: 40 }, // 41:2; Höhe: Middot 4:6
+  kodeschtor: { halb: 3.5, hoch: 6 }, // sieben breit, sechs hoch (41:3, Raschi)
+  kodesch: { x0: -134, x1: -114, halb: 10 }, // 41:4; bleibt ein geschlossener Körper
+  /** Kleine Pforten neben dem Tor (Middot 4:2): y-Mitte, halbe Breite; der Gang in der Mauer führt zur ersten Zelle (Rabbenu Schemaja) */
+  pforte: { y: 8.4, halb: 0.9, hoch: 4.1, gang: [-71.3, -69.7] },
+  tisch: { x: -100, y: -5, lang: 2, breit: 1, hoch: 3 }, // 41:22; im Norden, fünf von der Wand (Zurat 56)
+  menora: { x: -100, y: 5, hoch: 3 }, // im Süden (Zurat 57); achtzehn Handbreit (Menachot 28b)
+  rauchaltar: { x: -94, y: 0, halb: 0.5, hoch: 2 }, // dazwischen, etwas nach Osten (Zurat 55)
+};
+/** Drei Geschosse zu je elf Zellen (41:6, Targum und Raschi); nach oben je eine Elle breiter, weil die Mauer des Hauses zurücktritt */
+export const GESCHOSS = BAU.zellhoch / 3;
+export const ZELLTUER = { breit: 2, hoch: 4.1 };
+export const zellenIm = (i) => [
+  ...[-1, 1].flatMap((v) =>
+    Array.from({ length: 5 }, (_, k) => ({
+      x0: -81 - 16 * k, // elf lang, dazwischen Wände von fünf (Rabbenu Schemaja bei Zurat 64)
+      x1: -70 - 16 * k,
+      y0: min(v * (16 - i), v * 20),
+      y1: max(v * (16 - i), v * 20),
+    })),
+  ),
+  { x0: -144, x1: -140 + i, y0: -10, y1: 10 },
+];
+/** »Der Platz, der frei blieb«: fünf breit, vor der ersten Zelle (41:9, 11). Die Stufen dorthin: Annahme */
+export const FREI = { x0: -65, x1: -60, y0: 16, y1: 35, stufen: 12 };
+/** Wendeltreppe (41:7, Raschi: eine runde Säule mit Stufen rundum) im Gang von drei Ellen (Middot 4:5, 7); Platz und Stufen: Annahme */
+export const WENDEL = { x: -71.6, y: -27.5, r: 1.5, kern: 0.3, jeRunde: 10, vorplatz: -81, tuer: -76 };
+/** »Ein Weg von einer Elle«: zwischen Hofmauer und Ecke des Ulam hinein in den Platz der zwanzig Ellen (42:4, Raschi) */
+export const DURCHLASS = { x0: -50, x1: -49, bis: 55 };
+/** Die eingerichtete Kammer im nördlichen Haus (42:13–14); ihre Einteilung ist Annahme */
+export const KAMMERRAUM = { x0: -100, x1: -80, y0: -105, y1: -56, wand: -84 };
+/** Steht jemand auf der Höhe h in einem geschlossenen Raum? */
+export const unterDach = (x, y, h) =>
+  (x > -145 && x < -55 && abs(y) < (x > -65 ? 10 : 35) && h < HOCH.ulam + BAU.zellhoch - 0.5) ||
+  (x > KAMMERRAUM.x0 && x < KAMMERRAUM.x1 && y < -56 && y > -106) ||
+  LISCHKOT.some((l) => x > l.x0 && x < l.x1 && y > l.y0 && y < l.y1);
+/** Küche der Kohanim am westlichen Ende des Platzes (46:19–20) */
+export const KOHANIMKUECHE = { x0: -148, x1: -130, y0: -54.6, y1: -51.6 };
 /** Galerie ringsum an drei Seiten: Tiefe und Säulenabstand sind Annahme. Bei Malbim: Pflaster sechs breit, Kammern vier tief */
 export const GALERIE = {
   tief: 6,
@@ -317,7 +368,13 @@ function baueHindernisse(art) {
   // Mauern mit ihren Toren
   for (const s of [-1, 1]) {
     (r(WEST - WAND, -5, s * A, s * AA), r(5, AA, s * A, s * AA), r(A, AA, s * 5, s * AA));
-    (r(-I, -5, s * I, s * IA), r(5, IA, s * I, s * IA), r(I, IA, s * 5, s * IA));
+    const { s0, s1, tief } = NISCHE;
+    (r(-I, -5, s * I, s * IA), r(5, s0, s * I, s * IA), r(s0, s1, s * (I + tief), s * IA), r(s1, IA, s * I, s * IA));
+    (r(I, IA, s * 5, s * s0), r(I + tief, IA, s * s0, s * s1), r(I, IA, s * s1, s * IA));
+    for (let k = 1; k < 5; k++) {
+      const m = s0 + ((s1 - s0) * k) / 5; // die Pfeiler der Bögen
+      (r(m - 0.4, m + 0.4, s * I, s * (I + 0.9)), r(I, I + 0.9, s * m - 0.4, s * m + 0.4));
+    }
   }
   r(WEST - WAND, WEST, -AA, AA);
   for (const t of TORE) {
@@ -337,6 +394,7 @@ function baueHindernisse(art) {
   r(-150, -ALTAR.halb, -55, 55, 'dienst');
   r(-ALTAR.halb, ALTAR.halb, -ALTAR.halb, ALTAR.halb, 'altar');
   r(-ALTAR.rampe.halb, ALTAR.rampe.halb, 0, ALTAR.rampe.y1, 'altar');
+  for (const k of KLEINE_RAMPEN) r(k.x0, k.x1, k.y0, k.y1, 'altar');
   for (const s of [-1, 1]) r(DUCHAN.x0, DUCHAN.x1, s * DUCHAN.y0, s * DUCHAN.y1, 'duchan');
   for (const l of LISCHKOT) r(l.x0, l.x1, l.y0, l.y1, 'kammern');
   for (const [x, y] of TISCHE) r(x - 0.9, x + 0.9, y - 1.3, y + 1.3);

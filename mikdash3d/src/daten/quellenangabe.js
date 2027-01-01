@@ -84,6 +84,7 @@ const BARAITA = {
   'Sifrei Devarim': ['Sifrei Devarim', 'Sifrei Dewarim'],
   'Sifrei Bamidbar': ['Sifrei Bamidbar'],
   'Kohelet Rabbah': ['Kohelet Rabba'],
+  'Midrash Tanchuma, Tzav': ['Tanchuma Zaw'],
   // des Tosafot Jom Tow, nach Abschnitten gezählt
   'The Third Beit HaMikdash': ['Zurat Beit HaMikdasch'],
   'Tractate Semachot': ['Semachot'],

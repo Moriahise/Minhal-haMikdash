@@ -9,6 +9,7 @@ import { WESTBLICKE } from './reisekarten.js';
 import { dazu } from './hebewege.js';
 import { BAHNBLICKE } from './bahnkarten.js';
 import { WEGBLICKE } from './landwegkarten.js';
+import { RUTEBLICKE } from './rutekarten.js';
 import { nachWelt } from './jecheskel.js';
 import { LANDORTE, ACHSE, KOHENSPALTEN, ORTE, STAETTE, UEBERGANG, VERSATZ } from './hebe.js';
 
@@ -424,14 +425,18 @@ export const BLICKE = [
     he: 'הַבַּיִת',
     unterzeile: 'Haus und Höfe nach Jecheskel 40–43',
     ort: von(...nachWelt(10, 0), 480, 300, 27, 20),
-    wege: [['Zum Zweiten Tempel', 'ansicht:erleben']],
+    wege: [
+      ['Mit der Messrute ins Haus', 'rute-tische'],
+      ['Das Haus aufgeschnitten', 'haus-schnitt'],
+      ['Zum Zweiten Tempel', 'ansicht:erleben'],
+    ],
     punkte: [
       ['vers', 'Hundert Ellen misst das Haus, hundert der innere Hof, hundert der äußere ringsum.', 'Jecheskel 40:19, 23, 27, 47; 41:13'], // prettier-ignore
       ['weise', 'Der Grundriss folgt Raschi, wie ihn der Tosafot Jom Tow Kapitel für Kapitel ausgerechnet hat: innen 317 auf 312 Ellen.', 'Zurat Beit HaMikdasch 1; 8; 74'], // prettier-ignore
       ['haus2', 'Wie hoch das Haus wird, sagt Jecheskel nicht. Hier sind es hundert Ellen wie im Zweiten Tempel.', 'Jecheskel 41:8; Raschi zu Jecheskel 41:8; Middot 4:6'], // prettier-ignore
       ['weise', 'Malbim erwartet es noch höher. Radak schreibt: Diese Maße bleiben unklar, bis Elijahu kommt.', 'Malbim zu Jecheskel 41:8; Radak zu Jecheskel 40:13'], // prettier-ignore
       ['prophet', '»Fest steht der Berg des Hauses auf dem Gipfel der Berge, und alle Völker strömen zu ihm.«', 'Jeschajahu 2:2'], // prettier-ignore
-      ['annahme', 'Farben, Fenster und die Höhe der niedrigen Bauten. Das Innere des Hauses ist noch verschlossen. Der Zweite Tempel nach Middot bleibt mit Dienst und Rollen unter »Das Mikdash erleben«.'], // prettier-ignore
+      ['annahme', 'Farben, Fenster und die Höhe der niedrigen Bauten. Der Zweite Tempel nach Middot bleibt mit Dienst und Rollen unter »Das Mikdash erleben«.'], // prettier-ignore
     ],
   },
   {
@@ -500,11 +505,14 @@ export const BLICKE = [
     unterzeile: 'Hundert mal hundert, der Altar in der Mitte',
     ort: von(...nachWelt(0, 0), 190, 312, 42, 10),
     fuss: platz(41.5, 2, -90),
+    wege: [['Mit der Messrute ins Haus', 'rute-tische']],
     punkte: [
       ['vers', 'Der Hof misst hundert mal hundert Ellen, und der Altar steht vor dem Haus.', 'Jecheskel 40:47'],
       ['vers', 'Unten zwei Ellen, dann vier, dann mit den Hörnern noch einmal vier: zusammen zehn. Die Feuerstelle misst vierundzwanzig im Geviert.', 'Jecheskel 43:14–16; Malbim zu Jecheskel 43:15; Raschi zu Jecheskel 43:16'], // prettier-ignore
       ['weise', 'Raschi liest die oberen vier Ellen ohne die Hörner; dann wäre der Altar eine Elle höher.', 'Raschi zu Jecheskel 43:15'], // prettier-ignore
       ['haus2', 'Im Süden führt die Rampe hinauf, sechzehn breit und zweiunddreißig lang. Im Südosten fehlt der Sockel.', 'Middot 3:1, 3; 5:2'], // prettier-ignore
+      ['haus2', 'Zwei kleine Rampen zweigen neben der großen ab: im Osten zum Umgang, im Westen zum Sockel.', 'Sewachim 62b; Rambam Beit HaBechira 2:13–14'], // prettier-ignore
+      ['vers', 'Ringsum in der Mauer liegen Nischen, fünfundzwanzig Ellen lang und fünf tief.', 'Jecheskel 40:30; Raschi zu Jecheskel 40:30'], // prettier-ignore
       ['vers', 'Am Nordtor stehen acht Tische zum Schlachten, daneben eine Kammer zum Waschen.', 'Jecheskel 40:38–41'],
       [
         'weise',
@@ -518,7 +526,7 @@ export const BLICKE = [
       ],
       [
         'annahme',
-        'Der Dienst selbst folgt als eigenes Paket; der Altar ist noch ohne Feuer. Größe der kleinen Kammern.',
+        'Der Dienst selbst folgt als eigenes Paket; der Altar ist noch ohne Feuer. Größe der kleinen Kammern, Lage und Bögen der Nischen.',
       ],
     ],
     lesarten: {
@@ -534,6 +542,7 @@ export const BLICKE = [
     unterzeile: 'Hundert mal fünfzig, drei Geschosse',
     ort: von(...nachWelt(-90, -90), 300, 152, 30, 10),
     fuss: platz(-62, -134, 215),
+    wege: [['In eine Kammer hinein', 'rute-kammer']],
     punkte: [
       ['vers', 'Hundert Ellen lang und fünfzig breit, in drei Geschossen, die Türen nach Norden.', 'Jecheskel 42:2–4'],
       ['vers', 'Hier essen die Kohanim das Hochheilige, und hier legen sie die Gewänder des Dienstes ab.', 'Jecheskel 42:13–14'], // prettier-ignore
@@ -550,6 +559,7 @@ export const BLICKE = [
     unterzeile: 'Vier Höfe ohne Dach, vierzig mal dreißig',
     ort: von(...nachWelt(130, -136), 120, 30, 40, 4),
     fuss: platz(126, -139, 60),
+    wege: [['Zur Küche der Kohanim', 'rute-kueche']],
     punkte: [
       [
         'vers',
@@ -566,6 +576,27 @@ export const BLICKE = [
       ['annahme', 'Hier steht die Reihe nur an einer Wand. Höhe der Mauern.'],
     ],
   },
+  {
+    id: 'haus-schnitt',
+    gruppe: 'Haus und Höfe',
+    name: 'Das Haus aufgeschnitten',
+    he: 'תָּכְנִית הַבַּיִת',
+    unterzeile: 'Von oben hinein: Ulam, Heichal, Zellen',
+    ort: von(...nachWelt(-99, 0), 150, 318, 52, 14),
+    offen: true,
+    wege: [
+      ['Mit der Messrute ins Haus', 'rute-tische'],
+      ['Das ganze Haus', 'haus'],
+    ],
+    punkte: [
+      ['vers', 'Von Osten nach Westen: der Ulam elf Ellen tief, der Heichal vierzig lang, der Kodesch HaKodaschim zwanzig.', 'Jecheskel 40:49; 41:2, 4'], // prettier-ignore
+      ['vers', 'Ringsum liegen die Zellen. Mit Mauern, Zellen und Gängen kommen hundert Ellen heraus, in der Breite siebzig.', 'Jecheskel 41:5–13'], // prettier-ignore
+      ['weise', 'Von Norden nach Süden: zwanzig innen, dann auf jeder Seite Mauer sechs, Zelle vier, Wand sechs, Gang drei, Wand sechs.', 'Zurat Beit HaMikdasch 61–64; Middot 4:7'], // prettier-ignore
+      ['vers', '»Schreibe es vor ihren Augen auf, damit sie seine ganze Gestalt bewahren.«', 'Jecheskel 43:11'],
+      ['annahme', 'Der Schnitt liegt vier Ellen über dem Boden. Über dem Kodesch HaKodaschim liegt ein Tuch; hineinsehen kann man auch hier nicht.'], // prettier-ignore
+    ],
+  },
+  ...RUTEBLICKE,
   {
     id: 'uebergang',
     gruppe: 'Zum Haus hinauf',

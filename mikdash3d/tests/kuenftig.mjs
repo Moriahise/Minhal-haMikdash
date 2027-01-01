@@ -2,7 +2,7 @@
 // (Browser). Aufruf: npm run dev (Port 5199) in einem Fenster, dann: npm run test:kuenftig. NUR=rechnen lässt den Browser weg,
 // NUR=staedte prüft im Browser nur die Städte und die Karte des Landes, NUR=karte nur die Karte, NUR=strom nur den Strom,
 // NUR=reise nur Bahn, Bus, Wagen, Rad und Wege, NUR=bahn nur die Bahn zwischen den Hauptstädten, NUR=wege nur Straßen und Pfade
-// im ganzen Land, NUR=stadt nur Jerusalem und die Hebe.
+// im ganzen Land, NUR=stadt nur Jerusalem und die Hebe, NUR=rute nur den Rundgang mit der Messrute durch das Haus.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -13,6 +13,7 @@ import * as H from '../src/kuenftig/hebe.js';
 import { BERG, SCHILOACH, STRASSE } from '../src/mikdash/masse.js';
 import * as L from '../src/kuenftig/land.js';
 import { BLICKE, FUSS, MAUER, STUFE, VORGABEN } from '../src/kuenftig/karten.js';
+import { RUTEBLICKE, welt as ruteWelt, zug as ruteZug } from '../src/kuenftig/rutekarten.js';
 import * as F from '../src/kuenftig/fluss.js';
 import * as BAHN from '../src/kuenftig/bahn.js';
 import * as WEG from '../src/kuenftig/hebewege.js';
@@ -175,6 +176,29 @@ for (const q of BLICKE.filter((k) => k.fuss && !k.stadt && !k.muendung)) {
   pruefe(H.frei(x, y) && gehe(x, y, ...a) === 'an', `»${q.name}«: Der Platz zum Losgehen ist frei`);
 }
 // ---------- Haus und Höfe nach Jecheskel 40–43 ----------
+/** Wo eine Strecke die Dreiecke trifft: Anteile 0–1, der Reihe nach */
+function getroffen(dreiecke, [ax, ay, ah], [bx, by, bh]) {
+  const d = [bx - ax, bh - ah, by - ay],
+    o = [ax, ah, ay],
+    kreuz = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
+    mal = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2],
+    treffer = [];
+  for (const p of dreiecke) {
+    const e1 = [p[3] - p[0], p[4] - p[1], p[5] - p[2]],
+      e2 = [p[6] - p[0], p[7] - p[1], p[8] - p[2]],
+      h = kreuz(d, e2),
+      k = mal(e1, h);
+    if (abs(k) < 1e-9) continue;
+    const s = [o[0] - p[0], o[1] - p[1], o[2] - p[2]],
+      u = mal(s, h) / k;
+    if (u < -1e-6 || u > 1 + 1e-6) continue;
+    const q = kreuz(s, e1),
+      v = mal(d, q) / k,
+      t = mal(e2, q) / k;
+    if (v > -1e-6 && u + v < 1 + 1e-6 && t > 1e-4 && t < 1 - 1e-4) treffer.push(t);
+  }
+  return treffer.sort((a, b) => a - b);
+}
 {
   const gleich = (ist, soll, text) => pruefe(ist === soll, `${text} (${ist})`);
   gleich(J.summe(J.KETTE_HOF), 317 + 12, 'Hof von Osten nach Westen: innen 317 und zwei Mauern (Zurat 1)');
@@ -190,6 +214,26 @@ for (const q of BLICKE.filter((k) => k.fuss && !k.stadt && !k.muendung)) {
     'nach Malbim ist das Pflaster neben jedem Tor 34 lang (40:18)',
   );
   gleich(J.SECHZIG.length, 120, 'sechzig Säulen zu jeder Seite des Osttors, nach Malbim (40:14)');
+  // Das Innere
+  const { ulam: V, heichal: E, kodesch: K, kodeschtor: KT, tor: HT, tisch: TI } = J.INNEN,
+    masse = (r) => [r.x1 - r.x0, 2 * r.halb].join(' mal ');
+  gleich(masse(V), '11 mal 20', 'der Ulam: elf tief, zwanzig lang (40:49)');
+  gleich(masse(E), '40 mal 20', 'der Heichal (41:2)');
+  gleich(masse(K), '20 mal 20', 'der Kodesch HaKodaschim (41:4)');
+  gleich([V.x0 - E.x1, E.x0 - K.x1, K.x0 - J.BAU.leib.x0].join(), '6,2,6', 'dazwischen die Wände: sechs, zwei, sechs (41:1, 3, 5)'); // prettier-ignore
+  gleich([2 * HT.halb, 2 * KT.halb, KT.hoch].join(), '10,7,6', 'die Türen: zehn breit; sieben breit und sechs hoch (41:2–3)'); // prettier-ignore
+  gleich([TI.hoch, TI.lang].join(), '3,2', 'der Tisch: drei hoch, zwei lang (41:22)');
+  gleich(
+    [0, 1, 2].reduce((s, i) => s + J.zellenIm(i).length, 0),
+    33,
+    'dreiunddreißig Zellen (41:6)',
+  );
+  gleich([0, 1, 2].map((i) => { const z = J.zellenIm(i); return [z[0].y1 - z[0].y0, z.at(-1).x1 - z.at(-1).x0].join('/'); }).join(' '), '4/4 5/5 6/6', 'die Zellen werden nach oben breiter: vier, fünf, sechs (41:5, 7)'); // prettier-ignore
+  gleich(J.FREI.x1 - J.FREI.x0, 5, 'der freie Platz ist fünf Ellen breit (41:11)');
+  gleich(J.DURCHLASS.x1 - J.DURCHLASS.x0, 1, 'der schmale Weg misst eine Elle (42:4)');
+  gleich([J.NISCHE.s1 - J.NISCHE.s0, J.NISCHE.tief].join(), '25,5', 'die Nischen: fünfundzwanzig lang, fünf tief (40:30)'); // prettier-ignore
+  gleich(J.STEINTISCHE.length, 4, 'vier Tische aus behauenem Stein (40:42)');
+  pruefe(RUTEBLICKE.every((b, i) => !i || (ruteZug(RUTEBLICKE[i - 1], b) && ruteZug(b, RUTEBLICKE[i - 1]))) && !ruteZug(RUTEBLICKE[0], RUTEBLICKE[2]), 'von Halt zu Halt führt ein Weg, hin und zurück'); // prettier-ignore
   gleich(J.TISCHE.length, 8, 'acht Tische am Nordtor (40:41)');
   gleich(J.ALTAR.hoerner, 10, 'der Altar ist mit den Hörnern zehn hoch (43:13–15)');
   gleich(J.STUFEN.innen * 0.5, J.HOCH.innen - J.HOCH.aussen, 'acht Stufen führen genau auf den inneren Hof');
@@ -242,6 +286,28 @@ for (const q of BLICKE.filter((k) => k.fuss && !k.stadt && !k.muendung)) {
           return Array.from({ length: p.length / 9 }, (_, i) => p.subarray(i * 9, i * 9 + 9));
         });
       for (const g of [stein, glatt]) pruefe(g.attributes.position.array.every(Number.isFinite) && g.attributes.normal.array.every(Number.isFinite), n + 'die Form ist heil'); // prettier-ignore
+      // Mit der Messrute: überall Boden unter den Füßen, keine Wand im Weg, jede Schnur so lang wie ihre Zahl und zu sehen
+      {
+        const ZAHL = { anderthalb: 1.5, eine: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, zehn: 10, elf: 11, vierzehn: 14, zwanzig: 20, vierzig: 40 }, // prettier-ignore
+          fehlt = [];
+        for (const [i, b] of RUTEBLICKE.entries()) {
+          const s = b.steht.slice(0, 3),
+            hoch = ([x, y, h], d) => ruteWelt([x, y, h + d]),
+            unten = getroffen(dreiecke, hoch(s, 2), hoch(s, -3))[0];
+          if (unten === undefined || abs(2 - 5 * unten) > 0.15) fehlt.push(b.id + ': kein Boden');
+          const kette = i ? [RUTEBLICKE[i - 1].steht.slice(0, 3), ...b.hin, s] : [s];
+          for (let k = 1; k < kette.length; k++)
+            for (const d of [1.2, 3.5])
+              if (getroffen(dreiecke, hoch(kette[k - 1], d), hoch(kette[k], d)).length) fehlt.push(`${b.id}: Wand nach ${kette[k - 1].map(Math.round)}`); // prettier-ignore
+          for (const m of b.masse) {
+            const wort = m.text.split(': ').at(-1).split(' ')[0];
+            if (!(abs(hypot(...m.von.map((v, j) => m.bis[j] - v)) - ZAHL[wort]) < 1e-9))
+              fehlt.push(`${b.id}: ${m.text}`);
+            if (getroffen(dreiecke, hoch(s, 3.5), ruteWelt(m.von.map((v, j) => (v + m.bis[j]) / 2))).length) fehlt.push(`${b.id}: ${m.text} ist verdeckt`); // prettier-ignore
+          }
+        }
+        pruefe(!fehlt.length, `${n}mit der Messrute durch ${RUTEBLICKE.length} Halte: Boden, Türen und Maße stimmen ${fehlt.slice(0, 4).join(' | ')}`); // prettier-ignore
+      }
       const liegend = dreiecke.filter((p) => abs(p[1] - p[4]) < 0.01 && abs(p[1] - p[7]) < 0.01),
         boden = (x, y, h) => {
           let b = -Infinity;
@@ -853,6 +919,11 @@ if (process.env.NUR !== 'rechnen') {
   }
   const URL_NEU = process.env.URL_NEU || 'http://127.0.0.1:5199/',
     browser = await pw.chromium.launch();
+  /** Warten, bis eine Abfrage mit import() zutrifft. Playwrights waitForFunction wartet auf das Versprechen nicht und gälte sofort. */
+  const warte = async (p, fn, arg, ms = 90000) => {
+    for (const ende = Date.now() + ms; !(await p.evaluate(fn, arg)); await p.waitForTimeout(120))
+      if (Date.now() > ende) throw new Error('vergeblich gewartet: ' + fn);
+  };
   const seite = async (n, width, height, orte) => {
     const p = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
     p.setDefaultTimeout(60000);
@@ -928,6 +999,77 @@ if (process.env.NUR !== 'rechnen') {
     pruefe(true, n + 'und wieder zurück auf die Karte');
     await p.close();
   };
+  /** Mit der Messrute durch das Haus: auf dem Telefon alle Halte, auf dem PC der Weg mit Bewegung und das aufgeschnittene Haus */
+  const rute = async (n, optionen, pc) => {
+    const p = await browser.newPage(optionen),
+      tippe = (l) => (optionen.hasTouch ? l.tap() : l.click()),
+      knopf = (text) => tippe(p.locator('.kj-weiter button', { hasText: text }).first()),
+      titel = (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent === q, t),
+      // malen = erst ein Bild rechnen; ohne Grafikkarte dauert das, darum nur, wo das Gebaute zählt
+      ist = (malen) => p.evaluate(async (m) => { const z = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene, dreiecke = m ? z.probe().dreiecke : 0; return { ...z.geher, ...z.stand, ...z.rute(), ...z.hoefe(), dreiecke, gang: !document.querySelector('.kj-gang').hidden, pegel: document.querySelector('.kj-pegel').hidden ? '' : document.querySelector('.kj-pegel').textContent }; }, !!malen), // prettier-ignore
+      angekommen = () => warte(p, async () => !(await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.rute().geht), // prettier-ignore
+      passt = () => p.evaluate(() => [...document.querySelectorAll('.kj-karte, .kj-leiste button')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; })), // prettier-ignore
+      dort = (b, z) => hypot(z.x - b.schau.x, z.y - b.schau.y) < 0.01 && abs(z.fest - b.schau.fest) < 0.01;
+    p.setDefaultTimeout(90000);
+    p.on('pageerror', (e) => pruefe(false, n + e.message));
+    p.on('console', (m) => m.type() === 'error' && /shader|webgl|three/i.test(m.text()) && pruefe(false, n + m.text()));
+    await p.goto(URL_NEU + '?ansicht=kuenftig&ort=haus');
+    await p.waitForSelector('.kj[data-fertig]');
+    const zu = (await ist(true)).ecken,
+      B = (id) => RUTEBLICKE.find((b) => b.id === 'rute-' + id);
+    if (pc) {
+      await knopf('Das Haus aufgeschnitten');
+      await titel('Das Haus aufgeschnitten');
+      const auf = await ist(true);
+      pruefe(auf.offen && auf.ecken !== zu, n + 'das Haus lässt sich aufschneiden');
+      await knopf('Mit der Messrute ins Haus');
+      await titel(B('tische').name);
+      const da = await ist(true);
+      pruefe(!da.offen && da.ecken === zu && da.zuFuss && !da.gang && dort(B('tische'), da), n + 'der Rundgang beginnt am Nordtor, das Haus ist wieder ganz'); // prettier-ignore
+      await p.keyboard.down('w');
+      await p.waitForTimeout(700);
+      await p.keyboard.up('w');
+      pruefe(dort(B('tische'), await ist()), n + 'man bleibt an seinem Platz');
+      await p.keyboard.press('ArrowRight');
+      pruefe(abs((await ist()).w - da.w) > 0.01, n + 'und kann sich umsehen');
+      await knopf('Messen');
+      const mass = await ist();
+      pruefe(abs(mass.schnuere[0] - 1.5) < 1e-6 && /anderthalb Ellen \(Jecheskel 40:42\)/.test(mass.pegel), `${n}die Schnur liegt an: ${mass.pegel}`); // prettier-ignore
+      await knopf('Weiter: Vor dem Ulam');
+      await titel(B('ulam').name);
+      const los = await ist();
+      pruefe(los.geht && !los.schnuere.length && !los.pegel, n + 'die Schnur ist eingerollt, man geht los');
+      await angekommen();
+      pruefe(dort(B('ulam'), await ist()), n + 'und steht am Ende vor dem Ulam');
+      // Wer es eilig hat, tippt unterwegs schon weiter
+      await knopf('Weiter: Das Tor');
+      await knopf('Messen');
+      const eilig = await ist();
+      pruefe(!eilig.geht && dort(B('tuer'), eilig) && abs(eilig.schnuere[0] - 20) < 1e-6, n + 'wer unterwegs misst, ist gleich dort'); // prettier-ignore
+      await p.goto(URL_NEU + '?ansicht=kuenftig&ort=rute-zelle');
+      await p.waitForSelector('.kj[data-fertig]');
+      await knopf('Weiter: Oberste Zelle');
+      await angekommen();
+      pruefe(dort(B('treppe'), await ist()), n + 'die Wendeltreppe führt zehn Ellen hinauf ins dritte Geschoss');
+      await knopf('Hinaus in den Hof');
+      await titel('Innerer Hof und Altar');
+      pruefe(!(await ist()).zuFuss, n + 'von jedem Halt kommt man hinaus in den Hof');
+    } else {
+      await knopf('Mit der Messrute ins Haus');
+      for (const b of RUTEBLICKE) {
+        await titel(b.name);
+        for (const [i] of b.masse.entries()) await knopf(i ? 'Weiter messen' : 'Messen');
+        const malen = b.nr % 4 === 3,
+          z = await ist(malen);
+        pruefe(dort(b, z) && z.schnuere.length === b.masse.length && (!malen || z.dreiecke > 5000) && (await passt()), `${n}${b.name}: ${b.masse.length} Maße`); // prettier-ignore
+        if (b.weiter) await knopf('Weiter: ');
+      }
+      await knopf('Zurück');
+      await titel(B('kammer').name);
+      pruefe(dort(B('kammer'), await ist()), n + 'und auch zurück');
+    }
+    await p.close();
+  };
   /** Der Strom mit Knöpfen und eigenen Schritten; auf dem Telefon mit dem Finger. Hier mit Bewegung, damit man die Meile geht */
   const strom = async (n, optionen, unten) => {
     const p = await browser.newPage(optionen),
@@ -951,7 +1093,7 @@ if (process.env.NUR !== 'rechnen') {
       await knopf('Tausend Ellen messen');
       await titel('Tausend Ellen');
       await meldung('Ellen von der Mauer');
-      await p.waitForFunction(async () => { const Q = await import('/src/kuenftig/hebe.js'), { geher } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return Math.abs(geher.x - Q.amStrom(1000, 0)[0]) < 1; }); // prettier-ignore
+      await warte(p, async () => { const Q = await import('/src/kuenftig/hebe.js'), { geher } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return Math.abs(geher.x - Q.amStrom(1000, 0)[0]) < 1; }); // prettier-ignore
       pruefe(true, n + 'die tausend Ellen geht man am Ufer entlang bis zum nächsten Halt');
       await stelle(1000, 2);
       const los = await p.locator('.kj-gang button', { hasText: 'Gehen' }).boundingBox();
@@ -1034,7 +1176,7 @@ if (process.env.NUR !== 'rechnen') {
       await p.waitForFunction(() => document.querySelector('.kj-titel').textContent.startsWith('Bahn: Schiloach'));
       const a = await ist();
       await meldung('km/h');
-      await p.waitForFunction(async (y) => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.reise.lage().rest < y - 0.05, a.reise.rest); // prettier-ignore
+      await warte(p, async (y) => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.reise.lage().rest < y - 0.05, a.reise.rest); // prettier-ignore
       pruefe((await ist()).reise.mittel === 'bahn', n + 'zu Fuß zum Bahnsteig, dann fährt die Bahn los');
       await knopf('Von außen ansehen');
       await p.locator('.kj-weiter button', { hasText: 'Wieder einsteigen' }).waitFor();
@@ -1045,7 +1187,7 @@ if (process.env.NUR !== 'rechnen') {
       pruefe(!s.reise && s.zuFuss && s.dort, n + 'angekommen am Schiloach, zu Fuß');
       await knopf('Zu Fuß hinauf zum Haus');
       await meldung('zu Fuß');
-      await p.waitForFunction(async (y) => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.geher.y < y - 40, s.y); // prettier-ignore
+      await warte(p, async (y) => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.geher.y < y - 40, s.y); // prettier-ignore
       await knopf('Gleich dort sein');
       await meldung('Angekommen');
       const oben = await ist();
@@ -1071,7 +1213,7 @@ if (process.env.NUR !== 'rechnen') {
         los = await p.locator('.kj-gang button', { hasText: 'Fahren' }).boundingBox();
       await p.mouse.move(los.x + los.width / 2, los.y + los.height / 2);
       await p.mouse.down();
-      await p.waitForFunction(async ([x, y]) => { const { geher: g } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return Math.hypot(g.x - x, g.y - y) > 20; }, [a.x, a.y]); // prettier-ignore
+      await warte(p, async ([x, y]) => { const { geher: g } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return Math.hypot(g.x - x, g.y - y) > 20; }, [a.x, a.y]); // prettier-ignore
       await p.mouse.up();
       pruefe(true, n + 'selbst lenken, mit dem Finger auf »Fahren«');
       await knopf('Aussteigen');
@@ -1148,7 +1290,7 @@ if (process.env.NUR !== 'rechnen') {
       await titel('Auto: Du lenkst');
       await p.keyboard.down('w');
       await meldung('km/h');
-      await p.waitForFunction(async () => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.reise.lage()?.kmh > 20); // prettier-ignore
+      await warte(p, async () => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.reise.lage()?.kmh > 20); // prettier-ignore
       await p.keyboard.up('w');
       await knopf('Aussteigen');
       await titel('Vor dem Tor von Jisreel');
@@ -1214,7 +1356,7 @@ if (process.env.NUR !== 'rechnen') {
       const wo = () => p.evaluate(async () => (({ x, y }) => [x, y])((await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.geher)); // prettier-ignore
       const start = await wo();
       await p.keyboard.down('w');
-      await p.waitForFunction(async ([x, y]) => { const g = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.geher; return Math.hypot(g.x - x, g.y - y) > 2; }, start); // prettier-ignore
+      await warte(p, async ([x, y]) => { const g = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.geher; return Math.hypot(g.x - x, g.y - y) > 2; }, start); // prettier-ignore
       await p.keyboard.up('w');
       pruefe(await passt(), n + 'zu Fuß die Treppe hinauf');
       await menue(4, 'Schabbat');
@@ -1268,7 +1410,7 @@ if (process.env.NUR !== 'rechnen') {
       });
       pruefe(!gang[2] && (await passt()), n + 'zu Fuß beginnt auf freiem Platz');
       await p.keyboard.down('w');
-      await p.waitForFunction(async (y) => Math.abs((await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.geher.y - y) > 2, gang[1]); // prettier-ignore
+      await warte(p, async (y) => Math.abs((await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.geher.y - y) > 2, gang[1]); // prettier-ignore
       await p.keyboard.up('w');
       pruefe(true, n + 'Gehen mit der Taste W');
       await menue(2, 'Übergang der roten Kuh');
@@ -1348,12 +1490,13 @@ if (process.env.NUR !== 'rechnen') {
   // Ohne Grafikkarte rechnet der Prozessor jedes Bild. Die Städte kommen darum nach den beiden Teilen zu Jerusalem an die
   // Reihe; zu dritt dauerte allein das Öffnen auf GitHub schon einmal länger als eine Minute.
   const [staedte, ...jerusalem] = teile;
-  // NUR=stadt, staedte, karte, strom, reise oder bahn: nur dieser Teil; mehrere mit Komma
-  const TEILE = ['stadt', 'staedte', 'karte', 'strom', 'reise', 'bahn', 'wege'],
+  // NUR=stadt, rute, staedte, karte, strom, reise oder bahn: nur dieser Teil; mehrere mit Komma
+  const TEILE = ['stadt', 'rute', 'staedte', 'karte', 'strom', 'reise', 'bahn', 'wege'],
     nur = process.env.NUR ? process.env.NUR.split(',') : TEILE,
     fremd = nur.filter((n) => !TEILE.includes(n));
   if (fremd.length) throw new Error(`NUR=${fremd}: diesen Teil gibt es nicht (rechnen, ${TEILE.join(', ')})`);
   if (nur.includes('stadt')) await Promise.all(jerusalem.map((teil) => teil()));
+  if (nur.includes('rute')) await Promise.all([rute('Messrute PC: ', { ...PC, reducedMotion: 'no-preference' }, true), rute('Messrute Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false)]); // prettier-ignore
   if (nur.includes('staedte')) await staedte();
   if (nur.includes('staedte') || nur.includes('karte')) await Promise.all([karte('Karte PC: ', PC), karte('Karte Telefon: ', TELEFON)]); // prettier-ignore
   if (nur.includes('strom')) await Promise.all([strom('Strom Telefon: ', TELEFON, false), strom('Strom PC: ', PC, true)]); // prettier-ignore

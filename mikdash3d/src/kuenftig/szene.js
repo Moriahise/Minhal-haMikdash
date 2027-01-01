@@ -927,13 +927,13 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   let hoefe = null;
   function zeigeHoefe() {
     const art = HAUSMASSE.welcheLesart(),
-      stand = [art, ...HAUSMASSE.TORE.map((t) => +HAUSMASSE.torZu(t.id))].join();
-    if (hoefe?.stand === stand) return;
-    const { stein, glatt } = HAUSBAU.haus(art),
+      neu = [art, stand.offen, ...HAUSMASSE.TORE.map((t) => +HAUSMASSE.torZu(t.id))].join();
+    if (hoefe?.stand === neu) return;
+    const { stein, glatt } = HAUSBAU.haus(art, { offen: stand.offen }),
       formen = [gemauert(stein), glatt];
     // Beim Umbau behalten beide Netze ihren Platz und bekommen nur eine neue Form
     hoefe?.netze.forEach((n, i) => (n.geometry.dispose(), (n.geometry = merke(formen[i]))));
-    hoefe = { stand, netze: hoefe?.netze ?? formen.map((f) => netz(f)) };
+    hoefe = { stand: neu, netze: hoefe?.netze ?? formen.map((f) => netz(f)) };
     lichtneu = true;
   }
   let gross = null; // was nur aus der Nähe gebraucht wird, entsteht beim ersten Mal
@@ -1492,6 +1492,20 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     s.userData = { bis };
     schilder.add(s);
   }
+  // Namen der Räume, nur über dem aufgeschnittenen Haus
+  for (const [zeilen, a, b] of [
+    [['אוּלָם', 'Ulam'], -60, 0],
+    [['הֵיכָל', 'Heichal'], -90, 0],
+    [['קֹדֶשׁ הַקֳּדָשִׁים', 'verhüllt, geschlossen'], -124, 0],
+    [['צְלָעוֹת', 'Zellen'], -107, 18],
+    [['מְסִבָּה', 'Wendeltreppe'], -71.6, -27.5],
+  ]) {
+    const s = schild(zeilen, { gross: 0.03 }),
+      [x, y] = HAUSMASSE.nachWelt(a, b);
+    s.position.set(x, HEBE.GIPFEL + HAUSMASSE.HOCH.ulam + 5, y);
+    s.userData = { raum: true };
+    schilder.add(s);
+  }
   stadt.add(schilder);
 
   // Karte des Landes: erst, wenn man sie aufschlägt
@@ -1512,6 +1526,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     lesart: 'raschi',
     grenzen: 'raschi',
     staedte: true,
+    offen: false, // das Haus aufgeschnitten
     zuFuss: false,
   };
   const blick = { x: 0, y: 0, h: 0, d: 30000, az: 0.35, el: 0.75 }, // Blickpunkt, Abstand, Richtung (0 = nach Norden)
@@ -1529,6 +1544,21 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   // Auf den Bildern des Auftraggebers steht die Sonne tief: in Massada über dem Salzmeer im Osten, bei Jericho im Westen
   const TIEF = { terrassen: [2500, 1250, -700], palmen: [-2300, 1250, 1300] };
   const tief = () => stand.welt === 'ort' && !stand.nacht && TIEF[hier.ort.art];
+  // Was durch Tor und Fenster hereinfällt und von den Wänden zurückkommt; draußen aus
+  const widerschein = new THREE.DirectionalLight('#ffe6bd', 0);
+  stadt.add(widerschein, widerschein.target);
+  let [helligkeit, auge] = [0.95, 0]; // auge: 1 = ans Dämmerlicht im Haus gewöhnt
+  /** Unter Dach gewöhnt sich das Auge an weniger Licht */
+  function gewoehne() {
+    const drin = stand.zuFuss && geher.fest != null && HAUSMASSE.unterDach(...HAUSMASSE.nachHaus(geher.x, geher.y), geher.fest - HEBE.GIPFEL), // prettier-ignore
+      neu = ruhig || !gang ? +drin : auge + (drin - auge) * min(1, schrittzeit * 3);
+    if (abs(neu - auge) > 0.01) offen = true;
+    auge = neu;
+    maler.toneMappingExposure = helligkeit * (1 + auge * 0.6);
+    widerschein.intensity = auge * (stand.nacht ? 0.5 : 1.3);
+    widerschein.position.copy(kamera.position).add({ x: 300, y: 140, z: 170 });
+    widerschein.target.position.copy(kamera.position);
+  }
   function tageslicht() {
     const n = stand.nacht,
       warm = tief(),
@@ -1548,13 +1578,13 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     umlicht.groundColor.set(n ? '#3a3a46' : '#b59f74');
     for (const w of waende) w.emissiveIntensity = n ? 0.85 : warm ? 0.22 : 0;
     lampenstoff.color.set(n ? '#ffd890' : '#f4efdf');
-    maler.toneMappingExposure = n ? 1.05 : 0.95;
+    helligkeit = n ? 1.05 : 0.95;
     lichtneu = true;
   }
   function stelleKamera() {
     if (stand.zuFuss) {
       const { x, y, w, neigung } = geher;
-      kamera.position.set(x, geher.sitz?.h ?? (stand.welt === 'ort' ? hier.ort.stand(x, y) : HEBE.stand(x, y) + (max(abs(x), abs(y)) < HALB ? 0.4 : 0.2)) + AUGE, y); // prettier-ignore
+      kamera.position.set(x, geher.sitz?.h ?? (geher.fest ?? (stand.welt === 'ort' ? hier.ort.stand(x, y) : HEBE.stand(x, y) + (max(abs(x), abs(y)) < HALB ? 0.4 : 0.2))) + AUGE, y); // prettier-ignore
       kamera.up.set(0, 1, 0);
       kamera.lookAt(x + sin(w) * cos(neigung), kamera.position.y + sin(neigung), y - cos(w) * cos(neigung));
       kamera.near = 0.4;
@@ -1604,7 +1634,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   function gehe(dt) {
     const g = geher,
       schritte = Math.ceil((g.eile ?? 1) / 4);
-    if (!g.vor && !g.seit) return;
+    if ((!g.vor && !g.seit) || g.fest != null) return;
     for (let i = 0; i < schritte; i++) schritt(((g.eile ?? 1) * 7 * dt) / schritte);
   }
   function schritt(v) {
@@ -1654,6 +1684,95 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     offen = true;
     if (w.t === 1) wanderung = null;
   }
+  const gedreht = (a, b, u) => a + (((((b - a + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI) * u;
+  /** Der Messrute nach: auf einem Zug von Punkten [x, y, h] durch die Türen und über die Treppen */
+  let [gang, drehung] = [null, null];
+  function gleite(dt) {
+    const g = gang;
+    g.t = min(1, g.t + dt / g.dauer);
+    const s = weich(g.t) * g.lang,
+      ort = (s) => {
+        let i = 1;
+        while (i < g.zug.length - 1 && g.bis[i] < s) i++;
+        const [a, b] = [g.zug[i - 1], g.zug[i]],
+          k = min(1, max(0, (s - g.bis[i - 1]) / (g.bis[i] - g.bis[i - 1] || 1)));
+        return [0, 1, 2].map((j) => a[j] + (b[j] - a[j]) * k);
+      },
+      [x, y, h] = ort(s),
+      [u, v] = ort(min(g.lang, s + 2.5));
+    Object.assign(geher, { x, y, fest: h });
+    // Man sieht, wohin man geht, und wendet sich am Ende dem Halt zu
+    const voraus = hypot(u - x, v - y) > 0.3 ? Math.atan2(u - x, y - v) : geher.w,
+      aus = weich((g.t - 0.82) / 0.18);
+    geher.w = gedreht(gedreht(geher.w, voraus, min(1, dt * 5)), g.nach.w, aus);
+    geher.neigung += ((g.nach.neigung ?? 0) * aus - geher.neigung) * (aus ? max(aus, min(1, dt * 5)) : min(1, dt * 5));
+    offen = true;
+    if (g.t === 1) {
+      Object.assign(geher, { w: g.nach.w, neigung: g.nach.neigung ?? 0 });
+      gang = null;
+      aussen.amHalt?.();
+    }
+  }
+  /** Die Messschnur: gespannte Schnüre mit ihrer Zahl */
+  const schnuere = new THREE.Group();
+  stadt.add(schnuere);
+  const schnurstoff = merke(new THREE.MeshBasicMaterial({ color: '#c2261c', fog: false })),
+    schnurform = merke(new THREE.CylinderGeometry(1, 1, 1, 6));
+  function spanne([x0, y0, h0], [x1, y1, h1], text) {
+    const a = new THREE.Vector3(x0, h0, y0),
+      b = new THREE.Vector3(x1, h1, y1),
+      lang = a.distanceTo(b),
+      richtung = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()),
+      dick = min(0.045, 0.014 + lang * 0.0015),
+      gruppe = new THREE.Group(),
+      teil = (r, l, ort) => {
+        const m = new THREE.Mesh(schnurform, schnurstoff);
+        m.scale.set(r, l, r);
+        m.quaternion.copy(richtung);
+        m.position.copy(ort);
+        gruppe.add(m);
+        return m;
+      },
+      schnur = teil(dick, lang, a);
+    // An beiden Enden ein kleiner Anschlag
+    for (const p of [a, b]) teil(dick * 4, dick * 1.5, p);
+    const s = schild([text], { gross: 0.045, ton: '#ffe9c9' });
+    s.position.copy(a).lerp(b, 0.5);
+    s.position.y += 0.12;
+    gruppe.add(s);
+    gruppe.userData = { schnur, a, b, lang, schild: s, t: 0 };
+    schnuere.add(gruppe);
+    ziehe(gruppe, ruhig ? 1 : 0);
+  }
+  function ziehe(g, t) {
+    const { schnur, a, b, lang, schild: s } = g.userData,
+      k = weich(t);
+    g.userData.t = t;
+    schnur.scale.y = max(0.001, lang * k);
+    schnur.position.copy(a).lerp(b, k / 2);
+    s.visible = t > 0.6;
+    offen = true;
+  }
+  function rolleEin() {
+    for (const g of [...schnuere.children]) {
+      const { material } = g.userData.schild;
+      (material.map.dispose(), material.dispose(), schnuere.remove(g));
+    }
+  }
+  /** Was an einem festen Platz geschieht: hingehen, sich wenden, die Schnur spannen */
+  function amPlatz(dt) {
+    if (gang) return gleite(dt);
+    if (drehung) {
+      const d = drehung;
+      d.t = min(1, d.t + dt / 0.8);
+      const k = weich(d.t);
+      geher.w = gedreht(d.a.w, d.b.w, k);
+      geher.neigung = d.a.neigung + (d.b.neigung - d.a.neigung) * k;
+      offen = true;
+      if (d.t === 1) drehung = null;
+    }
+    for (const g of schnuere.children) if (g.userData.t < 1) ziehe(g, min(1, g.userData.t + dt / 1.1));
+  }
   /** Sagt der Oberfläche, wie weit einem das Wasser reicht und wie viele Ellen gemessen sind; nur, wenn sich etwas ändert */
   let gehemmt = 0,
     grenze = 0;
@@ -1697,13 +1816,15 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       aussen.reise?.(reise.lage());
       if (fertig) aussen.angekommen?.();
     } else if (stand.zuFuss) {
-      if (wanderung) wandere(min(0.5, takt));
+      if (geher.fest != null) amPlatz(min(0.25, takt));
+      else if (wanderung) wandere(min(0.5, takt));
       else if (!zug || ['feld', 'weg'].includes(zug.lage().modus)) gehe(dt);
       melde();
     }
     const [mx, my, hoch] = mitte(),
       belebt = stand.welt !== 'land' && hoch < 1700 && !document.hidden;
-    if (!offen && !belebt) return;
+    // An einem Halt im Haus steht alles still: Gezeichnet wird nur, wenn sich der Blick ändert. Das schont das Gerät.
+    if (!offen && (!belebt || (stand.zuFuss && geher.fest != null))) return;
     zeit += dt;
     schrittzeit = min(0.5, takt);
     offen = false;
@@ -1711,6 +1832,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   }
   function male(mx, my, hoch, belebt) {
     stelleKamera();
+    gewoehne();
     if (stand.welt === 'land') {
       land.fog.near = blick.d + 260;
       land.fog.far = blick.d + 950;
@@ -1749,8 +1871,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     mauernetz.visible = stand.mauer;
     for (const s of schilder.children) {
       const fern = kamera.position.distanceTo(s.position);
-      const { tor, bis } = s.userData;
-      s.visible = bis ? fern < (stand.zuFuss ? min(bis, 2600) : bis) && fern > bis * 0.04 : tor ? hoch < 60000 && fern < (stand.zuFuss ? 2500 : 90000) : hoch > 25000; // prettier-ignore
+      const { tor, bis, raum } = s.userData;
+      s.visible = raum ? stand.offen && !stand.zuFuss && fern < 700 : geher.fest != null && stand.zuFuss ? false : stand.offen && fern < 700 ? false : bis ? fern < (stand.zuFuss ? min(bis, 2600) : bis) && fern > bis * 0.04 : tor ? hoch < 60000 && fern < (stand.zuFuss ? 2500 : 90000) : hoch > 25000; // prettier-ignore
     }
     maler.render(stadt, kamera);
   }
@@ -1796,6 +1918,31 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       wanderung = { von: { ...geher }, nach, s0, s1, t: 0, dauer: 2 + abs(s1 - s0) / 170 };
       return true;
     },
+    /** Von einem festen Platz zum nächsten, zug = Punkte [x, y, h] dazwischen. Ohne Bewegung ist man sofort dort. */
+    gleite(nach, zug) {
+      if (ruhig || !stand.zuFuss || geher.fest == null) return false;
+      rolleEin();
+      drehung = null;
+      const Z = [[geher.x, geher.y, geher.fest], ...zug, [nach.x, nach.y, nach.fest]],
+        bis = [0];
+      for (let i = 1; i < Z.length; i++) bis.push(bis[i - 1] + hypot(...[0, 1, 2].map((j) => Z[i][j] - Z[i - 1][j])));
+      const lang = bis.at(-1);
+      gang = { zug: Z, bis, lang, nach, t: 0, dauer: 1 + min(15, lang / 8) };
+      return true;
+    },
+    /** Spannt die Schnur von a nach b und wendet sich ihr zu; einrollen: messe() */
+    messe(a, b, text) {
+      if (!a) return rolleEin();
+      spanne(a, b, text);
+      const m = [0, 1, 2].map((j) => (a[j] + b[j]) / 2),
+        weit = hypot(m[0] - geher.x, m[1] - geher.y),
+        ziel = { w: Math.atan2(m[0] - geher.x, geher.y - m[1]), neigung: Math.atan2(m[2] - geher.fest - AUGE, weit) };
+      if (ruhig) Object.assign(geher, ziel);
+      else drehung = { a: { w: geher.w, neigung: geher.neigung }, b: ziel, t: 0 };
+      offen = true;
+    },
+    /** Für die Prüfung: gespannte Schnüre und ob man noch unterwegs ist */
+    rute: () => ({ schnuere: schnuere.children.map((g) => g.userData.lang), geht: !!gang, h: geher.fest }),
     /** Unterwegs in der Hebe oder im Land, siehe reise.js */
     get reise() {
       return reise;
@@ -1905,7 +2052,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     /** Zu einem Blick: { welt, x, y, h, d, az, el } oder { welt, fuss: { x, y, w } }; a und b statt x und y: an der Hauptachse */
     zeige(b, sofort = ruhig) {
       const welt = b.welt ?? 'stadt';
-      wanderung = ruheort = null;
+      wanderung = ruheort = gang = drehung = geher.fest = null;
+      rolleEin();
       if (!b.reise) (hebereise.ende(), reise.ende());
       if (b.fuss) Object.assign(geher, { vor: 0, seit: 0, neigung: 0.04 }, b.fuss);
       const weiter = welt === stand.welt && !stand.zuFuss && !b.fuss && gezeigt === (welt === 'ort' ? hier : null);
@@ -1928,6 +2076,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     },
     drehe(dx, dy) {
       if (stand.zuFuss) {
+        drehung = null;
         geher.w -= dx * 0.004;
         geher.neigung = max(-0.9, min(1.1, geher.neigung + dy * 0.004));
       } else {
@@ -1961,6 +2110,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       offen = true;
     },
     geh(vor, seit = 0) {
+      if (geher.fest != null) return;
       if ((vor || seit) && wanderung) wanderung = null; // wer selbst geht, bleibt, wo er ist
       Object.assign(geher, { vor, seit });
       offen = true;
@@ -1991,6 +2141,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     },
     entferne() {
       laeuft = false;
+      rolleEin();
       hier?.entferne();
       for (const gruppe of bestand.values()) for (const m of gruppe) m.dispose();
       for (const w of wegwerfen) w.dispose();

@@ -15,6 +15,7 @@ import { LANDKARTE } from '../../kuenftig/landwegkarten.js';
 import { erzeugeLandreise } from './landreise.js';
 import { reisemenue, strecke, wegpunkte } from './reisemenue.js';
 import { fruchtknopf } from '../../kuenftig/bahnkarten.js';
+import { welt, zug } from '../../kuenftig/rutekarten.js';
 import { HALT, REICHT } from '../../kuenftig/stromkarten.js';
 import { FELD, VIERTEL, ausViertel, bauart, bilanz, RICHTWERTE } from '../../kuenftig/plan.js';
 
@@ -139,7 +140,7 @@ async function baue() {
   let offen = !klein;
   const blick = () => BLICKE.find((b) => b.id === wahl.blick) ?? BLICKE[0];
   /** Ansichten, bei denen man gleich selbst dort steht */
-  const amPlatz = (b) => b.gehen || b.bahn || b.weg;
+  const amPlatz = (b) => b.gehen || b.bahn || b.weg || b.schau;
   function schreibe() {
     const b = blick(),
       fuss = szene.stand.zuFuss;
@@ -157,7 +158,7 @@ async function baue() {
     const halt = amPlatz(b) && fuss && szene.stand.dort;
     he.textContent = fuss && !halt ? '' : b.he;
     weiter.replaceChildren(...(fuss && !szene.stand.dort ? [] : wege(b)));
-    if (!fuss && !b.bahn) pegel.hidden = true;
+    if ((!fuss && !b.bahn) || (b.schau && !gemessen)) pegel.hidden = true;
     pegel.setAttribute('aria-live', b.bahn || b.weg ? 'off' : 'polite');
     inhalt.replaceChildren(
       punktliste(
@@ -200,6 +201,7 @@ async function baue() {
         reihe.append(k);
       };
     if (b.bahn) unterwegs(b, dazu);
+    if (b.schau) messrute(b, dazu);
     if (b.weg) {
       landreise.knoepfe(dazu);
       dazu('Weiterreisen', () => reiseknopf.click());
@@ -219,7 +221,8 @@ async function baue() {
     schreibe();
   };
   /** Die Stadt der Blaupause zu diesem Blick holen; null, wenn inzwischen etwas anderes gewählt wurde oder es nicht ging */
-  let auftrag = 0;
+  let auftrag = 0,
+    gemessen = 0; // so viele Schnüre sind an diesem Halt gespannt
   async function hole(b, laden = () => szene.lade(b.stadt)) {
     const nr = ++auftrag;
     warten.textContent = b.name + ' wird geladen …';
@@ -247,6 +250,7 @@ async function baue() {
     if (b.bahn) return amZug(b, von);
     if (b.weg) return amWeg(b, von);
     if (b.gehen) return amStrom(b, sofort);
+    if (b.schau) return imHaus(b, sofort);
     szene.baeume(1);
     if (b.stadt) {
       const stadt = await hole(b);
@@ -262,7 +266,7 @@ async function baue() {
     warten.remove();
     wahl.blick = b.id;
     if (b.raschi && wahl.grenzen !== 'raschi') szene.schalte({ grenzen: (wahl.grenzen = 'raschi') });
-    szene.schalte({ stamm: b.stamm ?? null, grenzorte: !!b.grenzorte });
+    szene.schalte({ stamm: b.stamm ?? null, grenzorte: !!b.grenzorte, offen: !!b.offen });
     let o = typeof b.ort === 'function' ? b.ort(wahl.grenzen) : b.ort;
     if (!o) {
       const [x, y] = kinderplatz();
@@ -294,6 +298,45 @@ async function baue() {
     merke();
     schreibe();
     flaeche.focus({ preventScroll: true });
+  }
+  /** Mit der Messrute durch das Haus: zum Nachbarhalt geht man den Weg, sonst steht man gleich dort */
+  function imHaus(b, sofort) {
+    const vorher = szene.stand.zuFuss && szene.stand.dort ? blick() : null,
+      punkte = !sofort && vorher?.schau && zug(vorher, b);
+    auftrag++;
+    warten.remove();
+    wahl.blick = b.id;
+    gemessen = 0;
+    szene.baeume(1);
+    szene.schalte({ offen: false });
+    if (!punkte || !szene.gleite(b.schau, punkte)) szene.zeige({ fuss: b.schau }, true);
+    szene.stand.dort = true;
+    merke();
+    schreibe();
+    flaeche.focus({ preventScroll: true });
+  }
+  /** Knöpfe an einem Halt im Haus */
+  function messrute(b, dazu) {
+    if (gemessen < b.masse.length)
+      dazu(gemessen ? 'Weiter messen' : 'Messen', () => {
+        const m = b.masse[gemessen++];
+        if (szene.rute().geht) szene.zeige({ fuss: b.schau }, true); // wer noch unterwegs ist, steht gleich da
+        szene.stand.dort = true;
+        szene.messe(welt(m.von), welt(m.bis), m.text);
+        pegel.textContent = `${m.text[0].toUpperCase()}${m.text.slice(1)} (${m.quelle.split(';')[0]})`;
+        pegel.dataset.stufe = 'mass';
+        schreibe();
+        pegel.hidden = false;
+      });
+    else if (b.masse.length)
+      dazu('Schnur einrollen', () => {
+        gemessen = 0;
+        szene.messe();
+        schreibe();
+      });
+    if (b.weiter) dazu('Weiter: ' + b.weiter.name, () => geh(b.weiter.id));
+    if (b.zurueck) dazu('Zurück', () => geh(b.zurueck.id));
+    dazu('Hinaus in den Hof', () => geh('innenhof'));
   }
   /** In den Zug oder an einen Halt auf dem Feld */
   async function amZug(b, von) {
@@ -415,6 +458,7 @@ async function baue() {
     const b = blick();
     amTechum = !!techum;
     if (((b.bahn || (b.weg && !techum)) && szene.stand.welt === 'ort') || meldung) return;
+    if (szene.geher.fest != null) return;
     const text = techum
       ? 'Schabbat: Weiter als 2.000 Ellen über den Ort hinaus geht man nicht (Rambam Schabbat 27:1–2)'
       : halt
@@ -873,7 +917,7 @@ async function baue() {
   function stelleGang() {
     const L = szene.reise.lage(),
       lenkt = !!L?.frei;
-    gang.hidden = !(lenkt || (szene.stand.zuFuss && (!L || L.mittel === 'fuss')));
+    gang.hidden = !(lenkt || (szene.stand.zuFuss && szene.geher.fest == null && (!L || L.mittel === 'fuss')));
     gangknopf.vor.textContent = lenkt ? 'Fahren' : 'Gehen';
     gangknopf.vor.setAttribute('aria-label', (lenkt ? 'Vorwärts fahren' : 'Vorwärts gehen') + ', gedrückt halten');
     for (const [k, s] of [['links', 'links'], ['rechts', 'rechts']]) gangknopf[k].setAttribute('aria-label', `Nach ${s} ${lenkt ? 'lenken' : 'gehen'}`); // prettier-ignore

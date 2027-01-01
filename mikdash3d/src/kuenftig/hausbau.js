@@ -5,6 +5,7 @@ import { GIPFEL } from './hebe.js';
 import {
   ALTAR,
   BAU,
+  DURCHLASS,
   DUCHAN,
   ECKHOEFE,
   ECKMAUER,
@@ -14,11 +15,14 @@ import {
   HOF,
   KAMMERHOCH,
   KAMMERN,
+  KAMMERRAUM,
   KAMMERSCHMAL,
   KIJOR,
+  KLEINE_RAMPEN,
   LESARTEN,
   LISCHKAHOCH,
   LISCHKOT,
+  NISCHE,
   ORT,
   SECHZIG,
   SECHZIG_Q,
@@ -26,7 +30,6 @@ import {
   TISCHE,
   TOR,
   TORE,
-  ULAMTREPPE,
   WAND,
   ZELLGANG,
   aufBlatt,
@@ -40,21 +43,26 @@ import {
   torZu,
   torsaeulen,
 } from './jecheskel.js';
+import { BRONZE, DACH, GLUT, GOLD, HELL, INNEN, MAUERTON, PLATTEN, ROT, SCHATTEN, SCHNITTFLAECHE, SIMS, STEIN, TUERGOLD, ZEDER } from './hausfarben.js'; // prettier-ignore
+import { hausbau, kammer, kueche, waschkammer } from './innenbau.js';
 
 const { min, max, floor } = Math;
-const [MAUERTON, STEIN, HELL, SIMS, PLATTEN, INNEN, DACH, SCHATTEN, ZEDER, TUERGOLD, GOLD, BRONZE, ROT, GLUT] = ['#e6d3a8', '#eddcb6', '#fbf5e6', '#f6ecd2', '#dccba1', '#e8dbba', '#dfcfa6', '#4c4234', '#8d5a34', '#c9973f', '#e0b04a', '#a8713a', '#a8402f', '#5d4a38'].map(farbe); // prettier-ignore
 
-function blatt() {
-  const [stein, glatt] = [new Form(), new Form()],
-    p = (x, y, h) => [ORT.x + x, ORT.y + y, GIPFEL + h],
+/** Sammelt Formen auf dem Blatt des Hauses. schnitt = Höhe, über der nichts mehr entsteht (das aufgeschnittene Haus) */
+function blatt(schnitt = Infinity, [stein, glatt] = [new Form(), new Form()]) {
+  const p = (x, y, h) => [ORT.x + x, ORT.y + y, GIPFEL + h],
     kasten = (f) => (x0, x1, y0, y1, h0, h1, ton, dach) => {
+      if (h0 >= schnitt) return;
+      if (h1 > schnitt) [h1, dach] = [schnitt, SCHNITTFLAECHE];
       const [a, b, c, d] = [min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)];
       f.quader({ x: ORT.x + (a + b) / 2, y: ORT.y + (c + d) / 2, l: b - a, t: d - c }, GIPFEL + h0, GIPFEL + h1, ton, dach === undefined ? {} : { dach }); // prettier-ignore
     },
     [q, g] = [kasten(stein), kasten(glatt)],
-    walze = (f, x, y, h0, h1, r, ton, n = 10, r1 = r) => f.walze(p(x, y, h0), p(x, y, h1), r, r1, ton, n);
+    walze = (f, x, y, h0, h1, r, ton, n = 10, r1 = r) =>
+      h0 < schnitt && f.walze(p(x, y, h0), p(x, y, min(h1, schnitt)), r, r1, h1 > schnitt ? SCHNITTFLAECHE : ton, n);
   /** Unterseite: von unten sichtbare Fläche */
   const decke = (x0, x1, y0, y1, h, ton) => {
+    if (h > schnitt) return;
     const [a, b, c, d] = [min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)];
     stein.viereck(p(a, c, h), p(b, c, h), p(b, d, h), p(a, d, h), ton);
   };
@@ -63,18 +71,18 @@ function blatt() {
     walze(stein, x, y, h0, h0 + r * 1.2, r * 1.35, SIMS, 10);
     walze(stein, x, y, h0 + r * 1.2, h1 - r * 2.4, r, HELL, 12, r * 0.9);
     walze(stein, x, y, h1 - r * 2.4, h1, r * 0.95, palme ? GOLD : SIMS, 10, r * 1.7);
-    if (palme)
+    if (palme && h1 < schnitt)
       for (let i = 0; i < 8; i++) {
         const w = (i * Math.PI) / 4,
           a = (d, h) => p(x + d * Math.cos(w), y + d * Math.sin(w), h);
         glatt.walze(a(r * 0.8, h1 - r * 4.5), a(r * 2.1, h1 - r * 0.6), r * 0.28, r * 0.1, TUERGOLD, 5);
       }
   };
-  return { stein, glatt, p, q, g, decke, saeule, walze };
+  return { stein, glatt, p, q, g, decke, saeule, walze, schnitt };
 }
 
-/** Haus und Höfe in der gewählten Lesart; zu(id) = ist dieses Tor gerade verschlossen? → { stein, glatt } */
-export function haus(art) {
+/** Haus und Höfe in der gewählten Lesart → { stein, glatt }. offen: das Haus selbst aufgeschnitten, so dass man hineinsieht */
+export function haus(art, { offen = false } = {}) {
   const L = LESARTEN[art],
     B = blatt(),
     { stein, glatt, p, q, g, decke, saeule, walze } = B,
@@ -118,7 +126,7 @@ export function haus(art) {
   for (let u = -147; u <= 147; u += 21) pfeiler(WA + 0.2, WA - 0.9, u - 2, u + 2);
   q(WA, W, -A, A, ha, ha + L.mauer, MAUERTON);
   q(WA - 0.5, W + 0.5, -A, A, ha + L.mauer - 1.6, ha + L.mauer, SIMS);
-  mauer(I, -I, hi, INNENMAUER);
+  hofmauer(B, ha, hi);
 
   // ---------- Tore ----------
   for (const t of TORE) torbau(t, L, B);
@@ -184,6 +192,7 @@ export function haus(art) {
   }
 
   // ---------- Vier lange Häuser (42:1–14) ----------
+  const R = KAMMERRAUM;
   for (const k of KAMMERN) {
     const s = k.y0 < 0 ? -1 : 1, // »ihre Türen nach Norden« (42:4): beim nördlichen die Hofseite
       [nah, fern] = s < 0 ? [k.y1, k.y0] : [k.y0, k.y1];
@@ -191,12 +200,17 @@ export function haus(art) {
       const h0 = ha + (i ? KAMMERHOCH[i - 1] : 0),
         h1 = ha + KAMMERHOCH[i],
         weg = i === 2 ? KAMMERSCHMAL : 0; // das oberste Geschoss tritt zurück (42:5–6)
-      q(k.x0, k.x1, nah, fern - s * weg, h0, h1, HELL, DACH);
+      if (!i && k.id === 'nordwest') {
+        // In diesem Haus ist eine Kammer eingerichtet; rings um sie bleibt es geschlossen
+        q(k.x0, R.x0, nah, fern, h0, h1, HELL);
+        q(R.x1, k.x1, nah, fern, h0, h1, HELL);
+      } else q(k.x0, k.x1, nah, fern - s * weg, h0, h1, HELL, DACH);
       q(k.x0, k.x1, fern - s * weg - 0.01 * s, fern - s * weg + s * 0.7, h1 - 1.2, h1, SIMS);
       if (weg) q(k.x0, k.x1, fern - 0.5 * s, fern, h0, h0 + 1.8, SIMS); // Brüstung vor dem Umgang
       for (let x = k.x0 + 5; x < k.x1; x += 10) {
         const y = fern - s * weg,
           tuer = !i && floor((x - k.x0) / 10) % 3 === 1;
+        if (!i && k.id === 'nordwest' && x > R.x0 && x < R.x1) continue; // hier öffnet sich die Kammer
         g(x - (tuer ? 2 : 1), x + (tuer ? 2 : 1), y - 0.08, y + 0.08, h0 + (tuer ? 0 : 3.5), h0 + (tuer ? 7.5 : 7), tuer ? ZEDER : SCHATTEN); // prettier-ignore
         if (tuer) q(x - 2.8, x + 2.8, y + s * 0.01, y + s * 0.5, h0 + 7.5, h0 + 8.5, SIMS);
       }
@@ -206,7 +220,9 @@ export function haus(art) {
   }
 
   // ---------- Das Haus (40:48–41:26) ----------
-  hausbau(B, hi, hu);
+  hausbau(offen ? blatt(hu + 4.3, [stein, glatt]) : B);
+  kammer(B);
+  kueche(B);
 
   // ---------- Altar (43:13–17) ----------
   const { halb: a2, jesod, sowew, hoch, hoerner, rampe } = ALTAR;
@@ -228,6 +244,11 @@ export function haus(art) {
       [u, o, y0, y1] = [hi, hi + hoch, a2 - 2, rampe.y1];
     stein.viereck(p(-r, y1, u), p(r, y1, u), p(r, y0, o), p(-r, y0, o), SIMS);
     for (const v of [-1, 1]) stein.dreieck(p(v * r, y1, u), p(v * r, y0, u), p(v * r, y0, o), HELL, [v, 0, 0]);
+    for (const k of KLEINE_RAMPEN) {
+      const oben = hi + k.hoch;
+      stein.viereck(p(k.x0, k.y1, u), p(k.x1, k.y1, u), p(k.x1, k.y0, oben), p(k.x0, k.y0, oben), SIMS);
+      for (const [x, v] of [[k.x0, -1], [k.x1, 1]]) stein.dreieck(p(x, k.y1, u), p(x, k.y0, u), p(x, k.y0, oben), HELL, [v, 0, 0]); // prettier-ignore
+    }
   }
 
   // ---------- Im inneren Hof ----------
@@ -239,9 +260,12 @@ export function haus(art) {
   for (const l of LISCHKOT) {
     const [mx, my] = [(l.x0 + l.x1) / 2, (l.y0 + l.y1) / 2],
       h = hi + 7;
+    if (l.id === 'waschen') {
+      waschkammer(B, l);
+      continue;
+    }
     q(l.x0, l.x1, l.y0, l.y1, hi, hi + LISCHKAHOCH, HELL, DACH);
     q(l.x0 - 0.4, l.x1 + 0.4, l.y0 - 0.4, l.y1 + 0.4, hi + LISCHKAHOCH - 1, hi + LISCHKAHOCH, SIMS);
-    if (l.tuer === 'west') g(l.x0 - 0.1, l.x0, my - 1.6, my + 1.6, hi, h, ZEDER);
     if (l.tuer === 'sued') g(mx - 1.6, mx + 1.6, l.y1, l.y1 + 0.1, hi, h, ZEDER);
     if (l.tuer === 'nord') g(mx - 1.6, mx + 1.6, l.y0 - 0.1, l.y0, hi, h, ZEDER);
   }
@@ -261,6 +285,38 @@ export function haus(art) {
 }
 /** Höhe der Mauer um den inneren Hof: Annahme, so dass man vom äußeren Hof Altar und Haus noch ahnt */
 const INNENMAUER = 22;
+
+/** Mauer des inneren Hofes: unten mit Nischen (40:30), am Ulam mit dem Durchlass von einer Elle (42:4) */
+function hofmauer({ q, decke, saeule }, ha, hi) {
+  const { innen: I, innenAussen: IA } = HOF,
+    { s0, s1, tief, hoch } = NISCHE,
+    oben = hi + INNENMAUER,
+    D = DURCHLASS,
+    e = 0.3; // greift in die Ecke
+  /** bau(a, b, c, d, …): a, b längs der Mauer, c, d von der Hofseite nach außen */
+  const seite = (bau, unter, von) => {
+    bau(q, von, s0, 0, WAND, ha - 1, oben, MAUERTON);
+    bau(q, s0, s1, tief, WAND, ha - 1, hi + hoch, MAUERTON);
+    bau(q, s0, s1, 0, WAND, hi + hoch, oben, MAUERTON);
+    bau(unter, s0, s1, 0, tief, hi + hoch, SIMS);
+    for (let k = 1; k < 5; k++) bau((x0, x1, y0, y1) => saeule((x0 + x1) / 2, (y0 + y1) / 2, hi, hi + hoch, 0.4), s0 + k * 5 - 0.4, s0 + k * 5 + 0.4, 0.05, 0.85); // prettier-ignore
+  };
+  for (const s of [-1, 1]) {
+    const quer = (bau, a, b, c, d, ...r) => bau(a, b, s * (I + c), s * (I + d), ...r),
+      ost = (bau, a, b, c, d, ...r) => bau(I + c, I + d, s * a, s * b, ...r);
+    seite(quer, decke, TOR.halb);
+    seite(ost, decke, TOR.halb);
+    quer(q, s1, IA, 0, WAND, ha - 1, oben, MAUERTON);
+    ost(q, s1, I + e, 0, WAND - e, ha - 1, oben - 0.01, MAUERTON);
+    // nach Westen bis zum Ulam, am Ende der schmale Durchlass
+    quer(q, D.x1, -TOR.halb, 0, WAND, ha - 1, oben, MAUERTON);
+    quer(q, D.x0, D.x1, D.bis - I, WAND, ha - 1, oben, MAUERTON);
+    quer(q, D.x0, D.x1, 0, D.bis - I, hi + 7, oben, MAUERTON);
+    quer(decke, D.x0, D.x1, 0, D.bis - I, hi + 7, SIMS);
+    for (const [a, b] of [[D.x0, -TOR.halb], [TOR.halb, IA + 0.5]]) quer(q, a, b, -0.5, WAND + 0.5, oben - 1.6, oben, SIMS); // prettier-ignore
+    ost(q, TOR.halb, IA - 0.1, -0.5, WAND + 0.4, oben - 1.61, oben - 0.01, SIMS);
+  }
+}
 
 /** Ein Tor: Torrahmen, sechs Zellen mit ihrem Dach, Halle mit Säulen, Stufen (40:6–16) */
 function torbau(t, L, { q, g, decke, saeule }) {
@@ -338,66 +394,6 @@ function torbau(t, L, { q, g, decke, saeule }) {
     }
 }
 
-/** Ulam, Heichal und Zellen; das Innere ist verschlossen */
-function hausbau({ glatt, p, q, g, decke, saeule }, hi, hu) {
-  const H = HOCH.haus,
-    { vorn, leib, zellen, zellhoch, tor, torhoch } = BAU,
-    U = ULAMTREPPE;
-  // Stufen und Absatz
-  for (let i = 0; i < U.unten - U.oben; i++) q(-52, U.oben + i + 1, -U.halb, U.halb, hi, hu - 0.5 * (i + 1), SIMS);
-  q(-66, U.oben, -U.halb, U.halb, hi, hu, SIMS, INNEN);
-  // Vorderwand: fünf dick, das Tor vierzehn breit (40:48), dahinter der Ulam, elf tief und zwanzig lang (40:49)
-  for (const v of [-1, 1]) {
-    q(vorn.x0 + 5, vorn.x1, v * tor, v * vorn.halb, hi, H, HELL);
-    q(vorn.x0, vorn.x0 + 5, v * 10, v * vorn.halb, hi, H, HELL);
-    q(-66, vorn.x0, v * 10, v * leib.halb, hi, H, HELL);
-  }
-  q(vorn.x0 + 5, vorn.x1, -tor, tor, hu + torhoch, H, HELL);
-  decke(vorn.x0 + 5, vorn.x1, -tor, tor, hu + torhoch, SIMS);
-  // Fünf Balken über dem Tor, jeder zwei Ellen breiter als der untere (Middot 3:7)
-  for (let i = 0; i < 5; i++) {
-    const b = tor + 1 + i,
-      y = hu + torhoch + i * 2;
-    g(vorn.x1, vorn.x1 + 0.35, -b, b, y, y + 1, ZEDER);
-    q(vorn.x1, vorn.x1 + 0.25, -b, b, y + 1, y + 2, SIMS);
-  }
-  // Dach, Gesims und die Brüstung mit goldenen Spitzen (Middot 4:6)
-  q(vorn.x0 - 0.6, vorn.x1 + 0.8, -vorn.halb - 0.8, vorn.halb + 0.8, H - 4, H - 2.6, SIMS);
-  q(vorn.x0, vorn.x1, -vorn.halb, vorn.halb, H - 0.5, H, HELL, DACH);
-  q(leib.x0, -66, -leib.halb, leib.halb, hi + zellhoch - 0.5, H, HELL, DACH);
-  q(-66, vorn.x0 + 5, -10, 10, hu + 85, H, HELL, DACH); // über dem Ulam
-  decke(-66, vorn.x0 + 5, -10, 10, hu + 85, SIMS);
-  for (let x = leib.x0 + 1; x < vorn.x0; x += 3) for (const v of [-1, 1]) glatt.walze(p(x, v * (leib.halb - 0.5), H), p(x, v * (leib.halb - 0.5), H + 1.4), 0.22, 0.02, GOLD, 5, false); // prettier-ignore
-  for (let y = -vorn.halb + 1; y <= vorn.halb; y += 3) glatt.walze(p(vorn.x1 - 0.5, y, H), p(vorn.x1 - 0.5, y, H + 1.4), 0.22, 0.02, GOLD, 5, false); // prettier-ignore
-  // Wand des Heichal mit dem Tor, zehn breit (41:2); Türen mit Cheruwim und Palmen stehen hier nur als Goldflächen (41:25)
-  q(-72, -66, -10, 10, hi, H - 1, HELL);
-  for (const v of [-1, 1]) {
-    g(-66, -65.8, v * 0.08, v * 5, hu, hu + 20, GOLD);
-    for (let k = 0; k < 4; k++) g(-65.82, -65.7, v * 0.7, v * 4.4, hu + 1 + k * 4.8, hu + 4.9 + k * 4.8, TUERGOLD);
-    q(-66, -65.4, v * 5, v * 6.6, hu, hu + 21.6, HELL);
-  }
-  q(-66, -65.4, -6.6, 6.6, hu + 20, hu + 21.6, HELL);
-  // Zwei Säulen an den Pfosten (40:49)
-  for (const v of [-1, 1]) saeule(-48.4, v * 9, hu, hu + 23, 1.1, true);
-  // Zellen in drei Geschossen ringsum, jedes eine Elle breiter (41:5–7); davor fünf Ellen frei (41:9, 11)
-  for (let i = 0; i < 3; i++) {
-    const [h0, h1] = [i, i + 1].map((v) => hi + (v * zellhoch) / 3),
-      raus = 0.35 * i; // von außen nur als Gesims zu sehen
-    q(zellen.x0 - raus, zellen.x1, -zellen.halb - raus, zellen.halb + raus, h0, h1, HELL, DACH);
-    q(zellen.x0 - raus - 0.5, zellen.x1 + 0.3, -zellen.halb - raus - 0.5, zellen.halb + raus + 0.5, h1 - 0.9, h1, SIMS, DACH); // prettier-ignore
-    for (let k = 0; k < 5; k++) {
-      const x = zellen.x0 + 13 + k * 16;
-      for (const v of [-1, 1]) {
-        const y = v * (zellen.halb + raus);
-        g(x - 0.5, x + 0.5, y - 0.06, y + 0.06, h0 + 1.7, h0 + 3.6, SCHATTEN);
-      }
-    }
-    g(zellen.x0 - raus - 0.06, zellen.x0 - raus + 0.06, -0.5, 0.5, h0 + 1.7, h0 + 3.6, SCHATTEN);
-  }
-  // Fenster hoch oben im Heichal, »durchsichtig und verschlossen« (41:16)
-  for (let k = 0; k < 4; k++) for (const v of [-1, 1]) g(-76 - k * 9, -74.6 - k * 9, v * leib.halb - 0.06, v * leib.halb + 0.06, hi + 45, hi + 52, SCHATTEN); // prettier-ignore
-}
-
 /** Von fern: dieselben Baukörper in wenigen Flächen */
 export function fern() {
   const { stein, q } = blatt(),
@@ -416,8 +412,8 @@ export function fern() {
   q(WA, WA + WAND, -A, A, ha, ha + 50, MAUERTON);
   for (const k of KAMMERN) q(k.x0, k.x1, k.y0, k.y1, ha, ha + 30, HELL, DACH);
   q(-14, 14, -14, 14, hi, hi + 9, HELL);
-  q(-150, -65, -35, 35, hi, hi + BAU.zellhoch, HELL, DACH);
-  q(-140, -60, -16, 16, hi, H, HELL, DACH);
+  q(-150, -65, -35, 35, hi, hi + BAU.sockel + BAU.zellhoch, HELL, DACH);
+  q(-138, -60, -14, 14, hi, H, HELL, DACH);
   q(-60, -50, -50, 50, hi, H, HELL, DACH);
   for (const t of TORE) {
     const h = t.hof === 'aussen' ? ha : hi,
