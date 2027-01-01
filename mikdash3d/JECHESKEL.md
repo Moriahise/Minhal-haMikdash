@@ -182,11 +182,27 @@ steht, wohin er nach Jecheskel rückt.
 
 Annahmen: die Zahl der Umstehenden und ihre Plätze; Schofar am inneren Osttor; die Dauer der Handgriffe.
 
+## Mikwen und Kijor (Paket 8.9 a)
+
+Jecheskel nennt keine Mikwe. Die sechs Orte des Zweiten Tempels stehen darum als Annahme im Modell (`src/kuenftig/mikwen.js`):
+
+| Ort                            | Platz im Modell                                  | Quelle                            |
+| ------------------------------ | ------------------------------------------------ | --------------------------------- |
+| erste Tewila des Hohepriesters | neben dem inneren Südtor                         | Joma 3:3; 19a                     |
+| übrige Tewilot an Jom Kippur   | bei den Kammern, wo man die Gewänder ablegt      | Joma 3:3, 6; Jecheskel 42:14      |
+| Nacht der Kohanim              | Beit HaMoked und Gang im Norden                  | Tamid 1:1; Middot 1:9             |
+| Mezora                         | Hof in der nordwestlichen Ecke des äußeren Hofes | Middot 2:5; Negaim 14:8           |
+| Ölberg, rote Kuh               | Stätte auf dem Berg im Osten                     | Para 3:7–8                        |
+| Pilger                         | am Weg vom Schiloach zum Haus hinauf             | Rosch HaSchana 16b; Schekalim 8:2 |
+
+Aus den Hähnen des Kijor fließt Wasser; man heiligt daran Hände und Füße im Stehen (Joma 3:10; Sewachim 19b).
+
 ## Noch nicht gebaut
 
-Der Schnitt des Omer, die Wachen und der Fahrplan des Pilgers stehen nur im Zweiten Tempel. Das Lied hört man noch nicht, nur Trompeten, Schofar und Magrefa.
-Der Weg zum Schma ist nicht gezeigt. Außerhalb des Dienstes ist der Altar ohne Feuer, die Menora ohne Licht, der Tisch ohne Brote. Zwischen
-Ulam und Altar geht zu Fuß niemand (Kelim 1:9); der Rundgang folgt dort der Schau des Propheten und sagt das dazu.
+Es fehlen: der Fahrplan zum Abhaken mit dem eigenen Opfer, die Lose im Tag des Kohen, Posten der Leviim zum Aussuchen und die
+gemeinsame Nachtwache (Pakete 8.9 b bis d). Außerhalb des Dienstes ist der Altar im Rundgang ohne Feuer, die Menora ohne Licht, der
+Tisch ohne Brote. Zwischen Ulam und Altar geht zu Fuß niemand (Kelim 1:9); der Rundgang folgt dort der Schau des Propheten und sagt das
+dazu.
 Der Zweite Tempel nach Middot bleibt mit allen Rollen unverändert.
 
 ## Die Gerichte (Paket 7.2 a)

@@ -94,7 +94,7 @@ const WACHE = [
     },
   },
   {
-    id: 'gruss', kapitel: 2, abend: true, steht: [3.2, -89.5], schau: [3.2, -96, 9], dauer: 9,
+    id: 'gruss', kapitel: 2, abend: true, steht: [3.2, -89.5], schau: [3.2, -96, 5.6], dauer: 9,
     titel: 'Der Mann des Berges kommt', he: 'אִישׁ הַר הַבַּיִת, שָׁלוֹם עָלֶיךָ',
     text: 'Fackeln nähern sich. Der Mann des Berges geht von Wache zu Wache, die ganze Nacht.',
     frage: { text: 'Woran merkt er, dass du wach bist?', wahl: ['Ich stehe auf und grüße ihn', 'Meine Fackel brennt'], richtig: 0, falsch: 'Die Fackel genügt nicht. Wer wach ist, steht auf und grüßt ihn.', quelle: 'Middot 1:2' },

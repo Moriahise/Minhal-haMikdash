@@ -198,11 +198,15 @@ const EIGEN = {
  * wenden sich den Singenden auf dem Duchan zu; wer dem Kohen Gadol etwas gereicht hat, sieht ihm nach, wie er hineingeht.
  */
 const ZUM_DUCHAN = { blick: [180.7, 52, 21.4] },
-  HINEIN = { dann: { ab: 2.6, schau: [108, 75, 27] } };
+  HINEIN = { dann: { ab: 2.6, schau: [108, 75, 27] } },
+  // Die Brüder mit den Leiern, und über ihnen das Feuer auf dem Altar, wo der Wein gegossen wird
+  ZUM_ALTAR = { w: 3.93 };
 const BLICK = {
   'chazozrot/perek': ZUM_DUCHAN,
   'chazozrot/dritter-perek': ZUM_DUCHAN,
   'chazozrot/mussaf-perek': ZUM_DUCHAN,
+  ...Object.fromEntries(['stimme', 'zwoelf', 'einsatz', 'psalm', 'perek', 'schluss'].map((id) => [`saenger/${id}`, ZUM_ALTAR])), // prettier-ignore
+  'tamid/schma': { w: 5.98 }, // zu den Stufen des Ulam
   'helfer-jom-kippur/kaf-reichen': HINEIN,
   'helfer-jom-kippur/blut-geben': HINEIN,
 };

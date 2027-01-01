@@ -51,7 +51,11 @@ const mische = (u) => {
  * Becken: Wände, Stufen und Wasser. innen = [x0, x1, y0, y1]; rand, wasser, grund = Höhen; ab = Seite, von der die Stufen
  * hinabführen ('o', 'w', 'n', 's'); dicke der Wände. Über den Stufen ist das Wasser heller, dort ist es flach.
  */
-export function becken(b, [x0, x1, y0, y1], { rand, wasser, grund, ab, dicke = 0.6, tritt = 0.8, unten = grund - 0.3 }) {
+export function becken(
+  b,
+  [x0, x1, y0, y1],
+  { rand, wasser, grund, ab, dicke = 0.6, tritt = 0.8, unten = grund - 0.3 },
+) {
   const w = x1 - x0,
     t = y1 - y0;
   if (dicke)

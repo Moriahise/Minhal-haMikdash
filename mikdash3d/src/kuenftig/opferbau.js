@@ -305,7 +305,11 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
         blickt = dann && z.s > dann.ab ? dann.schau : (L.ort.blick ?? roh.blick ?? roh.schau),
         // Im Gehen sieht man, wohin man geht, sonst auf das, was man tut
         ziel = blickt && (!geht || roh.blickt || L.ort.dann) ? blickpunkt(L.ort, ...blickt) : null,
-        w = ziel ? atan2(ziel[0] - x, y - ziel[1]) : PI - (L.stand?.d ?? 0) - drehung(L.ort),
+        w = ziel
+          ? atan2(ziel[0] - x, y - ziel[1])
+          : !geht && L.ort.w != null
+            ? L.ort.w
+            : PI - (L.stand?.d ?? 0) - drehung(L.ort),
         neigung = roh.neige ?? (ziel ? max(-TIEF, min(0.6, atan2(ziel[2] - h - AUGE, hypot(ziel[0] - x, ziel[1] - y)))) : -0.06); // prettier-ignore
       folge ??= { w: geher.w, neigung: geher.neigung };
       // Nur die Änderung der Richtung kommt dazu: Wer sich selbst umsieht, behält seinen Blick
