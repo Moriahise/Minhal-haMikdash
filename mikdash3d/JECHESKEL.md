@@ -150,9 +150,28 @@ Mischna und Rambam.
 
 Annahmen: dass man im Kochhof auch bäckt und in welchem der vier; Tische, Öfen und ihre Maße; die Dauer der Handgriffe.
 
+### Opfer und Feste
+
+Gebaut in 29 Diensten mit 265 Schritten (Paket 8.8 c und d). Der Ablauf kommt aus Tora, Mischna und Rambam wie im Zweiten Tempel; hier
+steht, wohin er nach Jecheskel rückt.
+
+| Was                         | Wo                                                                     | Art                | Stelle                                  |
+| --------------------------- | ---------------------------------------------------------------------- | ------------------ | --------------------------------------- |
+| Schechita                   | im Norden des inneren Hofes, am Nordtor                                | Jecheskel          | 40:39–41                                |
+| Enthäuten, Zerlegen         | Haken und Steintische                                                  | Jecheskel          | 40:42–43                                |
+| Blut, Hörner, Feuer         | dieselben Ecken am Altar von 32 Ellen; Umgang sechs Ellen über dem Hof | Jecheskel          | 43:13–20                                |
+| Sänger                      | Kammern neben dem Nordtor; Lied auf dem Duchan                         | Jecheskel, Mischna | 40:44; Middot 2:6                       |
+| Volk, Lesung, Leuchter      | äußerer Hof, weil ein Frauenhof nicht vorkommt                         | Annahme            | 44:19; 46:3, 9                          |
+| Bock am Jom Kippur          | durch das Nordtor, das äußere Osttor bleibt zu                         | Annahme            | 44:2                                    |
+| Lose, Ketoret, zweites Lamm | Süden des inneren Hofes; die Lämmer am Nordtor                         | Annahme            | Joma 2:1; 3:11; Tamid 3:3               |
+| Schiloach                   | südlich des Berges, gebaut wie im Zweiten Tempel                       | Annahme            | Sukka 4:9                               |
+| Zahl der Tiere              | wie in der Tora; 45:18–25 und 46:4–7 als Text                          | Rambam             | Maasse HaKorbanot 2:14–15; Menachot 45a |
+
+Annahmen: die Zahl der Umstehenden und ihre Plätze; Schofar am inneren Osttor; die Dauer der Handgriffe.
+
 ## Noch nicht gebaut
 
-Das zweite Lamm, die Opfer der Einzelnen und die Feste folgen (8.8 c und d). Das Lied hört man noch nicht, nur die Trompeten.
+Der Schnitt des Omer, die Wachen und der Fahrplan des Pilgers stehen nur im Zweiten Tempel. Das Lied hört man noch nicht, nur Trompeten, Schofar und Magrefa.
 Der Weg zum Schma ist nicht gezeigt. Außerhalb des Dienstes ist der Altar ohne Feuer, die Menora ohne Licht, der Tisch ohne Brote. Zwischen
 Ulam und Altar geht zu Fuß niemand (Kelim 1:9); der Rundgang folgt dort der Schau des Propheten und sagt das dazu.
 Der Zweite Tempel nach Middot bleibt mit allen Rollen unverändert.

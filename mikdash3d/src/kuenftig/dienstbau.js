@@ -109,15 +109,15 @@ export function spiegel(maler) {
   return bild;
 }
 /** Holz der beiden Maarachot, kreuzweise, mit Raum dazwischen für das kleine Holz (Tamid 2:4) */
-function holzstoss(m, [x0, y0, x1, y1], lagen) {
+export function holzstoss(m, [x0, y0, x1, y1], lagen, dick = 0.42) {
   const [b, t] = [x1 - x0, y1 - y0],
     je = max(3, Math.round(b / 1.5));
   for (let l = 0; l < lagen; l++)
     for (let i = 0; i < je; i++) {
       const u = (i + 0.5) / je,
-        h = oben + 0.2 + l * 0.42,
+        h = oben + dick / 2 + l * dick,
         [a, e] = l % 2 ? [[x0 + 0.2, y0 + u * t], [x1 - 0.2, y0 + u * t]] : [[x0 + u * b, y0 + 0.2], [x0 + u * b, y1 - 0.2]]; // prettier-ignore
-      m.beam([a[0], h, a[1]], [e[0], h, e[1]], 0.2, ['#5a3f2a', '#4a3324', '#3b2a20'][(i + l) % 3], 7, HOLZ);
+      m.beam([a[0], h, a[1]], [e[0], h, e[1]], dick * 0.48, ['#5a3f2a', '#4a3324', '#3b2a20'][(i + l) % 3], 7, HOLZ);
     }
   for (let i = 0; i < 40; i++) {
     const [u, v] = [(i * 0.7549) % 1, (i * 0.5698) % 1];

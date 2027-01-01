@@ -3,7 +3,8 @@
 // NUR=staedte prüft im Browser nur die Städte und die Karte des Landes, NUR=karte nur die Karte, NUR=strom nur den Strom,
 // NUR=reise nur Bahn, Bus, Wagen, Rad und Wege, NUR=bahn nur die Bahn zwischen den Hauptstädten, NUR=wege nur Straßen und Pfade
 // im ganzen Land, NUR=stadt nur Jerusalem und die Hebe, NUR=rute nur den Rundgang mit der Messrute durch das Haus,
-// NUR=saal nur die Synagoge von innen, NUR=dienst nur das Tamid, NUR=brote nur das Backen im künftigen Haus.
+// NUR=saal nur die Synagoge von innen, NUR=dienst nur das Tamid, NUR=brote nur das Backen im künftigen Haus,
+// NUR=opfer die Opfer und Feste (opfer-pc, opfer-gang, opfer-1 bis opfer-10).
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -31,6 +32,9 @@ import * as D from '../src/kuenftig/dienst.js';
 import * as BROT from '../src/kuenftig/brote.js';
 import { BROTBLICKE } from '../src/kuenftig/brotekarten.js';
 import { DIENSTBLICKE } from '../src/kuenftig/dienstkarten.js';
+import * as OPF from '../src/kuenftig/opfer.js';
+import { opferkarten } from '../src/kuenftig/opferkarten.js';
+import { OPFER, OPFERBLICKE, dienstVon } from '../src/kuenftig/opferliste.js';
 import { amRing, liegend as liegtDa } from '../src/mikdash/blutdienst.js';
 import { SAALBLICKE } from '../src/kuenftig/saalkarten.js';
 import { ABSATZ, TERUMA } from '../src/kuenftig/teruma.js';
@@ -1081,6 +1085,68 @@ pruefe(
   pruefe(vier.join() === '10,10,10,10' && BROT.SCHRITTE[BROT.nummer('teruma')].n === 4 && BROT.SCHRITTE[BROT.nummer('zwoelf')].n === 12, 'zehn Brote von jeder Art, vier für die Kohanim; zwölf Chawitin'); // prettier-ignore
   pruefe(BROTBLICKE.every((b, i) => b.name && b.he && b.punkte.length && b.tat && b.dabei && b.hinaus.length === 2 && BLICKE.some((c) => c.id === b.hinaus[1]) && (!b.frage || b.frage.wahl.length === 2) && (b.weiter ? b.weiter.id === BROTBLICKE[i + 1].id : i === BROTBLICKE.length - 1)), 'jeder Schritt des Backens hat Namen, Handlung, Quelle und Ausgang'); // prettier-ignore
 }
+{
+  // Alle Opfer und Feste aus dem Zweiten Tempel: Jeder Schritt steht auf seinem Boden, nichts ist im Weg, und was man tut, liegt so
+  // weit vor einem wie dort
+  const falsch = { boden: [], frei: [], karte: [], weg: [], stelle: [] },
+    alle = OPFER.map(({ id }) => ({ id, D: OPF.opferdienst(id), karten: opferkarten(id) })),
+    kennungen = alle.flatMap((a) => a.karten.map((k) => k.id)),
+    gibtEs = new Set([...kennungen, ...BLICKE.map((b) => b.id)]);
+  for (const { id, D: dienst, karten } of alle)
+    for (const [i, s] of dienst.schritte.entries()) {
+      const n = id + '/' + s.id,
+        [x, y, h] = s.steht,
+        k = karten[i],
+        grund = J.versperrt(x, y, 0.2);
+      if (!dienst.gibt(s.nr)) falsch.karte.push(n + ' an diesem Tag nicht');
+      if (s.ort.fern) {
+        // Schiloach und der Weg hinauf liegen außerhalb der Höfe; dort gilt das Gelände der Hebe
+        const [a, b] = J.nachWelt(x, y),
+          erde = H.stand(a, b);
+        if (abs(erde - (H.GIPFEL + h)) > 3) falsch.boden.push(`${n} ${h.toFixed(1)}/${(erde - H.GIPFEL).toFixed(1)}`);
+      } else {
+        // Auf dem Altar und seiner Rampe und auf der Leiter am Leuchter gilt die Höhe aus dem Tageslauf
+        const boden = OPF.bodenFuer(x, y),
+          darauf = abs(boden - h);
+        if (
+          darauf > 0.35 &&
+          !(grund === 'altar' && h > boden) &&
+          !/^(leuchter-(schale|licht)|lampen-abend|tekia|marmortisch)$/.test(s.id)
+        )
+          falsch.boden.push(`${n} ${h.toFixed(1)}/${boden}`);
+        if (grund && !['dienst', 'altar', 'duchan'].includes(grund)) falsch.frei.push(`${n} ${grund}`);
+      }
+      const schau = s.roh.schau;
+      if (schau && !s.ort.zug) {
+        const [a, b] = OPF.rueck(s.ort, ...schau),
+          dort = hypot(schau[0] - s.platz[0], schau[1] - s.platz[1]);
+        if (dort < 9 && abs(hypot(a - x, b - y) - dort) > 0.2) falsch.stelle.push(n);
+      }
+      if (!k.name || !k.he || !k.tipp || !k.tat || !k.dabei || k.punkte.length < 2 || (k.frage && !(k.frage.wahl.length === 2 && k.frage.falsch && k.frage.quelle))) falsch.karte.push(n); // prettier-ignore
+      if (!k.punkte.every(([stufe, text, quelle]) => STUFE[stufe] && text && (quelle || stufe === 'annahme') && (!quelle || zerlege(quelle).every((z) => z.adresse)))) falsch.karte.push(n + ' Quelle'); // prettier-ignore
+      if (/Zwergsäule|Esrat Naschim|Nikanor|Wassertor|\bRing\b/.test([k.tipp, k.dabei, k.schluss].join()))
+        falsch.karte.push(n + ' alter Ort');
+      if (
+        [k.weiter?.id, k.zurueck?.id, k.vonvorn, k.hinaus[1]].some((z) => z && !gibtEs.has(z)) ||
+        dienstVon(k.id) !== id
+      )
+        falsch.weg.push(k.id);
+    }
+  // Die Töne kommen aus der Nähe und gehören zu einem Schritt
+  const laute = alle.flatMap(({ D: dienst, karten }) => karten.flatMap((k, i) => (k.klang ? [[k.klang, dienst.schritte[i].steht]] : []))); // prettier-ignore
+  pruefe(laute.length === 15 && laute.every(([[name, nach, ort], steht]) => ['tekiot', 'schofar', 'magrefa'].includes(name) && nach < 4 && hypot(...ort.map((v, i) => v - steht[i])) < 60), `${laute.length} Handlungen klingen: Trompeten, Schofar, Magrefa`); // prettier-ignore
+  const n = kennungen.length;
+  pruefe(alle.length === 29 && n > 250 && new Set(kennungen).size === n && OPFERBLICKE.every((b) => BLICKE.includes(b) && kennungen.includes(b.id)), `${alle.length} Dienste mit ${n} Schritten, jeder mit eigener Adresse`); // prettier-ignore
+  for (const [art, text] of Object.entries({
+    boden: 'jeder steht auf seinem Boden',
+    frei: 'nichts steht im Weg',
+    stelle: 'was man tut, liegt so nah wie im Zweiten Tempel',
+    karte: 'jeder Schritt hat Satz, Handlung, Quelle und Ort',
+    weg: 'Weiter, Zurück und Hinaus führen an einen Ort',
+  }))
+    // prettier-ignore
+    pruefe(!falsch[art].length, `Opfer und Feste: ${text} ${falsch[art].slice(0, 6).join(' | ')}`);
+}
 pruefe(!ohne.length, 'jede Stelle ist verlinkt ' + ohne.map((z) => z.text).join());
 pruefe(VORGABEN.map((v) => v.id).join() === 'energie,antrieb,bauweise,land', 'vier Bauregeln');
 
@@ -1295,6 +1361,89 @@ if (process.env.NUR !== 'rechnen') {
       pruefe(dort(B('zwei-teig'), await ist()), n + 'und noch einmal von vorn');
       await knopf('Hinaus ');
     }
+    await p.close();
+  };
+  /** Opfer und Feste: auf dem Telefon jeder Dienst vom Menü bis zum Schluss, auf dem PC ein Dienst mit Bewegung */
+  const opfer = async (n, optionen, dienste, pc) => {
+    const p = await browser.newPage(optionen),
+      knopf = (text, genau) => { const l = p.locator('.kj-weiter button', genau ? { has: p.getByText(text, { exact: true }) } : { hasText: text }).first(); return pc ? l.evaluate((b) => b.click()) : l.tap(); }, // prettier-ignore
+      titel = (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent === q, t),
+      ist = (malen) => p.evaluate(async (m) => { const z = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; if (m) z.probe(); const t = document.querySelector('.kj-pegel'); return { ...z.geher, ...z.stand, ...z.rute(), ...z.dienst?.dienst.z, an: !!z.dienst?.an, art: z.dienst?.art, leute: m ? z.dienst.gezaehlt().figuren : 0, pegel: t.hidden ? '' : t.textContent }; }, !!malen), // prettier-ignore
+      passt = () => p.evaluate(() => [...document.querySelectorAll('.kj-karte, .kj-leiste button')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; })), // prettier-ignore
+      dort = (k, z) => { const f = k.dienst.fuss; return z.an && z.art === k.dienst.art && hypot(z.x - f.x, z.y - f.y) < 0.01 && abs(z.fest - f.fest) < 0.01; }; // prettier-ignore
+    p.setDefaultTimeout(90000);
+    p.on('pageerror', (e) => pruefe(false, n + e.message));
+    p.on('console', (m) => m.type() === 'error' && /shader|webgl|three/i.test(m.text()) && pruefe(false, n + m.text()));
+    if (pc === 'opfer-pc') {
+      const K = opferkarten('altardienst'),
+        k = (id) => K.find((q) => q.id === 'opfer-altardienst-' + id),
+        [a, b] = [k('kabala'), k('kabala').weiter];
+      await p.goto(URL_NEU + '?ansicht=kuenftig&ort=' + a.id);
+      await p.waitForSelector('.kj[data-fertig]');
+      const da = await ist(true);
+      pruefe(
+        dort(a, da) && da.phase === 'da' && da.leute > 3,
+        `${n}der Link führt an den Schritt, ${da.leute} sind dabei`,
+      );
+      if (a.frage) {
+        await knopf(a.frage.wahl[1 - a.frage.richtig]);
+        pruefe((await ist()).pegel === a.frage.falsch, n + 'eine falsche Antwort wird erklärt');
+      }
+      await knopf(a.tat, true);
+      pruefe((await ist()).phase === 'tut', n + 'die Handlung beginnt');
+      await spule(p, (z) => z.dienst.dienst.z.phase === 'getan');
+      await knopf('Weiter: ');
+      await titel(b.name);
+      await gegangen(p);
+      const gut = await ist();
+      pruefe(dort(K.find((q) => q.id === b.id), gut) && gut.phase === 'da', n + 'der nächste Schritt wartet, bis man ihn tut'); // prettier-ignore
+    } else if (pc) {
+      // Wer mitgeht, geht den Weg in diesem Haus: vom Nordtor mit dem Lamm zu den Ringen
+      await p.goto(URL_NEU + '?ansicht=kuenftig&ort=opfer-tamid-nachmittag');
+      await p.waitForSelector('.kj[data-fertig]');
+      const vorn = await ist();
+      await knopf(opferkarten('tamid-nachmittag')[0].tat, true);
+      await spule(p, (z) => z.dienst.dienst.z.phase === 'getan');
+      const innen = await ist();
+      pruefe(hypot(innen.x - vorn.x, innen.y - vorn.y) > 15, n + 'mit dem Lamm geht man durch das Nordtor hinein');
+      await knopf('Hinaus ');
+      await titel('Innerer Hof und Altar');
+      pruefe(!(await ist()).an, n + 'draußen ruht der Dienst');
+    } else
+      for (const [i, id] of dienste.entries()) {
+        const K = opferkarten(id);
+        if (!i) {
+          // Der erste kommt aus dem Menü, die anderen aus einem Link
+          await p.goto(URL_NEU + '?ansicht=kuenftig&ort=innenhof');
+          await p.waitForSelector('.kj[data-fertig]');
+          await p.tap('.kj-leiste button:nth-child(2)');
+          const zeile = p.locator('.ob-menue:not([hidden]) button').filter({ has: p.locator('.ob-eintrag-text').getByText(OPFER.find((o) => o.id === id).name, { exact: true }) }); // prettier-ignore
+          await zeile.first().tap();
+        } else {
+          await p.goto(URL_NEU + '?ansicht=kuenftig&ort=' + K[0].id);
+          await p.waitForSelector('.kj[data-fertig]');
+        }
+        let gut = 0;
+        for (const [nr, k] of K.entries()) {
+          await titel(k.name);
+          if (k.frage) await knopf(k.frage.wahl[k.frage.richtig]);
+          if (k.tat) await knopf(k.tat, true);
+          const malen = nr === K.length >> 1,
+            z = await ist(malen);
+          if (
+            (dort(k, z) || k.dienst.art !== z.art || hypot(z.x - k.dienst.fuss.x, z.y - k.dienst.fuss.y) < 60) &&
+            z.phase === 'getan' &&
+            (!malen || z.leute) &&
+            (await passt())
+          )
+            gut++; // prettier-ignore
+          else pruefe(false, `${n}${id}: ${k.name} ${JSON.stringify(z)}`);
+          if (nr < K.length - 1) await knopf('Weiter: ');
+        }
+        await knopf('Von vorn', true);
+        await titel(K[0].name);
+        pruefe(gut === K.length && dort(K[0], await ist()), `${n}${id}: ${gut} Schritte und wieder von vorn`);
+      }
     await p.close();
   };
   /** Mit der Messrute durch das Haus: auf dem Telefon alle Halte, auf dem PC der Weg mit Bewegung und das aufgeschnittene Haus */
@@ -1890,9 +2039,25 @@ if (process.env.NUR !== 'rechnen') {
   // Reihe; zu dritt dauerte allein das Öffnen auf GitHub schon einmal länger als eine Minute.
   const [staedte, ...jerusalem] = teile;
   // NUR=stadt, rute, saal, dienst, brote, staedte, karte, strom, reise oder bahn: nur dieser Teil; mehrere mit Komma
-  const TEILE = ['stadt', 'rute', 'saal', 'dienst', 'brote', 'staedte', 'karte', 'strom', 'reise', 'bahn', 'wege'],
+  const TEILE = [
+      'stadt',
+      'rute',
+      'saal',
+      'dienst',
+      'brote',
+      'opfer',
+      'staedte',
+      'karte',
+      'strom',
+      'reise',
+      'bahn',
+      'wege',
+    ],
+    OPFERTEILE = ['opfer-pc', 'opfer-gang', ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => 'opfer-' + i)],
     nur = process.env.NUR ? process.env.NUR.split(',') : TEILE,
-    fremd = nur.filter((n) => ![...TEILE, 'dienst-telefon', 'dienst-pc', 'brote-telefon', 'brote-pc'].includes(n));
+    fremd = nur.filter(
+      (n) => ![...TEILE, 'dienst-telefon', 'dienst-pc', 'brote-telefon', 'brote-pc', ...OPFERTEILE].includes(n),
+    );
   if (fremd.length) throw new Error(`NUR=${fremd}: diesen Teil gibt es nicht (rechnen, ${TEILE.join(', ')})`);
   if (nur.includes('stadt')) await Promise.all(jerusalem.map((teil) => teil()));
   if (nur.includes('rute')) await Promise.all([rute('Messrute PC: ', { ...PC, reducedMotion: 'no-preference' }, true), rute('Messrute Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false)]); // prettier-ignore
@@ -1903,6 +2068,11 @@ if (process.env.NUR !== 'rechnen') {
   if (nur.includes('dienst') || nur.includes('dienst-pc')) await dienst('Tamid PC: ', { ...PC, viewport: { width: 640, height: 420 }, reducedMotion: 'no-preference' }, true); // prettier-ignore
   if (nur.includes('brote') || nur.includes('brote-telefon')) await brote('Brote Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false); // prettier-ignore
   if (nur.includes('brote') || nur.includes('brote-pc')) await brote('Brote PC: ', { ...PC, viewport: { width: 640, height: 420 }, reducedMotion: 'no-preference' }, true); // prettier-ignore
+  for (const teil of OPFERTEILE.filter((n) => nur.includes('opfer') || nur.includes(n))) {
+    const i = +teil.slice(6);
+    if (i) await opfer(`Opfer Telefon ${i}: `, { ...TELEFON, reducedMotion: 'reduce' }, OPFER.map((o) => o.id).filter((_, k) => k % 10 === i - 1)); // prettier-ignore
+    else await opfer('Opfer PC: ', { ...PC, viewport: { width: 640, height: 420 }, reducedMotion: 'no-preference' }, null, teil); // prettier-ignore
+  }
   if (nur.includes('staedte')) await staedte();
   if (nur.includes('staedte') || nur.includes('karte')) await Promise.all([karte('Karte PC: ', PC), karte('Karte Telefon: ', TELEFON)]); // prettier-ignore
   if (nur.includes('strom')) await Promise.all([strom('Strom Telefon: ', TELEFON, false), strom('Strom PC: ', PC, true)]); // prettier-ignore

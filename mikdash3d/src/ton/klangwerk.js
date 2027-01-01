@@ -347,6 +347,8 @@ export function erzeugeKlangwerk(
     halteBereit(art) {
       if (ARTEN[art] && !DAUER.has(art)) puffer(art, art);
     },
+    /** Ist er gerechnet? */
+    liegtBereit: (art) => !!vorrat.get(art),
     umgebung({ nacht: n = nacht, raum: r = raum } = {}) {
       nacht = Math.max(0, Math.min(1, n));
       if (RAEUME[r]) raum = r;

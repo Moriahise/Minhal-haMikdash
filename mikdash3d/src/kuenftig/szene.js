@@ -1395,6 +1395,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     let n = 0;
     const steht = (m, h) => {
       if (n >= VIELE || hypot(m.x - x, m.y - y) > 700) return;
+      // Wer mittut, hat seine Leute aus dem Dienst um sich; das Volk lässt ihm Platz
+      if (dienst?.an && hypot(m.x - geher.x, m.y - geher.y) < 9) return;
       const g = m.art === 'kind' ? 0.62 : 1,
         hoch = h + (m.art === 'alt' ? -1.3 : m.geht ? abs(sin(t * 5 + m.farbe * 9)) * 0.08 : 0);
       setze(kleid, n, m.x, m.y, hoch, m.w, g);
@@ -1837,6 +1839,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       else if (!zug || ['feld', 'weg'].includes(zug.lage().modus)) gehe(dt);
       if (dienst?.an) {
         if (!gang && dienst.dienst.geh(min(0.25, takt))) aussen.dienst?.();
+        dienst.folge?.(geher, gang);
         if (!ruhig) offen = true;
       }
       melde();
@@ -1975,18 +1978,23 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     get saal() {
       return hier?.lesung ? hier : null;
     },
-    /** Wobei man mittut, laden; dann steht es unter »dienst« bereit: tamid (dienstbau.js) oder brote (brotebau.js) */
+    /** Wobei man mittut, laden; dann steht es unter »dienst« bereit: tamid, brote oder »opfer-<Dienst>« (opferbau.js) */
     async ladeDienst(art = 'tamid') {
-      if (!dienste[art]) {
-        const baue =
-            art === 'brote' ? (await import('./brotebau.js')).baueBrote : (await import('./dienstbau.js')).baueDienst,
+      const fach = art.startsWith('opfer-') ? 'opfer' : art;
+      if (!dienste[fach]) {
+        const baue = await {
+            tamid: async () => (await import('./dienstbau.js')).baueDienst,
+            brote: async () => (await import('./brotebau.js')).baueBrote,
+            opfer: async () => (await import('./opferbau.js')).baueOpfer,
+          }[fach](),
           [x, y] = HAUSMASSE.nachWelt(0, 0),
-          neu = await baue({ maler, welt: stadt, ursprung: [x, HEBE.GIPFEL, y], ruhig });
-        if (!laeuft || dienste[art]) neu.entferne();
-        else (dienste[art] = neu).an = false;
+          neu = await baue({ maler, welt: stadt, ursprung: [x, HEBE.GIPFEL, y], ruhig }, art);
+        if (!laeuft || dienste[fach]) neu.entferne();
+        else (dienste[fach] = neu).an = false;
       }
-      if (dienst && dienst !== dienste[art]) dienst.an = false;
-      dienst = dienste[art];
+      if (dienst && dienst !== dienste[fach]) dienst.an = false;
+      dienst = dienste[fach];
+      dienst?.waehle?.(art);
       return dienst;
     },
     get dienst() {

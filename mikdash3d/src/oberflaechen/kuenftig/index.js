@@ -5,6 +5,7 @@ import './kuenftig.css';
 import { erzeugeMenue } from '../menue.js';
 import { liste, wechsle } from '../rahmen.js';
 import { zerlege } from '../erklaerung.js';
+import { dienstVon, kennung } from '../../kuenftig/opferliste.js';
 import { BLAUPAUSE, BLICKE, FUSS, MAUER, STUFE, VORGABEN } from '../../kuenftig/karten.js';
 import { blickImOrt, punkteAusPlan } from '../../kuenftig/ortkarten.js';
 import { STAEDTE, STAMM_VON } from '../../kuenftig/land.js';
@@ -257,7 +258,19 @@ async function baue() {
       return null;
     }
   }
+  /** Die Karten eines Opfers kommen erst, wenn man hingeht; dann stehen sie statt der einen im Menü bei den Blicken */
+  async function holeKarten(id) {
+    const dienst = dienstVon(id),
+      platz = BLICKE.findIndex((q) => q.laden && q.id === kennung(dienst ?? ''));
+    if (!dienst || platz < 0) return true;
+    return !!(await hole(BLICKE[platz], async () => {
+      const { opferkarten } = await import('../../kuenftig/opferkarten.js'),
+        jetzt = BLICKE.findIndex((q) => q.laden && q.id === kennung(dienst));
+      if (jetzt >= 0) BLICKE.splice(jetzt, 1, ...opferkarten(dienst));
+    }));
+  }
   async function geh(wohin, sofort) {
+    if (wohin.startsWith('opfer-') && !(await holeKarten(wohin))) return;
     const [id, von] = wohin.split('@'), // »bahn@chazor«: am Bahnhof von Chazor
       b = BLICKE.find((q) => q.id === id) ?? BLICKE[0];
     if (b.bahn) return amZug(b, von);
@@ -351,7 +364,7 @@ async function baue() {
       });
     if (b.weiter) dazu('Weiter: ' + b.weiter.name, () => geh(b.weiter.id));
     if (b.zurueck) dazu('Zurück', () => geh(b.zurueck.id));
-    dazu(b.hinaus[0], () => geh(b.hinaus[1]));
+    dazu('Hinaus in den Hof', () => geh('innenhof'));
   }
   // ---------- Dienst im Haus ----------
   let gesagt = '', // steht oben im Bild
@@ -408,7 +421,13 @@ async function baue() {
     if (!b.klang) return;
     const [name, nach, ort] = b.klang;
     ton.halteBereit(name);
-    klang = setTimeout(() => ton.einmal(name, wo(ort)), nach * 1000);
+    // Beim ersten Mal wird der Klang noch gerechnet, während die Handlung schon läuft: Dann kommt er, sobald er da ist
+    const ende = performance.now() + nach * 1000 + 8000,
+      spiele = () => {
+        if (ton.liegtBereit(name) || performance.now() > ende) ton.einmal(name, wo(ort));
+        else klang = setTimeout(spiele, 150);
+      };
+    klang = setTimeout(spiele, nach * 1000);
   }
   /** Knöpfe im Dienst: erst die Frage, dann die Handlung, dann der Weg weiter */
   function mittun(b, dazu) {
@@ -1167,13 +1186,16 @@ async function baue() {
 
   szene.schalte({ schabbat: wahl.schabbat, nacht: wahl.nacht, mauer: wahl.mauer, lesart: wahl.lesart, grenzen: wahl.grenzen, staedte: wahl.staedte }); // prettier-ignore
   const gewuenscht = new URLSearchParams(location.search).get('ort');
-  const start = BLICKE.find((b) => b.id === (gewuenscht || wahl.blick).split('@')[0]);
+  const erster = (gewuenscht || wahl.blick).split('@')[0],
+    opfer = dienstVon(erster);
+  if (opfer) await holeKarten(erster);
+  const start = BLICKE.find((b) => b.id === erster) ?? (opfer && BLICKE.find((b) => b.id === kennung(opfer)));
   if (gewuenscht?.startsWith('saal-') && !gewuenscht.includes('@')) wahl.saal = 'jerusalem';
   if (gewuenscht === 'fuss') zuFuss(false);
   else {
     // Bis eine Stadt der Blaupause geladen ist, steht schon Jerusalem da; dort bleibt man auch, wenn das Laden misslingt.
     if (start?.stadt || start?.bahn || start?.weg || start?.saal || start?.dienst) await geh('stadt', true);
-    await geh(start ? gewuenscht || start.id : 'stadt', true);
+    await geh(start ? (opfer ? start.id : gewuenscht || start.id) : 'stadt', true);
     if (weg) return;
   }
   bau.szene = szene;

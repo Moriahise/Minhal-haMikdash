@@ -1,0 +1,154 @@
+// Die Karten der Opfer und Feste im künftigen Haus. Die Texte sind die des Zweiten Tempels (daten/mitdienen.js); hier kommt dazu, wo der
+// Schritt nach Jecheskel geschieht, und was dort anders ist. Wird erst geladen, wenn man zu einem Opfer geht (oberflaechen/kuenftig/index.js).
+import { FOLGE, GRUPPEN, OPFER, kennung } from './opferliste.js';
+import { opferdienst, rueck } from './opfer.js';
+import { GIPFEL } from './hebe.js';
+import { nachWelt } from './jecheskel.js';
+
+// ---------- Was hier anders heißt ----------
+const ERSATZ = [
+  [/An den Haken der Zwergsäulen, wie am Morgen\./, 'An den Haken, wie am Morgen.'],
+  [/an die Haken der Zwergsäulen/g, 'an die Haken'],
+  [/zu den eisernen Haken an den Säulen/, 'zu den Haken'],
+  [/Marmortischen zwischen den Säulen/, 'Tischen'],
+  [/in der Esrat Naschim/gi, 'im äußeren Hof'],
+  [/die ganze Esrat Naschim/, 'der ganze äußere Hof'],
+  [/liegen an den Ringen in zwei Reihen/, 'liegen in zwei Reihen'],
+  [/an den Ring geführt/, 'an den Platz der Schechita geführt'],
+  [/am Ring\b/, 'am Platz der Schechita'],
+  [/am zweiten Ring/, 'am Platz der Schechita'],
+  [/Darum bläst man heute am Wassertor nicht/, 'Darum bläst man heute am Tor nicht'],
+];
+/** dienst/schritt → was statt des Textes im Zweiten Tempel gilt */
+// prettier-ignore
+const ANDERS = {
+  'saenger/ruf': { text: 'Du stehst an der Kammer der Sänger, neben dem Nordtor des inneren Hofes. Gleich wirft man die Magrefa.' },
+  'segen/ruf': { text: 'Du wartest im Süden des inneren Hofes. Gleich wirft man zwischen Ulam und Altar die Magrefa.' },
+  'schofar-rosch-haschana/schofar-horn': {
+    text: 'Du stehst am inneren Osttor, links und rechts je einer mit einer silbernen Trompete. Das Volk ist im äußeren Hof.',
+    annahme: 'der Platz am inneren Osttor, dass es nach dem Mussaf geschieht und dass ein Kohen das Schofar bläst',
+  },
+  'segan-jom-kippur/segan-rolle': { text: 'Im äußeren Hof. Der Chasan gab die Rolle dem Haupt der Versammlung, der gab sie dir. Der Kohen Gadol steht auf, um sie zu empfangen.' },
+  'helfer-jom-kippur/an-der-stange': { annahme: 'der Weg durch das Nordtor; das Beit HaDeschen liegt nördlich der Stadt (Joma 68a)' },
+  'isch-iti/geleit': { annahme: 'dass man durch das Nordtor hinausgeht' },
+  'isch-iti/speise-wasser': { text: 'Vor dir liegt der Weg zum Tor und dann nach Osten. An jeder Hütte wird man dir sagen: »Hier ist Speise, hier ist Wasser«, obwohl heute alle fasten.' },
+  'beit-haschoewa/leuchter-oel': { text: 'Im äußeren Hof stehen goldene Leuchter, jeder mit vier Schalen und vier Leitern. Dein Krug ist schwer.' },
+  'beit-haschoewa/leuchter-schale': { text: 'Oben angekommen. Vor dir die Schale des Leuchters, unter dir der äußere Hof.' },
+  'beit-haschoewa/leuchter-licht': { text: 'Gleich brennen die Dochte. Fromme und Männer der Tat werden mit Fackeln tanzen, die Levi’im spielen auf den Stufen.' },
+  'pessach-reihe/schale-fuellen': { text: 'Ein Jisrael schächtet sein Tier vor dir. Schächten darf jeder; ab hier gehört der Dienst den Kohanim.' },
+};
+/**
+ * Was Jecheskel an diesen Tagen selbst darbringen lässt (45:18–25; 46:4–7). Gezeigt werden die Zahlen der Tora: Nach dem Rambam
+ * gelten die des Propheten der Einweihung und nicht für alle Zeiten, und Rabbi Jochanan überlässt ihre Deutung Elijahu.
+ */
+// prettier-ignore
+const BEI_JECHESKEL = {
+  'mussaf-schabbat': ['»Am Tag des Schabbat sechs fehlerlose Lämmer und ein fehlerloser Widder«, bringt der Nassi.', 'Jecheskel 46:4'],
+  'mussaf-rosch-chodesch': ['»Am Tag des Neumonds ein junger Stier … sechs Lämmer und ein Widder.« Die Tora nennt zwei Stiere und sieben Lämmer. Daraus lernt die Gemara: Wer nicht alle findet, bringt, was er hat.', 'Jecheskel 46:6; Bamidbar 28:11; Menachot 45a'],
+  'mussaf-pessach': ['»Sieben Stiere und sieben Widder … täglich, sieben Tage lang, und einen Ziegenbock als Chatat.«', 'Jecheskel 45:23'],
+  'mussaf-sukkot': ['»Im siebten Monat, am fünfzehnten Tag, am Fest, bringt er dasselbe, sieben Tage lang.«', 'Jecheskel 45:25'],
+};
+// prettier-ignore
+const EINWEIHUNG = ['weise', 'Die Zahlen in Jecheskel gelten der Einweihung des dritten Hauses, »für alle Zeiten« gelten die der Tora. So entscheidet der Rambam, und so wird es hier gezeigt. Rabbi Jochanan sagt über einen dieser Abschnitte: »Elijahu wird ihn einst deuten.«', 'Rambam, Maasse HaKorbanot 2:14–15; Menachot 45a'];
+function ersetze(text) {
+  if (!text) return text;
+  return ERSATZ.reduce((t, [von, nach]) => t.replace(von, nach), text);
+}
+/**
+ * Was bei einer Handlung erklingt: Name, Sekunde und wo im Zweiten Tempel, so wie es der Tageslauf dort meldet (KLAENGE in
+ * mikdash/szene.js). Die Magrefa wirft man zwischen Ulam und Altar (Tamid 5:6).
+ */
+// prettier-ignore
+const KLANG = {
+  'chazozrot/tore': ['tekiot', 0.6, 182.4, 62.5, 16.5],
+  'chazozrot/marmortisch': ['tekiot', 0.6, 138.6, 109, 21],
+  'chazozrot/perek': ['tekiot', 0.4, 171.3, 68.7, 19],
+  'chazozrot/dritter-perek': ['tekiot', 0.4, 171.3, 68.7, 19],
+  'tamid-nachmittag/tekia': ['tekiot', 0.6, 138.6, 109, 21],
+  'tamid-nachmittag/lied': ['tekiot', 0.4, 171.3, 68.7, 19],
+  'saenger/perek': ['tekiot', 0.4, 171.3, 68.7, 19],
+  'nisuch-hamajim/wasser-giessen': ['tekiot', 2.6, 136.6, 83.6, 27.8],
+  'schofar-rosch-haschana/reihe-malchujot': ['schofar', 0.3, 201, 67.5, 16.5],
+  'schofar-rosch-haschana/reihe-sichronot': ['schofar', 0.3, 201, 67.5, 16.5],
+  'schofar-rosch-haschana/reihe-schofarot': ['schofar', 0.3, 201, 67.5, 16.5],
+  'ketoret-morgen/magrefa': ['magrefa', 1],
+  'ketoret-nachmittag/magrefa': ['magrefa', 1],
+  'saenger/ruf': ['magrefa', 1.2],
+  'segen/ruf': ['magrefa', 1.2],
+};
+const MAGREFA = [-25, 12, 10.5];
+const satz = (t) => ((t = t.trim()), t[0].toUpperCase() + t.slice(1) + (/[.!?«]$/.test(t) ? '' : '.'));
+/** Woher ein Satz kommt: aus der Tora, aus Jecheskel, von Propheten, aus den Schriften, aus Mischna und Gemara oder von den Weisen danach */
+export function stufeVon(quelle) {
+  const erste = quelle.split(/[ ,;]/)[0];
+  if (/^(Bereschit|Schemot|Wajikra|Bamidbar|Devarim)$/.test(erste) && !/^Wajikra Rabba/.test(quelle)) return 'tora';
+  if (erste === 'Jecheskel') return 'vers';
+  if (/^(Jeschajahu|Jirmejahu|Secharja|Malachi|Schmuel|Melachim|Hoschea|Amos|Micha)$/.test(erste)) return 'prophet';
+  if (/^(Tehillim|Mischlei|Esra|Nechemja|Daniel|Diwrej)$/.test(erste)) return 'schrift';
+  return /^(Rambam|Raschi|Bartenura|Tosafot|Rema|Ramban|Radak|Malbim|Metzudat|Wajikra)$/.test(erste)
+    ? 'weise'
+    : 'haus2';
+}
+
+/** Alle Karten eines Dienstes, in der Folge des Tages */
+export function opferkarten(id) {
+  const { dienst, schritte, iso } = opferdienst(id),
+    { name } = OPFER.find((o) => o.id === id),
+    kapitel = typeof dienst.KAPITEL === 'function' ? dienst.KAPITEL(iso) : dienst.KAPITEL,
+    { SCHLUSS } = dienst,
+    i = FOLGE.indexOf(id),
+    danach = FOLGE[i + 1];
+  const nachbar = (s) => s && { id: kennung(id, s.nr && s.id), name: s.roh.titel };
+  return schritte.map((s, n) => {
+    const { roh } = s,
+      anders = ANDERS[`${id}/${s.id}`] ?? {},
+      teil = kapitel?.find((k) => k.nr === roh.kapitel),
+      frage = roh.frage,
+      letzter = n === schritte.length - 1;
+    const annahme = anders.annahme ?? ersetze(roh.annahme);
+    const punkte = [
+      [stufeVon(roh.quelle), roh.de ? `»${roh.de.replace(/^»|«$/g, '')}«` : frage || !roh.dabei ? roh.spruch : ersetze(roh.dabei), roh.quelle], // prettier-ignore
+      ...(letzter && SCHLUSS?.quelle ? [[stufeVon(SCHLUSS.quelle), `»${(SCHLUSS.de ?? SCHLUSS.he).replace(/^»|«$/g, '')}«`, SCHLUSS.quelle]] : []), // prettier-ignore
+      ...(!n && BEI_JECHESKEL[id] ? [['vers', ...BEI_JECHESKEL[id]], EINWEIHUNG] : []),
+      ...(annahme ? [['annahme', satz(annahme)]] : []),
+    ];
+    const karte = {
+      id: kennung(id, n && s.id),
+      gruppe: GRUPPEN.opfer,
+      name: roh.titel,
+      he: roh.he ?? roh.spruch,
+      unterzeile: `${name}${teil && kapitel.length > 1 ? ' · ' + teil.name : ''} · ${n + 1} von ${schritte.length}`,
+      ...(!n && { kapitel: [name, dienst.titel] }),
+      tipp: anders.text ?? ersetze(roh.text),
+      tat: roh.tat ?? 'Jetzt tun',
+      dabei: ersetze(roh.dabei),
+      frage: frage && { ...frage, falsch: ersetze(frage.falsch), text: ersetze(frage.text) },
+      weiter: nachbar(schritte[n + 1]) ?? (danach && { id: kennung(danach), name: OPFER.find((o) => o.id === danach).name }), // prettier-ignore
+      zurueck: nachbar(schritte[n - 1]),
+      schluss: letzter ? ersetze(SCHLUSS?.text) : null,
+      vonvorn: letzter ? kennung(id) : null,
+      hinaus: ['Hinaus in den Hof', 'innenhof'],
+    };
+    // Wo man steht, rechnet erst, wer hingeht: Jeder Schritt braucht dafür den ganzen Tag
+    let ort = null;
+    const rechne = () => (ort ??= ortskarte(s, schritte[n - 1]));
+    Object.defineProperty(karte, 'punkte', { enumerable: true, get: () => [punkte[0], s.ort.hier, ...punkte.slice(1)] }); // prettier-ignore
+    Object.defineProperty(karte, 'dienst', { enumerable: true, get: rechne });
+    const laut = KLANG[`${id}/${s.id}`];
+    if (laut) Object.defineProperty(karte, 'klang', { enumerable: true, get: () => [laut[0], laut[1], laut[2] ? rueck(s.ort, ...laut.slice(2)) : MAGREFA] }); // prettier-ignore
+    return karte;
+  });
+  function ortskarte(s, vorher) {
+    const [x, y, h] = s.steht,
+      [a, b] = nachWelt(x, y),
+      weit = vorher ? Math.hypot(x - vorher.steht[0], y - vorher.steht[1]) : Infinity;
+    return {
+      art: 'opfer-' + id,
+      nr: s.nr,
+      fuss: { x: a, y: b, w: s.w, neigung: s.neigung, fest: GIPFEL + h },
+      zug: [],
+      // Ein paar Ellen geht man, sonst steht man gleich dort: Dazwischen vergeht im Tageslauf oft viel Zeit
+      sprung: weit > 9 || Math.abs(h - vorher.steht[2]) > 0.3,
+    };
+  }
+}

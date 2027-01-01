@@ -100,6 +100,8 @@ export function erzeugeTon({ an = true, laut = 0.8, musik = () => {} } = {}) {
     halteBereit(art) {
       werk?.halteBereit(art);
     },
+    /** Ist ein solcher Klang gerechnet, und darf er jetzt erklingen? */
+    liegtBereit: (art) => ctx?.state === 'running' && !!werk?.liegtBereit(art),
     /** nacht 0 … 1: Wind und Grillen; raum: Name aus RAEUME (raum.js), bestimmt den Nachhall */
     umgebung(u) {
       umwelt = { ...umwelt, ...u };

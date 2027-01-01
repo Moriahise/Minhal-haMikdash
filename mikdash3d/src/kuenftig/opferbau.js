@@ -1,0 +1,374 @@
+// Zeichnet die Opfer und Feste im künftigen Haus (opfer.js). Jedes Bild rechnet der Tageslauf des Zweiten Tempels neu, für genau die
+// Sekunde, in der man steht; hier rückt alles an seinen Ort nach Jecheskel. So bleibt jeder Handgriff derselbe.
+// Die Schnittstelle ist dieselbe wie in dienstbau.js und brotebau.js.
+import * as THREE from 'three';
+import { human3 } from '../scene/figuren3d.js';
+import { tier3 } from '../scene/agenten.js';
+import { DREI, Mesh3D } from '../scene/mesh3d.js';
+import { Feuer } from '../scene/three/feuer.js';
+import { Figuren } from '../scene/three/figuren.js';
+import { geladen, uhr } from '../scene/three/materialien.js';
+import { Netz } from '../scene/three/umsetzung.js';
+import { zeigeGeraete } from '../mikdash/geraete.js';
+import { zeichneHaende } from '../mikdash/haende.js';
+import { HOEHE, LEITER, LEUCHTER, SCHALEN, leiterwinkel, standhoehe } from '../mikdash/masse.js';
+import { BRONZE, F as FARBE, GOLDM, HOLZ, MARMOR, SILBER } from '../mikdash/stoffe.js';
+import { AUGE as PLATZ } from '../mikdash/szene.js';
+import { baueTageslauf } from '../mikdash/tageslauf.js';
+import { holzstoss, schattenfleck, spiegel } from './dienstbau.js';
+import { AUGE, MAARACHA, erzeugeDienst } from './dienst.js';
+import { ALTAR, HOCH, INNEN, KIJOR, versperrt } from './jecheskel.js';
+import { WEIT, drehung, opferdienst, ortFuer, rueck, rueckwaerts, stelle, ortJetzt } from './opfer.js';
+
+const { PI, sin, cos, atan2, min, max, hypot, abs } = Math,
+  { innen: hi, ulam: hu } = HOCH,
+  oben = hi + ALTAR.hoch,
+  TAG = 86400,
+  LAGE = 0.72, // so hoch ist eine Lage Holz: Was im Feuer liegt, liegt im Tageslauf auf vier solchen
+  VIELE = 260;
+/** Im Tageslauf gibt es die Figuren nur als Aufträge: Gezeichnet werden sie hier, an ihrem neuen Ort */
+const NUR_AUFTRAG = { figuren: { modelle: new Proxy({}, { get: () => true }), hole() {} } };
+const TIERE = {
+  cattle: ['rind', '#9a7650'],
+  goat: ['ziege', '#7d6a52'],
+  ram: ['widder', '#e6dcc6'],
+  sheep: ['schaf', '#efe6d2'],
+  bikkurim: ['rind_bikkurim', '#8d6a48'],
+};
+const INSTRUMENTE = ['kinor', 'kinor', 'nevel', 'kinor', 'kinor', 'nevel', 'kinor', 'kinor', 'kinor', 'nevel', 'kinor', 'kinor']; // prettier-ignore
+
+export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
+  const gruppe = new THREE.Group(),
+    drinnen = new THREE.Group(),
+    [ox, oh, oy] = ursprung;
+  drinnen.position.set(...ursprung);
+  gruppe.add(drinnen);
+  const figuren = new Figuren(drinnen),
+    netz = new Netz(drinnen),
+    fest = new Netz(drinnen),
+    feuer = new Feuer(gruppe),
+    umwelt = spiegel(maler);
+  for (const l of feuer.lichter) gruppe.remove(l);
+  const fleck = new THREE.InstancedMesh(
+    new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2),
+    new THREE.MeshBasicMaterial({ map: schattenfleck(), transparent: true, depthWrite: false }),
+    VIELE,
+  );
+  fleck.frustumCulled = false;
+  fleck.count = 0;
+  drinnen.add(fleck);
+
+  let O, // der Dienst aus opfer.js
+    d, // sein Stand
+    ruht = 0, // so lange wartet man schon; das Volk geht weiter
+    letzte = null,
+    folge = null; // wo der Dienende beim letzten Bild stand
+
+  // ---------- Was feststeht ----------
+  /** Der Altar mit seinem Feuer, die Tische westlich der Rampe, der Ulam und im äußeren Hof die Leuchter */
+  function baueFestes() {
+    const m = new Mesh3D();
+    holzstoss(m, MAARACHA.gross, 4, LAGE);
+    holzstoss(m, MAARACHA.klein, 2, LAGE);
+    tisch(m, -13.5, 31.5, hi, 4, 2, 2, FARBE.marmor, MARMOR);
+    tisch(m, -13.5, 36.5, hi, 4, 2, 2, FARBE.silber, SILBER);
+    tisch(m, -61, -5, hu, 3, 1.6, 2, FARBE.marmor, MARMOR);
+    tisch(m, -61, 8, hu, 3, 1.6, 2, FARBE.gold, GOLDM);
+    // Zwölf Hähne (Joma 3:10)
+    for (let i = 0; i < 12; i++) {
+      const a = ((i + 0.5) * PI) / 6;
+      m.beam([KIJOR[0] + sin(a) * 1.5, hi + 2.3, KIJOR[1] + cos(a) * 1.5], [KIJOR[0] + sin(a) * 2, hi + 2.16, KIJOR[1] + cos(a) * 2], 0.07, '#b98a4a', 8, BRONZE); // prettier-ignore
+    }
+    // Zwei silberne Schalen am südwestlichen Horn, westlich das Wasser, östlich der Wein (Sukka 4:9)
+    for (const { x, y } of [SCHALEN.wasser, SCHALEN.wein]) {
+      const [a, b, h] = [x - 149, y - 76.5, oben];
+      m.cylinder(a, b, h, 0.16, 0.12, FARBE.silber, 14, 0.12, SILBER);
+      m.cylinder(a, b, h + 0.12, 0.14, 0.24, FARBE.silber, 18, 0.31, SILBER);
+      m.ellipsoid(a, b, h + 0.345, 0.25, 0.25, 0.012, '#6f7478', 14, 3);
+      m.box(a - 0.05, b + 0.26, h + 0.1, 0.1, 0.12, 0.07, FARBE.silber, SILBER);
+    }
+    if (O.id === 'beit-haschoewa') for (const p of LEUCHTER) leuchter(m, p, O.schritte[0].ort);
+    fest.setze(m.finish().vertices.slice(0, m.count * 10));
+  }
+
+  // ---------- Ein Augenblick des Tages ----------
+  /** Die Sekunde des Tages, in der man steht, und ob alle auf einen warten */
+  function augenblick() {
+    const { z, schritt: s } = d;
+    if (z.phase === 'da') return [s.zeit.halt, true];
+    return z.s < s.dauer ? [s.zeit.halt + z.s, false] : [s.zeit.ende - 0.02, true];
+  }
+  function rechne(gang) {
+    const s = d.schritt,
+      [t, steht] = gang ? [s.zeit.halt, true] : augenblick(),
+      m = new Mesh3D(),
+      alt = DREI.renderer,
+      bild = steht ? ruht : 0;
+    const steh = (id, x, y, { role = 'priest', z = standhoehe(x, y), k = 1.13, bewegt = false, ...rest } = {}) =>
+      human3(m, { id, role, barfuss: true, ...rest }, x, y, z, { moving: bewegt, working: !!rest.clip && rest.clip !== 'Idle' }, k, t + bild, rest.clip === 'Sit'); // prettier-ignore
+    const tier = (was, id, x, y, dreh, geht = false, z = standhoehe(x, y), { k = 1, ...lage } = {}) => {
+      const [modell, gewand] = TIERE[was];
+      tier3(m, modell, x, y, z, k, { gewand, id: 200 + id, dreh, clip: geht ? 'Walk' : 'Idle', ...lage });
+    };
+    Object.assign(PLATZ, { id: s.roh.wer, stand: null, steht, versatz: bild });
+    DREI.renderer = NUR_AUFTRAG;
+    let stand;
+    try {
+      baueTageslauf(
+        { m, steh, tier, instrumente: INSTRUMENTE, chalil: false, kammern: 'mischna', feier: false },
+        { iso: O.iso, h: t / 3600, speed: TAG },
+        O.liste,
+      );
+      zeigeGeraete(m, { zeit: t + bild, ich: { ...PLATZ.stand, modell: 'kohen' } });
+      stand = PLATZ.stand;
+    } finally {
+      DREI.renderer = alt;
+      Object.assign(PLATZ, { id: null, stand: null, steht: false, versatz: 0 });
+    }
+    stand ??= letzte?.stand;
+    return { m, stand, ort: ortJetzt(s, t - s.zeit.halt, stand), steht };
+  }
+
+  // ---------- Rücken ----------
+  const vonHier = (L, x, y) => hypot(x - L.ich[0], y - L.ich[1]);
+  /** Figuren an ihrem neuen Ort; wer dort keinen Platz hat, fehlt */
+  function rueckeFiguren(L) {
+    const aus = [],
+      dort = rueck(L.ort, ...L.ich, 0);
+    for (const a of L.m.agenten ?? []) {
+      const o = ortFuer(L.ort, L.ich, a.x, a.y, a.z);
+      if (!o) continue;
+      const [x, y, z] = stelle(o, a.x, a.y, a.z),
+        eng = L.ort.fern || o === L.ort ? null : versperrt(x, y, 0.2);
+      if (hypot(x - dort[0], y - dort[1]) > WEIT || (eng && eng !== 'dienst' && eng !== 'altar')) continue;
+      // Wer genau da steht, wo man selbst steht, fehlt
+      if (!a.gleich && hypot(a.x - L.ich[0], a.y - L.ich[1]) < 0.95) continue;
+      aus.push({ ...a, x, y, z, dreh: (a.dreh ?? 0) + drehung(o) });
+    }
+    return aus;
+  }
+  /** Dreiecke an ihrem neuen Ort. Ein Ding bleibt beisammen, weil nahe Dreiecke denselben Ort haben. */
+  function rueckeDinge(L) {
+    const v = L.m.finish().vertices,
+      n = L.m.count * 10,
+      aus = new Float32Array(n);
+    let k = 0;
+    for (let i = 0; i + 29 < n; i += 30) {
+      const x = (v[i] + v[i + 10] + v[i + 20]) / 3,
+        h = (v[i + 1] + v[i + 11] + v[i + 21]) / 3,
+        y = (v[i + 2] + v[i + 12] + v[i + 22]) / 3;
+      const o = ortFuer(L.ort, L.ich, x, y, h);
+      if (!o) continue;
+      const w = drehung(o),
+        [c, s] = [cos(w), sin(w)];
+      for (let j = i; j < i + 30; j += 10) {
+        const p = rueck(o, v[j], v[j + 2], v[j + 1]);
+        aus[k] = p[0];
+        aus[k + 1] = p[2];
+        aus[k + 2] = p[1];
+        aus[k + 3] = v[j + 3] * c + v[j + 5] * s;
+        aus[k + 4] = v[j + 4];
+        aus[k + 5] = v[j + 5] * c - v[j + 3] * s;
+        for (let q = 6; q < 10; q++) aus[k + q] = v[j + q];
+        k += 10;
+      }
+    }
+    return aus.slice(0, k);
+  }
+
+  // ---------- Man selbst ----------
+  /** Wo man im Tageslauf steht und wohin man sieht; wie in oberflaechen/erleben/tamid.js */
+  function ich(L) {
+    const { roh, platz } = d.schritt,
+      { ort } = L,
+      { stand } = L,
+      tut = d.z.phase !== 'da';
+    if (ort.zug && stand) return { x: stand.x, y: stand.y, z: stand.z };
+    if (!stand || !tut || !stand.geht) {
+      // Am Platz steht man so nah, wie es die Handlung braucht
+      if (!stand || roh.platz || roh.nah || !tut) return { x: platz[0], y: platz[1], z: platz[2] };
+    }
+    return { x: stand.x, y: stand.y, z: stand.z };
+  }
+  function haende(L, geher, gang, zeit) {
+    const { z, schritt: s } = d,
+      tut = !gang && (z.phase === 'tut' || (z.phase === 'getan' && z.s < s.dauer + 0.6));
+    if (!L.stand || (gang && gang.s / (gang.lang || 1) < 0.5)) return;
+    const p = [geher.x - ox, geher.y - oy, geher.fest - oh],
+      [x, y, h] = rueckwaerts(L.ort, ...p);
+    zeichneHaende(L.m, {
+      kamera: { auge: [x, h + AUGE, y], d: PI - geher.w - drehung(L.ort), neige: geher.neigung },
+      schritt: s.roh,
+      stand: { ...L.stand, x, y, z: h, geht: !!gang || (L.stand.geht && !L.steht) },
+      tut,
+      s: tut ? z.s : -1,
+      zeit,
+    });
+  }
+
+  const kegel = new THREE.Frustum(),
+    produkt = new THREE.Matrix4(),
+    kugel = new THREE.Sphere(),
+    lage = new THREE.Matrix4();
+  let gezaehlt = { figuren: 0 },
+    zuletzt = 0;
+  const bau = {
+    gruppe,
+    get art() {
+      return 'opfer-' + O.id;
+    },
+    get dienst() {
+      return d;
+    },
+    /** Einen anderen Dienst aufschlagen: »opfer-<Kennung>« */
+    waehle(name) {
+      const id = name.slice(6);
+      if (O?.id === id) return;
+      O = opferdienst(id);
+      d = erzeugeDienst(O.schritte);
+      letzte = folge = null;
+      baueFestes();
+    },
+    get an() {
+      return gruppe.visible;
+    },
+    set an(ja) {
+      gruppe.visible = !!ja;
+      welt.environment = ja ? umwelt.texture : null;
+      welt.environmentIntensity = 0.55;
+    },
+    gezaehlt: () => gezaehlt,
+    tu() {
+      d.tu();
+      folge = null;
+      if (ruhig && d.z.phase === 'tut') Object.assign(d.z, { phase: 'getan', s: d.schritt.dauer + 2 });
+    },
+    /** Wer bei einer Handlung geht, geht mit: stellt geher dorthin, wo der Dienende im Tageslauf ist */
+    folge(geher, gang) {
+      const { z, schritt: s } = d;
+      if (gang || z.phase !== 'tut' || geher.fest == null) return;
+      const L = (letzte = { ...rechne(false), fuer: z.s }),
+        p = ich(L),
+        [x, y, h] = stelle(L.ort, p.x, p.y, p.z),
+        { roh } = s,
+        geht = L.stand?.geht,
+        blickt = roh.dann && z.s > roh.dann.ab ? roh.dann.schau : (L.ort.blick ?? roh.blick ?? roh.schau),
+        // Im Gehen sieht man, wohin man geht, sonst auf das, was man tut
+        ziel = blickt && (!geht || roh.blickt) ? rueck(L.ort, ...blickt) : null,
+        w = ziel ? atan2(ziel[0] - x, y - ziel[1]) : PI - (L.stand?.d ?? 0) - drehung(L.ort),
+        neigung = roh.neige ?? (ziel ? max(-1.2, min(0.6, atan2(ziel[2] - h - AUGE, hypot(ziel[0] - x, ziel[1] - y)))) : -0.06); // prettier-ignore
+      folge ??= { w: geher.w, neigung: geher.neigung };
+      // Nur die Änderung der Richtung kommt dazu: Wer sich selbst umsieht, behält seinen Blick
+      const k = 0.12,
+        dw = atan2(sin(w - folge.w), cos(w - folge.w)) * k,
+        dn = (neigung - folge.neigung) * k;
+      folge.w += dw;
+      folge.neigung += dn;
+      geher.w += dw;
+      geher.neigung += dn;
+      const weit = hypot(ox + x - geher.x, oy + y - geher.y),
+        nach = geht || weit < 0.02 ? 1 : 0.15;
+      geher.x += (ox + x - geher.x) * nach;
+      geher.y += (oy + y - geher.y) * nach;
+      geher.fest += (oh + h - geher.fest) * nach;
+    },
+    zeichne({ zeit, geher, gang, kamera, hoehe, nacht }) {
+      uhr.value = zeit;
+      ruht += max(0, min(0.25, zeit - zuletzt));
+      zuletzt = zeit;
+      const s = d.schritt,
+        L = letzte?.fuer === d.z.s && d.z.phase === 'tut' && !gang ? letzte : rechne(gang);
+      letzte = L;
+      const p = ich(L);
+      L.ich = [p.x, p.y];
+      if (geher.fest != null) haende(L, geher, gang, zeit);
+      netz.setze(rueckeDinge(L));
+      const liste = rueckeFiguren(L).slice(0, VIELE);
+
+      kamera.updateMatrixWorld();
+      kegel.setFromProjectionMatrix(produkt.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse));
+      const auge = kamera.position,
+        pixel = (kamera.projectionMatrix.elements[5] * hoehe) / 2;
+      figuren.setze(liste, zeit, {
+        sichtbar: (x, h, y, r) => (kugel.center.set(x + ox, h + oh, y + oy), (kugel.radius = r), kegel.intersectsSphere(kugel)), // prettier-ignore
+        groesse: (x, h, y, hoch) => (hoch * pixel) / max(0.1, hypot(x + ox - auge.x, h + oh - auge.y, y + oy - auge.z)),
+        wirft: () => false,
+      }, { nah: 190, ab: 60, genau: 8 }); // prettier-ignore
+      let n = 0;
+      for (const a of liste) {
+        if (a.clip === 'Hang' || a.roll) continue;
+        if (!figuren.modelle[a.modell]) continue; // wird noch geladen
+        const r = (a.gleich ? 1 : 0.72) * a.k;
+        fleck.setMatrixAt(n++, lage.makeScale(r, 1, r).setPosition(a.x, a.z + 0.04, a.y));
+      }
+      fleck.count = n;
+      fleck.instanceMatrix.needsUpdate = true;
+      drinnen.traverse((o) => o.isMesh && (o.castShadow = false));
+      gezaehlt = { figuren: liste.length, modelle: Object.keys(figuren.modelle).length, ecken: L.m.count };
+
+      // ---------- Feuer, Lampen, Rauch ----------
+      const F = (x, y, h, breite, hoch) => ({ x: ox + x, y: oy + y, z: oh + oben + h, breite, hoehe: hoch });
+      const flammen = [F(7.5, -2, 2.4, 6.4, 6.4), F(5.2, -3.9, 2.2, 3.8, 4.6), F(10, 0.5, 2.1, 3.8, 4), F(-7.7, 9.7, 1.2, 2.3, 2.5)], // prettier-ignore
+        rauch = [F(7.5, -2, 5.4, 16, 90)],
+        dazu = (von, nach) => {
+          for (const f of von ?? []) {
+            const o = ortFuer(L.ort, L.ich, f.x, f.y, f.z);
+            if (!o) continue;
+            const [x, y, h] = rueck(o, f.x, f.y, f.z);
+            nach.push({ ...f, x: ox + x, y: oy + y, z: oh + h });
+          }
+        };
+      dazu(L.m.flammen, flammen);
+      dazu(L.m.rauch, rauch);
+      if (s.ort.hier[2].startsWith('Jecheskel 41:2')) {
+        const M = INNEN.menora;
+        for (const l of brennen(s.id, d.z)) flammen.push({ x: ox + M.x, y: oy + M.y + l * 0.42, z: oh + hu + M.hoch - 0.02, breite: 0.16, hoehe: 0.4 }); // prettier-ignore
+      }
+      feuer.setze(flammen, rauch, nacht ? 1 : 0, [auge.x, auge.z, auge.y], zeit);
+    },
+    entferne() {
+      bau.an = false;
+      welt.remove(gruppe);
+      gruppe.traverse((o) => o.isMesh && o.geometry.dispose());
+      fleck.dispose();
+      fleck.material.map.dispose();
+      fleck.material.dispose();
+      umwelt.dispose();
+    },
+  };
+  bau.waehle(art);
+  await Promise.all([figuren.lade(), geladen()]);
+  welt.add(gruppe);
+  return bau;
+}
+/** Welche Lampen der Menora brennen, −3 … 3: am Abend werden es alle, am Tag die westliche (Tamid 3:9; 6:1) */
+function brennen(id, { phase, s }) {
+  const alle = [-3, -2, -1, 0, 1, 2, 3];
+  if (id === 'lampen-abend')
+    return phase === 'da' ? [] : alle.slice(0, phase === 'getan' ? 7 : min(7, Math.ceil(s / 2.8)));
+  return id === 'hinausgehen-abend' ? alle : [0];
+}
+function tisch(m, x, y, z, w, t, h, farbe, stoff) {
+  m.box(x, y, z + h - 0.3, w, t, 0.3, farbe, stoff);
+  for (const a of [0.15, w - 0.45]) for (const b of [0.15, t - 0.45]) m.box(x + a, y + b, z, 0.3, 0.3, h - 0.3, farbe, stoff); // prettier-ignore
+}
+/** Ein goldener Leuchter, fünfzig Ellen hoch, mit vier Schalen und vier Leitern (Sukka 5:2); gebaut wie in mikdash/bau.js */
+function leuchter(m, [lx, ly], ort) {
+  const [x, y, z] = rueck(ort, lx, ly, HOEHE.nashim),
+    gold = FARBE.gold;
+  m.cylinder(x, y, z, 1.4, 1, gold, 14, 0.7, GOLDM);
+  m.cylinder(x, y, z, 0.45, 50, gold, 12, 0.32, GOLDM);
+  for (let i = 0; i < 4; i++) {
+    const a = leiterwinkel(i),
+      [c, s] = [cos(a), sin(a)];
+    m.beam([x, z + 47, y], [x + c * 3.2, z + 49.5, y + s * 3.2], 0.2, gold, 7, GOLDM);
+    m.cylinder(x + c * 3.2, y + s * 3.2, z + 49.4, 0.5, 1, gold, 14, 1.2, GOLDM);
+    m.cylinder(x + c * 3.2, y + s * 3.2, z + 50.4, 1.06, 0.01, '#4a3510', 14, 1.06);
+    const P = (q, u) => {
+      const r = LEITER.unten - (LEITER.unten - LEITER.oben) * u;
+      return [x + c * r - s * q, z + LEITER.hoch * u, y + s * r + c * q];
+    };
+    for (const q of [-0.5, 0.5]) m.beam(P(q, 0), P(q, 1), 0.09, FARBE.zeder, 5, HOLZ);
+    for (let k = 0; k < LEITER.sprossen; k++) m.beam(P(-0.5, (k + 0.5) / LEITER.sprossen), P(0.5, (k + 0.5) / LEITER.sprossen), 0.06, FARBE.zeder, 5, HOLZ); // prettier-ignore
+  }
+}

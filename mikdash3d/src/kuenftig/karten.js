@@ -11,6 +11,7 @@ import { BAHNBLICKE } from './bahnkarten.js';
 import { WEGBLICKE } from './landwegkarten.js';
 import { BROTBLICKE } from './brotekarten.js';
 import { DIENSTBLICKE } from './dienstkarten.js';
+import { OPFERBLICKE } from './opferliste.js';
 import { RUTEBLICKE } from './rutekarten.js';
 import { nachWelt } from './jecheskel.js';
 import { SAALBLICKE } from './saalkarten.js';
@@ -624,6 +625,7 @@ export const BLICKE = [
     ],
   },
   ...DIENSTBLICKE,
+  ...OPFERBLICKE,
   ...BROTBLICKE,
   ...RUTEBLICKE,
   {
