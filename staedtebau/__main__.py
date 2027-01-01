@@ -3,6 +3,7 @@
   python -m staedtebau runde [-n 1]                Simulation um n Jahre fortschreiben
   python -m staedtebau land                        Relief des ganzen Landes für die 3D-Karte
   python -m staedtebau bahn                        Bahn zwischen den Hauptstädten, Gelände daneben, Sonnenfelder
+  python -m staedtebau wege                        Straßen und Wanderwege durch das Land, Gelände daneben
 """
 import argparse
 import datetime as dt
@@ -87,6 +88,7 @@ def main() -> int:
     b.add_argument("--ohne-osm", action="store_true")
     sub.add_parser("land")
     sub.add_parser("bahn")
+    sub.add_parser("wege")
     args = ap.parse_args()
     w = args.wurzel
     if args.cmd == "land":
@@ -96,6 +98,10 @@ def main() -> int:
     if args.cmd == "bahn":
         from . import bahn
         bahn.schreiben(w)
+        return 0
+    if args.cmd == "wege":
+        from . import wege
+        wege.schreiben(w)
         return 0
     welt = json.loads(_welt_pfad(w).read_text("utf-8")) if _welt_pfad(w).exists() else {"jahr": 0}
     if args.cmd == "runde":
