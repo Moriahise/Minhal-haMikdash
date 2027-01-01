@@ -17,6 +17,7 @@ const MISCHNA = {
   'Avodah Zarah': ['Awoda Sara', 'Avoda Zara'],
   Beitzah: ['Beiza'],
   Eruvin: ['Eruvin'],
+  Gittin: ['Gittin'],
   Ketubot: ['Ketubot'],
   'Bava Kamma': ['Bawa Kama', 'Bawa Kamma'],
   Kiddushin: ['Kidduschin'],
@@ -78,6 +79,7 @@ const TANACH = {
 const BARAITA = {
   'Tosefta Arakhin': ['Tosefta Arachin'],
   'Tosefta Berakhot': ['Tosefta Berachot'],
+  'Tosefta Megillah': ['Tosefta Megilla'],
   'Tosefta Menachot': ['Tosefta Menachot'],
   'Tosefta Pesachim': ['Tosefta Pessachim'],
   'Tosefta Sukkah': ['Tosefta Sukka'],
@@ -88,6 +90,7 @@ const BARAITA = {
   // des Tosafot Jom Tow, nach Abschnitten gezählt
   'The Third Beit HaMikdash': ['Zurat Beit HaMikdasch'],
   'Tractate Semachot': ['Semachot'],
+  'Tractate Soferim': ['Soferim'],
   'Pirkei Avot': ['Awot'],
   'Vayikra Rabbah': ['Wajikra Rabba'],
   'Sefer HaChinukh': ['Sefer HaChinuch'], // nach Geboten gezählt

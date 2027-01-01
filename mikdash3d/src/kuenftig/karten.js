@@ -11,6 +11,8 @@ import { BAHNBLICKE } from './bahnkarten.js';
 import { WEGBLICKE } from './landwegkarten.js';
 import { RUTEBLICKE } from './rutekarten.js';
 import { nachWelt } from './jecheskel.js';
+import { SAALBLICKE } from './saalkarten.js';
+import { IN_JERUSALEM } from './saal.js';
 import { LANDORTE, ACHSE, KOHENSPALTEN, ORTE, STAETTE, UEBERGANG, VERSATZ } from './hebe.js';
 
 export const STUFE = {
@@ -131,6 +133,7 @@ export const BLICKE = [
     he: 'שְׁכוּנָה',
     unterzeile: 'Ringe und Achsen der Blaupause',
     ort: von(FELD, FELD, 2700, 18, 52),
+    wege: [['Zur Synagoge', 'synagoge']],
     punkte: [
       [
         'vorgabe',
@@ -138,6 +141,22 @@ export const BLICKE = [
       ],
       ['weise', 'Die Synagoge überragt alle Häuser. Ihre Türen sind im Osten.', 'Rambam Tefilla 11:2'],
       ['annahme', 'Außen wird das Viertel eckig, damit die Viertel aneinanderpassen.'],
+    ],
+  },
+  {
+    id: 'synagoge',
+    gruppe: 'Jerusalem',
+    name: 'Synagoge im Viertel',
+    he: 'בֵּית הַכְּנֶסֶת',
+    unterzeile: 'Das höchste Haus, das Tor im Osten',
+    zuFuss: 'Vor der Synagoge',
+    ort: { x: IN_JERUSALEM[0], y: IN_JERUSALEM[1], h: 14, d: 210, az: -0.9, el: 0.36 },
+    fuss: { x: IN_JERUSALEM[0] + 52, y: IN_JERUSALEM[1] + 6, w: -1.66, neigung: 0.16 },
+    wege: [['Hinein in die Synagoge', 'saal-tor@jerusalem']],
+    punkte: [
+      ['weise', 'Die Synagoge überragt alle Häuser. Ihre Türen sind im Osten.', 'Rambam Tefilla 11:2'],
+      ['weise', 'Der Aron steht im Norden, denn dort liegt in unserem Modell das Haus.', 'Berachot 30a'],
+      ['weise', 'Wo zehn aus Jisrael wohnen, richtet man ein Haus für das Gebet ein.', 'Rambam Tefilla 11:1'],
     ],
   },
   {
@@ -653,19 +672,21 @@ export const BLICKE = [
   },
   ...STROMBLICKE,
   ...WESTBLICKE,
+  ...SAALBLICKE,
   ...STADTBLICKE,
   ...LANDBLICKE,
   ...BAHNBLICKE,
   ...WEGBLICKE,
 ];
 // Was in Stadt und Hebe einen Platz zum Stehen hat, ist auch ein Reiseziel. Der Übergang der roten Kuh ist kein Weg für alle.
+// Die Synagoge steht in jedem Viertel gleich um die Ecke; dorthin führt der Knopf im Viertel.
 for (const { id, gruppe, name, fuss, stadt, gehen } of BLICKE)
   if (
     fuss &&
     !stadt &&
     !gehen &&
     typeof fuss !== 'function' &&
-    !['uebergang', 'oelberg', 'berg', 'schiloach'].includes(id)
+    !['uebergang', 'oelberg', 'berg', 'schiloach', 'synagoge'].includes(id)
   )
     dazu({ id, gruppe, name, blick: id, fuss: [fuss.x, fuss.y, fuss.w] });
 export const FUSS = {

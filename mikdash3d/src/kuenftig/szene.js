@@ -19,6 +19,7 @@ import { baueLand, ladeLand } from './landbild.js';
 import * as ORT from './ort.js';
 import { baueOrt, ladeOrt } from './ortwelt.js';
 import { baueBahn, ladeBahn } from './bahnbau.js';
+import { baueSaal, lageVon } from './saalbau.js';
 import { HUEFTE, reicht, wassertiefe } from './fluss.js';
 import {
   baueMuendung,
@@ -1360,6 +1361,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   };
   // Die Stadt der Blaupause, die gerade steht; grund = Boden der Welt, in der man ist
   let hier = null,
+    maserung = null, // Holz im Saal der Synagoge
     grund = boden;
   const unterwegs = [...Object.values(wagen), kleid, kopf, himmel, sonne, sonne.target, umlicht];
   function zieheUm(welt) {
@@ -1543,14 +1545,15 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
 
   // Auf den Bildern des Auftraggebers steht die Sonne tief: in Massada über dem Salzmeer im Osten, bei Jericho im Westen
   const TIEF = { terrassen: [2500, 1250, -700], palmen: [-2300, 1250, 1300] };
-  const tief = () => stand.welt === 'ort' && !stand.nacht && TIEF[hier.ort.art];
+  const tief = () => stand.welt === 'ort' && !stand.nacht && TIEF[hier.ort.art],
+    imSaal = () => stand.welt === 'ort' && hier.ort.art === 'saal';
   // Was durch Tor und Fenster hereinfällt und von den Wänden zurückkommt; draußen aus
   const widerschein = new THREE.DirectionalLight('#ffe6bd', 0);
   stadt.add(widerschein, widerschein.target);
   let [helligkeit, auge] = [0.95, 0]; // auge: 1 = ans Dämmerlicht im Haus gewöhnt
   /** Unter Dach gewöhnt sich das Auge an weniger Licht */
   function gewoehne() {
-    const drin = stand.zuFuss && geher.fest != null && HAUSMASSE.unterDach(...HAUSMASSE.nachHaus(geher.x, geher.y), geher.fest - HEBE.GIPFEL), // prettier-ignore
+    const drin = stand.welt === 'stadt' && stand.zuFuss && geher.fest != null && HAUSMASSE.unterDach(...HAUSMASSE.nachHaus(geher.x, geher.y), geher.fest - HEBE.GIPFEL), // prettier-ignore
       neu = ruhig || !gang ? +drin : auge + (drin - auge) * min(1, schrittzeit * 3);
     if (abs(neu - auge) > 0.01) offen = true;
     auge = neu;
@@ -1579,6 +1582,15 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     for (const w of waende) w.emissiveIntensity = n ? 0.85 : warm ? 0.22 : 0;
     lampenstoff.color.set(n ? '#ffd890' : '#f4efdf');
     helligkeit = n ? 1.05 : 0.95;
+    if (imSaal()) {
+      // Im Saal kommt das Licht durch die Fenster, von den Wänden zurück und von den Leuchtern
+      sonne.intensity = n ? 0.2 : 3.5;
+      umlicht.intensity = n ? 0.32 : 0.95;
+      umlicht.color.set(n ? '#8f9cc4' : '#e9eef2');
+      umlicht.groundColor.set(n ? '#54452f' : '#d9c296');
+      helligkeit = n ? 1.1 : 1.06;
+    }
+    sonne.shadow.normalBias = imSaal() ? 0.07 : 0.6;
     lichtneu = true;
   }
   function stelleKamera() {
@@ -1614,7 +1626,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     return [blick.x, blick.y, kamera.position.y - grund(blick.x, blick.y)];
   }
   function schattenwurf(x, y, hoch) {
-    const weit = stand.zuFuss ? 260 : min(1800, max(200, blick.d * 0.75));
+    const saal = imSaal();
+    if (saal) [x, y] = [0, 0];
+    const weit = saal ? hier.ort.weit : stand.zuFuss ? 260 : min(1800, max(200, blick.d * 0.75));
     sonne.castShadow = hoch < 2600;
     // Fliegt die Landschaft vorüber, bleiben die Schatten zurück
     if (((stand.welt === 'ort' && hier.eilt) || reise.eile > 260) && schatten[2]) return;
@@ -1623,7 +1637,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     lichtneu = false;
     // Vormittag: Die Sonne steht im Südosten.
     const h = grund(x, y),
-      [sx, sh, sy] = tief() || [1500, 2200, 1300];
+      [sx, sh, sy] = saal ? hier.ort.sonne : tief() || [1500, 2200, 1300];
     sonne.position.set(x + sx, h + sh, y + sy);
     sonne.target.position.set(x, h, y);
     const k = sonne.shadow.camera;
@@ -1824,7 +1838,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     const [mx, my, hoch] = mitte(),
       belebt = stand.welt !== 'land' && hoch < 1700 && !document.hidden;
     // An einem Halt im Haus steht alles still: Gezeichnet wird nur, wenn sich der Blick ändert. Das schont das Gerät.
-    if (!offen && (!belebt || (stand.zuFuss && geher.fest != null))) return;
+    if (!offen && (!belebt || (stand.zuFuss && geher.fest != null && !imSaal()))) return;
     zeit += dt;
     schrittzeit = min(0.5, takt);
     offen = false;
@@ -1881,7 +1895,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   function wetter() {
     himmelton.set(stand.nacht ? '#26365c' : '#9cc3dc');
     sonnenseite.copy(sonne.position).sub(sonne.target.position).normalize();
-    return { schabbat: stand.schabbat, zuFuss: stand.zuFuss, himmel: himmelton, licht: stand.nacht ? 0.34 : 1, sonne: sonnenseite }; // prettier-ignore
+    return { schabbat: stand.schabbat, nacht: stand.nacht, zuFuss: stand.zuFuss, himmel: himmelton, licht: stand.nacht ? 0.34 : 1, sonne: sonnenseite }; // prettier-ignore
   }
   function miss() {
     [breite, hoehe] = [canvas.clientWidth || 1, canvas.clientHeight || 1];
@@ -1943,6 +1957,14 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     },
     /** Für die Prüfung: gespannte Schnüre und ob man noch unterwegs ist */
     rute: () => ({ schnuere: schnuere.children.map((g) => g.userData.lang), geht: !!gang, h: geher.fest }),
+    /** Neu zeichnen, auch wenn sonst alles still steht */
+    regt() {
+      offen = true;
+    },
+    /** Der Saal der Synagoge, wenn er gebaut ist, siehe saalbau.js */
+    get saal() {
+      return hier?.lesung ? hier : null;
+    },
     /** Unterwegs in der Hebe oder im Land, siehe reise.js */
     get reise() {
       return reise;
@@ -1993,7 +2015,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     async lade(id) {
       const nr = ++ladung;
       if (hier?.ort.id === id) return hier.ort;
-      const ort = await (id === 'muendung' ? ladeMuendung() : id === 'bahn' ? ladeBahn() : ladeOrt(id));
+      const saal = id.startsWith('saal:') && lageVon(id.slice(5)),
+        ort = saal ? null : await (id === 'muendung' ? ladeMuendung() : id === 'bahn' ? ladeBahn() : ladeOrt(id));
       // Wer inzwischen eine andere Stadt gewählt hat, bekommt nur diese
       if (!laeuft || nr !== ladung || hier?.ort.id === id) return hier?.ort.id === id ? hier.ort : ort;
       if (stand.welt === 'ort') {
@@ -2002,6 +2025,12 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         zieheUm('stadt');
       }
       hier?.entferne();
+      if (saal) {
+        hier = baueSaal(saal, { stoff: (o) => new THREE.MeshLambertMaterial({ vertexColors: true, ...o }), waende, holztextur: (maserung ??= ladeTextur('holz_farbe')), kamera, geher, klein, ruhig }); // prettier-ignore
+        hier.neues = () => aussen.lesung?.();
+        ortwelt.add(hier.gruppe);
+        return hier.ort;
+      }
       const pflanzen = (art, stufe) => formVon(art, stufe).map((g, i) => [g, i ? laub(art) : holz]);
       if (id === 'bahn') {
         hier = baueBahn(ort, { stoff, krume: ladeTextur('boden_farbe'), pflanzen, klein, ruhig });

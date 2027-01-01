@@ -2,7 +2,8 @@
 // (Browser). Aufruf: npm run dev (Port 5199) in einem Fenster, dann: npm run test:kuenftig. NUR=rechnen lässt den Browser weg,
 // NUR=staedte prüft im Browser nur die Städte und die Karte des Landes, NUR=karte nur die Karte, NUR=strom nur den Strom,
 // NUR=reise nur Bahn, Bus, Wagen, Rad und Wege, NUR=bahn nur die Bahn zwischen den Hauptstädten, NUR=wege nur Straßen und Pfade
-// im ganzen Land, NUR=stadt nur Jerusalem und die Hebe, NUR=rute nur den Rundgang mit der Messrute durch das Haus.
+// im ganzen Land, NUR=stadt nur Jerusalem und die Hebe, NUR=rute nur den Rundgang mit der Messrute durch das Haus,
+// NUR=saal nur die Synagoge von innen.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -25,6 +26,9 @@ import { blickImOrt, punkteAusPlan } from '../src/kuenftig/ortkarten.js';
 import { zerlege } from '../src/daten/quellenangabe.js';
 import * as J from '../src/kuenftig/jecheskel.js';
 import * as HB from '../src/kuenftig/hausbau.js';
+import * as S from '../src/kuenftig/saal.js';
+import { SAALBLICKE } from '../src/kuenftig/saalkarten.js';
+import { ABSATZ, TERUMA } from '../src/kuenftig/teruma.js';
 
 const fehler = [];
 const pruefe = (ok, text) => (ok ? console.log('ok   ', text) : (fehler.push(text), console.log('FEHLT', text)));
@@ -897,8 +901,85 @@ for (const { id, name } of L.STAEDTE) {
   pruefe(ids.length > 8 && ids.every((id) => ort(id.split(':')[1]) && MITTEL[id.split(':')[2]]), `${ids.length} Knöpfe in den Karten führen auf eine Reise`); // prettier-ignore
 }
 
+// ---------- Die Synagoge von innen ----------
+{
+  const { SITZE, AELTESTE, SAAL } = S,
+    orte = ['jerusalem', ...L.STAEDTE.map((s) => s.id)].map(S.lageVon);
+  pruefe(SAAL.x * 2 + 4 === P.SYNAGOGE.b && SAAL.y * 2 + 4 === P.SYNAGOGE.t && SAAL.laterne.h < P.SYNAGOGE.h, 'Synagoge: innen nicht größer als außen'); // prettier-ignore
+  const beide = [...SITZE, ...AELTESTE],
+    eng = beide.filter((a, i) => beide.some((b, j) => j > i && abs(a.x - b.x) < 1.9 && abs(a.y - b.y) < 1.9));
+  pruefe(SITZE.length === 71 && !eng.length && beide.every((p) => abs(p.x) < SAAL.x - 1 && abs(p.y) < SAAL.y - 1), '71 Sitze wie in Alexandria (Sukka 51b), keiner im anderen'); // prettier-ignore
+  pruefe(hypot(S.BIMA.pult.y, 0) < 2 && SITZE.some((p) => p.y < -5) && SITZE.some((p) => p.y > 5), 'die Bima steht in der Mitte (Rambam Tefilla 11:3)'); // prettier-ignore
+  pruefe(S.FENSTER.length === 12, 'zwölf Fenster (Orach Chajim 90:4)');
+  const L0 = S.erzeugeLesung(),
+    da = S.leute(L0, 0);
+  pruefe(da.filter((p) => p.y < -20 && !p.oben).every((p) => abs(p.w - Math.PI / 2) < 0.1) && da.filter((p) => !p.oben && p.y > -16 && p.x > -16).every((p) => abs(p.w + Math.PI / 2) < 0.1), 'die Ältesten blicken zum Volk, das Volk zum Aron (Rambam Tefilla 11:4)'); // prettier-ignore
+  // Wege: Jeder Halt ist von jedem aus zu erreichen, ohne durch Stühle, Säulen oder Geländer zu gehen
+  const fehlt = [];
+  for (const lage of [orte[0], orte[1]])
+    for (const a of SAALBLICKE)
+      for (const b of SAALBLICKE) {
+        const [von, nach] = [a, b].map((q) => q.saal(lage).punkt);
+        if (von === nach) continue;
+        const [x, y, h] = S.ort(von),
+          fest = a.fest ? h : null,
+          weg = S.route(x, y, fest, nach);
+        if (!weg) {
+          fehlt.push(`${von} → ${nach}`);
+          continue;
+        }
+        for (let i = 1; i < weg.length; i++) {
+          const [p, q] = [weg[i - 1], weg[i]],
+            n = Math.ceil(hypot(q[0] - p[0], q[1] - p[1]) / 0.3);
+          // Oben, auf der Treppe und beim Hinsetzen gilt der Boden des Saals nicht
+          if (abs(p[2] - S.stand(p[0], p[1])) > 0.2 || abs(q[2] - S.stand(q[0], q[1])) > 0.2) continue;
+          for (let k = 1, v = p; k <= n; k++) {
+            const u = [0, 1].map((j) => p[j] + ((q[j] - p[j]) * k) / n);
+            if (!S.frei(...u, ...v)) fehlt.push(`${von} → ${nach} bei ${u.map((c) => c.toFixed(1))}`);
+            v = u;
+          }
+        }
+      }
+  pruefe(!fehlt.length, `von jedem Halt im Saal zu jedem anderen ${[...new Set(fehlt)].slice(0, 4).join(' | ')}`);
+  pruefe(SITZE.every((p) => !S.frei(p.x, p.y) && S.frei(p.x, p.y - 1.5)), 'vor jedem Sitz kann man stehen, durch keinen hindurch'); // prettier-ignore
+  // Aron und Tor
+  pruefe(orte[0].tor === 'seite' && orte.slice(1).every((o) => o.tor === 'gegenueber'), 'Tor: in Jerusalem im Osten (Rambam Tefilla 11:2), sonst dem Aron gegenüber (Orach Chajim 150:5)'); // prettier-ignore
+  const seite = (id) => S.lageVon(id).seite;
+  pruefe(seite('beerscheba') === 'Nordosten' && seite('chazor') === 'Süden' && /osten/i.test(seite('gat')) && /westen/i.test(seite('jericho')), 'der Aron zeigt nach Jerusalem: aus Be’er Schewa nach Nordosten, aus Chazor nach Süden'); // prettier-ignore
+  pruefe(orte.every((o) => { const [x, , y] = S.sonneIm(o.w); return abs(Math.atan2(x, -y) + o.w - (Math.PI - 0.86)) % (2 * Math.PI) < 0.01 || abs(abs(Math.atan2(x, -y) + o.w - (Math.PI - 0.86)) - 2 * Math.PI) < 0.01; }), 'die Sonne steht für alle im Südosten, wie der Saal auch gedreht ist'); // prettier-ignore
+  // Die Lesung
+  pruefe(TERUMA.length === 39 && TERUMA.every((v) => /^[א-ת ]+$/.test(v)) && !TERUMA.join(' ').split(' ').some((w) => /^ו?[בלמכ]?(י.?ה.?ו.?ה|אלהים|אלהי|אלהיך|שדי|אדני|צבאות)$/.test(w)), 'Schemot 25:2–40 ohne den Namen'); // prettier-ignore
+  pruefe(Object.keys(ABSATZ).join() === '9,22,30', 'Absätze nach 25:9, 25:22 und 25:30');
+  for (const [tag, zahl, verse] of [
+    ['schabbat', 7, 21],
+    ['werktag', 3, 10],
+  ]) {
+    const T = S.ABSCHNITTE[tag];
+    pruefe(T.length === zahl && T.every(([a, b], i) => b - a >= 2 && a === (i ? T[i - 1][1] + 1 : 2)) && T.at(-1)[1] - 1 >= verse, `Lesung am ${tag}: ${zahl} Aufrufe, je mindestens drei Verse, zusammen mindestens ${verse} (Megilla 4:1–4; 21b; 23a)`); // prettier-ignore
+    const L1 = S.erzeugeLesung({ schabbat: tag === 'schabbat' }),
+      saetze = [],
+      gerufen = [];
+    let schritte = 0;
+    while (!L1.fertig && schritte++ < 40) {
+      const k = L1.knoepfe(L1.ort);
+      if (!k.length) break;
+      L1.tu(k[0][0] === 'zurBima' ? 'trage' : k[0][0]);
+      if (L1.stufe === 'liest') gerufen.push(L1.satz);
+      for (let s = 0; s < 200; s++) {
+        L1.geh(0.1);
+        const P1 = S.leute(L1, s / 10);
+        if (P1.some((p) => !Number.isFinite(p.x + p.y + p.h + p.w))) saetze.push('NaN');
+        // Auf der Bima steht nie einer allein: der Vorleser, der Aufgerufene und du (Orach Chajim 141:4)
+        if (L1.stufe === 'gelesen' && P1.filter((p) => abs(p.x) < 4 && abs(p.y) < 4).length !== 2) saetze.push(L1.ruf);
+      }
+    }
+    pruefe(L1.fertig && gerufen.length === zahl && /ein Kohen/.test(gerufen[0]) && /ein Levi/.test(gerufen[1]) && gerufen.slice(2).every((t) => /ein Jisrael/.test(t)), `${tag}: erst ein Kohen, dann ein Levi, dann Jisrael (Gittin 5:8)`); // prettier-ignore
+    pruefe(!saetze.length, `${tag}: alle kommen an und gehen zurück ${saetze.slice(0, 3)}`);
+  }
+}
+
 // ---------- Texte ----------
-const punkte = [...punkteAusPlan({ bauten: [], plan: { kennzahlen: { einwohner: 1 } } }), ...BLICKE.flatMap((q) => [...q.punkte, ...Object.values(q.zusatz ?? {}).flat()]), ...FUSS.punkte, ...MAUER]; // prettier-ignore
+const punkte = [...punkteAusPlan({ bauten: [], plan: { kennzahlen: { einwohner: 1 } } }), ...BLICKE.flatMap((q) => [...q.punkte, ...(q.nur ? ['jerusalem', 'engedi'].flatMap((o) => q.nur(S.lageVon(o))) : []), ...Object.values(q.zusatz ?? {}).flat()]), ...FUSS.punkte, ...MAUER]; // prettier-ignore
 pruefe(
   punkte.every(([s]) => STUFE[s]),
   'jeder Satz hat eine Stufe',
@@ -906,7 +987,11 @@ pruefe(
 pruefe(punkte.every(([s, , q]) => q || s === 'vorgabe' || s === 'annahme'), 'was die Quellen sagen, nennt die Stelle'); // prettier-ignore
 const ohne = [...punkte.filter((q) => !q[3]).map((q) => q[2]), ...VORGABEN.map((v) => v.quelle)].filter(Boolean).flatMap(zerlege).filter((z) => !z.adresse); // prettier-ignore
 pruefe(
-  punkte.every(([s, , , netz]) => (s === 'karte' ? /^https:\/\//.test(netz) : !netz || s === 'weise')),
+  punkte.every(([s, , , netz]) =>
+    s === 'karte'
+      ? /^https:\/\//.test(netz)
+      : !netz || s === 'weise' || /^https:\/\/moriahise\.github\.io\/azara\/$/.test(netz),
+  ),
   'Landeskunde nennt ihre Seite im Netz',
 );
 pruefe(!ohne.length, 'jede Stelle ist verlinkt ' + ohne.map((z) => z.text).join());
@@ -1071,6 +1156,106 @@ if (process.env.NUR !== 'rechnen') {
       await knopf('Zurück');
       await titel(B('kammer').name);
       pruefe(dort(B('kammer'), await ist()), n + 'und auch zurück');
+    }
+    await p.close();
+  };
+  /** Die Synagoge von innen: auf dem Telefon alle Halte und beide Lesungen, auf dem PC mit Bewegung von der Straße hinein */
+  const saal = async (n, optionen, pc) => {
+    const p = await browser.newPage(optionen),
+      tippe = (l) => (optionen.hasTouch ? l.tap() : l.click()),
+      knopf = (text) => tippe(p.locator('.kj-weiter button', { hasText: text }).first()),
+      titel = (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent.startsWith(q), t),
+      ist = (malen) => p.evaluate(async (m) => { const z = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene, dreiecke = m ? z.probe().dreiecke : 0, L = z.saal?.lesung; return { ...z.geher, ...z.stand, ...z.rute(), dreiecke, stufe: L?.stufe, ruf: L?.ruf, leute: z.saal?.gezaehlt(), gang: !document.querySelector('.kj-gang').hidden, pegel: document.querySelector('.kj-pegel').hidden ? '' : document.querySelector('.kj-pegel').textContent }; }, !!malen), // prettier-ignore
+      steht = () => warte(p, async () => !(await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.rute().geht), // prettier-ignore
+      passt = () => p.evaluate(() => [...document.querySelectorAll('.kj-karte, .kj-leiste button, .kj-pegel:not([hidden])')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; })), // prettier-ignore
+      bei = (z, punkt) => hypot(z.x - S.ort(punkt)[0], z.y - S.ort(punkt)[1]) < 0.01;
+    p.setDefaultTimeout(90000);
+    p.on('pageerror', (e) => pruefe(false, n + e.message));
+    p.on('console', (m) => m.type() === 'error' && /shader|webgl|three/i.test(m.text()) && pruefe(false, n + m.text()));
+    if (pc) {
+      await p.goto(URL_NEU + '?ansicht=kuenftig&ort=synagoge');
+      await p.waitForSelector('.kj[data-fertig]');
+      await knopf('Hinein in die Synagoge');
+      await titel('Am Tor der Synagoge · Jerusalem');
+      const tor = await ist(true);
+      pruefe(tor.welt === 'ort' && bei(tor, 'ost') && tor.gang && tor.leute > 60 && tor.dreiecke > 50000, `${n}hinein durch das Tor im Osten, ${tor.leute} Menschen`); // prettier-ignore
+      await knopf('Weiter: Der Saal');
+      pruefe((await ist()).geht, n + 'zum nächsten Halt geht man den Weg');
+      await steht();
+      const mitte = await ist();
+      pruefe(bei(mitte, 'quer') && mitte.fest == null && mitte.gang, n + 'am Ziel kann man frei weitergehen');
+      await p.locator('.kj-bild').focus();
+      await p.keyboard.down('w');
+      await p.waitForTimeout(900);
+      await p.keyboard.up('w');
+      const vor = await ist();
+      pruefe(vor.y < mitte.y - 0.3, n + 'mit eigenen Schritten');
+      await knopf('Weiter: Dein Platz');
+      await steht();
+      const sitzt = await ist();
+      pruefe(bei(sitzt, 'platz') && sitzt.h < -1 && !sitzt.gang, n + 'am festen Platz sitzt man');
+      await knopf('Weiter: Vor dem Aron');
+      await steht();
+      await knopf('Die Parochet öffnen');
+      await knopf('Die Rolle herausnehmen');
+      await p.waitForFunction(() => /rechten Seite/.test(document.querySelector('.kj-pegel').textContent));
+      pruefe((await ist()).stufe === 'arm', n + 'man tritt heran und nimmt die Rolle in den Arm');
+      await knopf('Zur Bima tragen');
+      await p.waitForFunction(() => /liegt auf der Bima/.test(document.querySelector('.kj-pegel').textContent));
+      const liegt = await ist(true);
+      pruefe(bei(liegt, 'bima') && liegt.stufe === 'liegt', n + 'und trägt sie zur Bima');
+      await knopf('Die Schrift zeigen');
+      await knopf('Den ersten aufrufen');
+      await p.waitForFunction(() => /^1 von 3, ein Kohen/.test(document.querySelector('.kj-pegel').textContent));
+      await p.waitForFunction(() => /^1 von 3 gelesen/.test(document.querySelector('.kj-pegel').textContent));
+      pruefe(true, n + 'der Kohen kommt und liest');
+      await knopf('Hinaus');
+      await titel('Zu Fuß: Vor der Synagoge');
+      const aus = await ist(true);
+      pruefe(aus.welt === 'stadt' && aus.zuFuss && !aus.pegel, n + 'hinaus auf die Straße in Jerusalem');
+    } else {
+      await p.goto(URL_NEU + '?ansicht=kuenftig&ort=saal-tor@engedi');
+      await p.waitForSelector('.kj[data-fertig]');
+      await titel('Am Tor der Synagoge · En Gedi');
+      for (const [i, b] of SAALBLICKE.entries()) {
+        await titel(b.name);
+        const z = await ist(i % 3 === 0);
+        pruefe(
+          bei(z, b.saal(S.lageVon('engedi')).punkt) && (await passt()) && (i % 3 || z.dreiecke > 50000),
+          `${n}${b.name}`,
+        );
+        if (b.weiter) await knopf('Weiter: ');
+      }
+      // Die ganze Lesung, erst am Werktag, dann am Schabbat
+      const lies = async (zahl) => {
+        await tippe(p.locator('.kj-leiste .kj-ort'));
+        await tippe(p.locator('.ob-menue button:visible', { hasText: 'Vor dem Aron' }).first());
+        await titel('Vor dem Aron');
+        for (const t of ['Die Parochet öffnen', 'Die Rolle herausnehmen', 'Zur Bima tragen', 'Die Schrift zeigen']) await knopf(t); // prettier-ignore
+        for (let i = 0; i < zahl; i++) {
+          await p.waitForFunction((k) => [...document.querySelectorAll('.kj-weiter button')].some((b) => /aufrufen/.test(b.textContent)) && !document.querySelector('.kj-pegel').textContent.startsWith(k), `${i + 1} von`); // prettier-ignore
+          await knopf('aufrufen');
+        }
+        await p.waitForFunction(
+          (k) => document.querySelector('.kj-pegel').textContent.startsWith(k),
+          `${zahl} von ${zahl} gelesen`,
+        );
+        if (zahl === 7) await knopf('Das Tuch schwenken');
+        for (const t of ['Die Rolle schließen', 'Zurück zum Aron tragen', 'Die Rolle einstellen', 'Die Parochet schließen']) await knopf(t); // prettier-ignore
+        const z = await ist();
+        return /an ihrem Ort/.test(z.pegel) && z.stufe === 'zu';
+      };
+      pruefe(await lies(3), n + 'die Lesung am Werktag, vom Aron zum Aron');
+      await tippe(p.locator('.kj-leiste button', { hasText: 'Mehr' }));
+      await tippe(p.locator('.ob-menue button:visible', { hasText: 'Schabbat' }).first());
+      await p.keyboard.press('Escape');
+      pruefe(await lies(7), n + 'am Schabbat mit sieben Aufrufen');
+      await knopf('Hinaus');
+      await titel('En Gedi');
+      pruefe((await ist()).welt === 'ort', n + 'hinaus nach En Gedi');
+      await knopf('In die Hauptsynagoge');
+      await titel('Am Tor der Synagoge · En Gedi');
+      pruefe(true, n + 'und aus der Stadt wieder hinein');
     }
     await p.close();
   };
@@ -1494,13 +1679,14 @@ if (process.env.NUR !== 'rechnen') {
   // Ohne Grafikkarte rechnet der Prozessor jedes Bild. Die Städte kommen darum nach den beiden Teilen zu Jerusalem an die
   // Reihe; zu dritt dauerte allein das Öffnen auf GitHub schon einmal länger als eine Minute.
   const [staedte, ...jerusalem] = teile;
-  // NUR=stadt, rute, staedte, karte, strom, reise oder bahn: nur dieser Teil; mehrere mit Komma
-  const TEILE = ['stadt', 'rute', 'staedte', 'karte', 'strom', 'reise', 'bahn', 'wege'],
+  // NUR=stadt, rute, saal, staedte, karte, strom, reise oder bahn: nur dieser Teil; mehrere mit Komma
+  const TEILE = ['stadt', 'rute', 'saal', 'staedte', 'karte', 'strom', 'reise', 'bahn', 'wege'],
     nur = process.env.NUR ? process.env.NUR.split(',') : TEILE,
     fremd = nur.filter((n) => !TEILE.includes(n));
   if (fremd.length) throw new Error(`NUR=${fremd}: diesen Teil gibt es nicht (rechnen, ${TEILE.join(', ')})`);
   if (nur.includes('stadt')) await Promise.all(jerusalem.map((teil) => teil()));
   if (nur.includes('rute')) await Promise.all([rute('Messrute PC: ', { ...PC, reducedMotion: 'no-preference' }, true), rute('Messrute Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false)]); // prettier-ignore
+  if (nur.includes('saal')) await Promise.all([saal('Synagoge PC: ', { ...PC, reducedMotion: 'no-preference' }, true), saal('Synagoge Telefon: ', { ...TELEFON, reducedMotion: 'reduce' }, false)]); // prettier-ignore
   if (nur.includes('staedte')) await staedte();
   if (nur.includes('staedte') || nur.includes('karte')) await Promise.all([karte('Karte PC: ', PC), karte('Karte Telefon: ', TELEFON)]); // prettier-ignore
   if (nur.includes('strom')) await Promise.all([strom('Strom Telefon: ', TELEFON, false), strom('Strom PC: ', PC, true)]); // prettier-ignore
