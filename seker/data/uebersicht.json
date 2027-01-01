@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-31T09:37:08+00:00",
+ "stand": "2027-01-01T10:00:49+00:00",
  "methoden_version": "1.0.0",
  "software_version": "1.0.0",
  "kacheln_gesamt": 777,
@@ -7,7 +7,7 @@
  "kacheln_fehler": 6,
  "flaeche_km2": 10301.0,
  "kandidaten": 7877,
- "kandidaten_unregistriert": 7686,
+ "kandidaten_unregistriert": 7687,
  "kandidaten_bestaetigt": 0,
  "fundorte": 1840,
  "fundorte_et": 126,
@@ -15,10 +15,10 @@
  "validierung": {
   "n": 1024,
   "n_kacheln": 362,
-  "auc": 0.558,
+  "auc": 0.557,
   "ki95": [
    0.532,
-   0.584
+   0.583
   ],
   "p_einseitig": 0.00025,
   "verfahren": "Cluster-Bootstrap über Kacheln",
@@ -67,10 +67,10 @@
     "n_kacheln": 10,
     "auc": 0.457,
     "ki95": [
-     0.372,
-     0.611
+     0.371,
+     0.61
     ],
-    "p_einseitig": 0.72325,
+    "p_einseitig": 0.72525,
     "verfahren": "Cluster-Bootstrap über Kacheln",
     "anteil_top10": 0.065
    }
@@ -92,10 +92,10 @@
     "n_kacheln": 11,
     "auc": 0.521,
     "ki95": [
-     0.455,
+     0.456,
      0.636
     ],
-    "p_einseitig": 0.28775,
+    "p_einseitig": 0.28175,
     "verfahren": "Cluster-Bootstrap über Kacheln",
     "anteil_top10": 0.149
    }
@@ -115,12 +115,12 @@
    "validierung": {
     "n": 70,
     "n_kacheln": 21,
-    "auc": 0.417,
+    "auc": 0.416,
     "ki95": [
      0.356,
-     0.481
+     0.48
     ],
-    "p_einseitig": 0.99425,
+    "p_einseitig": 0.9945,
     "verfahren": "Cluster-Bootstrap über Kacheln",
     "anteil_top10": 0.043
    }
@@ -2344,6 +2344,42 @@
    "commit": "896a396",
    "methode": "1.0.0",
    "osm_stand": "2026-12-31",
+   "umgebung": "Python 3.12.16, NumPy 2.6.0"
+  },
+  {
+   "id": "2027-01-01T1000Z",
+   "datum": "2027-01-01",
+   "kacheln": [
+    "T3525_3250",
+    "T3530_3280",
+    "T3555_3305",
+    "T3475_3200",
+    "T3480_3240",
+    "T3500_3275",
+    "T3515_3300",
+    "T3555_3275",
+    "T3545_3215",
+    "T3545_3140",
+    "T3575_3235",
+    "T3580_3185",
+    "T3575_3135",
+    "T3555_3055",
+    "T3485_3160",
+    "T3525_3175",
+    "T3530_3190",
+    "T3510_3145",
+    "T3500_3130",
+    "T3540_3150"
+   ],
+   "ok": 20,
+   "fehler": 0,
+   "neu": 4,
+   "wiedererkannt": 177,
+   "entfallen": 4,
+   "dauer_s": 382,
+   "commit": "b192520",
+   "methode": "1.0.0",
+   "osm_stand": "2027-01-01",
    "umgebung": "Python 3.12.16, NumPy 2.6.0"
   }
  ]

@@ -10057,7 +10057,7 @@
    32.55
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -10105,9 +10105,9 @@
     }
    ]
   },
-  "schwelle_rx": 21.02,
-  "anteil_auswertbar": 0.598,
-  "n_objekte_roh": 44,
+  "schwelle_rx": 20.38,
+  "anteil_auswertbar": 0.596,
+  "n_objekte_roh": 45,
   "n_kandidaten": 12,
   "osm_maske": true,
   "wikidata": true,
@@ -10119,10 +10119,10 @@
     "p": 0.977
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
-  "entfallen": 0,
-  "laeufe": 1,
+  "neu": 1,
+  "wiedererkannt": 11,
+  "entfallen": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3530_3280": {
@@ -10136,7 +10136,7 @@
    32.85
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -10198,10 +10198,10 @@
     "p": 0.287
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3555_3305": {
@@ -10215,7 +10215,7 @@
    33.1
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -10281,10 +10281,10 @@
     "p": 0.903
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3475_3200": {
@@ -10298,7 +10298,7 @@
    32.05
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -10346,8 +10346,8 @@
     }
    ]
   },
-  "schwelle_rx": 10.33,
-  "anteil_auswertbar": 0.064,
+  "schwelle_rx": 10.82,
+  "anteil_auswertbar": 0.07,
   "n_objekte_roh": 5,
   "n_kandidaten": 2,
   "osm_maske": true,
@@ -10360,10 +10360,10 @@
     "p": 1.0
    }
   ],
-  "neu": 2,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 2,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3480_3240": {
@@ -10377,7 +10377,7 @@
    32.45
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -10437,7 +10437,7 @@
   "neu": 0,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3500_3275": {
@@ -10451,7 +10451,7 @@
    32.8
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -10499,7 +10499,7 @@
     }
    ]
   },
-  "schwelle_rx": 63.37,
+  "schwelle_rx": 62.29,
   "anteil_auswertbar": 0.059,
   "n_objekte_roh": 6,
   "n_kandidaten": 6,
@@ -10508,10 +10508,10 @@
   "n_fundorte": 6,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 6,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 6,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3515_3300": {
@@ -10525,7 +10525,7 @@
    33.05
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -10573,19 +10573,19 @@
     }
    ]
   },
-  "schwelle_rx": 17.95,
+  "schwelle_rx": 17.94,
   "anteil_auswertbar": 0.104,
   "n_objekte_roh": 6,
   "n_kandidaten": 6,
   "osm_maske": true,
   "wikidata": true,
-  "n_fundorte": 7,
-  "n_kontrollen": 253,
+  "n_fundorte": 8,
+  "n_kontrollen": 252,
   "perzentile": [],
-  "neu": 6,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 6,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3555_3275": {
@@ -10599,7 +10599,7 @@
    32.8
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -10656,10 +10656,10 @@
   "n_fundorte": 1,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 6,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 6,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3545_3215": {
@@ -10673,7 +10673,7 @@
    32.2
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -10721,8 +10721,8 @@
     }
    ]
   },
-  "schwelle_rx": 28.26,
-  "anteil_auswertbar": 0.24,
+  "schwelle_rx": 28.4,
+  "anteil_auswertbar": 0.238,
   "n_objekte_roh": 33,
   "n_kandidaten": 12,
   "osm_maske": true,
@@ -10730,10 +10730,10 @@
   "n_fundorte": 1,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3545_3140": {
@@ -10747,7 +10747,7 @@
    31.45
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -10807,7 +10807,7 @@
   "neu": 0,
   "wiedererkannt": 0,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3575_3235": {
@@ -10821,7 +10821,7 @@
    32.4
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -10878,10 +10878,10 @@
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3580_3185": {
@@ -10895,7 +10895,7 @@
    31.9
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -10943,19 +10943,19 @@
     }
    ]
   },
-  "schwelle_rx": 7.47,
-  "anteil_auswertbar": 0.41,
-  "n_objekte_roh": 52,
+  "schwelle_rx": 7.42,
+  "anteil_auswertbar": 0.404,
+  "n_objekte_roh": 48,
   "n_kandidaten": 12,
   "osm_maske": true,
   "wikidata": true,
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
-  "entfallen": 0,
-  "laeufe": 1,
+  "neu": 3,
+  "wiedererkannt": 9,
+  "entfallen": 3,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3575_3135": {
@@ -10969,7 +10969,7 @@
    31.4
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -11031,10 +11031,10 @@
     "p": 0.79
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3555_3055": {
@@ -11048,7 +11048,7 @@
    30.6
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -11105,10 +11105,10 @@
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3485_3160": {
@@ -11122,7 +11122,7 @@
    31.65
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -11216,10 +11216,10 @@
     "p": 0.737
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3525_3175": {
@@ -11233,7 +11233,7 @@
    31.8
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -11282,7 +11282,7 @@
    ]
   },
   "schwelle_rx": 12.89,
-  "anteil_auswertbar": 0.371,
+  "anteil_auswertbar": 0.372,
   "n_objekte_roh": 36,
   "n_kandidaten": 12,
   "osm_maske": true,
@@ -11292,21 +11292,21 @@
   "perzentile": [
    {
     "name": "Stone vessels' cave",
-    "p": 0.14
+    "p": 0.137
    },
    {
     "name": "ראס תמים",
-    "p": 0.317
+    "p": 0.303
    },
    {
     "name": "(ohne Namen)",
-    "p": 0.43
+    "p": 0.41
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3530_3190": {
@@ -11320,7 +11320,7 @@
    31.95
   ],
   "status": "ok",
-  "datum": "2026-11-20",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -11368,9 +11368,9 @@
     }
    ]
   },
-  "schwelle_rx": 11.46,
+  "schwelle_rx": 11.44,
   "anteil_auswertbar": 0.741,
-  "n_objekte_roh": 65,
+  "n_objekte_roh": 66,
   "n_kandidaten": 12,
   "osm_maske": true,
   "wikidata": true,
@@ -11379,17 +11379,17 @@
   "perzentile": [
    {
     "name": "Khirbet al-Kilya",
-    "p": 0.183
+    "p": 0.207
    },
    {
     "name": "Well and Cistern",
-    "p": 0.183
+    "p": 0.207
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3510_3145": {
@@ -11403,7 +11403,7 @@
    31.5
   ],
   "status": "ok",
-  "datum": "2026-11-21",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -11452,7 +11452,7 @@
    ]
   },
   "schwelle_rx": 10.45,
-  "anteil_auswertbar": 0.602,
+  "anteil_auswertbar": 0.601,
   "n_objekte_roh": 74,
   "n_kandidaten": 12,
   "osm_maske": true,
@@ -11462,21 +11462,21 @@
   "perzentile": [
    {
     "name": "Ziph",
-    "p": 0.34
+    "p": 0.31
    },
    {
     "name": "Khirbet Aristobulia",
-    "p": 0.83
+    "p": 0.82
    },
    {
     "name": "חורבת זיף",
-    "p": 0.117
+    "p": 0.11
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3500_3130": {
@@ -11490,7 +11490,7 @@
    31.35
   ],
   "status": "ok",
-  "datum": "2026-11-21",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -11552,10 +11552,10 @@
     "p": 0.673
    }
   ],
-  "neu": 12,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 12,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3540_3150": {
@@ -11569,7 +11569,7 @@
    31.55
   ],
   "status": "ok",
-  "datum": "2026-11-21",
+  "datum": "2027-01-01",
   "epsg": 32636,
   "szenen": {
    "feucht": [
@@ -11626,10 +11626,10 @@
   "n_fundorte": 0,
   "n_kontrollen": 300,
   "perzentile": [],
-  "neu": 5,
-  "wiedererkannt": 0,
+  "neu": 0,
+  "wiedererkannt": 5,
   "entfallen": 0,
-  "laeufe": 1,
+  "laeufe": 2,
   "ohne_osm": 0
  },
  "T3475_3080": {
