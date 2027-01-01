@@ -1,5 +1,5 @@
-// Die Welt der Bahnfahrt: baut Boden, Strecke, Bahnhöfe, Städte in der Ferne und Pflanzen dort, wo der Zug gerade ist,
-// und führt den Zug. Benutzt von szene.js wie eine Stadt (ort, gruppe, bewege, beschilder, entferne), dazu fahre(dt).
+// Das Land zwischen den Städten: baut Boden, Bahn, Straßen, Wanderwege, Bahnhöfe, Städte in der Ferne und Pflanzen dort, wo
+// man gerade ist, und führt den Zug. Benutzt von szene.js wie eine Stadt (ort, gruppe, bewege, beschilder, entferne), dazu fahre(dt).
 // Nullpunkt der Welt ist die basis; sie wandert mit, damit die Zahlen klein bleiben.
 import * as THREE from 'three';
 import { ELLE, HALB } from './masse.js';
@@ -8,7 +8,8 @@ import { GESCHOSS, zufall } from './ort.js';
 import { VIERTEL, ZONEN, ausViertel, bauart } from './plan.js';
 import * as BAHN from './bahn.js';
 import * as FORM from './bahnform.js';
-import { schild } from './formen.js';
+import { entpackeWege, erzeugeWege } from './landwege.js';
+import { Form, schild } from './formen.js';
 
 const { min, max, abs, floor, round, hypot, atan2, PI, sin, cos, sign } = Math;
 const { KM, GLEIS, UNTERBAU, ZUG, STEIG, HOF } = BAHN;
@@ -23,8 +24,13 @@ export function ladeBahn() {
   geladen ??= Promise.all([
     hole(LAND + 'bahn.hoehe', 'arrayBuffer').then(BAHN.entpackeBahn),
     hole(LAND + 'land.hoehe', 'arrayBuffer').then(entpackeLand),
+    hole(LAND + 'wege.hoehe', 'arrayBuffer').then(entpackeWege),
   ]) // prettier-ignore
-    .then(([d, l]) => Object.assign(BAHN.erzeugeBahn(d, l.hoehe), { land: l.hoehe }))
+    .then(([d, l, w]) => {
+      const B = BAHN.erzeugeBahn(d, l.hoehe, w.platten),
+        wege = erzeugeWege(w, B);
+      return Object.assign(B, { land: l.hoehe, wege, boden: wege.boden });
+    })
     .catch((e) => {
       geladen = null;
       throw e;
@@ -47,7 +53,14 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
     lampe = merke(new THREE.MeshBasicMaterial({ color: '#ffe2ac', side: THREE.DoubleSide, toneMapped: false })),
     drahtstoff = merke(new THREE.LineBasicMaterial({ color: '#4d5254' })),
     bild = merke(FORM.gleisbild()),
-    gleisstoff = merke(new THREE.MeshLambertMaterial({ map: bild }));
+    gleisstoff = merke(new THREE.MeshLambertMaterial({ map: bild })),
+    decke = Object.fromEntries(
+      [
+        ['strasse', FORM.strassenbild()],
+        ['pfad', FORM.pfadbild()],
+      ].map(([art, map]) => [art, merke(new THREE.MeshLambertMaterial({ map: merke(map), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }))]), // prettier-ignore
+    ),
+    N = B.wege;
   for (const s of [erde, fern, weit]) s.onBeforeCompile = FORM.flurstoff(krume);
   const setzeOrt = (n, [x, y], h = 0) => (n.position.set(x, h, y), n);
   /** Dinge, die kommen und gehen: ein Fach je Art mit Schlüssel → Gruppe */
@@ -60,6 +73,7 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
         for (const [k, g] of da)
           if (!soll.has(k)) {
             g.traverse((n) => (n.isInstancedMesh ? n.dispose() : n.geometry?.dispose())); // Formen der Vielfachen gehören allen
+            g.userData.ende?.();
             g.removeFromParent();
             da.delete(k);
             weniger = true;
@@ -68,7 +82,7 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
       },
     };
   };
-  const [strecke, kacheln, bahnhoefe, staedte, sonnen, hoefe] = Array.from({ length: 6 }, fach),
+  const [strecke, kacheln, bahnhoefe, staedte, sonnen, hoefe, plaetze] = Array.from({ length: 7 }, fach),
     netz = (g, form, st, { wirft = false, nimmt = true } = {}) => {
       const n = new THREE.Mesh(form, st);
       n.castShadow = wirft;
@@ -77,24 +91,72 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
       return n;
     };
   const LANG = 10 * B.S,
-    WEIT = klein ? 5.2 * KM : 8.4 * KM, // so weit liegt die Strecke voraus
+    WEIT = klein ? 5.2 * KM : 8.4 * KM, // so weit liegen Bahn und Wege voraus
+    TEIL = 5 * B.S,
+    /** Jede Linie in Stücken von etwa dieser Länge, mit ihrer Mitte */
+    stuecke = (lang) =>
+      [B, ...N.linien].flatMap((L) => {
+        const n = max(1, round(L.LAENGE / lang)),
+          d = L.LAENGE / n;
+        return Array.from({ length: n }, (_, k) => {
+          const o = L.ort((k + 0.5) * d);
+          return { L, k, id: (L === B ? 'bahn' : L.nr) + '|' + k, s0: k * d, s1: (k + 1) * d, x: o.x, y: o.y };
+        });
+      }),
+    ABSCHNITTE = stuecke(LANG),
+    TEILE = stuecke(TEIL),
+    abschnittVon = new Map(ABSCHNITTE.map((q) => [q.id, q])),
     KACHEL = B.kopf.block * B.G,
     KACHELWEIT = klein ? 7 * KM : 10 * KM,
-    vorhanden = new Set(B.kopf.kacheln.map(([i, j]) => i + '|' + j));
+    { vorhanden } = B;
 
   // ---------- Bauen, wo man ist ----------
   function baueAbschnitt(k) {
-    const a = FORM.abschnitt(B, k * LANG, min(B.LAENGE, (k + 1) * LANG), klein),
+    const { L, s0, s1 } = abschnittVon.get(k),
+      a = FORM.abschnitt(B, N, L, s0, s1, klein),
       g = setzeOrt(new THREE.Group(), a.ort);
     netz(g, a.boden, erde);
-    netz(g, a.stein, fest, { wirft: true });
-    netz(g, a.gleis, gleisstoff);
+    if (a.stein) netz(g, a.stein, fest, { wirft: true });
+    if (a.belag) netz(g, a.belag, decke[L.art] ?? gleisstoff);
     if (a.licht) netz(g, a.licht, lampe, { nimmt: false });
-    g.add(new THREE.LineSegments(a.draht, drahtstoff));
+    if (a.draht) g.add(new THREE.LineSegments(a.draht, drahtstoff));
+    return g;
+  }
+  /** Platz an einem Knoten mit Wartedach und Wegweiser */
+  function bauePlatz(id) {
+    const k = N.knoten.get(id),
+      a = FORM.platzform(B, N, k, klein),
+      g = setzeOrt(new THREE.Group(), a.ort);
+    if (a.boden) netz(g, a.boden, erde);
+    if (a.stein) netz(g, a.stein, fest, { wirft: true });
+    if (!a.mast) return g;
+    const [mx, my] = a.mast,
+      h = N.knotenhoehe(k, k.x + mx, k.y + my),
+      tafeln = N.wegweiser(k),
+      pfosten = new Form(),
+      weg = [];
+    pfosten.walze([mx, my, h], [mx, my, h + 6.6 + tafeln.length * 1.5], 0.24, 0.18, FORM.TON.holz, 8);
+    netz(g, pfosten.fertig(), fest, { wirft: true });
+    tafeln.forEach((t, i) => {
+      for (const rechts of [true, false]) {
+        const { bild: map, breit } = FORM.wegbild(t.name, t.km < 1 ? `${round(t.km * 10) * 100} m` : `${round(t.km)} km`, rechts, t.pfad), // prettier-ignore
+          hoch = 1.25,
+          st = new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 0.25 }), // prettier-ignore
+          n = new THREE.Mesh(new THREE.PlaneGeometry(hoch * breit, hoch), st),
+          // Die Breite der Tafel läuft in die Richtung des Weges; die Rückseite hat ihr eigenes Bild
+          [ux, uy] = rechts ? [t.tx, t.ty] : [-t.tx, -t.ty],
+          l = (hoch * breit) / 2 - 0.9;
+        n.position.set(mx + t.tx * l - uy * 0.3, h + 6 + (tafeln.length - i) * 1.5, my + t.ty * l + ux * 0.3);
+        n.rotation.y = atan2(-uy, ux);
+        g.add(n);
+        weg.push(map, st);
+      }
+    });
+    g.userData.ende = () => weg.forEach((w) => w.dispose());
     return g;
   }
   function baueKachel(k) {
-    const { form, ort } = FORM.kachelform(B, ...k.split('|').map(Number)),
+    const { form, ort } = FORM.kachelform(B, N, ...k.split('|').map(Number)),
       g = setzeOrt(new THREE.Group(), ort);
     netz(g, form, fern, { nimmt: false });
     return g;
@@ -241,43 +303,45 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
   }
 
   // ---------- Bäume und Büsche an der Strecke ----------
-  const TEIL = 5 * B.S,
-    wuchs = new Map();
+  const wuchs = new Map();
   /** Zeichen der Landschaft: im Bergland Steineichen, in den Tälern Palmen, in der Niederung Sykomoren (Pesachim 53a) */
-  function pflanzeTeil(k) {
-    if (wuchs.has(k)) return wuchs.get(k);
-    const l = [];
-    if (k >= 0 && k * TEIL < B.LAENGE)
-      for (let i = 0; i < 150; i++) {
-        const z = (j) => zufall(k * 151 + i + j * 0.137),
-          s = (k + z(0)) * TEIL,
-          b = sign(z(1) - 0.5) * (34 + z(2) ** 1.7 * 820),
-          [x, y] = B.neben(s, b),
-          kl = B.klasse(x, y),
-          wie = z(3);
-        if (!kl || wie > [0, 1, 0.5, 0.2, 0.16, 0.2][kl]) continue;
-        if (B.halte.some((h) => abs(h.s - s) < (h.art === 'feld' ? 420 : 260) && abs(b) < 560)) continue;
-        const g = B.natur(x, y),
-          meter = g * ELLE,
-          baum = kl === 1 || (kl < 5 && z(4) < 0.6),
-          art = baum
-            ? meter < -60
-              ? 7
-              : meter < 180
-                ? z(5) < 0.5
-                  ? 5
-                  : 4
-                : z(5) < 0.7
-                  ? 8
-                  : 4
-            : z(5) < 0.62
-              ? 10
-              : 9;
-        if (B.sonne.some((q) => abs(q.x - x) < B.G + 20 && abs(q.y - y) < B.G + 20)) continue;
-        l.push({ x, y, h: B.boden(x, y), art, g: (art === 9 ? 0.35 : 0.75) + z(6) * 0.5, dreh: z(7) * 6.3 });
-      }
+  function pflanzeTeil({ L, k, id, s0, s1 }) {
+    if (wuchs.has(id)) return wuchs.get(id);
+    const l = [],
+      saat = L === B ? k : k + 1000 * L.nr + 500,
+      art = (meter, a, b, baum) => (!baum ? (a < 0.62 ? 10 : 9) : meter < -60 ? 7 : meter < 180 ? (a < 0.5 ? 5 : 4) : b < 0.7 ? 8 : 4); // prettier-ignore
+    for (let i = 0; i < 150; i++) {
+      const z = (j) => zufall(saat * 151 + i + j * 0.137),
+        s = s0 + z(0) * (s1 - s0),
+        b = sign(z(1) - 0.5) * (L.PLANUM * (L.art === 'pfad' ? 1.6 : 1.5) + 14 + z(2) ** 1.7 * 820),
+        o = L.ort(s),
+        [x, y] = [o.x - o.ty * b, o.y + o.tx * b],
+        kl = B.klasse(x, y),
+        wie = z(3);
+      if (!kl || wie > [0, 1, 0.5, 0.2, 0.16, 0.2][kl]) continue;
+      if (L === B && B.halte.some((h) => abs(h.s - s) < (h.art === 'feld' ? 420 : 260) && abs(b) < 560)) continue;
+      // Jeder Fleck gehört dem nächsten Weg, sonst stünden zwischen zweien doppelt so viele
+      if (N.umgebung(x, y).some((q) => q.d < abs(b) - 1 || q.d < q.L.PLANUM * 1.5 + 9)) continue;
+      if (N.knotenBei(x, y, 70).length || N.staedte.some((q) => hypot(q.x - x, q.y - y) < q.r + 20)) continue;
+      const g = B.natur(x, y);
+      if (B.sonne.some((q) => abs(q.x - x) < B.G + 20 && abs(q.y - y) < B.G + 20)) continue;
+      const a = art(g * ELLE, z(5), z(5), kl === 1 || (kl < 5 && z(4) < 0.6));
+      l.push({ x, y, h: N.boden(x, y), art: a, g: (a === 9 ? 0.35 : 0.75) + z(6) * 0.5, dreh: z(7) * 6.3 });
+    }
+    // An den Straßen Schattenbäume, wo der Boden etwas trägt
+    if (L.art === 'strasse')
+      for (let s = s0 + 40; s < s1; s += 130)
+        for (const r of [-1, 1]) {
+          const o = L.ort(s),
+            b = r * 21.5,
+            [x, y] = [o.x - o.ty * b, o.y + o.tx * b],
+            g = B.natur(x, y);
+          if (L.bauart(s) || [0, 5].includes(B.klasse(x, y)) || abs(g - o.h) > 5) continue;
+          if (N.knotenBei(x, y, 60).length || N.umgebung(x, y).some((q) => q.L !== L && q.d < 30)) continue;
+          l.push({ x, y, h: N.boden(x, y), art: g * ELLE < -60 ? 7 : g * ELLE < 180 ? 5 : 4, g: 0.8 + zufall(s + r) * 0.2, dreh: s }); // prettier-ignore
+        }
     if (wuchs.size > 400) wuchs.clear();
-    wuchs.set(k, l);
+    wuchs.set(id, l);
     return l;
   }
   const baumgruppe = new THREE.Group(),
@@ -285,16 +349,17 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
   welt.add(baumgruppe);
   let gesetzt = '',
     baumzahl = 0;
-  function setzeBaeume(x, y, s, nahDran) {
+  function setzeBaeume(x, y, nahDran) {
     const RAUM = klein ? 1500 : 2600,
-      k = nahDran ? `${round(x / 40)}|${round(y / 40)}` : String(round(s / 260));
+      k = nahDran ? `${round(x / 40)}|${round(y / 40)}` : `${round(x / 200)}|${round(y / 200)}`;
     if (k === gesetzt) return false;
     gesetzt = k;
     baumgruppe.position.set(x, 0, y);
     const eimer = new Map();
     baumzahl = 0;
-    for (let i = floor((s - RAUM) / TEIL); i <= floor((s + RAUM) / TEIL); i++)
-      for (const q of pflanzeTeil(i)) {
+    for (const teil of TEILE) {
+      if (hypot(teil.x - x, teil.y - y) > RAUM + TEIL) continue;
+      for (const q of pflanzeTeil(teil)) {
         const d = hypot(q.x - x, q.y - y),
           stufe = nahDran && d < 90 ? 2 : d < (klein ? 200 : 380) ? 1 : 0,
           key = q.art * 3 + stufe;
@@ -303,6 +368,7 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
         eimer.get(key).push(q);
         baumzahl++;
       }
+    }
     for (const n of baumnetze.values()) for (const m of n) m.visible = false;
     for (const [key, liste] of eimer) {
       let n = baumnetze.get(key);
@@ -333,7 +399,7 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
   // ---------- Was liegen soll ----------
   let horizont = null,
     neu = true;
-  function baueUmher(x, y, s, alles) {
+  function baueUmher(x, y, alles) {
     let frei = alles ? 1e9 : ruhig ? 6 : 2; // so viele neue Stücke je Bild, damit nichts stockt
     const reihe = (f, soll, baue, viel = false) => {
       f.raeume(soll);
@@ -347,16 +413,15 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
         neu = true;
       }
     };
-    const mitte = floor(s / LANG),
-      soll = new Set(),
-      n = Math.ceil(WEIT / LANG),
-      letzte = floor((B.LAENGE - 1) / LANG);
-    for (let i = 0; i <= n; i++) for (const k of [mitte + i, mitte - i]) if (k >= 0 && k <= letzte) soll.add(k);
-    reihe(strecke, soll, baueAbschnitt);
+    const weg = ABSCHNITTE.map((q) => [hypot(q.x - x, q.y - y), q.id]).filter(([d]) => d < WEIT + LANG / 2);
+    reihe(strecke, new Set(weg.sort((a, b) => a[0] - b[0]).map((q) => q[1])), baueAbschnitt);
+    const knoten = N.kliste.map((k) => [hypot(k.x - x, k.y - y), k.id]).filter(([d]) => d < WEIT);
+    reihe(plaetze, new Set(knoten.sort((a, b) => a[0] - b[0]).map((q) => q[1])), bauePlatz);
     const nahe = (l, r, f = (h) => h.id) => new Set(l.filter((h) => { const o = B.ort(h.s); return hypot(o.x - x, o.y - y) < r; }).map(f)); // prettier-ignore
     const finde = (id) => B.halte.find((h) => h.id === id);
     reihe(bahnhoefe, nahe(B.halte, 5 * KM), (id) => baueBahnhof(finde(id)), true);
-    reihe(staedte, nahe(B.halte.filter((h) => h.art === 'stadt'), 13 * KM), (id) => baueStadt(finde(id)), true); // prettier-ignore
+    const orte = N.staedte.filter((q) => hypot(q.x - x, q.y - y) < 13 * KM);
+    reihe(staedte, new Set(orte.map((q) => q.id)), (id) => baueStadt({ id }), true);
     reihe(hoefe, nahe(B.halte.filter((h) => h.art === 'feld'), klein ? 1.6 * KM : 2.6 * KM), (id) => baueHof(finde(id)), true); // prettier-ignore
     const felder = new Set();
     B.sonne.forEach((q, i) => hypot(q.x - x, q.y - y) < (klein ? 5 : 8) * KM && felder.add(i));
@@ -421,8 +486,8 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
     });
   }
   const zug = { s: B.halte.find((h) => h.id === 'stadt').s, v: 0 },
-    begegnung = { s: -1e9, rest: 0 };
-  let modus = 'zug', // 'zug' im Wagen, 'aussen' daneben, 'feld' ausgestiegen
+    begegnung = { s: -1e9, rest: 0, r: 1 };
+  let modus = 'zug', // 'zug' im Wagen, 'aussen' daneben, 'feld' ausgestiegen, 'weg' auf Straßen und Wegen
     r = -1, // Fahrtrichtung: 1 = nach Süden
     ziel = null,
     halt = B.halte.find((h) => h.id === 'stadt'),
@@ -432,11 +497,13 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
   let ernte = 0,
     erntet = false,
     zaehlt = null;
-  const wendeBasis = () => {
-    const o = B.ort(zug.s);
-    if (hypot(o.x - basis[0], o.y - basis[1]) < 9 * KM) return;
+  /** Trägt den Nullpunkt mit; gibt zurück, um wie viel er gewandert ist */
+  const wendeBasis = (o = B.ort(zug.s)) => {
+    if (hypot(o.x - basis[0], o.y - basis[1]) < 9 * KM) return null;
+    const alt = [...basis];
     [basis[0], basis[1]] = [o.x, o.y].map((v) => round(v / FORM.FLURMASS) * FORM.FLURMASS);
     welt.position.set(-basis[0], 0, -basis[1]);
+    return [basis[0] - alt[0], basis[1] - alt[1]];
   };
   wendeBasis();
   const imWagen = () => {
@@ -455,8 +522,10 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
     plan: { regen_mm: 300 },
     art: '',
     bahn: B,
-    boden: (x, y) => B.boden(x + basis[0], y + basis[1]),
+    basis,
+    boden: (x, y) => N.boden(x + basis[0], y + basis[1]),
     stand(x, y) {
+      if (modus === 'weg') return N.stand(x + basis[0], y + basis[1]);
       if (modus !== 'feld') return imWagen().h;
       const [X, Y] = [x + basis[0], y + basis[1]],
         g = B.boden(X, Y),
@@ -469,7 +538,8 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
       return a < 0 ? h + STEIG.h : a < 24 ? max(g, h + STEIG.h - ((STEIG.h + UNTERBAU + 0.6) * a) / 24) : g;
     },
     /** Zu Fuß bleibt man in der Nähe des Halts und dem Gleis fern */
-    frei(x, y) {
+    frei(x, y, vx, vy) {
+      if (modus === 'weg') return N.frei(...[x, y, vx, vy].map((v, i) => v + basis[i % 2]));
       const H = hofBei();
       if (!H) return false;
       const [a, b] = H.ein(x + basis[0], y + basis[1]),
@@ -481,9 +551,31 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
       if (amZaun(v, abs(u) < P.l / 2 + 1, P.t / 2) && !(v > 0 && abs(u) < P.tor / 2)) return false;
       return true;
     },
-    leute(t, schabbat) {
+    fahrende(t, x, y, weit) {
+      if (klein && modus !== 'weg') return [];
+      return N.fahrende(t, x + basis[0], y + basis[1], weit).map((f) => ({
+        ...f,
+        x: f.x - basis[0],
+        y: f.y - basis[1],
+      }));
+    },
+    leute(t, schabbat, mx, my) {
       const aus = [];
-      if (modus !== 'feld') {
+      if (modus === 'weg') {
+        for (const m of N.wandernde(t, mx + basis[0], my + basis[1], 690, schabbat)) aus.push({ x: m.x - basis[0], y: m.y - basis[1], h: m.h, w: m.w, farbe: m.z, geht: true, art: m.z > 0.9 ? 'kind' : 'gross' }); // prettier-ignore
+        // Wer auf den Bus oder auf Freunde wartet
+        for (const k of N.knotenBei(mx + basis[0], my + basis[1], 690)) {
+          if (k.r < 20 || !N.namen(k.id.replace('tor-', ''))) continue;
+          for (let i = 0; i < 7; i++) {
+            const w = zufall(i + k.x) * 2 * PI,
+              d = k.r - 4 - zufall(i * 3) * 9,
+              [x, y] = [k.x + d * cos(w), k.y + d * sin(w)];
+            if (N.umgebung(x, y).some((q) => q.d < 17)) continue;
+            aus.push({ x: x - basis[0], y: y - basis[1], h: N.knotenhoehe(k, x, y), w: w + PI + zufall(i * 9) - 0.5, farbe: zufall(i * 7), geht: false, art: i === 3 ? 'kind' : i === 5 ? 'alt' : 'gross' }); // prettier-ignore
+          }
+        }
+      }
+      if (modus === 'zug' || modus === 'aussen') {
         const o = aufGleis(zug.s + r * WAGEN, r);
         FORM.SITZE.forEach(([a, b], i) => {
           if (zufall(i * 3 + 5) < 0.45 || hypot(a - platz.a, b - platz.b) < 3.4) return;
@@ -492,7 +584,7 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
       }
       for (const h of B.halte) {
         const o = B.ort(h.s);
-        if (abs(h.s - zug.s) > 900) continue;
+        if (modus === 'weg' ? hypot(o.x - basis[0] - mx, o.y - basis[1] - my) > 900 : abs(h.s - zug.s) > 900) continue;
         if (h.art === 'stadt')
           for (let i = 0; i < 26; i++) {
             const a = (zufall(i + h.s) - 0.5) * STEIG.l * 0.8,
@@ -521,6 +613,7 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
   function springe(h) {
     [halt, zug.s, zug.v, ziel, winkel] = [h, h.s, 0, null, null];
     [ernte, erntet, zaehlt, begegnung.s] = [0, false, null, -1e9];
+    N.setze(null);
     wendeBasis();
     bauzeit = true;
     gesetzt = '';
@@ -529,13 +622,28 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
     const l = B.halte.filter((h) => h.art === art && (h.s - zug.s) * richtung > 40);
     return (richtung > 0 ? l[0] : l.at(-1)) ?? null;
   };
+  /** Wer an der Bahn entlang geht oder fährt, sieht ab und zu einen Zug */
+  function vorueber(x, y, dt, schabbat) {
+    const q = schabbat ? null : N.umgebung(x, y).find((z) => z.L === B);
+    if (begegnung.s > 0) {
+      begegnung.s -= begegnung.r * B.erlaubt(max(0, min(B.LAENGE, begegnung.s))) * dt;
+      if (schabbat || begegnung.s < WAGEN * 3 || begegnung.s > B.LAENGE - WAGEN * 3 || abs(begegnung.s - begegnung.um) > 6 * KM) begegnung.s = -1e9; // prettier-ignore
+      return;
+    }
+    begegnung.rest -= dt;
+    if (!q || begegnung.rest > 0) return;
+    begegnung.r = zufall(x) < 0.5 ? 1 : -1;
+    begegnung.um = q.s;
+    begegnung.s = max(WAGEN * 4, min(B.LAENGE - WAGEN * 4, q.s + begegnung.r * 2.2 * KM));
+    begegnung.rest = 45;
+  }
   const steuer = {
     halte: B.halte,
     /** An einem Halt in den Zug; ohne Angabe dort, wo er steht */
     steigEin(id) {
       const h = B.halte.find((q) => q.id === id);
       // Ohne Angabe bleibt der Zug, wo er ist, auch mitten auf der Strecke
-      if ((h && h !== halt) || modus === 'feld') springe(h ?? halt);
+      if ((h && h !== halt) || modus === 'feld' || modus === 'weg') springe(h ?? halt ?? naechster(r) ?? naechster(-r));
       if (!ziel && !naechster(r)) r = -r;
       modus = 'zug';
       platz = { a: ZUG.l / 2 - 10.4, b: 1.45 };
@@ -562,10 +670,22 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
         [zx, zy] = H.aus(za, zb);
       return { welt: 'ort', fuss: { x: x - basis[0], y: y - basis[1], w: atan2(zy - y, zx - x) + PI / 2, neigung } };
     },
+    /** Auf Straßen und Wegen, am Ort [x, y] vom Haus aus mit Blick nach w; h = Höhe, wenn es eine Brücke ist */
+    aufWeg({ x, y, w = 0, h = null }) {
+      const vorher = modus === 'weg' && hypot(x - basis[0], y - basis[1]) < 9 * KM;
+      modus = 'weg';
+      [ernte, erntet, zaehlt] = [0, false, null];
+      if (!vorher) ((bauzeit = true), (gesetzt = ''), wendeBasis({ x, y }));
+      N.setze(h);
+      return { welt: 'ort', fuss: { x: x - basis[0], y: y - basis[1], w, neigung: 0 } };
+    },
+    /** Lage in der Welt → vom Haus aus */
+    vomHaus: (x, y) => [x + basis[0], y + basis[1]],
+    wege: N,
     /** Los: in Richtung 1 (Süden) oder −1 (Norden) bis zum nächsten Halt oder zu einem bestimmten */
     los(richtung = r, id) {
       const h = id ? B.halte.find((q) => q.id === id) : naechster(richtung);
-      if (!h || modus === 'feld') return null;
+      if (!h || modus === 'feld' || modus === 'weg') return null;
       const nr = sign(h.s - zug.s) || richtung;
       if (nr !== r) {
         r = nr;
@@ -585,7 +705,7 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
     raffe: (n) => (raffung = n),
     /** Neben dem Zug oder darin */
     aussen(an) {
-      if (modus === 'feld') return null;
+      if (modus === 'feld' || modus === 'weg') return null;
       modus = an ? 'aussen' : 'zug';
       const o = aufGleis(zug.s, r);
       if (an) return { welt: 'ort', x: o.x, y: o.y, h: 6 + o.h - ort.boden(o.x, o.y), d: 230, az: atan2(o.ty, o.tx) + PI / 2 + 0.75 * r, el: 0.2 }; // prettier-ignore
@@ -632,6 +752,12 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
 
   const schilder = new THREE.Group();
   gruppe.add(schilder);
+  for (const z of [...N.ziele.filter((q) => q.art === 'ort'), { knoten: 'tor-jericho', name: 'Ebene von Jericho' }]) {
+    const k = N.knoten.get(z.knoten),
+      s = schild([z.name], { gross: 0.024 });
+    s.userData = { ort: [k.x, k.y, k.h + 26], bis: 5000 };
+    schilder.add(s);
+  }
   for (const h of B.halte) {
     const o = B.ort(h.s),
       s = schild(h.art === 'stadt' ? [h.name, ...(h.stamm ? ['Hauptstadt ' + h.stamm] : [])] : [h.stamm, 'Halt auf dem Feld'], { gross: 0.026 }); // prettier-ignore
@@ -649,8 +775,9 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
     },
     /** Kein Schattenwurf neu berechnen, solange die Landschaft vorüberfliegt */
     get eilt() {
-      return !!ziel;
+      return !!ziel && modus !== 'weg';
     },
+    basis,
     /** Ein Bild weiter: führt den Zug und trägt den Geher oder den Blick mit. Gibt true zurück, wenn der Zug eben hält */
     fahre(dt, geher, blick, zuFuss, schabbat) {
       let da = false;
@@ -660,6 +787,18 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
       }
       if (zaehlt != null) zaehlt += dt;
       if (modus === 'feld') return false;
+      if (modus === 'weg') {
+        const wer = zuFuss ? geher : blick,
+          d = wendeBasis({ x: wer.x + basis[0], y: wer.y + basis[1] });
+        if (d) {
+          for (const g of [geher, blick]) ((g.x -= d[0]), (g.y -= d[1]));
+          gesetzt = '';
+          neu = true;
+        }
+        vorueber(wer.x + basis[0], wer.y + basis[1], dt, schabbat);
+        return false;
+      }
+      begegnung.r = r;
       if (ziel && !schabbat) {
         const vor = zug.s;
         if (B.fahre(zug, ziel.s, dt * raffung)) [halt, ziel, da] = [ziel, null, true];
@@ -704,15 +843,15 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
     },
     bewege(t, x, y, { schabbat, zuFuss }) {
       const [X, Y] = [x + basis[0], y + basis[1]],
-        s = modus === 'feld' ? (halt?.s ?? zug.s) : zug.s;
+        amWeg = modus === 'weg';
       neu = false;
-      baueUmher(X, Y, s, bauzeit);
+      baueUmher(X, Y, bauzeit);
       bauzeit = false;
-      if (setzeBaeume(X, Y, s, zuFuss && modus === 'feld')) neu = true;
+      if (setzeBaeume(X, Y, zuFuss && (modus === 'feld' || amWeg))) neu = true;
       stelleZug(eigener, zug.s, r);
-      const da = abs(begegnung.s - zug.s) < 4 * KM && begegnung.s > WAGEN * 2 && begegnung.s < B.LAENGE - WAGEN * 2 && !schabbat; // prettier-ignore
+      const da = (amWeg || abs(begegnung.s - zug.s) < 4 * KM) && begegnung.s > WAGEN * 2 && begegnung.s < B.LAENGE - WAGEN * 2 && !schabbat; // prettier-ignore
       for (const n of gegen) n.visible = da;
-      if (da) stelleZug(gegen, begegnung.s, -r);
+      if (da) stelleZug(gegen, begegnung.s, -begegnung.r);
       for (const [id, g] of hoefe.da) {
         const H = g.userData.hof,
           hier = halt?.id === id;
@@ -745,11 +884,11 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
         const [x, y, h] = s.userData.ort;
         s.position.set(x - basis[0], h, y - basis[1]);
         const d = p.distanceTo(s.position);
-        s.visible = d < s.userData.bis && d > 170 && (modus === 'aussen' || B.bauart(zug.s) !== 2);
+        s.visible = d < s.userData.bis && d > 170 && (modus === 'aussen' || modus === 'weg' || B.bauart(zug.s) !== 2);
       }
     },
     entferne() {
-      for (const f of [strecke, kacheln, bahnhoefe, staedte, sonnen, hoefe]) f.raeume(new Set());
+      for (const f of [strecke, kacheln, bahnhoefe, staedte, sonnen, hoefe, plaetze]) f.raeume(new Set());
       for (const n of [...baumnetze.values()].flat()) n.dispose();
       horizont?.form.dispose();
       for (const w of weg) w.dispose();

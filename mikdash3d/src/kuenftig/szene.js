@@ -12,6 +12,7 @@ import * as HEBE from './hebe.js';
 import * as BAU from './bauten.js';
 import * as WEGE from './hebewege.js';
 import { erzeugeReise } from './reise.js';
+import { LANDREISE } from './landwege.js';
 import { baueLand, ladeLand } from './landbild.js';
 import * as ORT from './ort.js';
 import { baueOrt, ladeOrt } from './ortwelt.js';
@@ -1332,6 +1333,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     if (welt === 'land') return;
     (welt === 'ort' ? ortwelt : stadt).add(...unterwegs);
     grund = welt === 'ort' ? hier.ort.boden : boden;
+    reise = (welt === 'ort' && hier.reise) || hebereise;
   }
   const sonnenseite = new THREE.Vector3();
   /** Die Mündung des Stroms ist keine Stadt: Dort sind nur die Leute am Wasser */
@@ -1341,7 +1343,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     const zahl = Object.fromEntries(Object.keys(wagen).map((a) => [a, 0]));
     if (belebt && !stand.schabbat)
       for (const f of hierSind()
-        ? []
+        ? (hier.ort.fahrende?.(t, x, y, 1500) ?? [])
         : stand.welt === 'ort'
           ? ORT.fahrende(hier.ort, t, x, y, 1700)
           : max(abs(x), abs(y)) < HALB + 2000
@@ -1365,7 +1367,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     };
     kuh.visible = false;
     if (belebt && stand.welt === 'ort')
-      for (const m of hierSind() ? hier.ort.leute(t, stand.schabbat) : ORT.menschen(hier.ort, t, x, y, 690, stand.schabbat)) steht(m, m.h); // prettier-ignore
+      for (const m of hierSind() ? hier.ort.leute(t, stand.schabbat, x, y) : ORT.menschen(hier.ort, t, x, y, 690, stand.schabbat)) steht(m, m.h); // prettier-ignore
     else if (belebt) {
       for (const i of nahe.keys()) {
         const v = ALLE[i];
@@ -1471,7 +1473,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   const blick = { x: 0, y: 0, h: 0, d: 30000, az: 0.35, el: 0.75 }, // Blickpunkt, Abstand, Richtung (0 = nach Norden)
     geher = { x: 0, y: 260, w: 0, neigung: 0.02, vor: 0, seit: 0 };
   let [offen, laeuft, flug, lichtneu, alt, zeit, schatten] = [true, true, null, true, 0, 0, [1e9, 0, 0]];
-  const reise = erzeugeReise({ gruppe: stadt, stoff, merke, radform: fahrzeugform('rad'), geher, blick });
+  const hebereise = erzeugeReise({ gruppe: stadt, stoff, merke, radform: fahrzeugform('rad'), geher, blick });
+  /** Die Reise der Welt, in der man ist: in der Hebe oder auf den Straßen des Landes */
+  let reise = hebereise;
   let [waechst, schrittzeit, wanderung, amWasser] = [true, 0, null, '0'];
   let [breite, hoehe] = [1, 1],
     gezeigt = null, // die Stadt, die zuletzt im Bild war
@@ -1577,10 +1581,13 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   /** Am Schabbat geht man 2.000 Ellen über den Ort hinaus, nicht weiter (Rambam Schabbat 27:1–2) */
   let ruheort = null;
   function imTechum(x, y) {
-    if (!stand.schabbat || stand.welt !== 'stadt') return true;
-    ruheort ??= WEGE.schabbatort([geher.x, geher.y]);
-    const weit = WEGE.ausserhalb(ruheort, x, y);
-    if (weit <= WEGE.SCHABBATWEG || weit < WEGE.ausserhalb(ruheort, geher.x, geher.y)) return true;
+    const imLand = stand.welt === 'ort' && hier.steuer;
+    if (!stand.schabbat || !(stand.welt === 'stadt' || imLand)) return true;
+    // Im Land rechnet man von dem Platz aus, an dem man ist, und zählt vom Haus aus, denn der Nullpunkt wandert mit
+    const [p, q] = [[x, y], [geher.x, geher.y]].map((v) => (imLand ? hier.steuer.vomHaus(...v) : v)); // prettier-ignore
+    ruheort ??= imLand ? { x0: q[0], x1: q[0], y0: q[1], y1: q[1] } : WEGE.schabbatort(q);
+    const weit = WEGE.ausserhalb(ruheort, ...p);
+    if (weit <= WEGE.SCHABBATWEG || weit < WEGE.ausserhalb(ruheort, ...q)) return true;
     grenze = zeit + 2.5;
     return false;
   }
@@ -1647,7 +1654,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       if (fertig) aussen.angekommen?.();
     } else if (stand.zuFuss) {
       if (wanderung) wandere(min(0.5, takt));
-      else if (!zug || zug.lage().modus === 'feld') gehe(dt);
+      else if (!zug || ['feld', 'weg'].includes(zug.lage().modus)) gehe(dt);
       melde();
     }
     const [mx, my, hoch] = mitte(),
@@ -1745,20 +1752,22 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       wanderung = { von: { ...geher }, nach, s0, s1, t: 0, dauer: 2 + abs(s1 - s0) / 170 };
       return true;
     },
-    /** Unterwegs in der Hebe, siehe reise.js */
-    reise,
+    /** Unterwegs in der Hebe oder im Land, siehe reise.js */
+    get reise() {
+      return reise;
+    },
     /** Losfahren: etappen aus hebewege.js, oder mit { mittel } selbst lenken ab { x, y, w } */
     fahreLos(etappen, wie) {
-      this.zeige({ fuss: { x: geher.x, y: geher.y }, reise: true }, true);
+      this.zeige({ welt: stand.welt, fuss: { x: geher.x, y: geher.y }, reise: true }, true);
       if (Array.isArray(etappen)) reise.beginne(etappen, wie);
       else reise.lenke(etappen.mittel, wie);
       aussen.reise?.(reise.lage());
     },
     /** Das eigene Gefährt von außen (true) oder von innen */
     schau(von) {
-      const o = { x: geher.x, y: geher.y };
+      const o = { welt: stand.welt, x: geher.x, y: geher.y };
       if (von) this.zeige({ ...o, d: 60, az: 0, el: 0.3, reise: true }, true);
-      else this.zeige({ fuss: o, reise: true }, true);
+      else this.zeige({ welt: stand.welt, fuss: { x: o.x, y: o.y }, reise: true }, true);
       reise.schau(von);
       offen = true;
     },
@@ -1800,7 +1809,14 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       }
       hier?.entferne();
       const pflanzen = (art, stufe) => formVon(art, stufe).map((g, i) => [g, i ? laub(art) : holz]);
-      if (id === 'bahn') hier = baueBahn(ort, { stoff, krume: ladeTextur('boden_farbe'), pflanzen, klein, ruhig });
+      if (id === 'bahn') {
+        hier = baueBahn(ort, { stoff, krume: ladeTextur('boden_farbe'), pflanzen, klein, ruhig });
+        const { wege } = hier.steuer,
+          weg = [];
+        hier.reise = erzeugeReise({ gruppe: hier.gruppe, stoff, merke: (g) => (weg.push(g), g), radform: fahrzeugform('rad'), geher, blick, umwelt: { ...LANDREISE, belag: wege.stand, fahrbar: wege.fahrbar, ursprung: hier.basis } }); // prettier-ignore
+        const { entferne } = hier;
+        hier.entferne = () => (weg.forEach((g) => g.dispose()), entferne());
+      }
       else hier = id === 'muendung' ? baueMuendung(ort, { stoff, wellen, krume: ladeTextur('boden_farbe'), klein, pflanzen }) : baueOrt(ort, { stoff, waende, lampen: lampenstoff, klein, meer: { stoff: seenass, form: meerform } }); // prettier-ignore
       if (ort.fischer?.length) {
         const weg = [],
@@ -1843,7 +1859,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     zeige(b, sofort = ruhig) {
       const welt = b.welt ?? 'stadt';
       wanderung = ruheort = null;
-      if (!b.reise) reise.ende();
+      if (!b.reise) (hebereise.ende(), reise.ende());
       if (b.fuss) Object.assign(geher, { vor: 0, seit: 0, neigung: 0.04 }, b.fuss);
       const weiter = welt === stand.welt && !stand.zuFuss && !b.fuss && gezeigt === (welt === 'ort' ? hier : null);
       zieheUm(welt);

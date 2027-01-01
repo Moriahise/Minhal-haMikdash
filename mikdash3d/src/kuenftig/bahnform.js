@@ -1,11 +1,11 @@
-// Formen zur Bahn durch das Land: Boden an der Strecke, Damm, Brücke, Tunnel, Gleis, Bahnhof, Wagen, Tiere. Benutzt von
-// bahnbau.js. Alles liegt um einen eigenen Nullpunkt [ox, oy], denn die Strecke ist zu lang für genaue Zahlen vom Haus aus.
+// Formen zu Bahn, Straßen und Wanderwegen durch das Land: Boden am Weg, Damm, Brücke, Tunnel, Gleis, Straßendecke, Plätze,
+// Wegweiser, Bahnhof, Wagen, Tiere. Benutzt von bahnbau.js. Alles liegt um einen eigenen Nullpunkt [ox, oy], denn die Strecke ist zu lang für genaue Zahlen vom Haus aus.
 import * as THREE from 'three';
 import { Form, farbe } from './formen.js';
 import { BAND, GLEIS, HOF, PLANUM, STEIG, UNTERBAU, ZUG } from './bahn.js';
 import { zufall } from './ort.js';
 
-const { min, max, abs, floor, round, hypot, sqrt, PI, sin, cos } = Math;
+const { min, max, abs, floor, round, hypot, sqrt, atan2, PI, sin, cos } = Math;
 const T = Object.fromEntries(
   // prettier-ignore
   Object.entries({
@@ -84,8 +84,8 @@ const senkrecht = (B, x, y, d = 60) => {
 };
 const flurort = (o) => [floor(o[0] / FLURMASS) * FLURMASS, floor(o[1] / FLURMASS) * FLURMASS];
 
-/** Eine Kachel von vier Kilometern; am Gleis ausgespart, dort liegt der genaue Boden */
-export function kachelform(B, i0, j0) {
+/** Eine Kachel von vier Kilometern; an Bahn und Wegen ausgespart, dort liegt der genaue Boden. N: landwege.js */
+export function kachelform(B, N, i0, j0) {
   const n = B.kopf.block,
     G = B.G,
     o = [i0 * n * G, j0 * n * G],
@@ -96,14 +96,13 @@ export function kachelform(B, i0, j0) {
       const [x, y] = [o[0] + i * G, o[1] + j * G],
         h = B.wert(i0 * n + i, j0 * n + j),
         nn = senkrecht(B, x, y, 260),
-        [f, a] = landfarbe(B, x, y, h, 1 - nn[1] < 0 ? 0 : sqrt(1 - nn[1] ** 2)),
-        q = B.naechst(x, y);
+        [f, a] = landfarbe(B, x, y, h, 1 - nn[1] < 0 ? 0 : sqrt(1 - nn[1] ** 2));
       p.push(x - o[0], h, y - o[1]);
       no.push(...nn);
       c.push(...f);
       ac.push(a);
       fu.push(x - fl[0], y - fl[1]);
-      innen.push(q && abs(q.b) < BAND - 90 && q.s > 1 && q.s < B.LAENGE - 1);
+      innen.push(N.genau(x, y));
       if (i && j) {
         const k = j * (n + 1) + i,
           [a1, b1, c1] = [k - n - 2, k - 1, k - n - 1];
@@ -149,95 +148,103 @@ export function fernform(B, land, x, y, deckt) {
   return { form, ort: o, schneide };
 }
 
-const SPUREN = [0, 6, PLANUM, 17, 23, 31, 42, 56, 74, 100, 150, 220, 320, 460, 660, BAND];
-const QUER = [
-  ...SPUREN.slice(1)
-    .map((v) => -v)
-    .reverse(),
-  ...SPUREN,
-];
+// Querschnitt des Bodens: so viele Ellen neben der Mitte liegen seine Punkte
+const WEITAB = [100, 150, 220, 320, 460, 660, BAND],
+  SPUREN = {
+    bahn: [0, 6, PLANUM, 17, 23, 31, 42, 56, 74, ...WEITAB],
+    strasse: [0, 9, 17, 21, 27, 35, 46, 60, 78, ...WEITAB],
+    pfad: [0, 2.6, 5, 9, 16, 28, 46, 70, ...WEITAB],
+  },
+  QUER = Object.fromEntries(Object.entries(SPUREN).map(([k, l]) => [k, [...l.slice(1).map((v) => -v).reverse(), ...l]])); // prettier-ignore
 export const PORTAL = { h: 19, bogen: 9 };
-/** Höhe der Tunnelöffnung über dem Unterbau im Abstand b */
-const oeffnung = (b) => PORTAL.h - PORTAL.bogen + PORTAL.bogen * sqrt(max(0, 1 - (b / (PLANUM + 1)) ** 2));
+/** Höhe der Tunnelöffnung über dem Unterbau im Abstand b; P = halbe Breite des Unterbaus */
+const oeffnung = (b, P) => PORTAL.h - PORTAL.bogen + PORTAL.bogen * sqrt(max(0, 1 - (b / (P + 1)) ** 2));
 const VIADUKT = 83; // Abstand der Pfeiler
+/** Eine Ecke des genauen Bodens an die Listen [p, no, c, ac, fu] anhängen; h = mit Damm und Einschnitt, g = vorher */
+function bodenecke(B, [p, no, c, ac, fu], o, fl, { X, Y, g, h }, nahe, schraeg) {
+  const nn = senkrecht(B, X, Y),
+    erde = abs(h - g) > 0.05;
+  let [f, acker] = landfarbe(B, X, Y, h, sqrt(max(0, 1 - nn[1] ** 2)));
+  if (erde) [f, acker] = [mische(T.erde, f, nahe ? 0.15 : 0.45), 0];
+  no.push(...(erde && schraeg ? schraeg : nn));
+  p.push(X - o[0], h, Y - o[1]);
+  c.push(...f);
+  ac.push(acker);
+  fu.push(X - fl[0], Y - fl[1]);
+}
+/** Dreieck nur, wenn es nach oben schaut: Auf der Innenseite enger Bögen faltet sich das Band sonst */
+const oben = (p, a, b, c) =>
+  (p[3 * b] - p[3 * a]) * (p[3 * c + 2] - p[3 * a + 2]) - (p[3 * b + 2] - p[3 * a + 2]) * (p[3 * c] - p[3 * a]) < 0;
+/** So dicht liegen die Querschnitte: in engen Bögen näher */
+const dichte = (L, a, b, grob) => (L.bogen ? max(7, min(grob, L.bogen(a - 60, b + 60) * 0.1)) : grob);
 
-/** Ein Abschnitt der Strecke von s0 bis s1: { boden, stein, gleis, licht, draht, ort } */
-export function abschnitt(B, s0, s1, klein) {
-  const m0 = B.ort((s0 + s1) / 2),
+/**
+ * Ein Abschnitt der Linie L (Bahn, Straße oder Pfad) von s0 bis s1: { boden, stein, belag, licht, draht, ort }. N kennt alle
+ * Linien: Wo eine andere näher liegt, zeichnet sie den Boden.
+ */
+export function abschnitt(B, N, L, s0, s1, klein) {
+  const { PLANUM: P, UNTERBAU: U, art: wegart } = L,
+    m0 = L.ort((s0 + s1) / 2),
     o = [m0.x, m0.y],
     fl = flurort(o),
     [p, no, c, ix, ac, fu] = [[], [], [], [], [], []],
     stein = new Form(),
     licht = new Form(),
     draht = [],
-    grenzen = B.stuecke.filter((q) => q.s0 > s0 && q.s0 < s1).map((q) => q.s0),
-    teile = [s0, ...grenzen, s1].slice(0, -1).map((a, i, l) => ({ a, b: [...l, s1][i + 1], art: B.bauart((a + [...l, s1][i + 1]) / 2) })); // prettier-ignore
+    quer = QUER[wegart],
+    grenzen = L.stuecke.filter((q) => q.s0 > s0 && q.s0 < s1).map((q) => q.s0),
+    teile = [s0, ...grenzen, s1].slice(0, -1).map((a, i, l) => ({ a, b: [...l, s1][i + 1], art: L.bauart((a + [...l, s1][i + 1]) / 2) })); // prettier-ignore
   const reihe = (s, art) => {
-    const w = B.ort(s),
-      planum = w.h - UNTERBAU;
-    return QUER.map((b) => {
+    const w = L.ort(s),
+      planum = w.h - U;
+    return quer.map((b) => {
       const [x, y] = [w.x - w.ty * b, w.y + w.tx * b],
         g = B.natur(x, y),
-        h = B.gebaut(g, art, planum, b);
+        h = L.gebaut(N.boden(x, y, L), art, planum, b);
       return { x: x - o[0], y: y - o[1], X: x, Y: y, b, g, h, planum };
     });
   };
-  const fremd = (q, s) => {
-    if (abs(q.b) < 150) return false;
-    const n = B.naechst(q.X, q.Y);
-    return n && abs(n.s - s) > 2 * BAND + 400 && abs(n.b) < abs(q.b) - 60;
-  };
   for (const { a, b, art } of teile) {
-    const n = max(1, round((b - a) / 104));
-    let vor = -1;
+    const n = max(1, round((b - a) / dichte(L, a, b, wegart === 'bahn' ? 104 : 52)));
+    let [vor, letzte] = [-1, null];
     for (let k = 0; k <= n; k++) {
       const s = a + ((b - a) * k) / n,
         r = reihe(s, art),
-        ab = p.length / 3;
+        ab = p.length / 3,
+        w = L.ort(s);
       r.forEach((q, i) => {
         const [l, z] = [r[max(0, i - 1)], r[min(r.length - 1, i + 1)]],
-          nn = senkrecht(B, q.X, q.Y),
-          erde = q.h !== q.g,
-          neig = (z.h - l.h) / (z.b - l.b);
-        q.weg = fremd(q, s);
-        let [f, acker] = landfarbe(B, q.X, q.Y, q.h, sqrt(max(0, 1 - nn[1] ** 2)));
-        if (erde) [f, acker] = [mische(T.erde, f, abs(q.b) < 24 ? 0.15 : 0.45), 0];
-        else if (abs(q.b) < 60) acker *= 0;
-        if (erde) {
-          const w = B.ort(s),
-            e = hypot(neig, 1);
-          no.push((w.ty * neig) / e, 1 / e, (-w.tx * neig) / e);
-        } else no.push(...nn);
-        p.push(q.x, q.h, q.y);
-        c.push(...f);
-        ac.push(acker);
-        fu.push(q.X - fl[0], q.Y - fl[1]);
+          neig = (z.h - l.h) / (z.b - l.b),
+          e = hypot(neig, 1);
+        q.mein = N.besitzt(L, q.X, q.Y, q.b);
+        bodenecke(B, [p, no, c, ac, fu], o, fl, q, abs(q.b) < P * 2, [(w.ty * neig) / e, 1 / e, (-w.tx * neig) / e]);
+        if (abs(q.b) < P * 5 && wegart !== 'pfad') ac[ac.length - 1] = 0;
       });
       if (vor >= 0)
         for (let i = 1; i < r.length; i++) {
-          const [q, w] = [vor + i, ab + i];
-          if (r[i].weg && r[i - 1].weg) continue;
-          ix.push(q - 1, q, w - 1, w - 1, q, w);
+          if (![r, letzte].some((z) => z[i].mein || z[i - 1].mein)) continue;
+          const [q, z] = [vor + i, ab + i];
+          for (const d of [[q - 1, q, z - 1], [z - 1, q, z]]) if (oben(p, ...d)) ix.push(...d); // prettier-ignore
         }
-      vor = ab;
+      [vor, letzte] = [ab, r];
     }
   }
   // Mauern, wo ein Tunnel oder eine Brücke beginnt
   for (const s of grenzen) {
-    const [L, R] = [reihe(s, B.bauart(s - 60)), reihe(s, B.bauart(s + 60))],
-      arten = [B.bauart(s - 60), B.bauart(s + 60)],
+    const arten = [L.bauart(s - L.S * 0.3), L.bauart(s + L.S * 0.3)],
+      [V, H] = arten.map((art) => reihe(s, art)),
       tunnel = arten.includes(2);
-    for (let i = 1; i < L.length; i++) {
-      const [a, b] = [i - 1, i].map((k) => [L[k], R[k]]);
-      if (abs(L[i].b) > 110 || abs(L[i - 1].b) > 110) continue;
-      const teil = abs(L[i].b + L[i - 1].b) / 2 < PLANUM && tunnel ? 5 : 1;
+    for (let i = 1; i < V.length; i++) {
+      const [a, b] = [i - 1, i].map((k) => [V[k], H[k]]);
+      if (abs(V[i].b) > 110 || abs(V[i - 1].b) > 110) continue;
+      const teil = abs(V[i].b + V[i - 1].b) / 2 < P && tunnel ? 5 : 1;
       for (let k = 0; k < teil; k++) {
         const e = [k / teil, (k + 1) / teil].map((u) => {
           const w = (f) => a[0][f] + (b[0][f] - a[0][f]) * u,
             lh = a[0].h + (b[0].h - a[0].h) * u,
             rh = a[1].h + (b[1].h - a[1].h) * u;
           let [von, bis] = [min(lh, rh), max(lh, rh)];
-          if (teil > 1) von = min(bis, L[0].planum + oeffnung(w('b')));
+          if (teil > 1) von = min(bis, V[0].planum + oeffnung(w('b'), P));
           return [w('x'), w('y'), von - (teil > 1 ? 0 : 1), bis + (bis - von > 1 ? 1.6 : 0)];
         });
         if (e[0][3] - e[0][2] < 1.2 && e[1][3] - e[1][2] < 1.2) continue;
@@ -246,7 +253,7 @@ export function abschnitt(B, s0, s1, klein) {
     }
   }
   const an = (s, b, h) => {
-    const w = B.ort(s);
+    const w = L.ort(s);
     return [w.x - w.ty * b - o[0], w.y + w.tx * b - o[1], w.h + h];
   };
   /** Kante längs der Strecke zwischen zwei Punkten [b, h] des Querschnitts */
@@ -257,34 +264,56 @@ export function abschnitt(B, s0, s1, klein) {
       stein.viereck(an(u, b0, h0), an(v, b0, h0), an(v, b1, h1), an(u, b1, h1), ton);
     }
   };
-  const halt = B.halte.find((h) => h.s > s0 - 500 && h.s < s1 + 500);
+  /** Ebenes Band für ein Bild, halb Ellen zu jeder Seite; eine Wiederholung ist lang Ellen lang */
+  const band = (a, b, schritt, halb, hoch, lang) => {
+    const [gp, gn, gu, gi] = [[], [], [], []],
+      n = max(1, round((b - a) / schritt));
+    for (let k = 0; k <= n; k++) {
+      const s = a + ((b - a) * k) / n;
+      for (const r of [-1, 1]) {
+        const [x, y, h] = an(s, r * halb, hoch);
+        gp.push(x, h, y);
+        gn.push(0, 1, 0);
+        gu.push(r < 0 ? 0 : 1, (s - floor(s0 / lang) * lang) / lang);
+      }
+      if (k) gi.push(2 * k - 2, 2 * k - 1, 2 * k, 2 * k, 2 * k - 1, 2 * k + 1);
+    }
+    const f = new THREE.BufferGeometry();
+    f.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
+    f.setAttribute('normal', new THREE.Float32BufferAttribute(gn, 3));
+    f.setAttribute('uv', new THREE.Float32BufferAttribute(gu, 2));
+    f.setIndex(gi);
+    return f;
+  };
+  const halt = L.halte.find((h) => h.s > s0 - 500 && h.s < s1 + 500);
   for (const { a, b, art } of teile) {
     if (art === 1) {
-      const W = PLANUM + 2,
-        unten = -UNTERBAU - 3.4;
+      const W = P + 2,
+        unten = -U - 3.4,
+        voll = wegart === 'bahn' ? P * 0.98 : P - 0.4;
       for (const r of [-1, 1]) {
         leiste(a, b, [r * W, unten], [r * W, 2.1], T.stein);
         leiste(a, b, [r * W, 2.1], [r * (W - 1.1), 2.1], T.kante);
-        leiste(a, b, [r * (W - 1.1), 2.1], [r * (W - 1.1), -UNTERBAU], T.stein);
-        leiste(a, b, [r * (W - 1.1), -UNTERBAU], [r * PLANUM * 0.98, -UNTERBAU], T.kante);
+        leiste(a, b, [r * (W - 1.1), 2.1], [r * (W - 1.1), -U], T.stein);
+        leiste(a, b, [r * (W - 1.1), -U], [r * voll, -U], T.kante);
       }
       const n = max(1, round((b - a) / VIADUKT)),
         J = (b - a) / n,
-        P = 5.4; // halbe Dicke der Pfeiler
+        D = wegart === 'pfad' ? 3 : 5.4; // halbe Dicke der Pfeiler
       for (let k = 0; k <= n; k++) {
         const s = a + k * J,
-          w = B.ort(s),
+          w = L.ort(s),
           fuss = min(...[-W, 0, W].map((q) => B.natur(w.x - w.ty * q, w.y + w.tx * q))) - w.h - 3;
         if (k && k < n && fuss < unten - 4) {
           const t = -fuss / 260; // nach unten breiter
           for (const r of [-1, 1]) {
-            stein.viereck(an(s + r * (P + t * 6), -W - t * 5, fuss), an(s + r * (P + t * 6), W + t * 5, fuss), an(s + r * P, W, unten), an(s + r * P, -W, unten), T.stein); // prettier-ignore
-            stein.viereck(an(s - P - t * 6, r * (W + t * 5), fuss), an(s + P + t * 6, r * (W + t * 5), fuss), an(s + P, r * W, unten), an(s - P, r * W, unten), T.stein); // prettier-ignore
+            stein.viereck(an(s + r * (D + t * 6), -W - t * 5, fuss), an(s + r * (D + t * 6), W + t * 5, fuss), an(s + r * D, W, unten), an(s + r * D, -W, unten), T.stein); // prettier-ignore
+            stein.viereck(an(s - D - t * 6, r * (W + t * 5), fuss), an(s + D + t * 6, r * (W + t * 5), fuss), an(s + D, r * W, unten), an(s - D, r * W, unten), T.stein); // prettier-ignore
           }
         }
         if (k === n) break;
         // Bogen von Pfeiler zu Pfeiler
-        const [u, v] = [s + (k ? P : 0), s + J - (k < n - 1 ? P : 0)],
+        const [u, v] = [s + (k ? D : 0), s + J - (k < n - 1 ? D : 0)],
           tief = min(30, max(4, (unten - fuss) * 0.55)),
           M = klein ? 6 : 9,
           hoch = (q) => unten - 2 - tief * (1 - sqrt(max(0, 1 - (2 * q - 1) ** 2)));
@@ -296,19 +325,41 @@ export function abschnitt(B, s0, s1, klein) {
         }
       }
     } else if (art === 2) {
-      const N = 10,
-        rohr = Array.from({ length: N + 1 }, (_, i) => {
-          const q = -(PLANUM + 1) * cos((i / N) * PI);
-          return [q, oeffnung(q) - UNTERBAU];
+      const M = 10,
+        rohr = Array.from({ length: M + 1 }, (_, i) => {
+          const q = -(P + 1) * cos((i / M) * PI);
+          return [q, oeffnung(q, P) - U];
         }),
-        zug = [[-PLANUM - 1, -UNTERBAU], ...rohr, [PLANUM + 1, -UNTERBAU]];
-      for (let i = 1; i < zug.length; i++) leiste(a, b, zug[i - 1], zug[i], T.dunkel, 100);
+        zug = [[-P + 1, -U + 0.03], [-P - 1, -U + 0.03], ...rohr, [P + 1, -U + 0.03], [P - 1, -U + 0.03]]; // prettier-ignore
+      for (let i = 1; i < zug.length; i++) leiste(a, b, zug[i - 1], zug[i], T.dunkel, wegart === 'bahn' ? 100 : 30);
       for (let s = a + 40; s < b; s += 120)
         for (const r of [-1, 1]) {
-          const q = r * PLANUM * 0.97;
+          const q = r * P * 0.97;
           licht.viereck(an(s, q, 11), an(s + 9, q, 11), an(s + 9, q, 12), an(s, q, 12), [1, 1, 1]);
         }
     }
+  }
+  const fertig = (belag) => {
+    const drahtform = draht.length ? new THREE.BufferGeometry() : null;
+    drahtform?.setAttribute('position', new THREE.Float32BufferAttribute(draht, 3));
+    return {
+      ort: o,
+      boden: netzform(p, no, c, ix, ac, fu),
+      stein: stein.p.length ? stein.fertig() : null,
+      licht: licht.p.length ? licht.fertig() : null,
+      draht: drahtform,
+      belag,
+    };
+  };
+  if (wegart !== 'bahn') {
+    // Am Platz eines Knotens hört die Decke auf; dort liegt sein eigenes Pflaster
+    const rand = (id) => max(0, (N.knoten.get(id)?.r ?? 0) - 5),
+      [a, b] = [max(s0, rand(L.von)), min(s1, L.LAENGE - rand(L.nach))];
+    if (b - a < 1) return fertig(null);
+    const schritt = dichte(L, a, b, 42);
+    if (wegart === 'strasse')
+      for (const r of [-1, 1]) leiste(a, b, [r * L.halb, 0], [r * L.halb, -U - 0.4], T.kante, schritt);
+    return fertig(band(a, b, schritt, L.halb, 0, wegart === 'strasse' ? 64 : 16));
   }
   // Schienen
   for (const g of [-1, 1])
@@ -320,7 +371,7 @@ export function abschnitt(B, s0, s1, klein) {
   // Masten und Fahrdraht: Die Bahn fährt mit Strom
   const stelle = 125;
   for (let s = Math.ceil(s0 / stelle) * stelle; s < s1; s += stelle) {
-    const frei = B.bauart(s) !== 2 && !(halt && abs(halt.s - s) < STEIG.l / 2 + 10),
+    const frei = L.bauart(s) !== 2 && !(halt && abs(halt.s - s) < STEIG.l / 2 + 10),
       w = B.ort(s);
     for (const r of [-1, 1]) {
       draht.push(...[s, s + stelle].flatMap((q) => (([x, y, h]) => [x, h, y])(an(q, (r * GLEIS) / 2, 11.4))));
@@ -334,33 +385,7 @@ export function abschnitt(B, s0, s1, klein) {
     }
   }
   // Feste Fahrbahn mit Schwellen als Bild
-  const [gp, gn, gu, gi] = [[], [], [], []],
-    n = round((s1 - s0) / 52);
-  for (let k = 0; k <= n; k++) {
-    const s = s0 + ((s1 - s0) * k) / n;
-    for (const r of [-1, 1]) {
-      const [x, y, h] = an(s, r * PLANUM, -0.42);
-      gp.push(x, h, y);
-      gn.push(0, 1, 0);
-      gu.push(r < 0 ? 0 : 1, (s - s0) / 20);
-    }
-    if (k) gi.push(2 * k - 2, 2 * k - 1, 2 * k, 2 * k, 2 * k - 1, 2 * k + 1);
-  }
-  const gleis = new THREE.BufferGeometry();
-  gleis.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3));
-  gleis.setAttribute('normal', new THREE.Float32BufferAttribute(gn, 3));
-  gleis.setAttribute('uv', new THREE.Float32BufferAttribute(gu, 2));
-  gleis.setIndex(gi);
-  const drahtform = new THREE.BufferGeometry();
-  drahtform.setAttribute('position', new THREE.Float32BufferAttribute(draht, 3));
-  return {
-    ort: o,
-    boden: netzform(p, no, c, ix, ac, fu),
-    stein: stein.fertig(),
-    licht: licht.p.length ? licht.fertig() : null,
-    draht: drahtform,
-    gleis,
-  };
+  return fertig(band(s0, s1, 52, P, -0.42, 20));
 }
 /** Das Bild der Fahrbahn: zwei Gleise auf Platten mit Schwellen */
 export function gleisbild() {
@@ -386,6 +411,184 @@ export function gleisbild() {
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;
+}
+
+const bildstoff = (b, h, male) => {
+  const c = Object.assign(document.createElement('canvas'), { width: b, height: h });
+  male(c.getContext('2d'));
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+};
+const koerne = (g, b, h, n, tief, hell) => {
+  for (let i = 0; i < n; i++) {
+    const v = zufall(i * 1.7);
+    g.fillStyle = v < 0.5 ? `rgba(60,48,34,${tief * zufall(i + 0.3)})` : `rgba(255,250,235,${hell * zufall(i + 0.3)})`;
+    g.fillRect(zufall(i + 0.2) * b, zufall(i + 0.7) * h, 2 + 3 * v, 2);
+  }
+};
+/** Das Bild der Straße, 32 Ellen breit und 64 lang: in der Mitte 16 für die Wagen, daneben Radweg und Gehweg */
+export const strassenbild = () =>
+  bildstoff(512, 1024, (g) => {
+    const x = (b) => (b + 16) * 16;
+    g.fillStyle = '#8f8a80';
+    g.fillRect(0, 0, 512, 1024);
+    koerne(g, 512, 1024, 5200, 0.16, 0.14);
+    for (const r of [-1, 1]) {
+      const von = (a, b) => [min(x(r * a), x(r * b)), abs(x(b) - x(a))];
+      g.fillStyle = '#b98f68';
+      g.fillRect(von(8.5, 12.1)[0], 0, von(8.5, 12.1)[1], 1024);
+      // Gehweg aus Platten
+      const [a, b] = von(12.1, 16);
+      g.fillStyle = '#d5c6a4';
+      g.fillRect(a, 0, b, 1024);
+      g.strokeStyle = 'rgba(96,78,50,0.22)';
+      g.lineWidth = 2;
+      for (let i = 0; i < 32; i++) {
+        g.strokeRect(a, i * 32, b / 2, 32);
+        g.strokeRect(a + b / 2, i * 32 - 16, b / 2, 32);
+      }
+      g.fillStyle = '#e6dcc2';
+      g.fillRect(von(8, 8.5)[0], 0, 8, 1024);
+      g.fillStyle = 'rgba(245,240,226,0.9)';
+      g.fillRect(x(r * 7.4) - 2, 0, 4, 1024);
+    }
+    g.fillStyle = 'rgba(245,240,226,0.95)';
+    for (const y of [0, 512]) g.fillRect(x(0) - 2.5, y + 90, 5, 240);
+  });
+/** Das Bild des Pfades: festgetretene Erde mit Steinchen */
+export const pfadbild = () =>
+  bildstoff(128, 512, (g) => {
+    g.fillStyle = '#c9b085';
+    g.fillRect(0, 0, 128, 512);
+    for (const x of [0, 108]) {
+      g.fillStyle = 'rgba(120,98,62,0.2)';
+      g.fillRect(x, 0, 20, 512);
+    }
+    koerne(g, 128, 512, 1500, 0.34, 0.3);
+  });
+
+/**
+ * Der Platz an einem Knoten k: genauer Boden, wo er selbst am nächsten liegt, Pflaster, am Ort ein Wartedach mit Bänken, am
+ * Ende eines Pfades eine Bank. Dazu, wo der Wegweiser steht.
+ */
+export function platzform(B, N, k, klein) {
+  const o = [k.x, k.y],
+    fl = flurort(o),
+    [p, no, c, ac, fu, ix, mein] = [[], [], [], [], [], [], []],
+    radien = [
+      0,
+      k.r * 0.5,
+      k.r,
+      k.r + 5,
+      k.r + 11,
+      k.r + 19,
+      k.r + 30,
+      k.r + 48,
+      k.r + 80,
+      150,
+      220,
+      320,
+      460,
+      660,
+      BAND,
+    ],
+    A = klein ? 32 : 48;
+  radien.forEach((r, j) => {
+    for (let i = 0; i < A; i++) {
+      const w = (i / A) * 2 * PI,
+        [X, Y] = [k.x + r * cos(w), k.y + r * sin(w)];
+      bodenecke(B, [p, no, c, ac, fu], o, fl, { X, Y, g: B.natur(X, Y), h: N.boden(X, Y) }, r < 70);
+      mein.push(N.besitztKnoten(k, X, Y));
+      if (!j) continue;
+      const n = (i + 1) % A,
+        [a, b, e, f] = [(j - 1) * A + i, (j - 1) * A + n, j * A + i, j * A + n];
+      for (const d of [[a, b, e], [e, b, f]]) ix.push(d); // prettier-ignore
+    }
+  });
+  const index = ix.filter((d) => d.some((e) => mein[e])).flat(),
+    stein = new Form(),
+    am = (x, y, h = 0) => [x, y, N.knotenhoehe(k, k.x + x, k.y + y) + h];
+  // Pflaster
+  const ton = k.r > 20 ? T.stein : T.kahl;
+  if (k.r)
+    for (let i = 0; i < A; i++)
+      for (let j = 0; j < 3; j++) {
+        const q = (u, r) => am(r * cos((u / A) * 2 * PI), r * sin((u / A) * 2 * PI), 0.02),
+          [r0, r1] = [(j * k.r) / 3, ((j + 1) * k.r) / 3],
+          t = ton.map((v) => v * (0.9 + 0.12 * zufall(i * 3 + j)));
+        stein.viereck(q(i, r1), q(i + 1, r1), q(i + 1, r0), q(i, r0), t); // in der Mitte fallen zwei Ecken zusammen
+        if (j === 2) stein.viereck(q(i, r1), q(i + 1, r1), [...q(i + 1, r1).slice(0, 2), q(i + 1, r1)[2] - 1.2], [...q(i, r1).slice(0, 2), q(i, r1)[2] - 1.2], T.kante); // prettier-ignore
+      }
+  // Die Richtung mit dem meisten Platz zwischen den Wegen
+  const winkel = k.linien.map(({ L, s, r }) => {
+      const q = L.ort(s + r * 40);
+      return atan2(q.y - k.y, q.x - k.x);
+    }),
+    weit = (w) => min(...winkel.map((v) => abs(((((w - v + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI))),
+    frei = Array.from({ length: 48 }, (_, i) => (i / 48) * 2 * PI).sort((a, b) => weit(b) - weit(a)),
+    mast = frei[0],
+    dach = frei.find((w) => weit(w) > 0.5 && abs(((((w - mast + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI) > 0.9) ?? mast + PI; // prettier-ignore
+  const um = (w, r, a, b) => [r * cos(w) + a * -sin(w) + b * cos(w), r * sin(w) + a * cos(w) + b * sin(w)];
+  const name = N.namen(k.id) || N.namen(k.id.replace('tor-', ''));
+  if (k.r > 20 && name) {
+    // Wartedach: vier Säulen, Dach aus Sonnentafeln, eine Bank
+    const R = k.r - 7;
+    for (const a of [-7, 0, 7])
+      for (const b of [-2.4, 2.4]) {
+        const [x, y] = um(dach, R, a, b),
+          h = am(x, y)[2];
+        stein.walze([x, y, h], [x, y, h + 6.4], 0.3, 0.3, T.holz, 8, false);
+      }
+    const e = (a, b, h) => am(...um(dach, R, a, b), h);
+    stein.viereck(e(-8.6, -3.6, 6.3), e(8.6, -3.6, 6.3), e(8.6, 3.8, 7.3), e(-8.6, 3.8, 7.3), T.tafel);
+    stein.viereck(e(-8.6, -3.6, 6.15), e(8.6, -3.6, 6.15), e(8.6, 3.8, 7.15), e(-8.6, 3.8, 7.15), T.holz);
+    const [x, y, h] = e(0, 1.4, 0);
+    stein.quader({ x, y, l: 13, t: 1.3, w: dach + PI / 2 }, h, h + 0.95, T.holz);
+  } else if (k.r && k.r < 20) {
+    const [x, y] = um(mast, k.r - 1.6, 0, 0),
+      h = am(x, y)[2];
+    stein.quader({ x, y, l: 6, t: 1.5, w: mast + PI / 2 }, h - 0.5, h + 0.95, T.stein, { dach: T.kante });
+  }
+  return {
+    ort: o,
+    boden: index.length ? netzform(p, no, c, index, ac, fu) : null,
+    stein: stein.p.length ? stein.fertig() : null,
+    mast: k.r > 20 ? um(mast, k.r - 6, 0, 0) : null,
+  };
+}
+/** Ein Schild am Wegweiser, das in seine Richtung zeigt: Bild und Seitenverhältnis */
+export function wegbild(text, unter, rechts, pfad) {
+  const male = document.createElement('canvas').getContext('2d'),
+    schrift = "600 44px 'Frank Ruhl Libre', Georgia, serif",
+    klein = "400 32px 'Frank Ruhl Libre', Georgia, serif";
+  male.font = schrift;
+  const a = male.measureText(text).width;
+  male.font = klein;
+  const b = Math.ceil(a + 26 + male.measureText(unter).width + 118),
+    t = bildstoff(b, 76, (g) => {
+      g.translate(0, 2); // am Rand bleibt etwas frei, sonst franst die Tafel aus
+      const e = (x) => (rechts ? x : b - x);
+      g.fillStyle = pfad ? '#6b4f2e' : '#1f4b6b';
+      g.beginPath();
+      g.moveTo(e(0), 0);
+      g.lineTo(e(b - 40), 0);
+      g.lineTo(e(b), 36);
+      g.lineTo(e(b - 40), 72);
+      g.lineTo(e(0), 72);
+      g.fill();
+      g.fillStyle = '#fbf6e8';
+      g.textBaseline = 'middle';
+      const x = rechts ? 26 : 66;
+      g.font = schrift;
+      g.fillText(text, x, 38);
+      g.font = klein;
+      g.fillText(unter, x + a + 26, 39);
+    });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  return { bild: t, breit: b / 76 };
 }
 
 /** Bahnsteige mit Dach aus Sonnentafeln; auf dem Feld nur ein kurzer Steig ohne Halle */

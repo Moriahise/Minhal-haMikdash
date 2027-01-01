@@ -39,32 +39,54 @@ export async function entpackeBahn(puffer) {
     return z;
   };
   [kopf.px, kopf.py, kopf.ph] = [reihe(1), reihe(1), reihe(10)];
-  const X = kacheln.map((q) => q[0]),
-    Y = kacheln.map((q) => q[1]),
-    [x0, y0] = [min(...X) * block, min(...Y) * block],
-    [nx, ny] = [(max(...X) + 1) * block - x0, (max(...Y) + 1) * block - y0],
-    z = new Float32Array(nx * ny).fill(NaN),
-    art = new Uint8Array(nx * ny).fill(255);
-  for (const [i, j] of kacheln) {
+  return { ...kopf, platten: lesePlatten(werte, k, kacheln, block) };
+}
+/** Die Kacheln des Geländes ab Stelle k: Höhen in halben Metern als Differenzen, dann die Bodenbedeckung */
+export function lesePlatten(werte, k, kacheln, block) {
+  const platten = kacheln.map(([i, j]) => {
+    const z = new Float32Array(block * block);
     let zeile = 0;
     for (let b = 0; b < block; b++) {
       let v = 0;
       for (let a = 0; a < block; a++, k += 2) {
         const d = werte.getInt16(k, true);
         v = a ? v + d : (zeile += d);
-        z[(j * block + b - y0) * nx + i * block + a - x0] = v / 2;
+        z[b * block + a] = v / 2;
       }
     }
+    return { i, j, z };
+  });
+  for (const p of platten) {
+    p.art = new Uint8Array(werte.buffer, werte.byteOffset + k, block * block);
+    k += block * block;
   }
-  for (const [i, j] of kacheln)
-    for (let b = 0; b < block; b++)
-      for (let a = 0; a < block; a++) art[(j * block + b - y0) * nx + i * block + a - x0] = werte.getUint8(k++);
-  return { ...kopf, x0, y0, nx, ny, z, art };
+  return platten;
+}
+/** Alle Kacheln in ein Gitter; wo keine liegt, steht NaN und 255 */
+function rastere(platten, block) {
+  const X = platten.map((p) => p.i),
+    Y = platten.map((p) => p.j),
+    [x0, y0] = [min(...X) * block, min(...Y) * block],
+    [nx, ny] = [(max(...X) + 1) * block - x0, (max(...Y) + 1) * block - y0],
+    z = new Float32Array(nx * ny).fill(NaN),
+    art = new Uint8Array(nx * ny).fill(255);
+  for (const p of platten)
+    for (let b = 0; b < block; b++) {
+      const o = (p.j * block + b - y0) * nx + p.i * block - x0;
+      z.set(p.z.subarray(b * block, (b + 1) * block), o);
+      art.set(p.art.subarray(b * block, (b + 1) * block), o);
+    }
+  return { x0, y0, nx, ny, z, art };
 }
 
-/** daten: entpackeBahn; land: Höhe in Metern für (km, km) aus dem Relief, wo die Kacheln enden */
-export function erzeugeBahn(daten, land) {
-  const { n, px, py, ph, nx, ny, x0, y0, z, art: decke } = daten,
+/**
+ * daten: entpackeBahn; land: Höhe in Metern für (km, km) aus dem Relief, wo die Kacheln enden; mehr: Kacheln, die die Straßen
+ * mitbringen (landwege.js)
+ */
+export function erzeugeBahn(daten, land, mehr = []) {
+  const { n, px, py, ph } = daten,
+    platten = [...daten.platten, ...mehr],
+    { nx, ny, x0, y0, z, art: decke } = rastere(platten, daten.block),
     S = m(daten.schritt),
     G = daten.gitter * KM,
     LAENGE = (n - 1) * S;
@@ -222,7 +244,7 @@ export function erzeugeBahn(daten, land) {
   const sonne = Object.entries(daten.sonne).flatMap(([stamm, k]) =>
     k.map(([x, y]) => ({ stamm, x: x * KM, y: y * KM })),
   );
-  return { id: 'bahn', n, S, G, LAENGE, kopf: daten, halte, stuecke, sonne, natur, klasse, genau, wert, ort, neben, naechst, boden, gebaut, bauart, erlaubt, fahre, dauer }; // prettier-ignore
+  return { id: 'bahn', art: 'bahn', n, S, PLANUM, UNTERBAU, vorhanden: new Set(platten.map((p) => p.i + '|' + p.j)), G, LAENGE, kopf: daten, halte, stuecke, sonne, natur, klasse, genau, wert, ort, neben, naechst, boden, gebaut, bauart, erlaubt, fahre, dauer }; // prettier-ignore
 }
 
 // ---------- Der Halt auf dem Feld ----------

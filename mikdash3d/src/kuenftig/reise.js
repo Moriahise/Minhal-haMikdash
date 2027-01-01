@@ -1,5 +1,5 @@
-// Unterwegs in Jerusalem und der Hebe: führt den Reisenden Etappe für Etappe ans Ziel oder lässt ihn selbst fahren. Wege und Ziele
-// rechnet hebewege.js; hier stehen Zeit, Tempo, Neigung und das eigene Gefährt im Bild.
+// Unterwegs in Jerusalem, der Hebe und im ganzen Land: führt den Reisenden Etappe für Etappe ans Ziel oder lässt ihn selbst
+// fahren. Wege und Ziele rechnen hebewege.js und landwege.js; hier stehen Zeit, Tempo, Neigung und das eigene Gefährt im Bild.
 import * as THREE from 'three';
 import { ELLE, HALB } from './masse.js';
 import { stand } from './hebe.js';
@@ -8,11 +8,23 @@ import { MITTEL, dauer, fahrbar, kilometer, raffung, raffungen } from './hebeweg
 
 const { sin, cos, min, max, abs, PI, atan, hypot } = Math;
 const dreh = (a, b) => ((((b - a + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI;
-const belag = (x, y) => stand(x, y) + (max(abs(x), abs(y)) < HALB ? 0.12 : 0.3);
+/** Was die Reise von ihrer Welt wissen muss; die Welt des Landes gibt dasselbe aus landwege.js (szene.js) */
+const IN_DER_HEBE = {
+  belag: (x, y) => stand(x, y) + (max(abs(x), abs(y)) < HALB ? 0.12 : 0.3),
+  fahrbar,
+  raffungen,
+  raffung,
+  dauer: (e) => dauer(e.bahn.l, e.mittel),
+  /** So schnell fährt man hier selbst */
+  tempo: (mittel, x, y) => (mittel === 'auto' && max(abs(x), abs(y)) < HALB ? 28 : MITTEL[mittel].v),
+  /** Nullpunkt der Szene; Wege und Ziele zählen immer vom selben Ort aus */
+  ursprung: [0, 0],
+};
 
 /** gruppe = Szene; geher und blick werden geführt */
-export function erzeugeReise({ gruppe, stoff, merke, radform, geher, blick }) {
-  const blech = stoff({ side: THREE.DoubleSide }),
+export function erzeugeReise({ gruppe, stoff, merke, radform, geher, blick, umwelt = IN_DER_HEBE }) {
+  const { belag, ursprung: U } = umwelt,
+    blech = merke(stoff({ side: THREE.DoubleSide })),
     gebaut = {};
   // Der Schatten unter dem Gefährt: Die Sonne rechnet ihren nur ab und zu neu, das wäre bei der Fahrt zu spät
   const schatten = new THREE.Mesh(
@@ -51,16 +63,16 @@ export function erzeugeReise({ gruppe, stoff, merke, radform, geher, blick }) {
     if (hypot(v.x - h.x, v.y - h.y) < 0.5) {
       // Am Anfang steht der letzte Wagen noch nicht auf der Linie
       const o = E.bahn.ort(max(a, R.s));
-      Object.assign(h, { x: v.x - sin(o.w) * 2 * a, y: v.y + cos(o.w) * 2 * a });
+      Object.assign(h, { x: v.x - sin(o.w) * 2 * a, y: v.y + cos(o.w) * 2 * a, h: v.h });
     }
-    const [hv, hh] = [belag(v.x, v.y), belag(h.x, h.y)];
+    const [hv, hh] = [v, h].map((q) => q.h ?? belag(q.x, q.y));
     return { x: (v.x + h.x) / 2, y: (v.y + h.y) / 2, h: (hv + hh) / 2, w: Math.atan2(v.x - h.x, -(v.y - h.y)), steil: atan((hv - hh) / max(0.5, hypot(v.x - h.x, v.y - h.y))) }; // prettier-ignore
   }
   const Q = new THREE.Quaternion(),
     OBEN = new THREE.Vector3(0, 1, 0),
     QUER = new THREE.Vector3(0, 0, 1);
   function stelle(netz, p, verkehrt) {
-    netz.position.set(p.x, p.h, p.y);
+    netz.position.set(p.x - U[0], p.h, p.y - U[1]);
     netz.quaternion.setFromAxisAngle(OBEN, PI / 2 - p.w + (verkehrt ? PI : 0)).multiply(Q.setFromAxisAngle(QUER, verkehrt ? -p.steil : p.steil)); // prettier-ignore
   }
   /** Kamera und Bild nachführen; hart = Blick neu ausrichten */
@@ -68,7 +80,7 @@ export function erzeugeReise({ gruppe, stoff, merke, radform, geher, blick }) {
     verstecke();
     if (R.mittel === 'fuss') {
       const o = etappe().bahn.ort(R.s);
-      Object.assign(geher, { x: o.x, y: o.y, sitz: null });
+      Object.assign(geher, { x: o.x - U[0], y: o.y - U[1], sitz: o.h == null ? null : { h: o.h } });
       if (hart) Object.assign(geher, { w: o.w, neigung: 0.02 });
       else geher.w += dreh(R.w, o.w);
       R.w = o.w;
@@ -95,14 +107,18 @@ export function erzeugeReise({ gruppe, stoff, merke, radform, geher, blick }) {
     }
     const [c, s] = [cos(p.steil), sin(p.steil)],
       l = sx * c - sh * s;
-    Object.assign(geher, { x: p.x + vx * l - vy * sy, y: p.y + vy * l + vx * sy, sitz: { h: p.h + sx * s + sh * c } });
+    Object.assign(geher, {
+      x: p.x + vx * l - vy * sy - U[0],
+      y: p.y + vy * l + vx * sy - U[1],
+      sitz: { h: p.h + sx * s + sh * c },
+    });
     if (hart) Object.assign(geher, { w: p.w, neigung: p.steil - 0.03 });
     else {
       geher.w += dw;
       geher.neigung = max(-1.2, min(1.2, geher.neigung + (p.steil - R.steil) * cos(dreh(p.w, geher.w))));
     }
     if (R.aussen) {
-      Object.assign(blick, { x: p.x, y: p.y, h: p.h + 3 });
+      Object.assign(blick, { x: p.x - U[0], y: p.y - U[1], h: p.h + 3 });
       if (hart) Object.assign(blick, { d: g.weit, az: p.w + 0.5, el: 0.3 });
       else blick.az += dw;
     }
@@ -112,8 +128,8 @@ export function erzeugeReise({ gruppe, stoff, merke, radform, geher, blick }) {
     const E = etappe();
     Object.assign(R, { mittel: E.mittel, s: 0, v: 0, halte: [...(E.halte ?? [])], pause: 0, halt: null });
     if (E.mittel === 'fuss') R.aussen = false;
-    R.raff = R.fest ?? raffung(R.gesamt, E.mittel);
-    if (!raffungen(E.mittel).includes(R.raff)) R.raff = raffungen(E.mittel).at(-1);
+    R.raff = R.fest ?? umwelt.raffung(R.gesamt, E.mittel);
+    if (!umwelt.raffungen(E.mittel).includes(R.raff)) R.raff = umwelt.raffungen(E.mittel).at(-1);
     zeige(true);
   }
   /** true, wenn man am Ende ist */
@@ -149,9 +165,7 @@ export function erzeugeReise({ gruppe, stoff, merke, radform, geher, blick }) {
     return false;
   }
   function lenke(dt) {
-    const { v: hoechstens } = MITTEL[R.mittel],
-      inStadt = max(abs(R.x), abs(R.y)) < HALB,
-      ziel = geher.vor > 0 ? (R.mittel === 'auto' && inStadt ? 28 : hoechstens) : geher.vor < 0 ? -7 : 0,
+    const ziel = geher.vor > 0 ? umwelt.tempo(R.mittel, R.x, R.y) : geher.vor < 0 ? -7 : 0,
       kraft = geher.vor ? (R.mittel === 'rad' ? 5 : 9) : R.mittel === 'rad' ? 4 : 12;
     R.v += max(-kraft * dt * (ziel < R.v && R.v > 0 ? 1.8 : 1), min(kraft * dt, ziel - R.v));
     if (!geher.vor && abs(R.v) < 0.3) R.v = 0;
@@ -170,8 +184,8 @@ export function erzeugeReise({ gruppe, stoff, merke, radform, geher, blick }) {
         const w = R.w + a * vor,
           [x, y] = [R.x + sin(w) * l, R.y - cos(w) * l];
         if (
-          fahrbar(x, y, R.x, R.y, R.mittel) &&
-          fahrbar(x + sin(w) * nase * vor, y - cos(w) * nase * vor, x, y, R.mittel)
+          umwelt.fahrbar(x, y, R.x, R.y, R.mittel) &&
+          umwelt.fahrbar(x + sin(w) * nase * vor, y - cos(w) * nase * vor, x, y, R.mittel)
         ) {
           gut = [x, y, w];
           if (a) R.v *= 1 - 0.02 * abs(l);
@@ -204,7 +218,8 @@ export function erzeugeReise({ gruppe, stoff, merke, radform, geher, blick }) {
     get frei() {
       return !!R && !R.etappen;
     },
-    /** etappen = aus hebewege.plane(); fest = gewünschte Raffung oder null */
+    raffungen: umwelt.raffungen,
+    /** etappen = aus hebewege.plane() oder landwege.plane(); fest = gewünschte Raffung oder null */
     beginne(etappen, { name, fest = null }) {
       R = {
         etappen,
@@ -212,7 +227,7 @@ export function erzeugeReise({ gruppe, stoff, merke, radform, geher, blick }) {
         name,
         fest,
         aussen: false,
-        gesamt: etappen.reduce((a, e) => a + dauer(e.bahn.l, e.mittel), 0),
+        gesamt: etappen.reduce((a, e) => a + umwelt.dauer(e), 0),
       };
       neueEtappe();
     },
@@ -280,7 +295,7 @@ export function erzeugeReise({ gruppe, stoff, merke, radform, geher, blick }) {
     /** Andere fahren nicht durch das eigene Gefährt hindurch */
     platz(x, y, art) {
       if (!R || R.mittel === 'fuss') return true;
-      const [a, b] = [etappe() ? etappe().bahn.ort(R.s) : R].map((o) => [o.x, o.y])[0];
+      const [a, b] = [etappe() ? etappe().bahn.ort(R.s) : R].map((o) => [o.x - U[0], o.y - U[1]])[0];
       // Auf dem eigenen Gleis kommt lange kein anderer Zug
       if (R.mittel === 'bahn' && art === 'bahn' && min(abs(x - a), abs(y - b)) < 6) return hypot(x - a, y - b) > 1400;
       return hypot(x - a, y - b) > (R.mittel === 'bahn' ? 130 : 42);

@@ -258,7 +258,7 @@ class Netz:
             s = next(h["s"] for h in self.kopf["halte"] if h["id"] == o["id"]) // B.SCHRITT
             h, r = self.bahn[s], self.bahn[s + 2] - self.bahn[s - 2]
             q = np.array([-r[1], r[0]]) / np.hypot(r[0], r[1])
-            p = h[:2] + q * np.sign(q @ (m - h[:2])) * 0.13
+            p = h[:2] + q * np.sign(q @ (m - h[:2])) * 0.21
         v = (p - m) / np.hypot(*(p - m))
         self.knoten[o["id"]] = p
         self.knoten["tor-" + o["id"]] = np.array((-6.62, 50.4)) if o["id"] == "stadt" else m + v * (o["r"] + 0.03)
@@ -296,7 +296,7 @@ class Netz:
         weit = np.minimum(np.hypot(g.xx - a[0], g.yy - a[1]), np.hypot(g.xx - b[0], g.yy - b[1]))
         teuer = np.ones(g.z.shape)
         teuer[(g.abstand(self.gleis[:, :2], 0.25) < 0.22) & (weit > 0.3)] = 7        # über die Bahn nur quer
-        frei &= (g.abstand(self.gleis[:, :2], 0.2) > 0.09) | (weit > 0.3)            # nicht gleich am Bahnhof
+        frei &= (g.abstand(self.gleis[:, :2], 0.3) > 0.19) | (weit > 0.6)            # nicht gleich am Bahnhof
         for p in (a, b):
             frei[g.zelle(p)] = True
         da = self._punkte()
@@ -460,6 +460,20 @@ class Netz:
             self.pfad(name, von, punkte)
         return self
 
+    def verbinde(self):
+        """Abzweige, von denen am Ende doch kein dritter Weg abgeht, fallen weg"""
+        for k in [k for k in self.knoten if k.startswith("x")]:
+            an = [li for li in self.linien if k in (li["von"], li["nach"])]
+            if len(an) != 2:
+                continue
+            a, b = an
+            dreh = {f: lambda v: v[::-1] for f in ("p", "z", "g")}
+            A = a if a["nach"] == k else {**a, **{f: dreh[f](a[f]) for f in dreh}, "von": a["nach"], "nach": a["von"]}
+            C = b if b["von"] == k else {**b, **{f: dreh[f](b[f]) for f in dreh}, "von": b["nach"], "nach": b["von"]}
+            neu = {**A, "nach": C["nach"], **{f: np.concatenate([A[f], C[f][1:]]) for f in ("p", "z", "g")}}
+            self.linien = [li for li in self.linien if li is not a and li is not b] + [neu]
+            del self.knoten[k]
+
     def bericht(self):
         str_, pf = ([li for li in self.linien if li["art"] == a] for a in ("strasse", "pfad"))
         for li in self.linien:
@@ -470,6 +484,9 @@ class Netz:
             self.log(f"{li['art'][:3]} {li['von']:>16} {li['nach']:<20} {li['km']:6.1f} km  {st.max() * 100:5.1f} %  r {halbmesser(li['p']).min() if len(li['p']) > 9 else 0:6.0f}  "
                      f"Brücke {(d > 12).mean() * li['km']:4.1f}  Tunnel {(d < -14).mean() * li['km']:4.1f}  quert {[(round(w), a) for _, _, w, a in self._kreuzt(li['p'])]}")
             n = [(round(float(z - b[2]), 1)) for (x, y), z in zip(li["p"], li["z"]) for b in [self.bahn_bei((x, y), 0.018)] if b is not None]
+            auf = [round(float(z - self.hoehe(k)), 1) for z, k in ((li["z"][0], li["von"]), (li["z"][-1], li["nach"]))]
+            if li["art"] == "strasse" and max(map(abs, auf)) > 0.3:
+                self.log(f"   trifft den Platz nicht: {auf}")
             if li["art"] == "strasse" and any(-7.5 < v < 7.5 for v in n):
                 self.log(f"   zu nah an der Bahn: {n}")
         for i, a in enumerate(self.linien):
@@ -487,6 +504,7 @@ def packen(wurzel: Path, hoch, decke, log=print) -> bytes:
     Kacheln des Geländes wie in bahn.hoehe, aber nur die, die dort fehlen."""
     from scipy import ndimage as ndi
     netz = Netz(wurzel, hoch, decke, log).bauen()
+    netz.verbinde()
     netz.bericht()
     linien, daten = [], []
     for li in netz.linien:
