@@ -1276,7 +1276,14 @@ async function fahrplan(s, pruefe) {
   pruefe('die Liste zeigt alle 63 Punkte', liste.offen && liste.punkte === 63 && liste.an === 1, liste);
   pruefe('was entfällt, nennt den Grund', liste.entfallen.length === 8 && liste.entfallen.every((l) => /Entfällt: .{10}/.test(l)), liste.entfallen); // prettier-ignore
   pruefe('der Vergleich der acht Opfer', liste.spalten === 9, liste.spalten);
-  await s.locator('.er-fp li', { hasText: 'Makellosigkeit' }).locator('input').check();
+  const ruhig = await s.evaluate(async () => {
+    const haken = [...document.querySelectorAll('.er-fp li')].find((l) => /Makellosigkeit/.test(l.textContent)).querySelector('input'); // prettier-ignore
+    haken.click();
+    const gesehen = [];
+    for (let i = 0; i < 20; i++) gesehen.push(await new Promise((f) => requestAnimationFrame(() => setTimeout(() => f(haken.checked))))); // prettier-ignore
+    return gesehen;
+  });
+  pruefe('ein angetipptes Häkchen springt nicht zurück', ruhig.every(Boolean), ruhig);
   await warte(s, 200); // der Kern nimmt den Befehl erst im nächsten Schritt an
   z = await planlage(s);
   pruefe('ankreuzen, ohne dass es weitergeht', z.getan.includes('mumim') && z.nr === 1, z);

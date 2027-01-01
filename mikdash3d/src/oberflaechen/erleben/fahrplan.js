@@ -256,7 +256,8 @@ export function erzeugeFahrplanspiel({ eltern, gang, regeln, wahl, uhr, anderesT
   // ---- Die Liste ----
 
   const liste = neu('dialog', 'er-fp'),
-    reihen = [];
+    reihen = [],
+    gewaehlt = new Map(); // eben angetippte Häkchen und bis wann sie gelten, ohne dass der Kern sie bestätigt hat
   function baueListe() {
     const zu = neu('button', 'er-fp-zu', zeichen('kreuz'));
     zu.setAttribute('aria-label', 'Liste schließen');
@@ -291,7 +292,11 @@ export function erzeugeFahrplanspiel({ eltern, gang, regeln, wahl, uhr, anderesT
         haken.type = 'checkbox';
         haken.disabled = !p.gilt;
         haken.setAttribute('aria-label', `${p.titel} erledigt`);
-        haken.onchange = () => gang.fahrplan('haken', n);
+        haken.onchange = () => {
+          // Der Kern nimmt es erst im nächsten Schritt an: So lange bleibt stehen, was angetippt wurde
+          gewaehlt.set(haken, performance.now() + 1500);
+          gang.fahrplan('haken', n);
+        };
         const nummer = neu('span', 'er-fp-nr', String(p.nr));
         const text = neu('span', 'er-fp-name', p.titel);
         if (p.gilt) {
@@ -344,7 +349,8 @@ export function erzeugeFahrplanspiel({ eltern, gang, regeln, wahl, uhr, anderesT
     const f = z();
     reihen.forEach(({ li, haken }, n) => {
       const an = !!f.getan[punkte[n].id];
-      if (haken.checked !== an) haken.checked = an;
+      if (haken.checked === an) gewaehlt.delete(haken);
+      else if (!(gewaehlt.get(haken) > performance.now())) haken.checked = an;
       const hier = n === f.nr && f.phase !== 'ende';
       li.classList.toggle('er-fp-hier', hier);
       setze(li, 'aria-current', hier ? 'step' : null);
