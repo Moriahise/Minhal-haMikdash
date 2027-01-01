@@ -1739,10 +1739,10 @@ if (process.env.NUR !== 'rechnen') {
     p.setDefaultTimeout(60000);
     p.on('pageerror', (e) => pruefe(false, n + e.message));
     p.on('console', (m) => m.type() === 'error' && /shader|webgl|three/i.test(m.text()) && pruefe(false, n + m.text()));
-    // Acht Sekunden Stille als WAV
-    const stille = Buffer.alloc(44 + 64000, 128);
-    (stille.write('RIFF', 0), stille.writeUInt32LE(64036, 4), stille.write('WAVEfmt ', 8));
-    [[16, 16, 4], [20, 1, 2], [22, 1, 2], [24, 8000, 4], [28, 8000, 4], [32, 1, 2], [34, 8, 2], [40, 64000, 4]].forEach(([o, v, b]) => stille.writeUIntLE(v, o, b)); // prettier-ignore
+    // Zwei Minuten Stille als WAV, damit die Aufnahme auch auf einem langsamen Rechner nicht schon zu Ende ist
+    const stille = Buffer.alloc(44 + 960000, 128);
+    (stille.write('RIFF', 0), stille.writeUInt32LE(960036, 4), stille.write('WAVEfmt ', 8));
+    [[16, 16, 4], [20, 1, 2], [22, 1, 2], [24, 8000, 4], [28, 8000, 4], [32, 1, 2], [34, 8, 2], [40, 960000, 4]].forEach(([o, v, b]) => stille.writeUIntLE(v, o, b)); // prettier-ignore
     stille.write('data', 36);
     await p.route(/\.mp3$/, (r) => {
       geholt.push(r.request().url());
