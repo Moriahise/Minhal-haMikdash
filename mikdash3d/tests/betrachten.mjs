@@ -584,6 +584,23 @@ for (const [g, thema] of [
         return seite;
       };
       const bild = async () => (await s.screenshot()).toString('base64');
+      // Beim zweiten Zeichnen rundet der Browser manche Ecken etwas anders als beim ersten, auch ganz ohne Wechsel. Darum wird
+      // die Seite vor dem ersten Bild einmal aus- und eingeblendet: Verglichen werden zwei neu gezeichnete Seiten.
+      const verdeckt = await s.evaluateHandle(() => {
+        const [zeit, raeume] = ['timeline', 'roomlist'].map((id) => document.getElementById(id)),
+          stand = [document.body.getAttribute('style'), scrollY, zeit.scrollLeft, raeume.scrollTop];
+        document.body.style.display = 'none';
+        return stand;
+      });
+      await s.screenshot();
+      await s.evaluate(([stil, y, links, oben]) => {
+        if (stil === null) document.body.removeAttribute('style');
+        else document.body.setAttribute('style', stil);
+        scrollTo(0, y);
+        document.getElementById('timeline').scrollLeft = links;
+        document.getElementById('roomlist').scrollTop = oben;
+      }, verdeckt);
+      await ruhe(s);
       await s.mouse.move(2, 2);
       const vorher = await abdruck(),
         bildVorher = await bild();

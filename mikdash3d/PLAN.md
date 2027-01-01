@@ -132,7 +132,7 @@ Malbim zu Jecheskel, »Zurat Beit HaMikdasch« (vom Verfasser des Tosafot Jom To
 liegt frei lesbar bei Sefaria unter dem Titel »The Third Beit HaMikdash« und ist für Stadt und Land gelesen (Kapitel 75–83);
 das zweite ist noch zu finden.
 
-Dienste gibt es dort nur, soweit Quellen sie tragen. Die Opfer in 45:18–25 weichen von der Tora ab, und die Gemara
+Dienste gibt es dort nur, soweit Quellen sie tragen. Rollen und Opfer aus dem Zweiten Tempel kommen in Paket 8.8 hinüber (entschieden am 1. Januar 2027); dort bleiben sie unverändert erhalten. Die Opfer in 45:18–25 weichen von der Tora ab, und die Gemara
 überlässt ihre Auslegung Elijahu (Menachot 45a): Sie werden als Text erklärt, nicht vorgeführt. Kodesch HaKodaschim bleibt
 verhüllt.
 
