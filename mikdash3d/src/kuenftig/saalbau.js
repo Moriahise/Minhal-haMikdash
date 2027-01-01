@@ -297,26 +297,33 @@ function figur(sitzt, oben) {
   }
   return [kleid, kopf, tallit].map((f) => f.fertig());
 }
-/** Die Rolle im Mantel, aufrecht, Mitte unten im Nullpunkt */
+/** Die Rolle im Mantel, aufrecht, Mitte unten im Nullpunkt. → [Samt und Stickerei, Stäbe und Schmuck] */
 function mantelform() {
-  const f = new Form();
-  f.walze([-0.2, 0, 0.3], [-0.2, 0, 1.75], 0.3, 0.28, SAMT, 14);
-  f.walze([0.2, 0, 0.3], [0.2, 0, 1.75], 0.3, 0.28, SAMT, 14);
-  f.quader({ x: 0, y: 0, l: 0.44, t: 0.57 }, 0.3, 1.75, SAMT);
-  for (const h of [0.34, 1.62]) {
-    for (const x of [-0.2, 0.2]) f.walze([x, 0, h], [x, 0, h + 0.06], 0.315, 0.315, GOLD, 14);
-    f.quader({ x: 0, y: 0, l: 0.44, t: 0.63 }, h, h + 0.06, GOLD);
+  const [samt, schmuck] = [new Form(), new Form()],
+    N = 28,
+    p = (i, h, d = 0) => [(0.5 + d) * cos((i / N) * 2 * PI), (0.31 + d) * sin((i / N) * 2 * PI), h],
+    n = (i) => new THREE.Vector3(0.31 * cos((i / N) * 2 * PI), 0, 0.5 * sin((i / N) * 2 * PI)).normalize().toArray(),
+    reif = (h0, h1, c, d = 0) => {
+      for (let i = 0; i < N; i++) samt.viereck(p(i + 1, h0, d), p(i, h0, d), p(i, h1, d), p(i + 1, h1, d), c, undefined, [n(i + 1), n(i), n(i), n(i + 1)]); // prettier-ignore
+    };
+  reif(0.3, 1.75, SAMT);
+  for (const h of [0.34, 0.44, 1.64]) reif(h, h + 0.045, GOLD, 0.008);
+  for (let i = 0; i < N; i++) samt.dreieck([0, 0, 1.78], p(i, 1.75), p(i + 1, 1.75), SAMT, [0, 1, 0]);
+  // Die Krone der Tora, gestickt: ein Band mit fünf Zacken
+  const auf = (x, h) => [x, 0.318 * Math.sqrt(1 - (x / 0.508) ** 2), h];
+  for (let i = 0; i < 5; i++) {
+    const [a, b] = [-0.2 + i * 0.08, -0.12 + i * 0.08];
+    for (const [h0, h1] of [[0.9, 0.95], [0.97, 1.08]]) samt.viereck(auf(a, h0), auf(b, h0), auf(b, h1), auf(a, h1), GOLD); // prettier-ignore
+    samt.dreieck(auf(a, 1.08), auf(b, 1.08), auf((a + b) / 2, i % 2 ? 1.2 : 1.28), GOLD, [0, 0, 1]);
   }
-  // Krone vorn, Griffe der Stäbe und ihr Schmuck
-  f.viereck([-0.16, 0.3, 0.95], [0.16, 0.3, 0.95], [0.2, 0.3, 1.25], [-0.2, 0.3, 1.25], GOLD);
   for (const x of [-0.2, 0.2]) {
-    f.walze([x, 0, 0], [x, 0, 0.3], 0.05, 0.05, HOLZ, 8);
-    f.walze([x, 0, 1.75], [x, 0, 2.02], 0.05, 0.05, HOLZ, 8);
-    f.walze([x, 0, 2.02], [x, 0, 2.14], 0.07, 0.13, SILBER, 16);
-    f.kugel([x, 0, 2.25], 0.12, SILBER, 16);
-    f.walze([x, 0, 2.36], [x, 0, 2.46], 0.03, 0.01, GOLD, 8);
+    schmuck.walze([x, 0, 0], [x, 0, 0.3], 0.05, 0.05, HOLZ, 10);
+    schmuck.walze([x, 0, 1.75], [x, 0, 2.02], 0.05, 0.05, HOLZ, 10);
+    schmuck.walze([x, 0, 2.02], [x, 0, 2.14], 0.07, 0.13, SILBER, 16);
+    schmuck.kugel([x, 0, 2.25], 0.12, SILBER, 16);
+    schmuck.walze([x, 0, 2.36], [x, 0, 2.46], 0.03, 0.01, GOLD, 8);
   }
-  return f.fertig();
+  return [samt.fertig(), schmuck.fertig()];
 }
 /** Die offene Rolle: drei Spalten zwischen den zwei Stäben, aufrecht, Blick nach +y; Mitte im Nullpunkt */
 const OFFEN = { b: 3, h: 1.5 };
@@ -669,7 +676,7 @@ export function baueSaal(lage, { stoff, waende, holztextur, kamera, geher, klein
     }
     metall.walze([0, y, 22], [0, y, LA.h - 0.2], 0.05, 0.05, GOLD, 6, false);
   }
-  for (const s of [-1, 1]) for (const y of [-bt + 0.2, bt - 0.2]) birnen.kugel([s * (bl - 0.2), y, BIMA.h + 4.72], 0.22, [1, 1, 1], 8); // prettier-ignore
+  for (const s of [-1, 1]) for (const y of [-bt + 0.2, bt - 0.2]) birnen.kugel([s * (bl - 0.2), y, BIMA.h + 4.72], 0.22, [1, 1, 1], 16); // prettier-ignore
   for (const s of [-1, 1]) for (const y of [-12, 0, 12]) (birnen.kugel([s * 18.8, y, 11.5], 0.34, [1, 1, 1], 8), metall.walze([s * 18.8, y, 11.75], [s * 18.8, y, 12.1], 0.12, 0.3, GOLD, 10)); // prettier-ignore
   const lampen = merke(new THREE.MeshBasicMaterial({ color: '#ffe6b0', toneMapped: false })),
     flamme = netz(new THREE.SphereGeometry(0.2, 10, 8).scale(1, 1.6, 1).translate(0, 0, 0), merke(new THREE.MeshBasicMaterial({ color: '#ffb347', toneMapped: false })), { wirft: false }); // prettier-ignore
@@ -800,9 +807,19 @@ export function baueSaal(lage, { stoff, waende, holztextur, kamera, geher, klein
   }
 
   // ---------- Die Rolle ----------
-  const mantel = mantelform(),
+  const mantel = mantelform().map(merke),
+    rolleNeu = (wirft) => {
+      const g = new THREE.Group();
+      for (const [i, f] of mantel.entries()) {
+        const m = new THREE.Mesh(f, i ? gold : beid);
+        [m.castShadow, m.receiveShadow] = [wirft, true];
+        g.add(m);
+      }
+      gruppe.add(g);
+      return g;
+    },
     imAron = [-2, 0, 2].map((x) => {
-      const r = netz(mantel, gold);
+      const r = rolleNeu(true);
       r.scale.setScalar(1.5);
       r.position.set(x, ARON.h + 1.5, -Y - 0.9);
       return r;
@@ -810,7 +827,7 @@ export function baueSaal(lage, { stoff, waende, holztextur, kamera, geher, klein
     bord = new Form();
   kiste(bord, -ARON.halb, ARON.halb, -Y - 1.8, -Y - 0.1, ARON.h + 1.2, ARON.h + 1.5, HOLZ);
   netz(bord.fertig(), holz);
-  const getragen = netz(mantel, gold, { wirft: false }),
+  const getragen = rolleNeu(false),
     rolle = new THREE.Group(),
     text = rollenbild();
   gruppe.add(rolle);
@@ -841,7 +858,7 @@ export function baueSaal(lage, { stoff, waende, holztextur, kamera, geher, klein
     // Im Arm: rechts unten im Bild
     const [vx, vy] = [sin(geher.w), -cos(geher.w)],
       hochkant = kamera.aspect < 1;
-    imArm.copy(kamera.position).add(ziel.set(vx * 2.5 - vy * (hochkant ? 0.45 : 1.15), -2.75, vy * 2.5 + vx * (hochkant ? 0.45 : 1.15))); // prettier-ignore
+    imArm.copy(kamera.position).add(ziel.set(vx * 3 - vy * (hochkant ? 0.5 : 1.25), -2.75, vy * 3 + vx * (hochkant ? 0.5 : 1.25))); // prettier-ignore
     const u = weich(L.seit / 1.4);
     getragen.visible = (raus && (L.imArm || (s === 'liegt' && u < 1))) || (s === 'drin' && u < 1);
     getragen.position.copy(imArm);
