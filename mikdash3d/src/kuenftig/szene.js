@@ -11,7 +11,7 @@ import { FAHRZEUG, fahrende, menschen } from './verkehr.js';
 import * as HEBE from './hebe.js';
 import * as BAU from './bauten.js';
 import * as WEGE from './hebewege.js';
-import { erzeugeReise } from './reise.js';
+import { erzeugeReise, AUGE } from './reise.js';
 import { LANDREISE } from './landwege.js';
 import { baueLand, ladeLand } from './landbild.js';
 import * as ORT from './ort.js';
@@ -38,7 +38,6 @@ const { sin, cos, min, max, abs, PI, hypot, floor } = Math,
   { boden, weich, ALLE, ORTE } = HEBE;
 const FERN = 600000,
   NAH = 2300, // so weit um den Blickpunkt stehen die Viertel mit allen Einzelheiten
-  AUGE = 3.5,
   RAND = HALB + MIGRASCH,
   BAUMNAH = 1300; // näher stehen statt der einfachen Bäume genaue
 const hash = (a, b) => {

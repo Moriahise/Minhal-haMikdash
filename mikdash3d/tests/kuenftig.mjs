@@ -1047,6 +1047,8 @@ if (process.env.NUR !== 'rechnen') {
       await knopf('Auf den Berg Tawor');
       await titel('Zu Fuß: Auf den Berg Tawor');
       await meldung('zu Fuß');
+      const auge = await p.evaluate(async () => { const { bahn, geher } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return geher.sitz.h - bahn.wege.boden(...bahn.vomHaus(geher.x, geher.y)); }); // prettier-ignore
+      pruefe(auge > 3 && auge < 4.2, `${n}beim Wandern sieht man aus Augenhöhe (${auge.toFixed(1)} Ellen)`);
       await knopf('Gleich dort sein');
       await titel('Oben auf dem Tawor');
       const hoehe = await p.evaluate(async () => { const { bahn, geher } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return bahn.wege.boden(...bahn.vomHaus(geher.x, geher.y)); }); // prettier-ignore

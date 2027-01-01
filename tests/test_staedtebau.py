@@ -248,6 +248,37 @@ def test_bahn_verbindet_die_hauptstaedte():
     assert not bahn._im(x / 1000, y / 1000, bahn.KODESCH, 0).any()
 
 
+def test_wege_im_land_sind_lueckenlos_und_nicht_steil():
+    """Straßen höchstens 8 %, jede Linie geht von Knoten zu Knoten, keine Straße läuft durch das Land der Kohanim (48,14)."""
+    import zlib
+    from pathlib import Path
+
+    from staedtebau import bahn
+
+    land = Path(__file__).parents[1] / "blaupause/data/land"
+    roh = zlib.decompress((land / "wege.hoehe").read_bytes())
+    i = roh.index(b"\n")
+    kopf, o = json.loads(roh[:i]), i + 1
+    km = {"strasse": 0, "pfad": 0}
+    for li in kopf["linien"]:
+        x, y, h = np.cumsum(np.frombuffer(roh, "<i4", 3 * li["n"], o).reshape(3, -1).astype(np.int64), axis=1) / 10
+        o += 12 * li["n"]
+        schritte = np.hypot(np.diff(x), np.diff(y))
+        km[li["art"]] += schritte.sum() / 1000
+        assert abs(schritte - li["schritt"]).max() < li["schritt"] * 0.2, li
+        for k, j in ((li["von"], 0), (li["nach"], -1)):
+            # den Rest zieht landwege.js genau auf den Platz
+            assert np.hypot(x[j] - kopf["knoten"][k][0], y[j] - kopf["knoten"][k][1]) < 5, (li, k)
+        if li["art"] == "strasse":
+            assert (np.abs(np.diff(h)) / li["schritt"]).max() < 0.085, li
+            assert not bahn._im(x / 1000, y / 1000, bahn.KODESCH, 0).any(), li
+    assert km["strasse"] > 600 and km["pfad"] > 50
+    assert len(roh) == o + 3 * len(kopf["kacheln"]) * kopf["block"] ** 2
+    roh = zlib.decompress((land / "bahn.hoehe").read_bytes())
+    schon = {tuple(q) for q in json.loads(roh[:roh.index(b"\n")])["kacheln"]}
+    assert not schon & {tuple(q) for q in kopf["kacheln"]}   # jede Kachel gibt es nur einmal
+
+
 def test_lauf_des_wassers_meidet_den_huegel():
     from staedtebau import land
 

@@ -9,6 +9,8 @@ import { MITTEL, dauer, fahrbar, kilometer, raffung, raffungen } from './hebeweg
 const { sin, cos, min, max, abs, PI, atan, hypot } = Math;
 const dreh = (a, b) => ((((b - a + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI;
 /** Was die Reise von ihrer Welt wissen muss; die Welt des Landes gibt dasselbe aus landwege.js (szene.js) */
+/** Augenhöhe zu Fuß, in Ellen */
+export const AUGE = 3.5;
 const IN_DER_HEBE = {
   belag: (x, y) => stand(x, y) + (max(abs(x), abs(y)) < HALB ? 0.12 : 0.3),
   fahrbar,
@@ -80,7 +82,7 @@ export function erzeugeReise({ gruppe, stoff, merke, radform, geher, blick, umwe
     verstecke();
     if (R.mittel === 'fuss') {
       const o = etappe().bahn.ort(R.s);
-      Object.assign(geher, { x: o.x - U[0], y: o.y - U[1], sitz: o.h == null ? null : { h: o.h } });
+      Object.assign(geher, { x: o.x - U[0], y: o.y - U[1], sitz: o.h == null ? null : { h: o.h + AUGE } });
       if (hart) Object.assign(geher, { w: o.w, neigung: 0.02 });
       else geher.w += dreh(R.w, o.w);
       R.w = o.w;

@@ -996,3 +996,26 @@ dem Gelände von heute gerechnet und nimmt keine Rücksicht auf heutige Orte.
 Landstraßen 10 %, Dämme bis 16 m; die Bergstraße hat 12 %. Geradeaus führen Stufen, Feldwege steigen auf Rampen zur Straße. Die
 Quellen beschreiben diese Straßen nicht. Den Lauf rechnet `werkzeuge/hangstrassen.mjs`. Die Stadt liegt erhöht (Secharja 14:10); wie breit
 der Hang um sie und die Flanken neben dem Strom sind, ist Annahme: Beide laufen sanfter aus, damit Straßen dort möglich sind.
+
+## Frei unterwegs im ganzen Land
+
+| Was man sieht                                      | Stelle                               |
+| -------------------------------------------------- | ------------------------------------ |
+| Das Land in Länge und Breite durchziehen           | Bereschit 13:17                      |
+| Straße und Weg für die Heimkehrenden               | Jeschajahu 35:8                      |
+| Straßen 32 Ellen breit, davon 16 für die Wagen     | Bawa Batra 6:7; 100b                 |
+| Wegweiser an jedem Platz                           | Makkot 10b; Jirmejahu 31:20 (31:21)  |
+| Wege richten am 15. Adar                           | Schekalim 1:1                        |
+| Gebet für die Reise                                | Berachot 29b                         |
+| Regenbitte erst, wenn der Letzte daheim ist        | Ta’anit 1:3                          |
+| Zu Fuß auf Wegen durch private Felder              | Bawa Kamma 81a–b                     |
+| Keine Straße durch das Land der Kohanim und Leviim | Jecheskel 48:14                      |
+| Am Schabbat ruht der Verkehr, zu Fuß 2.000 Ellen   | Dewarim 5:14; Rambam Schabbat 27:1–2 |
+| Was an den Orten geschah                           | steht mit Stelle auf jeder Karte     |
+
+Die Straßen sind durchgehend 32 Ellen breit wie der Weg zu den Zufluchtsstädten. Für andere Straßen verlangt die Mischna nur 16.
+
+**Annahme:** Verlauf, Halte, Tempo, Brücken und Tunnel; welche Orte einen Halt und welche Berge einen Pfad haben. Die Straßen sind auf
+den Höhen von Copernicus GLO-90 gerechnet (`staedtebau/wege.py`): höchstens 8 % steil, ohne Rücksicht auf heutige Orte, Grenzen und
+Eigentum. Die Pfade steigen bis 36 %. Sie sind keine Wanderkarte für heute. Nach Massada führt noch keine Straße. Wo der »Aufstieg der
+Skorpione« lag, ist umstritten.
