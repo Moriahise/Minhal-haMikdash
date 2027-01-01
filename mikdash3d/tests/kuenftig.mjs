@@ -1,7 +1,8 @@
 // Künftiges Jerusalem und das Land: Maße nach Jecheskel 45 und 48, Bauregeln, Verkehr, Energie (Node) und die Ansicht
 // (Browser). Aufruf: npm run dev (Port 5199) in einem Fenster, dann: npm run test:kuenftig. NUR=rechnen lässt den Browser weg,
 // NUR=staedte prüft im Browser nur die Städte und die Karte des Landes, NUR=karte nur die Karte, NUR=strom nur den Strom,
-// NUR=reise nur Bahn, Bus, Wagen, Rad und Wege, NUR=bahn nur die Bahn zwischen den Hauptstädten, NUR=stadt nur Jerusalem und die Hebe.
+// NUR=reise nur Bahn, Bus, Wagen, Rad und Wege, NUR=bahn nur die Bahn zwischen den Hauptstädten, NUR=wege nur Straßen und Pfade
+// im ganzen Land, NUR=stadt nur Jerusalem und die Hebe.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
@@ -15,6 +16,9 @@ import { BLICKE, FUSS, MAUER, STUFE, VORGABEN } from '../src/kuenftig/karten.js'
 import * as F from '../src/kuenftig/fluss.js';
 import * as BAHN from '../src/kuenftig/bahn.js';
 import * as WEG from '../src/kuenftig/hebewege.js';
+import * as LANDWEGE from '../src/kuenftig/landwege.js';
+import * as WEGKARTEN from '../src/kuenftig/landwegkarten.js';
+import * as BAHNFORM from '../src/kuenftig/bahnform.js';
 import * as ORT from '../src/kuenftig/ort.js';
 import { blickImOrt, punkteAusPlan } from '../src/kuenftig/ortkarten.js';
 import { zerlege } from '../src/daten/quellenangabe.js';
@@ -456,6 +460,128 @@ for (const { id, name } of L.STAEDTE) {
   pruefe(B.sonne.length > 100 && B.sonne.filter((q) => [0, 1, 4].includes(B.klasse(q.x, q.y))).length < B.sonne.length * 0.05, `${B.sonne.length} Sonnenfelder auf kargem Land und Weide, nicht auf Äckern`); // prettier-ignore
 }
 
+// ---------- Straßen und Wanderwege im ganzen Land (8.5 e) ----------
+{
+  const lies = (n) => readFileSync(new URL('../../blaupause/data/land/' + n, import.meta.url)),
+    daten = await LANDWEGE.entpackeWege(lies('wege.hoehe')),
+    hoehe = (await L.entpackeLand(lies('land.hoehe'))).hoehe,
+    B = BAHN.erzeugeBahn(await BAHN.entpackeBahn(lies('bahn.hoehe')), hoehe, daten.platten),
+    N = LANDWEGE.erzeugeWege(daten, B),
+    { strasse, pfad } = Object.groupBy(N.linien, (L) => L.art),
+    km = (l) => l.reduce((a, L) => a + L.LAENGE, 0) / BAHN.KM,
+    steilste = (l) => max(...l.map((L) => L.steilste));
+  pruefe(km(strasse) > 600 && steilste(strasse) < 0.083, `${Math.round(km(strasse))} km Straßen, höchstens ${(steilste(strasse) * 100).toFixed(1)} % steil`); // prettier-ignore
+  pruefe(N.pfade.length === 11 && steilste(pfad) < 0.4, `${N.pfade.length} Wanderwege, ${Math.round(km(pfad))} km, höchstens ${Math.round(steilste(pfad) * 100)} %`); // prettier-ignore
+  pruefe(LANDWEGE.MASS.strasse.halb === 16 && LANDWEGE.MASS.strasse.wagen === 8, 'Straßen sind 32 Ellen breit, davon 16 für die Wagen (Bawa Batra 6:7; 100b)'); // prettier-ignore
+  // Alle Linien enden auf der Höhe ihres Platzes und liegen nie auf den Gleisen
+  let [absatz, gleis, imLand] = [0, [], 0];
+  for (const L of strasse) {
+    for (const [id, s] of [[L.von, 0], [L.nach, L.LAENGE]]) absatz = max(absatz, abs(N.knoten.get(id).h - L.ort(s).h)); // prettier-ignore
+    for (let s = 0; s < L.LAENGE; s += 25) {
+      const o = L.ort(s),
+        q = B.naechst(o.x, o.y),
+        y = o.y + M.HAUS.y;
+      if (
+        q &&
+        q.s > 1 &&
+        q.s < B.LAENGE - 1 &&
+        abs(q.b) < 30 &&
+        !B.bauart(q.s) &&
+        !(L.bauart(s) && abs(o.h - B.ort(q.s).h) > 15)
+      )
+        gleis.push(`${L.id} ${Math.round(s)}`);
+      if (abs(o.x) < M.STREIFEN / 2 && y > M.NORDRAND.kohanim && y < M.NORDRAND.stadt) imLand++;
+    }
+  }
+  pruefe(absatz < 0.2, `die Straßen treffen ihre Plätze ohne Absatz (${absatz.toFixed(2)} Ellen)`);
+  pruefe(!gleis.length, `über die Bahn führen nur Brücken ${gleis.slice(0, 4)}`);
+  pruefe(!imLand, `auch die Straßen führen um das Land der Kohanim und Leviim herum (48:14) (${imLand})`);
+  // Von jeder Stadt zu jedem Ziel, mit jedem Mittel; stichprobenweise ganz abgefahren
+  const fehlt = [],
+    sprung = [];
+  for (const mittel in LANDWEGE.LANDMITTEL) {
+    for (const s of N.staedte) {
+      const weit = N.weiten([s.tor.x, s.tor.y], mittel);
+      for (const id of [...N.ziele.map((z) => z.knoten), ...N.pfade.map((p) => p.nach)])
+        if (id !== s.tor.id && !weit(id)) fehlt.push([s.id, mittel, id].join(' '));
+    }
+    for (const [von, nach] of [
+      ['tor-stadt', 'ziel-arbel'],
+      ['ziel-machtesch', 'tor-jericho'],
+      ['meer', 'tor-lewo_chamat'],
+    ]) {
+      const k = N.knoten.get(von),
+        etappen = N.plane([k.x, k.y], nach, mittel);
+      let v = null;
+      for (const { bahn } of etappen ?? [])
+        for (let s = 0; s < bahn.l; s += 5) {
+          const o = bahn.ort(s),
+            l = v ? hypot(o.x - v.x, o.y - v.y) : 0;
+          // Beim Umsteigen geht man ein paar Schritte über den Platz
+          if (v && (l > (s ? 9 : 45) || abs(o.h - v.h) > (s ? 2.2 : 5)))
+            sprung.push(`${mittel} ${von} ${nach} ${Math.round(s)}`);
+          v = o;
+        }
+      const z = N.knoten.get(nach);
+      if (!v || hypot(v.x - z.x, v.y - z.y) > 24) sprung.push(`${mittel} ${von} kommt nicht an: ${nach}`);
+    }
+  }
+  pruefe(!fehlt.length, `alle Städte, Orte und Gipfel mit jedem Mittel erreichbar ${fehlt.slice(0, 3)}`);
+  pruefe(!sprung.length, `die Reisen sind lückenlos ${sprung.slice(0, 3)}`);
+  const bus = N.plane([N.knoten.get('tor-stadt').x, N.knoten.get('tor-stadt').y], 'tor-chazor', 'bus')[0].halte.map((h) => h.name); // prettier-ignore
+  pruefe(['Schilo', 'Jisreel', 'Am See Kinneret'].every((n) => bus.includes(n)), `der Bus hält unterwegs: ${bus.join(', ')}`); // prettier-ignore
+  // Wegweiser (Makkot 10b): an jedem Platz mit mehreren Wegen in jede Richtung einer
+  const ohne = N.kliste.filter((k) => k.r > 20 && N.wegweiser(k).length < k.linien.length).map((k) => k.id);
+  pruefe(!ohne.length, `an jeder Wegscheide zeigt ein Schild in jede Richtung (Makkot 10b) ${ohne}`);
+  const karten = WEGKARTEN.WEGBLICKE.filter((b) => b.knoten);
+  pruefe(karten.length === 19 && karten.every((b) => N.knoten.has(b.knoten) && b.punkte.length), 'zu jedem Ort und jedem Ende eines Pfades gibt es einen Text'); // prettier-ignore
+  // Gehen: jeder Platz ist frei, im See und in der Stadt geht es nicht weiter
+  const zu = N.kliste.filter((k) => !k.id.startsWith('x')).filter((k) => { const o = N.platz(k.id); N.setze(null); N.stand(o.x, o.y); return !N.frei(o.x + 1, o.y, o.x, o.y); }); // prettier-ignore
+  pruefe(!zu.length, `auf jedem Platz kann man stehen und gehen ${zu.map((k) => k.id)}`);
+  const s = N.staedte[1];
+  pruefe(!N.frei(s.x, s.y, s.x + 1, s.y), 'in die Stadt führt das Tor, nicht der Weg durch die Häuser');
+  const k = N.knoten.get('jisreel');
+  pruefe(N.fahrende(0, k.x, k.y, 4000).length > 3 && N.wandernde(0, k.x, k.y, 2500).length > 3, 'auf den Straßen sind Wagen, Räder und Fußgänger unterwegs'); // prettier-ignore
+  // Der Boden ist überall geschlossen: Wo die grobe Kachel wegbleibt, liegt ein Dreieck des genauen Bodens
+  const LANG = 10 * B.S,
+    stuecke = [B, ...N.linien].flatMap((L) => {
+      const n = max(1, Math.round(L.LAENGE / LANG));
+      return Array.from({ length: n }, (_, i) => ({ L, a: (i * L.LAENGE) / n, b: ((i + 1) * L.LAENGE) / n, ...L.ort(((i + 0.5) * L.LAENGE) / n) })); // prettier-ignore
+    });
+  let [punkte, loecher] = [0, []];
+  const bruecke = (von, nach) => { const L = N.linien.find((l) => [l.von, l.nach].join() === [von, nach].join()); return L.ort(L.stuecke.find((q) => q.art === 1).s0); }; // prettier-ignore
+  for (const [name, o] of [
+    ['Jisreel', N.knoten.get('jisreel')],
+    ['Ende der Bahn', bruecke('kadesch', 'ziel-kadesch')],
+    ['Abstieg nach Jericho', bruecke('x12', 'jericho')],
+    ['Kinneret', N.knoten.get('kinneret')],
+  ]) {
+    // prettier-ignore
+    const d = [],
+      dazu = (g, [ox, oy]) => {
+        const { array: p } = g.attributes.position,
+          ix = g.index.array;
+        for (let i = 0; i < ix.length; i += 3) {
+          const q = [0, 1, 2].flatMap((j) => [p[3 * ix[i + j]] + ox - o.x, p[3 * ix[i + j] + 2] + oy - o.y]);
+          if (min(q[0], q[2], q[4]) < 1000 && max(q[0], q[2], q[4]) > -1000 && min(q[1], q[3], q[5]) < 1000 && max(q[1], q[3], q[5]) > -1000) d.push(q); // prettier-ignore
+        }
+      };
+    for (const q of stuecke) if (hypot(q.x - o.x, q.y - o.y) < 3600) { const a = BAHNFORM.abschnitt(B, N, q.L, q.a, q.b, true); dazu(a.boden, a.ort); } // prettier-ignore
+    for (const q of N.kliste) if (hypot(q.x - o.x, q.y - o.y) < 2400) { const a = BAHNFORM.platzform(B, N, q, true); if (a.boden) dazu(a.boden, a.ort); } // prettier-ignore
+    for (let i = 0; i < 400; i++) {
+      const [x, y] = [((i * 0.618034) % 1) * 1990 - 995, ((i * 0.754878) % 1) * 1990 - 995];
+      if (!N.genau(o.x + x, o.y + y)) continue;
+      punkte++;
+      const drin = d.some(([a, b, c, e, f, g]) => {
+        const [u, v, w] = [(c - a) * (y - b) - (e - b) * (x - a), (f - c) * (y - e) - (g - e) * (x - c), (a - f) * (y - g) - (b - g) * (x - f)]; // prettier-ignore
+        return (u >= -0.01 && v >= -0.01 && w >= -0.01) || (u <= 0.01 && v <= 0.01 && w <= 0.01);
+      });
+      if (!drin) loecher.push(`${name} ${Math.round(x)},${Math.round(y)}`);
+    }
+  }
+  pruefe(punkte > 600 && !loecher.length, `der Boden an Straßen, Pfaden und Plätzen hat keine Löcher (${punkte} Punkte) ${loecher.slice(0, 4)}`); // prettier-ignore
+}
+
 // ---------- Reisen in der Hebe (8.5 d) ----------
 {
   const { ZIELE, MITTEL, plane } = WEG,
@@ -879,6 +1005,80 @@ if (process.env.NUR !== 'rechnen') {
     }
     await p.close();
   };
+  /** Straßen und Pfade im ganzen Land: auf dem PC Bus und Auto, auf dem Telefon wandern, Schabbat und die Karte */
+  const landwege = async (n, optionen, pc) => {
+    const { p, tippe, feld, knopf, titel, meldung, reise, ist } = await offen(n, optionen, pc ? 'fuss' : 'ort-tawor'),
+      probe = () =>
+        p.evaluate(async () => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.probe(40));
+    if (pc) {
+      await tippe(p.locator('.kj-leiste button', { hasText: /^Reise$/ }));
+      await tippe(feld.locator('.kj-gebiet button', { hasText: 'Ganzes Land' }));
+      await feld.locator('.kj-mittel').waitFor(); // die Wege werden erst jetzt geladen
+      await reise('Autobus', 'Jisreel');
+      await titel('Autobus: Jisreel');
+      await meldung('nächster Halt: Baal-Hazor');
+      await knopf('Von außen ansehen');
+      await p.locator('.kj-weiter button', { hasText: 'Wieder einsteigen' }).waitFor();
+      const r = await probe();
+      pruefe(r.ort === 'bahn' && (await ist()).reise.aussen && r.dreiecke < 1.2e6, `${n}der Autobus von außen (${Math.round(r.dreiecke / 1000)} Tsd. Dreiecke)`); // prettier-ignore
+      await knopf('Gleich dort sein');
+      await titel('Vor dem Tor von Jisreel');
+      const s = await ist();
+      pruefe(!s.reise && s.zuFuss && s.dort, n + 'angekommen vor dem Stadttor, zu Fuß');
+      await reise(/^Auto$/, 'Selbst am Steuer');
+      await titel('Auto: Du lenkst');
+      await p.keyboard.down('w');
+      await meldung('km/h');
+      await p.waitForFunction(async () => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.reise.lage()?.kmh > 20); // prettier-ignore
+      await p.keyboard.up('w');
+      await knopf('Aussteigen');
+      await titel('Vor dem Tor von Jisreel');
+      await knopf('Zu Fuß zum Bahnhof');
+      await knopf('Gleich dort sein');
+      await titel('Am Bahnhof von Jisreel');
+      await knopf('Zum Zug');
+      await titel('Mit der Bahn');
+      await knopf('Zur Straße');
+      await titel('Am Bahnhof von Jisreel');
+      pruefe(!(await ist()).reise, n + 'selbst gelenkt, zum Bahnhof gegangen, in den Zug und wieder zur Straße');
+    } else {
+      await titel('Am Fuß des Tawor');
+      const unten = await p.evaluate(async () => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.bahn.wege.knoten.get('tawor').h); // prettier-ignore
+      await knopf('Auf den Berg Tawor');
+      await titel('Zu Fuß: Auf den Berg Tawor');
+      await meldung('zu Fuß');
+      await knopf('Gleich dort sein');
+      await titel('Oben auf dem Tawor');
+      const hoehe = await p.evaluate(async () => { const { bahn, geher } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return bahn.wege.boden(...bahn.vomHaus(geher.x, geher.y)); }); // prettier-ignore
+      pruefe(
+        (hoehe - unten) * 0.48 > 150,
+        `${n}auf den Tawor gewandert, ${Math.round((hoehe - unten) * 0.48)} m hinauf`,
+      );
+      // Zu Fuß querfeldein, am Schabbat nur 2.000 Ellen weit und ohne Wagen
+      await tippe(p.locator('.kj-leiste button', { hasText: /^Mehr$/ }));
+      await tippe(feld.locator('button', { hasText: 'Schabbat' }));
+      await p.keyboard.press('Escape');
+      const weg = await p.evaluate(async () => {
+        const z = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene,
+          a = z.bahn.vomHaus(z.geher.x, z.geher.y);
+        z.geher.eile = 15;
+        z.geh(1, 0);
+        z.ruecke1(200);
+        z.geh(0, 0);
+        const b = z.bahn.vomHaus(z.geher.x, z.geher.y);
+        return Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]));
+      });
+      const r = await probe();
+      pruefe(weg > 1900 && weg <= 2001 && !r.fahrzeuge, `${n}am Schabbat höchstens 2.000 Ellen weit (${Math.round(weg)}), kein Wagen`); // prettier-ignore
+      await tippe(p.locator('.kj-leiste button', { hasText: /^Reise$/ }));
+      pruefe(
+        await feld.locator('.kj-mittel button', { hasText: 'Autobus' }).isDisabled(),
+        n + 'am Schabbat ruht der Bus',
+      );
+      await p.keyboard.press('Escape');
+    }
+    await p.close();
+  };
   const PC = { viewport: { width: 1280, height: 800 } },
     TELEFON = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
   const teile = [
@@ -1022,7 +1222,7 @@ if (process.env.NUR !== 'rechnen') {
   // Reihe; zu dritt dauerte allein das Öffnen auf GitHub schon einmal länger als eine Minute.
   const [staedte, ...jerusalem] = teile;
   // NUR=stadt, staedte, karte, strom, reise oder bahn: nur dieser Teil; mehrere mit Komma
-  const TEILE = ['stadt', 'staedte', 'karte', 'strom', 'reise', 'bahn'],
+  const TEILE = ['stadt', 'staedte', 'karte', 'strom', 'reise', 'bahn', 'wege'],
     nur = process.env.NUR ? process.env.NUR.split(',') : TEILE,
     fremd = nur.filter((n) => !TEILE.includes(n));
   if (fremd.length) throw new Error(`NUR=${fremd}: diesen Teil gibt es nicht (rechnen, ${TEILE.join(', ')})`);
@@ -1032,6 +1232,7 @@ if (process.env.NUR !== 'rechnen') {
   if (nur.includes('strom')) await Promise.all([strom('Strom Telefon: ', TELEFON, false), strom('Strom PC: ', PC, true)]); // prettier-ignore
   if (nur.includes('reise')) await Promise.all([reisen('Reise PC: ', PC, true), reisen('Reise Telefon: ', TELEFON, false)]); // prettier-ignore
   if (nur.includes('bahn')) await Promise.all([landbahn('Bahn PC: ', PC, true), landbahn('Bahn Telefon: ', TELEFON, false)]); // prettier-ignore
+  if (nur.includes('wege')) await Promise.all([landwege('Landwege PC: ', PC, true), landwege('Landwege Telefon: ', TELEFON, false)]); // prettier-ignore
   await browser.close();
 }
 console.log(fehler.length ? `\n${fehler.length} Fehler` : '\nAlles in Ordnung');

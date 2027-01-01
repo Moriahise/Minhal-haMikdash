@@ -8,6 +8,7 @@ import { STROMBLICKE } from './stromkarten.js';
 import { WESTBLICKE } from './reisekarten.js';
 import { dazu } from './hebewege.js';
 import { BAHNBLICKE } from './bahnkarten.js';
+import { WEGBLICKE } from './landwegkarten.js';
 import { LANDORTE, ACHSE, KOHENSPALTEN, ORTE, STAETTE, UEBERGANG, VERSATZ } from './hebe.js';
 
 export const STUFE = {
@@ -481,6 +482,7 @@ export const BLICKE = [
   ...STADTBLICKE,
   ...LANDBLICKE,
   ...BAHNBLICKE,
+  ...WEGBLICKE,
 ];
 // Was in Stadt und Hebe einen Platz zum Stehen hat, ist auch ein Reiseziel. Der Übergang der roten Kuh ist kein Weg für alle.
 for (const { id, gruppe, name, fuss, stadt, gehen } of BLICKE)

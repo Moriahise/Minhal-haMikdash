@@ -110,6 +110,17 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
     KACHELWEIT = klein ? 7 * KM : 10 * KM,
     { vorhanden } = B;
 
+  /** Schlüssel des Stücks, das hier den genauen Boden zeichnet */
+  const zeichnet = (x, y) => {
+      const q = N.zeichner(x, y);
+      if (!q) return '';
+      if (q.k) return 'platz|' + q.k.id;
+      const { L, s } = q,
+        n = max(1, round(L.LAENGE / LANG));
+      return (L === B ? 'bahn' : L.nr) + '|' + max(0, min(n - 1, floor((s / L.LAENGE) * n)));
+    },
+    liegtDa = (k) => (k.startsWith('platz|') ? plaetze.da.has(k.slice(6)) : strecke.da.has(k));
+
   // ---------- Bauen, wo man ist ----------
   function baueAbschnitt(k) {
     const { L, s0, s1 } = abschnittVon.get(k),
@@ -156,8 +167,9 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
     return g;
   }
   function baueKachel(k) {
-    const { form, ort } = FORM.kachelform(B, N, ...k.split('|').map(Number)),
+    const { form, ort, zeige } = FORM.kachelform(B, N, zeichnet, ...k.split('|').map(Number)),
       g = setzeOrt(new THREE.Group(), ort);
+    g.userData.zeige = zeige;
     netz(g, form, fern, { nimmt: false });
     return g;
   }
@@ -441,6 +453,7 @@ export function baueBahn(B, { stoff, krume, pflanzen, klein, ruhig }) {
       }
     const vorher = [...kacheln.da.keys()].join();
     reihe(kacheln, new Set(platten.sort((a, b) => a[0] - b[0]).map((q) => q[1])), baueKachel);
+    for (const g of kacheln.da.values()) if (g.userData.zeige(liegtDa)) neu = true;
     const liegt = (i, j) => kacheln.da.has(i + '|' + j);
     if (!horizont || hypot(horizont.ort[0] - x, horizont.ort[1] - y) > 9 * KM) {
       horizont?.netz.removeFromParent();

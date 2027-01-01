@@ -84,13 +84,18 @@ const senkrecht = (B, x, y, d = 60) => {
 };
 const flurort = (o) => [floor(o[0] / FLURMASS) * FLURMASS, floor(o[1] / FLURMASS) * FLURMASS];
 
-/** Eine Kachel von vier Kilometern; an Bahn und Wegen ausgespart, dort liegt der genaue Boden. N: landwege.js */
-export function kachelform(B, N, i0, j0) {
+/**
+ * Eine Kachel von vier Kilometern. An Bahn und Wegen liegt der genaue Boden; dort wird sie ausgespart, sobald er gebaut ist:
+ * luecken = [{ wer: [Schlüssel], ix }]. N: landwege.js; schluessel(x, y) nennt das Stück, das dort zeichnet
+ */
+export function kachelform(B, N, schluessel, i0, j0) {
   const n = B.kopf.block,
     G = B.G,
     o = [i0 * n * G, j0 * n * G],
     fl = flurort(o),
-    [p, no, c, ix, ac, fu, innen] = [[], [], [], [], [], [], []];
+    [p, no, c, ix, ac, fu, innen] = [[], [], [], [], [], [], []],
+    wer = [],
+    luecken = new Map();
   for (let j = 0; j <= n; j++)
     for (let i = 0; i <= n; i++) {
       const [x, y] = [o[0] + i * G, o[1] + j * G],
@@ -103,13 +108,43 @@ export function kachelform(B, N, i0, j0) {
       ac.push(a);
       fu.push(x - fl[0], y - fl[1]);
       innen.push(N.genau(x, y));
+      wer.push(innen.at(-1) && schluessel(x, y));
       if (i && j) {
         const k = j * (n + 1) + i,
           [a1, b1, c1] = [k - n - 2, k - 1, k - n - 1];
-        for (const d of [[a1, b1, c1], [c1, b1, k]]) if (!d.every((e) => innen[e])) ix.push(...d); // prettier-ignore
+        for (const [d, u, v] of [[[a1, b1, c1], 2 / 3, 2 / 3], [[c1, b1, k], 1 / 3, 1 / 3]]) {
+          // Zwischen zwei Wegen kann die Mitte offen sein, auch wenn die Ecken gedeckt sind
+          const [mx, my] = [x - u * G, y - v * G];
+          if (!d.every((e) => innen[e]) || !N.genau(mx, my)) {
+            ix.push(...d);
+            continue;
+          }
+          const w = [...new Set([...d.map((e) => wer[e]), schluessel(mx, my)])].sort(),
+            s = w.join();
+          if (!luecken.has(s)) luecken.set(s, { wer: w, ix: [] });
+          luecken.get(s).ix.push(...d);
+        } // prettier-ignore
       }
     }
-  return { form: netzform(p, no, c, ix, ac, fu), ort: o };
+  // Platz für alle Dreiecke; welche zu sehen sind, sagt zeige
+  const form = netzform(p, no, c, [...ix, ...[...luecken.values()].flatMap((l) => l.ix)], ac, fu);
+  let zuletzt = null;
+  /** gebaut(Schlüssel): Liegt dieses Stück schon? */
+  const zeige = (gebaut) => {
+    const offen = [...luecken.values()].filter((l) => !l.wer.every(gebaut)),
+      stand = offen.map((l) => l.wer.join()).join(';');
+    if (stand === zuletzt) return false;
+    zuletzt = stand;
+    let n = ix.length;
+    for (const l of offen) {
+      form.index.array.set(l.ix, n);
+      n += l.ix.length;
+    }
+    form.index.needsUpdate = true;
+    form.setDrawRange(0, n);
+    return true;
+  };
+  return { form, ort: o, zeige };
 }
 /** Bis zum Horizont: das Relief des Landes in Kilometern, um [x, y] herum */
 export function fernform(B, land, x, y, deckt) {
@@ -522,15 +557,7 @@ export function platzform(B, N, k, klein) {
         stein.viereck(q(i, r1), q(i + 1, r1), q(i + 1, r0), q(i, r0), t); // in der Mitte fallen zwei Ecken zusammen
         if (j === 2) stein.viereck(q(i, r1), q(i + 1, r1), [...q(i + 1, r1).slice(0, 2), q(i + 1, r1)[2] - 1.2], [...q(i, r1).slice(0, 2), q(i, r1)[2] - 1.2], T.kante); // prettier-ignore
       }
-  // Die Richtung mit dem meisten Platz zwischen den Wegen
-  const winkel = k.linien.map(({ L, s, r }) => {
-      const q = L.ort(s + r * 40);
-      return atan2(q.y - k.y, q.x - k.x);
-    }),
-    weit = (w) => min(...winkel.map((v) => abs(((((w - v + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI))),
-    frei = Array.from({ length: 48 }, (_, i) => (i / 48) * 2 * PI).sort((a, b) => weit(b) - weit(a)),
-    mast = frei[0],
-    dach = frei.find((w) => weit(w) > 0.5 && abs(((((w - mast + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI) > 0.9) ?? mast + PI; // prettier-ignore
+  const { mast, dach } = k;
   const um = (w, r, a, b) => [r * cos(w) + a * -sin(w) + b * cos(w), r * sin(w) + a * cos(w) + b * sin(w)];
   const name = N.namen(k.id) || N.namen(k.id.replace('tor-', ''));
   if (k.r > 20 && name) {

@@ -404,7 +404,7 @@ class Netz:
         aus, baum, letzte = [], cKDTree(self.gleis[:, :2]), -99
         for i in range(len(p) - 1):
             u, v = p[i], p[i + 1]
-            for j in baum.query_ball_point((u + v) / 2, 0.06):
+            for j in baum.query_ball_point((u + v) / 2, 0.13):
                 if j + 1 >= len(self.gleis):
                     continue
                 a, b = self.gleis[j], self.gleis[j + 1]

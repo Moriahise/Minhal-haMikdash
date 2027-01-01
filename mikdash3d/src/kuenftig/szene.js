@@ -1773,6 +1773,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     },
     /** Schritt ohne Uhr, für ruhige Ansicht und Prüfung: fährt sekunden weiter; true = angekommen */
     ruecke1(sekunden) {
+      if (!reise.laeuft && stand.zuFuss) for (let s = 0; s < sekunden; s += 0.1) (gehe(0.1), (stand.welt === 'ort' ? hier.ort : HEBE).stand(geher.x, geher.y)); // prettier-ignore
       for (let s = 0; s < sekunden && reise.laeuft; s += 0.25) if (reise.fahre(0.25)) return true;
       return !reise.laeuft;
     },
@@ -1931,6 +1932,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       return { ...gezaehlt, dreiecke: maler.info.render.triangles, aufrufe: maler.info.render.calls, nahe: nahe.size, ort: stand.welt === 'ort' ? hier.ort.id : null, baeume: hier?.baeume ?? 0 }; // prettier-ignore
     },
     /** Führt den Zug, solange die Welt der Bahn steht; siehe bahnbau.js */
+    /** Straßen und Wege des Landes, auch bevor man dort ist */
+    wege: () => ladeBahn().then((b) => b.wege),
     get bahn() {
       return hier?.steuer;
     },

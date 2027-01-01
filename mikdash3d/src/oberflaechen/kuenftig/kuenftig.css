@@ -178,6 +178,25 @@
   gap: 8px;
   padding: 4px 16px 10px;
 }
+.kj-gebiet {
+  display: flex;
+  gap: 0;
+  padding: 4px 16px 10px;
+}
+.kj-gebiet .ob-knopf {
+  flex: 1;
+  border-radius: 0;
+}
+.kj-gebiet .ob-knopf:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.kj-gebiet .ob-knopf:last-child {
+  border-radius: 0 10px 10px 0;
+}
+.kj-fern {
+  padding-top: 12px;
+}
+.kj-gebiet .ob-knopf[aria-pressed='true'],
 .kj-mittel .ob-knopf[aria-pressed='true'] {
   background: var(--ob-gold);
   color: var(--ob-auf-gold);

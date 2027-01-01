@@ -316,6 +316,22 @@ export function baueLand(land, { klein }) {
     const n = new THREE.Mesh(f, merke(new THREE.MeshBasicMaterial({ color: '#1f4a7a', side: THREE.DoubleSide, toneMapped: false }))); // prettier-ignore
     n.renderOrder = 2;
     gruppe.add(n);
+    // Straßen und Wanderwege mit ihren Orten
+    for (const L of B.wege?.linien ?? []) {
+      const l = [],
+        n = max(1, ceil(L.LAENGE / (0.7 * KM)));
+      for (let i = 0; i <= n; i++) {
+        const o = L.ort((i / n) * L.LAENGE);
+        l.push([o.x / KM, o.y / KM]);
+      }
+      if (L.art === 'pfad') gruppe.add(band(l, 0.22, '#6b4f2e', { ueber: 1.2 }));
+      else gruppe.add(band(l, 0.5, '#4b453a', { ueber: 0.8 }), band(l, 0.26, '#f6f1e2', { ueber: 1 }));
+    }
+    for (const z of [...(B.wege?.ziele ?? []).filter((q) => q.art === 'ort'), ...(B.wege?.pfade ?? [])]) {
+      const k = B.wege.knoten.get(z.knoten ?? z.nach),
+        s = name([z.name], k.x / KM, k.y / KM, { gross: 0.019, grund: z.L ? '#6b4f2ee8' : '#1f4b6be8' }, z.L ? 'pfad' : 'weg', z.L ? 5 : 4); // prettier-ignore
+      marken.push({ ort: (z.L ? 'pfad-' : 'ort-') + z.id, x: k.x / KM, y: k.y / KM, schild: s });
+    }
     for (const q of B.halte) {
       if (q.art !== 'feld') continue;
       const o = B.ort(q.s),
@@ -363,9 +379,11 @@ export function baueLand(land, { klein }) {
             ? stand.grenzorte && stand.grenzen === 'raschi'
             : art === 'stamm'
               ? g === stand.grenzen
-              : art === 'feld'
-                ? stand.grenzen === 'raschi' && (d < 130 || s.userData.stamm === stand.stamm)
-                : m.ort !== 'haus' || d < 240;
+              : art === 'weg' || art === 'pfad'
+                ? stand.grenzen === 'raschi' && d < (art === 'weg' ? 330 : 120)
+                : art === 'feld'
+                  ? stand.grenzen === 'raschi' && (d < 130 || s.userData.stamm === stand.stamm)
+                  : m.ort !== 'haus' || d < 240;
       if (!s.visible) continue;
       const f = lage(s, kamera, breite, hoehe);
       if (!f || belegt.some((q) => f.l < q.r + 3 && f.r > q.l - 3 && f.o < q.u + 2 && f.u > q.o - 2)) s.visible = false;

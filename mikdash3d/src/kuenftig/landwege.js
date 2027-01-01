@@ -8,7 +8,7 @@ import { BAND, HOCH, KM, STEIG, TIEF, lesePlatten } from './bahn.js';
 import { STAEDTE, STAMM_VON } from './land.js';
 import { zufall } from './ort.js';
 
-const { min, max, abs, floor, round, hypot, atan2, sqrt, PI, ceil, sign } = Math;
+const { min, max, abs, floor, round, hypot, atan2, sqrt, PI, ceil, sign, sin, cos } = Math;
 const m = (meter) => meter / ELLE;
 /** halbe Breite des Unterbaus, Höhe der Decke darüber, halbe Breite der Decke */
 export const MASS = {
@@ -244,7 +244,7 @@ export function erzeugeWege(daten, B) {
       if (!q || B.bauart(q.s)) continue;
       const g = B.ort(q.s).h;
       if (L.art === 'pfad' && abs(q.b) < 75) ((ph[i] = g + 20), (bau[i] = 1));
-      else if (L.art === 'strasse' && abs(q.b) < 62 && ph[i] > g) bau[i] = 1;
+      else if (L.art === 'strasse' && abs(q.b) < 50 + S / 2 && ph[i] > g) bau[i] = 1;
     }
     L.stuecke = laeufe().map((q) => ({ art: q.art, s0: q.a ? (q.a - 0.5) * S : 0, s1: q.b < n - 1 ? (q.b + 0.5) * S : L.LAENGE })); // prettier-ignore
     L.steilste = 0;
@@ -289,7 +289,7 @@ export function erzeugeWege(daten, B) {
     q.d +
     (q.bau ? 330 : 0) +
     // So weit reicht sein Band nicht: seitlich nicht, und die Bahn hört an ihrem Ende auf
-    (q.d > BAND - 30 || (q.L === B && q.ende && q.d > abs(q.b) * 1.03 + 3) ? 1e4 : 0);
+    (q.d > BAND - 30 || (q.L === B && q.ende && q.d * q.d - q.b * q.b > 9) ? 1e4 : 0);
   function besitzt(L, x, y, b) {
     const nah = umgebung(x, y),
       ich = nah.find((q) => q.L === L);
@@ -301,9 +301,16 @@ export function erzeugeWege(daten, B) {
     const d = hypot(x - k.x, y - k.y);
     return umgebung(x, y).every((q) => rang(q) > d * 0.98 - 3);
   };
+  /** Wer hier den genauen Boden zeichnet: { L, s }, { k } oder null */
+  function zeichner(x, y) {
+    const nah = umgebung(x, y);
+    if (!nah.length) return null;
+    const k = knotenBei(x, y, BAND).find((q) => besitztKnoten(q, x, y));
+    return k ? { k } : nah.reduce((a, b) => (rang(b) < rang(a) ? b : a));
+  }
   /** Liegt hier genauer Boden, sodass die grobe Kachel wegbleiben kann? */
   const genau = (x, y) =>
-    umgebung(x, y).some((q) => q.d < BAND - 90 && !(q.L === B && (q.s < 260 || q.s > B.LAENGE - 260)));
+    umgebung(x, y).some((q) => q.d < BAND - 230 && !(q.L === B && (q.s < 260 || q.s > B.LAENGE - 260)));
 
   // ---------- Städte und Orte ----------
   const staedte = [...knoten.keys()]
@@ -365,6 +372,38 @@ export function erzeugeWege(daten, B) {
       if (q.L === B || q.d > (q.L.art === 'pfad' ? 1.9 : rad ? 15 : 9.5) || (zuletzt != null && abs(q.h - zuletzt) > 7)) return false; // prettier-ignore
       return q.L.art === 'strasse' || (rad && abs(q.L.ort(q.s).steil) <= LANDMITTEL.rad.steil);
     });
+  }
+
+  // ---------- Plätze ----------
+  const winkelweit = (a, b) => abs(((((a - b + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI);
+  for (const k of kliste) {
+    // Wegweiser und Wartedach stehen dort, wo zwischen den Wegen am meisten Platz ist
+    const winkel = k.linien.map(({ L, s, r }) => {
+        const q = L.ort(s + r * 40);
+        return atan2(q.y - k.y, q.x - k.x);
+      }),
+      weit = (w) => min(...winkel.map((v) => winkelweit(w, v))),
+      reihe = Array.from({ length: 48 }, (_, i) => (i / 48) * 2 * PI).sort((a, b) => weit(b) - weit(a));
+    k.mast = reihe[0];
+    k.dach = reihe.find((w) => weit(w) > 0.5 && winkelweit(w, k.mast) > 0.9) ?? k.mast + PI;
+  }
+  /** Wo man am Platz eines Knotens steht, mit Blick auf den Wegweiser; am Ende eines Pfades mit Blick weiter hinaus */
+  function platz(id) {
+    const k = knoten.get(id),
+      r = k.r > 20 ? 8 : 0;
+    if (r) return { x: k.x + r * cos(k.mast - 0.5), y: k.y + r * sin(k.mast - 0.5), w: k.mast + 0.1 + PI / 2, h: null };
+    const { L, s, r: hin } = k.linien[0],
+      o = L.ort(s);
+    return { x: k.x, y: k.y, w: atan2(-o.ty * hin, -o.tx * hin) + PI / 2, h: null };
+  }
+  /** Der nächste Platz mit Namen: { k, d } */
+  function naechster(x, y) {
+    let best = null;
+    for (const k of kliste) {
+      const d = hypot(k.x - x, k.y - y);
+      if (!k.id.startsWith('x') && (!best || d < best.d)) best = { k, d };
+    }
+    return best;
   }
 
   // ---------- Reisen ----------
@@ -485,8 +524,30 @@ export function erzeugeWege(daten, B) {
       },
     };
   }
+  /** Auf einem Pfad, wo dieses Mittel nicht fährt: der Platz an der Straße, zu dem man erst zurückgeht; sonst null */
+  function zubringer([x, y], mittel) {
+    const a = anschluss(x, y, 'fuss');
+    return a && !darf(a.L, mittel) ? knoten.get(a.L.von) : null;
+  }
+  /** Der Pfad zum Ziel, wenn dieses Mittel dort nicht fährt: Ab der Straße geht man zu Fuß */
+  const endeZuFuss = (nach, mittel) => {
+    const L = mittel !== 'fuss' && nach.startsWith('ziel-') && knoten.get(nach).linien[0].L;
+    return L && !darf(L, mittel) ? L : null;
+  };
   /** Eine Reise von [x, y] zum Knoten nach: Etappen für reise.js; null, wenn es so nicht geht */
   function plane(von, nach, mittel) {
+    const z = mittel !== 'fuss' && zubringer(von, mittel);
+    if (z) {
+      const [a, b] = [plane(von, z.id, 'fuss'), plane([z.x, z.y], nach, mittel)];
+      return b && [...(a ?? []), ...b];
+    }
+    const e = endeZuFuss(nach, mittel);
+    if (e) {
+      const k = knoten.get(e.von),
+        a = plane(von, e.von, mittel),
+        hier = hypot(k.x - von[0], k.y - von[1]) < 60;
+      return a || hier ? [...(a ?? []), ...plane([k.x, k.y], nach, 'fuss')] : null;
+    }
     const w = suche(von, nach, mittel);
     if (!w || w.l < 30) return null;
     const bahn = linie(w.teile, mittel),
@@ -501,13 +562,17 @@ export function erzeugeWege(daten, B) {
   }
   /** Länge und Zeit zu allen Zielen; rechnet nur grob, damit das Menü gleich dasteht */
   function weiten(von, mittel) {
-    const a = anschluss(...von, mittel);
+    const z = mittel !== 'fuss' && zubringer(von, mittel),
+      zu = z ? (suche(von, z.id, 'fuss')?.l ?? 0) : 0,
+      ab = z ? [z.x, z.y] : von,
+      dauert = (l, m) => l / (LANDMITTEL[m].v * (m === 'rad' ? 0.82 : 0.9));
+    if (!anschluss(...ab, mittel)) return () => null;
     return (nach) => {
-      if (!a) return null;
-      const w = suche(von, nach, mittel, rueck(nach, mittel));
-      return (
-        w && { l: w.l, zeit: w.l / (LANDMITTEL[mittel].v * (mittel === 'fuss' ? 0.9 : mittel === 'rad' ? 0.82 : 0.9)) }
-      );
+      const e = endeZuFuss(nach, mittel),
+        an = e ? e.von : nach,
+        w = suche(ab, an, mittel, rueck(an, mittel)),
+        geht = zu + (e ? e.LAENGE : 0);
+      return w && { l: w.l + geht, zu: geht, zeit: dauert(w.l, mittel) + dauert(geht, 'fuss') };
     };
   }
   const gemerkt = new Map(),
@@ -516,31 +581,36 @@ export function erzeugeWege(daten, B) {
       if (!gemerkt.has(k)) gemerkt.set(k, entfernungen(nach, mittel));
       return gemerkt.get(k);
     };
-  /** Wegweiser an einem Knoten: je Richtung der nächste Ort mit Namen und seine Entfernung */
+  /** Auf dieser Straße liegt kein Ort am kürzesten; dann zählt der nächste hinter ihrem Ende, den kein anderes Schild nennt */
+  function ueberHin(L, ende, schon) {
+    if (L.art === 'pfad') return null;
+    const weit = rueck(ende, 'auto');
+    return ziele
+      .filter((z) => weit.has(z.knoten) && !schon.some((q) => q.z === z))
+      .map((z) => ({ z, l: L.LAENGE + weit.get(knoten.has('tor-' + z.id) ? z.id : z.knoten).l }))
+      .reduce((a, b) => (b.l < a.l ? b : a));
+  }
+  /** Wegweiser an einem Knoten: je Richtung der nächste Ort, zu dem es dort am kürzesten ist, und seine Entfernung */
   function wegweiser(k) {
-    return k.linien.map(({ L, s, r }) => {
-      let [l, id, von] = [L.LAENGE, s ? L.von : L.nach, L];
-      const pfad = L.art === 'pfad';
-      while (!pfad && id.startsWith('x')) {
-        // Geradeaus weiter, bis ein Ort kommt
-        const weiter = knoten.get(id).linien.filter((q) => q.L !== von && q.L.art === 'strasse'),
-          o = von.ort(knoten.get(id).linien.find((q) => q.L === von).s),
-          rr = knoten.get(id).linien.find((q) => q.L === von).r,
-          q = weiter.reduce((a, b) => {
-            const w = (z) => {
-              const p = z.L.ort(z.s);
-              return -(p.tx * o.tx + p.ty * o.ty) * z.r * rr;
-            };
-            return w(b) > w(a) ? b : a;
-          });
-        l += q.L.LAENGE;
-        id = q.s ? q.L.von : q.L.nach;
-        von = q.L;
-      }
-      const name = pfad ? PFADE[L.nach.slice(5)] : (namen(id) ?? namen(id.replace('tor-', '')) ?? id),
-        stadt = staedte.find((q) => q.id === k.id && id === 'tor-' + q.id);
-      const o = L.ort(s + r * 50);
-      return { name: stadt ? 'Stadttor' : name, km: l / KM, tx: o.tx * r, ty: o.ty * r, pfad, L, s, r };
+    const weit = rueck(k.id, 'auto'),
+      best = new Map();
+    for (const z of ziele) {
+      const q = weit.get(z.knoten);
+      if (!q?.ueber || z.knoten === k.id) continue;
+      // Zu einer Stadt weist das Schild schon an ihrem Bahnhof
+      let [id, l] = [z.knoten, q.l];
+      if (z.art === 'stadt' && id !== 'tor-' + k.id && weit.get(z.id)) l = weit.get(z.id).l;
+      while (weit.get(id).zu !== k.id) id = weit.get(id).zu;
+      const { ueber } = weit.get(id);
+      if (!best.has(ueber) || best.get(ueber).l > l) best.set(ueber, { z, l });
+    }
+    return k.linien.flatMap(({ L, s, r }) => {
+      const o = L.ort(s + r * 50),
+        pfad = L.art === 'pfad',
+        b = best.get(L) ?? ueberHin(L, s ? L.von : L.nach, [...best.values()]);
+      if (!pfad && !b) return [];
+      const name = pfad ? PFADE[L.nach.slice(5)] : b.z.knoten === 'tor-' + k.id ? 'Stadttor' : b.z.name;
+      return [{ name, km: (pfad ? L.LAENGE : b.l) / KM, tx: o.tx * r, ty: o.ty * r, pfad, L, s, r }];
     });
   }
 
@@ -588,6 +658,7 @@ export function erzeugeWege(daten, B) {
     besitzt,
     besitztKnoten,
     genau,
+    zeichner,
     ebene,
     stand,
     /** Neu hingestellt: h = Höhe, auf der man steht, oder null für den Boden */
@@ -600,6 +671,8 @@ export function erzeugeWege(daten, B) {
     plane,
     weiten,
     wegweiser,
+    platz,
+    naechster,
     fahrende,
     wandernde,
     namen,
