@@ -168,7 +168,7 @@ export function haus(art) {
   if (!L.galerie)
     for (const s of SECHZIG) {
       const [x, y] = aufBlatt(aussentor.ost, s, SECHZIG_Q);
-      saeule(x, y, -3.5, 18, 0.8, true);
+      saeule(x, y, -3.5, ha + TOR.zellhoch, 0.5);
     }
 
   // ---------- Eckhöfe zum Kochen (46:21–24) ----------
@@ -381,7 +381,7 @@ function hausbau({ glatt, p, q, g, decke, saeule }, hi, hu) {
   for (const v of [-1, 1]) saeule(-48.4, v * 9, hu, hu + 23, 1.1, true);
   // Zellen in drei Geschossen ringsum, jedes eine Elle breiter (41:5–7); davor fünf Ellen frei (41:9, 11)
   for (let i = 0; i < 3; i++) {
-    const [h0, h1] = [i * 10, (i + 1) * 10].map((v) => hi + v),
+    const [h0, h1] = [i, i + 1].map((v) => hi + (v * zellhoch) / 3),
       raus = 0.35 * i; // von außen nur als Gesims zu sehen
     q(zellen.x0 - raus, zellen.x1, -zellen.halb - raus, zellen.halb + raus, h0, h1, HELL, DACH);
     q(zellen.x0 - raus - 0.5, zellen.x1 + 0.3, -zellen.halb - raus - 0.5, zellen.halb + raus + 0.5, h1 - 0.9, h1, SIMS, DACH); // prettier-ignore
@@ -389,10 +389,10 @@ function hausbau({ glatt, p, q, g, decke, saeule }, hi, hu) {
       const x = zellen.x0 + 13 + k * 16;
       for (const v of [-1, 1]) {
         const y = v * (zellen.halb + raus);
-        g(x - 0.8, x + 0.8, y - 0.06, y + 0.06, h0 + 3.5, h0 + 7, SCHATTEN);
+        g(x - 0.5, x + 0.5, y - 0.06, y + 0.06, h0 + 1.7, h0 + 3.6, SCHATTEN);
       }
     }
-    g(zellen.x0 - raus - 0.06, zellen.x0 - raus + 0.06, -0.8, 0.8, h0 + 3.5, h0 + 7, SCHATTEN);
+    g(zellen.x0 - raus - 0.06, zellen.x0 - raus + 0.06, -0.5, 0.5, h0 + 1.7, h0 + 3.6, SCHATTEN);
   }
   // Fenster hoch oben im Heichal, »durchsichtig und verschlossen« (41:16)
   for (let k = 0; k < 4; k++) for (const v of [-1, 1]) g(-76 - k * 9, -74.6 - k * 9, v * leib.halb - 0.06, v * leib.halb + 0.06, hi + 45, hi + 52, SCHATTEN); // prettier-ignore
@@ -416,7 +416,7 @@ export function fern() {
   q(WA, WA + WAND, -A, A, ha, ha + 50, MAUERTON);
   for (const k of KAMMERN) q(k.x0, k.x1, k.y0, k.y1, ha, ha + 30, HELL, DACH);
   q(-14, 14, -14, 14, hi, hi + 9, HELL);
-  q(-150, -65, -35, 35, hi, hi + 30, HELL, DACH);
+  q(-150, -65, -35, 35, hi, hi + BAU.zellhoch, HELL, DACH);
   q(-140, -60, -16, 16, hi, H, HELL, DACH);
   q(-60, -50, -50, 50, hi, H, HELL, DACH);
   for (const t of TORE) {

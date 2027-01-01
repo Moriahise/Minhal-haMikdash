@@ -53,7 +53,7 @@ Der Altar steht dadurch in der Mitte beider Höfe; so beschreibt es auch der Run
 | Vorderseite des Hauses                             | 100 breit, Tor 14 breit, zwei Säulen an den Pfosten                                                    | Jecheskel           | 40:48–49; 41:14                                       |
 | Höhe des Hauses                                    | 100 über dem Hof; der Vers nennt keine Zahl                                                            | Zweiter Tempel      | 41:8 mit Raschi; Middot 4:6                           |
 | Tor des Ulam 40 hoch, fünf Balken, goldene Spitzen | wie gebaut                                                                                             | Zweiter Tempel      | Middot 3:7; 4:6                                       |
-| Zellen ums Haus                                    | drei Geschosse, jedes breiter                                                                          | Jecheskel           | 41:5–7                                                |
+| Zellen ums Haus                                    | drei Geschosse, jedes breiter; zusammen 15 hoch                                                        | Jecheskel, Erklärer | 41:5–7; Malbim 41:12                                  |
 | Wasser                                             | unter der Schwelle hervor, südlich am Altar vorbei, rechts vom Osttor hinaus                           | Jecheskel           | 47:1–2                                                |
 
 ## Wo die Erklärer auseinandergehen
@@ -62,7 +62,8 @@ Der Altar steht dadurch in der Mitte beider Höfe; so beschreibt es auch der Run
 
 - **»Fünfzig Ellen« (40:15).** Raschi: die Höhe der Tore. Malbim: eine Länge am Tor mit seinen Zellen; eine Höhe nennt er nicht, das Modell nimmt
   dann 20 wie im Zweiten Tempel (Middot 2:3).
-- **»Sechzig Ellen« Säulen (40:14).** Raschi: so hoch sind die runden Säulen. Malbim: eine Säulenreihe von sechzig vor der Ostmauer.
+- **»Sechzig Ellen« Säulen (40:14).** Raschi: so hoch sind die runden Säulen. Malbim: sechzig Säulen, jede eine Elle dick,
+  in einer Reihe vor der Ostmauer, zu jeder Seite des Tors; er erwägt auch eine Reihe von sechzig Ellen Länge.
 - **Das Pflaster mit den dreißig Kammern (40:17–18).** Raschi: eine Galerie in Höhe der Tore, oben an der äußeren Mauer (Zurat 12). Malbim: am Boden, sechs Ellen breit und
   34 lang neben jeder Halle.
 - **Das verschlossene Tor (44:1–3).** Mischna, Raschi: die südliche Pforte am Heichal (Middot 4:2). Malbim: das äußere Osttor.
@@ -79,7 +80,7 @@ Der Altar steht dadurch in der Mitte beider Höfe; so beschreibt es auch der Run
 
 ## Annahmen
 
-Höhe der Zellen, der Hallen, der inneren Mauer, der Küchenmauern und der Geschosse;
+Höhe der Torzellen, der Hallen, der Säulenreihe, der inneren Mauer, der Küchenmauern und der Geschosse;
 Tiefe und Säulen der Galerie; Maße der kleinen Kammern und der Tische; Herdreihe nur an einer Wand; Fenster, Farben, Gesimse und
 Wandpfeiler; der genaue Abstand zu den Mauern des Berges und das Gefälle.
 

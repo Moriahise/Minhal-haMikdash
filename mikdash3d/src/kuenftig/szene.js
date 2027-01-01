@@ -467,7 +467,7 @@ function strom() {
   // (47:1–2); dort über den Hof des Berges hinab zu seiner Mauer
   const { HOCH, HOF, ORT } = HAUSMASSE,
     rinne = (x0, x1, y0, y1, h) => q(ORT.x + x0, ORT.x + x1, ORT.y + y0, ORT.y + y1, HEBE.GIPFEL + h + 0.12),
-    aussen = HOF.aussenAussen + 11,
+    aussen = HOF.aussenAussen + 18,
     sued = HAUS.y + 250 - ORT.y,
     fall = HAUSMASSE.KNICKE.map(([u]) => u + HAUS.x - ORT.x).filter((x) => x > aussen + 3);
   rinne(-33.9, -33, 16, 48.2, HOCH.innen);

@@ -104,7 +104,7 @@ export function grund(u) {
 /**
  * Zwei Lesarten, beide mit demselben Grundriss. Raschi: »fünfzig Ellen« ist die Höhe der Tore (40:15), die Säulen sind sechzig
  * hoch (40:14), die dreißig Kammern stehen oben auf einer Galerie (40:17–18), und das verschlossene Tor ist eine Pforte am Heichal
- * (44:2). Malbim: fünfzig ist die Länge der Front mit den Zellen, sechzig Säulen stehen vor der Mauer, das Pflaster mit den Kammern liegt am
+ * (44:2). Malbim: fünfzig ist die Länge der Front mit den Zellen, zu jeder Seite des Osttors stehen sechzig Säulen, das Pflaster mit den Kammern liegt am
  * Boden, das äußere Osttor bleibt für immer zu (44:2) und das innere an den sechs Werktagen (46:1).
  */
 export const LESARTEN = {
@@ -197,7 +197,7 @@ export const BAU = {
   vorn: { x0: -60, x1: -50, halb: 50 },
   leib: { x0: -140, x1: -60, halb: 16 }, // Heichal und Kodesch HaKodaschim mit ihren Wänden: die »Gisra«, das hohe Haus
   zellen: { x0: -150, x1: -65, halb: 35 }, // die niedrigeren Zellen ringsum (Raschi 41:12); davor fünf Ellen frei (41:9, 11)
-  zellhoch: 30, // drei Geschosse; Höhe: Annahme
+  zellhoch: 15, // drei Geschosse (41:6), zusammen fünfzehn hoch (Malbim 41:12)
   tor: 7, // vierzehn breit: zwanzig weniger drei und drei (40:48)
   torhoch: 40, // Middot 3:7
 };
@@ -259,9 +259,12 @@ export const dreissig = (art) =>
   felder(art).flatMap(({ seite, s0, s1 }) =>
     Array.from({ length: 5 }, (_, i) => ({ seite, s0: s0 + (i * (s1 - s0)) / 5, s1: s0 + ((i + 1) * (s1 - s0)) / 5 })),
   );
-/** Sechzig Säulen in einer Reihe vor der Ostmauer, dreißig zu jeder Seite des Tors (40:14 nach Malbim); s-Werte, q = 21 */
-export const SECHZIG = [-1, 1].flatMap((v) => Array.from({ length: 30 }, (_, i) => v * (16 + i * 4.7)));
-export const SECHZIG_Q = 21;
+/**
+ * Sechzig Säulen in einer Reihe vor der Ostmauer, zu beiden Seiten des Tors: jede eine Elle dick, dazwischen eine Elle frei. Sie
+ * beginnen, wo die Zellen enden, zwölf Ellen vor der Mauer, und reichen bis zur Ecke, »zur Zierde« (40:14 nach Malbim). [s], q
+ */
+export const SECHZIG = [-1, 1].flatMap((v) => Array.from({ length: 60 }, (_, i) => v * (46.2 + (i * 115.3) / 59)));
+export const SECHZIG_Q = WAND + 12.5;
 const AUSSENTOR = Object.fromEntries(TORE.filter((t) => t.hof === 'aussen').map((t) => [t.seite, t]));
 export const saeulenreihe = ({ s0, s1 }) => {
   const n = Math.round((s1 - s0) / GALERIE.joch);
@@ -345,7 +348,7 @@ function baueHindernisse(art) {
     else aus.push(amTor(t, f.s0, f.s1, -GALERIE.malbimtief, 0));
   }
   if (!L.galerie)
-    for (const s of SECHZIG) aus.push(amTor(AUSSENTOR.ost, s - 0.8, s + 0.8, SECHZIG_Q - 0.8, SECHZIG_Q + 0.8));
+    for (const s of SECHZIG) aus.push(amTor(AUSSENTOR.ost, s - 0.6, s + 0.6, SECHZIG_Q - 0.6, SECHZIG_Q + 0.6));
   return aus;
 }
 const hindernisse = {};

@@ -755,7 +755,7 @@ async function baue() {
           'Meinungen',
         ),
         umschalter('Höfe nach Raschi', wahl.lesart === 'raschi', { lesart: 'raschi' }, 'Tore 50 hoch, Kammern auf der Galerie', 'Meinungen'), // prettier-ignore
-        umschalter('Höfe nach Malbim', wahl.lesart === 'malbim', { lesart: 'malbim' }, 'Sechzig Säulen, das Osttor bleibt zu', 'Meinungen'), // prettier-ignore
+        umschalter('Höfe nach Malbim', wahl.lesart === 'malbim', { lesart: 'malbim' }, 'Säulenreihe im Osten, das Osttor bleibt zu', 'Meinungen'), // prettier-ignore
         umschalter('Karte: Grenzen wie in der Tora', wahl.grenzen === 'raschi', { grenzen: 'raschi' }, 'Raschi 47:18', 'Meinungen'), // prettier-ignore
         umschalter('Karte: volles Maß, 75 Mil', wahl.grenzen === 'mass', { grenzen: 'mass' }, 'Sifrei; Malbim', 'Meinungen'), // prettier-ignore
         umschalter('Karte: Städte zeigen', wahl.staedte, { staedte: !wahl.staedte }, '', 'Meinungen'),

@@ -455,7 +455,11 @@ export const BLICKE = [
         ['weise', '»Dieses Tor bleibt verschlossen«: Nach der Mischna ist eine kleine Pforte am Heichal gemeint, nicht dieses Tor.', 'Jecheskel 44:2; Middot 4:2; Raschi zu Jecheskel 44:2'], // prettier-ignore
       ],
       malbim: [
-        ['weise', 'Nach Malbim stehen sechzig Säulen in einer Reihe vor der Ostmauer.', 'Malbim zu Jecheskel 40:14'],
+        [
+          'weise',
+          'Nach Malbim stehen zu beiden Seiten des Osttors sechzig Säulen in einer Reihe vor der Mauer, jede eine Elle dick, »zur Zierde des Hauses«. Er erwägt auch eine Reihe von sechzig Ellen Länge.',
+          'Malbim zu Jecheskel 40:14',
+        ],
         ['weise', '»Dieses Tor bleibt verschlossen«: das äußere Osttor, für immer. Die Gegenwart G-ttes kam hindurch und geht nicht mehr fort.', 'Jecheskel 44:2; Malbim zu Jecheskel 44:2'], // prettier-ignore
         [
           'haus2',

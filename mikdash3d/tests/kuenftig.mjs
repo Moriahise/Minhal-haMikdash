@@ -189,7 +189,7 @@ for (const q of BLICKE.filter((k) => k.fuss && !k.stadt && !k.muendung)) {
     34,
     'nach Malbim ist das Pflaster neben jedem Tor 34 lang (40:18)',
   );
-  gleich(J.SECHZIG.length, 60, 'sechzig Säulen nach Malbim (40:14)');
+  gleich(J.SECHZIG.length, 120, 'sechzig Säulen zu jeder Seite des Osttors, nach Malbim (40:14)');
   gleich(J.TISCHE.length, 8, 'acht Tische am Nordtor (40:41)');
   gleich(J.ALTAR.hoerner, 10, 'der Altar ist mit den Hörnern zehn hoch (43:13–15)');
   gleich(J.STUFEN.innen * 0.5, J.HOCH.innen - J.HOCH.aussen, 'acht Stufen führen genau auf den inneren Hof');
