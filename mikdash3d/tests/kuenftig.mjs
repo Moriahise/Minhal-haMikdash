@@ -1539,6 +1539,7 @@ if (process.env.NUR !== 'rechnen') {
       const tor = await ist(true);
       pruefe(tor.welt === 'ort' && bei(tor, 'ost') && tor.gang && tor.leute > 60 && tor.dreiecke > 50000, `${n}hinein durch das Tor im Osten, ${tor.leute} Menschen`); // prettier-ignore
       await knopf('Weiter: Der Saal');
+      await titel('Der Saal'); // Die Karte wechselt, wenn der Weg beginnt
       pruefe((await ist()).geht, n + 'zum nächsten Halt geht man den Weg');
       await steht();
       const mitte = await ist();
