@@ -1369,7 +1369,7 @@ if (process.env.NUR !== 'rechnen') {
       knopf = (text, genau) => { const l = p.locator('.kj-weiter button', genau ? { has: p.getByText(text, { exact: true }) } : { hasText: text }).first(); return pc ? l.evaluate((b) => b.click()) : l.tap(); }, // prettier-ignore
       titel = (t) => p.waitForFunction((q) => document.querySelector('.kj-titel').textContent === q, t),
       ist = (malen) => p.evaluate(async (m) => { const z = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; if (m) z.probe(); const t = document.querySelector('.kj-pegel'); return { ...z.geher, ...z.stand, ...z.rute(), ...z.dienst?.dienst.z, an: !!z.dienst?.an, art: z.dienst?.art, leute: m ? z.dienst.gezaehlt().figuren : 0, pegel: t.hidden ? '' : t.textContent }; }, !!malen), // prettier-ignore
-      passt = () => p.evaluate(() => [...document.querySelectorAll('.kj-karte, .kj-leiste button')].every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; })), // prettier-ignore
+      passt = () => p.evaluate(() => [...document.querySelectorAll('.kj-karte, .kj-weiter button')].every((e) => { const r = e.getBoundingClientRect(); return e.scrollWidth <= e.clientWidth + 1 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 0.5 && r.bottom <= innerHeight + 0.5; })), // prettier-ignore
       dort = (k, z) => { const f = k.dienst.fuss; return z.an && z.art === k.dienst.art && hypot(z.x - f.x, z.y - f.y) < 0.01 && abs(z.fest - f.fest) < 0.01; }; // prettier-ignore
     p.setDefaultTimeout(90000);
     p.on('pageerror', (e) => pruefe(false, n + e.message));

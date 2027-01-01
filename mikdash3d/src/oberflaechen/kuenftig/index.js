@@ -272,7 +272,10 @@ async function baue() {
   async function geh(wohin, sofort) {
     if (wohin.startsWith('opfer-') && !(await holeKarten(wohin))) return;
     const [id, von] = wohin.split('@'), // »bahn@chazor«: am Bahnhof von Chazor
-      b = BLICKE.find((q) => q.id === id) ?? BLICKE[0];
+      b = BLICKE.find((q) => q.id === id) ?? BLICKE[0],
+      nacht = wahl.nacht || !!b.abend;
+    // Was am Abend geschieht, sieht man am Abend
+    if (szene.stand.nacht !== nacht) szene.schalte({ nacht });
     if (b.bahn) return amZug(b, von);
     if (b.weg) return amWeg(b, von);
     if (b.gehen) return amStrom(b, sofort);

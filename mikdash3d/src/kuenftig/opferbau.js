@@ -315,7 +315,13 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
             const o = ortFuer(L.ort, L.ich, f.x, f.y, f.z);
             if (!o) continue;
             const [x, y, h] = rueck(o, f.x, f.y, f.z);
-            nach.push({ ...f, x: ox + x, y: oy + y, z: oh + h });
+            const neu = { ...f, x: ox + x, y: oy + y, z: oh + h };
+            // Auf der Leiter steht man dicht an den Schalen: In voller Größe sähe man nichts als Flamme
+            if (s.id === 'leuchter-licht') {
+              const k = hypot(neu.x - auge.x, neu.y - auge.z) < 3 ? 0.6 : 1;
+              Object.assign(neu, { breite: 0.9 * k, hoehe: 1.6 * k, licht: f.y > 60 && f.licht ? 3 : 0 });
+            }
+            nach.push(neu);
           }
         };
       dazu(L.m.flammen, flammen);

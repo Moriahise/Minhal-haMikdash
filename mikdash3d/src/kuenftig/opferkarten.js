@@ -128,6 +128,7 @@ export function opferkarten(id) {
       schluss: letzter ? ersetze(SCHLUSS?.text) : null,
       vonvorn: letzter ? kennung(id) : null,
       hinaus: ['Hinaus in den Hof', 'innenhof'],
+      abend: id === 'beit-haschoewa',
     };
     // Wo man steht, rechnet erst, wer hingeht: Jeder Schritt braucht dafür den ganzen Tag
     let ort = null;

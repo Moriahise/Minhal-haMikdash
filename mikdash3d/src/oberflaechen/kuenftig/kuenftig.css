@@ -351,3 +351,9 @@ h3.kj-gruppe + h4.kj-gruppe {
     max-height: calc(100% - 84px);
   }
 }
+/* Antworten und Handlungen dürfen länger sein als die Karte breit ist */
+.kj-weiter .ob-knopf {
+  max-width: 100%;
+  white-space: normal;
+  text-align: start;
+}

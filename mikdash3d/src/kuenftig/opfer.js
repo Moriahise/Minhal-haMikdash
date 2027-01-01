@@ -70,6 +70,7 @@ const Z = {
 };
 /** Was nicht im Hof um den Altar liegt: dienst/schritt oder dienst/* → Ort; nach = wo man dort steht */
 const EIGEN = {
+  'beit-haschoewa/leuchter-licht': { ...Z.leuchter, blick: [246, 41, 52.6] },
   'tamid-nachmittag/lamm': {
     zug: [
       [0, -70],
