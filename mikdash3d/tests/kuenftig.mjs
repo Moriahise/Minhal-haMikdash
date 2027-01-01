@@ -1168,7 +1168,7 @@ if (process.env.NUR !== 'rechnen') {
   };
   // Ohne Grafikkarte kommt ein Bild je Sekunde, und jedes Bild rückt nur eine Zehntelsekunde weiter. Darum sieht die Prüfung
   // zu, bis die Bewegung im Bild begonnen hat, und spult den Rest vor: So hängt sie nicht am Tempo des Rechners.
-  const spule = (p, fn) => warte(p, async (q) => { const { kuenftig } = await import('/src/oberflaechen/kuenftig/index.js'); return (0, eval)(q)(kuenftig.szene) || (kuenftig.szene.ruecke1(0.5), false); }, String(fn)); // prettier-ignore
+  const spule = (p, fn) => warte(p, async (q) => { const { kuenftig } = await import('/src/oberflaechen/kuenftig/index.js'); for (let i = 0; i < 8; i++) { if ((0, eval)(q)(kuenftig.szene)) return true; kuenftig.szene.ruecke1(0.5); } return false; }, String(fn)); // prettier-ignore
   const gegangen = async (p) => {
     const ort = () => p.evaluate(async () => { const { geher: g, rute } = (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene; return [g.x, g.y, rute().geht]; }), // prettier-ignore
       a = await ort();
@@ -2030,7 +2030,7 @@ if (process.env.NUR !== 'rechnen') {
       await p.click('.kj-kopf');
       pruefe((await auf()) === 'true' && (await p.locator('.kj-punkte li').count()) > 1, '390 × 844: es klappt auf');
       await menue(1, 'Betrachten');
-      await p.waitForSelector('.bt-ort', { timeout: 120000 });
+      await p.waitForSelector('.bt-ort', { timeout: 300000 });
       pruefe((await p.locator('.kj').count()) === 0, '390 × 844: zurück zu »Betrachten«');
       await p.close();
     },
