@@ -425,7 +425,8 @@ async function mauern(s, pruefe) {
         P.a.mikdash.fuss.stelle([...ort, d]);
         await new Promise((r) => setTimeout(r, 350));
         const titel = () => document.querySelector('.bt-karte .ob-karte-titel').textContent;
-        for (let n = 0; n < 40 && titel() !== soll; n++) await new Promise((r) => setTimeout(r, 50));
+        // Auf langsamen Rechnern kommt das nächste Bild spät
+        for (let n = 0; n < 200 && titel() !== soll; n++) await new Promise((r) => setTimeout(r, 50));
         return titel();
       },
       [ort, d, soll],
