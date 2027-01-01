@@ -19,7 +19,7 @@ const TIERE = { cattle: ['rind', '#9a7650', 1.35], sheep: ['schaf', '#efe6d2', 1
 export function eigenesBild(s, t, uhr) {
   const m = new Mesh3D(),
     [ux, uy, uh] = s.ort.d,
-    grund = (x, y) => grundBei(ux + x, uy + y) - uh,
+    grund = (x, y) => grundBei(ux + x, uy + y) - uh + (s.roh.boden ?? 0), // boden = so hoch liegt das Pflaster darüber
     [x, y, d, geht] = wo(s.roh, t);
   const B = {
     m,
@@ -32,9 +32,18 @@ export function eigenesBild(s, t, uhr) {
       id,
       a,
       b,
-      { modell = 'levi', dreh = 0, geht = false, clip = 'Idle', fackel = false, schuhe = false, stand = null } = {},
+      {
+        modell = 'levi',
+        dreh = 0,
+        geht = false,
+        clip = 'Idle',
+        fackel = false,
+        schuhe = false,
+        stand = null,
+        hub = 0,
+      } = {},
     ) {
-      const z = grund(a, b);
+      const z = grund(a, b) + hub; // hub = so hoch über dem Boden, etwa auf einer Stufe
       if (fackel) fackelflamme(m, id, a, b, z, dreh, K, 0.5);
       m.fuege('agenten', { modell, id, x: a, y: b, z, k: K, dreh, clip: fackel ? (geht ? 'TorchWalk' : 'TorchIdle') : geht ? 'Walk' : clip, props: [...(fackel ? ['fackel'] : []), ...(schuhe ? ['sandalen'] : [])], ...(stand !== null && { takt: 0, phase: min(0.999, stand) }) }); // prettier-ignore
     },

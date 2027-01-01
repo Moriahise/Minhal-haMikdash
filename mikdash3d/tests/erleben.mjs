@@ -291,9 +291,14 @@ async function pc(s, pruefe) {
   await s.keyboard.up('ShiftLeft');
   b = await auge(s);
   pruefe('mit Umschalt zügig', a.x - b.x > 2.6, a.x - b.x);
+  // Winkel laufen bei 180° um. Und auf einem langsamen Rechner bleibt die Taste länger unten, dann dreht man auch weiter.
+  const gedreht = (von, bis) => Math.atan2(Math.sin(bis - von), Math.cos(bis - von)),
+    taste = Date.now();
   await halte(s, 'ArrowRight', 400);
+  const gehalten = (Date.now() - taste) / 1000;
   a = await auge(s);
-  pruefe('Pfeil rechts dreht nach rechts', b.d - a.d > 0.4 && b.d - a.d < 1.4 && weg(a, b) < 0.1, [b.d, a.d]);
+  const rechts = gedreht(a.d, b.d);
+  pruefe('Pfeil rechts dreht nach rechts', rechts > 0.4 && rechts < Math.max(1.4, 2.4 * gehalten) && weg(a, b) < 0.1, [b.d, a.d, gehalten]); // prettier-ignore
 
   await s.mouse.move(700, 400);
   await s.mouse.down();
@@ -301,7 +306,7 @@ async function pc(s, pruefe) {
   await s.mouse.up();
   await warte(s, 80);
   b = await auge(s);
-  pruefe('Ziehen dreht das Bild mit der Hand', b.d > a.d + 0.05 && b.neige > a.neige + 0.02, [a, b]);
+  pruefe('Ziehen dreht das Bild mit der Hand', gedreht(a.d, b.d) > 0.05 && b.neige > a.neige + 0.02, [a, b]);
   pruefe('Ziehen bewegt niemanden', weg(a, b) < 0.1);
   await s.mouse.down();
   await s.mouse.move(800, 100000, { steps: 2 });

@@ -188,3 +188,19 @@ Der Schnitt des Omer, die Wachen und der Fahrplan des Pilgers stehen nur im Zwei
 Der Weg zum Schma ist nicht gezeigt. Außerhalb des Dienstes ist der Altar ohne Feuer, die Menora ohne Licht, der Tisch ohne Brote. Zwischen
 Ulam und Altar geht zu Fuß niemand (Kelim 1:9); der Rundgang folgt dort der Schau des Propheten und sagt das dazu.
 Der Zweite Tempel nach Middot bleibt mit allen Rollen unverändert.
+
+## Die Gerichte (Paket 7.2 a)
+
+»Ein Tag als Schüler im Gericht« steht unter den Diensten, Gruppe »Gerichte« (`src/kuenftig/gericht.js`). Jecheskel nennt die Gerichte
+an den Toren nicht, nur dass die Kohanim »über einen Streit stehen, um zu richten« (44:24). Die Ordnung ist die der Mischna:
+
+| Gericht        | Platz im Modell                               | Quelle                                    | Annahme                                           |
+| -------------- | --------------------------------------------- | ----------------------------------------- | ------------------------------------------------- |
+| drei           | freier Platz neben der Synagoge der Stadt     | Sanhedrin 1:1; Ketubot 1:1                | der Platz                                         |
+| 23             | hinter dem Tor Jehuda                         | Rambam, Sanhedrin 1:3; Amos 5:15          | welches Tor, Maße der Bänke                       |
+| 23             | auf dem Berg hinter dem westlichen Chulda-Tor | Sanhedrin 11:2                            | welches Tor                                       |
+| 23             | vor dem Südtor des äußeren Hofes              | Sanhedrin 11:2                            | dass »Eingang der Asara« hier der äußere Hof ist  |
+| 71 im Halbrund | östlich der Synagoge am Berg                  | Sanhedrin 1:6, 4:3; Rambam, Sanhedrin 1:3 | der Platz; eine Quaderhalle nennt Jecheskel nicht |
+
+Der Nasi sitzt in der Mitte der vorderen Reihe, der Aw Beit Din zu seiner Rechten. Strafen zeigen wir nicht: Beide Verfahren enden mit
+einem Freispruch. Wer in den Bänken sitzt, ist niemand Bestimmtes; die Bilder der 71 hängen in der Synagoge am Berg.

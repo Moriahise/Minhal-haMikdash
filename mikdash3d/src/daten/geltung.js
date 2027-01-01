@@ -20,6 +20,7 @@ export const BLATTNAMEN = {
   'teruma-und-zehnte': 'Teruma und Zehnte',
   bechor: 'Bechor, die Erstgeburt der Tiere',
   'pidjon-haben': 'Pidjon HaBen',
+  gerichte: 'Gerichte',
   neumond: 'Heiligung des Neumonds',
   zufluchtsstaedte: 'Zufluchtsstädte',
   'egla-arufa': 'Egla Arufa',

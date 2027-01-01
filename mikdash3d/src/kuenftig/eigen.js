@@ -12,6 +12,7 @@ import { ECKHOEFE, HOCH, KAMMERRAUM, nachHaus, nachWelt } from './jecheskel.js';
 import { HAUS, HEILIG } from './masse.js';
 import { IN_JERUSALEM } from './saal.js';
 import { aufZug } from './dienst.js';
+import { GERICHT } from './gericht.js';
 
 const { PI, sin, cos, max, min, hypot } = Math,
   SUED = 0,
@@ -641,6 +642,21 @@ export const EIGENE = {
       text: 'Du bist den ganzen Weg gegangen, vom Gehege bis zum Mahl.',
     },
     schritte: WEG,
+  },
+  gericht: {
+    titel: 'Schüler im Gericht',
+    KAPITEL: [
+      { nr: 1, name: 'Drei im Ort' },
+      { nr: 2, name: 'Dreiundzwanzig im Tor' },
+      { nr: 3, name: 'Die Frage geht hinauf' },
+      { nr: 4, name: 'Die Antwort' },
+    ],
+    SCHLUSS: {
+      quelle: 'Jeschajahu 1:26',
+      de: 'Ich gebe dir deine Richter zurück wie am Anfang und deine Ratgeber wie zu Beginn. Dann nennt man dich Stadt der Gerechtigkeit, treue Stadt.',
+      text: 'Eine Frage ist hinaufgegangen und als Tora zurückgekommen. Morgen sitzt du wieder in der Reihe.',
+    },
+    schritte: GERICHT,
   },
 };
 /** Länge eines Weges in Ellen */

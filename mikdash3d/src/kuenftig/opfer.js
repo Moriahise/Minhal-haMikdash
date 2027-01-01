@@ -313,7 +313,7 @@ function eigenerDienst(id) {
       ort = { d: [ux, uy, roh.um ? grundBei(ux, uy) : 0], weit: Infinity, fern: true, hier: roh.hier },
       dauer = dauerVon(roh),
       [a, b, dreh] = wo(roh, 0),
-      steht = [ux + a, uy + b, grundBei(ux + a, uy + b) + (roh.hoch ?? 0)],
+      steht = [ux + a, uy + b, grundBei(ux + a, uy + b) + (roh.boden ?? 0) + (roh.hoch ?? 0)],
       ziel = rueck(ort, ...roh.schau);
     return {
       nr,

@@ -33,6 +33,7 @@ import * as BROT from '../src/kuenftig/brote.js';
 import { BROTBLICKE } from '../src/kuenftig/brotekarten.js';
 import { DIENSTBLICKE } from '../src/kuenftig/dienstkarten.js';
 import * as OPF from '../src/kuenftig/opfer.js';
+import * as GER from '../src/kuenftig/gericht.js';
 import { opferkarten } from '../src/kuenftig/opferkarten.js';
 import { OPFER, OPFERBLICKE, dienstVon } from '../src/kuenftig/opferliste.js';
 import { amRing, liegend as liegtDa } from '../src/mikdash/blutdienst.js';
@@ -1191,7 +1192,7 @@ pruefe(
   const laute = alle.flatMap(({ D: dienst, karten }) => karten.flatMap((k, i) => (k.klang ? [[k.klang, dienst.schritte[i].steht]] : []))); // prettier-ignore
   pruefe(laute.length === 15 && laute.every(([[name, nach, ort], steht]) => ['tekiot', 'schofar', 'magrefa'].includes(name) && nach < 4 && hypot(...ort.map((v, i) => v - steht[i])) < 60), `${laute.length} Handlungen klingen: Trompeten, Schofar, Magrefa`); // prettier-ignore
   const n = kennungen.length;
-  pruefe(alle.length === 34 && n > 290 && new Set(kennungen).size === n && OPFERBLICKE.every((b) => BLICKE.includes(b) && kennungen.includes(b.id)), `${alle.length} Dienste mit ${n} Schritten, jeder mit eigener Adresse`); // prettier-ignore
+  pruefe(alle.length === 35 && n > 290 && new Set(kennungen).size === n && OPFERBLICKE.every((b) => BLICKE.includes(b) && kennungen.includes(b.id)), `${alle.length} Dienste mit ${n} Schritten, jeder mit eigener Adresse`); // prettier-ignore
   for (const [art, text] of Object.entries({
     boden: 'jeder steht auf seinem Boden',
     frei: 'nichts steht im Weg',
@@ -1201,6 +1202,41 @@ pruefe(
   }))
     // prettier-ignore
     pruefe(!falsch[art].length, `Opfer und Feste: ${text} ${falsch[art].slice(0, 6).join(' | ')}`);
+}
+{
+  // Die Gerichte: drei, dreiundzwanzig, einundsiebzig (Sanhedrin 1:1, 1:6), im Halbkreis, »damit sie einander sehen« (4:3)
+  const winkel = (d) => Math.atan2(Math.sin(d), Math.cos(d)),
+    alle = (m) => m.zahl.flatMap((n, k) => Array.from({ length: n }, (_, i) => GER.platz(m, k, i, n)));
+  const [klein, gross] = [GER.DREIUNDZWANZIG, GER.EINUNDSIEBZIG].map(alle);
+  pruefe(klein.length === 23 && gross.length === 71, 'dreiundzwanzig Plätze im Tor, einundsiebzig auf dem Berg');
+  pruefe([...klein, ...gross].every(([x, y, d]) => abs(winkel(Math.atan2(-x, -y) - d)) < 1e-9), 'jeder Richter sieht zur Mitte'); // prettier-ignore
+  const abstand = (l) => Math.min(...l.slice(1).map((p, i) => (p[3] === l[i][3] ? hypot(p[0] - l[i][0], p[1] - l[i][1]) : 9))); // prettier-ignore
+  pruefe(abstand(klein) > 1.25 && abstand(gross) > 1.25, 'und jeder hat Platz');
+  // Rechts vom Nasi sitzt der Aw Beit Din (Rambam, Sanhedrin 1:3): Der nächste Platz in der Reihe liegt zu seiner Rechten
+  const [nasi, aw] = [gross[9], gross[10]];
+  pruefe((aw[0] - nasi[0]) * -Math.cos(nasi[2]) + (aw[1] - nasi[1]) * Math.sin(nasi[2]) > 1, 'rechts vom Nasi ist der Platz des Aw Beit Din'); // prettier-ignore
+  // Überall ebener, freier Boden, wo jemand sitzt, steht oder geht
+  const enge = [];
+  for (const [name, [mx, my]] of Object.entries(GER.SITZE)) {
+    const plaetze = name === 'berg' ? gross : name === 'ort' || name === 'tenne' ? [[-3, -3], [3, -3], [6.2, 5.4], [-13, 7], [-18, 12]] : [...klein, [19, 13.2], [-17, 11.6], [17, 11.6], [14, 19]], // prettier-ignore
+      mitte = H.stand(...J.nachWelt(mx, my));
+    for (const [x, y] of plaetze) {
+      if (name === 'tenne' && x < -9) continue;
+      const w = J.nachWelt(mx + x, my + y);
+      if (!H.frei(...w) || abs(H.stand(...w) - mitte) > 0.3) enge.push(`${name} ${x.toFixed(1)}|${y.toFixed(1)}`);
+    }
+  }
+  pruefe(!enge.length, `die Gerichte sitzen auf ebenem, freiem Boden ${enge.slice(0, 5)}`);
+  const ids = GER.GERICHT.map((s) => s.id).join(' ');
+  pruefe(ids === 'drei ausgleich zeugen urteil reihen sieben fuersprache abstimmung frage bergtor hoftor grosse antwort', 'die Frage geht vom Tor der Stadt zum Berg, zum Hof und zu den Einundsiebzig (Sanhedrin 11:2)'); // prettier-ignore
+  // Von den Richtern sprechen in der Abstimmung alle, jeder einmal, der Größte zuletzt (Sanhedrin 4:2)
+  const auf = [];
+  const stimmen = GER.GERICHT.find((s) => s.id === 'abstimmung');
+  for (let t = 0.05; t < 11; t += 0.1) {
+    const m = { box() {}, quad() {} };
+    stimmen.zeige({ m, grund: () => 0, steh: (id, x, y, o) => id >= 5400 && id < 5423 && o.clip === 'Idle' && auf.at(-1) !== id - 5400 && auf.push(id - 5400) }, t); // prettier-ignore
+  }
+  pruefe(auf.length === 23 && new Set(auf).size === 23 && auf[0] === 0 && auf.at(-1) === 11, 'alle dreiundzwanzig stimmen ab, vom Rand zur Mitte'); // prettier-ignore
 }
 pruefe(!ohne.length, 'jede Stelle ist verlinkt ' + ohne.map((z) => z.text).join());
 pruefe(VORGABEN.map((v) => v.id).join() === 'energie,antrieb,bauweise,land', 'vier Bauregeln');
@@ -1734,6 +1770,11 @@ if (process.env.NUR !== 'rechnen') {
     await knopf('Hinaus');
     await titel('Zu Fuß: Die Synagoge am Berg');
     pruefe((await p.locator('.kj-hoeren').count()) === 0, n + 'draußen vor dem Tor ist der Ton aus');
+    await knopf('Das erste Beit Din Gadol');
+    await titel('Das erste Beit Din Gadol');
+    await knopf('Ein Tag als Schüler im Gericht');
+    await titel('Drei Richter im Ort');
+    pruefe(await p.evaluate(async () => (await import('/src/oberflaechen/kuenftig/index.js')).kuenftig.szene.dienst?.an), n + 'von den Bildern geht es in das Gericht'); // prettier-ignore
     await p.close();
   };
   /** Der Strom mit Knöpfen und eigenen Schritten; auf dem Telefon mit dem Finger. Hier mit Bewegung, damit man die Meile geht */

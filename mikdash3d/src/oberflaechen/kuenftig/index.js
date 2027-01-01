@@ -565,6 +565,7 @@ async function baue() {
     if (b.weiter && (L.stufe === 'zu' || halt !== 'aron')) dazu('Weiter: ' + b.weiter.name, () => geh(b.weiter.id));
     if (b.zurueck && (L.stufe === 'zu' || halt !== L.ort)) dazu('Zurück', () => geh(b.zurueck.id));
     const amBerg = wahl.saal === 'azara';
+    if (b.id === 'saal-rat') dazu('Ein Tag als Schüler im Gericht', () => geh('opfer-gericht'));
     if (amBerg && b.amBerg) dazu('Weiter: ' + b.amBerg.name, () => geh(b.amBerg.id));
     dazu('Hinaus', () => (amBerg || wahl.saal === 'jerusalem' ? geh(amBerg ? 'azara' : 'synagoge', true).then(() => zuFuss(true)) : geh(stadtblick(wahl.saal)))); // prettier-ignore
   }

@@ -1,7 +1,7 @@
 // Welche Dienste aus dem Zweiten Tempel im künftigen Haus stehen, und an welchem Tag man sie mittut. Die Schritte kommen aus
 // daten/mitdienen.js und werden erst geladen, wenn man hingeht (opferkarten.js).
 // iso = ein Tag, an dem es den Dienst gibt; er bestimmt nur, was zu sehen ist. Ohne Tag: ein Dienst aus eigen.js.
-export const GRUPPEN = { opfer: 'Opfer und Feste', wache: 'Pilger und Wachen' };
+export const GRUPPEN = { opfer: 'Opfer und Feste', wache: 'Pilger und Wachen', gericht: 'Gerichte' };
 export const OPFER = [
   ['tamid-nachmittag', 'Tamid am Nachmittag', '2026-09-20'],
   ['ketoret-morgen', 'Ketoret am Morgen', '2026-09-20'],
@@ -37,7 +37,8 @@ export const OPFER = [
   ['torhueter', 'Torhüter am Schabbat'],
   ['kohenwache', 'Kohen auf Wache'],
   ['levi-wache', 'Levi auf Wache'],
-].map(([id, name, iso]) => ({ id, name, iso, gruppe: iso ? GRUPPEN.opfer : GRUPPEN.wache }));
+  ['gericht', 'Schüler im Gericht', null, 'gericht'],
+].map(([id, name, iso, gruppe = iso ? 'opfer' : 'wache']) => ({ id, name, iso, gruppe: GRUPPEN[gruppe] }));
 
 export const FOLGE = OPFER.map((o) => o.id);
 /** Adresse eines Schritts: »opfer-altardienst« ist der erste, »opfer-altardienst-kabala« ein anderer */

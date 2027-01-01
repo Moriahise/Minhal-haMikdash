@@ -127,7 +127,7 @@ export function opferkarten(id) {
       zurueck: nachbar(schritte[n - 1]),
       schluss: letzter ? ersetze(SCHLUSS?.text) : null,
       vonvorn: letzter ? kennung(id) : null,
-      hinaus: ['pilger', 'omer-schnitt'].includes(id) ? ['Zum Berg des Hauses', 'berg'] : ['Hinaus in den Hof', 'innenhof'], // prettier-ignore
+      hinaus: ['pilger', 'omer-schnitt', 'gericht'].includes(id) ? ['Zum Berg des Hauses', 'berg'] : ['Hinaus in den Hof', 'innenhof'], // prettier-ignore
       abend: roh.abend ?? ['beit-haschoewa', 'omer-schnitt'].includes(id),
     };
     // Wo man steht, rechnet erst, wer hingeht: Jeder Schritt braucht dafür den ganzen Tag

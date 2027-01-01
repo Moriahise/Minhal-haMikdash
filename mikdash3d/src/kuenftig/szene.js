@@ -443,9 +443,9 @@ function gipfel(f, H) {
         p = (a, b) => [X[a], Y[b], h[a][b]];
       f.viereck(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), p(i, j), t, undefined, [n[i][j + 1], n[i + 1][j + 1], n[i + 1][j], n[i][j]]); // prettier-ignore
     }
-  // Die Hochfläche: im Westen zehn Ellen höher (Annahme wie im Mikdash)
-  const K = [-A, 38, 188, A];
-  for (let i = 0; i < 3; i++) {
+  // Die Hochfläche knickt genau dort, wo auch der Boden knickt, auf dem man geht (jecheskel.js)
+  const K = [-A, ...HAUSMASSE.KNICKE.map(([u]) => u), A];
+  for (let i = 0; i < K.length - 1; i++) {
     const [a, b] = [HAUS.x + K[i], HAUS.x + K[i + 1]],
       p = (x, y) => [x, y, boden(x, y)];
     f.viereck(p(a, HAUS.y + A), p(b, HAUS.y + A), p(b, HAUS.y - A), p(a, HAUS.y - A), hof);

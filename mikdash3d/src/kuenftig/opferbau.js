@@ -49,7 +49,8 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
   gruppe.add(drinnen);
   const figuren = new Figuren(drinnen),
     netz = new Netz(drinnen),
-    fest = new Netz(drinnen),
+    festes = new THREE.Group(), // bleibt am Haus, auch wenn man weit draußen ist
+    fest = new Netz(festes),
     acker = new THREE.Group(), // das Feld des Omer
     erde = new Netz(acker),
     baeume = new Baeume(acker),
@@ -63,7 +64,7 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
   );
   fleck.frustumCulled = false;
   fleck.count = 0;
-  drinnen.add(fleck);
+  drinnen.add(fleck, festes);
 
   let O, // der Dienst aus opfer.js
     d, // sein Stand
@@ -112,6 +113,7 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
   function stelleAuf(ort) {
     basis = grundpunkt(ort);
     drinnen.position.set(ox + basis[0], oh + basis[2], oy + basis[1]);
+    festes.position.set(-basis[0], -basis[2], -basis[1]);
   }
   /** Die Sekunde des Tages, in der man steht, und ob alle auf einen warten */
   function augenblick() {

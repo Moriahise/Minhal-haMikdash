@@ -6,6 +6,7 @@ import bikkurim from './bikkurim.js';
 import terumaUndZehnte from './teruma-und-zehnte.js';
 import bechor from './bechor.js';
 import pidjonHaben from './pidjon-haben.js';
+import gerichte from './gerichte.js';
 import neumond from './neumond.js';
 import zufluchtsstaedte from './zufluchtsstaedte.js';
 import eglaArufa from './egla-arufa.js';
@@ -22,6 +23,7 @@ export const GELTUNG = [
   terumaUndZehnte,
   bechor,
   pidjonHaben,
+  gerichte,
   neumond,
   zufluchtsstaedte,
   eglaArufa,
