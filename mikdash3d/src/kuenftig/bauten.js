@@ -18,6 +18,7 @@ import {
   bergbau,
   hangbau,
   wegdamm,
+  GIPFEL,
   HOLZSTOSS,
   MAUER,
   NEBENWEGE,
@@ -34,26 +35,17 @@ import {
   wegboden,
 } from './hebe.js';
 import { Mesh3D } from '../scene/mesh3d.js';
-import { baueHaus } from '../mikdash/bau.js';
 import { baueChuldatreppe, baueSchiloach, baueStrasse } from '../mikdash/schiloach.js';
-import { TORSTAND } from '../mikdash/tore.js';
-import { bergboden } from '../mikdash/masse.js';
+import { KNICKE, grund } from './jecheskel.js';
 import { GOLDM, LEUCHT, SILBER, WASSER, BRONZE } from '../mikdash/stoffe.js';
 
 const { sin, cos, min, max, abs, PI, sqrt, floor, ceil, hypot } = Math,
   H = HEILIG / 2;
 
 // ---------- Aus dem Mikdash übernommen ----------
-/** Lässt weg, was weiter östlich liegt: Der Ölberg des Mikdash gehört nicht mit hierher. */
-function nurBis(v, bis) {
-  if (bis === Infinity) return v;
-  const aus = [];
-  for (let i = 0; i < v.length; i += 30) if (v[i] < bis) for (let k = 0; k < 30; k++) aus.push(v[i + k]);
-  return aus;
-}
 /** Ein Mesh3D an seinen Ort in der Hebe: Dreiecke mit Farbe; »fuge« sagt, wo Mauerwerk zu zeichnen ist */
-function uebernimm(m, { x, y, h }, bis = Infinity) {
-  const v = nurBis(m.finish().vertices, bis),
+function uebernimm(m, { x, y, h }) {
+  const v = m.finish().vertices,
     n = v.length / 10,
     [P, N, C, U] = [3, 3, 3, 1].map((k) => new Float32Array(n * k)),
     c = new THREE.Color();
@@ -78,8 +70,6 @@ function uebernimm(m, { x, y, h }, bis = Infinity) {
   for (const [name, feld, k] of [['position', P, 3], ['normal', N, 3], ['color', C, 3], ['fuge', U, 1]]) g.setAttribute(name, new THREE.BufferAttribute(feld, k)); // prettier-ignore
   return g;
 }
-/** Das Haus, wie es im Mikdash dieser Ansicht nach Middot steht. Ein Bau nach Jecheskel 40–43 ist ein eigenes Paket. */
-export const haus = () => uebernimm(baueHaus({ torOffen: TORSTAND.offen, kammern: 'mischna' }), VERSATZ.haus, 400);
 /** Teich, Stufenweg und die 52 Stufen vor beiden Chulda-Toren (Middot 2:3) */
 export function schiloach() {
   const m = new Mesh3D();
@@ -101,7 +91,7 @@ export function bergmauer() {
   const f = new Form(),
     { dick, hoch } = MAUER,
     M = H + dick / 2,
-    G = (u) => VERSATZ.haus.h + bergboden(u + 150);
+    G = (u) => GIPFEL + grund(u);
   const lege = (seite, u0, u1, h0, h1, t, tief = dick, dach = SIMS) => {
     const m = (u0 + u1) / 2,
       [x, y] = { nord: [m, -M], sued: [m, M], ost: [M, m], west: [-M, m] }[seite],
@@ -121,7 +111,7 @@ export function bergmauer() {
       }
       if (!t) break;
       // Tore: 10 breit und 20 hoch (Middot 2:3)
-      const g = VERSATZ.haus.h + 10 + t.h;
+      const g = GIPFEL + t.h;
       for (const s of [-1, 1]) lege(seite, t.u + s * 8 - 3, t.u + s * 8 + 3, g - 34, g + 22, SIMS, dick + 4);
       lege(seite, t.u - 5, t.u + 5, g - 34, g, DUNKEL);
       if (t.id === 'tadi') {
@@ -147,8 +137,8 @@ export function bergmauer() {
 export function bergfeld() {
   const f = new Form(),
     [linie, rand] = [farbe('#cbb78a'), farbe('#e6d8b6')],
-    h = (u) => VERSATZ.haus.h + bergboden(u + 150),
-    K = [38, 188]; // Hier knickt der Boden: im Westen zehn Ellen höher
+    h = (u) => GIPFEL + grund(u),
+    K = KNICKE.map(([u]) => u); // Hier knickt der Boden: im Westen zehn Ellen höher
   const streifen = (u0, u1, v0, v1, hoch, t) => {
     const s = [u0, ...K.filter((k) => k > u0 && k < u1), u1];
     for (let i = 0; i < s.length - 1; i++) {
@@ -169,17 +159,6 @@ export function bergfeld() {
   streifen(-B, B, -B, -A, 0.4, rand);
   streifen(-B, -A, -A, A, 0.4, rand);
   streifen(A, B, -A, A, 0.4, rand);
-  return f.fertig();
-}
-/** Von fern: das Haus nur als Baukörper */
-export function hausFern() {
-  const f = new Form(),
-    { x, y, h } = VERSATZ.haus,
-    kasten = (x0, x1, y0, y1, h0, h1, t) => f.quader({ x: x + (x0 + x1) / 2, y: y + (y0 + y1) / 2, l: x1 - x0, t: y1 - y0 }, h + h0, h + h1, t); // prettier-ignore
-  kasten(-5, 192, -5, 140, 0, 36, STEIN);
-  kasten(192, 327, -5, 140, 0, 27, STEIN);
-  kasten(11, 100, 32, 103, 16, 116, farbe('#fbf5e6'));
-  kasten(95, 111, 17, 118, 16, 116, farbe('#fbf5e6'));
   return f.fertig();
 }
 

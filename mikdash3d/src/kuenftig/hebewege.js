@@ -7,6 +7,7 @@ import { ELLE, HALB, HAUS, HEILIG, NORDRAND, TORACHSEN, TORE } from './masse.js'
 import { FELD } from './plan.js';
 import { GRENZEN } from './verkehr.js';
 import * as HEBE from './hebe.js';
+import { FESTWEG, nachWelt } from './jecheskel.js';
 import { HANGSTRASSEN } from './hangstrassen.js';
 
 const { min, max, abs, hypot, floor, sqrt, PI, atan2, ceil } = Math;
@@ -38,7 +39,7 @@ const uferweg = (seite, lauf) => {
 };
 const M = [HAUS.x, HAUS.y],
   R = H + 46, // im freien Raum um die Mauer (45:2)
-  HOFPLATZ = [M[0], M[1] + 110], // vor den Höfen; weiter hinein führt das Mikdash
+  HOFPLATZ = nachWelt(0, 190), // vor den Stufen des Südtors
   VORFAHRT = HEBE.BERGSTRASSE.oben, // hier halten Busse und Wagen
   TEICH = [M[0] + 40, VERSATZ.weg.y + 1708];
 /** Am Mittelmeer, südlich der Mündung, einen Schritt vor dem Wasser */
@@ -55,7 +56,11 @@ export const PFADE = [
   { id: 'aufgang', art: 'steg', w: 0, p: [TEICH, [40, M[1] + R]] },
   // Auf dem Berg selbst: nur für den, der dorthin will. Als Abkürzung geht man nicht hinüber, man geht außen herum (Rambam,
   // Beit HaBechira 7:2)
-  { id: 'stufen', art: 'heilig', w: 0, p: [[40, M[1] + R], [40, M[1] + 110], HOFPLATZ] }, // prettier-ignore
+  { id: 'stufen', art: 'heilig', w: 0, p: [[40, M[1] + R], [40, M[1] + 300], HOFPLATZ] }, // prettier-ignore
+  // In den Höfen: durch das Südtor hinein und auf dem Festweg außen herum (46:9); in den inneren Hof bis zum Platz Israels
+  { id: 'aeussererhof', art: 'heilig', w: 0, p: [HOFPLATZ, ...[...FESTWEG].reverse().slice(1, -1).map(([x, y]) => nachWelt(x, y)), nachWelt(0, -190)] }, // prettier-ignore
+  { id: 'vordemosttor', art: 'heilig', w: 0, p: [HOFPLATZ, nachWelt(195, 190), nachWelt(214, 170), nachWelt(214, 6)] },
+  { id: 'innererhof', art: 'heilig', w: 0, p: [nachWelt(0, 116), nachWelt(0, 52), nachWelt(0, 48.6), nachWelt(3, 48), nachWelt(33, 48), nachWelt(36.5, 46), nachWelt(36.5, 4)] }, // prettier-ignore
   {
     id: 'bahnsteig',
     art: 'steg',
@@ -67,8 +72,8 @@ export const PFADE = [
   },
   // Rund um den Berg im freien Raum; im Süden zu beiden Seiten hinab zum Vorplatz
   { id: 'ring', art: 'steg', w: 9, p: [[95, -101915], [330, -102050], [330, -102700], [250, M[1] + R], [R, M[1] + R], [R, M[1] - R], [-R, M[1] - R], [-R, M[1] + R], [-250, M[1] + R], [-330, -102700], [-330, -102050], [-95, -101915], [-60, -101950], [-60, -101990], [0, -101985]] }, // prettier-ignore
-  { id: 'kiponos', art: 'heilig', w: 0, p: [[-R, ACHSE], [-H + 100, ACHSE], [-400, M[1] + 110], HOFPLATZ] },
-  { id: 'schuschan', art: 'heilig', w: 0, p: [[R, ACHSE], [H - 100, ACHSE], [400, M[1] + 110], HOFPLATZ] },
+  { id: 'kiponos', art: 'heilig', w: 0, p: [[-R, ACHSE], [-H + 100, ACHSE], [-400, HOFPLATZ[1]], HOFPLATZ] },
+  { id: 'schuschan', art: 'heilig', w: 0, p: [[R, ACHSE], [H - 100, ACHSE], [400, HOFPLATZ[1]], HOFPLATZ] },
   { id: 'oelberg', art: 'steg', w: 7, p: [amUferweg(700, 1, 1), [2500, -104350], [3000, -104230], [3300, -104300]] },
   { id: 'uferzugang', art: 'pfad', w: 9, p: [[115600, -104900], amUferweg(UFERENDE[1], 1, 1)] },
   { id: 'strandweg', art: 'pfad', w: 9, p: [[-120700, -104200], amUferweg(UFERENDE[-1], 1, -1)] },
@@ -507,7 +512,7 @@ export const ZIELE = [
     gruppe: 'Zum Haus hinauf',
     name: 'Auf den Berg, vor die Höfe',
     blick: 'berg',
-    fuss: [HOFPLATZ[0], HOFPLATZ[1] + 30, 0],
+    fuss: [HOFPLATZ[0], HOFPLATZ[1] + 24, 0],
   },
   { id: 'quelle', gruppe: 'Zum Haus hinauf', name: 'Wo der Strom beginnt', fuss: [...amUferweg(60, 1, 1), -1.1] },
   { id: 'aussicht', gruppe: 'Zum Haus hinauf', name: 'Aussicht vom Ölberg', fuss: [3300, -104300, -1.35] },
@@ -560,7 +565,7 @@ export function fusspfad(a, b) {
       if (hypot(x - b[0], y - b[1]) < S * 1.5) {
         const w = [b];
         for (let k = [i, j]; k; k = von.get(K(...k))) w.unshift([a[0] + k[0] * S, a[1] + k[1] * S]);
-        return w.filter((p, m) => m % 4 === 0 || m >= w.length - 2);
+        return w.filter((p, m) => m % 4 === 0 || m >= w.length - 2 || aufBerg(p)); // zwischen den Mauern zählt jeder Schritt
       }
       for (const [u, v] of [
         [0, 1],
@@ -601,7 +606,11 @@ export function plane(von, nach, mittel) {
       const teile = [];
       if (p0) {
         teile.push(...fusspfad(a, [p0.x, p0.y]));
-        for (let s = 24; s < mitte.l - 12; s += 24) teile.push([mitte.X[s / 8], mitte.Y[s / 8]]);
+        // Draußen genügt jede dritte Stelle; in Toren und Höfen zählt jede
+        for (let s = 24; s < mitte.l - 12; s += 8) {
+          const q = [mitte.X[s / 8], mitte.Y[s / 8]];
+          if (s % 24 === 0 || aufBerg(q)) teile.push(q);
+        }
         teile.push(...fusspfad([p1.x, p1.y], b));
       } else teile.push(a, b);
       aus.push({ mittel: 'fuss', bahn: linie([{ p: teile, art: 'steg', w: 0 }], 'fuss') });

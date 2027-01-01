@@ -10,6 +10,8 @@ import { FELD, STRASSE, SYNAGOGE, ausViertel, bauart } from './plan.js';
 import { FAHRZEUG, fahrende, menschen } from './verkehr.js';
 import * as HEBE from './hebe.js';
 import * as BAU from './bauten.js';
+import * as HAUSBAU from './hausbau.js';
+import * as HAUSMASSE from './jecheskel.js';
 import * as WEGE from './hebewege.js';
 import { erzeugeReise, AUGE } from './reise.js';
 import { LANDREISE } from './landwege.js';
@@ -461,8 +463,25 @@ function strom() {
     t = farbe('#4f9ec4'),
     // Vom Haus bis zur Mauer nur ein schmaler Lauf, »wie aus dem Mund eines Kruges« (47:2; Joma 77b)
     q = (x0, x1, y0, y1, h) => wasser.viereck([x0, y1, h], [x1, y1, h], [x1, y0, h], [x0, y0, h], t);
-  q(HAUS.x + 178, HAUS.x + HEILIG / 2 + 1, HAUS.y + 248.5, HAUS.y + 251.5, HEBE.GIPFEL - 9.7);
-  q(HAUS.x + 178, HAUS.x + 181, HAUS.y - 40, HAUS.y + 248.5, HEBE.GIPFEL - 9.6);
+  // Unter der Schwelle hervor, südlich am Altar vorbei, unter den Mauern hindurch und an der rechten Seite des Osttors hinaus
+  // (47:1–2); dort über den Hof des Berges hinab zu seiner Mauer
+  const { HOCH, HOF, ORT } = HAUSMASSE,
+    rinne = (x0, x1, y0, y1, h) => q(ORT.x + x0, ORT.x + x1, ORT.y + y0, ORT.y + y1, HEBE.GIPFEL + h + 0.12),
+    aussen = HOF.aussenAussen + 11,
+    sued = HAUS.y + 250 - ORT.y,
+    fall = HAUSMASSE.KNICKE.map(([u]) => u + HAUS.x - ORT.x).filter((x) => x > aussen + 3);
+  rinne(-33.9, -33, 16, 48.2, HOCH.innen);
+  rinne(-33.9, HOF.innen, 47.4, 48.2, HOCH.innen);
+  rinne(HOF.innenAussen, HOF.aussen, 47.2, 48.4, HOCH.aussen);
+  rinne(HOF.aussenAussen, aussen + 3, 46.8, 48.6, -2.5);
+  rinne(aussen, aussen + 3, 46.8, sued + 1.5, -2.5);
+  {
+    const ecken = [aussen, ...fall, HAUS.x + HEILIG / 2 + 1 - ORT.x];
+    for (let i = 0; i < ecken.length - 1; i++) {
+      const [a, b] = [ecken[i], ecken[i + 1]].map((x) => [x + ORT.x, HEBE.GIPFEL + HAUSMASSE.grund(x + ORT.x - HAUS.x) + 0.3]); // prettier-ignore
+      wasser.viereck([a[0], HAUS.y + 251.5, a[1]], [b[0], HAUS.y + 251.5, b[1]], [b[0], HAUS.y + 248.5, b[1]], [a[0], HAUS.y + 248.5, a[1]], t); // prettier-ignore
+    }
+  }
   for (const seite of [1, -1]) {
     // »am Ufer sehr viele Bäume, hüben und drüben« (47:7)
     for (let i = 1; i < 88; i++)
@@ -902,12 +921,27 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   stadt.add(wegeFern);
   netz(BAU.bruecken(), stoff());
   netz(BAU.pfadform(WEGE.PFADE.filter((q) => q.w && !q.id.startsWith('ufer1') && !q.id.startsWith('ufer-1'))), pfadstoff, { schatten: false }); // prettier-ignore
-  const hausfern = netz(BAU.hausFern());
+  const hausfern = netz(HAUSBAU.fern());
   const gemauert = (g) => g.setAttribute('fuge', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1)); // prettier-ignore
+  // Haus und Höfe nach Jecheskel 40–43, in der gewählten Lesart und mit den Toren, die heute offen stehen
+  let hoefe = null;
+  function zeigeHoefe() {
+    const art = HAUSMASSE.welcheLesart(),
+      stand = [art, ...HAUSMASSE.TORE.map((t) => +HAUSMASSE.torZu(t.id))].join();
+    if (hoefe?.stand === stand) return;
+    const { stein, glatt } = HAUSBAU.haus(art),
+      formen = [gemauert(stein), glatt];
+    // Beim Umbau behalten beide Netze ihren Platz und bekommen nur eine neue Form
+    hoefe?.netze.forEach((n, i) => (n.geometry.dispose(), (n.geometry = merke(formen[i]))));
+    hoefe = { stand, netze: hoefe?.netze ?? formen.map((f) => netz(f)) };
+    lichtneu = true;
+  }
   let gross = null; // was nur aus der Nähe gebraucht wird, entsteht beim ersten Mal
   function zeigeBerg(x, y) {
     const nah = hypot(x - HAUS.x, y - HAUS.y) < 15000;
-    if (nah && !gross) gross = [BAU.haus(), BAU.schiloach(), gemauert(BAU.bergmauer()), gemauert(BAU.uebergang()), BAU.staette()].map((f) => netz(f)); // prettier-ignore
+    if (nah) zeigeHoefe();
+    if (hoefe) for (const n of hoefe.netze) n.visible = nah;
+    if (nah && !gross) gross = [BAU.schiloach(), gemauert(BAU.bergmauer()), gemauert(BAU.uebergang()), BAU.staette()].map((f) => netz(f)); // prettier-ignore
     if (gross) for (const g of gross) g.visible = nah;
     oelbaeume.visible = nah;
     hausfern.visible = !nah || !gross;
@@ -1373,7 +1407,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         for (const m of menschen(v, bauart(v.art), ausViertel, t, stand.schabbat)) steht(m, v.h + 0.4);
       }
       if (hypot(x - HAUS.x, y - HAUS.y) < 5000) {
-        for (const m of HEBE.pilger(t)) steht(m, m.h);
+        for (const m of [...HEBE.hofleute(t), ...HEBE.pilger(t)]) steht(m, m.h);
         // Am Schabbat verbrennt man keine rote Kuh: Dann steht der Übergang leer.
         if (!stand.schabbat) {
           const z = HEBE.kuhzug(t);
@@ -1415,6 +1449,16 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     [['הַשִּׁלֹחַ', 'Schiloach'], HAUS.x - 15, HEBE.VERSATZ.weg.y + 1760, 60, 6000],
     [['כִּפִּין עַל גַּבֵּי כִּפִּין', 'Übergang der roten Kuh'], HAUS.x + 2150, HEBE.ACHSE, 260, 6000],
     [['הַר הַמִּשְׁחָה', 'Ölberg'], HAUS.x + 3300, HEBE.ACHSE - 500, 120, 9000],
+    ...[
+      [['מִזְבֵּחַ', 'Altar'], 0, 0, 34],
+      [['הַהֵיכָל', 'Heichal'], -58, 0, 128],
+      [['לִשְׁכוֹת הַקֹּדֶשׁ', 'Heilige Kammern'], -100, -82, 52],
+      [['לִשְׁכוֹת הַקֹּדֶשׁ', 'Heilige Kammern'], -100, 82, 52],
+      [['בֵּית הַמְבַשְּׁלִים', 'Küche des Volkes'], 136, -141, 26],
+      [['שַׁעַר הַקָּדִים', 'Osttor des Hofes'], 166, 0, 78],
+      [['שַׁעַר הַצָּפוֹן', 'Nordtor'], 0, -166, 78],
+      [['שַׁעַר הַדָּרוֹם', 'Südtor'], 0, 166, 78],
+    ].map(([zeilen, a, b, h]) => [zeilen, ...HAUSMASSE.nachWelt(a, b), h, 900]),
     [['שַׁעַר הַמִּזְרָח', 'Osttor · Schuschan'], HAUS.x + HEILIG / 2, HEBE.ACHSE, 60, 2600],
     [['שַׁעֲרֵי חֻלְדָּה', 'Chulda-Tore'], HAUS.x, HAUS.y + HEILIG / 2, 60, 2600],
     [['לִשְׁכוֹת הַלְוִיִּם', 'Hallen der Torwächter'], 0, HEBE.HALLEN[0].y, 90, 9000],
@@ -1465,6 +1509,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     schabbat: false,
     nacht: false,
     mauer: true,
+    lesart: 'raschi',
     grenzen: 'raschi',
     staedte: true,
     zuFuss: false,
@@ -1782,11 +1827,13 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       else [wuchs, waechst] = [art, !!art];
       lichtneu = offen = true;
     },
-    /** Schalter umlegen: { schabbat, nacht, mauer, grenzen, staedte } */
+    /** Schalter umlegen: { schabbat, nacht, mauer, lesart, grenzen, staedte } */
     schalte(neu) {
       Object.assign(stand, neu);
       if ('schabbat' in neu) ruheort = null;
       if ('mauer' in neu) HEBE.setzeMauer(neu.mauer);
+      if (neu.lesart) HAUSMASSE.setzeLesart(neu.lesart);
+      if ('schabbat' in neu) HAUSMASSE.setzeSchabbat(neu.schabbat);
       if ('nacht' in neu) tageslicht();
       karte?.schalte(stand);
       lichtneu = offen = true;
@@ -1918,6 +1965,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       Object.assign(geher, { vor, seit });
       offen = true;
     },
+    /** Was von Haus und Höfen gerade steht, für die Prüfung */
+    hoefe: () => ({ netze: hoefe?.netze.length, ecken: hoefe?.netze.reduce((s, n) => s + n.geometry.attributes.position.count, 0) }), // prettier-ignore
     /** Für die Prüfung: ein Bild jetzt und was darin ist */
     probe(t) {
       if (t !== undefined) zeit = t;

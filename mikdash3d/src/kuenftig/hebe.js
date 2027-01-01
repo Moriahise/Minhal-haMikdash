@@ -7,13 +7,24 @@
 // der Übergang mit »Bögen über Bögen« zum Ölberg (Para 3:6). ANNAHME: jede Höhe, jede Lage im Streifen, jeder Straßenlauf.
 import { HALB, HAUS, HEILIG, MIGRASCH, NORDRAND, STREIFEN, TIEFE, TORACHSEN, TORE } from './masse.js';
 import { FELD, VIERTEL, imHaus, steht } from './plan.js';
+import {
+  ACHSE,
+  FESTLANG,
+  ORT,
+  RAHMEN,
+  WAECHTER,
+  aufFestweg,
+  bodenhoehe,
+  grund,
+  nachHaus,
+  nachWelt,
+  versperrt,
+} from './jecheskel.js';
 import { HUEFTE, mitBett, uferbaeume, wassertiefe } from './fluss.js';
 import {
-  ASARA,
   BERG,
   SCHILOACH,
   STRASSE as STUFENWEG,
-  bergboden,
   schiloachtiefe,
   standhoehe,
   strassenhoehe,
@@ -34,15 +45,14 @@ export const MAUER = { dick: 6, hoch: 6 }; // eine Rute dick, eine Rute hoch (40
 export const FREI = 50; // freier Raum um den Berg (45:2)
 
 /**
- * Das Haus steht einstweilen so da, wie es im Mikdash dieser Ansicht nach Middot gebaut ist; auch der Schiloach mit seinem
- * Stufenweg kommt von dort. mx, my = Lage im Mikdash. Das Haus rückt in die Mitte des Berges, der Weg an dessen Südmauer.
+ * Der Schiloach mit seinem Stufenweg kommt aus dem Mikdash dieser Ansicht und rückt an die Südmauer des Berges. Haus und Höfe
+ * stehen nach Jecheskel 40–43 und haben ihr eigenes Blatt (jecheskel.js).
  */
 export const VERSATZ = {
-  haus: { x: HAUS.x - 150, y: HAUS.y - 135, h: GIPFEL - 10 },
   weg: { x: HAUS.x - 150, y: HAUS.y + H - BERG.y1, h: GIPFEL - 10 },
 };
 /** Die Achse des Hauses von Westen nach Osten; auf ihr liegen das Osttor, der Übergang und die Stätte auf dem Ölberg. */
-export const ACHSE = VERSATZ.haus.y + ASARA.mitte;
+export { ACHSE };
 
 // ---------- Der Strom ----------
 /** Mitte des Stroms, s Ellen vor der Mauer; seite 1 = Osten (47:1–12), −1 = Westen (Secharja 14:8). Verlauf: Annahme */
@@ -96,7 +106,7 @@ function relief(u, v) {
   const du = u - H - 56,
     dv = v - H,
     d = hypot(max(0, abs(u) - H - 56), max(0, abs(v) - H - 56));
-  let z = bergboden(u + 150) - 10 - 60 * von(0, 1200, d);
+  let z = grund(u) - 60 * von(0, 1200, d);
   if (du > 0) {
     // Das Tal im Osten und gegenüber der Ölberg
     const ost = -10 - 175 * von(0, 430, du) + 200 * von(600, 1230, du) - 290 * von(1900, 3200, du);
@@ -105,11 +115,7 @@ function relief(u, v) {
   if (dv > 0) {
     // Nach Süden hinab zum Schiloach, in der Mitte dasselbe Tal wie im Mikdash
     const y = BERG.y1 + dv,
-      neben =
-        bergboden(u + 150) -
-        10 -
-        30 * von(56, 276, dv) -
-        0.6 * STUFENWEG.gefaelle * max(0, min(y, 1900) - STUFENWEG.y0),
+      neben = grund(u) - 30 * von(56, 276, dv) - 0.6 * STUFENWEG.gefaelle * max(0, min(y, 1900) - STUFENWEG.y0),
       weit = von(40, 240, dv), // im freien Raum an der Mauer ist nur der Platz der Treppen vertieft
       nah = (1 - von(115 + 55 * weit, 150 + 250 * weit, abs(u))) * (1 - von(1900, 2900, dv)); // weiter unten läuft das Tal aus
     const sued = nah ? (talhoehe(u + 150, y) - 10) * nah + neben * (1 - nah) : neben;
@@ -823,6 +829,25 @@ export function pilger(t) {
   return aus;
 }
 /**
+ * In den Höfen: wer durch das Nordtor kommt, geht zum Südtor hinaus, und umgekehrt (46:9); in den Zellen die Torwächter (40:7,
+ * Raschi). Wer hier wie Dienst tut, folgt als eigenes Paket.
+ */
+export function hofleute(t) {
+  const aus = WAECHTER.map(([x, y, w], i) => {
+    const [a, b] = nachWelt(x, y);
+    return { x: a, y: b, h: stand(a, b), w, geht: false, art: 'gross', farbe: zufall(i + 7000) };
+  });
+  for (let i = 0; i < 90; i++) {
+    const z = (j) => zufall(i * 23 + 5000 + j),
+      hin = i % 2 ? 1 : -1,
+      s = rest(z(1) * FESTLANG + t * (1.4 + z(2) * 0.7), FESTLANG),
+      [x, y, w] = aufFestweg(hin > 0 ? s : FESTLANG - s, -hin * (0.35 + z(3) * 0.8)),
+      [a, b] = nachWelt(x, y);
+    aus.push({ x: a, y: b, h: stand(a, b), w: hin > 0 ? w : w + PI, geht: true, art: z(4) < 0.15 ? 'kind' : 'gross', farbe: z(5) }); // prettier-ignore
+  }
+  return aus;
+}
+/**
  * Der Zug über den Übergang: der Kohen, die Kuh allein, ohne ein zweites Tier (Para 3:7), und alle, die helfen. Die Ältesten sind
  * zu Fuß vorausgegangen und stehen schon auf dem Ölberg (3:7). Mehr zeigt diese Ansicht nicht; das Verbrennen steht nur im Text.
  */
@@ -845,14 +870,16 @@ export function kuhzug(t) {
 
 // ---------- Zu Fuß ----------
 const WEG = VERSATZ.weg,
-  BAUTEN = { x0: HAUS.x - 260, x1: HAUS.x + 200, y0: HAUS.y - 200, y1: HAUS.y + 70 }; // die Höfe; hinein führt das Mikdash
+  HOEFE = { x0: ORT.x + RAHMEN.x0, x1: ORT.x + RAHMEN.x1, y0: ORT.y + RAHMEN.y0, y1: ORT.y + RAHMEN.y1 };
+const beiHoefen = (x, y) => x > HOEFE.x0 && x < HOEFE.x1 && y > HOEFE.y0 && y < HOEFE.y1;
 const imLauf = (x, y) => x >= UEBERGANG.x0 - 8 && x <= UEBERGANG.x1 + 2 && abs(y - UEBERGANG.y) < UEBERGANG.breit / 2 - 1.2; // prettier-ignore
 const inStaette = (x, y) => x > STAETTE.x0 && x < STAETTE.x1 && y > STAETTE.y0 && y < STAETTE.y1;
 const imWegfeld = (x, y) => abs(x - HAUS.x) < 200 && y > HAUS.y + H + 6.01 && y < WEG.y + SCHILOACH.platz[3] + 4;
 /** Höhe, auf der jemand steht */
 export function stand(x, y) {
   const [u, v] = [x - HAUS.x, y - HAUS.y];
-  if (max(abs(u), abs(v)) < H + 6.02) return VERSATZ.haus.h + bergboden(u + 150);
+  if (max(abs(u), abs(v)) < H + 6.02)
+    return GIPFEL + ((beiHoefen(x, y) ? bodenhoehe(...nachHaus(x, y)) : null) ?? grund(u));
   if (inStaette(x, y)) {
     const B = BAD,
       tief = x > B.x0 && x < B.x1 && y > B.y0 && y < B.y1;
@@ -955,7 +982,7 @@ export function frei(x, y, vx = x, vy = y) {
   const o = anteil(x, y);
   if (amBau(x, y) || (o && steht(o, x, y))) return false;
   if (inMauer(x, y)) return false;
-  if (x > BAUTEN.x0 && x < BAUTEN.x1 && y > BAUTEN.y0 && y < BAUTEN.y1) return false;
+  if (beiHoefen(x, y) && versperrt(...nachHaus(x, y))) return false;
   const P = HOLZSTOSS;
   if (abs(x - P.x) < P.l / 2 + 1 && abs(y - P.y) < P.b / 2 + 1) return false;
   if (imWegfeld(x, y)) {

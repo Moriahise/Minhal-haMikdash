@@ -128,7 +128,7 @@ async function baue() {
     szene = erzeugeSzene(flaeche, { klein, ruhig });
   warten.remove();
 
-  const wahl = { schabbat: false, nacht: false, mauer: true, grenzen: 'raschi', staedte: true, blick: 'stadt', raffung: 10, mittel: 'bahn', ...gemerkt() }; // prettier-ignore
+  const wahl = { schabbat: false, nacht: false, mauer: true, lesart: 'raschi', grenzen: 'raschi', staedte: true, blick: 'stadt', raffung: 10, mittel: 'bahn', ...gemerkt() }; // prettier-ignore
   const merke = () => {
     try {
       localStorage.setItem(SPEICHER, JSON.stringify(wahl));
@@ -167,6 +167,7 @@ async function baue() {
               ...b.punkte,
               ...(b.stadt && szene.ort ? punkteAusPlan(szene.ort) : []),
               ...(b.zusatz?.[wahl.grenzen] ?? []),
+              ...(b.lesarten?.[wahl.lesart] ?? []),
               ...(b.id === 'tor' ? MAUER : []),
             ],
       ),
@@ -753,6 +754,8 @@ async function baue() {
           'Jeschajahu 60:18 · ohne: Secharja 2:8',
           'Meinungen',
         ),
+        umschalter('Höfe nach Raschi', wahl.lesart === 'raschi', { lesart: 'raschi' }, 'Tore 50 hoch, Kammern auf der Galerie', 'Meinungen'), // prettier-ignore
+        umschalter('Höfe nach Malbim', wahl.lesart === 'malbim', { lesart: 'malbim' }, 'Sechzig Säulen, das Osttor bleibt zu', 'Meinungen'), // prettier-ignore
         umschalter('Karte: Grenzen wie in der Tora', wahl.grenzen === 'raschi', { grenzen: 'raschi' }, 'Raschi 47:18', 'Meinungen'), // prettier-ignore
         umschalter('Karte: volles Maß, 75 Mil', wahl.grenzen === 'mass', { grenzen: 'mass' }, 'Sifrei; Malbim', 'Meinungen'), // prettier-ignore
         umschalter('Karte: Städte zeigen', wahl.staedte, { staedte: !wahl.staedte }, '', 'Meinungen'),
@@ -908,7 +911,7 @@ async function baue() {
   addEventListener('blur', los);
   addEventListener('resize', miss);
 
-  szene.schalte({ schabbat: wahl.schabbat, nacht: wahl.nacht, mauer: wahl.mauer, grenzen: wahl.grenzen, staedte: wahl.staedte }); // prettier-ignore
+  szene.schalte({ schabbat: wahl.schabbat, nacht: wahl.nacht, mauer: wahl.mauer, lesart: wahl.lesart, grenzen: wahl.grenzen, staedte: wahl.staedte }); // prettier-ignore
   const gewuenscht = new URLSearchParams(location.search).get('ort');
   const start = BLICKE.find((b) => b.id === (gewuenscht || wahl.blick).split('@')[0]);
   if (gewuenscht === 'fuss') zuFuss(false);

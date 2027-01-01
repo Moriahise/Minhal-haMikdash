@@ -9,11 +9,14 @@ import { WESTBLICKE } from './reisekarten.js';
 import { dazu } from './hebewege.js';
 import { BAHNBLICKE } from './bahnkarten.js';
 import { WEGBLICKE } from './landwegkarten.js';
+import { nachWelt } from './jecheskel.js';
 import { LANDORTE, ACHSE, KOHENSPALTEN, ORTE, STAETTE, UEBERGANG, VERSATZ } from './hebe.js';
 
 export const STUFE = {
   tora: 'Tora',
   vers: 'Jecheskel',
+  haus2: 'Zweiter Tempel',
+  haus1: 'Erster Tempel',
   prophet: 'Propheten',
   schrift: 'Schriften',
   weise: 'Weise und Erklärer',
@@ -64,6 +67,8 @@ export const VORGABEN = [
 const grad = (g) => (g * Math.PI) / 180;
 /** az = Blickrichtung: 0 nach Norden, 90° nach Osten; h = Höhe über dem Boden */
 const von = (x, y, d, az, el, h = 0) => ({ x, y, d, az: grad(az), el: grad(el), h });
+/** Platz in den Höfen: Stelle auf dem Blatt des Hauses, Blick in Grad wie oben */
+const platz = (a, b, w) => (([x, y]) => ({ x, y, w: grad(w) }))(nachWelt(a, b));
 export const BLICKE = [
   {
     id: 'stadt',
@@ -395,8 +400,9 @@ export const BLICKE = [
     ort: von(HAUS.x, HAUS.y + 100, 4700, 322, 27),
     fuss: { x: HAUS.x + 40, y: HAUS.y + HEILIG / 2 - 60, w: 0 },
     wege: [
+      ['Zu Fuß vor die Höfe', 'reise:haus:fuss'],
       ['Zu Fuß hinab zum Schiloach', 'reise:schiloach:fuss'],
-      ['Ins Mikdash hinein', 'ansicht:erleben'],
+      ['Zum Zweiten Tempel', 'ansicht:erleben'],
     ],
     punkte: [
       ['vers', '500 Ruten im Geviert, auf einem sehr hohen Berg.', 'Jecheskel 40:2; 42:20'],
@@ -407,20 +413,153 @@ export const BLICKE = [
       ],
       ['weise', 'Die Mauer ist nur eine Rute hoch. So sieht man von außen das ganze Haus, »das ist seine Zierde«.', 'Jecheskel 40:5; Metzudat David zu Jecheskel 40:5; Malbim zu Jecheskel 40:5'], // prettier-ignore
       ['vers', 'Um die Mauer bleiben fünfzig Ellen frei.', 'Jecheskel 45:2'],
-      ['annahme', 'Das Haus ist unser Modell nach Middot. Höfe und Kammern nach Jecheskel 40–43 folgen als eigenes Paket.'], // prettier-ignore
+      ['haus2', 'Haus und Höfe lassen am meisten Platz im Süden, dann im Osten, im Norden und am wenigsten im Westen.', 'Middot 2:1'], // prettier-ignore
+      ['annahme', 'Wie weit das Haus genau von den Mauern steht, und wie der Boden fällt.'],
     ],
   },
   {
     id: 'haus',
-    gruppe: 'Zum Haus hinauf',
+    gruppe: 'Haus und Höfe',
     name: 'Das Haus von Osten',
     he: 'הַבַּיִת',
-    unterzeile: 'Blick auf Höfe und Heichal',
-    ort: von(HAUS.x + 40, HAUS.y - 40, 620, 300, 24, 20),
+    unterzeile: 'Haus und Höfe nach Jecheskel 40–43',
+    ort: von(...nachWelt(10, 0), 480, 300, 27, 20),
+    wege: [['Zum Zweiten Tempel', 'ansicht:erleben']],
     punkte: [
+      ['vers', 'Hundert Ellen misst das Haus, hundert der innere Hof, hundert der äußere ringsum.', 'Jecheskel 40:19, 23, 27, 47; 41:13'], // prettier-ignore
+      ['weise', 'Der Grundriss folgt Raschi, wie ihn der Tosafot Jom Tow Kapitel für Kapitel ausgerechnet hat: innen 317 auf 312 Ellen.', 'Zurat Beit HaMikdasch 1; 8; 74'], // prettier-ignore
+      ['haus2', 'Wie hoch das Haus wird, sagt Jecheskel nicht. Hier sind es hundert Ellen wie im Zweiten Tempel.', 'Jecheskel 41:8; Raschi zu Jecheskel 41:8; Middot 4:6'], // prettier-ignore
+      ['weise', 'Malbim erwartet es noch höher. Radak schreibt: Diese Maße bleiben unklar, bis Elijahu kommt.', 'Malbim zu Jecheskel 41:8; Radak zu Jecheskel 40:13'], // prettier-ignore
       ['prophet', '»Fest steht der Berg des Hauses auf dem Gipfel der Berge, und alle Völker strömen zu ihm.«', 'Jeschajahu 2:2'], // prettier-ignore
-      ['weise', 'Ein Teil des Berges ist für Israel, die übrigen fünfunddreißig sind für die siebzig Völker.', 'Malbim zu Jecheskel 42:20'], // prettier-ignore
-      ['annahme', 'Das Haus ist unser Modell nach Middot. Hinein führt die Ansicht »Das Mikdash erleben«.'],
+      ['annahme', 'Farben, Fenster und die Höhe der niedrigen Bauten. Das Innere des Hauses ist noch verschlossen. Der Zweite Tempel nach Middot bleibt mit Dienst und Rollen unter »Das Mikdash erleben«.'], // prettier-ignore
+    ],
+  },
+  {
+    id: 'hoftor',
+    gruppe: 'Haus und Höfe',
+    name: 'Die Tore der Höfe',
+    he: 'הַשְּׁעָרִים',
+    unterzeile: 'Sechs Tore, alle nach einem Maß',
+    ort: von(...nachWelt(166, 0), 190, 300, 20, 24),
+    fuss: platz(212, 6, -90),
+    punkte: [
+      ['vers', 'Zehn Ellen ist der Durchgang breit. Drei Zellen liegen auf jeder Seite, jede sechs mal sechs, dazwischen fünf.', 'Jecheskel 40:7, 10–11'], // prettier-ignore
+      ['weise', 'In den Zellen sitzen die Wächter der Tore. Man geht von einer Zelle in die nächste.', 'Raschi zu Jecheskel 40:7; 40:13'], // prettier-ignore
+      ['vers', 'Im Norden und Süden führen sieben Stufen hinauf, zum inneren Hof überall acht.', 'Jecheskel 40:22, 26, 31, 34, 37'], // prettier-ignore
+      ['haus2', 'Für das Osttor nennt der Vers keine Zahl. Raschi: zwölf, wie vor dem Hof des Zweiten Tempels.', 'Jecheskel 40:6; Raschi zu Jecheskel 40:6; Middot 2:3'], // prettier-ignore
+      ['weise', 'Ein Tor im Westen gibt es nicht.', 'Zurat Beit HaMikdasch 12'],
+    ],
+    lesarten: {
+      raschi: [
+        ['weise', 'Nach Raschi sind die Tore fünfzig Ellen hoch, die runden Säulen davor sechzig, mit Palmen am Kopf.', 'Raschi zu Jecheskel 40:14–16'], // prettier-ignore
+        ['weise', '»Dieses Tor bleibt verschlossen«: Nach der Mischna ist eine kleine Pforte am Heichal gemeint, nicht dieses Tor.', 'Jecheskel 44:2; Middot 4:2; Raschi zu Jecheskel 44:2'], // prettier-ignore
+      ],
+      malbim: [
+        ['weise', 'Nach Malbim stehen sechzig Säulen in einer Reihe vor der Ostmauer.', 'Malbim zu Jecheskel 40:14'],
+        ['weise', '»Dieses Tor bleibt verschlossen«: das äußere Osttor, für immer. Die Gegenwart G-ttes kam hindurch und geht nicht mehr fort.', 'Jecheskel 44:2; Malbim zu Jecheskel 44:2'], // prettier-ignore
+        [
+          'haus2',
+          'Wie hoch die Tore sind, sagt er nicht. Hier sind es zwanzig Ellen wie im Zweiten Tempel.',
+          'Middot 2:3',
+        ],
+      ],
+    },
+  },
+  {
+    id: 'aussenhof',
+    gruppe: 'Haus und Höfe',
+    name: 'Der äußere Hof',
+    he: 'הֶחָצֵר הַחִיצוֹנָה',
+    unterzeile: 'Hundert Ellen breit, offen für ganz Israel',
+    ort: von(...nachWelt(100, 20), 330, 318, 32, 10),
+    fuss: platz(112, 30, -70),
+    punkte: [
+      [
+        'vers',
+        'An den Festen geht, wer durch das Nordtor kam, durch das Südtor hinaus, und umgekehrt.',
+        'Jecheskel 46:9',
+      ],
+      ['weise', 'So sollen sie sich im Hof gut sehen lassen.', 'Raschi zu Jecheskel 46:9'],
+      ['vers', 'Dreißig Kammern stehen ringsum.', 'Jecheskel 40:17'],
+      ['weise', 'Das Wasser kommt unter der Schwelle hervor, läuft südlich am Altar vorbei und tritt rechts vom Osttor aus.', 'Jecheskel 47:1–2'], // prettier-ignore
+    ],
+    lesarten: {
+      raschi: [['weise', 'Nach Raschi liegt ihr Pflaster oben, so hoch wie die Tore: eine Galerie auf Säulen.', 'Raschi zu Jecheskel 40:17–18; Zurat Beit HaMikdasch 12']], // prettier-ignore
+      malbim: [['weise', 'Nach Malbim liegt ihr Pflaster unten an der Mauer, sechs Ellen breit und 34 lang zu beiden Seiten jedes Tors, mit je fünf Kammern.', 'Malbim zu Jecheskel 40:17–18']], // prettier-ignore
+    },
+  },
+  {
+    id: 'innenhof',
+    gruppe: 'Haus und Höfe',
+    name: 'Innerer Hof und Altar',
+    he: 'הֶחָצֵר הַפְּנִימִית',
+    unterzeile: 'Hundert mal hundert, der Altar in der Mitte',
+    ort: von(...nachWelt(0, 0), 190, 312, 42, 10),
+    fuss: platz(41.5, 2, -90),
+    punkte: [
+      ['vers', 'Der Hof misst hundert mal hundert Ellen, und der Altar steht vor dem Haus.', 'Jecheskel 40:47'],
+      ['vers', 'Unten zwei Ellen, dann vier, dann mit den Hörnern noch einmal vier: zusammen zehn. Die Feuerstelle misst vierundzwanzig im Geviert.', 'Jecheskel 43:14–16; Malbim zu Jecheskel 43:15; Raschi zu Jecheskel 43:16'], // prettier-ignore
+      ['weise', 'Raschi liest die oberen vier Ellen ohne die Hörner; dann wäre der Altar eine Elle höher.', 'Raschi zu Jecheskel 43:15'], // prettier-ignore
+      ['haus2', 'Im Süden führt die Rampe hinauf, sechzehn breit und zweiunddreißig lang. Im Südosten fehlt der Sockel.', 'Middot 3:1, 3; 5:2'], // prettier-ignore
+      ['vers', 'Am Nordtor stehen acht Tische zum Schlachten, daneben eine Kammer zum Waschen.', 'Jecheskel 40:38–41'],
+      [
+        'weise',
+        'Israel steht im Osten, siebzehn Ellen tief, dann kommt die Estrade der Leviim.',
+        'Zurat Beit HaMikdasch 26',
+      ],
+      [
+        'haus2',
+        'Zwischen Ulam und Altar geht nur, wer dort Dienst tut. Darum endet der Weg vor dem Altar.',
+        'Kelim 1:9',
+      ],
+      [
+        'annahme',
+        'Der Dienst selbst folgt als eigenes Paket; der Altar ist noch ohne Feuer. Größe der kleinen Kammern.',
+      ],
+    ],
+    lesarten: {
+      raschi: [],
+      malbim: [['vers', 'Das innere Osttor ist an den sechs Werktagen zu und am Schabbat offen. So auch am Neumond.', 'Jecheskel 46:1; Malbim zu Jecheskel 46:1']], // prettier-ignore
+    },
+  },
+  {
+    id: 'kammern',
+    gruppe: 'Haus und Höfe',
+    name: 'Die heiligen Kammern',
+    he: 'לִשְׁכוֹת הַקֹּדֶשׁ',
+    unterzeile: 'Hundert mal fünfzig, drei Geschosse',
+    ort: von(...nachWelt(-90, -90), 300, 152, 30, 10),
+    fuss: platz(-62, -134, 215),
+    punkte: [
+      ['vers', 'Hundert Ellen lang und fünfzig breit, in drei Geschossen, die Türen nach Norden.', 'Jecheskel 42:2–4'],
+      ['vers', 'Hier essen die Kohanim das Hochheilige, und hier legen sie die Gewänder des Dienstes ab.', 'Jecheskel 42:13–14'], // prettier-ignore
+      ['weise', 'Zwischen Kammern und Haus bleiben zwanzig Ellen frei. Am westlichen Ende kochen und backen dort die Kohanim.', 'Jecheskel 41:10; 46:19–20; Raschi zu Jecheskel 46:19'], // prettier-ignore
+      ['weise', 'Raschi schreibt zum obersten Geschoss, er habe diese Verse nicht verstanden. Abarbanel: Es ist schmaler.', 'Jecheskel 42:5–6; Zurat Beit HaMikdasch 71'], // prettier-ignore
+      ['annahme', 'Höhe der Geschosse und wie weit das oberste zurücktritt.'],
+    ],
+  },
+  {
+    id: 'kueche',
+    gruppe: 'Haus und Höfe',
+    name: 'Die Küchen in den Ecken',
+    he: 'בֵּית הַמְבַשְּׁלִים',
+    unterzeile: 'Vier Höfe ohne Dach, vierzig mal dreißig',
+    ort: von(...nachWelt(130, -136), 120, 30, 40, 4),
+    fuss: platz(126, -139, 60),
+    punkte: [
+      [
+        'vers',
+        'In jeder Ecke des äußeren Hofes liegt ein kleiner Hof, vierzig lang und dreißig breit.',
+        'Jecheskel 46:21–22',
+      ],
+      ['vers', 'Hier kochen die Diener des Hauses das Opferfleisch des Volkes.', 'Jecheskel 46:24'],
+      [
+        'weise',
+        'Eine Reihe Steine ringsum hat Löcher für die Töpfe, darunter brennt das Feuer.',
+        'Raschi zu Jecheskel 46:23',
+      ],
+      ['haus2', 'Ein Dach haben sie nicht.', 'Middot 2:5; Malbim zu Jecheskel 46:22'],
+      ['annahme', 'Hier steht die Reihe nur an einer Wand. Höhe der Mauern.'],
     ],
   },
   {

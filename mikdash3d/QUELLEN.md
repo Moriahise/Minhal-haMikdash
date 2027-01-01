@@ -834,8 +834,8 @@ Einwohnern, Strom und Speicher. Die Städte der Blaupause stehen nicht bei Jeche
 
 **Annahmen zur Hebe:** Ort des Schiloach, denn keine der gelesenen Stellen nennt ihn für die Zukunft (er bleibt südlich unter dem Berg);
 Maße von Übergang und Stätte; dass der Strom durch die Schlucht im Ölberg (Secharja 14:4) fließt; Größe und Lage aller Orte im
-Streifen, ein Ort je Wache; Gestalt der Hallen; Weg, Bahnhof, Brücken; dass das Maß 1.000 und 2.000 Ellen auch hier gilt. Das Haus
-ist das Modell nach Middot; Höfe und Kammern nach Jecheskel 40–43 folgen. Alltagskleidung in den Orten: Die Gewänder des
+Streifen, ein Ort je Wache; Gestalt der Hallen; Weg, Bahnhof, Brücken; dass das Maß 1.000 und 2.000 Ellen auch hier gilt. Haus und
+Höfe stehen nach Jecheskel 40–43, siehe [JECHESKEL.md](JECHESKEL.md). Alltagskleidung in den Orten: Die Gewänder des
 Dienstes trägt man nicht draußen. Das Verbrennen der Kuh wird nicht gezeigt; am Schabbat steht der Übergang leer.
 
 **Bauregeln des Auftraggebers** (31. Dezember 2026), keine Aussagen der Quellen: Strom ohne Erdöl, Gas und Kohle; elektrischer oder

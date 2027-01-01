@@ -22,6 +22,8 @@ import * as BAHNFORM from '../src/kuenftig/bahnform.js';
 import * as ORT from '../src/kuenftig/ort.js';
 import { blickImOrt, punkteAusPlan } from '../src/kuenftig/ortkarten.js';
 import { zerlege } from '../src/daten/quellenangabe.js';
+import * as J from '../src/kuenftig/jecheskel.js';
+import * as HB from '../src/kuenftig/hausbau.js';
 
 const fehler = [];
 const pruefe = (ok, text) => (ok ? console.log('ok   ', text) : (fehler.push(text), console.log('FEHLT', text)));
@@ -172,11 +174,128 @@ for (const q of BLICKE.filter((k) => k.fuss && !k.stadt && !k.muendung)) {
     a = [x + 3 * Math.sin(w), y - 3 * Math.cos(w)];
   pruefe(H.frei(x, y) && gehe(x, y, ...a) === 'an', `»${q.name}«: Der Platz zum Losgehen ist frei`);
 }
-// Der Kohen steht im Osten und blickt über die niedrige Mauer hinweg auf den Eingang des Heichal (Middot 2:4)
-const auge = [ST.x0 + 128, ST.h + 3.7],
-  ulam = [H.VERSATZ.haus.x + 100, H.VERSATZ.haus.h + 55],
-  ueberMauer = auge[1] + ((ulam[1] - auge[1]) * (M.HAUS.x + halb + 6 - auge[0])) / (ulam[0] - auge[0]);
-pruefe(ueberMauer > H.VERSATZ.haus.h + BM.hoch, 'der Blick vom Ölberg geht über die Mauer des Berges');
+// ---------- Haus und Höfe nach Jecheskel 40–43 ----------
+{
+  const gleich = (ist, soll, text) => pruefe(ist === soll, `${text} (${ist})`);
+  gleich(J.summe(J.KETTE_HOF), 317 + 12, 'Hof von Osten nach Westen: innen 317 und zwei Mauern (Zurat 1)');
+  gleich(J.summe(J.KETTE_QUER), 312, 'Hof von Norden nach Süden: innen 312');
+  gleich(J.summe(J.KETTE_KAMMERN), 312, 'auch durch die Kammern gemessen sind es 312');
+  gleich(J.summe(J.KETTE_HAUS), 100, 'das Haus misst hundert Ellen (41:13)');
+  gleich(2 * J.summe(J.KETTE_TOR), 91, 'ein Tor mit seinen Zellen misst 91 (Zurat 21)');
+  gleich(J.HOF.aussen - J.HOF.west, 317, 'so steht es auch auf dem Blatt');
+  for (const art of ['raschi', 'malbim']) gleich(J.dreissig(art).length, 30, 'dreißig Kammern (40:17)');
+  gleich(
+    J.felder('malbim')[1].s1 - J.felder('malbim')[1].s0,
+    34,
+    'nach Malbim ist das Pflaster neben jedem Tor 34 lang (40:18)',
+  );
+  gleich(J.SECHZIG.length, 60, 'sechzig Säulen nach Malbim (40:14)');
+  gleich(J.TISCHE.length, 8, 'acht Tische am Nordtor (40:41)');
+  gleich(J.ALTAR.hoerner, 10, 'der Altar ist mit den Hörnern zehn hoch (43:13–15)');
+  gleich(J.STUFEN.innen * 0.5, J.HOCH.innen - J.HOCH.aussen, 'acht Stufen führen genau auf den inneren Hof');
+  const frei = [J.ORT.y + J.HOF.aussenAussen, J.ORT.x + J.HOF.aussenAussen, J.ORT.y - J.HOF.aussenAussen, J.ORT.x + J.HOF.westAussen],
+    [sued, ost, nord, west] = [M.HAUS.y + halb - frei[0], M.HAUS.x + halb - frei[1], frei[2] - M.HAUS.y + halb, frei[3] - M.HAUS.x + halb]; // prettier-ignore
+  pruefe(sued > ost && ost > nord && nord > west, `am meisten Platz im Süden, dann Osten, Norden, Westen (Middot 2:1): ${[sued, ost, nord, west].join(', ')}`); // prettier-ignore
+
+  const weg = (...p) =>
+      p.slice(1).reduce((s, q, i) => (s === 'an' ? gehe(...J.nachWelt(...p[i]), ...J.nachWelt(...q)) : s), 'an'),
+    quer = (t, ...q) => q.map(([s, v]) => J.aufBlatt(t, s, v));
+  for (const art of ['raschi', 'malbim'])
+    for (const schabbat of [false, true]) {
+      J.setzeLesart(art);
+      J.setzeSchabbat(schabbat);
+      const n = `${J.LESARTEN[art].name}${schabbat ? ' am Schabbat' : ''}: `;
+      for (const t of J.TORE) {
+        const r = weg(
+            ...quer(t, [0, 42], [0, t.id === 'innen-sued' ? -2 : -9]),
+            ...(t.hof === 'aussen' ? quer(t, [0, -20]) : []),
+          ),
+          zu = art === 'malbim' && (t.id === 'aussen-ost' || (t.id === 'innen-ost' && !schabbat));
+        pruefe(zu ? /^bei/.test(r) : r === 'an', `${n}${t.id} ist ${zu ? 'verschlossen' : 'offen'} (${r})`);
+        for (const v of [-1, 1])
+          pruefe(weg(...quer(t, [0, 9], [v * 37.5, 9])) === 'an', `${n}${t.id}: von Zelle zu Zelle (40:13)`);
+      }
+      const fest = [-1.1, 0, 1.1].map((q) => weg(...Array.from({ length: Math.ceil(J.FESTLANG / 2) }, (_, i) => J.aufFestweg(i * 2, q)))); // prettier-ignore
+      pruefe(
+        fest.every((r) => r === 'an'),
+        `${n}vom Nordtor zum Südtor durch den äußeren Hof (46:9): ${fest.join(' ')}`,
+      );
+      pruefe(
+        weg([0, 116], [0, 48], [36.5, 48], [36.5, 2], [41.5, 2]) === 'an',
+        n + 'bis zum Platz Israels vor dem Altar',
+      );
+      pruefe(/^bei/.test(weg([0, -36], [-40, -36])), n + 'zwischen Ulam und Altar geht niemand (Kelim 1:9)');
+      pruefe(/^bei/.test(weg([30, 0], [0, 0])), n + 'auf den Altar steigt niemand');
+      for (const e of J.ECKHOEFE) {
+        const x = e.tuer < 0 ? e.x0 : e.x1,
+          y = (e.y0 + e.y1) / 2;
+        pruefe(weg([x + e.tuer * 6, y], [x - e.tuer * 10, y]) === 'an', n + 'in den Küchenhof führt eine Tür (46:22)');
+      }
+      for (const m of [0, 50, 200].flatMap((t) => H.hofleute(t)))
+        if (!H.frei(m.x, m.y)) pruefe(false, `${n}jemand steht in der Wand: ${J.nachHaus(m.x, m.y).map(Math.round)}`);
+
+      if (schabbat) continue; // dieselben Bauten
+      // Der gebaute Boden liegt überall dort, wo man geht
+      const { stein, glatt } = HB.haus(art),
+        dreiecke = [stein, glatt].flatMap((g) => {
+          const p = g.attributes.position.array;
+          return Array.from({ length: p.length / 9 }, (_, i) => p.subarray(i * 9, i * 9 + 9));
+        });
+      for (const g of [stein, glatt]) pruefe(g.attributes.position.array.every(Number.isFinite) && g.attributes.normal.array.every(Number.isFinite), n + 'die Form ist heil'); // prettier-ignore
+      const liegend = dreiecke.filter((p) => abs(p[1] - p[4]) < 0.01 && abs(p[1] - p[7]) < 0.01),
+        boden = (x, y, h) => {
+          let b = -Infinity;
+          for (const p of liegend) {
+            if (p[1] > h + 2.5 || p[1] < b) continue;
+            const [a, c, d] = [[0, 3], [3, 6], [6, 0]].map(([i, k]) => (p[k] - p[i]) * (y - p[i + 2]) - (p[k + 2] - p[i + 2]) * (x - p[i])); // prettier-ignore
+            if ((a >= 0 && c >= 0 && d >= 0) || (a <= 0 && c <= 0 && d <= 0)) b = p[1];
+          }
+          return b;
+        };
+      let [stellen, falsch] = [0, []];
+      for (let x = -160; x < 185; x += 4.7)
+        for (let y = -178; y < 180; y += 4.9) {
+          if (J.versperrt(x, y) || J.bodenhoehe(x, y) === null) continue;
+          const [a, b] = J.nachWelt(x, y),
+            h = H.stand(a, b);
+          stellen++;
+          if (abs(boden(a, b, h) - h) > 0.15) falsch.push([x, y, h - H.GIPFEL, boden(a, b, h) - H.GIPFEL].map((v) => v.toFixed(1)).join(' ')); // prettier-ignore
+        }
+      pruefe(
+        stellen > 1500 && !falsch.length,
+        `${n}der Boden ist da, wo man geht (${stellen} Stellen; ${falsch.slice(0, 3).join(' | ')})`,
+      );
+
+      // Der Kohen steht im Osten und blickt über die niedrige Mauer hinweg zum Eingang (Middot 2:4)
+      const ay = ST.h + 3.7,
+        ax = ST.x0 + 128,
+        ebene = J.ORT.y + 0.4,
+        [zielx] = J.nachWelt(-50, 0),
+        sieht = (h1) =>
+          ay + ((H.GIPFEL + h1 - ay) * (M.HAUS.x + halb + 6 - ax)) / (zielx - ax) > H.GIPFEL + 16.5 && // über dem Osttor des Berges
+          !dreiecke.some((p) => {
+            const s = [];
+            for (let j = 0; j < 3; j++) {
+              const [a, b] = [j * 3, ((j + 1) % 3) * 3],
+                [u, v] = [p[a + 2] - ebene, p[b + 2] - ebene];
+              if (u < 0 !== v < 0) s.push([0, 1].map((q) => p[a + q] + ((p[b + q] - p[a + q]) * u) / (u - v)));
+            }
+            if (s.length < 2) return false;
+            const f = ([x, h]) => h - (ay + ((H.GIPFEL + h1 - ay) * (x - ax)) / (zielx - ax)),
+              [c, d] = s.map(f);
+            if (c < 0 === d < 0) return false;
+            const x = s[0][0] + ((s[1][0] - s[0][0]) * c) / (c - d);
+            return x > zielx + 0.6 && x < ax;
+          });
+      const blick = [20, 30, 40, 50].map(sieht);
+      pruefe(
+        art === 'raschi' ? blick.every(Boolean) : blick[2] && blick[3],
+        `${n}vom Ölberg sieht man den Eingang des Ulam (${blick})`,
+      );
+    }
+  J.setzeLesart('raschi');
+  J.setzeSchabbat(false);
+}
 let [zug, daneben] = [0, 0];
 for (let t = 0; t < 900; t += 7) {
   const z = H.kuhzug(t);
@@ -1157,7 +1276,15 @@ if (process.env.NUR !== 'rechnen') {
       await menue(4, 'Schabbat');
       await p.keyboard.press('Escape');
       // Die Hebe: jeder neue Ort öffnet sich, unterwegs sind Pilger, Bahn und der Zug mit der Kuh
-      for (const [ort, soll] of Object.entries({ schiloach: 30, uebergang: 3, oelberg: 10, levi: 0 })) {
+      for (const [ort, soll] of Object.entries({
+        schiloach: 30,
+        uebergang: 3,
+        oelberg: 10,
+        levi: 0,
+        hoftor: 10,
+
+        innenhof: 10,
+      })) {
         const { name, fuss } = BLICKE.find((q) => q.id === ort);
         await menue(2, name);
         const z = await probe(40);
@@ -1167,36 +1294,34 @@ if (process.env.NUR !== 'rechnen') {
         const da = (await p.textContent('.kj-titel')) === 'Zu Fuß: ' + name;
         pruefe(hypot(g[0] - fuss.x, g[1] - fuss.y) < 1 && da && (await passt()), `${n}${name}: zu Fuß dort`);
       }
-      // Middot 2:4 am fertigen Bau: Vom Holzstoß aus geht der Blick über Mauer und Höfe in den Eingang
-      const sicht = await p.evaluate(async () => {
-        const [B, Q] = await Promise.all([import('/src/kuenftig/bauten.js'), import('/src/kuenftig/hebe.js')]),
-          V = Q.VERSATZ.haus,
-          [ax, ah, ay] = [Q.STAETTE.x0 + 128, Q.STAETTE.h + 3.7, Q.ACHSE],
-          frei = (h1) => {
-            const [bx, bh] = [V.x + 100, V.h + h1];
-            for (const k of ['haus', 'bergmauer']) {
-              const p = B[k]().attributes.position.array;
-              for (let i = 0; i < p.length; i += 9) {
-                // Schnitt der Sehlinie (in der Ebene y = ay) mit jedem Dreieck
-                const s = [];
-                for (let j = 0; j < 3; j++) {
-                  const [a, b] = [i + j * 3, i + ((j + 1) % 3) * 3],
-                    [u, v] = [p[a + 2] - ay, p[b + 2] - ay];
-                  if (u < 0 !== v < 0) s.push([0, 1].map((q) => p[a + q] + ((p[b + q] - p[a + q]) * u) / (u - v)));
-                }
-                if (s.length < 2) continue;
-                const f = ([x, h]) => h - (ah + ((bh - ah) * (x - ax)) / (bx - ax)),
-                  [c, d] = s.map(f);
-                if (c < 0 === d < 0) continue;
-                const x = s[0][0] + ((s[1][0] - s[0][0]) * c) / (c - d);
-                if (x > bx && x < ax) return false;
-              }
-            }
-            return true;
-          };
-        return [20, 50, 55, 60].map(frei);
-      });
-      pruefe(!sicht[0] && sicht.slice(1).every(Boolean), n + 'vom Ölberg sieht man den Eingang des Heichal, über die niedrige Mauer hinweg'); // prettier-ignore
+      // Zwei Lesarten derselben Höfe: Der Schalter baut um, und der Text folgt
+      {
+        const schalter = async (text) => {
+            await menue(4, text);
+            await p.keyboard.press('Escape'); // die Schalter lassen das Menü offen
+          },
+          hof = () =>
+            p.evaluate(async () => {
+              const [Q, { kuenftig }] = await Promise.all([import('/src/kuenftig/jecheskel.js'), import('/src/oberflaechen/kuenftig/index.js')]); // prettier-ignore
+              return { art: Q.welcheLesart(), zu: Q.TORE.filter((t) => Q.torZu(t.id)).map((t) => t.id).join(), ...kuenftig.szene.hoefe() }; // prettier-ignore
+            });
+        await menue(2, 'Die Tore der Höfe');
+        await probe(40);
+        const eins = await hof();
+        pruefe(eins.art === 'raschi' && !eins.zu && /fünfzig Ellen hoch/.test(await p.textContent('.kj-karte')), n + 'zuerst stehen die Höfe nach Raschi, alle Tore offen'); // prettier-ignore
+        await schalter('Höfe nach Malbim');
+        await probe(40);
+        const zwei = await hof();
+        pruefe(zwei.art === 'malbim' && zwei.zu === 'aussen-ost,innen-ost' && zwei.ecken !== eins.ecken && /sechzig Säulen/.test(await p.textContent('.kj-karte')), `${n}nach Malbim sind die Osttore zu (${zwei.zu})`); // prettier-ignore
+        await schalter('Schabbat');
+        await probe(40);
+        pruefe((await hof()).zu === 'aussen-ost', n + 'am Schabbat öffnet sich das innere Osttor (46:1)');
+        await schalter('Schabbat');
+        await schalter('Höfe nach Raschi');
+        await probe(40);
+        const drei = await hof();
+        pruefe(!drei.zu && drei.ecken === eins.ecken && drei.netze === 2, n + 'und zurück, ohne dass etwas doppelt steht'); // prettier-ignore
+      }
       const uhr = () => p.evaluate(async () => (await import('/src/simulation/engine.js')).elapsed);
       const vorher = await uhr();
       await p.waitForTimeout(600);
