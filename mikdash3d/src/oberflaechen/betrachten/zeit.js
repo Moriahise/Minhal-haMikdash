@@ -20,14 +20,15 @@ function eintrag(text, zusatz, wahl, klasse = '') {
   return k;
 }
 
-function baue(el) {
+const ZWEITER = { naechster: zeigeNaechsten, jetzt: () => (jetztInJerusalem(), zeigeSofort()) };
+function baue(el, tu) {
   const uhr = neu('span', 'bt-grossuhr'),
     lage = neu('span', 'bt-zeitlage'),
     pause = neu('button', 'bt-rundknopf', zeichen('pause'), zeichen('weiter')),
     regler = neu('input', 'bt-regler bt-tagregler'),
     stufen = neu('div', 'bt-stufen'),
-    weiter = eintrag('Zum nächsten Dienst', '', () => (schliesseAlle(), zeigeNaechsten()), 'ob-handlung'),
-    jetzt = eintrag('Jetzt in Jerusalem', '', () => (jetztInJerusalem(), zeigeSofort(), zeige()), 'ob-handlung');
+    weiter = eintrag('Zum nächsten Dienst', '', () => (schliesseAlle(), tu.naechster()), 'ob-handlung'),
+    jetzt = eintrag('Jetzt in Jerusalem', '', () => (tu.jetzt(), zeige()), 'ob-handlung');
   Object.assign(regler, { type: 'range', min: 0, max: 1439 });
   regler.setAttribute('aria-label', 'Uhrzeit');
   regler.oninput = () => (stelleUhr(regler.value), zeige());
@@ -93,8 +94,8 @@ function baue(el) {
   zeige();
   return zeige;
 }
-export function zeitmenue(knopf) {
-  const m = erzeugeMenue({ knopf, titel: 'Zeit', inhalt: (el) => baue(el) });
+export function zeitmenue(knopf, tu = ZWEITER) {
+  const m = erzeugeMenue({ knopf, titel: 'Zeit', inhalt: (el) => baue(el, tu) });
   menuefeld(knopf).classList.add('bt-zeitfeld');
   return m;
 }

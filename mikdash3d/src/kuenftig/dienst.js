@@ -11,6 +11,8 @@ const { PI, sin, cos, atan2, hypot, max, min } = Math,
   oben = hi + ALTAR.hoch;
 /** So hoch sind die Augen über den Füßen (reise.js) */
 export const AUGE = 3.5;
+/** So steil sieht man höchstens hinab, im Bogenmaß: genug für das, was vor den eigenen Füßen geschieht */
+export const TIEF = 1.32;
 const WASCHEN = LISCHKOT.find((l) => l.id === 'waschen');
 
 // ---------- Wo die Zeichnungen der Mischna hier liegen ----------
@@ -22,6 +24,8 @@ const ZONE = {
   feuer: [-150, -76.5, oben - 24.833],
   /** Der Jesod ist hier zwei Ellen hoch (43:14), dort fünf Handbreit */
   rest: [-149, -76.5, hi + ALTAR.jesod - 16.833],
+  /** So hoch hält man das Becken, aus dem man darauf gießt */
+  guss: [-149, -76.5, hi + 0.7 - 16],
   /** Der Platz der Schechita: beim Tamid am Morgen nordwestlich des Altars (Tamid 4:1), hier neben den Tischen am Nordtor (40:39–41) */
   schechita: [-141.7, -76, hi - 16],
   haken: [-141, -41.7, hi - 16],
@@ -64,7 +68,7 @@ const zurueck = (w) => [...w].reverse();
 // prettier-ignore
 const ORTE = [
   { id: 'kleider', hier: [-96.2, -93], w: -90, neigung: -0.45, dauer: 6, zone: 'kijor' },
-  { id: 'kijor', hier: [KIJOR[0], KIJOR[1] + 3], w: 0, neigung: -1.1, dauer: 8, zone: 'kijor',
+  { id: 'kijor', hier: [KIJOR[0], KIJOR[1] + 3.6], w: 0, neigung: -0.88, dauer: 8, zone: 'kijor',
     hin: [[-90, -88], [-90, -84], [-90, -64.2], [-90, -56, hi], [-90, -47], [-64, -51.5], [-59, -52.5], [-49.5, -52.5], [-49.5, -45.6], [-31, -24], [-31, 13], [-28, 16]] },
   { id: 'holz', hier: [1.9, -3.4], schau: [156, 73, 27], dauer: 8, zone: 'feuer',
     hin: [[-22, 19], [-18.5, 44], [-6, 47.3], ...P.hinauf, [1, 2]] },
@@ -86,7 +90,7 @@ const ORTE = [
     hin: [[-5, -36], [18.3, -36.5]] },
   { id: 'suedwest', hier: [130.7, 94.8], schau: [134.6, 90.8, 18.8], dauer: 4.2, clip: 'Throw', haelt: ['misrak', 'blut'], zone: 'boden',
     hin: [[18.3, -19.5], [-19, -19.5]] },
-  { id: 'rest', hier: [133.5, 94.6], schau: [133.6, 91.8, 17.4], dauer: 5.4, clip: 'Pour', haelt: ['misrak', 'blut'], danach: 'misrak', zone: 'rest' },
+  { id: 'rest', hier: [132.35, 94.9], schau: [133.24, 92.1, 17.3], dauer: 5.4, clip: 'Pour', haelt: ['misrak', 'blut'], danach: 'misrak', zone: 'guss' },
   { id: 'zwei-lampen', hier: [-98.9, 5, hu + 0.9], schau: [76, 75, 25], dauer: 14, zone: 'menora', geraet: 'oelkrug', haelt: 'gefaess', danach: null, ab: 0.4,
     hin: [[-19, 17], [-21, 2], ...P.hinein, [-89, 2.5], [-95, 5], [-97.7, 5]] },
   { id: 'hafschata', hier: [135.9, 12.2], schau: [137, 10.5, 18.1], dauer: 12, zone: 'haken',
@@ -135,7 +139,7 @@ export const SCHRITTE = ORTE.map((o, nr) => {
     steht: [x, y, h],
     w: ziel ? atan2(ziel[0] - x, y - ziel[1]) : ((o.w ?? 0) * PI) / 180,
     neigung: ziel
-      ? max(o.steil ?? -1.05, atan2(ziel[2] - h - AUGE, hypot(ziel[0] - x, ziel[1] - y)))
+      ? max(o.steil ?? -TIEF, atan2(ziel[2] - h - AUGE, hypot(ziel[0] - x, ziel[1] - y)))
       : (o.neigung ?? 0),
     ziel,
     zug: (o.hin ?? []).map(mitHoehe),

@@ -40,9 +40,10 @@ function knopf(klasse, name, ...inhalt) {
   if (name) k.setAttribute('aria-label', name);
   return k;
 }
-function baueLeiste() {
+/** Die Leiste mit Ansicht, Ort, Dienst, Zeit, Musik und »Mehr«; auch für »Erleben« im dritten Tempel (../erleben3) */
+export function baueLeiste(name, zurueckGehen) {
   const siegel = neu('span', 'bt-siegel', 'מ'),
-    ansicht = knopf('ob-pfeil', '', eigen.name),
+    ansicht = knopf('ob-pfeil', '', name),
     ort = knopf('ob-pfeil bt-ort', '', neu('span', 'bt-wort')),
     dienst = knopf('ob-pfeil bt-dienst', '', neu('span', 'bt-wort')),
     zeit = knopf('ob-pfeil bt-zeit', 'Zeit'),
@@ -52,7 +53,7 @@ function baueLeiste() {
   siegel.setAttribute('aria-hidden', 'true');
   siegel.lang = 'he';
   zeit.append(zeichen('pause'), neu('span', 'bt-uhr', neu('b'), neu('span', 'bt-sekunden')), neu('span', 'bt-stufe'));
-  zurueck.onclick = () => (geheZurueck(), zeige());
+  zurueck.onclick = zurueckGehen;
   const oben = neu('div', 'bt-leiste'),
     unten = neu('div', 'bt-fuss ob-fussleiste'),
     links = neu('div', 'bt-links'),
@@ -77,13 +78,13 @@ function baueLeiste() {
 }
 
 /** Einmal beim ersten Besuch; verschwindet mit dem ersten Griff ins Bild. */
-function baueHinweis(eltern) {
+export function baueHinweis(eltern, hinweis) {
   try {
-    if (localStorage.getItem(eigen.hinweis.speicher)) return null;
+    if (localStorage.getItem(hinweis.speicher)) return null;
   } catch {
     return null; // Ohne Speicher käme der Hinweis bei jedem Öffnen wieder.
   }
-  const { speicher, maus, finger } = eigen.hinweis,
+  const { speicher, maus, finger } = hinweis,
     h = neu('button', 'bt-hinweis', GROB.matches ? finger : maus),
     // Nur das Bild selbst zählt, bei »Erleben« die Grifffläche darüber; Tasten überall außer in Bedienelementen.
     griff = (e) => {
@@ -210,7 +211,7 @@ function start(ansicht) {
   document.body.append(meldung);
   if (schirm) schirm.content = `${vorher.schirm}, viewport-fit=cover`; // bis unter Kerbe und Wischbalken
   const el = neu('div', 'bt'),
-    leiste = baueLeiste();
+    leiste = baueLeiste(eigen.name, () => (geheZurueck(), zeige()));
   el.append(leiste.oben);
   // Vorn, damit Tab hier beginnt. Die Fußleiste steht für sich, denn sie bleibt über einem offenen Menü sichtbar.
   document.body.prepend(el, leiste.unten);
@@ -225,7 +226,7 @@ function start(ansicht) {
     ];
   teile = { zweites: 'dienst', el, leiste, menues, musik, vorher, wurzel, schirm };
   teile.karte = baueKarte(el, eigen.karteZu?.());
-  teile.hinweis = baueHinweis(el);
+  teile.hinweis = baueHinweis(el, eigen.hinweis);
   view.randtexte = false;
   eigen.beginne?.(el);
   // Die Messseite fährt überall dieselbe Strecke.

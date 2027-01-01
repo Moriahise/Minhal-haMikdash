@@ -90,7 +90,7 @@ jobs:
       fail-fast: false
       matrix:
         # name@teile führt nur diese Teile aus (NUR); »kuenftig« läuft geteilt, am Stück dauert es länger als dreißig Minuten
-        pruefung: ["rahmen menue erklaerung ort leistung geraete", "betrachten gemeinsam", "blaetter dreizeiten kuenftig@rute,saal,azara", "kuenftig@stadt", "kuenftig@dienst", "kuenftig@brote", "kuenftig@opfer-pc,opfer-gang,opfer-1", "kuenftig@opfer-2,opfer-3,opfer-4", "kuenftig@opfer-5,opfer-6,opfer-7", "kuenftig@opfer-8,opfer-9,opfer-10", "kuenftig@staedte", "kuenftig@strom,reise,bahn,wege", erleben, themen, ablauf@stufen]
+        pruefung: ["rahmen menue erklaerung ort leistung geraete", "betrachten gemeinsam", "blaetter dreizeiten kuenftig@rute,saal,azara", "kuenftig@stadt", "kuenftig@dienst", "kuenftig@brote", "kuenftig@opfer-pc,opfer-gang,opfer-1", "kuenftig@opfer-2,opfer-3,opfer-4", "kuenftig@opfer-5,opfer-6,opfer-7", "kuenftig@opfer-8,opfer-9,opfer-10", "kuenftig@staedte", "kuenftig@strom,reise,bahn,wege", erleben, "erleben3", themen, ablauf@stufen]
     defaults:
       run:
         working-directory: mikdash3d

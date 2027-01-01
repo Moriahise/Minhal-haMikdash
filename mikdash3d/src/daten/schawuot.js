@@ -409,6 +409,7 @@ export const SCHTE_HALECHEM = {
       vor: 5,
       dauer: 6,
       schau: TISCH,
+      neige: -0.75, // auch im Gehen auf das, was man trägt
       text: 'Von jedem Lamm hat man Brust und Schenkel gebracht. Sie liegen neben den Broten.',
       tat: 'Von unten anheben',
       dabei: 'So nimmst du alles zusammen. Auch einzeln geschwungen wäre die Pflicht erfüllt.',

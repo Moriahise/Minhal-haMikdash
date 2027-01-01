@@ -125,7 +125,10 @@ let lesart = 'raschi',
 export const setzeLesart = (neu) => (lesart = LESARTEN[neu] ? neu : 'raschi');
 export const setzeSchabbat = (ja) => (schabbat = !!ja);
 export const welcheLesart = () => lesart;
-export const torZu = (id) => LESARTEN[lesart].zu(id, schabbat);
+/** Beim Pessach schließt man die Tore, sobald die Gruppe im Hof steht (Pessachim 5:5); sonst gilt die Lesart */
+let gruppeDrin = false;
+export const setzeGruppeDrin = (ja) => (gruppeDrin = !!ja);
+export const torZu = (id) => (gruppeDrin && id.startsWith('innen')) || LESARTEN[lesart].zu(id, schabbat);
 /** Das Tor, dessen Flügel gerade jemand bewegt (eigenbau.js): hausbau.js lässt sie dort weg */
 let vonHand = null;
 export const setzeVonHand = (id) => (vonHand = id);
@@ -246,6 +249,11 @@ export const TISCHE = [-1, 1].flatMap((s) => [
 export const STEINTISCHE = [12, 14.6, 17.2, 19.8].map((x) => [x, -42.4]);
 /** Acht niedrige Säulen mit Haken im Norden (40:43 nach Raschi; Middot 3:5) */
 export const HAKEN = [-1, 1].flatMap((q) => [-12, -4, 4, 12].map((x) => [x, -29 + q * 3.4]));
+/** Mitte der zwei Löcher auf dem Jesod, »wie zwei feine Nasenlöcher«: Durch sie laufen Blut und Wein hinab (Middot 3:2) */
+export const LOECHER = [
+  [-ALTAR.halb + 0.24, ALTAR.halb - 0.62],
+  [-ALTAR.halb + 0.24, ALTAR.halb - 0.25],
+];
 export const KIJOR = [-26, 12]; // zwischen Ulam und Altar, nach Süden gerückt (Middot 3:6; Zurat 45)
 // ---------- Das Innere (41:1–42:14; 46:19–20) ----------
 /** Heichal und was davor und dahinter liegt; x0 = Westen */
@@ -369,6 +377,7 @@ export function eckwaende(e) {
 }
 /** Herdreihe an der Hofmauer (46:23) */
 export const herd = (e) => (e.y0 < 0 ? [e.x0 + 4, e.x1 - 4, e.y0, e.y0 + 3] : [e.x0 + 4, e.x1 - 4, e.y1 - 3, e.y1]);
+let lernend = false;
 function baueHindernisse(art) {
   const L = LESARTEN[art],
     aus = [],
@@ -398,8 +407,23 @@ function baueHindernisse(art) {
     for (const w of eckwaende(e)) r(...w);
     r(...herd(e));
   }
+  if (lernend) {
+    // Wer lernt, geht bis in den Heichal: Wände und Gerät stehen, der Kodesch HaKodaschim bleibt zu (Joma 5:1; Kelim 1:9)
+    const { ulam, tor, heichal, tisch, menora, rauchaltar: R } = INNEN;
+    r(-150, heichal.x0, -55, 55, 'dienst');
+    for (const s of [-1, 1]) {
+      r(heichal.x0, heichal.x1, s * heichal.halb, s * 55, 'dienst');
+      r(heichal.x1, ulam.x0, s * tor.halb, s * 55, 'dienst');
+      r(ulam.x0, ulam.x1, s * ulam.halb, s * 55, 'dienst');
+      r(ulam.x1, -50, s * BAU.tor, s * 55, 'dienst');
+    }
+    r(tisch.x - 1, tisch.x + 1, tisch.y - 0.6, tisch.y + 0.6);
+    r(menora.x - 0.9, menora.x + 0.9, menora.y - 1.4, menora.y + 1.4);
+    r(R.x - R.halb, R.x + R.halb, R.y - R.halb, R.y + R.halb);
+    r(KIJOR[0] - 2.2, KIJOR[0] + 2.2, KIJOR[1] - 2.2, KIJOR[1] + 2.2);
+  }
   // Haus, Ulam, der Platz der zwanzig Ellen und der Hof westlich des Altars: nur für den Dienst (Kelim 1:9)
-  r(-150, -ALTAR.halb, -55, 55, 'dienst');
+  else r(-150, -ALTAR.halb, -55, 55, 'dienst');
   r(-ALTAR.halb, ALTAR.halb, -ALTAR.halb, ALTAR.halb, 'altar');
   r(-ALTAR.rampe.halb, ALTAR.rampe.halb, 0, ALTAR.rampe.y1, 'altar');
   for (const k of KLEINE_RAMPEN) r(k.x0, k.x1, k.y0, k.y1, 'altar');
@@ -418,7 +442,9 @@ function baueHindernisse(art) {
   return aus;
 }
 const hindernisse = {};
-export const hindernisseVon = (art) => (hindernisse[art] ??= baueHindernisse(art));
+/** In der Ansicht »Erleben« geht man auch dorthin, wo sonst nur steht, wer dient */
+export const setzeLernend = (ja) => (lernend = !!ja);
+export const hindernisseVon = (art) => (hindernisse[art + lernend] ??= baueHindernisse(art));
 /** Bis hierhin reicht der Bau mit seinen Stufen */
 export const RAHMEN = { x0: WEST - WAND - 2, x1: 190, y0: -182, y1: 182 };
 const imRahmen = (x, y) => x > RAHMEN.x0 && x < RAHMEN.x1 && y > RAHMEN.y0 && y < RAHMEN.y1;

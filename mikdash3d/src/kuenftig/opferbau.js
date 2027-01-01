@@ -15,14 +15,14 @@ import { baueFeld } from '../mikdash/feld.js';
 import { zeigeGeraete } from '../mikdash/geraete.js';
 import { zeichneHaende } from '../mikdash/haende.js';
 import { HOEHE, LEITER, LEUCHTER, SCHALEN, leiterwinkel, standhoehe } from '../mikdash/masse.js';
-import { BRONZE, F as FARBE, GOLDM, HOLZ, MARMOR, SILBER } from '../mikdash/stoffe.js';
+import { F as FARBE, GOLDM, HOLZ, MARMOR, SILBER } from '../mikdash/stoffe.js';
 import { AUGE as PLATZ } from '../mikdash/szene.js';
 import { baueTageslauf } from '../mikdash/tageslauf.js';
 import { holzstoss, schattenfleck, spiegel } from './dienstbau.js';
-import { AUGE, MAARACHA, erzeugeDienst } from './dienst.js';
+import { AUGE, MAARACHA, TIEF, erzeugeDienst } from './dienst.js';
 import { eigenesBild, gebaerde } from './eigenbau.js';
-import { ALTAR, HOCH, INNEN, KIJOR, setzeVonHand, versperrt } from './jecheskel.js';
-import { WEIT, drehung, opferdienst, ortFuer, rueck, rueckwaerts, stelle, ortJetzt } from './opfer.js';
+import { ALTAR, HOCH, INNEN, setzeGruppeDrin, setzeVonHand, versperrt } from './jecheskel.js';
+import { WEIT, aufJesod, blickpunkt, drehung, hub, imStrahl, opferdienst, ortFuer, rueck, rueckwaerts, stelle, ortJetzt } from './opfer.js'; // prettier-ignore
 
 const { PI, sin, cos, atan2, min, max, hypot, abs } = Math,
   { innen: hi, ulam: hu } = HOCH,
@@ -39,6 +39,8 @@ const TIERE = {
   sheep: ['schaf', '#efe6d2'],
   bikkurim: ['rind_bikkurim', '#8d6a48'],
 };
+/** Bei diesen Schritten des Pessach steht die Gruppe im Hof, und seine Tore sind geschlossen */
+const TOREZU = { 'pessach-reihe': (nr) => nr >= 1 && nr <= 7, 'pessach-jisrael': (nr) => nr >= 1 && nr <= 4 };
 const INSTRUMENTE = ['kinor', 'kinor', 'nevel', 'kinor', 'kinor', 'nevel', 'kinor', 'kinor', 'kinor', 'nevel', 'kinor', 'kinor']; // prettier-ignore
 
 export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
@@ -83,11 +85,6 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
     tisch(m, -13.5, 36.5, hi, 4, 2, 2, FARBE.silber, SILBER);
     tisch(m, -61, -5, hu, 3, 1.6, 2, FARBE.marmor, MARMOR);
     tisch(m, -61, 8, hu, 3, 1.6, 2, FARBE.gold, GOLDM);
-    // Zwölf Hähne (Joma 3:10)
-    for (let i = 0; i < 12; i++) {
-      const a = ((i + 0.5) * PI) / 6;
-      m.beam([KIJOR[0] + sin(a) * 1.5, hi + 2.3, KIJOR[1] + cos(a) * 1.5], [KIJOR[0] + sin(a) * 2, hi + 2.16, KIJOR[1] + cos(a) * 2], 0.07, '#b98a4a', 8, BRONZE); // prettier-ignore
-    }
     // Zwei silberne Schalen am südwestlichen Horn, westlich das Wasser, östlich der Wein (Sukka 4:9)
     for (const { x, y } of [SCHALEN.wasser, SCHALEN.wein]) {
       const [a, b, h] = [x - 149, y - 76.5, oben];
@@ -190,12 +187,20 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
       const o = ortFuer(L.ort, L.ich, x, y, h);
       if (!o) continue;
       const w = drehung(o),
+        liegt = o.fern ? null : aufJesod(x, y, h),
+        strahl = o.strahl && imStrahl(L.ich, x, y, h) !== null ? o.strahl : null,
         [c, s] = [cos(w), sin(w)];
       for (let j = i; j < i + 30; j += 10) {
         const p = rueck(o, v[j], v[j + 2], v[j + 1]);
         aus[k] = p[0] - bx;
-        aus[k + 1] = p[2] - bh;
+        aus[k + 1] = (liegt === null ? p[2] + hub(o, v[j], v[j + 2], v[j + 1]) : liegt + v[j + 1] - h) - bh;
         aus[k + 2] = p[1] - by;
+        if (strahl) {
+          const t = imStrahl(L.ich, v[j], v[j + 2], v[j + 1]) ?? 0;
+          aus[k + 1] = strahl[0] + (strahl[1] - strahl[0]) * t - bh;
+          aus[k + 2] += 0.3 * t;
+          aus[k] -= 0.1;
+        }
         aus[k + 3] = v[j + 3] * c + v[j + 5] * s;
         aus[k + 4] = v[j + 4];
         aus[k + 5] = v[j + 5] * c - v[j + 3] * s;
@@ -216,7 +221,7 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
     if ((ort.zug || d.schritt.eigen) && stand) return { x: stand.x, y: stand.y, z: stand.z };
     if (!stand || !tut || !stand.geht) {
       // Am Platz steht man so nah, wie es die Handlung braucht
-      if (!stand || roh.platz || roh.nah || !tut) return { x: platz[0], y: platz[1], z: platz[2] };
+      if (!stand || roh.platz || ort.platz || roh.nah || !tut) return { x: platz[0], y: platz[1], z: platz[2] };
     }
     return { x: stand.x, y: stand.y, z: stand.z };
   }
@@ -252,16 +257,17 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
   const bau = {
     gruppe,
     get art() {
-      return 'opfer-' + O.id;
+      return art;
     },
     get dienst() {
       return d;
     },
-    /** Einen anderen Dienst aufschlagen: »opfer-<Kennung>« */
+    /** Einen anderen Dienst aufschlagen: »opfer-<Kennung>«, an einem bestimmten Tag »opfer-<Kennung>@<Tag>« */
     waehle(name) {
-      const id = name.slice(6);
-      if (O?.id === id) return;
-      O = opferdienst(id);
+      if (O && art === name) return;
+      art = name;
+      const [id, tag] = name.slice(6).split('@');
+      O = opferdienst(id, tag);
       d = erzeugeDienst(O.schritte);
       letzte = folge = letzterOrt = null;
       if (gruppe.visible) setzeVonHand(id === 'torhueter' ? 'innen-ost' : null);
@@ -273,6 +279,7 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
     set an(ja) {
       gruppe.visible = !!ja;
       setzeVonHand(ja && O?.id === 'torhueter' ? 'innen-ost' : null);
+      if (!ja) setzeGruppeDrin(false);
       welt.environment = ja ? umwelt.texture : null;
       welt.environmentIntensity = 0.55;
     },
@@ -285,8 +292,8 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
       folge = null;
       if (ruhig && d.z.phase === 'tut') Object.assign(d.z, { phase: 'getan', s: d.schritt.dauer + 2 });
     },
-    /** Wer bei einer Handlung geht, geht mit: stellt geher dorthin, wo der Dienende im Tageslauf ist */
-    folge(geher, gang) {
+    /** Wer bei einer Handlung geht, geht mit: stellt geher dorthin, wo der Dienende im Tageslauf ist; gleich = ohne Übergang */
+    folge(geher, gang, gleich = ruhig) {
       const { z, schritt: s } = d;
       if (gang || z.phase !== 'tut' || geher.fest == null) return;
       const L = (letzte = { ...rechne(false), fuer: z.s }),
@@ -294,14 +301,15 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
         [x, y, h] = s.eigen ? rueck(L.ort, p.x, p.y, p.z) : stelle(L.ort, p.x, p.y, p.z),
         { roh } = s,
         geht = L.stand?.geht,
-        blickt = roh.dann && z.s > roh.dann.ab ? roh.dann.schau : (L.ort.blick ?? roh.blick ?? roh.schau),
+        dann = L.ort.dann ?? roh.dann,
+        blickt = dann && z.s > dann.ab ? dann.schau : (L.ort.blick ?? roh.blick ?? roh.schau),
         // Im Gehen sieht man, wohin man geht, sonst auf das, was man tut
-        ziel = blickt && (!geht || roh.blickt) ? rueck(L.ort, ...blickt) : null,
+        ziel = blickt && (!geht || roh.blickt || L.ort.dann) ? blickpunkt(L.ort, ...blickt) : null,
         w = ziel ? atan2(ziel[0] - x, y - ziel[1]) : PI - (L.stand?.d ?? 0) - drehung(L.ort),
-        neigung = roh.neige ?? (ziel ? max(-1.2, min(0.6, atan2(ziel[2] - h - AUGE, hypot(ziel[0] - x, ziel[1] - y)))) : -0.06); // prettier-ignore
+        neigung = roh.neige ?? (ziel ? max(-TIEF, min(0.6, atan2(ziel[2] - h - AUGE, hypot(ziel[0] - x, ziel[1] - y)))) : -0.06); // prettier-ignore
       folge ??= { w: geher.w, neigung: geher.neigung };
       // Nur die Änderung der Richtung kommt dazu: Wer sich selbst umsieht, behält seinen Blick
-      const k = 0.12,
+      const k = gleich ? 1 : 0.12,
         dw = atan2(sin(w - folge.w), cos(w - folge.w)) * k,
         dn = (neigung - folge.neigung) * k;
       folge.w += dw;
@@ -321,6 +329,7 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
       const s = d.schritt,
         L = letzte?.fuer === d.z.s && d.z.phase === 'tut' && !gang ? letzte : rechne(gang);
       letzte = L;
+      setzeGruppeDrin(TOREZU[O.id]?.(s.nr));
       if (L.ort !== letzterOrt) stelleAuf((letzterOrt = L.ort));
       const p = ich(L);
       L.ich = [p.x, p.y];

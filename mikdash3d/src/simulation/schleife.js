@@ -39,6 +39,8 @@ function frame(ms) {
     return;
   }
   setElapsed(elapsed + dt);
+  // Wer im dritten Tempel zu Fuß ist, hat dieselbe Uhr und denselben Kalender, aber ein eigenes Bild.
+  const eigenesBild = document.body.dataset.oberflaeche === 'kuenftig-erleben';
   // Echtzeit und Ruhig folgen der Geräteuhr und warten deshalb auch nicht auf das Lied.
   if (!stelleNachUhr() && sim.running) {
     let stunden = (dt * 24) / sim.speed;
@@ -47,13 +49,15 @@ function frame(ms) {
       stunden = Math.min(stunden, (events[activeIndex() + 1]?.h ?? 24) - sim.h - 0.002);
     if (stunden > 0) advance(stunden);
   }
-  roomTick();
-  tickRoomAnimation(dt);
+  if (!eigenesBild) {
+    roomTick();
+    tickRoomAnimation(dt);
+  }
   if (ms - lastSave > 5000) {
     save();
     setLastSave(ms);
   }
-  draw(dt);
+  if (!eigenesBild) draw(dt);
   if (ms - lastRefresh > 200) {
     refresh();
     updateMotionPanel();

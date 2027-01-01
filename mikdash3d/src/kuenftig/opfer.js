@@ -4,17 +4,17 @@
 // Der Tageslauf rechnet in den Maßen der Mischna (Middot). Ein Ort verschiebt alles, was um einen herum geschieht, im Ganzen: So
 // bleiben Hände, Gerät, Tier und Helfer beieinander. Altar und Rampe messen in beiden Häusern 32 und 32 Ellen, darum liegt der
 // Hof um den Altar hier genau wie dort. Was im Tageslauf weiter weg geschieht, wird weggelassen.
-import { MITDIENEN } from '../daten/mitdienen.js';
+import { DIENST, naechsterTag } from '../daten/mitdienen.js';
 import { erzeugeTamid } from '../kern/rollen/tamid.js';
 import { standVon } from '../mikdash/begleiten.js';
 import { FELD } from '../mikdash/feld.js';
 import { LEUCHTER, standhoehe, talboden } from '../mikdash/masse.js';
 import { tagesplan } from '../simulation/kalender.js';
 import { schedule } from '../simulation/tagesablauf.js';
-import { AUGE, aufZug, hoeheBei } from './dienst.js';
+import { AUGE, TIEF, aufZug, hoeheBei } from './dienst.js';
 import { EIGENE, dauerVon, grundBei, wo } from './eigen.js';
 import { GIPFEL, OMERFELD, VERSATZ } from './hebe.js';
-import { DUCHAN, HOCH, INNEN, nachHaus, versperrt } from './jecheskel.js';
+import { ALTAR, DUCHAN, HOCH, HOF, INNEN, nachHaus, versperrt } from './jecheskel.js';
 import { OPFER } from './opferliste.js';
 
 const { PI, sin, cos, atan2, hypot, max, min, abs, floor } = Math,
@@ -47,9 +47,31 @@ const ZEDER = ['annahme', 'Jecheskel nennt für dieses Gerät keinen Platz; es s
   VOLKSTOR = ['vers', '»Wer durch das Nordtor hereinkommt, geht durch das Südtor hinaus, und wer durch das Südtor hereinkommt, durch das Nordtor.«', 'Jecheskel 46:9'], // prettier-ignore
   WASSER = ['annahme', 'Schiloach und Stufenweg stehen in dieser Ansicht südlich des Berges, gebaut wie im Zweiten Tempel.', 'Sukka 4:9'], // prettier-ignore
   KUECHE = ['annahme', 'Ein Haus Awtinas nennt Jecheskel nicht. Die Werkstatt steht hier im Süden des inneren Hofes.', 'Joma 3:11'], // prettier-ignore
+  SCHMA = ['annahme', 'Die Kammer aus behauenem Stein nennt Jecheskel nicht. Gelesen wird hier im Süden des inneren Hofes.', 'Tamid 4:3; 5:1'], // prettier-ignore
+  HOEHE = ['annahme', 'Von welchem Platz man nach dem Morgen sieht, sagt Jecheskel nicht. Hier stehst du auf der äußeren Mauer im Osten.', 'Joma 3:1; Jecheskel 40:5'], // prettier-ignore
+  PLATZ = ['weise', 'Israel steht im Osten des inneren Hofes auf seinem Platz, siebzehn Ellen tief.', 'Zurat Beit HaMikdasch 26'], // prettier-ignore
   TIERE = ['annahme', 'Die Kammer der Lämmer nennt Jecheskel nicht. Hier warten sie am Nordtor, wo die Tische stehen.', 'Tamid 3:3; Jecheskel 40:39–41']; // prettier-ignore
 
+/** Der Jesod ist hier zwei Ellen hoch (43:14), dort fünf Handbreit. Wer unten steht und darauf gießt, hebt das Gefäß höher und
+ *  steht etwas weiter westlich, damit das Becken die zwei Löcher nicht verdeckt. */
+const SIMS = 16 + 5 / 6,
+  GUSSPLATZ = [132.35, 94.9],
+  /** Der Rand des Jesod, eine Elle breit: ganz im Westen und Norden, im Süden und Osten nur an der Ecke (Middot 3:1) */
+  amRand = (x, y) =>
+    (x > 132.9 && x < 134.1 && y > 60.4 && y < 93) ||
+    (y > 60.4 && y < 61.6 && x > 132.9 && x < 165.1) ||
+    (y > 91.3 && y < 93 && x > 132.9 && x < 134.4);
+/** Was im Tageslauf auf dem Jesod liegt, das Blut und der Wein an den zwei Löchern, liegt auch hier darauf; sonst null */
+export const aufJesod = (x, y, h) =>
+  h > SIMS - 0.04 && h < SIMS + 0.2 && amRand(x, y) ? hi + ALTAR.jesod + h - SIMS : null;
+
+/** Der Strahl zu den zwei Löchern: Unten liegt er auf dem höheren Jesod, oben beginnt er am Gefäß; dazwischen hebt es ihn mit */
+const HUB = hi + ALTAR.jesod - (SIMS + hi + 0.7 - 16);
+export const hub = (ort, x, y, h) =>
+  ort.platz === GUSSPLATZ && h > SIMS && hypot(x - 133.24, y - 92.1) < 1.8 ? HUB * max(0, min(1, 1 - (h - SIMS - 0.2) / 0.75)) : 0; // prettier-ignore
+
 const Z = {
+  rest: { d: [-149, -76.5, hi + 0.7 - 16], weit: 4.5, platz: GUSSPLATZ, blick: [133.24, 92.1, SIMS], hier: ECKE },
   boden: { d: ALTARHOF, hier: ECKE },
   tisch: { d: ALTARHOF, hier: ZEDER },
   oben: { d: [-149, -76.5, OBEN], hier: HERD },
@@ -91,6 +113,22 @@ const EIGEN = {
   },
   'tamid-nachmittag/traenken': { nach: [0, -71], hier: TIERE },
   '*/los-ketoret': { nach: [-25, 38], weit: 14, hier: LOSE },
+  '*/erstes-los': { nach: [-25, 38], weit: 14, hier: LOSE },
+  '*/nicht-noch-einmal': { nach: [-25, 38], weit: 14, hier: LOSE },
+  'tamid/los': { nach: [-25, 38], weit: 14, hier: LOSE },
+  'tamid/schma': { nach: [-25, 34], weit: 12, hier: SCHMA },
+  'tamid/barkai': { nach: [HOF.aussen + 3, -60], boden: ha + 50, fern: true, weit: 14, hier: HOEHE },
+  'tamid/lamm': {
+    zug: [
+      [0, -70],
+      [0, -40],
+      [-1, -36],
+    ],
+    hier: TIERE,
+  },
+  'tag-saenger/lehrjahre': { nach: [-16, -35], weit: 8, hier: SAENGER },
+  'tag-maamad/maamad-tor': { nach: [0, -82], dreh: 1, weit: 12, hier: VOLKSTOR },
+  'tag-maamad/*': { d: [-139.5, -76.5, hi - 13.5], weit: 11, hier: PLATZ },
   'mussaf-schabbat/segen-mischmar': { nach: [-25, 38], weit: 14, hier: LOSE },
   'segen/ruf': {
     zug: [
@@ -137,6 +175,14 @@ const EIGEN = {
   'ketoret-herstellen/*': { d: [-95, -86, hi - 16], weit: 16, hier: KUECHE },
   'pessach-reihe/fettteile': { d: [7.2 - 151, -44.8 - 24, hi - 16], weit: 6, hier: HAKEN },
   'pessach-reihe/spuelen': { nach: [-19, -22], weit: 7, hier: RINGE },
+  // Der Jesod ist hier höher als dort: Der Strahl beginnt an der Schale und fällt auf ihn
+  'pessach-reihe/jesod': {
+    d: ALTARHOF,
+    hier: RINGE,
+    weit: 16,
+    ueberall: true,
+    strahl: [hi + ALTAR.jesod + 0.02, hi + 2.72],
+  },
   'pessach-reihe/*': { d: ALTARHOF, hier: RINGE, weit: 16, ueberall: true },
   'pessach-jisrael/gruppe': { nach: [-28, -31], weit: 14, hier: RINGE },
   'pessach-jisrael/schechita': { nach: [-3.3, -38], weit: 9, hier: RINGE },
@@ -147,8 +193,26 @@ const EIGEN = {
   '*/reihe': { nach: [-18, -24], weit: 12, hier: HAKEN },
   'segen/stufen': { d: [-157.6, -64, hu - 22], hier: STUFEN },
 };
+/**
+ * Wohin man hier besser sieht als im Zweiten Tempel, in den Maßen des Tageslaufs: Der Altar steht dichter bei allem. Die Trompeten
+ * wenden sich den Singenden auf dem Duchan zu; wer dem Kohen Gadol etwas gereicht hat, sieht ihm nach, wie er hineingeht.
+ */
+const ZUM_DUCHAN = { blick: [180.7, 52, 21.4] },
+  HINEIN = { dann: { ab: 2.6, schau: [108, 75, 27] } };
+const BLICK = {
+  'chazozrot/perek': ZUM_DUCHAN,
+  'chazozrot/dritter-perek': ZUM_DUCHAN,
+  'chazozrot/mussaf-perek': ZUM_DUCHAN,
+  'helfer-jom-kippur/kaf-reichen': HINEIN,
+  'helfer-jom-kippur/blut-geben': HINEIN,
+};
+const ortVon = (dienst, s, p) => {
+  const ort = platzFuer(dienst, s, p),
+    blick = BLICK[`${dienst}/${s.id}`];
+  return blick ? { ...ort, ...blick } : ort;
+};
 /** An welchem Ort ein Schritt geschieht, wenn man im Tageslauf bei p = [x, y, Höhe] steht */
-function ortVon(dienst, s, p) {
+function platzFuer(dienst, s, p) {
   const [x, y, z] = p,
     eigen = EIGEN[`${dienst}/${s.id}`] ?? EIGEN[`*/${s.id}`] ?? EIGEN[`${dienst}/*`];
   if (eigen && !(eigen.ueberall && z > 17)) {
@@ -175,6 +239,7 @@ function ortVon(dienst, s, p) {
   if (z > 24) return Z.oben;
   if (z > 21 && y < 92) return Z.sowew;
   if (x < 140 && y > 104 && y < 120) return Z.tisch;
+  if (z < 17 && s.schau && s.schau[2] < 18 && amRand(s.schau[0], s.schau[1])) return Z.rest;
   return { ...Z.boden, ...(z < 15.9 && { d: [-149, -76.5, hi - z] }) };
 }
 /** Ein Punkt aus dem Tageslauf an seinem Ort auf dem Blatt des Hauses */
@@ -187,6 +252,14 @@ export function rueck(ort, x, y, h) {
     [a, b] = [x - ux, y - uy];
   return [ux + dx + a * cos(w) - b * sin(w), uy + dy + a * sin(w) + b * cos(w), h + dz];
 }
+/** Wohin man sieht: wie rueck(), nur dass auch hier oben auf dem Jesod liegt, was dort darauf liegt */
+export function blickpunkt(ort, x, y, h) {
+  const p = rueck(ort, x, y, h);
+  return [p[0], p[1], (!ort.fern && aufJesod(x, y, h)) || p[2]];
+}
+/** Der Strahl aus der Pessachschale: wie weit ein Punkt von ihm auf dem Weg von unten nach oben ist; sonst null */
+export const imStrahl = (ich, x, y, h) =>
+  abs(x - ich[0]) < 0.2 && y > 58.6 && y < 61 && h > 17.1 && h < 17.95 ? max(0, min(1, (h - 17.23) / 0.57)) : null;
 /** Und zurück: was auf dem Blatt des Hauses bei (x, y, h) ist, in den Maßen des Tageslaufs */
 export function rueckwaerts(ort, x, y, h) {
   const [dx, dy, dz] = ort.d;
@@ -225,17 +298,23 @@ export function stelle(ort, x, y, h) {
 export const drehung = (ort) => ((ort.dreh ?? 0) * PI) / 2;
 
 // ---------- Die Dienste ----------
+/** Ein gewöhnlicher Sonntag: So steht ein Dienst da, wenn niemand einen Tag nennt */
+const WERKTAG = '2026-09-20';
 const gebaut = new Map();
 /**
  * Ein Dienst mit seinen Schritten, wie ihn erzeugeDienst() (dienst.js) braucht. Wo und wann ein Schritt geschieht, rechnet er erst,
  * wenn man hinkommt: steht, w, neigung, dauer, ort, zeit.
  */
-export function opferdienst(id) {
-  if (gebaut.has(id)) return gebaut.get(id);
-  if (EIGENE[id]) return gebaut.set(id, eigenerDienst(id)).get(id);
-  const { iso } = OPFER.find((o) => o.id === id),
-    dienst = MITDIENEN.find((m) => m.id === id),
-    liste = schedule(tagesplan(iso)),
+export function opferdienst(id, tag = null) {
+  if (EIGENE[id]) return gebaut.get(id) ?? gebaut.set(id, eigenerDienst(id)).get(id);
+  const dienst = DIENST.get(id),
+    iso =
+      tag ??
+      OPFER.find((o) => o.id === id)?.iso ??
+      (dienst.gesperrt(WERKTAG) ? naechsterTag(dienst, WERKTAG) : WERKTAG),
+    fach = `${id}@${iso}`;
+  if (gebaut.has(fach)) return gebaut.get(fach);
+  const liste = schedule(tagesplan(iso)),
     roh = dienst.schritteAm(iso),
     kern = erzeugeTamid({ dienste: liste, schritte: roh, standVon: (wer, t) => standVon(wer, iso, t) });
   const schritte = roh.map((s, nr) => {
@@ -246,8 +325,8 @@ export function opferdienst(id) {
         p = zeit && standVon(s.wer, iso, zeit.halt);
       if (!p) throw new Error(`${id}/${s.id}: Platz nicht gefunden`);
       let { x, y } = p;
-      const ort = ortVon(id, s, [x, y, p.z]);
-      if (s.platz) [x, y] = s.platz;
+      const ort = ortVon(s.kennung?.includes('/') ? s.kennung.split('/')[0] : id, s, [x, y, p.z]);
+      if (s.platz ?? ort.platz) [x, y] = s.platz ?? ort.platz;
       else if (s.nah) {
         const weit = hypot(s.schau[0] - x, s.schau[1] - y),
           k = max(0, weit - s.nah) / weit;
@@ -255,7 +334,7 @@ export function opferdienst(id) {
       }
       const steht = stelle(ort, x, y, p.z),
         ziel = ort.blick ?? s.blick ?? s.schau,
-        z = ziel && rueck(ort, ...ziel);
+        z = ziel && blickpunkt(ort, ...ziel);
       return (fertig = {
         ort,
         zeit,
@@ -265,7 +344,7 @@ export function opferdienst(id) {
         w: ort.zug
           ? PI - aufZug(ort.zug, 0.5)[3]
           : (ort.w ?? (z ? atan2(z[0] - steht[0], steht[1] - z[1]) : PI - p.d - drehung(ort))),
-        neigung: (ort.blick ? null : s.neige) ?? (z ? max(-1.2, min(0.6, atan2(z[2] - steht[2] - AUGE, hypot(z[0] - steht[0], z[1] - steht[1])))) : -0.06), // prettier-ignore
+        neigung: (ort.blick ? null : s.neige) ?? (z ? max(-TIEF, min(0.6, atan2(z[2] - steht[2] - AUGE, hypot(z[0] - steht[0], z[1] - steht[1])))) : -0.06), // prettier-ignore
       });
     };
     // Wie weit der Dienende t Sekunden nach dem Beginn gegangen ist und wohin er dabei sieht
@@ -298,8 +377,12 @@ export function opferdienst(id) {
       Object.defineProperty(aus, k, { get: () => rechne()[k], enumerable: true });
     return aus;
   });
-  const aus = { id, iso, dienst, liste, schritte, gibt: (nr) => kern.gibt(nr) };
-  gebaut.set(id, aus);
+  /** Sekunde des Tages, in der ein Schritt beginnt */
+  const stunde = (nr) => kern.zeit(nr)?.halt ?? null;
+  const aus = { id, iso, dienst, liste, schritte, stunde, gibt: (nr) => kern.gibt(nr) };
+  // Jeder Tag ist groß: Nur die letzten bleiben im Speicher
+  if (gebaut.size > 24) gebaut.delete(gebaut.keys().next().value);
+  gebaut.set(fach, aus);
   return aus;
 }
 
@@ -326,10 +409,10 @@ function eigenerDienst(id) {
       steht,
       dauer,
       w: dreh === null ? atan2(ziel[0] - steht[0], steht[1] - ziel[1]) : PI - dreh,
-      neigung: max(-1.2, min(0.6, atan2(ziel[2] - steht[2] - AUGE, hypot(ziel[0] - steht[0], ziel[1] - steht[1])))),
+      neigung: max(-TIEF, min(0.6, atan2(ziel[2] - steht[2] - AUGE, hypot(ziel[0] - steht[0], ziel[1] - steht[1])))),
     };
   });
-  return { id, iso: opfer?.iso ?? null, dienst, liste: opfer?.liste, schritte, gibt: () => true };
+  return { id, iso: opfer?.iso ?? null, dienst, liste: opfer?.liste, schritte, stunde: () => null, gibt: () => true };
 }
 const EIGNER = 3710; // wem im Tageslauf das Rind gehört (Schelamim; tageslauf.js, korbanJachid)
 function ausDemTag(id, roh, nr, { iso, schritte }) {
@@ -339,7 +422,7 @@ function ausDemTag(id, roh, nr, { iso, schritte }) {
     platz = [...(roh.platz ?? [p.x, p.y]), p.z],
     ort = { ...ortVon(id, roh, platz), hier: roh.hier },
     steht = stelle(ort, ...platz),
-    z = rueck(ort, ...roh.schau);
+    z = blickpunkt(ort, ...roh.schau);
   return {
     nr,
     id: roh.id,
@@ -350,7 +433,7 @@ function ausDemTag(id, roh, nr, { iso, schritte }) {
     steht,
     dauer: zeit.ende - zeit.halt,
     w: atan2(z[0] - steht[0], steht[1] - z[1]),
-    neigung: max(-1.2, min(0.6, atan2(z[2] - steht[2] - AUGE, hypot(z[0] - steht[0], z[1] - steht[1])))),
+    neigung: max(-TIEF, min(0.6, atan2(z[2] - steht[2] - AUGE, hypot(z[0] - steht[0], z[1] - steht[1])))),
   };
 }
 

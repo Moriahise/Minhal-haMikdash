@@ -679,7 +679,7 @@ function hoefe(m, o) {
   }
 }
 /** Bauhelfer für kammern.js: zeichnet; was keine Farbe hat, ist dort nur ein Hindernis. */
-function bauhelfer(m, offen) {
+export function bauhelfer(m, offen) {
   return {
     kasten: (x, y, z, w, d, h, farbe, stoff) => farbe && m.box(x, y, z, w, d, h, farbe, stoff),
     rund: (x, y, z, r, h, farbe, stoff, name, { n = 12, oben = r } = {}) =>

@@ -1,8 +1,9 @@
 // Der Aufgabenkasten einer Rolle: ein Satz, ein Spruch auf Hebräisch und Deutsch, die Quelle und der Knopf, der
 // weiterführt; wo man wirklich wählen kann, stehen zwei. Was darin steht, sagen die Rollen (wache.js, pilger.js, kohen.js).
-import { neu, schreibe, setze } from '../betrachten/hilfen.js';
+import { neu, schreibe, setze, zeichen } from '../betrachten/hilfen.js';
 import { erzeugeSchleier } from './folgen.js';
 
+let eingeklappt = false; // gilt bis zum Neuladen, auch für die nächste Rolle
 /**
  * @param o.eltern Hülle der Ansicht
  * @param o.kopf Element über dem Satz, etwa der Stand des Fahrplans; darf angetippt werden
@@ -14,7 +15,8 @@ export function erzeugeAufgabe({ eltern, tue, kopf = null }) {
     de = neu('span', 'er-deutsch'),
     quelle = neu('small', 'er-quelle'),
     frist = neu('i', 'er-frist'),
-    kasten = neu('div', 'er-kasten', ...(kopf ? [kopf] : []), text, he, de, quelle, frist),
+    klappe = neu('button', 'er-klappe', zeichen('zu')),
+    kasten = neu('div', 'er-kasten', ...(kopf ? [kopf] : []), text, he, de, quelle, frist, klappe),
     tat = neu('button', 'er-tat'),
     zweite = neu('button', 'er-tat er-zweite'),
     taten = neu('div', 'er-taten', tat, zweite),
@@ -22,8 +24,17 @@ export function erzeugeAufgabe({ eltern, tue, kopf = null }) {
   he.lang = 'he';
   he.dir = 'rtl';
   kasten.setAttribute('role', 'status');
+  // Wer mehr vom Bild sehen will, klappt den Kasten ein: Dann bleiben eine Zeile und die Knöpfe.
+  const klappeUm = (zu) => {
+    feld.classList.toggle('er-eingeklappt', zu);
+    setze(klappe, 'aria-expanded', !zu);
+    setze(klappe, 'aria-label', zu ? 'Text aufklappen' : 'Text einklappen');
+    setze(eltern, 'style', `--bt-karte:${feld.offsetHeight}px`);
+  };
   frist.setAttribute('aria-hidden', 'true');
   eltern.append(feld);
+  klappeUm(eingeklappt);
+  klappe.onclick = () => klappeUm((eingeklappt = !eingeklappt));
   eltern.classList.add('er-rolle');
   const schleier = erzeugeSchleier(eltern);
   let kommando = null,

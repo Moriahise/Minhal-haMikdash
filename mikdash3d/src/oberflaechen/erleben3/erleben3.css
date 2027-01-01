@@ -1,0 +1,176 @@
+/* »Erleben« im dritten Tempel: dieselben Teile wie ../betrachten und ../erleben, nur das Bild ist ein anderes. */
+
+.e3-bild {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: #cfdfe6;
+}
+[data-oberflaeche='kuenftig-erleben'] .mapwrap {
+  visibility: hidden;
+}
+[data-oberflaeche='kuenftig-erleben'] .bt .bt-hinweis {
+  top: 34%;
+}
+.e3-warten {
+  position: fixed;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 10px;
+  background: #10231ff0;
+  color: #f4efe2;
+  font: 16px/1.4 var(--ob-schrift);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+/* Rechts unter der Leiste: Kompass und, wenn man etwas heranholt, der Weg zurück zum bloßen Auge */
+.e3-rechts {
+  position: absolute;
+  top: calc(max(12px, env(safe-area-inset-top)) + 56px);
+  right: max(16px, env(safe-area-inset-right));
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.e3-kompass,
+.e3-lupe {
+  box-sizing: border-box;
+  border: 1px solid var(--ob-linie);
+  background: var(--ob-flaeche);
+  box-shadow: var(--ob-schatten);
+  color: var(--ob-text);
+}
+.e3-kompass {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.e3-kompass i {
+  position: absolute;
+  inset: 0;
+  font: 600 13px/1 var(--ob-schrift);
+  font-style: normal;
+  text-align: center;
+}
+.e3-kompass i::before {
+  display: block;
+  width: 0;
+  margin: 4px auto 1px;
+  border: 5px solid transparent;
+  border-top: 0;
+  border-bottom: 8px solid var(--ob-gold-hell);
+  content: '';
+}
+.e3-lupe {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: var(--ob-ecke);
+  font: 600 14px/1.2 var(--ob-schrift);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.e3-lupe[hidden] {
+  display: none;
+}
+.e3-lupe:focus-visible,
+.e3-karte button:focus-visible {
+  outline: 2px solid var(--ob-gold-hell);
+  outline-offset: 2px;
+}
+/* Wohin man gerade geht */
+.e3-ziel {
+  position: fixed;
+  z-index: 1;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  border: 2px solid #f4d98a;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: e3-ziel 0.7s ease-out both;
+}
+@keyframes e3-ziel {
+  from {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+/* Die Karte unten links: was hier gilt; zum Einklappen */
+.e3-karte .ob-karte {
+  padding-right: 44px;
+}
+.e3-karte .er-he {
+  margin-inline-start: 10px;
+  font-size: 16px;
+}
+.e3-karte button.e3-mehr {
+  min-height: 44px;
+  margin: 2px 0 0 -10px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ob-gold-hell);
+  font: 600 14px/1.2 var(--ob-schrift);
+  cursor: pointer;
+}
+.bt-zu .e3-mehr,
+.bt-zu .ob-karte-quelle {
+  display: none;
+}
+.er-rolle .e3-karte {
+  display: none;
+}
+/* In der Liste der Schritte: Quellen zu dem, was man gerade tut */
+.e3-hierzu h3 {
+  margin-top: 4px;
+}
+.e3-punkte {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.e3-punkte li {
+  display: block;
+  line-height: 1.45;
+}
+.e3-punkte b {
+  margin-inline-end: 4px;
+  padding: 1px 7px;
+  border: 1px solid var(--ob-linie);
+  border-radius: 6px;
+  color: var(--ob-gold-hell);
+  font-size: 12px;
+  font-weight: 600;
+}
+.e3-punkte .er-quelle {
+  display: block;
+}
+.e3-punkte a {
+  color: inherit;
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .e3-rechts {
+    right: max(12px, env(safe-area-inset-right));
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .e3-karte {
+    right: 90px;
+    left: auto;
+    width: 300px;
+  }
+}

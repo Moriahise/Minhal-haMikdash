@@ -2,6 +2,7 @@
 // Schritt nach Jecheskel geschieht, und was dort anders ist. Wird erst geladen, wenn man zu einem Opfer geht (oberflaechen/kuenftig/index.js).
 import { FOLGE, OPFER, kennung } from './opferliste.js';
 import { opferdienst, rueck } from './opfer.js';
+import { DIENST, kapitelAm, schlussAm } from '../daten/mitdienen.js';
 import { GIPFEL } from './hebe.js';
 import { nachWelt } from './jecheskel.js';
 
@@ -22,6 +23,14 @@ const ERSATZ = [
 /** dienst/schritt → was statt des Textes im Zweiten Tempel gilt */
 // prettier-ignore
 const ANDERS = {
+  'tamid/los': { text: 'Ihr steht im Kreis. Der Memune ruft euch zum Los: Dreizehn bekommen heute einen Dienst.' },
+  'tamid/barkai': { annahme: 'dass man auf der äußeren Mauer im Osten steht' },
+  'tamid/lamm': { text: 'Das Lamm für das Tamid wartet am Nordtor. Wer das Tamid gewonnen hat, führt es selbst.' },
+  'tamid/geraete': { text: 'Ihr holt die silbernen und goldenen Geräte und stellt sie auf den silbernen Tisch.' },
+  'tag-kohen/erstes-los': { text: 'Wer untergetaucht ist, steht im Kreis. Einer von euch wird die Asche heben.' },
+  'tag-saenger/lehrjahre': { text: 'Vor der Kammer der Sänger lernen die Jungen. Einer ist heute fünfundzwanzig geworden und möchte auf den Duchan.' },
+  'tag-maamad/maamad-tor': { text: 'Du stehst vor dem inneren Nordtor, und seine Flügel öffnen sich. Du bist kein Kohen und kein Levi, und doch hast du hier heute einen Dienst.' },
+  'tag-maamad/maamad-zweites-lamm': { text: 'Es ist Nachmittag, und du stehst wieder an deinem Platz. Drüben schächtet man das zweite Lamm.' },
   'saenger/ruf': { text: 'Du stehst an der Kammer der Sänger, neben dem Nordtor des inneren Hofes. Gleich wirft man die Magrefa.' },
   'segen/ruf': { text: 'Du wartest im Süden des inneren Hofes. Gleich wirft man zwischen Ulam und Altar die Magrefa.' },
   'schofar-rosch-haschana/schofar-horn': {
@@ -90,18 +99,20 @@ export function stufeVon(quelle) {
     : 'haus2';
 }
 
-/** Alle Karten eines Dienstes, in der Folge des Tages */
-export function opferkarten(id) {
-  const { dienst, schritte, iso } = opferdienst(id),
-    { name, gruppe } = OPFER.find((o) => o.id === id),
-    kapitel = typeof dienst.KAPITEL === 'function' ? dienst.KAPITEL(iso) : dienst.KAPITEL,
-    { SCHLUSS } = dienst,
+/** Alle Karten eines Dienstes, in der Folge des Tages; tag = ein bestimmter Tag statt dessen aus opferliste.js */
+export function opferkarten(id, tag = null) {
+  const { dienst, schritte, iso, stunde } = opferdienst(id, tag),
+    { name, gruppe } = OPFER.find((o) => o.id === id) ?? { name: dienst.name, gruppe: '' },
+    amTag = DIENST.get(id) === dienst,
+    kapitel = amTag ? kapitelAm(dienst, iso) : dienst.KAPITEL,
+    SCHLUSS = amTag ? schlussAm(dienst, iso) : dienst.SCHLUSS,
     i = FOLGE.indexOf(id),
     danach = OPFER[i + 1]?.gruppe === gruppe ? FOLGE[i + 1] : null;
   const nachbar = (s) => s && { id: kennung(id, s.nr && s.id), name: s.roh.titel };
   return schritte.map((s, n) => {
     const { roh } = s,
-      anders = ANDERS[`${id}/${s.id}`] ?? {},
+      herkunft = roh.kennung?.includes('/') ? roh.kennung : `${id}/${s.id}`,
+      anders = ANDERS[herkunft] ?? {},
       teil = kapitel?.find((k) => k.nr === roh.kapitel),
       frage = roh.frage,
       letzter = n === schritte.length - 1;
@@ -128,6 +139,15 @@ export function opferkarten(id) {
       schluss: letzter ? ersetze(SCHLUSS?.text) : null,
       vonvorn: letzter ? kennung(id) : null,
       hinaus: ['pilger', 'omer-schnitt', 'gericht'].includes(id) ? ['Zum Berg des Hauses', 'berg'] : ['Hinaus in den Hof', 'innenhof'], // prettier-ignore
+      // Für »Erleben« im dritten Tempel (oberflaechen/erleben3)
+      schritt: s.id,
+      teil,
+      spruch: roh.spruch,
+      de: roh.de,
+      quelle: roh.quelle,
+      annahme: annahme ? satz(annahme) : null,
+      nr: n,
+      stunde: () => stunde(n),
       abend: roh.abend ?? ['beit-haschoewa', 'omer-schnitt'].includes(id),
     };
     // Wo man steht, rechnet erst, wer hingeht: Jeder Schritt braucht dafür den ganzen Tag
@@ -135,7 +155,7 @@ export function opferkarten(id) {
     const rechne = () => (ort ??= ortskarte(s, schritte[n - 1]));
     Object.defineProperty(karte, 'punkte', { enumerable: true, get: () => [punkte[0], s.ort.hier, ...punkte.slice(1)] }); // prettier-ignore
     Object.defineProperty(karte, 'dienst', { enumerable: true, get: rechne });
-    const laut = KLANG[`${id}/${s.id}`];
+    const laut = KLANG[herkunft];
     if (laut) Object.defineProperty(karte, 'klang', { enumerable: true, get: () => [laut[0], laut[1], laut[2] ? rueck(s.ort, ...laut.slice(2)) : MAGREFA] }); // prettier-ignore
     return karte;
   });
@@ -144,7 +164,7 @@ export function opferkarten(id) {
       [a, b] = nachWelt(x, y),
       weit = vorher ? Math.hypot(x - vorher.steht[0], y - vorher.steht[1]) : Infinity;
     return {
-      art: 'opfer-' + id,
+      art: 'opfer-' + id + (tag ? '@' + tag : ''),
       nr: s.nr,
       fuss: { x: a, y: b, w: s.w, neigung: s.neigung, fest: GIPFEL + h },
       zug: [],

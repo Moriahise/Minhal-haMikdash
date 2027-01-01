@@ -159,9 +159,9 @@ export function guss(m, [vx, vy, vz], [x, y, unten], farbe = FRISCH, dick = 0.05
   for (let i = 0; i < n; i++)
     m.beam(ort(i / n), ort((i + 1) / n), dick * (1 - (0.4 * i) / n), farbe, 6, farbe === FRISCH ? 0 : WASSER);
 }
-/** Der Strahl aus dem Gefäß dessen, der bei RESTORT.stand den Rest ausgießt: in das südliche der beiden Löcher */
+/** Der Strahl aus dem Gefäß dessen, der bei RESTORT.stand den Rest ausgießt: in das südliche der beiden Löcher; mehr = so viel höher liegt der Jesod (drittes Haus) */
 export const RESTMUND = [RESTORT.stand[0] - 0.1, RESTORT.stand[1] - 1.05, HOEHE.kohanim + 1.75];
-export const restguss = (m) => guss(m, RESTMUND, [...LOECHER[1], A.z + A.jesod]);
+export const restguss = (m, mehr = 0) => guss(m, RESTMUND, [...LOECHER[1], A.z + A.jesod + mehr]);
 /** Das übrige Blut auf dem südlichen Jesod; es läuft zu den beiden Löchern und weiter zum Kanal (Middot 3:2). */
 export function rest(m, u = 1, alt = 0) {
   const z = A.z + A.jesod + 0.012 + 0.005 * (1 - klemme(alt)), // Frisches liegt auf Getrocknetem

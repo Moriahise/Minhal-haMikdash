@@ -18,6 +18,7 @@ import {
   KAMMERRAUM,
   KAMMERSCHMAL,
   KIJOR,
+  LOECHER,
   KLEINE_RAMPEN,
   LESARTEN,
   LISCHKAHOCH,
@@ -232,6 +233,14 @@ export function haus(art, { offen = false } = {}) {
   q(-a2, a2 - 1, -a2, a2 - 1, hi, hi + jesod, HELL);
   q(-a2, -a2 + 1, a2 - 1, a2, hi, hi + jesod, HELL);
   q(a2 - 1, a2, -a2, -a2 + 1, hi, hi + jesod, HELL);
+  // Zwei Löcher »wie zwei feine Nasenlöcher« im Südwesten, und daneben im Boden die Platte mit dem Ring (Middot 3:2–3)
+  for (const [x, y] of LOECHER) {
+    g(x - 0.13, x + 0.13, y - 0.13, y + 0.13, hi + jesod, hi + jesod + 0.008, SIMS);
+    g(x - 0.08, x + 0.08, y - 0.08, y + 0.08, hi + jesod, hi + jesod + 0.02, SCHATTEN);
+  }
+  g(-a2 - 1.9, -a2 - 0.9, a2 - 0.95, a2 + 0.05, hi, hi + 0.04, HELL);
+  walze(glatt, -a2 - 1.4, a2 - 0.45, hi + 0.04, hi + 0.07, 0.2, BRONZE, 14);
+  walze(glatt, -a2 - 1.4, a2 - 0.45, hi + 0.04, hi + 0.072, 0.14, HELL, 14);
   q(-a2 + 1, a2 - 1, -a2 + 1, a2 - 1, hi + jesod, hi + sowew, HELL);
   q(-a2 + 2, a2 - 2, -a2 + 2, a2 - 2, hi + sowew, hi + hoch, HELL);
   // Der rote Faden in der Mitte der Höhe (Middot 3:1)

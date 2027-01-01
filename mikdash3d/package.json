@@ -26,6 +26,7 @@
     "test:bewegungen": "node tests/bewegungen.mjs",
     "test:kern": "node tests/kern.mjs",
     "test:erleben": "node tests/erleben.mjs",
+    "test:erleben3": "node tests/erleben3.mjs",
     "test:rahmen": "node tests/rahmen.mjs",
     "test:menue": "node tests/menue.mjs",
     "test:betrachten": "node tests/betrachten.mjs",

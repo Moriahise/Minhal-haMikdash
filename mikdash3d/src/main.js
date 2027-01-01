@@ -10,6 +10,7 @@ import { klassisch } from './oberflaechen/klassisch.js';
 import { betrachten } from './oberflaechen/betrachten/index.js';
 import { erleben } from './oberflaechen/erleben/index.js';
 import { ort } from './oberflaechen/ort/index.js';
+import { erlebenDritter } from './oberflaechen/erleben3/index.js';
 import { kuenftig } from './oberflaechen/kuenftig/index.js';
 // Nach den Ansichten: Die Reihenfolge der Importe ist die der Stilregeln, betrachten.css kommt vor menue.css.
 import { oeffneDienstblaetter } from './oberflaechen/dienstblaetter.js';
@@ -23,6 +24,7 @@ melde(klassisch);
 melde(betrachten);
 melde(erleben);
 melde(ort);
+melde(erlebenDritter);
 melde(kuenftig);
 const ohneWahl = starte();
 if (ohneWahl) beginneInEchtzeit();

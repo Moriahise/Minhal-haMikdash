@@ -190,6 +190,50 @@
 .er-kasten > [hidden] {
   display: none;
 }
+/* Oben rechts im Kasten: einklappen auf eine Zeile */
+.er-kasten .er-klappe {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ob-ecke);
+  background: none;
+  color: var(--ob-text-leise);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.er-klappe:hover {
+  color: var(--ob-text);
+}
+.er-klappe:focus-visible {
+  outline: 2px solid var(--ob-gold-hell);
+  outline-offset: -3px;
+}
+.er-klappe .bt-zeichen {
+  width: 20px;
+  height: 20px;
+}
+.er-eingeklappt .er-klappe .bt-zeichen {
+  transform: scaleY(-1);
+}
+.er-aufgabe .er-kasten {
+  padding-inline-end: 42px;
+}
+.er-eingeklappt .er-was {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+.er-eingeklappt :is(.er-spruch, .er-deutsch, .er-quelle),
+.er-eingeklappt .er-fp-kopf ~ .er-was {
+  display: none;
+}
 .er-spruch {
   color: var(--ob-gold-hell);
   font-size: 21px;

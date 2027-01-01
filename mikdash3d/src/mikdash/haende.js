@@ -802,7 +802,7 @@ export function zeichneHaende(m, { kamera, schritt, stand, tut, s, zeit }) {
             : weich(s / 1.6) * (1 - weich((v - 0.86) / 0.14))),
         // Der Strahl kommt aus dem Tagesablauf (blutlehre.js, weinguss); dort, bei WEINMUND, ist die Öffnung des Krugs. Er
         // neigt sich zur Seite, nach Westen, damit man das Loch sieht, in das der Wein fällt.
-        rest = Math.hypot(stand.x - RESTORT.stand[0], stand.y - RESTORT.stand[1]) < 0.4, // ebenso der Rest des Blutes
+        rest = Math.hypot(stand.x - RESTORT.stand[0], stand.y - RESTORT.stand[1]) < 1.3, // ebenso der Rest des Blutes
         dorthin = wein ? -1.25 : rest ? -1.9 : d,
         mund = wein ? WEINMUND : RESTMUND,
         weit = wein ? 0.42 : 0.34,

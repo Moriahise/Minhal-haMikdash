@@ -17,7 +17,9 @@ const $ = (id) => document.getElementById(id);
 
 const WOZU = {
   betrachten: 'Von außen, mit freier Kamera',
-  erleben: 'Zu Fuß, aus Augenhöhe',
+  erleben: 'Zweiter Tempel: zu Fuß, aus Augenhöhe',
+  'kuenftig-erleben': 'Dritter Tempel: zu Fuß, mit allen Diensten und Rollen',
+  kuenftig: 'Stadt, Tempel und Land nach Jecheskel',
   klassisch: 'Alles auf einer langen Seite',
   ort: 'Vom Punkt in Kreisen zur Welt',
 };

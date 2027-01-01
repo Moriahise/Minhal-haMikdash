@@ -11,6 +11,7 @@ import { FAHRZEUG, fahrende, menschen } from './verkehr.js';
 import * as HEBE from './hebe.js';
 import * as BAU from './bauten.js';
 import * as HAUSBAU from './hausbau.js';
+import { SUEDHAEHNE, baueKijor } from './kijor.js';
 import * as HAUSMASSE from './jecheskel.js';
 import * as WEGE from './hebewege.js';
 import { erzeugeReise, AUGE } from './reise.js';
@@ -40,7 +41,8 @@ import { imSchiloach } from '../mikdash/schiloach.js';
 
 const { sin, cos, min, max, abs, PI, hypot, floor } = Math,
   { boden, weich, ALLE, ORTE } = HEBE;
-const FERN = 600000,
+const WANDHOCH = 60, // höher tippt man über Mauern hinweg
+  FERN = 600000,
   NAH = 2300, // so weit um den Blickpunkt stehen die Viertel mit allen Einzelheiten
   RAND = HALB + MIGRASCH,
   BAUMNAH = 1300; // näher stehen statt der einfachen Bäume genaue
@@ -942,6 +944,19 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     hoefe = { stand: neu, netze: hoefe?.netze ?? formen.map((f) => netz(f)) };
     lichtneu = true;
   }
+  const kijorort = HAUSMASSE.nachWelt(...HAUSMASSE.KIJOR),
+    kijor = baueKijor([kijorort[0], HEBE.stand(...kijorort), kijorort[1]]);
+  stadt.add(kijor.gruppe);
+  wegwerfen.push({ dispose: () => kijor.entferne() });
+  /** Am Kijor fließt Wasser; wer sich eben heiligt, bekommt es aus den beiden südlichen Hähnen über Hände und Füße */
+  function giesse(x, y) {
+    const nah = hypot(x - kijorort[0], y - kijorort[1]) < 160;
+    kijor.gruppe.visible = nah;
+    if (!nah) return;
+    const d = dienst?.an ? dienst.dienst : null,
+      waescht = d?.schritt?.id === 'kijor' && d.z.phase === 'tut';
+    kijor.zeige(ruhig ? 40 : zeit, stand.zuFuss && hypot(geher.x - kijorort[0], geher.y - kijorort[1]) < 7, waescht ? SUEDHAEHNE : []); // prettier-ignore
+  }
   let gross = null; // was nur aus der Nähe gebraucht wird, entsteht beim ersten Mal
   function zeigeBerg(x, y) {
     const nah = hypot(x - HAUS.x, y - HAUS.y) < 15000;
@@ -1380,6 +1395,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   const unterwegs = [...Object.values(wagen), kleid, kopf, himmel, sonne, sonne.target, umlicht];
   let dienst = null; // wobei man eben mittut: das Tamid (dienstbau.js) oder das Backen (brotebau.js)
   const dienste = {};
+  /** Worauf man geht: die Stadt des Landes, der eigene Raum einer Mikwe (mikwen.js) oder die Hebe */
+  const umher = () => (stand.welt === 'ort' ? hier.ort : (dienst?.an && dienst.raum) || HEBE);
   function zieheUm(welt) {
     if (welt === 'land') return;
     (welt === 'ort' ? ortwelt : stadt).add(...unterwegs);
@@ -1560,6 +1577,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   let [breite, hoehe] = [1, 1],
     gezeigt = null, // die Stadt, die zuletzt im Bild war
     ladung = 0;
+  let lupe = 1; // zu Fuß: wie nah man heranholt, was man sieht (1 = bloßes Auge)
   const rand = { links: 0, unten: 0 }; // so viel deckt das Textfeld zu; die Bildmitte rückt daneben
 
   // Auf den Bildern des Auftraggebers steht die Sonne tief: in Massada über dem Salzmeer im Osten, bei Jericho im Westen
@@ -1572,7 +1590,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   let [helligkeit, auge] = [0.95, 0]; // auge: 1 = ans Dämmerlicht im Haus gewöhnt
   /** Unter Dach gewöhnt sich das Auge an weniger Licht */
   function gewoehne() {
-    const drin = stand.welt === 'stadt' && stand.zuFuss && geher.fest != null && HAUSMASSE.unterDach(...HAUSMASSE.nachHaus(geher.x, geher.y), geher.fest - HEBE.GIPFEL), // prettier-ignore
+    const drin = stand.welt === 'stadt' && stand.zuFuss && (dienst?.an && dienst.raum) ? dienst.raum.dach : stand.welt === 'stadt' && stand.zuFuss && HAUSMASSE.unterDach(...HAUSMASSE.nachHaus(geher.x, geher.y), (geher.fest ?? HEBE.stand(geher.x, geher.y)) - HEBE.GIPFEL), // prettier-ignore
       neu = ruhig || !gang ? +drin : auge + (drin - auge) * min(1, schrittzeit * 3);
     if (abs(neu - auge) > 0.01) offen = true;
     auge = neu;
@@ -1612,10 +1630,13 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     sonne.shadow.normalBias = imSaal() ? 0.07 : 0.6;
     lichtneu = true;
   }
+  /** Bildwinkel in Grad; hochkant braucht es mehr Höhe, damit die Breite nicht zum Schlüsselloch wird */
+  const oeffnung = () => (breite < hoehe ? 62 : 50) * (stand.zuFuss ? lupe : 1);
   function stelleKamera() {
+    kamera.fov = oeffnung();
     if (stand.zuFuss) {
       const { x, y, w, neigung } = geher;
-      kamera.position.set(x, geher.sitz?.h ?? (geher.fest ?? (stand.welt === 'ort' ? hier.ort.stand(x, y) : HEBE.stand(x, y) + (max(abs(x), abs(y)) < HALB ? 0.4 : 0.2))) + AUGE, y); // prettier-ignore
+      kamera.position.set(x, (geher.sitz?.h ?? (geher.fest ?? umher().stand(x, y) + (umher() !== HEBE ? 0 : max(abs(x), abs(y)) < HALB ? 0.4 : 0.2)) + AUGE) + wippe(), y); // prettier-ignore
       kamera.up.set(0, 1, 0);
       kamera.lookAt(x + sin(w) * cos(neigung), kamera.position.y + sin(neigung), y - cos(w) * cos(neigung));
       if (mann.gruppe.visible) mann.wende(kamera.position);
@@ -1639,6 +1660,26 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     [stadt.fog.near, stadt.fog.far] = stand.welt === 'ort' && hier.steuer ? [klein ? 9000 : 15000, klein ? 62000 : 82000] : stand.welt === 'ort' ? [9000 + dunst, 40000] : [20000 + dunst * 1.6, 190000 + dunst * 4]; // prettier-ignore
     himmel.position.copy(kamera.position);
     himmel.scale.setScalar(FERN * 0.9);
+  }
+  /** Wie im Zweiten Tempel: Der Kopf wippt beim Gehen, und je Ellen Weg klingt ein Schritt; die Oberfläche schaltet beides ein */
+  let rueckt = null; // wohin die Bildmitte gerade rückt
+  const tritt = { weg: 0, seit: 0, schwung: 0, x: 0, y: 0 };
+  const wippe = () => (stand.wippen ? sin(tritt.weg * 2.3) * 0.055 * tritt.schwung : 0);
+  function trete(dt) {
+    const d = hypot(geher.x - tritt.x, geher.y - tritt.y),
+      geht = d > 0.001 && d < 12; // weiter: Man wurde hingestellt
+    [tritt.x, tritt.y] = [geher.x, geher.y];
+    tritt.schwung += ((geht ? 1 : 0) - tritt.schwung) * min(1, dt * 6);
+    if (tritt.schwung > 0.02) offen = true;
+    else tritt.schwung = 0;
+    if (!geht) return;
+    tritt.weg += d;
+    tritt.seit += d;
+    const v = d / (dt || 1),
+      mass = v > 4 ? 2.1 : 1.45;
+    if (tritt.seit < mass) return;
+    tritt.seit %= mass;
+    aussen.schritt?.(v);
   }
   /** Wohin die Aufmerksamkeit geht: Mitte der genauen Viertel, der Schatten und der Leute */
   function mitte() {
@@ -1668,13 +1709,40 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   function gehe(dt) {
     const g = geher,
       schritte = Math.ceil((g.eile ?? 1) / 4);
-    if ((!g.vor && !g.seit) || g.fest != null) return;
+    if (g.fest != null) return;
+    if (g.vor || g.seit) pfad = null;
+    else return pfad && folgePfad(dt);
     for (let i = 0; i < schritte; i++) schritt(((g.eile ?? 1) * 7 * dt) / schritte);
+  }
+  /** Dem Weg zu einem angetippten Ziel nach; man schaut dorthin, wohin man geht, bis man sich selbst umsieht */
+  let pfad = null;
+  function folgePfad(dt) {
+    const g = geher;
+    let v = (g.eile ?? 1) * 7 * dt;
+    while (pfad.length && v > 0) {
+      const [x, y] = pfad[0],
+        [dx, dy] = [x - g.x, y - g.y],
+        l = hypot(dx, dy);
+      if (l > 0.3 && !(zeit - (g.umgesehen ?? -9) < 1.2)) {
+        g.w = gedreht(g.w, Math.atan2(dx, -dy), min(1, dt * 3.5));
+        g.neigung += (-0.03 - g.neigung) * min(1, dt * 1.5);
+      }
+      const k = min(1, v / (l || 1));
+      if (!imTechum(g.x + dx * k, g.y + dy * k)) return void (pfad = null);
+      g.x += dx * k;
+      g.y += dy * k;
+      v -= l;
+      if (k === 1) pfad.shift();
+    }
+    offen = true;
+    if (pfad.length) return;
+    pfad = null;
+    aussen.amZiel?.();
   }
   function schritt(v) {
     const g = geher,
       [dx, dy] = [(sin(g.w) * g.vor + cos(g.w) * g.seit) * v, (-cos(g.w) * g.vor + sin(g.w) * g.seit) * v],
-      frei = (x, y) => (stand.welt === 'ort' ? hier.ort : HEBE).frei(x, y, g.x, g.y) && imTechum(x, y);
+      frei = (x, y) => umher().frei(x, y, g.x, g.y) && imTechum(x, y);
     // An der Wand entlang statt hindurch
     if (frei(g.x + dx, g.y + dy)) ((g.x += dx), (g.y += dy));
     else if (frei(g.x + dx, g.y)) g.x += dx;
@@ -1856,6 +1924,13 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       if (geher.fest != null) amPlatz(min(0.25, takt));
       else if (wanderung) wandere(min(0.5, takt));
       else if (!zug || ['feld', 'weg'].includes(zug.lage().modus)) gehe(dt);
+      trete(min(0.25, takt));
+      if (rueckt) {
+        const k = 1 - Math.exp(-5 * min(0.25, takt));
+        for (const s of ['links', 'unten']) rand[s] += (rueckt[s] - rand[s]) * k;
+        if (abs(rand.links - rueckt.links) + abs(rand.unten - rueckt.unten) < 1) rueckt = null;
+        offen = true;
+      }
       if (dienst?.an) {
         if (!gang && dienst.dienst.geh(min(0.25, takt))) aussen.dienst?.();
         dienst.folge?.(geher, gang);
@@ -1897,6 +1972,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     }
     zeigeFerne();
     zeigeBerg(kamera.position.x, kamera.position.z);
+    giesse(kamera.position.x, kamera.position.z);
     if (waechst && wuchs < 1) {
       // Auf langsamen Geräten in größeren Schritten; ohne Bewegung sofort
       wuchs = ruhig ? 1 : min(1, wuchs + max(0.04, schrittzeit / 4));
@@ -1934,7 +2010,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     maler.setPixelRatio(min(klein ? 1.5 : 2, devicePixelRatio || 1));
     maler.setSize(breite, hoehe, false);
     kamera.aspect = breite / hoehe;
-    kamera.fov = breite < hoehe ? 62 : 50;
+    kamera.fov = oeffnung();
     offen = true;
   }
   tageslicht();
@@ -1995,6 +2071,57 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       geht: !!gang,
       h: geher.fest,
     }),
+    /** Zu Fuß: Wo trifft der Blick durch den Punkt (px, py) des Bildes den Boden? Vor einer Wand gilt deren Fuß. */
+    boden(px, py) {
+      if (!stand.zuFuss || stand.welt === 'land') return null;
+      stelleKamera();
+      const { x, y, z } = kamera.position,
+        v = new THREE.Vector3((px / breite) * 2 - 1, 1 - (py / hoehe) * 2, 0.5)
+          .unproject(kamera)
+          .sub(kamera.position)
+          .normalize(),
+        W = umher();
+      let [a, b] = [x, z];
+      for (let s = 1; s < 1600; s *= s < 40 ? 1 + 0.4 / s : 1.012) {
+        const [u, h, w] = [x + v.x * s, y + v.y * s, z + v.z * s],
+          grund = W.stand(u, w);
+        if (h <= grund) return [u, w];
+        if (!W.frei(u, w) && h < grund + WANDHOCH) return h < grund + 7 ? [a, b] : null;
+        [a, b] = [u, w];
+      }
+      return null;
+    },
+    /** Auf einem Weg [[x, y], …] hingehen; ohne Bewegung ist man gleich dort. null hält an. */
+    gehNach(punkte) {
+      pfad = null;
+      if (!punkte?.length || !stand.zuFuss || geher.fest != null) return;
+      Object.assign(geher, { vor: 0, seit: 0, umgesehen: -9 });
+      wanderung = null;
+      pfad = [...punkte];
+      if (ruhig) folgePfad(1e6);
+      offen = true;
+    },
+    get geht() {
+      return !!pfad;
+    },
+    /** Zu Fuß: Öffnung des Blicks gegenüber dem bloßen Auge; kleiner als 1 holt heran */
+    get lupe() {
+      return lupe;
+    },
+    /** Wo ein Punkt des Bodens im Bild liegt, in Bildpunkten, oder null */
+    bildpunkt(x, y) {
+      const v = new THREE.Vector3(x, umher().stand(x, y), y).project(kamera);
+      return v.z < 1 && abs(v.x) < 1.1 && abs(v.y) < 1.1 ? [((v.x + 1) / 2) * breite, ((1 - v.y) / 2) * hoehe] : null;
+    },
+    /** Kommt man von (vx, vy) nach (x, y)? */
+    frei: (x, y, vx, vy) => umher().frei(x, y, vx, vy),
+    /** Von einem festen Platz losgehen, wenn man dort auf dem Boden steht */
+    los() {
+      const h = umher().stand(geher.x, geher.y);
+      if (!stand.zuFuss || gang || (geher.fest != null && abs(h - geher.fest) > 0.8)) return false;
+      geher.fest = drehung = null;
+      return true;
+    },
     /** Neu zeichnen, auch wenn sonst alles still steht */
     regt() {
       offen = true;
@@ -2010,6 +2137,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         const baue = await {
             tamid: async () => (await import('./dienstbau.js')).baueDienst,
             brote: async () => (await import('./brotebau.js')).baueBrote,
+            mikwen: async () => (await import('./mikwenbau.js')).baueMikwen,
             opfer: async () => (await import('./opferbau.js')).baueOpfer,
           }[fach](),
           [x, y] = HAUSMASSE.nachWelt(0, 0),
@@ -2050,7 +2178,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         for (let s = 0; s < sekunden; s += 0.1) {
           if (dienst?.an && !gang && dienst.dienst.geh(0.1)) aussen.dienst?.();
           if (geher.fest != null) amPlatz(0.1);
-          else (gehe(0.1), (stand.welt === 'ort' ? hier.ort : HEBE).stand(geher.x, geher.y));
+          else (gehe(0.1), umher().stand(geher.x, geher.y));
           if (stand.welt === 'ort' && hier.lesung?.geh(0.1)) aussen.lesung?.();
         }
       for (let s = 0; s < sekunden && reise.laeuft; s += 0.25) if (reise.fahre(0.25)) return true;
@@ -2069,13 +2197,21 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       if ('mauer' in neu) HEBE.setzeMauer(neu.mauer);
       if (neu.lesart) HAUSMASSE.setzeLesart(neu.lesart);
       if ('schabbat' in neu) HAUSMASSE.setzeSchabbat(neu.schabbat);
+      // Das innere Osttor öffnet sich am Schabbat und am Neumond (46:1)
+      if ('osttor' in neu) HAUSMASSE.setzeSchabbat(neu.osttor);
       if ('nacht' in neu) tageslicht();
       karte?.schalte(stand);
       lichtneu = offen = true;
     },
     ruecke(neu) {
       Object.assign(rand, neu);
+      rueckt = null;
       offen = true;
+    },
+    /** Dasselbe allmählich: Der Kasten einer Rolle wächst und schrumpft mit seinem Text, das Bild soll dabei nicht springen */
+    rueckeSanft(links, unten) {
+      if (ruhig) return this.ruecke({ links, unten });
+      if (abs(rand.links - links) + abs(rand.unten - unten) > 1) rueckt = { links, unten };
     },
     /** Holt und baut eine Stadt der Blaupause; danach kann zeige({ welt: 'ort', … }) sie zeigen */
     async lade(id) {
@@ -2160,7 +2296,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     /** Zu einem Blick: { welt, x, y, h, d, az, el } oder { welt, fuss: { x, y, w } }; a und b statt x und y: an der Hauptachse */
     zeige(b, sofort = ruhig) {
       const welt = b.welt ?? 'stadt';
-      wanderung = ruheort = gang = drehung = geher.fest = null;
+      wanderung = ruheort = gang = drehung = geher.fest = pfad = null;
+      if (!b.reise) lupe = 1;
       rolleEin();
       mann.stelle(b.fuss?.mann);
       if (dienst) dienst.an = !!b.dienst;
@@ -2187,8 +2324,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     drehe(dx, dy) {
       if (stand.zuFuss) {
         drehung = null;
-        geher.w -= dx * 0.004;
-        geher.neigung = max(-0.9, min(1.1, geher.neigung + dy * 0.004));
+        geher.w -= dx * 0.004 * min(1, lupe);
+        geher.neigung = max(-1.32, min(1.1, geher.neigung + dy * 0.004 * min(1, lupe)));
+        geher.umgesehen = zeit;
       } else {
         blick.az += dx * 0.005;
         blick.el += dy * 0.004;
@@ -2213,7 +2351,11 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       offen = true;
     },
     naeher(f) {
-      if (stand.zuFuss) return;
+      if (stand.zuFuss) {
+        lupe = max(0.35, min(1.3, lupe * f));
+        offen = true;
+        return;
+      }
       blick.d *= f;
       flug = null;
       begrenze();

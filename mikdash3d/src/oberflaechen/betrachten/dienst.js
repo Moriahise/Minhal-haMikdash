@@ -25,7 +25,18 @@ const VON_HIER = 'Von hier aus',
   VON_SELBST = 'Von selbst';
 const tag = (iso) => hebDateDe(iso).replace(/ \d+$/, ''); // ohne Jahr
 const wort = (i, jetzt) => (i < jetzt ? 'erledigt' : i === jetzt ? 'jetzt' : i === jetzt + 1 ? 'als Nächstes' : '');
-const laufender = () => events.indexOf(gezeigt());
+/** Was das Menü im Zweiten Tempel tut; »Erleben« im dritten Tempel gibt sein eigenes mit (../erleben3/index.js) */
+const ZWEITER = {
+  laufend: gezeigt,
+  zeige: zeigeDienst,
+  tag: zeigeTag,
+  heute: jetztInJerusalem,
+  dazu: () => vorfuehrung(),
+  vonSelbst: () => vonSelbst(),
+  eintritt: zeigeEintritt,
+};
+let T = ZWEITER;
+const laufender = () => events.indexOf(T.laufend());
 
 function dienste(von = 0, bis = events.length) {
   const jetzt = laufender();
@@ -35,10 +46,11 @@ function dienste(von = 0, bis = events.length) {
     return {
       text: dienstname(e),
       zusatz: w ? `${w} · ${hh(e.h)}` : hh(e.h),
-      unterzeile: i === jetzt ? e.source : '',
+      unterzeile: T.unterzeile?.(e) ?? (i === jetzt ? e.source : ''),
       gruppe: null,
       aktiv: i === jetzt,
-      wahl: () => zeigeDienst(i),
+      gesperrt: T.gesperrt?.(e),
+      wahl: () => T.zeige(i),
     };
   });
 }
@@ -68,7 +80,7 @@ function festtage() {
       zusatz: tag(d.iso),
       gruppe: null,
       aktiv: heute.includes(code),
-      wahl: () => zeigeTag(d.iso, `${name} · ${hebDateDe(d.iso)}`),
+      wahl: () => T.tag(d.iso, `${name} · ${hebDateDe(d.iso)}`),
     }));
 }
 function naechsteTage() {
@@ -83,12 +95,35 @@ function naechsteTage() {
       text,
       zusatz: tag(d.iso),
       gruppe: VON_HIER,
-      wahl: () => zeigeTag(d.iso, hebDateDe(d.iso)),
+      wahl: () => T.tag(d.iso, hebDateDe(d.iso)),
     }));
 }
 const titel = () => `Dienste heute · ${hebDateDe(sim.iso)}`;
 
-export const dienstmenue = (knopf) =>
+const vonSelbst = () => [
+  {
+    text: 'Dienst folgen',
+    unterzeile: mikdash.fuss ? 'Du stehst immer beim laufenden Dienst' : 'Die Kamera geht mit der Uhr mit',
+    gruppe: VON_SELBST,
+    aktiv: folge.an,
+    bleibtOffen: true,
+    wahl: () => setzeFolge(!folge.an),
+  },
+  schalter('Von Raum zu Raum', followService, 'follow', VON_SELBST),
+  {
+    text: 'Dienst für Dienst',
+    unterzeile: 'Zeigt den Tag nacheinander',
+    gruppe: VON_SELBST,
+    aktiv: mikdash.tour,
+    bleibtOffen: true,
+    wahl: () => {
+      setzeFolge(false);
+      document.getElementById('mikdashtour').click();
+    },
+  },
+];
+
+export const dienstmenue = (knopf, tu = ZWEITER) =>
   seitenmenue({
     knopf,
     klasse: 'bt-dienstfeld',
@@ -96,32 +131,14 @@ export const dienstmenue = (knopf) =>
       haupt: {
         titel,
         inhalt: (gehe) => {
+          T = tu;
           const von = Math.max(0, Math.min(laufender() - 2, events.length - AUSSCHNITT));
           return [
             ...dienste(von, von + AUSSCHNITT),
-            ...vorfuehrung(),
+            ...T.dazu(),
             unterseite('Alle Dienste des Tages', String(events.length), gehe, 'alle', ''),
             unterseite('Festtage, anderer Tag', '', gehe, 'tage', ''),
-            {
-              text: 'Dienst folgen',
-              unterzeile: mikdash.fuss ? 'Du stehst immer beim laufenden Dienst' : 'Die Kamera geht mit der Uhr mit',
-              gruppe: VON_SELBST,
-              aktiv: folge.an,
-              bleibtOffen: true,
-              wahl: () => setzeFolge(!folge.an),
-            },
-            schalter('Von Raum zu Raum', followService, 'follow', VON_SELBST),
-            {
-              text: 'Dienst für Dienst',
-              unterzeile: 'Zeigt den Tag nacheinander',
-              gruppe: VON_SELBST,
-              aktiv: mikdash.tour,
-              bleibtOffen: true,
-              wahl: () => {
-                setzeFolge(false);
-                document.getElementById('mikdashtour').click();
-              },
-            },
+            ...T.vonSelbst(),
           ];
         },
       },
@@ -130,14 +147,11 @@ export const dienstmenue = (knopf) =>
         titel: () => `Festtage ${Y.year}`,
         inhalt: () => [
           ...festtage(),
-          {
-            text: 'Jom Kippur · Eintritt ins Allerheiligste',
-            gruppe: VON_HIER,
-            handlung: true,
-            wahl: zeigeEintritt,
-          },
+          ...(T.eintritt
+            ? [{ text: 'Jom Kippur · Eintritt ins Allerheiligste', gruppe: VON_HIER, handlung: true, wahl: T.eintritt }]
+            : []),
           ...naechsteTage(),
-          { text: 'Heute in Jerusalem', gruppe: VON_HIER, handlung: true, wahl: jetztInJerusalem },
+          { text: 'Heute in Jerusalem', gruppe: VON_HIER, handlung: true, wahl: () => T.heute() },
           { text: 'Kalender öffnen …', gruppe: VON_HIER, handlung: true, wahl: () => calendar() },
         ],
       },

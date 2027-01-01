@@ -180,12 +180,6 @@ export async function baueDienst({ maler, welt, ursprung, ruhig = false }) {
     S.in('kijor', (m) => {
       holzstoss(m, MAARACHA.gross, 4);
       holzstoss(m, MAARACHA.klein, 2);
-      // Zwölf Hähne (Joma 3:10)
-      for (let i = 0; i < 12; i++) {
-        const a = ((i + 0.5) * PI) / 6,
-          [sx, sy] = [sin(a), cos(a)];
-        m.beam([KIJOR[0] + sx * 1.5, hi + 2.3, KIJOR[1] + sy * 1.5], [KIJOR[0] + sx * 2, hi + 2.16, KIJOR[1] + sy * 2], 0.07, '#b98a4a', 8); // prettier-ignore
-      }
     });
     fest.setze(S.fertig());
   }
@@ -198,7 +192,7 @@ export async function baueDienst({ maler, welt, ursprung, ruhig = false }) {
     // Wasser aus zwei Hähnen des Kijor (Joma 3:10)
     if (t('kijor') >= 0 && z.nr === nummer('kijor') && z.phase === 'tut')
       S.in('kijor', (m) => {
-        for (const k of [-0.52, 0.52]) guss(m, [KIJOR[0] + k, KIJOR[1] + 1.95, hi + 2.12], [KIJOR[0] + k * 0.6, KIJOR[1] + 2.45, hi + 0.15], '#a9cfe0', 0.035, 8); // prettier-ignore
+        for (const k of [-0.52, 0.52]) guss(m, [KIJOR[0] + k, KIJOR[1] + 1.95, hi + 2.12], [KIJOR[0] + k * 0.6, KIJOR[1] + 3.05, hi + 0.15], '#a9cfe0', 0.035, 8); // prettier-ignore
       });
     // Teni und Kus bleiben stehen, bis man sie vor dem Ketoret holt (Tamid 3:9; 6:1)
     if (z.nr >= nummer('teni') && z.nr < nummer('glut')) {
@@ -228,7 +222,9 @@ export async function baueDienst({ maler, welt, ursprung, ruhig = false }) {
         });
     }
     const tr = t('rest');
-    if (tr > 1.9) S.in('rest', (m) => (rest(m, (tr - 1.9) / 2.2, alt(tr)), tr < 4.2 && restguss(m)));
+    if (tr > 1.9)
+      (S.in('rest', (m) => rest(m, (tr - 1.9) / 2.2, alt(tr))),
+        tr < 4.2 && S.in('guss', (m) => restguss(m, hi + ALTAR.jesod - ZONE.guss[2] - 16 - 5 / 6)));
     // Am Haken (Tamid 4:2); was abgetrennt ist, liegt auf den Tischen (40:43)
     const th = t('hafschata'),
       tn = t('nituach');

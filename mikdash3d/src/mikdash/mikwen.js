@@ -51,7 +51,7 @@ const mische = (u) => {
  * Becken: Wände, Stufen und Wasser. innen = [x0, x1, y0, y1]; rand, wasser, grund = Höhen; ab = Seite, von der die Stufen
  * hinabführen ('o', 'w', 'n', 's'); dicke der Wände. Über den Stufen ist das Wasser heller, dort ist es flach.
  */
-function becken(b, [x0, x1, y0, y1], { rand, wasser, grund, ab, dicke = 0.6, tritt = 0.8, unten = grund - 0.3 }) {
+export function becken(b, [x0, x1, y0, y1], { rand, wasser, grund, ab, dicke = 0.6, tritt = 0.8, unten = grund - 0.3 }) {
   const w = x1 - x0,
     t = y1 - y0;
   if (dicke)
@@ -79,13 +79,13 @@ function becken(b, [x0, x1, y0, y1], { rand, wasser, grund, ab, dicke = 0.6, tri
   }
   streifen(n * tritt, lang, wasser - 0.02, 0.02, TIEF, WASSER);
 }
-function bank(b, x, y, z, w, d, name = 'Bank für die Gewänder') {
+export function bank(b, x, y, z, w, d, name = 'Bank für die Gewänder') {
   b.kasten(x + 0.1, y + 0.1, z, w - 0.2, d - 0.2, 0.75, F.stein2, QUADER);
   b.kasten(x, y, z + 0.75, w, d, 0.18, F.marmor, MARMOR);
   b.kasten(x, y, z, w, d, 1.2, null, 0, name);
 }
 /** Zusammengelegtes Gewand: eine Lage je Farbe */
-function gewand(b, x, y, z, farben, w = 1.3, d = 0.95) {
+export function gewand(b, x, y, z, farben, w = 1.3, d = 0.95) {
   farben.forEach((f, i) => b.kasten(x + (i % 2) * 0.05, y + (i % 3) * 0.03, z + i * 0.16, w - (i % 2) * 0.1, d - (i % 3) * 0.06, 0.15, f, STOFF)); // prettier-ignore
 }
 /** Goldener Krug mit Schale, um Hände und Füße zu heiligen (Joma 4:5) */
@@ -130,21 +130,21 @@ function wandlampe(b, x, y, z, nx, ny, raum, licht = 0.3) {
   });
 }
 /** Leuchte an einer Kette, mitten im Raum: Von dort streift das Licht keine Wand. */
-function haengelampe(b, x, y, D, oben, raum, licht) {
+export function haengelampe(b, x, y, D, oben, raum, licht) {
   b.zeichne((m) => {
     m.beam([x, oben, y], [x, D + 5.9, y], 0.04, F.bronze, 5, BRONZE);
     m.cylinder(x, y, D + 5.4, 0.2, 0.3, F.bronze, 12, 0.5, BRONZE);
     m.fuege('flammen', { x, y, z: D + 5.7, breite: 0.45, hoehe: 0.6, licht, raum });
   });
 }
-const krug = (b, x, y, z, k = 1, farbe = '#b8794c') =>
+export const krug = (b, x, y, z, k = 1, farbe = '#b8794c') =>
   b.zeichne((m) => {
     m.cylinder(x, y, z, 0.18 * k, 0.12 * k, farbe, 10, 0.3 * k);
     m.ellipsoid(x, y, z + 0.42 * k, 0.36 * k, 0.36 * k, 0.36 * k, farbe, 12, 7);
     m.cylinder(x, y, z + 0.7 * k, 0.15 * k, 0.26 * k, farbe, 10, 0.19 * k);
   });
 /** Unsichtbarer Rand der Fläche */
-function rand(b, [x0, x1, y0, y1], z) {
+export function rand(b, [x0, x1, y0, y1], z) {
   for (const r of [
     [x0 - 3, y0 - 3, x1 - x0 + 6, 3],
     [x0 - 3, y1, x1 - x0 + 6, 3],
