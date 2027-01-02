@@ -7,9 +7,9 @@
 //   sagt { wer, satz } (Schlüssel aus SAETZE) · schlaeft-ein · kommt · vor-dir · vorbei { wie } · erkannt · geweckt { wer }
 //   · posten { nr } · gang { nr } · morgen · runde
 import { GEHEN, SCHRITT } from '../kern.js';
-import { DABEI, GESELL, HOERT, POSTEN, TRAEGER, anlauf, erzeugeZug, frei, rund, weit, zeigt } from './zug.js';
+import { GESELL, HOERT, POSTEN as PLAETZE, TRAEGER, ZWEITER, anlauf, erzeugeZug, frei, rund, weit, zeigt } from './zug.js'; // prettier-ignore
 
-export { POSTEN };
+export { PLAETZE as POSTEN };
 /** So oft kommt der Aufseher in einer Nacht vorbei (Annahme, siehe Dienstblatt, Schritt »weitergehen«) */
 export const GAENGE = 3;
 export const ICH = 'ich';
@@ -37,10 +37,12 @@ const name = (nr) => 'w' + nr;
  * @param o.rolle 'levi' oder 'isch'
  * @param o.posten Nummer des eigenen Postens (levi) oder der ersten Wache (isch)
  * @param o.fackeln am Schabbat trägt niemand eine Fackel; dann leuchten Lichter, die schon brennen
+ * @param o.haus Plätze des Hauses, in dem gewacht wird (zug.js, ZWEITER)
  * @returns {{figuren: object[], regel: Function, befehle: object}} für erzeugeKern(); die eigene Figur heißt »ich«
  */
-export function erzeugeWache({ rolle = 'levi', posten = 0, fackeln = true } = {}) {
+export function erzeugeWache({ rolle = 'levi', posten = 0, fackeln = true, haus = ZWEITER } = {}) {
   const levi = rolle === 'levi',
+    POSTEN = haus.posten,
     p0 = POSTEN[posten];
   const figuren = [
     {
@@ -64,7 +66,7 @@ export function erzeugeWache({ rolle = 'levi', posten = 0, fackeln = true } = {}
       y: p0.y - 8,
     })),
     ...(levi ? [{ id: 'isch', rolle: 'levi', prop: 'stab', x: p0.x, y: p0.y - 12 }] : []),
-    { id: GESELL, rolle: 'leviguard', ...DABEI }, // sitzt am Parbar beim Wächter (Tamid 27a)
+    { id: GESELL, rolle: 'leviguard', ...haus.dabei }, // sitzt am Parbar beim Wächter (Tamid 27a)
   ];
   const aufseher = levi ? 'isch' : ICH;
   const waechter = (k, nr) => k.zustand.figuren[levi && nr === posten ? ICH : name(nr)];
@@ -72,7 +74,7 @@ export function erzeugeWache({ rolle = 'levi', posten = 0, fackeln = true } = {}
   const phase = (k, was) => Object.assign(k.zustand.wache, { phase: was, ab: k.zustand.nr });
   const tut = (f, was) => f.tut?.was === was;
   const auf = (f) => !tut(f, 'sitzen') && !tut(f, 'schlafen') && !tut(f, 'hinsetzen') && !tut(f, 'aufstehen');
-  const { brichAuf, ruecke, fuehre } = erzeugeZug({ aufseher, waechter, vonSelbst: () => levi });
+  const { brichAuf, ruecke, fuehre } = erzeugeZug({ aufseher, waechter, vonSelbst: () => levi, haus });
 
   function lege(k, z) {
     z.wache = {
@@ -117,7 +119,7 @@ export function erzeugeWache({ rolle = 'levi', posten = 0, fackeln = true } = {}
    */
   function naht(k) {
     const w = k.zustand.wache,
-      { nr, dazu } = anlauf(k, posten);
+      { nr, dazu } = anlauf(k, posten, haus);
     w.kommt = true;
     w.gemeldet = false;
     w.naechster = nr;
@@ -368,7 +370,7 @@ export function erzeugeWache({ rolle = 'levi', posten = 0, fackeln = true } = {}
  * @returns {{lage: string, knopf: string|null, nah: number, frist: number|null}} knopf = Wort für den Befehl »wache«;
  *   frist = Anteil der Zeit, die zum Aufstehen und Grüßen noch bleibt
  */
-export function lageDerWache(z) {
+export function lageDerWache(z, { posten: POSTEN } = ZWEITER) {
   const w = z.wache,
     f = z.figuren[ICH];
   if (!w) return { lage: 'antreten', knopf: null, nah: Infinity, frist: null };

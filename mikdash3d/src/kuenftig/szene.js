@@ -11,7 +11,7 @@ import { FAHRZEUG, fahrende, menschen } from './verkehr.js';
 import * as HEBE from './hebe.js';
 import * as BAU from './bauten.js';
 import * as HAUSBAU from './hausbau.js';
-import { SUEDHAEHNE, baueKijor } from './kijor.js';
+import { ALLE_HAEHNE, SUEDHAEHNE, baueKijor } from './kijor.js';
 import * as HAUSMASSE from './jecheskel.js';
 import * as WEGE from './hebewege.js';
 import { erzeugeReise, AUGE } from './reise.js';
@@ -955,8 +955,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     kijor.gruppe.visible = nah;
     if (!nah) return;
     const d = dienst?.an ? dienst.dienst : null,
-      waescht = d?.schritt?.id === 'kijor' && d.z.phase === 'tut';
-    kijor.zeige(ruhig ? 40 : zeit, stand.zuFuss && hypot(geher.x - kijorort[0], geher.y - kijorort[1]) < 7, waescht ? SUEDHAEHNE : []); // prettier-ignore
+      waescht = d?.schritt?.id === 'kijor' && d.z.phase === 'tut',
+      ausser = d?.trocken ? ALLE_HAEHNE : waescht ? SUEDHAEHNE : [];
+    kijor.zeige(ruhig ? 40 : zeit, stand.zuFuss && hypot(geher.x - kijorort[0], geher.y - kijorort[1]) < 7, ausser); // prettier-ignore
   }
   let gross = null; // was nur aus der Nähe gebraucht wird, entsteht beim ersten Mal
   function zeigeBerg(x, y) {
@@ -1444,7 +1445,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         const v = ALLE[i];
         for (const m of menschen(v, bauart(v.art), ausViertel, t, stand.schabbat)) steht(m, v.h + 0.4);
       }
-      if (hypot(x - HAUS.x, y - HAUS.y) < 5000) {
+      // In der Nachtwache ist der Berg leer bis auf die Wachen
+      if (hypot(x - HAUS.x, y - HAUS.y) < 5000 && !(dienst?.an && dienst.allein)) {
         for (const m of [...HEBE.hofleute(t), ...HEBE.pilger(t)]) steht(m, m.h);
         // Am Schabbat verbrennt man keine rote Kuh: Dann steht der Übergang leer.
         if (!stand.schabbat) {
@@ -2137,7 +2139,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     get saal() {
       return hier?.lesung ? hier : null;
     },
-    /** Wobei man mittut, laden; dann steht es unter »dienst« bereit: tamid, brote oder »opfer-<Dienst>« (opferbau.js) */
+    /** Wobei man mittut, laden; dann steht es unter »dienst« bereit: tamid, brote, kern (kernbau.js) oder »opfer-<Dienst>« */
     async ladeDienst(art = 'tamid') {
       const fach = art.startsWith('opfer-') ? 'opfer' : art;
       if (!dienste[fach]) {
@@ -2146,6 +2148,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
             brote: async () => (await import('./brotebau.js')).baueBrote,
             mikwen: async () => (await import('./mikwenbau.js')).baueMikwen,
             opfer: async () => (await import('./opferbau.js')).baueOpfer,
+            kern: async () => (await import('./kernbau.js')).baueKern,
           }[fach](),
           [x, y] = HAUSMASSE.nachWelt(0, 0),
           neu = await baue({ maler, welt: stadt, ursprung: [x, HEBE.GIPFEL, y], ruhig }, art);

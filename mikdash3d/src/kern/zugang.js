@@ -166,9 +166,10 @@ export function zugangsstufe(x, y, kammern) {
  * an der Grenze entlang. Kern und Bild rechnen damit gleich.
  * @param menschen { [Kennung der Figur]: Mensch }
  * @param kammern nach welcher Meinung die Kammern der Asara liegen
+ * @param stufeBei (x, y, kammern) => Stufe der Heiligkeit; ohne Angabe die des Zweiten Tempels
  */
-export function mitZugang(gelaende, menschen, kammern = 'mischna') {
-  const zu = (id, x, y) => haelt(menschen[id], zugangsstufe(x, y, kammern));
+export function mitZugang(gelaende, menschen, kammern = 'mischna', stufeBei = zugangsstufe) {
+  const zu = (id, x, y) => haelt(menschen[id], stufeBei(x, y, kammern));
   return {
     ...gelaende,
     bewege(p, dx, dy, o) {
@@ -198,7 +199,7 @@ const FUEHLT = 0.7; // Ellen: so nah an der Grenze gilt man als angehalten
  * Regel für den Kern, zusammen mit mitZugang(): Wer auf eine verbotene Stufe zugeht, wird angehalten; ein Weg, den er sich
  * gesucht hat, endet dort. Gemeldet wird »angehalten« { regel }, solange er es weiter versucht, höchstens alle 4 Sekunden.
  */
-export function zugangsregel(menschen, kammern = 'mischna') {
+export function zugangsregel(menschen, kammern = 'mischna', stufeBei = zugangsstufe) {
   return (k) => {
     const z = k.zustand,
       merk = (z.zugang ??= {});
@@ -209,10 +210,10 @@ export function zugangsregel(menschen, kammern = 'mischna') {
       const m = (merk[id] ??= { regel: null, gemeldet: -1e6 }),
         [vx, vy] = a.art === 'gehe' ? [a.vx, a.vy] : a.weg?.length ? [a.weg[0][0] - f.x, a.weg[0][1] - f.y] : [0, 0],
         l = Math.sqrt(vx * vx + vy * vy);
-      if (l < 0.1 || haelt(menschen[id], zugangsstufe(f.x, f.y, kammern))) continue;
+      if (l < 0.1 || haelt(menschen[id], stufeBei(f.x, f.y, kammern))) continue;
       // Auf einem gesuchten Weg zählt nur, was vor dem nächsten Wegpunkt liegt: An der Grenze entlang darf man gehen.
       const vor = a.art === 'gehe' ? FUEHLT : Math.min(FUEHLT, l),
-        r = haelt(menschen[id], zugangsstufe(f.x + (vx / l) * vor, f.y + (vy / l) * vor, kammern));
+        r = haelt(menschen[id], stufeBei(f.x + (vx / l) * vor, f.y + (vy / l) * vor, kammern));
       if (!r) continue;
       if (a.art !== 'gehe') k.jetzt({ art: 'halt', wer: id });
       if (z.nr - m.gemeldet < 80) continue;

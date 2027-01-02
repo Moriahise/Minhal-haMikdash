@@ -38,6 +38,8 @@ import { ALLE, ladeFahrplan, ladeSchritte, naechster, rolleZu } from './dienste.
 import { erzeugeGehen } from './gehen.js';
 import { KAMMERLISTE, ORTE, bezirk, stufe as heilig } from './orte.js';
 import { erzeugeSpiel, gemerkt } from './spiel.js';
+import { GRUPPEN, POSTEN } from '../../kuenftig/wachorte.js';
+import { LOSE } from '../../dienste/vier-lose.js';
 import { erzeugeFahrplanmenue } from '../erleben/fahrplanmenue.js';
 
 const TAKT = 250;
@@ -320,6 +322,96 @@ const opfermenue = erzeugeFahrplanmenue({
   ],
 });
 
+// ---------- Rollen, die der Rechenkern führt: Nachtwache, Runde mit Fackeln, Lose ----------
+/** An diesen Tagen wird keine Fackel getragen (Dienstblatt Nachtwache, Gerät »Fackeln«) */
+const ohneFeuer = () => (plan.fest.shabbat ? 'Schabbat' : plan.fest.code.includes('yk') ? 'Jom Kippur' : null);
+/** Die Nacht nach Mitternacht, damit der Tag derselbe bleibt: 0 = eine halbe Stunde danach, 1 = Morgengrauen */
+const stelleNacht = (anteil) => {
+  const morgen = sunlight(sim.iso).rise - 1.2; // Amud HaSchachar
+  stelleStunde(0.5 + (morgen - 0.5) * anteil);
+  lichte();
+};
+/** Wann die Tagesordnung etwas ansetzt; ohne Treffer null (an Jom Kippur gibt es nur das erste Los) */
+const zeitVon = (muster) => events.find((e) => muster.test(e.title))?.h ?? null;
+const ZEIT_DES_LOSES = [null, /Payis 1/, /Payis 2/, /Payis 3/, /Payis 3/];
+const stelleKohenzeit = (wozu) => {
+  stelleStunde(zeitVon(wozu === 'asche' ? /Terumat HaDeshen$/ : ZEIT_DES_LOSES[wozu]) + (wozu === 4 ? 0.05 : 0));
+  lichte();
+};
+/** rolle = 'levi' (nr = Posten), 'isch' oder 'kohen' (nr = Los) */
+async function beginneKern(rolle, nr = 0) {
+  const meine = ++auftrag;
+  folgen = false;
+  beendeRolle();
+  if (sim.speed < NACH_UHR) sim.speed = ECHTZEIT;
+  T.warten.textContent = `${rolle === 'kohen' ? 'Der Morgen' : 'Die Nacht'} wird vorbereitet …`;
+  T.warten.hidden = false;
+  let neues;
+  try {
+    const { erzeugeKernspiel } = await import('./kernspiel.js');
+    neues = await erzeugeKernspiel({
+      eltern: T.el,
+      szene,
+      rolle,
+      nr,
+      ruhe: ohneFeuer(),
+      jomKippur: plan.fest.code.includes('yk'),
+      uhr: rolle === 'kohen' ? stelleKohenzeit : stelleNacht,
+      ort: zeigeOrtsgrund,
+      klang: (name, wo, tempo) => hoert() && ton?.einmal(name, { ...klangort(wo), ...(tempo && { tempo }) }),
+      quelle: (id, was) => ton?.quelle(`kern-${id}`, was && { art: was.art, ...klangort(was.ort) }),
+      versperrt: keinWeg,
+      beende: () => beendeRolle(),
+    });
+  } catch (e) {
+    console.error('Rolle laden', rolle, e);
+    if (T && meine === auftrag) {
+      T.warten.hidden = true;
+      toast('Diese Rolle ließ sich nicht laden. Bitte die Verbindung prüfen.');
+    }
+    return;
+  }
+  if (!T || meine !== auftrag) return;
+  T.warten.hidden = true;
+  for (const k of ['stab', 'wasser', ...(rolle === 'kohen' ? ['rad'] : [])]) ton.halteBereit(k);
+  spiel = neues;
+  rolleUhr = { iso: sim.iso, h: sim.h };
+  szene.stand.weite = 1.16; // derselbe Blickwinkel wie im Zweiten Tempel
+  T.tafel.classList.remove('er-da');
+  spiel.start();
+  zeige();
+}
+const keinWeg = () => toast('Dorthin führt von hier kein Weg. Unter »Ort« kommst du überallhin.');
+const postenmenue = () =>
+  GRUPPEN.flatMap(([gruppe, name]) =>
+    POSTEN.flatMap((p, i) =>
+      p.gruppe !== gruppe
+        ? []
+        : [
+            {
+              text: p.name,
+              unterzeile: p.quelle,
+              gruppe: name,
+              aktiv: spiel?.rolle === 'levi' && spiel.nr === i,
+              handlung: true,
+              wahl: () => beginneKern('levi', i),
+            },
+          ],
+    ),
+  );
+const losmenue = () =>
+  LOSE.map((l, i) => {
+    const zu = zeitVon(ZEIT_DES_LOSES[i + 1]) === null;
+    return {
+      text: l.name,
+      unterzeile: zu ? 'heute dient der Kohen Gadol allein' : l.dienst,
+      gruppe: i ? 'Gleich zum Los im inneren Hof' : 'Von der Nacht an: Tauchbad, Rundgang mit Fackeln, Los',
+      gesperrt: zu,
+      handlung: true,
+      wahl: () => beginneKern('kohen', i + 1),
+    };
+  });
+
 /** Warum der Schritt hier geschieht: dieselbe Tafel wie beim Übertreten einer Grenze */
 function zeigeOrtsgrund([art, text, stelle]) {
   if (!spiel) return;
@@ -385,11 +477,14 @@ function wahlDienst(id) {
 
 // ---------- Der Tag ----------
 const laufend = () => events[activeIndex()];
+/** Wird in diesem Dienst gelost? Dann lost man mit; nur »Dienst für Dienst« zeigt weiter den Dienst am Altar */
+const losVon = (e) => +(/Payis ([123])/.exec(e.title)?.[1] ?? 0);
 /** Ein Dienst aus der Tagesliste: Die Uhr springt hin, und man steht dort, wo er geschieht */
 function zeigeDienst(i, selbst = false) {
   const e = events[i];
   if (!e) return;
   beendeRolle();
+  if (!selbst && losVon(e)) return void beginneKern('kohen', losVon(e));
   const id = rolleZu(e, sim.iso);
   stelleStunde(e.h);
   if (id) return void beginneRolle(id, { selbst, ab: id === 'tamid' ? (s) => s.findLastIndex((q) => q.stunde != null && q.stunde <= e.h * 3600 + 1) : null }); // prettier-ignore
@@ -423,6 +518,7 @@ const DIENSTE = {
   heute: () => (beendeRolle(), jetztInJerusalem(), lichte()),
   unterzeile: (e) => {
     const id = rolleZu(e, sim.iso);
+    if (losVon(e)) return 'mittun: Kohen · Lose am Morgen';
     return id ? `mittun: ${ALLE.get(id).name}` : 'im Hof stehen';
   },
   dazu: () => [
@@ -532,6 +628,10 @@ const ortsmenue = (knopf) => {
             unterzeile: 'als Kohen, Sänger, Torhüter oder Jisrael im Maamad, von früh bis in die Nacht',
           },
           rolle(gehe, 'tamid', 'Kohen · Tamid am Morgen', 'der ganze Dienst Schritt für Schritt, mit eigener Hand, bis zum Ketoret und zum Lied'), // prettier-ignore
+          {
+            ...unterseite('Kohen · Die Lose am Morgen', '', gehe, 'lose', 'Rolle'),
+            unterzeile: 'untertauchen, mit Fackeln den Hof prüfen, mit den Fingern losen, die Asche heben',
+          },
           ...vorn.map((id) => rolle(gehe, id)),
           rolle(gehe, 'brote'),
           {
@@ -544,7 +644,7 @@ const ortsmenue = (knopf) => {
           },
           {
             ...unterseite('Wachen und Tore', '', gehe, 'wachen', 'Rolle'),
-            unterzeile: 'Levi auf Wache, Kohen auf Wache, Torhüter am inneren Osttor',
+            unterzeile: 'eine Nacht an einem der 21 Posten, die Runde mit Fackeln, Kohen auf Wache, Torhüter',
           },
           rolle(gehe, 'gericht'),
           {
@@ -638,8 +738,23 @@ const ortsmenue = (knopf) => {
       },
       wachen: {
         titel: () => 'Wer hält Wache?',
-        inhalt: (gehe) => ['levi-wache', 'kohenwache', 'torhueter'].map((id) => ({ ...unterseite(ALLE.get(id).name, '', gehe, id, null), unterzeile: zusatz(ALLE.get(id)) })), // prettier-ignore
+        inhalt: (gehe) => [
+          {
+            ...unterseite('Levi auf Nachtwache', '', gehe, 'posten', 'In der Nacht'),
+            unterzeile: 'sitzen, stehen, auf und ab gehen, grüßen, nicht einschlafen: du suchst dir den Posten aus',
+          },
+          {
+            text: 'Isch Har HaBajit',
+            unterzeile: 'mit Fackeln von Wache zu Wache; wer schläft, wird geweckt',
+            gruppe: 'In der Nacht',
+            handlung: true,
+            wahl: () => beginneKern('isch'),
+          },
+          ...['levi-wache', 'kohenwache', 'torhueter'].map((id) => ({ ...unterseite(ALLE.get(id).name, '', gehe, id, 'Schritt für Schritt'), unterzeile: zusatz(ALLE.get(id)) })), // prettier-ignore
+        ],
       },
+      posten: { titel: () => 'An welchem Posten?', zurueck: 'wachen', inhalt: postenmenue },
+      lose: { titel: () => 'Die Lose am Morgen', inhalt: losmenue },
       ...Object.fromEntries(
         [...ALLE.values()].map((d) => [
           d.id,
@@ -901,7 +1016,8 @@ async function start() {
       return szene.geher.fest == null;
     },
     ruehrt: () => ton.starte(),
-    versperrt: () => toast('Dorthin führt von hier kein Weg. Unter »Ort« kommst du überallhin.'),
+    fuehrt: () => spiel?.fuehrung ?? null,
+    versperrt: keinWeg,
     zeigt: zeigeZiel,
     daumen(stand) {
       feld.classList.toggle('er-an', !!stand);
@@ -923,7 +1039,7 @@ async function start() {
   zeige();
   T.uhr = setInterval(zeige, TAKT);
   // Für Prüfungen
-  T.probe = { szene, gang, rolle: () => spiel, beginneRolle, beginneFahrplan };
+  T.probe = { szene, gang, rolle: () => spiel, beginneRolle, beginneFahrplan, beginneKern };
   flaeche.probe = T.probe;
 }
 
