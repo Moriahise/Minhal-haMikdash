@@ -33,13 +33,13 @@ const TIEF = { sitzen: 1.6, hinsetzen: 1.6, schlafen: 1.8, liegen: 2.75, aufsteh
 const NUR_AUFTRAG = { figuren: { modelle: new Proxy({}, { get: () => true }), hole() {} } };
 const HAUT = '#c99a75';
 
-export async function baueKern({ maler, welt, ursprung, ruhig = false }) {
+export async function baueKern({ maler, welt, ursprung, ruhig = false, leinen }) {
   const gruppe = new THREE.Group(),
     drinnen = new THREE.Group(),
     [ox, oh, oy] = ursprung;
   drinnen.position.set(...ursprung);
   gruppe.add(drinnen);
-  const figuren = new Figuren(drinnen),
+  const figuren = new Figuren(drinnen, leinen),
     netz = new Netz(drinnen),
     fest = new Netz(drinnen),
     feuer = new Feuer(gruppe),

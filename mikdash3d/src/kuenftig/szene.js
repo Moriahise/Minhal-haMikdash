@@ -12,6 +12,8 @@ import * as HEBE from './hebe.js';
 import * as BAU from './bauten.js';
 import * as HAUSBAU from './hausbau.js';
 import { ALLE_HAEHNE, SUEDHAEHNE, baueKijor } from './kijor.js';
+import { bergplatz, hebestoff } from './hebestoff.js';
+import { hausstoff } from './hausstoff.js';
 import * as HAUSMASSE from './jecheskel.js';
 import * as WEGE from './hebewege.js';
 import { erzeugeReise, AUGE } from './reise.js';
@@ -163,6 +165,17 @@ function flurkarte(stoff, merke, lade) {
        c=mix(c,mix(c,vec3(.195,.146,.069),.19),fern);
        diffuseColor.rgb=c*(.48+1.08*grob)*(.55+.87*b)*(.51+1.04*erde);
        if(art>11.5 && art<12.5)diffuseColor.rgb=vec3(.036,.16,.235)*(.76+.41*grob);
+     }else if(art<.5 && abs(q.x)<${STREIFEN / 2}. && q.y>=${NORDRAND.kohanim}. && q.y<=${RAND}.
+              && max(abs(q.x),abs(q.y))>${RAND}. && max(abs(q.x),abs(q.y-(${HAUS.y}.)))>${HEILIG / 2}.) {
+       // Freiland ohne Nutzungsfarbe am Pilgerweg und an den Hängen des Bergs.
+       float hang=1.-smoothstep(.68,.999,abs(dot(normalize(vNormal),viewMatrix[1].xyz)));
+       vec2 p=q-vec2(0.,${HAUS.y}.);
+       float insel=texture2D(krume,p*.0018).r;
+       float scholle=texture2D(krume,p*.058).r;
+       vec3 kies=texture2D(kalk,p*.28).rgb;
+       float gras=smoothstep(.735,.887,insel*.62+scholle*.38)*(1.-hang);
+       vec3 grund=diffuseColor.rgb*mix(vec3(1.,.94,.88),vec3(.68,.77,.50),gras);
+       diffuseColor.rgb=mix(grund,vec3(.41,.32,.22),hang*.45)*(.20+.56*scholle+.44*insel)*(1.+(kies-.8)*.72);
      }
     }`,
       );
@@ -800,6 +813,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     t.anisotropy = blatt && !klein ? 4 : 1;
     return t;
   }
+  const steinbild = ladeTextur('quader_farbe'),
+    bezug = hausstoff(ladeTextur, steinbild, merke, klein),
+    belag = (art, optionen) => merke(hebestoff(bezug, art, optionen));
   const ernte = flurkarte(glatt, merke, ladeTextur);
   grundnetz.receiveShadow = true;
   stadt.add(grundnetz);
@@ -852,7 +868,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     stadt.add(new THREE.Mesh(merke(f.fertig()), stoff()));
   }
   const rohrstoff = stoff({ side: THREE.DoubleSide }),
-    pfadstoff = stoff({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    pfadstoff = belag('weg', { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     bandteil = (seite, i, grob) => {
       const M0 = { ...strommasse(seite), stellen: bandstellen(seite, i, grob) },
         g = new THREE.Group(),
@@ -906,7 +922,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   let wuchs = 1; // 0 … 1: »Als ich zurückkam, siehe, am Ufer des Stroms sehr viele Bäume« (47:7)
 
   // Die Hebe: Berg mit Mauer, Haus, Schiloach, Übergang und Stätte; Straßen, Hallen, Felder
-  const hausstein = stoff(),
+  const bergstein = belag('berg'),
+    hallenbelag = belag('halle'),
+    hausstein = stoff(),
     netz = (form, st = hausstein, { schatten = true } = {}) => {
       const n = new THREE.Mesh(merke(form), st);
       n.castShadow = schatten;
@@ -914,9 +932,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       stadt.add(n);
       return n;
     };
-  netz(BAU.bergfeld(), stoff(), { schatten: false });
+  netz(BAU.bergfeld(), bergstein, { schatten: false });
   const strassennetz = BAU.strassen();
-  netz(strassennetz, stoff(), { schatten: false });
+  netz(strassennetz, belag('weg'), { schatten: false });
   // Bleibt die Fahrbahn unter einem Pixel, zeichnet eine dünne Linie ihren tatsächlichen Verlauf nach.
   const wegeFern = new THREE.LineSegments(
     merke(
@@ -928,10 +946,9 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     merke(new THREE.LineBasicMaterial({ color: '#664e36', transparent: true, opacity: 0.6, depthWrite: false })),
   );
   stadt.add(wegeFern);
-  netz(BAU.bruecken(), stoff());
+  netz(BAU.bruecken(), bergstein);
   netz(BAU.pfadform(WEGE.PFADE.filter((q) => q.w && !q.id.startsWith('ufer1') && !q.id.startsWith('ufer-1'))), pfadstoff, { schatten: false }); // prettier-ignore
   const hausfern = netz(HAUSBAU.fern());
-  const gemauert = (g) => g.setAttribute('fuge', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1)); // prettier-ignore
   // Haus und Höfe nach Jecheskel 40–43, in der gewählten Lesart und mit den Toren, die heute offen stehen
   let hoefe = null;
   function zeigeHoefe() {
@@ -939,10 +956,10 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       neu = [art, stand.offen, HAUSMASSE.torVonHand(), ...HAUSMASSE.TORE.map((t) => +HAUSMASSE.torZu(t.id))].join(); // prettier-ignore
     if (hoefe?.stand === neu) return;
     const { stein, glatt } = HAUSBAU.haus(art, { offen: stand.offen }),
-      formen = [gemauert(stein), glatt];
+      formen = bezug.beziehe(stein, glatt);
     // Beim Umbau behalten beide Netze ihren Platz und bekommen nur eine neue Form
     hoefe?.netze.forEach((n, i) => (n.geometry.dispose(), (n.geometry = merke(formen[i]))));
-    hoefe = { stand: neu, netze: hoefe?.netze ?? formen.map((f) => netz(f)) };
+    hoefe = { stand: neu, netze: hoefe?.netze ?? formen.map((f) => netz(f, bezug.material)) };
     lichtneu = true;
   }
   const kijorort = HAUSMASSE.nachWelt(...HAUSMASSE.KIJOR),
@@ -964,7 +981,10 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     const nah = hypot(x - HAUS.x, y - HAUS.y) < 15000;
     if (nah) zeigeHoefe();
     if (hoefe) for (const n of hoefe.netze) n.visible = nah;
-    if (nah && !gross) gross = [BAU.schiloach(), gemauert(BAU.bergmauer()), gemauert(BAU.uebergang()), BAU.staette()].map((f) => netz(f)); // prettier-ignore
+    if (nah && !gross)
+      gross = [BAU.schiloach(), BAU.bergmauer(), BAU.uebergang(), BAU.staette()].map((f, i) =>
+        netz(f, i === 0 ? belag('teich') : bergstein),
+      );
     if (gross) for (const g of gross) g.visible = nah;
     oelbaeume.visible = nah;
     hausfern.visible = !nah || !gross;
@@ -977,7 +997,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     stadt.add(n);
     return n;
   };
-  vielfach(BAU.halle(), HEBE.HALLEN);
+  vielfach(BAU.halle(), HEBE.HALLEN, hallenbelag);
   // Gleiche Nutzungsdaten in Draufsicht und Nahansicht. Pflanzen nur im Umkreis des Betrachters.
   const bestand = new Map(),
     landplaetze = HEBE.STANDORTE;
@@ -997,40 +1017,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     return pflanzformen.get(k);
   };
   const holz = stoff({ side: THREE.DoubleSide });
-  // Mauerverband, Travertin, Glas und Schattenfugen im lokalen Maßstab der Höfe.
-  const hofstoff = stoff({ side: THREE.DoubleSide }),
-    steinbild = ladeTextur('quader_farbe');
-  hofstoff.onBeforeCompile = (p) => {
-    p.uniforms.steinbild = { value: steinbild };
-    p.vertexShader = p.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBau, vRichtung;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBau=position;vRichtung=normal;');
-    p.fragmentShader = p.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vBau, vRichtung;uniform sampler2D steinbild;')
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-    {
-     bool oben=abs(vRichtung.y)>.75;
-     vec2 uv=oben?vBau.xz:vec2(abs(vRichtung.x)>.7?vBau.z:vBau.x,vBau.y);
-     vec3 c=diffuseColor.rgb;
-     vec3 fleck=texture2D(steinbild,uv/11.).rgb;
-     if(c.r>c.g && c.g>c.b && c.g>.13){
-       vec2 q=uv/(oben?vec2(2.4,1.8):vec2(3.2,1.28));
-       q.x+=mod(floor(q.y),2.)*.5;
-       vec2 w=fwidth(q)+.014;
-       vec2 stein=smoothstep(.5-w,.5+vec2(.01),abs(fract(q)-.5));
-       float k=1.-smoothstep(.2,.82,max(w.x,w.y));
-       c*=mix(vec3(1.),.61+.84*fleck,.76)*(1.-.33*max(stein.x,stein.y)*k);
-     }else if(c.b>c.r && c.r<.15){
-       float licht=clamp(vBau.y*.039,.0,1.);
-       c=mix(c,vec3(.37,.54,.67),.39*licht)*(.78+.36*fleck.r);
-     }
-     if(!oben)c*=.70+.30*smoothstep(.05,3.,vBau.y);
-     diffuseColor.rgb=c;
-    }`,
-      );
-  };
+  const hofstoff = belag('gut', { side: THREE.DoubleSide });
   const modelle = new Map();
   const gueter = landplaetze.map(([art, [x, y]]) => {
     const vorlage = modelle.get(art);
@@ -1265,7 +1252,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   stadt.add(syn);
   {
     // Die Synagoge am Berg: der Aron im Westen, das Tor im Osten
-    const s = new THREE.Mesh(merke(synagoge('ende')), stoff()),
+    const s = new THREE.Mesh(merke(synagoge('ende')), hallenbelag),
       [x, y] = HAUSMASSE.nachWelt(HAUSMASSE.AM_BERG.x, HAUSMASSE.AM_BERG.y);
     s.position.set(x, HEBE.stand(x, y), y);
     s.rotation.y = PI / 2;
@@ -1311,28 +1298,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         );
     };
   }
-  // Quader am Haus, am Schiloach und am Übergang: Lagen von zwei Ellen, versetzte Fugen
-  hausstein.onBeforeCompile = (p) => {
-    p.vertexShader = p.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float fuge; varying vec3 vOrt, vSeite; varying float vFuge;') // prettier-ignore
-      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvOrt = (modelMatrix * vec4(transformed, 1.0)).xyz; vSeite = normal; vFuge = fuge;'); // prettier-ignore
-    p.fragmentShader = p.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vOrt, vSeite; varying float vFuge;')
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-        if (vFuge > 0.5) {
-          vec3 s = abs(vSeite);
-          float weg = 1.0 - smoothstep(120.0, 900.0, distance(cameraPosition, vOrt));
-          vec2 q = s.y > 0.7 ? vOrt.xz / vec2(4.0, 3.0) : vec2(s.x > s.z ? vOrt.z : vOrt.x, vOrt.y) / vec2(4.6, 2.0);
-          q.x += 0.5 * mod(floor(q.y), 2.0);
-          vec2 f = abs(fract(q) - 0.5), b = fwidth(q) + 0.02;
-          float fuge = max(smoothstep(0.5 - b.x, 0.5, f.x), smoothstep(0.5 - b.y, 0.5, f.y));
-          float korn = fract(sin(dot(floor(q), vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-          diffuseColor.rgb *= 1.0 + weg * (korn * 0.1 - fuge * 0.16);
-        }`,
-      );
-  };
+  bergplatz(glatt, bezug);
   const nahstoffe = [bodenstoff, ...wandstoffe, obenstoff, obenstoff, lampenstoff, steinfern];
   function zeigeNahe(x, y, weit) {
     let neu = false;
@@ -1368,15 +1334,15 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
 
   // Wer unterwegs ist
   const VIELE = 700,
-    figuren = (form, n, o) => {
-      const m = new THREE.InstancedMesh(merke(form), stoff(o), n);
+    figuren = (form, n, material = stoff()) => {
+      const m = new THREE.InstancedMesh(merke(form), material, n);
       m.count = 0;
       m.frustumCulled = false;
       stadt.add(m);
       return m;
     },
     wagen = Object.fromEntries(Object.keys(FAHRZEUG).map((a) => [a, figuren(fahrzeugform(a), 160)])),
-    [kleid, kopf] = menschform().map((f) => figuren(f, VIELE)),
+    [kleid, kopf] = menschform().map((f, i) => figuren(f, VIELE, i ? stoff() : belag('gewand'))),
     kuh = netz(BAU.kuhform(), stoff());
   kuh.frustumCulled = false;
   const Q = new THREE.Quaternion(),
@@ -2151,7 +2117,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
             kern: async () => (await import('./kernbau.js')).baueKern,
           }[fach](),
           [x, y] = HAUSMASSE.nachWelt(0, 0),
-          neu = await baue({ maler, welt: stadt, ursprung: [x, HEBE.GIPFEL, y], ruhig }, art);
+          neu = await baue({ maler, welt: stadt, ursprung: [x, HEBE.GIPFEL, y], ruhig, leinen: bezug.karten.leinen }, art);
         if (!laeuft || dienste[fach]) neu.entferne();
         else (dienste[fach] = neu).an = false;
       }
@@ -2238,7 +2204,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       }
       hier?.entferne();
       if (saal) {
-        hier = baueSaal(saal, { stoff: (o) => new THREE.MeshLambertMaterial({ vertexColors: true, ...o }), waende, holztextur: (maserung ??= ladeTextur('holz_farbe')), kamera, geher, klein, ruhig }); // prettier-ignore
+        hier = baueSaal(saal, { bezug: saal.von === 'azara' ? bezug : null, stoff: (o) => new THREE.MeshLambertMaterial({ vertexColors: true, ...o }), waende, holztextur: (maserung ??= ladeTextur('holz_farbe')), kamera, geher, klein, ruhig }); // prettier-ignore
         hier.neues = () => aussen.lesung?.();
         ortwelt.add(hier.gruppe);
         return hier.ort;

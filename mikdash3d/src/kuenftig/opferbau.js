@@ -49,13 +49,13 @@ const TIERE = {
 const TOREZU = { 'pessach-reihe': (nr) => nr >= 1 && nr <= 7, 'pessach-jisrael': (nr) => nr >= 1 && nr <= 4 };
 const INSTRUMENTE = ['kinor', 'kinor', 'nevel', 'kinor', 'kinor', 'nevel', 'kinor', 'kinor', 'kinor', 'nevel', 'kinor', 'kinor']; // prettier-ignore
 
-export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
+export async function baueOpfer({ maler, welt, ursprung, ruhig = false, leinen }, art) {
   const gruppe = new THREE.Group(),
     drinnen = new THREE.Group(),
     [ox, oh, oy] = ursprung;
   drinnen.position.set(...ursprung);
   gruppe.add(drinnen);
-  const figuren = new Figuren(drinnen),
+  const figuren = new Figuren(drinnen, leinen),
     netz = new Netz(drinnen),
     daneben = new THREE.Group(), // was beim Fahrplan nur in diesem Haus dazukommt
     dazunetz = new Netz(daneben),

@@ -3,6 +3,7 @@
 // der Synagoge am Berg (ratbau.js). Achsen wie überall: x rechts, y zur Rückwand, h hoch; die Himmelsrichtung steckt nur im Stand der Sonne.
 import * as THREE from 'three';
 import { Form, farbe } from './formen.js';
+import { hebestoff } from './hebestoff.js';
 import { baueRat } from './ratbau.js';
 import { AELTESTE, ARON, BIMA, DAUER, EMPORE, FENSTER, SAAL, SAEULEN, SITZE, TISCH, TREPPE, erzeugeLesung, frei, gezeigt, lageVon, leute, sonneIm, stand } from './saal.js'; // prettier-ignore
 import { ABSATZ, TERUMA } from './teruma.js';
@@ -345,10 +346,11 @@ function stabform() {
  * Baut den Saal für einen Ort. ort = { id, lage }; aus der Szene kommen Stoffe, Wände der Häuser und die Kamera.
  * Gibt dieselbe Schnittstelle zurück wie baueOrt, dazu lesung.
  */
-export function baueSaal(lage, { stoff, waende, holztextur, kamera, geher, klein, ruhig }) {
+export function baueSaal(lage, { bezug, stoff, waende, holztextur, kamera, geher, klein, ruhig }) {
   const gruppe = new THREE.Group(),
     weg = [],
     merke = (x) => (weg.push(x), x),
+    belag = (art, o) => merke(hebestoff(bezug, art, o)),
     lambert = (o) => merke(new THREE.MeshLambertMaterial(o)),
     netz = (form, st, { wirft = true, in: wo = gruppe } = {}) => {
       const n = new THREE.Mesh(merke(form), st);
@@ -377,9 +379,9 @@ export function baueSaal(lage, { stoff, waende, holztextur, kamera, geher, klein
     m.customProgramCacheKey = () => 'saalholz';
     return m;
   };
-  const holz = maserung(merke(stoff())),
-    gold = merke(new THREE.MeshPhongMaterial({ vertexColors: true, specular: '#ffe9ad', shininess: 50 })),
-    wand = lambert({ map: bild(wiederholt(steinbild(), 1 / 13)) }),
+  const holz = bezug ? belag('werk') : maserung(merke(stoff())),
+    gold = bezug ? belag('beschlag') : merke(new THREE.MeshPhongMaterial({ vertexColors: true, specular: '#ffe9ad', shininess: 50 })),
+    wand = bezug ? belag('wand', { color: '#efe5cd' }) : lambert({ map: bild(wiederholt(steinbild(), 1 / 13)) }),
     { x: X, y: Y, wand: W, decke: D, laterne: LA, tor } = SAAL;
 
   // ---------- Hülle ----------
@@ -400,7 +402,8 @@ export function baueSaal(lage, { stoff, waende, holztextur, kamera, geher, klein
     uv = boden.attributes.uv,
     po = boden.attributes.position;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, po.getX(i) / 5.5, po.getZ(i) / 5.5);
-  netz(boden, merke(new THREE.MeshPhongMaterial({ map: bild(wiederholt(bodenbild(), 1)), specular: '#3a3327', shininess: 22 })), { wirft: false }); // prettier-ignore
+  const bodenkarte = bild(wiederholt(bodenbild(), 1));
+  netz(boden, bezug ? belag('saal', { map: bodenkarte }) : merke(new THREE.MeshPhongMaterial({ map: bodenkarte, specular: '#3a3327', shininess: 22 })), { wirft: false }); // prettier-ignore
 
   // Empore, Pfeiler und Bögen
   const E = EMPORE,
@@ -763,10 +766,11 @@ export function baueSaal(lage, { stoff, waende, holztextur, kamera, geher, klein
     for (const [f, s] of [[erd, waende[1]], [hauswand, waende[0]], [rest, glatt]]) netz(f.fertig(), s, { wirft: false }); // prettier-ignore
   }
 
-  netz(steinern.fertig(), glatt);
+  netz(steinern.fertig(), bezug ? belag('saeule') : glatt);
   netz(werk.fertig(), holz);
   netz(metall.fertig(), gold, { wirft: false });
-  netz(teppich.fertig(), glatt, { wirft: false });
+  const samt = bezug ? belag('samt') : glatt;
+  netz(teppich.fertig(), samt, { wirft: false });
 
   // ---------- Stühle und Menschen ----------
   const M = new THREE.Matrix4(),
@@ -782,11 +786,12 @@ export function baueSaal(lage, { stoff, waende, holztextur, kamera, geher, klein
       return q;
     };
   for (const [i, f] of stuhlform().entries()) {
-    const q = viele(f, i ? glatt : holz, SITZE.length);
+    const q = viele(f, i ? samt : holz, SITZE.length);
     SITZE.forEach((p, k) => q.setMatrixAt(k, M.makeTranslation(p.x, 0, p.y)));
   }
   // Vorn nebeneinander: unten sitzend und stehend, oben auf der Empore ebenso
-  const gestalten = [0, 1].flatMap((ob) => [0, 1].map((steht) => figur(!steht, ob).map((f, i) => viele(f, i ? beid : glatt, ob ? 24 : SITZE.length + AELTESTE.length + 8)))); // prettier-ignore
+  const gewand = bezug ? belag('gewand') : glatt;
+  const gestalten = [0, 1].flatMap((ob) => [0, 1].map((steht) => figur(!steht, ob).map((f, i) => viele(f, i ? beid : gewand, ob ? 24 : SITZE.length + AELTESTE.length + 8)))); // prettier-ignore
   function setzeLeute(L, zeit, nacht, schabbat) {
     const n = [0, 0, 0, 0];
     for (const p of leute(L, zeit, nacht)) {
@@ -908,7 +913,7 @@ export function baueSaal(lage, { stoff, waende, holztextur, kamera, geher, klein
   gruppe.add(...leuchter, ner);
 
   // Am Berg: die 71 Bilder an der Brüstung der Empore
-  const rat = lage.von === 'azara' ? baueRat({ gruppe, merke, netz, stoff, kamera }) : null;
+  const rat = lage.von === 'azara' ? baueRat({ gruppe, merke, netz, stoff: bezug ? () => hebestoff(bezug, 'rahmen') : stoff, kamera }) : null;
   const lesung = erzeugeLesung({ ruhig });
   let [uhr, zahl, stehen, nachts] = [null, 0, -1, null];
   const aus = {
