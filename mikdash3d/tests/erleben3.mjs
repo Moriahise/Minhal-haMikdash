@@ -388,7 +388,7 @@ TEILE.schritte = () =>
         // Ohne Grafikkarte kommen wenige Bilder in der Sekunde: so lange, bis sechs Schritte zu hören waren
         const t = [];
         szene.aussen.schritt = (v) => (tempo.push(v), t.push(performance.now()), hin(v));
-        for (let i = 0; i < 250 && t.length < 6; i++) await new Promise((r) => setTimeout(r, 100));
+        for (let i = 0; i < 1200 && t.length < 6; i++) await new Promise((r) => setTimeout(r, 100));
         szene.aussen.schritt = hin;
         gang.rasch = 1;
         return { zahl: t.length, jeSekunde: 5000 / (t.at(-1) - t[0]), tempo: Math.max(...tempo) };
