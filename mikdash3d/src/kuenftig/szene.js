@@ -38,6 +38,7 @@ import {
   wurfnetze,
 } from './flussbau.js';
 import { imSchiloach } from '../mikdash/schiloach.js';
+import { GEHEN, LAUFEN } from '../kern/kern.js';
 
 const { sin, cos, min, max, abs, PI, hypot, floor } = Math,
   { boden, weich, ALLE, ORTE } = HEBE;
@@ -1661,7 +1662,11 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     himmel.position.copy(kamera.position);
     himmel.scale.setScalar(FERN * 0.9);
   }
-  /** Wie im Zweiten Tempel: Der Kopf wippt beim Gehen, und je Ellen Weg klingt ein Schritt; die Oberfläche schaltet beides ein */
+  /**
+   * Wie im Zweiten Tempel: Der Kopf wippt beim Gehen, und Schritte klingen; die Oberfläche schaltet beides ein. Die Wege sind hier
+   * weiter, darum kommt man schneller voran als ein Mensch. Füße und Kopf behalten trotzdem den Takt von dort: Sonst klänge es nach
+   * hastigem Trampeln.
+   */
   let rueckt = null; // wohin die Bildmitte gerade rückt
   const tritt = { weg: 0, seit: 0, schwung: 0, x: 0, y: 0 };
   const wippe = () => (stand.wippen ? sin(tritt.weg * 2.3) * 0.055 * tritt.schwung : 0);
@@ -1672,11 +1677,12 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     tritt.schwung += ((geht ? 1 : 0) - tritt.schwung) * min(1, dt * 6);
     if (tritt.schwung > 0.02) offen = true;
     else tritt.schwung = 0;
-    if (!geht) return;
-    tritt.weg += d;
-    tritt.seit += d;
-    const v = d / (dt || 1),
-      mass = v > 4 ? 2.1 : 1.45;
+    if (!geht || !dt) return;
+    const laeuft = geher.fest == null && (geher.eile ?? 1) > 1.2, // Umschalt, Rand des Daumenfelds oder »Zügig gehen«
+      v = laeuft ? LAUFEN : min(d / dt, GEHEN),
+      mass = laeuft ? 2.1 : 1.45;
+    tritt.weg += v * dt;
+    tritt.seit += v * dt;
     if (tritt.seit < mass) return;
     tritt.seit %= mass;
     aussen.schritt?.(v);

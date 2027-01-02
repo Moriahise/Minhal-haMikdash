@@ -1,6 +1,6 @@
 // Prüft »Erleben« im dritten Tempel (src/oberflaechen/erleben3): dass jede Rolle Schritte hat und man bei jedem Schritt zu dem
 // hinsieht, was man tut; die sechs Mikwen mit ihren Plätzen, Wegen und Zeiten; Menü, Kasten, Zoom und Gehen auf Telefon und PC.
-// Aufruf: npm run dev in einem Fenster, dann: node tests/erleben3.mjs; NUR=rechnen|mikwen|telefon|pc für einen Teil
+// Aufruf: npm run dev in einem Fenster, dann: node tests/erleben3.mjs; NUR=rechnen|mikwen|telefon|pc|schritte für einen Teil
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -112,7 +112,7 @@ async function seite(optionen, tu) {
   browser ??= await pw.chromium.launch({
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
   });
-  const kontext = await browser.newContext({ ...optionen, deviceScaleFactor: 0.5, reducedMotion: 'reduce' }),
+  const kontext = await browser.newContext({ deviceScaleFactor: 0.5, reducedMotion: 'reduce', ...optionen }),
     s = await kontext.newPage(),
     skript = [];
   s.setDefaultTimeout(40000);
@@ -239,6 +239,33 @@ TEILE.pc = () =>
     await s.mouse.click(kasten.width / 2, kasten.height * 0.72);
     await s.waitForFunction(([x, y]) => ((g) => Math.hypot(g.x - x, g.y - y) > 2)(document.querySelector('.e3-bild').probe.szene.geher), [von.x, von.y]); // prettier-ignore
     pruefe('ein Klick auf den Boden, und man geht hin', true);
+  });
+
+/** Mit Bewegung: Wie klingen die eigenen Schritte? */
+TEILE.schritte = () =>
+  seite({ viewport: { width: 480, height: 300 }, reducedMotion: 'no-preference' }, async (s) => {
+    // Die Füße klingen im Takt des Zweiten Tempels, obwohl man hier schneller vorankommt; nur wer eilt, läuft
+    const gehe = (eile) =>
+      s.evaluate(async (eile) => {
+        const { szene, gang } = document.querySelector('.e3-bild').probe,
+          hin = szene.aussen.schritt,
+          tempo = [];
+        gang.rasch = eile;
+        szene.zeige({ fuss: { x: szene.geher.x, y: szene.geher.y } }, true);
+        const { x, y } = szene.geher;
+        szene.gehNach([[x + 2, y + 6], [x, y + 60 * eile]]); // prettier-ignore
+        // Ohne Grafikkarte kommen wenige Bilder in der Sekunde: so lange, bis sechs Schritte zu hören waren
+        const t = [];
+        szene.aussen.schritt = (v) => (tempo.push(v), t.push(performance.now()), hin(v));
+        for (let i = 0; i < 250 && t.length < 6; i++) await new Promise((r) => setTimeout(r, 100));
+        szene.aussen.schritt = hin;
+        gang.rasch = 1;
+        return { zahl: t.length, jeSekunde: 5000 / (t.at(-1) - t[0]), tempo: Math.max(...tempo) };
+      }, eile);
+    const geht = await gehe(1),
+      eilt = await gehe(3);
+    pruefe('beim Gehen klingt der ruhige Schritt wie im Zweiten Tempel, knapp zwei in der Sekunde', geht.zahl === 6 && geht.tempo <= 2.81 && geht.jeSekunde < 2.3, geht); // prettier-ignore
+    pruefe('»Zügig gehen« klingt wie Laufen, nicht schneller', eilt.zahl === 6 && eilt.tempo === 5.8 && eilt.jeSekunde < 3.3, eilt); // prettier-ignore
   });
 
 for (const [name, tu] of Object.entries(TEILE)) {

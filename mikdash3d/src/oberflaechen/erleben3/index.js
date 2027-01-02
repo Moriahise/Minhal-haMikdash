@@ -179,6 +179,14 @@ function zeigeZiel([x, y]) {
 }
 
 // ---------- Ton ----------
+/** Jeder Hof klingt wie der entsprechende im Zweiten Tempel (ton/raum.js) */
+const RAUMKLANG = {
+  heichal: 'heichal',
+  'ulam-altar': 'asara',
+  innenhof: 'asara',
+  kueche: 'nashim',
+  aussenhof: 'nashim',
+};
 const TIPPEN = ['pointerup', 'click', 'keydown'],
   weckeTon = () => {
     if (ton && ton.stand.zustand !== 'running') ton.starte();
@@ -694,6 +702,7 @@ function zeige() {
     s = heilig(wo);
   if (wo !== letzte) {
     letzte = wo;
+    ton.umgebung({ raum: RAUMKLANG[wo] ?? 'berg' });
     if (!spiel) zeigeStufe(s);
   }
   T.karte(s);
