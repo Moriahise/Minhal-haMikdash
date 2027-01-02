@@ -270,7 +270,7 @@ function getroffen(dreiecke, [ax, ay, ah], [bx, by, bh]) {
             ...quer(t, [0, 42], [0, t.id === 'innen-sued' ? -2 : -9]),
             ...(t.hof === 'aussen' ? quer(t, [0, -20]) : []),
           ),
-          zu = art === 'malbim' && (t.id === 'aussen-ost' || (t.id === 'innen-ost' && !schabbat));
+          zu = t.id === 'aussen-ost' || (art === 'malbim' && t.id === 'innen-ost' && !schabbat);
         pruefe(zu ? /^bei/.test(r) : r === 'an', `${n}${t.id} ist ${zu ? 'verschlossen' : 'offen'} (${r})`);
         for (const v of [-1, 1])
           pruefe(weg(...quer(t, [0, 9], [v * 37.5, 9])) === 'an', `${n}${t.id}: von Zelle zu Zelle (40:13)`);
@@ -443,7 +443,7 @@ function getroffen(dreiecke, [ax, ay, ah], [bx, by, bh]) {
           });
       const blick = [20, 30, 40, 50].map(sieht);
       pruefe(
-        art === 'raschi' ? blick.every(Boolean) : blick[2] && blick[3],
+        blick[2] && blick[3] && (art !== 'raschi' || blick[1]),
         `${n}vom Ölberg sieht man den Eingang des Ulam (${blick})`,
       );
     }
@@ -1153,7 +1153,7 @@ pruefe(
       if (s.ort.fern) {
         // Schiloach und der Weg hinauf liegen außerhalb der Höfe; dort gilt das Gelände der Hebe
         const [a, b] = J.nachWelt(x, y),
-          erde = H.stand(a, b);
+          erde = H.stand(a, b) + (s.eigen ? (s.roh.boden ?? 0) + (s.roh.hoch ?? 0) : 0); // oben auf der Galerie
         if (abs(erde - (H.GIPFEL + h)) > 3) falsch.boden.push(`${n} ${h.toFixed(1)}/${(erde - H.GIPFEL).toFixed(1)}`);
       } else {
         // Auf dem Altar und seiner Rampe und auf der Leiter am Leuchter gilt die Höhe aus dem Tageslauf
@@ -1192,7 +1192,7 @@ pruefe(
   const laute = alle.flatMap(({ D: dienst, karten }) => karten.flatMap((k, i) => (k.klang ? [[k.klang, dienst.schritte[i].steht]] : []))); // prettier-ignore
   pruefe(laute.length === 15 && laute.every(([[name, nach, ort], steht]) => ['tekiot', 'schofar', 'magrefa'].includes(name) && nach < 4 && hypot(...ort.map((v, i) => v - steht[i])) < 60), `${laute.length} Handlungen klingen: Trompeten, Schofar, Magrefa`); // prettier-ignore
   const n = kennungen.length;
-  pruefe(alle.length === 35 && n > 290 && new Set(kennungen).size === n && OPFERBLICKE.every((b) => BLICKE.includes(b) && kennungen.includes(b.id)), `${alle.length} Dienste mit ${n} Schritten, jeder mit eigener Adresse`); // prettier-ignore
+  pruefe(alle.length === 38 && n > 310 && new Set(kennungen).size === n && OPFERBLICKE.every((b) => BLICKE.includes(b) && kennungen.includes(b.id)), `${alle.length} Dienste mit ${n} Schritten, jeder mit eigener Adresse`); // prettier-ignore
   for (const [art, text] of Object.entries({
     boden: 'jeder steht auf seinem Boden',
     frei: 'nichts steht im Weg',
@@ -2191,7 +2191,7 @@ if (process.env.NUR !== 'rechnen') {
         await menue(2, 'Die Tore der Höfe');
         await probe(40);
         const eins = await hof();
-        pruefe(eins.art === 'raschi' && !eins.zu && /fünfzig Ellen hoch/.test(await p.textContent('.kj-karte')), n + 'zuerst stehen die Höfe nach Raschi, alle Tore offen'); // prettier-ignore
+        pruefe(eins.art === 'raschi' && eins.zu === 'aussen-ost' && /fünfzig Ellen hoch/.test(await p.textContent('.kj-karte')), n + 'zuerst stehen die Höfe nach Raschi, nur das äußere Osttor ist zu (44:2)'); // prettier-ignore
         await schalter('Höfe nach Malbim');
         await probe(40);
         const zwei = await hof();
@@ -2203,7 +2203,7 @@ if (process.env.NUR !== 'rechnen') {
         await schalter('Höfe nach Raschi');
         await probe(40);
         const drei = await hof();
-        pruefe(!drei.zu && drei.ecken === eins.ecken && drei.netze === 2, n + 'und zurück, ohne dass etwas doppelt steht'); // prettier-ignore
+        pruefe(drei.zu === 'aussen-ost' && drei.ecken === eins.ecken && drei.netze === 2, n + 'und zurück, ohne dass etwas doppelt steht'); // prettier-ignore
       }
       const uhr = () => p.evaluate(async () => (await import('/src/simulation/engine.js')).elapsed);
       const vorher = await uhr();

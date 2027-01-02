@@ -845,7 +845,16 @@ export function pilger(t) {
 export function hofleute(t) {
   const aus = WAECHTER.map(([x, y, w], i) => {
     const [a, b] = nachWelt(x, y);
-    return { x: a, y: b, h: stand(a, b), w, geht: false, art: 'gross', farbe: zufall(i + 7000) };
+    return {
+      x: a,
+      y: b,
+      h: stand(a, b),
+      w,
+      geht: false,
+      art: 'gross',
+      farbe: zufall(i + 7000),
+      wacht: max(abs(x), abs(y)) > 150,
+    };
   });
   for (let i = 0; i < 90; i++) {
     const z = (j) => zufall(i * 23 + 5000 + j),

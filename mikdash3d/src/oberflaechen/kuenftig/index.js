@@ -261,6 +261,23 @@ async function baue() {
       return null;
     }
   }
+  /** Bei Raschi stehen die Kammern oben auf einer Galerie, bei Malbim unten: Mit der Lesart wechseln die Karten, die dort hinführen */
+  const jeLesart = new Map([
+    ['vorhof', null],
+    ['tamid', null],
+  ]);
+  async function kartenNeu() {
+    const { opferkarten } = await import('../../kuenftig/opferkarten.js');
+    for (const [dienst, nach] of jeLesart) {
+      if (!nach || nach === wahl.lesart) continue;
+      jeLesart.set(dienst, wahl.lesart);
+      const meine = (q) => dienstVon(q.id) === dienst,
+        dort = meine(blick()) && wahl.blick,
+        ab = BLICKE.findIndex(meine);
+      BLICKE.splice(ab, BLICKE.filter(meine).length, ...opferkarten(dienst));
+      if (dort) await geh(BLICKE.some((q) => q.id === dort) ? dort : kennung(dienst), true);
+    }
+  }
   /** Die Karten eines Opfers kommen erst, wenn man hingeht; dann stehen sie statt der einen im Menü bei den Blicken */
   async function holeKarten(id) {
     const dienst = dienstVon(id),
@@ -270,6 +287,7 @@ async function baue() {
       const { opferkarten } = await import('../../kuenftig/opferkarten.js'),
         jetzt = BLICKE.findIndex((q) => q.laden && q.id === kennung(dienst));
       if (jetzt >= 0) BLICKE.splice(jetzt, 1, ...opferkarten(dienst));
+      if (jeLesart.has(dienst)) jeLesart.set(dienst, wahl.lesart);
     }));
   }
   async function geh(wohin, sofort) {
@@ -927,6 +945,7 @@ async function baue() {
       melde();
     }
     if ('ton' in neu) ton?.an(neu.ton);
+    if (neu.lesart) kartenNeu();
     if (neu.grenzen) geh(blick().stamm ? wahl.blick : 'land');
     merke();
     schreibe();

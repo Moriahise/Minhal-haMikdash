@@ -110,7 +110,9 @@ export function grund(u) {
  * Boden, das äußere Osttor bleibt für immer zu (44:2) und das innere an den sechs Werktagen (46:1).
  */
 export const LESARTEN = {
-  raschi: { name: 'Nach Raschi', tor: 50, saeule: 60, mauer: 50, galerie: true, zu: () => false },
+  // Das äußere Osttor bleibt in beiden Lesarten zu: Wörtlich gelesen sagt es der Vers von ihm, und wer ihn mit Raschi von der
+  // Pforte am Heichal versteht, verliert dadurch nichts
+  raschi: { name: 'Nach Raschi', tor: 50, saeule: 60, mauer: 50, galerie: true, zu: (tor) => tor === 'aussen-ost' },
   malbim: {
     name: 'Nach Malbim',
     tor: 20, // die Höhe nennt er nicht; zwanzig wie im Zweiten Tempel (Middot 2:3; so fragt auch Radak 40:15)
@@ -291,19 +293,32 @@ export const WENDEL = { x: -71.6, y: -27.5, r: 1.5, kern: 0.3, jeRunde: 10, vorp
 export const DURCHLASS = { x0: -50, x1: -49, bis: 55 };
 /** Die eingerichtete Kammer im nördlichen Haus (42:13–14); ihre Einteilung ist Annahme */
 export const KAMMERRAUM = { x0: -100, x1: -80, y0: -105, y1: -56, wand: -84 };
+/** In einer der dreißig Kammern? h = Höhe über dem Gipfel */
+export function inKammer(x, y, h) {
+  if (max(abs(x), abs(y)) < A - GALERIE.malbimtief || (LESARTEN[lesart].galerie ? h < OBEN - 1 : h > HOCH.aussen + 3))
+    return false;
+  return dreissig(lesart).some((k) => {
+    const { raum, seite } = kammerraum(k, lesart),
+      [s, q] = imTor(AUSSENTOR[seite], x, y);
+    return s > raum[0] && s < raum[1] && q > raum[2] && q < raum[3];
+  });
+}
 /** Steht jemand auf der Höhe h in einem geschlossenen Raum? */
 export const unterDach = (x, y, h) =>
   (x > -145 && x < -55 && abs(y) < (x > -65 ? 10 : 35) && h < HOCH.ulam + BAU.zellhoch - 0.5) ||
   (x > KAMMERRAUM.x0 && x < KAMMERRAUM.x1 && y < -56 && y > -106) ||
+  inKammer(x, y, h) ||
   LISCHKOT.some((l) => x > l.x0 && x < l.x1 && y > l.y0 && y < l.y1);
 /** Küche der Kohanim am westlichen Ende des Platzes (46:19–20) */
 export const KOHANIMKUECHE = { x0: -148, x1: -130, y0: -54.6, y1: -51.6 };
 /** Galerie ringsum an drei Seiten: Tiefe und Säulenabstand sind Annahme. Bei Malbim: Pflaster sechs breit, Kammern vier tief */
 export const GALERIE = {
   tief: 6,
-  kammertief: 4,
+  kammertief: 5.4,
+  kammervor: 1.4, // so weit ragen die Kammern über die Mauer in den Gang
   joch: 8,
   kammerhoch: 9,
+  dachhoch: 7.6, // über dem Gang vor den Kammern, auf dünnen Säulen
   pflaster: 6,
   malbimtief: 4,
   malbimhoch: 15,
@@ -332,6 +347,65 @@ export const dreissig = (art) =>
  */
 export const SECHZIG = [-1, 1].flatMap((v) => Array.from({ length: 60 }, (_, i) => v * (46.2 + (i * 115.3) / 59)));
 export const SECHZIG_Q = WAND + 12.5;
+/**
+ * Das Innere einer der dreißig Kammern, längs der Mauer (s) und nach außen (q): { raum, tuer: [s0, s1], front, wand, baenke, tische,
+ * plaetze: [[s, q, vor]], h }; h = Höhe des Bodens über dem äußeren Hof, vor = 1: Man sieht nach außen. Wozu sie dienen, sagt
+ * Jecheskel nicht; dass Israel im äußeren Hof seinen Teil essen darf, schreibt Radak (46:24). Einrichtung: Annahme
+ */
+export function kammerraum(k, art) {
+  const G = GALERIE,
+    oben = LESARTEN[art].galerie,
+    m = (k.s0 + k.s1) / 2,
+    wand = 0.45,
+    [vorn, hinten] = oben ? [-G.kammervor, G.kammertief] : [-G.malbimtief, 0],
+    raum = [k.s0 + 0.35 + wand, k.s1 - 0.35 - wand, vorn + wand, oben ? hinten - wand : hinten],
+    aus = {
+      seite: k.seite,
+      m,
+      raum,
+      wand,
+      front: vorn,
+      hinten,
+      tuer: [m - 1.4, m + 1.4],
+      baenke: [],
+      tische: [],
+      plaetze: [],
+    };
+  aus.h = oben ? LESARTEN[art].mauer : G.stufe;
+  aus.hoch = oben ? G.kammerhoch : G.malbimhoch / 3;
+  if (oben)
+    for (const v of [-1, 1]) {
+      const [a, b] = v < 0 ? [raum[0] + 1.2, m - 2.4] : [m + 2.4, raum[1] - 1.2];
+      aus.tische.push([a, b, 1.75, 2.85]);
+      aus.baenke.push([a, b, 0.3, 1.1], [a, b, 3.5, 4.3]);
+      for (let s = a + 0.9, i = 0; s < b - 0.6; s += 1.55, i++)
+        aus.plaetze.push([s, i % 2 ? 0.78 : 3.82, i % 2 ? 1 : -1]);
+    }
+  else {
+    aus.tische.push([m - 2.1, m + 2.1, -1.95, -1.15]);
+    aus.baenke.push([m - 2.3, m + 2.3, -0.75, 0]);
+    for (const s of [-1.5, 0, 1.5]) aus.plaetze.push([m + s, -0.45, -1]);
+  }
+  return aus;
+}
+/** Am äußeren Ende jeder Galerie ein Turm mit einer Wendeltreppe, sechs im Geviert, hundert Stufen; Annahme nach 41:7 */
+export const TREPPE = 6;
+export const treppen = (art) =>
+  LESARTEN[art].galerie
+    ? felder(art).map((f) => {
+        const aussen = abs(f.s0) > abs(f.s1) ? f.s0 : f.s1,
+          zu = Math.sign(aussen);
+        return {
+          seite: f.seite,
+          s0: min(aussen, aussen - zu * TREPPE),
+          s1: max(aussen, aussen - zu * TREPPE),
+          zu,
+          m: aussen - (zu * TREPPE) / 2,
+        };
+      })
+    : [];
+/** Der Tisch des Nassi in der Halle des äußeren Osttors (44:3): [x0, x1, y0, y1]; Maße: Annahme */
+export const NASSITISCH = [150.2, 151.8, -2.2, 2.2];
 const AUSSENTOR = Object.fromEntries(TORE.filter((t) => t.hof === 'aussen').map((t) => [t.seite, t]));
 export const saeulenreihe = ({ s0, s1 }) => {
   const n = Math.round((s1 - s0) / GALERIE.joch);
@@ -377,6 +451,72 @@ export function eckwaende(e) {
 }
 /** Herdreihe an der Hofmauer (46:23) */
 export const herd = (e) => (e.y0 < 0 ? [e.x0 + 4, e.x1 - 4, e.y0, e.y0 + 3] : [e.x0 + 4, e.x1 - 4, e.y1 - 3, e.y1]);
+/** Die zweite Reihe an der anderen Seite der Hofmauer: »und eine Reihe ringsum« (46:23) */
+export const herd2 = (e) => {
+  const y = e.y0 < 0 ? [e.y0 + 6, e.y1 - 5] : [e.y0 + 5, e.y1 - 6];
+  return e.tuer < 0 ? [e.x1 - 3, e.x1, ...y] : [e.x0, e.x0 + 3, ...y];
+};
+/** Wo die Töpfe sitzen: [x, y, dx, dy]; (dx, dy) zeigt dorthin, wo man davor steht */
+export function toepfe(e) {
+  const [x0, x1, y0, y1] = herd(e),
+    [a0, a1, b0, b1] = herd2(e),
+    aus = [];
+  for (let x = x0 + 2; x < x1 - 1; x += 4) aus.push([x, (y0 + y1) / 2, 0, e.y0 < 0 ? 1 : -1]);
+  for (let y = b0 + 2.4; y < b1 - 1; y += 4) aus.push([(a0 + a1) / 2, y, e.tuer, 0]);
+  return aus;
+}
+/** Was in einer Kammer den Weg versperrt: Wände, Tische, Bänke als [s0, s1, q0, q1] */
+function kammerwaende({ raum: [a, b, c, d], wand: w, tuer, front, hinten, tische, baenke }) {
+  return [
+    [a - w, tuer[0], front, c],
+    [tuer[1], b + w, front, c],
+    [a - w, a, front, hinten],
+    [b, b + w, front, hinten],
+    [a - w, b + w, d, max(d + 0.1, hinten)],
+    ...tische,
+    ...baenke,
+  ];
+}
+/**
+ * Oben auf der Galerie (nach Raschi): was dort frei ist. Man kommt nur über die Treppe hinauf und geht im Gang und in den Kammern;
+ * die Tore unterbrechen die Galerie, darum ist jede Seite eines Tors für sich. Höhe über dem Gipfel: OBEN
+ */
+export const OBEN = HOCH.aussen + LESARTEN.raschi.mauer;
+let obenwaende = null;
+export function obenFrei(x, y, luft = 0.45) {
+  obenwaende ??= felder('raschi').map((f) => ({
+    ...f,
+    tor: AUSSENTOR[f.seite],
+    treppe: treppen('raschi').find((t) => t.seite === f.seite && t.s0 >= f.s0 && t.s1 <= f.s1),
+    kammern: dreissig('raschi')
+      .filter((k) => k.seite === f.seite && k.s0 > f.s0 - 1 && k.s1 < f.s1 + 1)
+      .map((k) => kammerraum(k, 'raschi'))
+      .map((k) => ({ ...k, waende: kammerwaende(k) })),
+  }));
+  for (const f of obenwaende) {
+    const [s, q] = imTor(f.tor, x, y);
+    if (s < f.s0 + luft || s > f.s1 - luft || q < -GALERIE.tief + 0.6 + luft || q > GALERIE.kammertief) continue;
+    if (q < -GALERIE.kammervor - luft) return !(s > f.treppe.s0 - luft && s < f.treppe.s1 + luft);
+    const k = f.kammern.find((r) => s > r.raum[0] && s < r.raum[1]);
+    return !!k && !k.waende.some(([a, b, c, d]) => s > a - luft && s < b + luft && q > c - luft && q < d + luft);
+  }
+  return false;
+}
+/** Steht man am Fuß (oben = false) oder am Kopf einer Treppe? Der Platz am anderen Ende: { s, q, blick, seite } auf dem Blatt [x, y, zx, zy] */
+export function treppeBei(x, y, oben) {
+  for (const t of treppen(lesart)) {
+    const tor = AUSSENTOR[t.seite],
+      [s, q] = imTor(tor, x, y),
+      unten = [t.m, -TREPPE - 1.6],
+      kopf = [t.m - t.zu * (TREPPE / 2 + 1.3), -GALERIE.kammervor - 2.1],
+      [hier, dort] = oben ? [kopf, unten] : [unten, kopf];
+    if (Math.hypot(s - hier[0], q - hier[1]) > (oben ? 3.2 : 4.6)) continue;
+    const ziel = aufBlatt(tor, ...dort),
+      schau = aufBlatt(tor, ...(oben ? [t.m, -TREPPE - 30] : [t.m - t.zu * 30, -GALERIE.kammervor - 2.1]));
+    return { platz: ziel, schau, hinauf: !oben };
+  }
+  return null;
+}
 let lernend = false;
 function baueHindernisse(art) {
   const L = LESARTEN[art],
@@ -406,7 +546,10 @@ function baueHindernisse(art) {
   for (const e of ECKHOEFE) {
     for (const w of eckwaende(e)) r(...w);
     r(...herd(e));
+    r(...herd2(e));
   }
+  r(...NASSITISCH);
+  for (const t of treppen(art)) aus.push(amTor(AUSSENTOR[t.seite], t.s0, t.s1, -TREPPE, 0, 'treppe'));
   if (lernend) {
     // Wer lernt, geht bis in den Heichal: Wände und Gerät stehen, der Kodesch HaKodaschim bleibt zu (Joma 5:1; Kelim 1:9)
     const { ulam, tor, heichal, tisch, menora, rauchaltar: R } = INNEN;
@@ -435,8 +578,10 @@ function baueHindernisse(art) {
     const t = AUSSENTOR[f.seite];
     if (L.galerie)
       for (const s of saeulenreihe(f)) aus.push(amTor(t, s - 0.8, s + 0.8, -GALERIE.tief, -GALERIE.tief + 1.2));
-    else aus.push(amTor(t, f.s0, f.s1, -GALERIE.malbimtief, 0));
   }
+  if (!L.galerie)
+    for (const k of dreissig(art))
+      for (const w of kammerwaende(kammerraum(k, art))) aus.push(amTor(AUSSENTOR[k.seite], ...w));
   if (!L.galerie)
     for (const s of SECHZIG) aus.push(amTor(AUSSENTOR.ost, s - 0.6, s + 0.6, SECHZIG_Q - 0.6, SECHZIG_Q + 0.6));
   return aus;
@@ -448,7 +593,7 @@ export const hindernisseVon = (art) => (hindernisse[art + lernend] ??= baueHinde
 /** Bis hierhin reicht der Bau mit seinen Stufen */
 export const RAHMEN = { x0: WEST - WAND - 2, x1: 190, y0: -182, y1: 182 };
 const imRahmen = (x, y) => x > RAHMEN.x0 && x < RAHMEN.x1 && y > RAHMEN.y0 && y < RAHMEN.y1;
-/** null = frei; sonst, was hier steht: 'wand', 'zu' (verschlossenes Tor), 'dienst', 'altar', 'kammern', 'haus', 'duchan' */
+/** null = frei; sonst, was hier steht: 'wand', 'zu' (verschlossenes Tor), 'dienst', 'altar', 'kammern', 'haus', 'duchan', 'treppe' */
 export function versperrt(x, y, luft = 0.5) {
   if (!imRahmen(x, y)) return null;
   for (const t of TORE) {
@@ -502,4 +647,4 @@ export function aufFestweg(s, quer = 0) {
   return [a[0] + (b[0] - a[0]) * u - Math.sin(w) * quer, a[1] + (b[1] - a[1]) * u + Math.cos(w) * quer, w];
 }
 /** Torwächter: in jeder ersten Zelle einer (40:7, Raschi: »für die Wächter der Tore«) */
-export const WAECHTER = TORE.flatMap((t) => [-1, 1].map((v) => [...aufBlatt(t, v * 15.5, 9), t.seite === 'ost' ? (v > 0 ? -Math.PI / 2 : Math.PI / 2) : v > 0 ? Math.PI : 0])); // prettier-ignore
+export const WAECHTER = TORE.flatMap((t) => [-1, 1].map((v) => [...aufBlatt(t, v * 15.5, 11.1), t.seite === 'ost' ? (v > 0 ? -Math.PI / 2 : Math.PI / 2) : v > 0 ? Math.PI : 0])); // prettier-ignore

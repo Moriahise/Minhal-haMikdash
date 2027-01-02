@@ -101,10 +101,10 @@ export function erzeugeBegleiter({
       : 'Mit brennenden Fackeln vor sich geht der Isch Har HaBajit zur nächsten Wache.';
     return { ...p, text, quelle: ruhe() ? 'Middot 1:2; Rambam, Beit HaBechira 8:12' : 'Middot 1:2', weg: q.noch };
   }
-  function stelle({ x, y, w, neigung }) {
+  function stelle({ x, y, w, neigung, oben }) {
     const [wx, wy] = nachWelt(x, y);
     ort = { x: wx, y: wy };
-    szene.zeige({ fuss: { x: wx, y: wy, w, neigung } }, true);
+    szene.zeige({ fuss: { x: wx, y: wy, w, neigung, oben } }, true);
   }
   /** Mit dem Isch: drei Schritte hinter den beiden Fackeln; umsehen darf man sich */
   let blick = null;

@@ -20,6 +20,7 @@ import { floetentag } from '../simulation/kalender.js';
 import { geladen, uhr } from '../scene/three/materialien.js';
 import { Netz } from '../scene/three/umsetzung.js';
 import { schattenfleck, spiegel } from './dienstbau.js';
+import { hofvolk } from './hofvolk.js';
 import { ALTAR, HOCH, INNEN, torZu } from './jecheskel.js';
 import { INSTRUMENTE, NUR_AUFTRAG, TIERE, altardinge, tisch } from './opferbau.js';
 import { aufJesod } from './opfer.js';
@@ -40,7 +41,7 @@ import { wachen } from './tagwache.js';
 const { PI, min, max, abs, hypot, atan2, sin, cos } = Math,
   { innen: hi, ulam: hu } = HOCH,
   TAG = 86400,
-  VIELE = 320,
+  VIELE = 440,
   /** Dort ist der Kodesch HaKodaschim: Was hinter dem Vorhang geschieht, wird nicht gezeigt */
   verhuellt = (x, y) => x < 49 && y > 50 && y < 85,
   /** Das Bad über der Lischkat HaParwa mit seinem Tuch gibt es nur im Zweiten Tempel */
@@ -61,6 +62,7 @@ export async function baueTag({ maler, welt, ursprung, ruhig = false }) {
     netz = new Netz(drinnen),
     nachts = new Netz(drinnen), // Lampen und Schemel der Wachen
     fest = new Netz(drinnen),
+    gedeckt = new Netz(drinnen), // Tische und Töpfe im äußeren Hof
     feuer = new Feuer(gruppe),
     umwelt = spiegel(maler),
     folger = erzeugeFolger({ ostOffen: () => !torZu('innen-ost') });
@@ -83,6 +85,7 @@ export async function baueTag({ maler, welt, ursprung, ruhig = false }) {
   let alt = null, // { iso, t, zeit } des letzten Bildes
     gezaehlt = { figuren: 0 },
     gezeigt = 0,
+    aufgelegt = '',
     klaenge = [],
     puffer = new Float32Array(30000);
 
@@ -231,7 +234,15 @@ export async function baueTag({ maler, welt, ursprung, ruhig = false }) {
       }
       nachts.setze(N.finish().vertices.slice(0, N.count * 10));
       netz.setze(rueckeDinge(L.m, versetzt));
-      const liste = [...aus, ...(W?.leute ?? [])].slice(0, VIELE);
+      const { x: kx, y: kh, z: ky } = kamera.position,
+        H = hofvolk(tag, t, [kx - ox, ky - oy, kh - oh]);
+      if (H.dinge !== aufgelegt) {
+        const m = new Mesh3D();
+        H.lege(m);
+        aufgelegt = H.dinge;
+        gedeckt.setze(m.finish().vertices.slice(0, m.count * 10));
+      }
+      const liste = [...aus, ...(W?.leute ?? []), ...H.leute].slice(0, VIELE);
 
       kamera.updateMatrixWorld();
       kegel.setFromProjectionMatrix(produkt.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse));
@@ -279,8 +290,8 @@ export async function baueTag({ maler, welt, ursprung, ruhig = false }) {
       dazu(L.m.rauch, dort);
       folgeTraegern(inHaus, inHaus.some((f) => f.getragen) ? liste : []);
       const hinaus = (f) => ({ ...f, x: ox + f.x, y: oy + f.y, z: oh + f.z });
-      flammen.push(...inHaus.map(hinaus));
-      rauch.push(...dort.map(hinaus));
+      flammen.push(...inHaus.map(hinaus), ...H.flammen.map(hinaus));
+      rauch.push(...dort.map(hinaus), ...H.rauch.map(hinaus));
       const M = INNEN.menora;
       for (const l of lampen(tag, t)) flammen.push({ x: ox + M.x, y: oy + M.y + l * 0.42, z: oh + hu + M.hoch - 0.02, breite: 0.16, hoehe: 0.4 }); // prettier-ignore
       feuer.setze(flammen, rauch, nacht ? 1 : 0, [auge.x, auge.z, auge.y], zeit);

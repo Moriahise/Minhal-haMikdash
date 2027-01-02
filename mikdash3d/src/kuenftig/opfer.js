@@ -15,7 +15,7 @@ import { AUGE, TIEF, aufZug, hoeheBei } from './dienst.js';
 import { EIGENE, dauerVon, grundBei, wo } from './eigen.js';
 import { istPlan, plandienst } from './fahrplan.js';
 import { GIPFEL, OMERFELD, VERSATZ } from './hebe.js';
-import { ALTAR, DUCHAN, HOCH, HOF, INNEN, nachHaus, versperrt } from './jecheskel.js';
+import { ALTAR, DUCHAN, GALERIE, HOCH, HOF, INNEN, LESARTEN, nachHaus, versperrt, welcheLesart } from './jecheskel.js';
 import { OPFER } from './opferliste.js';
 
 const { PI, sin, cos, atan2, hypot, max, min, abs, floor } = Math,
@@ -49,7 +49,11 @@ const ZEDER = ['annahme', 'Jecheskel nennt für dieses Gerät keinen Platz; es s
   WASSER = ['annahme', 'Schiloach und Stufenweg stehen in dieser Ansicht südlich des Berges, gebaut wie im Zweiten Tempel.', 'Sukka 4:9'], // prettier-ignore
   KUECHE = ['annahme', 'Ein Haus Awtinas nennt Jecheskel nicht. Die Werkstatt steht hier im Süden des inneren Hofes.', 'Joma 3:11'], // prettier-ignore
   SCHMA = ['annahme', 'Die Kammer aus behauenem Stein nennt Jecheskel nicht. Gelesen wird hier im Süden des inneren Hofes.', 'Tamid 4:3; 5:1'], // prettier-ignore
-  HOEHE = ['annahme', 'Von welchem Platz man nach dem Morgen sieht, sagt Jecheskel nicht. Hier stehst du auf der äußeren Mauer im Osten.', 'Joma 3:1; Jecheskel 40:5'], // prettier-ignore
+  mauerkrone = () => {
+    const { mauer, galerie } = LESARTEN[welcheLesart()];
+    return ha + mauer + (galerie ? GALERIE.kammerhoch : 0);
+  },
+  HOEHE = ['annahme', 'Von welchem Platz man nach dem Morgen sieht, sagt Jecheskel nicht. Hier stehst du über der äußeren Mauer im Osten, nach Raschi auf dem Dach der Kammern.', 'Joma 3:1; Jecheskel 40:5'], // prettier-ignore
   PLATZ = ['weise', 'Israel steht im Osten des inneren Hofes auf seinem Platz, siebzehn Ellen tief.', 'Zurat Beit HaMikdasch 26'], // prettier-ignore
   TIERE = ['annahme', 'Die Kammer der Lämmer nennt Jecheskel nicht. Hier warten sie am Nordtor, wo die Tische stehen.', 'Tamid 3:3; Jecheskel 40:39–41']; // prettier-ignore
 
@@ -118,7 +122,7 @@ const EIGEN = {
   '*/nicht-noch-einmal': { nach: [-25, 38], weit: 14, hier: LOSE },
   'tamid/los': { nach: [-25, 38], weit: 14, hier: LOSE },
   'tamid/schma': { nach: [-25, 34], weit: 12, hier: SCHMA },
-  'tamid/barkai': { nach: [HOF.aussen + 3, -60], boden: ha + 50, fern: true, weit: 14, hier: HOEHE },
+  'tamid/barkai': { nach: [HOF.aussen + 3, -60], boden: mauerkrone, fern: true, weit: 14, hier: HOEHE },
   'tamid/lamm': {
     zug: [
       [0, -70],
@@ -223,7 +227,11 @@ function platzFuer(dienst, s, p) {
   if (eigen && !(eigen.ueberall && z > 17)) {
     if (!eigen.nach && !eigen.zug) return eigen;
     const [a, b] = eigen.nach ?? eigen.zug[0];
-    return { ...eigen, d: [a - x, b - y, (eigen.boden ?? hoeheBei(a, b)) - z], um: [x, y] };
+    return {
+      ...eigen,
+      d: [a - x, b - y, (typeof eigen.boden === 'function' ? eigen.boden() : (eigen.boden ?? hoeheBei(a, b))) - z],
+      um: [x, y],
+    };
   }
   if (x < 91) {
     const [sx, sy] = s.schau ?? p;
@@ -311,14 +319,18 @@ const gebaut = new Map();
  * wenn man hinkommt: steht, w, neigung, dauer, ort, zeit.
  */
 export function opferdienst(id, tag = null) {
-  if (EIGENE[id]) return gebaut.get(id) ?? gebaut.set(id, eigenerDienst(id)).get(id);
+  if (EIGENE[id]) {
+    // Der Weg durch den äußeren Hof hängt davon ab, ob die Kammern oben (Raschi) oder unten (Malbim) stehen
+    const name = EIGENE[id].nachLesart ? `${id} ${welcheLesart()}` : id;
+    return gebaut.get(name) ?? gebaut.set(name, eigenerDienst(id)).get(name);
+  }
   if (istPlan(id)) return gebaut.get(id + tag) ?? gebaut.set(id + tag, plandienst(id, tag)).get(id + tag);
   const dienst = DIENST.get(id),
     iso =
       tag ??
       OPFER.find((o) => o.id === id)?.iso ??
       (dienst.gesperrt(WERKTAG) ? naechsterTag(dienst, WERKTAG) : WERKTAG),
-    fach = `${id}@${iso}`;
+    fach = `${id}@${iso}@${welcheLesart()}`; // die Mauer ist nach Raschi höher als nach Malbim
   if (gebaut.has(fach)) return gebaut.get(fach);
   const liste = schedule(tagesplan(iso)),
     roh = dienst.schritteAm(iso),
@@ -394,7 +406,8 @@ export function opferdienst(id, tag = null) {
 
 /** Ein Dienst aus eigen.js. Seine Orte stehen dort; nur beim Opfer des Pilgers kommen Zeit und Ort aus dem Tageslauf */
 function eigenerDienst(id) {
-  const dienst = EIGENE[id],
+  const roh = EIGENE[id],
+    dienst = roh.nachLesart ? { ...roh, schritte: roh.nachLesart(welcheLesart()) } : roh,
     opfer = dienst.schritte.some((s) => s.tag) ? opferdienst('altardienst') : null;
   const schritte = dienst.schritte.map((roh, nr) => {
     if (roh.tag) return ausDemTag(id, { ...roh, wer: EIGNER }, nr, opfer);

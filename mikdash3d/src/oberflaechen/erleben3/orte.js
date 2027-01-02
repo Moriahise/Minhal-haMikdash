@@ -12,8 +12,10 @@ export const STUFEN = [
   ['stadt', 'Die Stadt', 'ה׳ שָׁמָּה', 'Ihr Name ist von diesem Tag an: »ה׳ ist dort«.', 'Jecheskel 48:35'],
   ['hebe', 'Die Hebe', 'תְּרוּמַת הַקֹּדֶשׁ', 'Heiliger Anteil vom Land: im Norden die Leviim, in der Mitte die Kohanim und das Haus.', 'Jecheskel 48:9–14'], // prettier-ignore
   ['berg', 'Der Berg des Hauses', 'הַר הַבַּיִת', '»Auf dem Gipfel des Berges ist sein ganzes Gebiet ringsum hochheilig.« Man geht ohne Stab, Schuhe und Geldbeutel und nicht als Abkürzung.', 'Jecheskel 43:12; Berachot 9:5'], // prettier-ignore
-  ['aussenhof', 'Der äußere Hof', 'הֶחָצֵר הַחִיצוֹנָה', 'Hier steht das Volk. Wer durch das Nordtor kam, geht durch das Südtor hinaus.', 'Jecheskel 44:19; 46:9'], // prettier-ignore
+  ['aussenhof', 'Der äußere Hof', 'הֶחָצֵר הַחִיצוֹנָה', 'Hier steht das Volk. Herein kommt nur, wer rein ist; wer heute erst untergetaucht ist, wartet bis zum Abend. Wer durch das Nordtor kam, geht durch das Südtor hinaus.', 'Jecheskel 44:19; 46:9; Kelim 1:8'], // prettier-ignore
   ['kueche', 'Küchen des Volkes', 'בֵּית הַמְבַשְּׁלִים', 'In den vier Ecken des Hofes kocht man die Schlachtopfer des Volkes.', 'Jecheskel 46:21–24'], // prettier-ignore
+  ['galerie', 'Auf der Galerie', 'לְשָׁכוֹת וְרִצְפָה', 'Nach Raschi liegt dieses Pflaster oben auf Säulen, so hoch wie die Tore, und darauf stehen die dreißig Kammern. Malbim sieht es unten im Hof, Radak unten und darüber auf Säulen.', 'Jecheskel 40:17–18 mit Raschi'], // prettier-ignore
+  ['hofkammer', 'Eine der dreißig Kammern', 'שְׁלֹשִׁים לְשָׁכוֹת', 'Wozu sie dienen, sagt Jecheskel nicht. Hier isst Israel seine Schelamim; Radak schreibt, dass man das im äußeren Hof darf.', 'Jecheskel 40:17; Radak zu Jecheskel 46:24'], // prettier-ignore
   ['innenhof', 'Der innere Hof', 'הֶחָצֵר הַפְּנִימִית', 'Leinene Kleider tragen sie, wenn sie durch die Tore kommen; keine Wolle, und Wein trinkt kein Kohen.', 'Jecheskel 44:17, 21'], // prettier-ignore
   ['ulam-altar', 'Zwischen Ulam und Altar', 'בֵּין הָאוּלָם וְלַמִּזְבֵּחַ', 'Hier geht nur, wer dient, ohne Makel und nicht mit wildem Haar. Du gehst hier, um zu lernen.', 'Kelim 1:9; Jecheskel 44:20'], // prettier-ignore
   ['heichal', 'Der Heichal', 'הַהֵיכָל', '»Sie kommen in mein Heiligtum und treten an meinen Tisch.« Nur mit geheiligten Händen und Füßen. Du gehst hier, um zu lernen.', 'Jecheskel 44:16; Kelim 1:9'], // prettier-ignore
@@ -46,6 +48,16 @@ export const ORTE = [
   ['hof-ost', 'Äußerer Hof im Osten', 'vor dem inneren Osttor', 'Die Höfe', [132, 6, -90]],
   ['hof-sued', 'Äußerer Hof im Süden', 'zwischen den Toren', 'Die Höfe', [0, 140, 0]],
   ['kueche', 'Küche des Volkes', 'in der Ecke im Nordosten', 'Die Höfe', [108, -141, 90]],
+  ['osttor', 'Im verschlossenen Osttor', 'die Halle mit dem Tisch des Nassi', 'Die Höfe', [141, 3, 99]],
+  [
+    'kammern',
+    'Bei den dreißig Kammern',
+    'oben auf der Galerie; die Türen stehen offen',
+    'Die Höfe',
+    [100, -152.4, 90],
+    true,
+  ],
+  ['treppe', 'Am Fuß der Treppe', 'zur Galerie im Norden', 'Die Höfe', [113, -144.6, 0]],
   ['jisrael', 'Platz Israels', 'im Osten des inneren Hofes', 'Die Höfe', [42, 4, -90]],
   ['altar', 'Am Altar', 'von Südosten', 'Die Höfe', [25, 30, -42]],
   ['tische', 'Bei den Tischen', 'am inneren Nordtor', 'Die Höfe', [14, -24, -38]],
@@ -54,7 +66,13 @@ export const ORTE = [
   ['ulam', 'Vor dem Ulam', 'am Fuß der Stufen', 'Das Haus', [-25, 0, -90]],
   ['im-ulam', 'Im Ulam', 'vor dem Tor des Heichal', 'Das Haus', [-57.5, 1.5, -90]],
   ['heichal', 'Im Heichal', 'vor Tisch, Menora und goldenem Altar', 'Das Haus', [-78, 0, -90]],
-].map(([id, name, zusatz, gruppe, ort]) => ({ id, name, zusatz, gruppe, ort: P(...ort) }));
+].map(([id, name, zusatz, gruppe, ort, oben]) => ({
+  id,
+  name,
+  zusatz,
+  gruppe,
+  ort: { ...P(...ort), ...(oben && { oben }) },
+}));
 
 /** Kammern: halt = Halt der Messrute, an dem man darin steht; sonst grund = warum man nicht hineingeht */
 export const KAMMERLISTE = [
@@ -65,8 +83,11 @@ export const KAMMERLISTE = [
   { name: 'Küche der Kohanim', stelle: 'Jecheskel 46:19–20', halt: 'rute-kueche', gruppe: 'Um das Haus' },
   { name: 'Die Zellen am Haus', stelle: 'Jecheskel 41:6', halt: 'rute-zelle', gruppe: 'Um das Haus' },
   { name: 'Auf dem Dach der Zellen', stelle: 'Jecheskel 41:7', halt: 'rute-dach', gruppe: 'Um das Haus' },
+  { name: 'Die dreißig Kammern', stelle: 'Jecheskel 40:17–18', platz: { ...P(104.4, -156.4, 105), oben: true }, gruppe: 'Im äußeren Hof' }, // prettier-ignore
+  { name: 'Küche des Volkes', stelle: 'Jecheskel 46:21–24', platz: P(122, -140, 60), gruppe: 'Im äußeren Hof' },
+  { name: 'Zelle der Torwächter', stelle: 'Jecheskel 40:7, 21', platz: P(10.5, -165, 90), gruppe: 'Im äußeren Hof' },
   {
-    name: 'Häuser im äußeren Hof',
+    name: 'Die langen Häuser für das Volk',
     grund: 'Von innen beschreibt sie Jecheskel nicht (42:9–12)',
     gruppe: 'Im äußeren Hof',
   },

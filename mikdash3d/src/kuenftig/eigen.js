@@ -13,6 +13,7 @@ import { HAUS, HEILIG } from './masse.js';
 import { IN_JERUSALEM } from './saal.js';
 import { aufZug } from './dienst.js';
 import { GERICHT } from './gericht.js';
+import { VORHOF } from './vorhof.js';
 
 const { PI, sin, cos, max, min, hypot } = Math,
   SUED = 0,
@@ -662,6 +663,7 @@ export const EIGENE = {
     },
     schritte: GERICHT,
   },
+  ...VORHOF,
 };
 /** Länge eines Weges in Ellen */
 const lang = (z) => z.slice(1).reduce((s, p, i) => s + hypot(p[0] - z[i][0], p[1] - z[i][1]), 0);

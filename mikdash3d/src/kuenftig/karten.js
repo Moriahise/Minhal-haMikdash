@@ -474,12 +474,15 @@ export const BLICKE = [
       ['weise', 'In den Zellen sitzen die Wächter der Tore. Man geht von einer Zelle in die nächste.', 'Raschi zu Jecheskel 40:7; 40:13'], // prettier-ignore
       ['vers', 'Im Norden und Süden führen sieben Stufen hinauf, zum inneren Hof überall acht.', 'Jecheskel 40:22, 26, 31, 34, 37'], // prettier-ignore
       ['haus2', 'Für das Osttor nennt der Vers keine Zahl. Raschi: zwölf, wie vor dem Hof des Zweiten Tempels.', 'Jecheskel 40:6; Raschi zu Jecheskel 40:6; Middot 2:3'], // prettier-ignore
+      ['vers', 'In der Halle des verschlossenen Osttors isst der Nassi sein Mahl vor G-tt.', 'Jecheskel 44:3'],
       ['weise', 'Ein Tor im Westen gibt es nicht.', 'Zurat Beit HaMikdasch 12'],
     ],
     lesarten: {
       raschi: [
         ['weise', 'Nach Raschi sind die Tore fünfzig Ellen hoch, die runden Säulen davor sechzig, mit Palmen am Kopf.', 'Raschi zu Jecheskel 40:14–16'], // prettier-ignore
         ['weise', '»Dieses Tor bleibt verschlossen«: Nach der Mischna ist eine kleine Pforte am Heichal gemeint, nicht dieses Tor.', 'Jecheskel 44:2; Middot 4:2; Raschi zu Jecheskel 44:2'], // prettier-ignore
+        ['annahme', 'Nach dem einfachen Wortlaut ist das äußere Osttor gemeint (43:4; 44:1). Darum ist es hier auch bei den Höfen nach Raschi zu.', 'Jecheskel 43:4; 44:1–3'], // prettier-ignore
+        ['annahme', 'Seine Flügel sind zwanzig Ellen hoch. Darüber ist es offen, damit der Kohen auf dem Ölberg den Eingang des Hauses sieht.', 'Middot 2:3–4'], // prettier-ignore
       ],
       malbim: [
         [
@@ -504,6 +507,10 @@ export const BLICKE = [
     unterzeile: 'Hundert Ellen breit, offen für ganz Israel',
     ort: von(...nachWelt(100, 20), 330, 318, 32, 10),
     fuss: platz(112, 30, -70),
+    wege: [
+      ['Durch den äußeren Hof gehen', 'opfer-vorhof'],
+      ['Am Tor wachen', 'opfer-torwache-aussen'],
+    ],
     punkte: [
       [
         'vers',
@@ -512,11 +519,36 @@ export const BLICKE = [
       ],
       ['weise', 'So sollen sie sich im Hof gut sehen lassen.', 'Raschi zu Jecheskel 46:9'],
       ['vers', 'Dreißig Kammern stehen ringsum.', 'Jecheskel 40:17'],
+      ['annahme', 'Der Vers spricht von den »Säulen der Höfe«. Dass die Hallen vor Sonne und Regen schützen, ist hier gedacht.', 'Jecheskel 42:6'], // prettier-ignore
       ['weise', 'Das Wasser kommt unter der Schwelle hervor, läuft südlich am Altar vorbei und tritt rechts vom Osttor aus.', 'Jecheskel 47:1–2'], // prettier-ignore
     ],
     lesarten: {
       raschi: [['weise', 'Nach Raschi liegt ihr Pflaster oben, so hoch wie die Tore: eine Galerie auf Säulen.', 'Raschi zu Jecheskel 40:17–18; Zurat Beit HaMikdasch 12']], // prettier-ignore
       malbim: [['weise', 'Nach Malbim liegt ihr Pflaster unten an der Mauer, sechs Ellen breit und 34 lang zu beiden Seiten jedes Tors, mit je fünf Kammern.', 'Malbim zu Jecheskel 40:17–18']], // prettier-ignore
+    },
+  },
+  {
+    id: 'dreissig',
+    gruppe: 'Haus und Höfe',
+    name: 'Die dreißig Kammern',
+    he: 'שְׁלֹשִׁים לְשָׁכוֹת אֶל הָרִצְפָה',
+    unterzeile: 'Auf dem Pflaster ringsum im äußeren Hof',
+    ort: von(...nachWelt(150, -45), 150, 285, 24, 45),
+    fuss: platz(128, -44, 75),
+    wege: [
+      ['Hingehen und darin essen', 'opfer-vorhof'],
+      ['In der Küche mitkochen', 'opfer-hofkueche'],
+    ],
+    punkte: [
+      ['vers', 'Kammern und ein Pflaster, ringsum im Hof gemacht, dreißig Kammern am Pflaster.', 'Jecheskel 40:17'],
+      ['vers', 'Das Pflaster lief an den Seiten der Tore, so lang wie die Tore. Es heißt das untere Pflaster.', 'Jecheskel 40:18'], // prettier-ignore
+      ['weise', 'Radak: eines unten und darüber eines auf Säulen, wie eine Galerie.', 'Radak zu Jecheskel 40:17'],
+      ['weise', 'Israel darf seinen Teil der Schelamim im äußeren Hof essen.', 'Radak zu Jecheskel 46:24'],
+      ['annahme', 'Wozu die Kammern dienen, sagt Jecheskel nicht. Hier isst das Volk darin. Türen, Fenster, Tische und Treppen sind gedacht.'], // prettier-ignore
+    ],
+    lesarten: {
+      raschi: [['weise', 'Nach Raschi stehen sie fünfzig Ellen hoch auf der Galerie.', 'Raschi zu Jecheskel 40:17–18; Zurat Beit HaMikdasch 12']], // prettier-ignore
+      malbim: [['weise', 'Nach Malbim stehen sie unten an der Mauer, fünf zu jeder Seite eines Tors.', 'Malbim zu Jecheskel 40:17–18']], // prettier-ignore
     },
   },
   {
@@ -585,6 +617,7 @@ export const BLICKE = [
     ort: von(...nachWelt(130, -136), 120, 30, 40, 4),
     fuss: platz(126, -139, 60),
     wege: [
+      ['In der Küche mitkochen', 'opfer-hofkueche'],
       ['Das Brot des Dankopfers backen', 'brot-mehl'],
       ['Zur Küche der Kohanim', 'rute-kueche'],
     ],
@@ -601,7 +634,8 @@ export const BLICKE = [
         'Raschi zu Jecheskel 46:23',
       ],
       ['haus2', 'Ein Dach haben sie nicht.', 'Middot 2:5; Malbim zu Jecheskel 46:22'],
-      ['annahme', 'Hier steht die Reihe nur an einer Wand. Höhe der Mauern.'],
+      ['weise', 'Wer kocht? Radak und Metzudat: Kohanim. Nach 44:11 dienen auch die Leviim dem Haus.', 'Radak zu Jecheskel 46:24; Metzudat David zu Jecheskel 46:24; Jecheskel 44:11'], // prettier-ignore
+      ['annahme', 'Hier steht die Reihe an zwei Wänden. Zahl der Töpfe und Höhe der Mauern.'],
     ],
   },
   {

@@ -96,7 +96,7 @@ export function stufeVon(quelle) {
   if (/^(Bereschit|Schemot|Wajikra|Bamidbar|Devarim)$/.test(erste) && !/^Wajikra Rabba/.test(quelle)) return 'tora';
   if (erste === 'Jecheskel') return 'vers';
   if (/^(Jeschajahu|Jirmejahu|Secharja|Malachi|Schmuel|Melachim|Hoschea|Amos|Micha)$/.test(erste)) return 'prophet';
-  if (/^(Tehillim|Mischlei|Esra|Nechemja|Daniel|Chronik)$/.test(erste)) return 'schrift';
+  if (/^(Tehillim|Mischlei|Esra|Nechemja|Daniel|Diwrei|Chronik)$/.test(erste)) return 'schrift';
   return /^(Rambam|Raschi|Bartenura|Tosafot|Rema|Ramban|Radak|Malbim|Metzudat|Sifrei|Wajikra)$/.test(erste)
     ? 'weise'
     : 'haus2';

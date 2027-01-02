@@ -84,6 +84,30 @@
   outline: 2px solid var(--ob-gold-hell);
   outline-offset: 2px;
 }
+/* Am Fuß und am Kopf der Treppe zur Galerie */
+.e3-treppe {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bt-karte, 0px) + max(96px, env(safe-area-inset-bottom) + 84px));
+  min-height: 48px;
+  padding: 8px 22px;
+  border: 1px solid var(--ob-gold-hell);
+  border-radius: 24px;
+  background: var(--ob-flaeche);
+  box-shadow: var(--ob-schatten);
+  color: var(--ob-gold-hell);
+  font: 600 16px/1.2 var(--ob-schrift);
+  transform: translateX(-50%);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.e3-treppe[hidden] {
+  display: none;
+}
+.e3-treppe:focus-visible {
+  outline: 2px solid var(--ob-gold-hell);
+  outline-offset: 2px;
+}
 /* Wohin man gerade geht */
 .e3-ziel {
   position: fixed;

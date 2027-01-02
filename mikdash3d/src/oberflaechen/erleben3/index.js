@@ -18,7 +18,7 @@ import { MIKWENNAMEN } from '../../kuenftig/mikwennamen.js';
 import { BLICKE } from '../../kuenftig/karten.js';
 import { GIPFEL } from '../../kuenftig/hebe.js';
 import { HAUS, HEILIG } from '../../kuenftig/masse.js';
-import { nachWelt, setzeLernend } from '../../kuenftig/jecheskel.js';
+import { OBEN, inKammer, nachHaus, nachWelt, setzeLernend } from '../../kuenftig/jecheskel.js';
 import { RUTEBLICKE } from '../../kuenftig/rutekarten.js';
 import { erzeugeTon } from '../../ton/index.js';
 import { MUSIK, daempfe } from '../../ui/musik.js';
@@ -204,6 +204,8 @@ const RAUMKLANG = {
   innenhof: 'asara',
   kueche: 'nashim',
   aussenhof: 'nashim',
+  galerie: 'nashim',
+  hofkammer: 'nashim',
 };
 const TIPPEN = ['pointerup', 'click', 'keydown'],
   weckeTon = () => {
@@ -700,6 +702,7 @@ const zusatz = (d) => (d.gesperrt(sim.iso) ? `heute nicht; ${d.zusatz}` : d.zusa
 const vorn = ['ketoret-morgen', 'tamid-nachmittag', 'ketoret-nachmittag', 'altardienst', 'ketoret-herstellen'],
   FESTTAGE = MITDIENEN.filter((d) => d.festtag && ALLE.has(d.id)),
   WEITERE = MITDIENEN.filter((d) => !d.vorn && !d.festtag && ALLE.has(d.id) && !ALLE.get(d.id).eigenes);
+const VORHOEFE = ['vorhof', 'hofkueche', 'torwache-aussen'];
 const ortsmenue = (knopf) => {
   const rolle = (gehe, id, text = ALLE.get(id).name, unterzeile = zusatz(ALLE.get(id))) => ({
     ...unterseite(text, '', gehe, id, 'Rolle'),
@@ -741,6 +744,10 @@ const ortsmenue = (knopf) => {
           {
             ...unterseite('Wachen und Tore', '', gehe, 'wachen', 'Rolle'),
             unterzeile: 'eine Nacht an einem der 21 Posten, die Runde mit Fackeln, Kohen auf Wache, Torhüter',
+          },
+          {
+            ...unterseite('Der äußere Hof', '', gehe, 'vorhoefe', 'Rolle'),
+            unterzeile: 'als Pilger hindurch und hinauf zu den Kammern, in der Küche kochen, am Tor wachen',
           },
           rolle(gehe, 'gericht'),
           {
@@ -854,8 +861,12 @@ const ortsmenue = (knopf) => {
             handlung: true,
             wahl: () => beginneKern('isch'),
           },
-          ...['levi-wache', 'kohenwache', 'torhueter'].map((id) => ({ ...unterseite(ALLE.get(id).name, '', gehe, id, 'Schritt für Schritt'), unterzeile: zusatz(ALLE.get(id)) })), // prettier-ignore
+          ...['levi-wache', 'kohenwache', 'torhueter', 'torwache-aussen'].map((id) => ({ ...unterseite(ALLE.get(id).name, '', gehe, id, 'Schritt für Schritt'), unterzeile: zusatz(ALLE.get(id)) })), // prettier-ignore
         ],
+      },
+      vorhoefe: {
+        titel: () => 'Was tust du im äußeren Hof?',
+        inhalt: (gehe) => VORHOEFE.map((id) => ({ ...unterseite(ALLE.get(id).name, '', gehe, id, 'Schritt für Schritt'), unterzeile: zusatz(ALLE.get(id)) })), // prettier-ignore
       },
       posten: { titel: () => 'An welchem Posten?', zurueck: 'wachen', inhalt: postenmenue },
       lose: { titel: () => 'Die Lose am Morgen', inhalt: losmenue },
@@ -864,7 +875,7 @@ const ortsmenue = (knopf) => {
           d.id,
           {
             titel: () => d.titel ?? d.name,
-            zurueck: d.id === 'pilger' ? 'fahrplan' : d.ganzerTag ? 'tage' : /wache|torhueter/.test(d.id) ? 'wachen' : d.eigenes || d.vorn ? 'haupt' : d.festtag ? 'festtage' : 'dienste', // prettier-ignore
+            zurueck: d.id === 'pilger' ? 'fahrplan' : VORHOEFE.includes(d.id) ? 'vorhoefe' : d.ganzerTag ? 'tage' : /wache|torhueter/.test(d.id) ? 'wachen' : d.eigenes || d.vorn ? 'haupt' : d.festtag ? 'festtage' : 'dienste', // prettier-ignore
             inhalt: () => wahlDienst(d.id),
           },
         ]),
@@ -990,13 +1001,16 @@ function zeige() {
     T.endeSeit ??= performance.now();
     if (performance.now() - T.endeSeit > 7000) ((T.endeSeit = null), naechsterVonSelbst());
   } else T.endeSeit = null;
-  const wo = bezirk(g.x, g.y),
+  const wo = szene.oben ? (inKammer(...nachHaus(g.x, g.y), OBEN) ? 'hofkammer' : 'galerie') : bezirk(g.x, g.y),
     s = heilig(wo);
   if (wo !== letzte) {
     letzte = wo;
     ton.umgebung({ raum: RAUMKLANG[wo] ?? 'berg' });
     if (!spiel && !begleiter) zeigeStufe(s);
   }
+  const t = !spiel && !begleiter && szene.treppe();
+  T.treppe.hidden = !t;
+  if (t) schreibe(T.treppe, t.hinauf ? 'Die Treppe hinauf' : 'Die Treppe hinab');
   begleiter?.zeige();
   hoereTag();
   T.karte(s);
@@ -1065,6 +1079,7 @@ async function start() {
     nadel = neu('i', '', 'N'),
     kompass = neu('div', 'e3-kompass', nadel),
     lupe = neu('button', 'e3-lupe'),
+    treppe = neu('button', 'e3-treppe'),
     rechts = neu('div', 'e3-rechts', kompass, lupe);
   flaeche.setAttribute('role', 'img');
   flaeche.setAttribute('aria-label', 'Der dritte Tempel nach Jecheskel, aus Augenhöhe');
@@ -1076,7 +1091,9 @@ async function start() {
   lupe.hidden = true;
   setze(lupe, 'aria-label', 'Vergrößerung zurückstellen');
   leiste.zurueck.hidden = true;
-  el.append(leiste.oben, feld, tafel, rechts);
+  treppe.type = 'button';
+  treppe.hidden = true;
+  el.append(leiste.oben, feld, tafel, rechts, treppe);
   document.body.prepend(el, leiste.unten, flaeche, griff, blende, warten);
   const musik = musikmenue(leiste.musik),
     menues = [
@@ -1090,7 +1107,7 @@ async function start() {
       musik.menue,
       mehrmenue(leiste.mehr),
     ],
-    hier = (T = { el, leiste, menues, musik, feld, tafel, name, he, regel, quelle, blende, griff, flaeche, warten, nadel, lupe, wurzel, schirm, vorherSchirm, heimat }); // prettier-ignore
+    hier = (T = { el, leiste, menues, musik, feld, tafel, name, he, regel, quelle, blende, griff, flaeche, warten, nadel, lupe, treppe, wurzel, schirm, vorherSchirm, heimat }); // prettier-ignore
   T.karte = baueKarte(el);
   const { erzeugeSzene } = await import('../../kuenftig/szene.js');
   await document.fonts?.ready;
@@ -1098,6 +1115,7 @@ async function start() {
   warten.hidden = true;
   setzeLernend(true);
   szene = erzeugeSzene(flaeche, { klein: KLEIN.matches, ruhig: RUHIG.matches });
+  szene.schalte({ lesart: 'raschi' }); // »Künftiges Jerusalem« kann die Höfe nach Malbim hinterlassen haben
   szene.stand.wippen = wippt();
   licht = letzte = '';
   ton = erzeugeTon({ an: hoert(), musik: daempfe });
@@ -1121,6 +1139,10 @@ async function start() {
     // dann am gewöhnlichen Anfang
   }
   szene.zeige({ fuss: platz ?? { ...ORTE.find((o) => o.id === 'aussen-ost').ort } }, true);
+  treppe.onclick = () => {
+    treppe.hidden = true;
+    setzeBlende(() => (szene.treppe(true), zeige()));
+  };
   lupe.onclick = () => (szene.naeher(1 / szene.lupe), zeige());
   gang = erzeugeGehen(griff, {
     szene,
@@ -1175,9 +1197,10 @@ function stopp() {
   if (szene) {
     beendeRolle();
     erklungen.clear();
-    const { x, y, w } = szene.geher;
+    const { x, y, w } = szene.geher,
+      oben = szene.oben;
     try {
-      sessionStorage.setItem(PLATZ, JSON.stringify({ x, y, w }));
+      sessionStorage.setItem(PLATZ, JSON.stringify({ x, y, w, oben }));
     } catch {
       // dann beginnt man wieder vor dem Osttor
     }

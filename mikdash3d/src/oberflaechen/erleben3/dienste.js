@@ -37,6 +37,30 @@ export const EIGENES = [
     gesperrt: () => null,
   },
   {
+    id: 'vorhof',
+    name: 'Pilger · Durch den äußeren Hof',
+    zusatz: 'Torhaus, verschlossenes Osttor, Säulenhalle, die dreißig Kammern und das Mahl darin',
+    beginn: 'vor dem Nordtor, bei den sieben Stufen',
+    he: 'הֶחָצֵר הַחִיצוֹנָה',
+    gesperrt: (iso) => (code(iso, 'yk') ? 'An Jom Kippur isst und trinkt niemand (Wajikra 23:27)' : null),
+  },
+  {
+    id: 'hofkueche',
+    name: 'Diener des Hauses · Küche des Volkes',
+    zusatz: 'Teile trennen, Feuer machen, kochen, austeilen, den Kessel ausreiben',
+    beginn: 'am Eingang der Küche im Südosten',
+    he: 'בֵּית הַמְבַשְּׁלִים',
+    gesperrt: (iso) => (code(iso, 'shabbat', 'yk') ? 'Am Schabbat und an Jom Kippur kocht man nicht (Schemot 35:3)' : null), // prettier-ignore
+  },
+  {
+    id: 'torwache-aussen',
+    name: 'Levi · Am äußeren Tor',
+    zusatz: 'wer hineindarf, wer wartet und warum: rein und unrein, Gast und Ger',
+    beginn: 'im Südtor am Morgen',
+    he: 'שׁוֹעֲרֵי הַבַּיִת',
+    gesperrt: () => null,
+  },
+  {
     id: 'torhueter',
     name: 'Levi · Torhüter am inneren Osttor',
     zusatz: 'es öffnet sich am Schabbat und am Neumond',

@@ -1402,8 +1402,15 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   /** Man ist beim Haus, und niemand spielt eine Rolle: Dann läuft der Tag von selbst */
   // Nachts stehen Wachen bis an den Rand des Berges
   const tagLaeuft = () => !!tagbild && stand.tag && !dienst?.an && hypot(kamera.position.x - HAUS.x, kamera.position.z - HAUS.y) < (stand.nacht ? 2600 : 1400); // prettier-ignore
-  /** Worauf man geht: die Stadt des Landes, der eigene Raum einer Mikwe (mikwen.js) oder die Hebe */
-  const umher = () => (stand.welt === 'ort' ? hier.ort : (dienst?.an && dienst.raum) || HEBE);
+  /** Oben auf der Galerie des äußeren Hofs, vor den dreißig Kammern: ein eigener Boden über dem Hof (40:17–18 nach Raschi) */
+  const GALERIERAUM = {
+    id: 'galerie',
+    stand: () => HEBE.GIPFEL + HAUSMASSE.OBEN,
+    frei: (x, y) => HAUSMASSE.obenFrei(...HAUSMASSE.nachHaus(x, y)),
+  };
+  let oben = false;
+  /** Worauf man geht: die Stadt des Landes, der eigene Raum einer Mikwe (mikwen.js), die Galerie oder die Hebe */
+  const umher = () => (stand.welt === 'ort' ? hier.ort : (dienst?.an && dienst.raum) || (oben ? GALERIERAUM : HEBE));
   function zieheUm(welt) {
     if (welt === 'land') return;
     (welt === 'ort' ? ortwelt : stadt).add(...unterwegs);
@@ -1455,7 +1462,8 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         // Vor dem inneren Osttor steht schon das Volk des laufenden Dienstes
         for (const m of [...HEBE.hofleute(t), ...HEBE.pilger(t)]) {
           const [a, b] = tagbild?.an ? HAUSMASSE.nachHaus(m.x, m.y) : [0, 0];
-          if (!(a > 50 && a < 156 && Math.abs(b) < 54)) steht(m, m.h);
+          // und in den Zellen der äußeren Tore stehen seine Wächter (hofvolk.js)
+          if (!(a > 50 && a < 156 && abs(b) < 54) && !(m.wacht && tagbild?.an)) steht(m, m.h);
         }
         // Am Schabbat verbrennt man keine rote Kuh: Dann steht der Übergang leer.
         if (!stand.schabbat) {
@@ -1603,7 +1611,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   let [helligkeit, auge] = [0.95, 0]; // auge: 1 = ans Dämmerlicht im Haus gewöhnt
   /** Unter Dach gewöhnt sich das Auge an weniger Licht */
   function gewoehne() {
-    const drin = stand.welt === 'stadt' && stand.zuFuss && (dienst?.an && dienst.raum) ? dienst.raum.dach : stand.welt === 'stadt' && stand.zuFuss && HAUSMASSE.unterDach(...HAUSMASSE.nachHaus(geher.x, geher.y), (geher.fest ?? HEBE.stand(geher.x, geher.y)) - HEBE.GIPFEL), // prettier-ignore
+    const drin = stand.welt === 'stadt' && stand.zuFuss && (dienst?.an && dienst.raum) ? dienst.raum.dach : stand.welt === 'stadt' && stand.zuFuss && HAUSMASSE.unterDach(...HAUSMASSE.nachHaus(geher.x, geher.y), (geher.fest ?? umher().stand(geher.x, geher.y)) - HEBE.GIPFEL), // prettier-ignore
       neu = ruhig || !gang ? +drin : auge + (drin - auge) * min(1, schrittzeit * 3);
     if (abs(neu - auge) > 0.01) offen = true;
     auge = neu;
@@ -2138,8 +2146,29 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     },
     /** Kommt man von (vx, vy) nach (x, y)? */
     frei: (x, y, vx, vy) => umher().frei(x, y, vx, vy),
+    /** Ist man oben auf der Galerie? */
+    get oben() {
+      return oben;
+    },
+    /** Die Treppe zur Galerie, an deren Fuß oder Kopf man steht, oder null; mit tu = true steigt man */
+    treppe(tu = false) {
+      if (!stand.zuFuss || stand.welt !== 'stadt' || geher.fest != null || (dienst?.an && dienst.raum)) return null;
+      const t = HAUSMASSE.treppeBei(...HAUSMASSE.nachHaus(geher.x, geher.y), oben);
+      if (!t || !tu) return t;
+      const [x, y] = HAUSMASSE.nachWelt(...t.platz),
+        [a, b] = HAUSMASSE.nachWelt(...t.schau);
+      pfad = drehung = null;
+      oben = t.hinauf;
+      Object.assign(geher, { x, y, w: Math.atan2(a - x, y - b), neigung: 0, vor: 0, seit: 0 });
+      return t;
+    },
     /** Von einem festen Platz losgehen, wenn man dort auf dem Boden steht */
     los() {
+      // Wer auf der Galerie etwas getan hat, geht dort oben weiter
+      if (stand.zuFuss && geher.fest != null && !(dienst?.an && dienst.raum) && stand.welt === 'stadt') {
+        const auf = geher.fest - HEBE.GIPFEL - HAUSMASSE.OBEN;
+        oben = abs(auf) < 0.8 && HAUSMASSE.obenFrei(...HAUSMASSE.nachHaus(geher.x, geher.y));
+      }
       const h = umher().stand(geher.x, geher.y);
       if (!stand.zuFuss || gang || (geher.fest != null && abs(h - geher.fest) > 0.8)) return false;
       geher.fest = drehung = null;
@@ -2342,6 +2371,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       rolleEin();
       mann.stelle(b.fuss?.mann);
       if (dienst) dienst.an = !!b.dienst;
+      oben = !!b.fuss?.oben;
       if (!b.reise) (hebereise.ende(), reise.ende());
       if (b.fuss) Object.assign(geher, { vor: 0, seit: 0, neigung: 0.04 }, b.fuss);
       const weiter = welt === stand.welt && !stand.zuFuss && !b.fuss && gezeigt === (welt === 'ort' ? hier : null);

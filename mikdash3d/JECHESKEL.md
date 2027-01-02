@@ -66,7 +66,8 @@ Der Altar steht dadurch in der Mitte beider Höfe; so beschreibt es auch der Run
   in einer Reihe vor der Ostmauer, zu jeder Seite des Tors; er erwägt auch eine Reihe von sechzig Ellen Länge.
 - **Das Pflaster mit den dreißig Kammern (40:17–18).** Raschi: eine Galerie in Höhe der Tore, oben an der äußeren Mauer (Zurat 12). Malbim: am Boden, sechs Ellen breit und
   34 lang neben jeder Halle.
-- **Das verschlossene Tor (44:1–3).** Mischna, Raschi: die südliche Pforte am Heichal (Middot 4:2). Malbim: das äußere Osttor.
+- **Das verschlossene Tor (44:1–3).** Mischna, Raschi: die südliche Pforte am Heichal (Middot 4:2). Malbim: das äußere Osttor. Auf Wunsch des
+  Auftraggebers ist das äußere Osttor in beiden Ansichten zu, nach dem einfachen Wortlaut (43:4; 44:1).
 - **Das innere Osttor (46:1).** Malbim, Radak, Metzudat David: an Werktagen zu, am Schabbat und Neumond offen. Raschi bezieht auch das auf die Pforte am
   Heichal. Der Neumond wird in dieser Ansicht nicht geschaltet.
 
@@ -122,7 +123,7 @@ An der Brüstung der Empore hängen die 71 Bilder aus dem Projekt Azara als erst
 ## Annahmen
 
 Höhe der Torzellen, der Hallen, der Säulenreihe, der inneren Mauer, der Küchenmauern und der Geschosse;
-Tiefe und Säulen der Galerie; Maße der kleinen Kammern und der Tische; Herdreihe nur an einer Wand; Fenster, Farben, Gesimse und
+Tiefe und Säulen der Galerie; Maße der kleinen Kammern und der Tische; Herdreihe an zwei Wänden; Fenster, Farben, Gesimse und
 Wandpfeiler; der genaue Abstand zu den Mauern des Berges und das Gefälle.
 
 Im Inneren: Zahl und Höhe der Bilderreihen, Fenster, Decken; Breite und Höhe der Zellentüren; Platz und Stufen der Wendeltreppe und dass sie
@@ -226,6 +227,25 @@ Ablauf, Zeiten und Zahlen sind die des Zweiten Tempels; nur die Orte sind hier a
 | Weg des Hohepriesters zur Tewila | zum inneren Südtor                 | Joma 3:3–4                      |
 | Die zwei Böcke an Jom Kippur     | nördlich des Altars                | Joma 3:9                        |
 | Mischmar von heute               | gerechnet wie im Zweiten Tempel    | Taanit 4:2; Sukka 5:8 (Wechsel) |
+
+## Der äußere Hof zum Erleben (Paket 8.11)
+
+| Was                  | Im Modell                                                                                                | Stufe               | Quelle                                                       |
+| -------------------- | -------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------------------------------------------ |
+| Kammern innen        | offen, mit Tischen und Bänken; das Volk isst darin. Jecheskel nennt keinen Zweck                         | Annahme             | 40:17; Israel isst im äußeren Hof: Radak 46:24               |
+| Galerie              | begehbar, mit dünnen Säulen und Dach über dem Gang; sechs Treppentürme hinauf                            | Annahme             | Raschi 40:17–18; Säulen der Höfe: 42:6                       |
+| Pflaster nach Radak  | eines unten und darüber eines auf Säulen (»Gezoztra«); nur genannt                                       | Erklärer            | Radak 40:17                                                  |
+| Herde                | Feuerlöcher unter der Steinreihe, darüber Töpfe; an Schabbat und Jom Kippur kalt                         | Jecheskel, Erklärer | 46:23 mit Raschi, Radak, Metzudat David; Schemot 35:3        |
+| Hof ohne Dach        | damit der Rauch abzieht                                                                                  | Erklärer            | Metzudat David und Malbim 46:22; Middot 2:5                  |
+| Wer kocht            | »Diener des Hauses«: Radak und Metzudat David nennen Kohanim; nach 44:11 dienen auch die Leviim          | Erklärer            | 46:24; 44:11                                                 |
+| »Nicht hinaustragen« | steht bei der Küche der Kohanim im Westen, nicht bei den vier Küchen des Volkes                          | Jecheskel           | 46:20                                                        |
+| Nassi am Osttor      | Tisch und Bank in der Halle; er sitzt dort am Schabbat, Neumond und Fest. Stunde und Möbel gedacht       | Jecheskel, Annahme  | 44:3; 46:1–3                                                 |
+| Flügel des Osttors   | zwanzig hoch, darüber offen: So sieht der Kohen auf dem Ölberg den Eingang des Ulam                      | Annahme             | Middot 2:3–4                                                 |
+| Wer hineindarf       | kein Unreiner; wer heute untergetaucht ist, wartet bis zum Abend; der Gast bringt sein Opfer bis zum Tor | Zweiter Tempel      | Kelim 1:8; II Diwrei HaJamim 23:19; 44:9; I Melachim 8:41–43 |
+
+Drei Rollen dazu: `vorhof` (elf Schritte, nach Malbim neun), `hofkueche` und `torwache-aussen` in `src/kuenftig/vorhof.js`. Wer im Hof ist, wann
+gekocht und gegessen wird: `src/kuenftig/hofvolk.js`. Der Kohen, der nach dem Morgen sieht, steht nach Raschi auf dem Dach der Kammern,
+nach Malbim auf der Mauer.
 
 ## Noch nicht gebaut
 

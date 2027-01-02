@@ -27,11 +27,13 @@ import {
   NISCHE,
   ORT,
   SECHZIG,
+  NASSITISCH,
   SECHZIG_Q,
   STUFENBREIT,
   TISCHE,
   TOR,
   TORE,
+  TREPPE,
   WAND,
   ZELLGANG,
   aufBlatt,
@@ -40,11 +42,15 @@ import {
   felder,
   halleVon,
   herd,
+  herd2,
+  kammerraum,
   saeulenreihe,
   stufenVon,
   torVonHand,
   torZu,
+  toepfe,
   torsaeulen,
+  treppen,
 } from './jecheskel.js';
 import { BRONZE, DACH, GLUT, GOLD, HELL, INNEN, MAUERTON, PLATTEN, ROT, SCHATTEN, SCHNITTFLAECHE, SIMS, STEIN, TUERGOLD, ZEDER } from './hausfarben.js'; // prettier-ignore
 import { hausbau, kammer, kueche, waschkammer } from './innenbau.js';
@@ -156,25 +162,80 @@ export function haus(art, { offen = false } = {}) {
     for (const s of saeulenreihe(f)) {
       const [x, y] = aufBlatt(aussentor[f.seite], s, -G.tief + 0.6);
       saeule(x, y, ha, oben - 2, 0.75);
+      // Oben gehen dünne Säulen weiter und tragen ein Dach über dem Gang (Annahme)
+      const [u, v] = aufBlatt(aussentor[f.seite], s, -G.tief + 0.2);
+      saeule(u, v, oben + 1.9, oben + G.dachhoch, 0.26);
     }
+    a(q, f.s0, f.s1, -G.tief - 0.3, -G.kammervor, oben + G.dachhoch, oben + G.dachhoch + 0.5, SIMS, DACH);
+    a(decke, f.s0, f.s1, -G.tief - 0.3, -G.kammervor, oben + G.dachhoch, ZEDER);
+  }
+  // Treppentürme an den Enden der Galerie: unten und oben eine Tür (Annahme)
+  for (const { seite, s0, s1, m, zu } of treppen(art)) {
+    const a = amTor(seite),
+      w = 0.6,
+      tuer = (bau, von, bis) => (bau(von, m - 1.3), bau(m + 1.3, bis));
+    a(q, s0, s0 + w, -TREPPE, 0, ha, oben - 2, HELL);
+    a(q, s1 - w, s1, -TREPPE, 0, ha, oben - 2, HELL);
+    tuer((u, v) => a(q, u, v, -TREPPE, -TREPPE + w, ha, ha + 6.4, HELL), s0 + w, s1 - w);
+    a(q, s0 + w, s1 - w, -TREPPE, -TREPPE + w, ha + 6.4, oben - 2, HELL);
+    a(q, m - 1.7, m + 1.7, -TREPPE - 0.25, -TREPPE, ha + 6.4, ha + 7.2, SIMS);
+    for (let h = 14; h < 46; h += 10) a(g, m - 0.45, m + 0.45, -TREPPE - 0.05, -TREPPE + 0.1, ha + h, ha + h + 3.4, SCHATTEN); // prettier-ignore
+    // Die Spindel mit den ersten Stufen; weiter oben ist es dunkel
+    const [x, y] = aufBlatt(aussentor[seite], m, -TREPPE / 2);
+    walze(stein, x, y, ha, ha + 7, 0.35, SIMS, 10);
+    for (let i = 0; i < 12; i++) {
+      const u = (i * Math.PI) / 6;
+      q(x + Math.cos(u) * 1.3 - 0.8, x + Math.cos(u) * 1.3 + 0.8, y + Math.sin(u) * 1.3 - 0.8, y + Math.sin(u) * 1.3 + 0.8, ha, ha + 0.5 * (i + 1), STEIN, SIMS); // prettier-ignore
+    }
+    // Oben ein Häuschen über der Treppe, offen zum Gang hin
+    const [c, d] = zu > 0 ? [s0 + 0.5, s1] : [s0, s1 - 0.5],
+      nah = zu > 0 ? [c, c + 0.4] : [d - 0.4, d],
+      [q0, q1] = [-G.tief + 0.4, -G.kammervor - 0.05],
+      mitte = (q0 + q1) / 2;
+    a(q, ...nah, q0, mitte - 1.2, oben, oben + 6.4, HELL);
+    a(q, ...nah, mitte + 1.2, q1, oben, oben + 6.4, HELL);
+    a(q, ...nah, mitte - 1.2, mitte + 1.2, oben + 5.2, oben + 6.4, HELL);
+    a(q, c, d, q0, q0 + 0.35, oben, oben + 6.4, HELL);
+    a(g, zu > 0 ? c + 1.6 : c, zu > 0 ? d : d - 1.6, q0 + 0.35, q1, oben, oben + 6.4, SCHATTEN);
   }
   for (const k of dreissig(art)) {
     const a = amTor(k.seite),
-      m = (k.s0 + k.s1) / 2,
-      w = 0.35;
-    if (L.galerie) {
-      // Die Kammern stehen zur Hälfte auf der Mauer, davor bleibt ein Gang frei
-      a(q, k.s0 + w, k.s1 - w, -1.4, G.kammertief, oben, oben + G.kammerhoch, HELL, DACH);
-      a(g, m - 1.4, m + 1.4, -1.5, -1.3, oben, oben + 6, ZEDER);
-      for (const s of [-1, 1]) a(g, m + s * 4.2 - 0.7, m + s * 4.2 + 0.7, -1.47, -1.3, oben + 3, oben + 6, SCHATTEN);
-    } else {
-      const h = ha + G.stufe;
-      a(q, k.s0 + w, k.s1 - w, -G.malbimtief, 0, h, h + G.malbimhoch, HELL, DACH);
-      for (let i = 0; i < 3; i++) {
-        a(g, m - 1.2, m + 1.2, -G.malbimtief - 0.1, -G.malbimtief + 0.1, h + i * 5, h + i * 5 + 3.6, i ? SCHATTEN : ZEDER); // prettier-ignore
-        if (i) a(q, k.s0 + w, k.s1 - w, -G.malbimtief - 0.3, -G.malbimtief, h + i * 5 - 0.5, h + i * 5, SIMS);
-      }
+      R = kammerraum(k, art),
+      { m, front, hinten, hoch, wand: w } = R,
+      [s0, s1, q0, q1] = R.raum,
+      [t0, t1] = R.tuer,
+      h = ha + R.h,
+      hof = L.galerie ? 1 : 0.7; // so groß sind Tür und Fenster
+    // Wände mit offener Tür und zwei Fenstern; innen Boden, Decke, Tische und Bänke
+    const fenster = [-1, 1].map((v) => (L.galerie ? [m + v * 6 - 1, m + v * 6 + 1] : [m + v * 2.1 - 0.35, m + v * 2.1 + 0.35])), // prettier-ignore
+      [f0, f1] = [h + 3, h + 6 * hof],
+      vorn = (u, v, a0, a1) => a(q, u, v, front, q0, a0, a1, HELL);
+    vorn(s0 - w, fenster[0][0], h, h + hoch);
+    vorn(fenster[0][1], t0, h, h + hoch);
+    vorn(t1, fenster[1][0], h, h + hoch);
+    vorn(fenster[1][1], s1 + w, h, h + hoch);
+    for (const [u, v] of fenster) (vorn(u, v, h, f0), vorn(u, v, f1, h + hoch));
+    vorn(t0, t1, f1, h + hoch);
+    for (const [u, v] of [[s0 - w, s0], [s1, s1 + w]]) a(q, u, v, q0, hinten, h, h + hoch, HELL); // prettier-ignore
+    if (L.galerie) a(q, s0, s1, q1, hinten, h, h + hoch, HELL);
+    a(q, s0 - w, s1 + w, front, hinten, h + hoch - 0.4, h + hoch, HELL, DACH);
+    a(decke, s0, s1, q0, q1, h + hoch - 0.42, ZEDER);
+    a(q, s0, s1, q0, q1, h, h + 0.05, SIMS);
+    for (const [u, v] of [[t0 - 0.35, t0], [t1, t1 + 0.35]]) a(g, u, v, front - 0.12, q0 + 0.05, h, f1 + 0.35, ZEDER); // prettier-ignore
+    a(g, t0 - 0.35, t1 + 0.35, front - 0.12, q0 + 0.05, f1, f1 + 0.35, ZEDER);
+    for (const [u, v, c, d] of R.tische) {
+      a(g, u, v, c, d, h + 1.7, h + 1.9, ZEDER);
+      for (const s of [u + 0.3, v - 0.5]) a(g, s, s + 0.2, c + 0.15, d - 0.15, h, h + 1.7, ZEDER);
     }
+    for (const [u, v, c, d] of R.baenke) a(q, u, v, c, d, h, h + 0.88, STEIN, SIMS);
+    if (!L.galerie)
+      for (let i = 1; i < 3; i++) {
+        // Darüber zwei Geschosse (42:6 nach Malbim)
+        const u = h + i * hoch;
+        a(q, s0 - w, s1 + w, front, 0, u, u + hoch, HELL, DACH);
+        a(g, m - 1.2, m + 1.2, front - 0.1, front + 0.1, u, u + 3.6, SCHATTEN);
+        a(q, s0 - w, s1 + w, front - 0.3, front, u - 0.5, u, SIMS);
+      }
   }
   if (!L.galerie)
     for (const s of SECHZIG) {
@@ -185,13 +246,42 @@ export function haus(art, { offen = false } = {}) {
   // ---------- Eckhöfe zum Kochen (46:21–24) ----------
   for (const e of ECKHOEFE) {
     for (const [x0, x1, y0, y1] of eckwaende(e)) q(x0, x1, y0, y1, ha, ha + ECKMAUER, STEIN, SIMS);
-    const [x0, x1, y0, y1] = herd(e),
-      vorn = e.y0 < 0 ? y1 : y0;
-    q(x0, x1, y0, y1, ha, ha + 2, STEIN, DACH);
-    for (let x = x0 + 2; x < x1 - 1; x += 4) {
-      g(x - 0.9, x + 0.9, vorn - 0.06, vorn + 0.06, ha + 0.2, ha + 1.3, GLUT);
-      walze(glatt, x, (y0 + y1) / 2, ha + 2, ha + 3.3, 0.8, BRONZE, 9, 1);
+    // »Und eine Reihe ringsum, und Kochherde waren unter den Reihen«: Steine mit Löchern für die Töpfe, darunter das Feuer (46:23)
+    const alle = toepfe(e);
+    for (const [[x0, x1, y0, y1], quer] of [
+      [herd(e), false],
+      [herd2(e), true],
+    ]) {
+      const reihe = alle.filter((t) => !!t[2] === quer),
+        vorn = reihe[0][quer ? 2 : 3], // wohin die Feuerlöcher offen sind
+        [l0, l1, t0, t1] = quer ? [y0, y1, x0, x1] : [x0, x1, y0, y1],
+        mitte = (t0 + t1) / 2,
+        teil = (a, b, c, d, h0, h1) => (quer ? q(c, d, a, b, h0, h1, STEIN, DACH) : q(a, b, c, d, h0, h1, STEIN, DACH));
+      teil(l0, l1, t0, t1, ha + 1.3, ha + 2);
+      teil(l0, l1, vorn > 0 ? t0 : mitte, vorn > 0 ? mitte : t1, ha, ha + 1.3);
+      let von = l0;
+      for (const t of [...reihe, null]) {
+        const m = t ? t[quer ? 1 : 0] : l1 + 0.9;
+        teil(von, m - 0.9, vorn > 0 ? mitte : t0, vorn > 0 ? t1 : mitte, ha, ha + 1.3);
+        von = m + 0.9;
+      }
     }
+    for (const [x, y, dx, dy] of alle) {
+      const [u, v] = [x + dx * 0.05, y + dy * 0.05],
+        [b, l] = dx ? [0.05, 0.9] : [0.9, 0.05];
+      g(u - b, u + b, v - l, v + l, ha, ha + 1.3, GLUT); // der Ruß hinten im Feuerloch
+      walze(glatt, x, y, ha + 2, ha + 3.3, 0.8, BRONZE, 9, 1);
+    }
+  }
+  // Der Tisch des Nassi in der Halle des Osttors (44:3), dahinter eine Bank
+  {
+    const [x0, x1, y0, y1] = NASSITISCH;
+    g(x0, x1, y0, y1, ha + 1.75, ha + 1.95, ZEDER);
+    g(x0 - 0.05, x1 + 0.05, y0 + 0.5, y1 - 0.5, ha + 1.95, ha + 1.98, HELL);
+    for (const x of [x0 + 0.15, x1 - 0.35]) for (const y of [y0 + 0.2, y1 - 0.4]) g(x, x + 0.2, y, y + 0.2, ha, ha + 1.75, ZEDER); // prettier-ignore
+    g(x1 + 0.7, x1 + 1.7, -1.1, 1.1, ha, ha + 0.88, ZEDER);
+    g(x1 + 1.5, x1 + 1.7, -1.1, 1.1, ha + 0.88, ha + 3, ZEDER);
+    g(x1 + 0.72, x1 + 1.5, -1.05, 1.05, ha + 0.88, ha + 1, ROT);
   }
 
   // ---------- Vier lange Häuser (42:1–14) ----------
@@ -356,8 +446,12 @@ function torbau(t, L, { q, g, decke, saeule }) {
   for (const v of torVonHand() === t.id ? [] : [-1, 1]) {
     const fluegel = (a, b, c, d, ton, h0, h1) => f(g, a, b, c, d, h + h0, h + h1, ton);
     if (zu) {
-      fluegel(0, v * TOR.halb, 2.6, 3.4, ZEDER, 0, L.tor);
-      for (let k = 4; k < L.tor; k += 7.5) fluegel(0, v * TOR.halb, 2.5, 3.5, TUERGOLD, k, k + 0.8);
+      // Zwanzig Ellen hoch (Middot 2:3); ist das Tor höher, bleibt es darüber offen: Der Kohen auf dem Ölberg sieht den Eingang des
+      // Ulam (Middot 2:4; Annahme, wo Jecheskel nichts sagt)
+      const hoch = aussen ? min(L.tor, 20) : L.tor;
+      fluegel(0, v * TOR.halb, 2.6, 3.4, ZEDER, 0, hoch);
+      if (hoch < L.tor) fluegel(0, v * TOR.halb, 2.3, 3.7, SIMS, hoch, hoch + 1);
+      for (let k = 4; k < hoch; k += 7.5) fluegel(0, v * TOR.halb, 2.5, 3.5, TUERGOLD, k, k + 0.8);
     } else if (!aussen && t.seite === 'sued') {
       // Vor dem inneren Südtor beginnt schon die Rampe: Hier liegen die Flügel flach an der Wand
       fluegel(v * TOR.halb, v * (TOR.halb + 4.5), -1.4, -0.8, ZEDER, 0, L.tor);
@@ -381,6 +475,7 @@ function torbau(t, L, { q, g, decke, saeule }) {
       } else f(q, a, b, WAND, WAND + TOR.zelle, h, dach, HELL);
       if (i < 3) {
         const m = v * (s + 8);
+        f(q, v * (s + 5), v * (s + 11), WAND, WAND + 0.9, h, h + 0.88, STEIN, SIMS); // eine Bank für die Wächter (Annahme)
         f(g, m - 0.9, m + 0.9, Z - 0.02, Z + 0.08, h + 4, h + 8, SCHATTEN);
         f(g, m - 0.3, m + 0.3, WAND + TOR.zelle - 0.08, WAND + TOR.zelle, h + 4.6, h + 7.4, SIMS);
       }

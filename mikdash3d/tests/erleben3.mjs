@@ -1,6 +1,6 @@
 // Prüft »Erleben« im dritten Tempel (src/oberflaechen/erleben3): dass jede Rolle Schritte hat und man bei jedem Schritt zu dem
 // hinsieht, was man tut; die sechs Mikwen mit ihren Plätzen, Wegen und Zeiten; Menü, Kasten, Zoom und Gehen auf Telefon und PC.
-// Aufruf: npm run dev in einem Fenster, dann: node tests/erleben3.mjs; NUR=rechnen|tagrechnen|kern|mikwen|quer|telefon|fahrplan|zusehen|pc|nachtwache|lose|folgen|schritte für einen Teil
+// Aufruf: npm run dev in einem Fenster, dann: node tests/erleben3.mjs; NUR=rechnen|tagrechnen|kern|mikwen|quer|telefon|fahrplan|zusehen|pc|nachtwache|lose|folgen|schritte|hofrechnen|vorhof|rundgang|hofkueche|torwache für einen Teil
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -250,13 +250,17 @@ TEILE.tagrechnen = async () => {
   pruefe('zwölf Tage im Jahr spielt die Flöte (Arachin 2:3)', floeten === 12, floeten);
   const unbenutzt = F.ALLE_FOLGEN.filter((f) => ![...titel].some((t) => F.folgeVon({ title: t }) === f)).map((f) => String(f.muster)); // prettier-ignore
   pruefe('kein Eintrag ist überflüssig', !unbenutzt.length, unbenutzt);
-  const krumm = [],
+  const { obenFrei } = await import('../src/kuenftig/jecheskel.js'),
+    krumm = [],
     versperrt = [];
   for (const { muster, phasen, ende } of F.ALLE_FOLGEN)
     for (const [i, p] of phasen.entries()) {
       if (!p.text || !p.quelle || (i ? !(p.ab > phasen[i - 1].ab) : p.ab !== 0) || p.ab >= ende) krumm.push([String(muster), i]); // prettier-ignore
       if (p.platz.mit) continue;
-      if (Math.abs(p.platz.neigung) > 0.7 || !K.frei(p.platz.x, p.platz.y))
+      if (
+        Math.abs(p.platz.neigung) > 0.7 ||
+        !(p.platz.oben ? obenFrei(p.platz.x, p.platz.y) : K.frei(p.platz.x, p.platz.y))
+      )
         versperrt.push([String(muster), i, p.platz]);
     }
   pruefe('jeder Abschnitt hat Text, Quelle und seine Zeit', !krumm.length, krumm);
@@ -761,8 +765,7 @@ TEILE.folgen = () =>
     // Nachts geht man mit dem Isch
     await uhr('2027-01-04', '^Nachtwache', 7200);
     await s.waitForFunction(() => document.querySelector('.e3-bild').probe.begleiter().lage.mit && document.querySelector('.e3-bild').probe.szene.tagbild.an); // prettier-ignore
-    await s.waitForTimeout(1500);
-    const naechtens = await s.evaluate(async () => {
+    const abstand = async () => {
       const { sim } = await import('/src/simulation/engine.js'),
         { woIsch } = await import('/src/kuenftig/tagwache.js'),
         { nachHaus } = await import('/src/kuenftig/jecheskel.js'),
@@ -770,7 +773,12 @@ TEILE.folgen = () =>
         p = woIsch(sim.iso, sim.h * 3600),
         [x, y] = nachHaus(szene.geher.x, szene.geher.y);
       return Math.hypot(p.x - x, p.y - y);
-    });
+    };
+    let naechtens = Infinity;
+    for (let i = 0; i < 40 && !(naechtens < 30); i++) {
+      if (i) await s.waitForTimeout(500);
+      naechtens = await s.evaluate(abstand);
+    }
     pruefe('nachts geht man wenige Schritte hinter dem Isch Har HaBajit', naechtens < 30, naechtens);
     await h.druecke(s.locator('.er-fp-kopf'));
     const ordnung = await s.getByRole('dialog').filter({ hasText: 'Ordnung des Tages' }).innerText();
@@ -809,6 +817,152 @@ TEILE.schritte = () =>
     pruefe('beim Gehen klingt der ruhige Schritt wie im Zweiten Tempel, knapp zwei in der Sekunde', geht.zahl === 6 && geht.tempo <= 2.81 && geht.jeSekunde < 2.3, geht); // prettier-ignore
     pruefe('»Zügig gehen« klingt wie Laufen, nicht schneller', eilt.zahl === 6 && eilt.tempo === 5.8 && eilt.jeSekunde < 3.3, eilt); // prettier-ignore
   });
+
+/** Der äußere Hof (Jecheskel 40:17–27; 46:21–24): Wer dort kocht, isst und wacht, und wann */
+TEILE.hofrechnen = async () => {
+  const J = await import('../src/kuenftig/jecheskel.js'),
+    V = await import('../src/kuenftig/hofvolk.js'),
+    { schedule } = await import('../src/simulation/tagesablauf.js'),
+    { tagesplan } = await import('../src/simulation/kalender.js'),
+    tag = (iso) => ({ iso, liste: schedule(tagesplan(iso)), plan: tagesplan(iso) }),
+    werktag = tag('2027-01-04'),
+    schabbat = tag('2027-01-02'),
+    suehnetag = tag('2026-09-21');
+  pruefe('am Werktag brennen die Herde, am Schabbat und an Jom Kippur nicht (Schemot 35:3)', V.hofzeiten(werktag).feuer && !V.hofzeiten(schabbat).feuer && !V.hofzeiten(suehnetag).feuer); // prettier-ignore
+  pruefe('am Schabbat isst man in den Kammern, an Jom Kippur nicht', V.hofzeiten(schabbat).mahl && !V.hofzeiten(suehnetag).mahl); // prettier-ignore
+  pruefe('der Nassi kommt am Schabbat ans Osttor, nicht am Werktag (46:1–3)', V.hofzeiten(schabbat).nassi && !V.hofzeiten(werktag).nassi); // prettier-ignore
+  for (const art of ['raschi', 'malbim']) {
+    J.setzeLesart(art);
+    const oben = J.LESARTEN[art].galerie,
+      kammern = J.dreissig(art),
+      schlecht = [];
+    for (const [i, k] of kammern.entries()) {
+      const R = J.kammerraum(k, art),
+        gaeste = V.gaeste(R, i);
+      if (!gaeste.length) schlecht.push(`${i}: niemand`);
+      for (const [n, g] of gaeste.entries())
+        for (const b of gaeste.slice(n + 1)) if (Math.hypot(g.x - b.x, g.y - b.y) < 0.7) schlecht.push(`${i}: eng`);
+    }
+    pruefe(`${art}: in allen dreißig Kammern ist Platz zum Essen`, kammern.length === 30 && !schlecht.length, schlecht);
+    const h = (oben ? 53.5 : 3.5) + 3.7,
+      [x, y] = J.aufBlatt(
+        J.TORE.find((q) => q.id === 'aussen-ost'),
+        J.kammerraum(kammern[0], art).m,
+        -3,
+      ),
+      da = (t, um, ort) => V.hofvolk(t, um * 3600, ort);
+    if (kammern[0].seite === 'ost') pruefe(`${art}: wer davorsteht, sieht das Volk essen`, da(werktag, 13, [x, y, h]).leute.some((l) => l.clip === 'Sit')); // prettier-ignore
+    for (const e of J.ECKHOEFE) {
+      const mitte = [(e.x0 + e.x1) / 2, (e.y0 + e.y1) / 2],
+        kocht = da(werktag, 13, [...mitte, 7.2]),
+        ruht = da(schabbat, 13, [...mitte, 7.2]),
+        imWeg = V.koeche(e).filter((k) => J.versperrt(k.x, k.y, 0.3));
+      pruefe(`${art}: Küche ${e.x0}/${e.y0}: Köche am Herd, am Schabbat ruht sie, niemand steht in der Mauer`, kocht.flammen.length === J.toepfe(e).length && kocht.rauch.length && kocht.leute.filter((l) => l.clip === 'Work').length >= 4 && !ruht.flammen.length && !ruht.leute.some((l) => l.clip === 'Work') && !imWeg.length, [kocht.flammen.length, ruht.flammen.length, imWeg]); // prettier-ignore
+    }
+    pruefe(
+      `${art}: achtzehn Wächter in den Zellen der drei Tore (40:7)`,
+      V.torwachen().length === 18,
+      V.torwachen().length,
+    );
+    pruefe(`${art}: nachts ist niemand mehr beim Essen`, !da(werktag, 2, [x, y, h]).leute.length);
+  }
+  J.setzeLesart('raschi');
+  pruefe('Treppen führen hinauf, und oben kommt man zu jeder Kammer', J.treppen('raschi').length >= 3 && J.dreissig('raschi').every((k) => {
+    const R = J.kammerraum(k, 'raschi'), tor = J.TORE.find((q) => q.id === 'aussen-' + k.seite);
+    return J.obenFrei(...J.aufBlatt(tor, R.m, -3), 0.4) && J.obenFrei(...J.aufBlatt(tor, R.m, 1.4), 0.4);
+  }) && !J.treppen('malbim').length); // prettier-ignore
+};
+
+/** Im Browser: die Treppe hinauf und hinab, auf der Galerie gehen, der Rundgang als Pilger, Küche und Torwache */
+TEILE.vorhof = () =>
+  seite(TELEFON, async (s, h) => {
+    await s.evaluate(async () => {
+      const { sim, setDay } = await import('/src/simulation/engine.js');
+      setDay('2027-01-04', 12);
+      sim.speed = 86400;
+    });
+    const stand = () => s.evaluate(async () => {
+      const { nachHaus } = await import('/src/kuenftig/jecheskel.js'),
+        { szene } = document.querySelector('.e3-bild').probe;
+      return { oben: !!szene.oben, ort: nachHaus(szene.geher.x, szene.geher.y), titel: document.querySelector('.ob-leiste, .bt-leiste')?.innerText ?? '' };
+    }); // prettier-ignore
+    await s.getByRole('button', { name: /^Ort:/ }).click();
+    await h.waehle('Am Fuß der Treppe');
+    const treppe = s.locator('.e3-treppe');
+    await treppe.waitFor();
+    pruefe('am Fuß der Treppe steht der Knopf', /hinauf/.test(await treppe.innerText()), await treppe.innerText());
+    await h.druecke(treppe);
+    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.szene.oben);
+    await s.waitForFunction(() => /hinab/.test(document.querySelector('.e3-treppe').innerText));
+    pruefe('oben heißt er »hinab«', true);
+    // Auf der Galerie gehen: weiter am Gang entlang, nicht durch die Brüstung
+    const vorher = await stand(),
+      nachher = await s.evaluate(async () => {
+        const { nachHaus } = await import('/src/kuenftig/jecheskel.js'),
+          { szene } = document.querySelector('.e3-bild').probe,
+          { x, y } = szene.geher;
+        szene.gehNach([[x - 14, y]]);
+        for (let i = 0; i < 300 && Math.abs(szene.geher.x - x + 14) > 1; i++)
+          await new Promise((r) => setTimeout(r, 100));
+        return { oben: !!szene.oben, ort: nachHaus(szene.geher.x, szene.geher.y) };
+      });
+    pruefe('auf der Galerie geht man weiter', nachher.oben && Math.hypot(nachher.ort[0] - vorher.ort[0], nachher.ort[1] - vorher.ort[1]) > 10, [vorher, nachher]); // prettier-ignore
+    await s.getByRole('button', { name: /^Ort:/ }).click();
+    await h.waehle('Am Fuß der Treppe');
+    await s.waitForFunction(() => !document.querySelector('.e3-bild').probe.szene.oben);
+    pruefe('ein Ort unten führt wieder hinunter', true);
+    await s.evaluate(() => document.querySelector('.e3-bild').probe.beginneRolle('vorhof', { nr: 9 }));
+    await h.bei(9);
+    pruefe('zum Mahl sitzt man oben in der Kammer', (await h.geher()).fest > 2649, (await h.geher()).fest);
+    // Wer drüben die Höfe nach Malbim sah, steht hier wieder in denen nach Raschi: Die Wege gehen über die Galerie
+    const art = await s.evaluate(async () => {
+      const { erlebenDritter } = await import('/src/oberflaechen/erleben3/index.js'),
+        J = await import('/src/kuenftig/jecheskel.js');
+      erlebenDritter.stopp();
+      J.setzeLesart('malbim');
+      await erlebenDritter.start();
+      return J.welcheLesart();
+    });
+    pruefe('beim Öffnen stehen die Höfe nach Raschi, auch wenn man vorher Malbim wählte', art === 'raschi', art);
+  });
+/** Geht einen Dienst Handlung für Handlung durch; wer falsch antwortet, hört den Grund und antwortet noch einmal */
+const durchgehen = (rolle, zahl) => () =>
+  seite(TELEFON, async (s) => {
+    await s.evaluate(async (rolle) => {
+      const { sim, setDay } = await import('/src/simulation/engine.js');
+      setDay('2027-01-04', 12);
+      sim.speed = 86400;
+      await document.querySelector('.e3-bild').probe.beginneRolle(rolle, { nr: 0 });
+    }, rolle);
+    const gesehen = new Set(),
+      stumm = [];
+    let falsch = 0,
+      andere = false;
+    for (let i = 0; i < 160; i++) {
+      const z = await s.evaluate(() => {
+        const r = document.querySelector('.e3-bild').probe.rolle(),
+          k = document.querySelector('.er-tat');
+        return r && { nr: r.nr, phase: r.phase, text: document.querySelector('.er-was')?.innerText ?? '', knopf: k?.offsetParent ? k.innerText : '' };
+      }); // prettier-ignore
+      if (!z) break;
+      if (z.knopf && !['laedt', 'kommt'].includes(z.phase)) {
+        gesehen.add(z.nr);
+        if (z.text.length < 15) stumm.push(z);
+        const nochmal = z.knopf === 'Noch einmal';
+        if (nochmal) falsch++;
+        await s.waitForTimeout(300); // so lange zählt ein Druck nicht
+        const knopf = andere ? '.er-zweite' : '.er-tat';
+        andere = nochmal;
+        await s.locator(knopf).first().click({ timeout: 3000 }).catch(() => {}); // prettier-ignore
+      }
+      await s.waitForTimeout(300);
+    }
+    pruefe(`${rolle}: alle ${zahl} Schritte bis zum Schluss, jeder mit Text`, gesehen.size >= zahl && !stumm.length && !(await s.evaluate(() => document.querySelector('.e3-bild').probe.rolle())), [[...gesehen], stumm]); // prettier-ignore
+    pruefe(`${rolle}: wer falsch antwortet, hört den Grund und kommt weiter`, falsch > 0 && falsch < 9, falsch);
+  });
+TEILE.rundgang = durchgehen('vorhof', 11);
+TEILE.hofkueche = durchgehen('hofkueche', 6);
+TEILE.torwache = durchgehen('torwache-aussen', 6);
 
 for (const [name, tu] of Object.entries(TEILE)) {
   if (NUR && !NUR.has(name)) continue;

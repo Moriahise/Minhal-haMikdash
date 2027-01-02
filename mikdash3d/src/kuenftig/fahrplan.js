@@ -35,7 +35,7 @@ function wahlAus(id) {
 // ---------- Warum hier ----------
 // prettier-ignore
 const HIER = {
-  hof: ['annahme', 'Ein Hof in der Stadt, wo du dich vorbereitest und abends isst. In Jerusalem isst man Kodaschim Kalim und bleibt über Nacht.', 'Sewachim 5:6–8; Devarim 16:7'],
+  hof: ['annahme', 'Ein Hof in der Stadt, wo du dich vorbereitest und abends isst. In Jerusalem isst man Kodaschim Kalim und bleibt über Nacht. Essen kann man sie auch gleich im äußeren Hof.', 'Sewachim 5:6–8; Devarim 16:7; Radak zu Jecheskel 46:24'],
   tisch: ['vers', '»Zwei Tische … um darauf das Ganzopfer, das Sündopfer und das Schuldopfer zu schächten.« Geschächtet wird im Norden, am Nordtor.', 'Jecheskel 40:39'],
   ueberall: ['haus2', 'Kodaschim Kalim schlachtet man überall im Hof, hier südöstlich des Altars.', 'Sewachim 5:6–8'],
   altar: ['vers', '»Das sind die Maße des Altars.« Die vier Ecken liegen hier wie dort: zweiunddreißig Ellen im Geviert.', 'Jecheskel 43:13–16; Middot 3:1'],
