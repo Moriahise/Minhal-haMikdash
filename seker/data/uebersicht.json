@@ -1,5 +1,5 @@
 {
- "stand": "2027-01-01T10:00:49+00:00",
+ "stand": "2027-01-02T09:22:13+00:00",
  "methoden_version": "1.0.0",
  "software_version": "1.0.0",
  "kacheln_gesamt": 777,
@@ -9,16 +9,16 @@
  "kandidaten": 7877,
  "kandidaten_unregistriert": 7687,
  "kandidaten_bestaetigt": 0,
- "fundorte": 1840,
- "fundorte_et": 126,
- "fundorte_zt": 151,
+ "fundorte": 1842,
+ "fundorte_et": 127,
+ "fundorte_zt": 152,
  "validierung": {
-  "n": 1024,
+  "n": 1026,
   "n_kacheln": 362,
   "auc": 0.557,
   "ki95": [
    0.532,
-   0.583
+   0.584
   ],
   "p_einseitig": 0.00025,
   "verfahren": "Cluster-Bootstrap über Kacheln",
@@ -40,12 +40,12 @@
    "validierung": {
     "n": 118,
     "n_kacheln": 23,
-    "auc": 0.552,
+    "auc": 0.557,
     "ki95": [
-     0.473,
-     0.633
+     0.476,
+     0.64
     ],
-    "p_einseitig": 0.10225,
+    "p_einseitig": 0.08525,
     "verfahren": "Cluster-Bootstrap über Kacheln",
     "anteil_top10": 0.144
    }
@@ -65,12 +65,12 @@
    "validierung": {
     "n": 77,
     "n_kacheln": 10,
-    "auc": 0.457,
+    "auc": 0.456,
     "ki95": [
      0.371,
-     0.61
+     0.609
     ],
-    "p_einseitig": 0.72525,
+    "p_einseitig": 0.72975,
     "verfahren": "Cluster-Bootstrap über Kacheln",
     "anteil_top10": 0.065
    }
@@ -90,12 +90,12 @@
    "validierung": {
     "n": 74,
     "n_kacheln": 11,
-    "auc": 0.521,
+    "auc": 0.516,
     "ki95": [
-     0.456,
+     0.449,
      0.636
     ],
-    "p_einseitig": 0.28175,
+    "p_einseitig": 0.339,
     "verfahren": "Cluster-Bootstrap über Kacheln",
     "anteil_top10": 0.149
    }
@@ -213,16 +213,16 @@
    "kacheln_ok": 20,
    "kandidaten": 211,
    "validierung": {
-    "n": 17,
+    "n": 19,
     "n_kacheln": 10,
-    "auc": 0.674,
+    "auc": 0.652,
     "ki95": [
-     0.594,
-     0.751
+     0.571,
+     0.747
     ],
     "p_einseitig": 0.00025,
     "verfahren": "Cluster-Bootstrap über Kacheln",
-    "anteil_top10": 0.118
+    "anteil_top10": 0.105
    }
   },
   "samaria": {
@@ -240,12 +240,12 @@
    "validierung": {
     "n": 31,
     "n_kacheln": 17,
-    "auc": 0.503,
+    "auc": 0.504,
     "ki95": [
      0.423,
      0.614
     ],
-    "p_einseitig": 0.472,
+    "p_einseitig": 0.4705,
     "verfahren": "Cluster-Bootstrap über Kacheln",
     "anteil_top10": 0.032
    }
@@ -268,7 +268,7 @@
     "auc": 0.642,
     "ki95": [
      0.557,
-     0.72
+     0.719
     ],
     "p_einseitig": 0.00075,
     "verfahren": "Cluster-Bootstrap über Kacheln",
@@ -292,10 +292,10 @@
     "n_kacheln": 17,
     "auc": 0.564,
     "ki95": [
-     0.432,
+     0.433,
      0.679
     ],
-    "p_einseitig": 0.172,
+    "p_einseitig": 0.16975,
     "verfahren": "Cluster-Bootstrap über Kacheln",
     "anteil_top10": 0.209
    }
@@ -340,12 +340,12 @@
    "validierung": {
     "n": 19,
     "n_kacheln": 9,
-    "auc": 0.483,
+    "auc": 0.487,
     "ki95": [
-     0.388,
-     0.617
+     0.391,
+     0.62
     ],
-    "p_einseitig": 0.62425,
+    "p_einseitig": 0.59675,
     "verfahren": "Cluster-Bootstrap über Kacheln",
     "anteil_top10": 0.105
    }
@@ -368,9 +368,9 @@
     "auc": 0.615,
     "ki95": [
      0.503,
-     0.75
+     0.751
     ],
-    "p_einseitig": 0.02025,
+    "p_einseitig": 0.02,
     "verfahren": "Cluster-Bootstrap über Kacheln",
     "anteil_top10": 0.231
    }
@@ -2380,6 +2380,42 @@
    "commit": "b192520",
    "methode": "1.0.0",
    "osm_stand": "2027-01-01",
+   "umgebung": "Python 3.12.16, NumPy 2.6.0"
+  },
+  {
+   "id": "2027-01-02T0922Z",
+   "datum": "2027-01-02",
+   "kacheln": [
+    "T3475_3080",
+    "T3465_3175",
+    "T3525_3215",
+    "T3530_3255",
+    "T3535_3270",
+    "T3565_3310",
+    "T3475_3190",
+    "T3485_3230",
+    "T3495_3280",
+    "T3515_3290",
+    "T3565_3280",
+    "T3550_3205",
+    "T3550_3130",
+    "T3580_3245",
+    "T3590_3190",
+    "T3580_3140",
+    "T3545_3060",
+    "T3495_3170",
+    "T3510_3175",
+    "T3515_3190"
+   ],
+   "ok": 19,
+   "fehler": 1,
+   "neu": 1,
+   "wiedererkannt": 200,
+   "entfallen": 1,
+   "dauer_s": 282,
+   "commit": "7b05631",
+   "methode": "1.0.0",
+   "osm_stand": "2027-01-02",
    "umgebung": "Python 3.12.16, NumPy 2.6.0"
   }
  ]
