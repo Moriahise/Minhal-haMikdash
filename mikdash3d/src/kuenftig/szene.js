@@ -11,6 +11,7 @@ import { FAHRZEUG, fahrende, menschen } from './verkehr.js';
 import * as HEBE from './hebe.js';
 import * as BAU from './bauten.js';
 import * as HAUSBAU from './hausbau.js';
+import { hausstoff } from './hausstoff.js';
 import { SUEDHAEHNE, baueKijor } from './kijor.js';
 import * as HAUSMASSE from './jecheskel.js';
 import * as WEGE from './hebewege.js';
@@ -933,16 +934,17 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   const hausfern = netz(HAUSBAU.fern());
   const gemauert = (g) => g.setAttribute('fuge', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count).fill(1), 1)); // prettier-ignore
   // Haus und Höfe nach Jecheskel 40–43, in der gewählten Lesart und mit den Toren, die heute offen stehen
-  let hoefe = null;
+  let hoefe = null, bezug = null;
   function zeigeHoefe() {
     const art = HAUSMASSE.welcheLesart(),
       neu = [art, stand.offen, HAUSMASSE.torVonHand(), ...HAUSMASSE.TORE.map((t) => +HAUSMASSE.torZu(t.id))].join(); // prettier-ignore
     if (hoefe?.stand === neu) return;
+    bezug ??= hausstoff(ladeTextur, steinbild, merke, klein);
     const { stein, glatt } = HAUSBAU.haus(art, { offen: stand.offen }),
-      formen = [gemauert(stein), glatt];
+      formen = bezug.beziehe(stein, glatt);
     // Beim Umbau behalten beide Netze ihren Platz und bekommen nur eine neue Form
     hoefe?.netze.forEach((n, i) => (n.geometry.dispose(), (n.geometry = merke(formen[i]))));
-    hoefe = { stand: neu, netze: hoefe?.netze ?? formen.map((f) => netz(f)) };
+    hoefe = { stand: neu, netze: hoefe?.netze ?? formen.map((f) => netz(f, bezug.material)) };
     lichtneu = true;
   }
   const kijorort = HAUSMASSE.nachWelt(...HAUSMASSE.KIJOR),
