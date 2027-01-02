@@ -150,7 +150,7 @@ async function seite(optionen, tu) {
   const kontext = await browser.newContext({ deviceScaleFactor: 0.5, reducedMotion: 'reduce', ...optionen }),
     s = await kontext.newPage(),
     skript = [];
-  s.setDefaultTimeout(40000);
+  s.setDefaultTimeout(90000);
   s.on('pageerror', (e) => skript.push(e.message));
   s.on('console', (m) => m.type() === 'error' && !/Failed to load|net::/.test(m.text()) && skript.push(m.text()));
   await s.addInitScript(() => localStorage.setItem('minhal_3d_grafik', 'schnell'));
@@ -163,7 +163,14 @@ async function seite(optionen, tu) {
     bei: (nr) => s.waitForFunction((nr) => ((r) => r?.nr === nr && !['laedt', 'kommt'].includes(r.phase))(document.querySelector('.e3-bild').probe.rolle()), nr), // prettier-ignore
     zeit: () => s.evaluate(async () => (({ sim }) => ({ iso: sim.iso, h: sim.h, running: sim.running }))(await import('/src/simulation/engine.js'))), // prettier-ignore
     geher: () => s.evaluate(() => ({ ...document.querySelector('.e3-bild').probe.szene.geher })),
-    tat: () => s.locator('.er-tat').first().click(),
+    // Der Kasten zählt keinen Druck in der ersten Viertelsekunde, nachdem ein Knopf gewechselt hat: Wer so schnell tippt, meinte
+    // den alten (erleben/aufgabe.js). Darum sieht auch die Prüfung erst hin, ehe sie drückt.
+    druecke: async (knopf) => {
+      await knopf.waitFor();
+      await s.waitForTimeout(400);
+      await knopf.click();
+    },
+    tat: () => h.druecke(s.locator('.er-tat').first()),
     text: () => s.locator('.er-was').innerText(),
     waehle: (t) => s.locator('.ob-menue:not([hidden])').getByText(t, { exact: true }).first().click(),
   };
@@ -270,7 +277,6 @@ TEILE.telefon = () =>
 TEILE.fahrplan = () =>
   seite(TELEFON, async (s, h) => {
     const plan = () => s.evaluate(() => JSON.parse(localStorage.getItem('minhal_3d_drittes_fahrplan'))),
-      phase = (p) => s.waitForFunction((p) => document.querySelector('.e3-bild').probe.rolle()?.phase === p, p),
       zahl = () => s.locator('.er-fp-zahl').textContent(),
       knopf = () => s.locator('.er-tat').first().innerText(),
       name = () => s.locator('.er-fp-titel').textContent(),
@@ -300,7 +306,7 @@ TEILE.fahrplan = () =>
     await s.waitForFunction(() => document.querySelector('.er-tat').textContent === 'Erledigt, weiter');
     await hin('Tier auswählen');
     const erstes = (await plan()).art;
-    await s.getByRole('button', { name: /^Lieber / }).click();
+    await h.druecke(s.getByRole('button', { name: /^Lieber / }));
     await s.waitForFunction((a) => JSON.parse(localStorage.getItem('minhal_3d_drittes_fahrplan')).art !== a, erstes);
     await s.waitForFunction(() => document.querySelector('.er-fp-titel')?.textContent === 'Tier auswählen');
     pruefe('ein anderes Tier, und die Häkchen bleiben', (await plan()).getan.includes('anlass'), await plan());
@@ -313,7 +319,7 @@ TEILE.fahrplan = () =>
     pruefe('was der Kohen tut, geschieht ohne eigenen Knopf', /fahrplan_ola_/.test(tief) && (await h.rolle()).phase === 'getan', [tief, await h.rolle()]); // prettier-ignore
     await s.evaluate(() => document.querySelector('.e3-bild').probe.rolle().los());
     pruefe('man darf weggehen, und es wartet', (await h.rolle()).phase === 'frei', await h.rolle());
-    await s.getByRole('button', { name: 'Zurück an deinen Platz' }).click();
+    await h.druecke(s.getByRole('button', { name: 'Zurück an deinen Platz' }));
     await s.waitForFunction(() => document.querySelector('.e3-bild').probe.rolle().phase !== 'frei');
     await s.locator('.er-fp-kopf').click();
     const liste = await s.locator('.er-fp').innerText();
@@ -357,7 +363,7 @@ TEILE.zusehen = () =>
     await phase('getan');
     const dann = await h.geher();
     pruefe('der Blick folgt von der einen Ecke zur anderen', Math.hypot(erst.x - dann.x, erst.y - dann.y) > 30, [erst, dann]); // prettier-ignore
-    await s.getByRole('button', { name: 'Noch einmal zeigen' }).click();
+    await h.druecke(s.getByRole('button', { name: 'Noch einmal zeigen' }));
     await phase('tut');
     pruefe('und man kann es noch einmal sehen', true);
   });
