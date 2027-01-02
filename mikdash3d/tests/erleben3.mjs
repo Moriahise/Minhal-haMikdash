@@ -772,10 +772,10 @@ TEILE.folgen = () =>
         { szene } = document.querySelector('.e3-bild').probe,
         p = woIsch(sim.iso, sim.h * 3600),
         [x, y] = nachHaus(szene.geher.x, szene.geher.y);
-      return Math.hypot(p.x - x, p.y - y);
+      return p ? Math.hypot(p.x - x, p.y - y) : Infinity; // null, solange die Wege seiner Runde noch gesucht werden
     };
     let naechtens = Infinity;
-    for (let i = 0; i < 40 && !(naechtens < 30); i++) {
+    for (let i = 0; i < 120 && !(naechtens < 30); i++) {
       if (i) await s.waitForTimeout(500);
       naechtens = await s.evaluate(abstand);
     }

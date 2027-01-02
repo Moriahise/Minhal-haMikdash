@@ -186,7 +186,7 @@ function rundweg(art) {
         ]
       : []),
     {
-      id: 'kammer', kapitel: 4, boden, zug: [ost(R.m - (oben ? 0.7 : 0), oben ? -0.5 : -5.8), ost(R.m, oben ? 0.3 : -2.9)], tempo: 1.9, steht: ost(R.m - (oben ? 0.7 : 0), oben ? -0.5 : -5.8), schau: [...ost(R.m + (oben ? 3.4 : 0), oben ? 2.3 : 1), ha + boden + 2.4],
+      id: 'kammer', kapitel: 4, boden, zug: [ost(R.m - (oben ? 0.7 : 0), oben ? -0.5 : -5.8), ost(R.m, oben ? 0.3 : -2.9)], tempo: 1.9, steht: ost(R.m - (oben ? 0.7 : 0), oben ? -0.5 : -5.8), schau: [...ost(R.m + (oben ? 4.6 : 0), oben ? 2.3 : 1), ha + boden + 2.4],
       titel: 'In eine der dreißig Kammern', he: 'שְׁלֹשִׁים לְשָׁכוֹת אֶל הָרִצְפָה',
       text: 'Eine Tür steht offen. Drinnen stehen Tische und Bänke, und es riecht nach Brot und Fleisch.',
       tat: 'Eintreten', dabei: '»Komm, setz dich zu uns!« Man rückt zusammen, und du hast einen Platz.',
@@ -196,7 +196,7 @@ function rundweg(art) {
       zeige(B) { gedeckt(B, platz); },
     },
     {
-      id: 'mahl', kapitel: 4, boden, hoch: -0.9, steht: ost(s, q), schau: [...ost(s + (oben ? 1.2 : 0), q - 5), ha + boden + 1.5], dauer: 9,
+      id: 'mahl', kapitel: 4, boden, hoch: -0.9, steht: ost(s, q), schau: [...ost(s + (oben ? 2.3 : 0), q - 5), ha + boden + 1.5], dauer: 9,
       titel: 'Das Mahl vor dem Ewigen', he: 'לִפְנֵי ה׳ אֱלֹקֶיךָ תֹּאכְלֶנּוּ',
       text: 'Vor dir steht Fleisch von den Schelamim, dazu Brot. Brust und Schenkel sind schon bei den Kohanim.',
       frage: { text: 'Was geschieht mit dem, was am dritten Tag übrig ist?', wahl: ['Man verbrennt es', 'Man nimmt es mit nach Hause'], richtig: 0, falsch: 'Nein. Zwei Tage und die Nacht dazwischen darf man essen, den Rest verbrennt man.', quelle: 'Wajikra 7:16–17; Sewachim 5:7' },

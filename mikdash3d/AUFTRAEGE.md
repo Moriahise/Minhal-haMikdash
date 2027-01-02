@@ -534,6 +534,13 @@ Zu 8.9 b:
   Nachhall.
 - Geprüft in `tests/erleben3.mjs`: `rechnen` (132 Fahrpläne), `fahrplan`, `zusehen`, `schritte`.
 
+Zu 8.11:
+
+- Die Quellen und was gedacht ist, stehen im Abschnitt »Der äußere Hof zum Erleben« in [`JECHESKEL.md`](JECHESKEL.md).
+- Das äußere Osttor ist auf Wunsch des Auftraggebers in beiden Lesarten zu. Seine Flügel sind zwanzig Ellen hoch, darüber bleibt es offen:
+  Sonst sähe der Kohen auf dem Ölberg den Eingang des Ulam nicht (Middot 2:4).
+- Jecheskel sagt nicht, wozu die dreißig Kammern dienen. Das Mahl darin ist Annahme, gestützt auf Radak zu 46:24.
+
 Zu 8.9 c:
 
 - Regeln, Worte und Knöpfe sind die des Zweiten Tempels: derselbe Rechenkern (`src/kern/rollen/wache.js`, `kohen.js`) bekommt nur andere

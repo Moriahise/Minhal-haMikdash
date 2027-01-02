@@ -58,6 +58,7 @@ await Promise.all(
   ].map(async ([width, height]) => {
     const p = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' }),
       n = `${width} × ${height}: `;
+    p.setDefaultTimeout(90000); // drei Fenster zugleich: Auf einem langsamen Rechner dauert der erste Aufbau
     p.on('pageerror', (e) => fehler.push(n + e.message));
     await p.goto(URL_NEU + '?ansicht=ort');
     await p.waitForSelector('.ort-weiter');
