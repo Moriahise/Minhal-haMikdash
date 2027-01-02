@@ -804,18 +804,18 @@ TEILE.schritte = () =>
         szene.zeige({ fuss: { x: szene.geher.x, y: szene.geher.y } }, true);
         const { x, y } = szene.geher;
         szene.gehNach([[x + 2, y + 6], [x, y + 60 * eile]]); // prettier-ignore
-        // Ohne Grafikkarte kommen wenige Bilder in der Sekunde: so lange, bis sechs Schritte zu hören waren
+        // Ohne Grafikkarte kommen wenige Bilder in der Sekunde: so lange, bis mindestens sechs Schritte zu hören waren
         const t = [];
         szene.aussen.schritt = (v) => (tempo.push(v), t.push(performance.now()), hin(v));
         for (let i = 0; i < 1200 && t.length < 6; i++) await new Promise((r) => setTimeout(r, 100));
         szene.aussen.schritt = hin;
         gang.rasch = 1;
-        return { zahl: t.length, jeSekunde: 5000 / (t.at(-1) - t[0]), tempo: Math.max(...tempo) };
+        return { zahl: t.length, jeSekunde: ((t.length - 1) * 1000) / (t.at(-1) - t[0]), tempo: Math.max(...tempo) };
       }, eile);
     const geht = await gehe(1),
       eilt = await gehe(3);
-    pruefe('beim Gehen klingt der ruhige Schritt wie im Zweiten Tempel, knapp zwei in der Sekunde', geht.zahl === 6 && geht.tempo <= 2.81 && geht.jeSekunde < 2.3, geht); // prettier-ignore
-    pruefe('»Zügig gehen« klingt wie Laufen, nicht schneller', eilt.zahl === 6 && eilt.tempo === 5.8 && eilt.jeSekunde < 3.3, eilt); // prettier-ignore
+    pruefe('beim Gehen klingt der ruhige Schritt wie im Zweiten Tempel, knapp zwei in der Sekunde', geht.zahl >= 6 && geht.tempo <= 2.81 && geht.jeSekunde < 2.3, geht); // prettier-ignore
+    pruefe('»Zügig gehen« klingt wie Laufen, nicht schneller', eilt.zahl >= 6 && eilt.tempo === 5.8 && eilt.jeSekunde < 3.3, eilt); // prettier-ignore
   });
 
 /** Der äußere Hof (Jecheskel 40:17–27; 46:21–24): Wer dort kocht, isst und wacht, und wann */
