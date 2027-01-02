@@ -1562,6 +1562,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     schabbat: false,
     nacht: false,
     mauer: true,
+    weite: 1, // zu Fuß: so viel weiter öffnet sich der Blick als gewöhnlich
     lesart: 'raschi',
     grenzen: 'raschi',
     staedte: true,
@@ -1632,7 +1633,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     lichtneu = true;
   }
   /** Bildwinkel in Grad; hochkant braucht es mehr Höhe, damit die Breite nicht zum Schlüsselloch wird */
-  const oeffnung = () => (breite < hoehe ? 62 : 50) * (stand.zuFuss ? lupe : 1);
+  const oeffnung = () => (breite < hoehe ? 62 : 50) * (stand.zuFuss ? lupe * stand.weite : 1);
   function stelleKamera() {
     kamera.fov = oeffnung();
     if (stand.zuFuss) {

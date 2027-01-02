@@ -2,6 +2,7 @@
 // Zweiten Tempel (../erleben/tamid.js). Was geschieht, zeichnet die Szene des künftigen Hauses; die Karten lädt dienste.js.
 import { neu, schreibe, setze, zeichen } from '../betrachten/hilfen.js';
 import { erzeugeAufgabe } from '../erleben/aufgabe.js';
+import { vergleichstafel } from '../erleben/fahrplanmenue.js';
 import { STUFE } from '../../kuenftig/karten.js';
 import { welt, zug } from '../../kuenftig/rutekarten.js';
 import { zerlege } from '../erklaerung.js';
@@ -25,6 +26,8 @@ const uhrzeit = (t) => `${Math.floor(t / 3600)}:${String(Math.floor(t / 60) % 60
  * @param o.klinge (karte) => void: was bei der Handlung zu hören ist
  * @param o.ort (hier) => void: zeigt, warum der Schritt an diesem Ort geschieht
  * @param o.beende () => void
+ * @param o.plan nur beim Fahrplan mit dem eigenen Opfer: { wahl, alle: auch die Punkte, die entfallen, anderesTier(stand), naechstesTier }.
+ *   Dort hakt man selbst ab: Was andere tun, beginnt, sobald man da ist; »Erledigt, weiter« führt zum nächsten offenen Punkt.
  */
 export function erzeugeSpiel({
   eltern,
@@ -39,10 +42,11 @@ export function erzeugeSpiel({
   klinge,
   ort,
   beende,
+  plan = null,
 }) {
   const { schritte, kapitel, schluss } = folge,
     fertig = new Set(getan),
-    kennung = (n) => `${n}/${schritte[n].karte.id}`;
+    kennung = (n) => (plan ? schritte[n].karte.schritt : `${n}/${schritte[n].karte.id}`);
   let nr = -1,
     frei = false, // man hat sich von seinem Platz entfernt
     gefragt = false, // die Frage dieses Schritts ist beantwortet
@@ -79,7 +83,10 @@ export function erzeugeSpiel({
   }
   const speichere = () => {
     try {
-      localStorage.setItem(dienst.speicher, JSON.stringify({ nr: Math.max(0, nr), getan: [...fertig], selbst }));
+      localStorage.setItem(
+        dienst.speicher,
+        JSON.stringify({ ...plan?.wahl, nr: Math.max(0, nr), getan: [...fertig], selbst }),
+      );
     } catch {
       // ohne Speicher gilt es nur für diese Sitzung
     }
@@ -90,7 +97,7 @@ export function erzeugeSpiel({
     const alt = nr >= 0 ? k() : null;
     nr = n;
     const b = k();
-    [frei, falsch, gemessen, gehandelt, ende, fehler] = [false, false, 0, false, false, false];
+    [frei, falsch, gemessen, gehandelt, ende, fehler, phase] = [false, false, 0, false, false, false, ''];
     gefragt = !b.frage;
     if (!b.schau) {
       const { art } = b.dienst;
@@ -107,6 +114,7 @@ export function erzeugeSpiel({
         if (weg || nr !== n) return;
         if (fehler) return zeige();
       }
+      if (plan) szene.dienst.blende = (tu) => aufgabe.blende(tu, 0.3);
       stelle(schritte[n].stunde, !!b.abend, b.zeit);
       const { fuss, zug: pfad, nr: m } = b.dienst;
       szene.dienst.dienst.betrete(m);
@@ -116,13 +124,19 @@ export function erzeugeSpiel({
       const punkte = geht && alt?.schau && zug(alt, b);
       if (!punkte || !szene.gleite(b.schau, punkte)) szene.zeige({ fuss: b.schau }, true);
     }
-    const hier = b.punkte.find((p) => ['vers', 'annahme', 'weise', 'haus2'].includes(p[0]) && /Jecheskel|Zurat|Annahme/.test(p[2] ?? '')); // prettier-ignore
+    const hier = plan ? (b.hier !== alt?.hier && b.hier) : b.punkte.find((p) => ['vers', 'annahme', 'weise', 'haus2'].includes(p[0]) && /Jecheskel|Zurat|Annahme/.test(p[2] ?? '')); // prettier-ignore
     if (hier) ort(hier);
     seit = performance.now();
     speichere();
     zeige();
   }
-  const naechster = () => (nr + 1 < schritte.length ? nr + 1 : null);
+  /** Beim Fahrplan der nächste offene Punkt, zuletzt auch einer, den man ausgelassen hat */
+  const offen = (ab) => schritte.findIndex((_, n) => n >= ab && !fertig.has(kennung(n)) && n !== nr),
+    naechster = () => {
+      if (!plan) return nr + 1 < schritte.length ? nr + 1 : null;
+      const n = offen(nr + 1);
+      return n >= 0 ? n : offen(0) >= 0 ? offen(0) : null;
+    };
   /** Weiter: nebenan geht man zu Fuß, sonst vergeht die Zeit im Dunkeln */
   function weiter(n = naechster()) {
     if (dunkel || laedt) return;
@@ -154,7 +168,7 @@ export function erzeugeSpiel({
         ? !!a.schau
         : !a.schau && a.dienst.art === b.dienst.art && b.dienst.nr === a.dienst.nr + 1 && !b.dienst.sprung);
     if (nebenan) return void beginne(n, true);
-    const neues = (dienst.ganzerTag || dienst.rundgang) && schritte[n].kapitel !== schritte[nr].kapitel;
+    const neues = (dienst.ganzerTag || dienst.rundgang || plan) && schritte[n].kapitel !== schritte[nr].kapitel;
     if (neues) uebergang(n);
     dunkel = true;
     aufgabe.blende(
@@ -185,6 +199,15 @@ export function erzeugeSpiel({
     else if (was === 'laden') return void beginne(nr);
     else if (was === 'vonvorn') return weiter(0);
     else if (was === 'weiter') return weiter();
+    else if (was === 'erledigt') {
+      hake();
+      return weiter();
+    } else if (was === 'voraus') szene.zeige({ fuss: k().dienst.fuss, dienst: true }, true);
+    else if (was === 'zeigen') {
+      szene.dienst.dienst.betrete(k().dienst.nr);
+      szene.zeige({ fuss: k().dienst.fuss, dienst: true }, true);
+      handle();
+    } else if (was === 'tier') return plan.anderesTier({ bei: kennung(nr), getan: [...fertig], selbst });
     else if (was === 'zurueck') return aufgabe.blende(() => zurueckAnDenPlatz(), 0.3);
     else if (/^antwort-/.test(was)) {
       if (Number(was.slice(8)) === k().frage.richtig) {
@@ -203,6 +226,17 @@ export function erzeugeSpiel({
   function handle() {
     const b = k();
     seit = performance.now();
+    if (b.dunkel && plan && !dunkel) {
+      // Untertauchen: Es ist dunkel, man hört nur das Wasser
+      dunkel = true;
+      klinge(b);
+      return aufgabe.blende(() => {
+        dunkel = false;
+        szene.dienst.tu();
+        szene.regt();
+        zeige();
+      }, TEWILA);
+    }
     if (b.schau) {
       const m = b.masse[gemessen++];
       if (szene.rute().geht) szene.zeige({ fuss: b.schau }, true);
@@ -242,15 +276,18 @@ export function erzeugeSpiel({
     };
     inhalt.append(
       neu('p', 'er-fp-hinweis', dienst.hinweis ?? ''),
-      neu('label', 'er-fp-selbst', vonSelbst, neu('span', '', 'Von selbst handeln und weitergehen; nur an Fragen wartet es auf dich')), // prettier-ignore
+      neu('label', 'er-fp-selbst', vonSelbst, neu('span', '', plan ? 'Von selbst abhaken und weitergehen' : 'Von selbst handeln und weitergehen; nur an Fragen wartet es auf dich')), // prettier-ignore
       hierzu,
     );
     let ol = null,
-      letztes = null;
-    schritte.forEach((s, n) => {
-      if (s.kapitel !== letztes) {
-        letztes = s.kapitel;
-        const t = kapitel.find((q) => q.nr === s.kapitel);
+      letztes = null,
+      i = 0;
+    const zeilen = plan ? plan.alle.map((p) => ({ ...p, n: p.gilt ? i++ : null })) : schritte.map((s, n) => ({ kapitel: s.kapitel, titel: s.karte.name, stunde: s.stunde, gilt: true, n })); // prettier-ignore
+    zeilen.forEach((z, zeile) => {
+      const { n } = z;
+      if (z.kapitel !== letztes) {
+        letztes = z.kapitel;
+        const t = kapitel.find((q) => q.nr === z.kapitel);
         ol = neu('ol', '');
         if (t) {
           const h = neu('h3', '', t.name, ' '),
@@ -258,16 +295,22 @@ export function erzeugeSpiel({
           hh.lang = 'he';
           hh.dir = 'rtl';
           h.append(hh);
-          if (s.stunde != null) h.append(neu('span', 'er-fp-uhr', `${uhrzeit(s.stunde)} Uhr`));
+          if (z.stunde != null) h.append(neu('span', 'er-fp-uhr', `${uhrzeit(z.stunde)} Uhr`));
           inhalt.append(h);
         }
         inhalt.append(ol);
       }
       const haken = neu('input'),
-        hin = neu('button', 'er-fp-hin', neu('span', 'er-fp-nr', String(n + 1)), neu('span', 'er-fp-name', s.karte.name)), // prettier-ignore
-        li = neu('li', '', haken, hin);
+        nummer = neu('span', 'er-fp-nr', String(zeile + 1)),
+        name = neu('span', 'er-fp-name', z.titel);
       haken.type = 'checkbox';
-      haken.setAttribute('aria-label', `${s.karte.name} getan`);
+      haken.setAttribute('aria-label', `${z.titel} getan`);
+      if (!z.gilt) {
+        haken.disabled = true;
+        return ol.append(neu('li', 'er-fp-entfaellt', haken, neu('span', 'er-fp-hin', nummer, name, neu('small', '', `Entfällt: ${z.grund}`)))); // prettier-ignore
+      }
+      const hin = neu('button', 'er-fp-hin', nummer, name),
+        li = neu('li', '', haken, hin);
       haken.onchange = () => {
         if (!fertig.delete(kennung(n))) fertig.add(kennung(n));
         speichere();
@@ -286,7 +329,7 @@ export function erzeugeSpiel({
       speichere();
       zeige();
     };
-    inhalt.append(neu('p', 'er-fp-hinweis', dienst.grenzen ?? ''), leeren);
+    inhalt.append(...(plan ? [vergleichstafel(plan.wahl.opfer)] : []), neu('p', 'er-fp-hinweis', dienst.grenzen ?? ''), leeren); // prettier-ignore
     liste.append(neu('header', '', neu('h2', '', dienst.titel ?? dienst.name), he, zu), inhalt);
     liste.setAttribute('aria-label', `Schritte: ${dienst.titel ?? dienst.name}`);
     liste.addEventListener('click', (e) => e.target === liste && liste.close());
@@ -335,9 +378,14 @@ export function erzeugeSpiel({
       getanZahl = schritte.filter((_, n) => fertig.has(kennung(n))).length;
     if (jetzt !== phase) {
       // Ohne Bewegung (prefers-reduced-motion) ist es getan, ehe man es geschehen sieht
-      if (jetzt === 'getan' && gehandelt) hake();
+      if (jetzt === 'getan' && gehandelt && !plan) hake();
       phase = jetzt;
       seit = performance.now();
+    }
+    // Was andere tun, beginnt, sobald man an seinem Platz ist
+    if (plan && jetzt === 'da' && !b.tat && !dunkel) {
+      handle();
+      return zeige();
     }
     schreibe(titel, ende ? (dienst.titel ?? dienst.name) : b.name);
     schreibe(zaehler, `${getanZahl} von ${schritte.length}`);
@@ -349,14 +397,16 @@ export function erzeugeSpiel({
       spruch = b.spruch ?? b.he ?? '',
       o = { lage: jetzt, text: b.tipp ?? '', he: '', de: '', quelle: mitAnnahme, knopf: null };
     if (jetzt === 'ende')
-      Object.assign(o, { text: schluss?.text ?? 'Der Dienst ist vollendet.', he: schluss?.he ?? '', de: schluss?.de ?? '', quelle: schluss?.quelle ?? '', knopf: 'beenden', aufschrift: 'Dienst beenden', zweiter: 'vonvorn', zweiteAufschrift: 'Von vorn', zweiterLeise: true }); // prettier-ignore
+      Object.assign(o, { text: schluss?.text ?? 'Der Dienst ist vollendet.', he: schluss?.he ?? '', de: schluss?.de ?? '', quelle: schluss?.quelle ?? '', knopf: 'beenden', aufschrift: 'Dienst beenden', zweiter: 'vonvorn', zweiteAufschrift: 'Von vorn', zweiterLeise: true }, plan && { aufschrift: 'Fahrplan beenden', zweiter: 'liste', zweiteAufschrift: 'Liste ansehen' }); // prettier-ignore
     else if (fehler)
       Object.assign(o, { lage: 'fehler', text: 'Dieser Schritt ließ sich nicht laden. Bitte die Verbindung prüfen.', quelle: '', knopf: 'laden', aufschrift: 'Noch einmal laden' }); // prettier-ignore
     else if (jetzt === 'laedt')
       Object.assign(o, { text: 'Einen Augenblick, die Menschen kommen an ihren Platz …', quelle: '' }); // prettier-ignore
     else if (jetzt === 'frei')
       Object.assign(o, { text: 'Alle warten auf dich. Sieh dich um, solange du willst.', quelle: '', knopf: 'zurueck', aufschrift: 'Zurück an deinen Platz' }); // prettier-ignore
-    else if (jetzt === 'kommt') o.he = b.frage ? '' : spruch;
+    else if (jetzt === 'kommt')
+      Object.assign(o, { he: b.frage ? '' : spruch }, plan && { knopf: 'voraus', aufschrift: 'Gleich dort sein', leise: true }); // prettier-ignore
+    else if (plan) Object.assign(o, planlage(b, jetzt));
     else if (jetzt === 'da') {
       if (falsch) Object.assign(o, { lage: 'falsch', text: b.frage.falsch, quelle: b.frage.quelle, knopf: 'nochmal', aufschrift: 'Noch einmal' }); // prettier-ignore
       else if (!gefragt)
@@ -371,6 +421,7 @@ export function erzeugeSpiel({
       if (b.schau && gemessen) schreibeMass(o, b);
     }
     // Von selbst: nach der Zeit zum Lesen; nach einer Handlung geht es auch sonst weiter, wie im Zweiten Tempel
+    if (plan && jetzt === 'getan') return zeigePlan(o, b);
     const handelt = selbst && jetzt === 'da' && gefragt && !falsch,
       geht = jetzt === 'getan' && (selbst || (b.tat && !b.schau && !ruhig)),
       dauer = lesezeit(o.text) * (selbst || handelt ? 1 : 1.5),
@@ -382,6 +433,22 @@ export function erzeugeSpiel({
     }
     aufgabe.zeige(o);
     if (wartet && vergangen > dauer) tue(handelt ? 'tat' : 'weiter');
+  }
+  /** Ein Punkt des Fahrplans: die eigene Handlung, sonst »Erledigt, weiter«; dazu ein anderes Tier oder die Szene noch einmal */
+  function planlage(b, jetzt) {
+    if (jetzt === 'da') return { lage: 'da', he: b.spruch ?? '', knopf: 'tat', aufschrift: b.tat };
+    const zweiter = b.waehlt ? 'tier' : jetzt === 'getan' && b.dauer > 2 && !ruhig ? 'zeigen' : null;
+    return { lage: jetzt === 'tut' ? 'tut' : 'danach', he: b.spruch ?? '', knopf: 'erledigt', aufschrift: 'Erledigt, weiter', leise: jetzt === 'tut', zweiter, zweiteAufschrift: zweiter === 'tier' ? `Lieber ${plan.naechstesTier}` : 'Noch einmal zeigen', zweiterLeise: true }; // prettier-ignore
+  }
+  /** Von selbst: nach der Zeit zum Lesen abhaken und weiter */
+  function zeigePlan(o, b) {
+    const dauer = Math.max(lesezeit(o.text) - b.dauer, 1.5),
+      vergangen = (performance.now() - seit) / 1000,
+      wartet = selbst && !liste.open && !dunkel && !document.hidden && !document.querySelector('.ob-menue:not([hidden])'); // prettier-ignore
+    if (selbst && !wartet) seit = performance.now();
+    if (wartet) o.frist = Math.max(0, 1 - vergangen / dauer);
+    aufgabe.zeige(o);
+    if (wartet && vergangen > dauer) tue('erledigt');
   }
   function schreibeMass(o, b) {
     const m = b.masse[gemessen - 1];
@@ -404,7 +471,7 @@ export function erzeugeSpiel({
     /** Darf man von hier losgehen? Nicht mitten in einer Handlung und nicht vom Altar oder einer Leiter aus. */
     los() {
       if (frei || ende) return true;
-      if (dunkel || laedt || !['da', 'getan'].includes(welche()) || !szene.los()) return false;
+      if (dunkel || laedt || !['da', 'getan', plan && 'tut'].includes(welche()) || !szene.los()) return false;
       frei = true;
       zeige();
       return true;

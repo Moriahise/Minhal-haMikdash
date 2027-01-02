@@ -10,6 +10,9 @@ import { sunlight } from '../../simulation/tagesablauf.js';
 import { jetztInJerusalem, laeuft, mitlaufend, naechsterDienst } from '../../simulation/zeit.js';
 import { SONST } from '../../daten/mikwen.js';
 import { GANZE_TAGE, MITDIENEN, kapitelAm } from '../../daten/mitdienen.js';
+import { OPFERART, TIERNAME } from '../../daten/fahrplan.js';
+import { REGEL } from '../../daten/fahrplan-regel.js';
+import { opfertag } from '../../simulation/fahrplanzeit.js';
 import { addDays, tagesplan } from '../../simulation/kalender.js';
 import { MIKWENNAMEN } from '../../kuenftig/mikwennamen.js';
 import { BLICKE } from '../../kuenftig/karten.js';
@@ -31,10 +34,11 @@ import { sekunden, stufe, tageFliegen, zeitmenue } from '../betrachten/zeit.js';
 import { STUFE as GEWISS } from '../../kuenftig/karten.js';
 import { wechsle } from '../rahmen.js';
 import { schliesseTafel } from '../verwaltung/tafel.js';
-import { ALLE, ladeSchritte, naechster, rolleZu } from './dienste.js';
+import { ALLE, ladeFahrplan, ladeSchritte, naechster, rolleZu } from './dienste.js';
 import { erzeugeGehen } from './gehen.js';
 import { KAMMERLISTE, ORTE, bezirk, stufe as heilig } from './orte.js';
 import { erzeugeSpiel, gemerkt } from './spiel.js';
+import { erzeugeFahrplanmenue } from '../erleben/fahrplanmenue.js';
 
 const TAKT = 250;
 const WIPPEN = 'minhal_3d_wippen',
@@ -88,6 +92,13 @@ function stelleStunde(h) {
 }
 /** Uhr und Licht zu einem Schritt: t = Sekunde des Tages; ohne sie nur, wenn es zur falschen Tageszeit wäre */
 function stelleSchritt(t, abend, zeit) {
+  if (zeit?.iso) {
+    // Ein Punkt des Fahrplans: an seinem Tag irgendwann zwischen von und bis
+    abends = null;
+    if (sim.iso !== zeit.iso) setDay(zeit.iso, zeit.von);
+    stelleStunde(sim.h >= zeit.von && sim.h <= zeit.bis ? sim.h : zeit.von);
+    return lichte();
+  }
   if (zeit) return stelleMikwenzeit(zeit);
   const { rise, set } = sunlight(sim.iso),
     dunkel = sim.h < rise - 0.3 || sim.h > set + 0.2;
@@ -214,9 +225,12 @@ function klinge(b) {
 
 // ---------- Rollen ----------
 /** ab = Nummer des Schritts oder (schritte) => Nummer */
-async function beginneRolle(id, { nr = 0, ab = null, getan = [], selbst = false } = {}) {
-  const meine = ++auftrag,
-    dienst = ALLE.get(id);
+async function beginneRolle(
+  id,
+  { nr = 0, ab = null, getan = [], selbst = false, dienst = ALLE.get(id), lade = () => ladeSchritte(id, sim.iso) } = {},
+) {
+  // prettier-ignore
+  const meine = ++auftrag;
   beendeRolle();
   // Schon beim Laden geht die Uhr im gewöhnlichen Gang: Im Zeitraffer wäre es sonst ein anderer Tag, bis man steht
   if (sim.speed < NACH_UHR) sim.speed = ECHTZEIT;
@@ -224,7 +238,7 @@ async function beginneRolle(id, { nr = 0, ab = null, getan = [], selbst = false 
   T.warten.hidden = false;
   let folge;
   try {
-    folge = await ladeSchritte(id, sim.iso);
+    folge = await lade();
   } catch (e) {
     console.error('Rolle laden', id, e);
     if (T && meine === auftrag) {
@@ -249,11 +263,63 @@ async function beginneRolle(id, { nr = 0, ab = null, getan = [], selbst = false 
     klinge,
     ort: zeigeOrtsgrund,
     beende: () => beendeRolle(),
+    plan: folge.plan,
   });
+  szene.stand.weite = folge.plan ? 1.16 : 1; // Die Plätze des Fahrplans sind für den Blickwinkel des Zweiten Tempels gewählt
   T.tafel.classList.remove('er-da');
   await spiel.start();
   zeige();
 }
+/**
+ * Der Fahrplan mit dem eigenen Opfer: wahl = { opfer, art, frau, tor, selbst, tag, getan, nr }; bei = Kennung des Punktes, an dem es
+ * weitergeht, wenn man das Tier gewechselt hat. Gibt den Tag des Opfers zurück.
+ */
+function beginneFahrplan(wahl) {
+  const { opfer, art, frau = false, tor = 'nord', getan = [], nr = 0, bei = null, selbst = false } = wahl,
+    O = OPFERART.get(opfer),
+    tag = wahl.tag ?? opfertag(sim.iso, opfer),
+    fest = { opfer, art, frau, tor },
+    neues = O.tiere[(O.tiere.indexOf(art) + 1) % O.tiere.length];
+  folgen = false;
+  beginneRolle('fahrplan', {
+    nr,
+    ab: bei && ((s) => s.findIndex((q) => q.karte.schritt === bei)),
+    getan,
+    selbst,
+    dienst: { id: 'fahrplan', name: `Fahrplan · ${O.name}`, titel: `Fahrplan · ${O.name}`, he: O.he, speicher: FAHRPLAN, hinweis: fahrplanhinweis(fest), grenzen: 'Zwei Festlegungen zur Reihenfolge: Man taucht unter, bevor man den Hof betritt (Joma 3:3), und verbrennt das Übrige erst nach der Nacht in Jerusalem (Wajikra 7:17). Zum Lernen gedacht; über die Ausführung entscheiden die Lehrer der Halacha.' }, // prettier-ignore
+    lade: async () => {
+      const folge = await ladeFahrplan(fest, tag);
+      return {
+        ...folge,
+        plan: {
+          wahl: { ...fest, ...(REGEL.has(opfer) && { tag }) },
+          alle: folge.alle,
+          naechstesTier: TIERNAME[neues],
+          anderesTier: (stand) => beginneFahrplan({ ...fest, art: neues, tag, ...stand }),
+        },
+      };
+    },
+  });
+  return tag;
+}
+const FAHRPLAN = 'minhal_3d_drittes_fahrplan',
+  fahrplanhinweis = ({ opfer, art, tor }) => `${OPFERART.get(opfer).deutsch}, ${TIERNAME[art]}. Du kommst durch das ${tor === 'nord' ? 'Nordtor und gehst durch das Südtor' : 'Südtor und gehst durch das Nordtor'} hinaus (Jecheskel 46:9). Kreuz an, was getan ist; der Name eines Punktes führt dich hin.`; // prettier-ignore
+/** Die Seiten »Mit einem Opfer«: dieselben wie im Zweiten Tempel, dazu von welcher Seite man kommt */
+const opfermenue = erzeugeFahrplanmenue({
+  speicher: FAHRPLAN,
+  beginne: beginneFahrplan,
+  tore: [
+    ['nord', 'Von Norden', 'durch das Nordtor herein, durch das Südtor hinaus (Jecheskel 46:9)'],
+    ['sued', 'Von Süden', 'durch das Südtor herein, durch das Nordtor hinaus'],
+  ],
+  dazu: (gehe) => [
+    {
+      ...unterseite(ALLE.get('pilger').name, '', gehe, 'pilger', 'Kurz und zum Zusehen'),
+      unterzeile: ALLE.get('pilger').zusatz,
+    },
+  ],
+});
+
 /** Warum der Schritt hier geschieht: dieselbe Tafel wie beim Übertreten einer Grenze */
 function zeigeOrtsgrund([art, text, stelle]) {
   if (!spiel) return;
@@ -265,6 +331,7 @@ function beendeRolle() {
   const alt = spiel;
   spiel = rolleUhr = abends = null;
   alt.entferne();
+  szene.stand.weite = 1;
   T.tafel.classList.remove('er-da');
   stelleUhrZurueck();
   // Dort weitergehen, wo man steht; vom Altar, einer Leiter oder aus einer Mikwe beginnt man wieder im Hof
@@ -456,7 +523,10 @@ const ortsmenue = (knopf) => {
           ...(spiel
             ? [{ text: 'Dienst beenden', unterzeile: 'deine Häkchen bleiben', gruppe: 'Rolle', handlung: true, wahl: () => ((folgen = false), beendeRolle()) }] // prettier-ignore
             : []),
-          rolle(gehe, 'pilger', 'Pilger · Mit einem Opfer'),
+          {
+            ...unterseite('Pilger · Mit einem Opfer', '', gehe, 'fahrplan', 'Rolle'),
+            unterzeile: 'du bringst dein eigenes: Fahrplan zum Abhaken, von der Vorbereitung bis zur Heimkehr',
+          },
           {
             ...unterseite('Ein ganzer Tag', '', gehe, 'tage', 'Rolle'),
             unterzeile: 'als Kohen, Sänger, Torhüter oder Jisrael im Maamad, von früh bis in die Nacht',
@@ -575,11 +645,12 @@ const ortsmenue = (knopf) => {
           d.id,
           {
             titel: () => d.titel ?? d.name,
-            zurueck: d.ganzerTag ? 'tage' : /wache|torhueter/.test(d.id) ? 'wachen' : d.eigenes || d.vorn ? 'haupt' : d.festtag ? 'festtage' : 'dienste', // prettier-ignore
+            zurueck: d.id === 'pilger' ? 'fahrplan' : d.ganzerTag ? 'tage' : /wache|torhueter/.test(d.id) ? 'wachen' : d.eigenes || d.vorn ? 'haupt' : d.festtag ? 'festtage' : 'dienste', // prettier-ignore
             inhalt: () => wahlDienst(d.id),
           },
         ]),
       ),
+      ...opfermenue.seiten,
       mikwen: { titel: () => 'Mikwen', inhalt: mikwenmenue },
       kammern: { titel: () => 'Kammern', inhalt: kammermenue },
     },
@@ -852,7 +923,7 @@ async function start() {
   zeige();
   T.uhr = setInterval(zeige, TAKT);
   // Für Prüfungen
-  T.probe = { szene, gang, rolle: () => spiel, beginneRolle };
+  T.probe = { szene, gang, rolle: () => spiel, beginneRolle, beginneFahrplan };
   flaeche.probe = T.probe;
 }
 

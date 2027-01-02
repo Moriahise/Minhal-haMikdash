@@ -459,7 +459,7 @@ Kuh, Wohngebiete der Leviim und Kohanim, Stadt), dann Israel.
 | 8.8 d | Schabbat und alle Feste    | Mussafim, Lechem HaPanim, Pessach, Omer, Schawuot, Bikkurim, Rosch HaSchana, Jom Kippur, Sukkot; inneres Osttor nur an Schabbat und Rosch Chodesch offen (46:1–3), an Festen gegenüber hinaus (46:9); 45:18–25 nur als Text (Menachot 45a)                                                                                                                                                                                         | gebaut |
 | 8.8 e | Was noch fehlte            | Schnitt des Omer, Torhüter, Wachen der Kohanim und Leviim, Weg des Pilgers; Schatten des Kodesch HaKodaschim unter dem Tuch und des Mannes mit der Messrute; Synagoge am Berg mit dem ersten Beit Din Gadol (71 Bilder aus Azara) und den Aufnahmen zum Abschnitt der Woche                                                                                                                                                        | gebaut |
 | 8.9 a | Erleben im dritten Tempel  | auf Wunsch des Auftraggebers (1. Januar 2027) dieselbe Oberfläche wie im Zweiten Tempel: Ort, Dienst, Zeit, Musik; antippen geht hin, zwei Finger oder Rad holen heran, der Kasten klappt ein; alle Opfer, Feste, Brote, Wachen, Torhüter, Gericht, Weg des Pilgers, ganze Tage; Rundgang durch sechs Mikwen; Wasser am Kijor; Blickwinkel jeder Handlung geprüft                                                                  | gebaut |
-| 8.9 b | Mit einem Opfer            | Fahrplan zum Abhaken mit dem Opfer der Pilger; Pilger zum Auswählen, wer von Norden kommt, geht nach Süden hinaus (46:9)                                                                                                                                                                                                                                                                                                           | offen  |
+| 8.9 b | Mit einem Opfer            | der Fahrplan zum Abhaken mit dem eigenen Opfer als Erleben: alle Opfer des Zweiten Tempels samt Pessach und den Opfern der Pilger, Mann oder Frau, jedes Tier; von der Vorbereitung in Jerusalem bis zur Heimkehr; wer von Norden kommt, geht nach Süden hinaus, und umgekehrt (46:9); Schritte klingen wie im Zweiten Tempel                                                                                                      | gebaut |
 | 8.9 c | Lose und Posten            | Tag des Kohen mit den Losen, Posten der Leviim zum Aussuchen, Runde des Mannes vom Berg mit Fackeln (Middot 1:2)                                                                                                                                                                                                                                                                                                                   | offen  |
 | 8.9 d | Gemeinsam in der Nacht     | gemeinsame Nachtwache und Nacht im Beit HaMoked, mehrere Menschen zugleich                                                                                                                                                                                                                                                                                                                                                         | offen  |
 
@@ -520,6 +520,16 @@ Zu 8.9 a:
 - Mikwen: sechs Kapitel mit 33 Schritten in `mikwen.js`, Texte aus `daten/mikwen.js`. Jecheskel nennt keine Mikwe; jeder Platz ist als
   Annahme gekennzeichnet. Das Untertauchen selbst bleibt verhüllt.
 - Aus dem Kijor fließt Wasser (`kijor.js`).
+
+Zu 8.9 b:
+
+- Punkte, Texte und Quellen kommen aus `daten/fahrplan*.js`, dieselben wie im Zweiten Tempel. `src/kuenftig/fahrplan.js` setzt Platz, Blick
+  und Zeit und ändert nur, was Jecheskel anders beschreibt (`anders`, `HIER`). Den Dienst zeichnet weiter `mikdash/opfergang.js`.
+- Menü und Merken teilen sich beide Tempel (`erleben/fahrplanmenue.js`, `simulation/fahrplanzeit.js`); der Stand liegt getrennt.
+- Was man selbst tut, hat einen eigenen Knopf; was die Kohanim tun, beginnt, sobald man da ist. Abgehakt wird mit »Erledigt, weiter«.
+- Die Schritte folgen dem Takt des Zweiten Tempels (`trete` in `szene.js`), auch wenn man hier schneller vorankommt; jeder Hof hat seinen
+  Nachhall.
+- Geprüft in `tests/erleben3.mjs`: `rechnen` (132 Fahrpläne), `fahrplan`, `zusehen`, `schritte`.
 
 Das Quellenblatt zu 8.6 steht in `JECHESKEL.md` (Kapitel 40–44 und 46, mit den Erklärern gelesen und im Code nachgerechnet). Aus
 der früheren Liste bleibt gültig: Weltenwahl, eigene

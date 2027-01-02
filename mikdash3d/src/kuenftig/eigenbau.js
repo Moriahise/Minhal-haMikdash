@@ -15,17 +15,17 @@ const klemme = (v) => max(0, min(1, v)),
   weich = (u) => ((u = klemme(u)), u * u * (3 - 2 * u));
 const TIERE = { cattle: ['rind', '#9a7650', 1.35], sheep: ['schaf', '#efe6d2', 1] };
 
-/** Ein Augenblick eines eigenen Schritts: t = Sekunden seit Beginn der Handlung, −1 davor; uhr läuft immer */
-export function eigenesBild(s, t, uhr) {
-  const m = new Mesh3D(),
-    [ux, uy, uh] = s.ort.d,
-    grund = (x, y) => grundBei(ux + x, uy + y) - uh + (s.roh.boden ?? 0), // boden = so hoch liegt das Pflaster darüber
-    [x, y, d, geht] = wo(s.roh, t);
+/**
+ * Was die Schritte aus eigen.js und fahrplan.js zum Zeichnen brauchen. um = [x, y, Höhe]: wo ihr Nullpunkt auf dem Blatt des
+ * Hauses liegt; boden = so hoch liegt das Pflaster über dem Grund
+ */
+export function helfer(m, uhr, [ux, uy, uh] = [0, 0, 0], boden = 0) {
+  const grund = (x, y) => grundBei(ux + x, uy + y) - uh + boden;
   const B = {
     m,
     uhr,
     grund,
-    geht,
+    geht: false,
     halfter: null,
     /** stand = 0 … 1: so weit ist die Bewegung, für alle gleich; sonst läuft sie bei jedem für sich */
     steh(
@@ -41,9 +41,10 @@ export function eigenesBild(s, t, uhr) {
         schuhe = false,
         stand = null,
         hub = 0,
+        hoehe = null,
       } = {},
     ) {
-      const z = grund(a, b) + hub; // hub = so hoch über dem Boden, etwa auf einer Stufe
+      const z = hoehe ?? grund(a, b) + hub; // hub = so hoch über dem Boden, etwa auf einer Stufe
       if (fackel) fackelflamme(m, id, a, b, z, dreh, K, 0.5);
       m.fuege('agenten', { modell, id, x: a, y: b, z, k: K, dreh, clip: fackel ? (geht ? 'TorchWalk' : 'TorchIdle') : geht ? 'Walk' : clip, props: [...(fackel ? ['fackel'] : []), ...(schuhe ? ['sandalen'] : [])], ...(stand !== null && { takt: 0, phase: min(0.999, stand) }) }); // prettier-ignore
     },
@@ -59,9 +60,17 @@ export function eigenesBild(s, t, uhr) {
     rauch: (a, b, h, breite, hoehe) => m.fuege('rauch', { x: a, y: b, z: h, breite, hoehe }),
     flamme: (a, b, h, breite, hoehe, licht = 0) => m.fuege('flammen', { id: `e${a}|${b}`, x: a, y: b, z: h, breite, hoehe, licht }), // prettier-ignore
   };
+  return B;
+}
+/** Ein Augenblick eines eigenen Schritts: t = Sekunden seit Beginn der Handlung, −1 davor; uhr läuft immer */
+export function eigenesBild(s, t, uhr) {
+  const m = new Mesh3D(),
+    B = helfer(m, uhr, s.ort.d, s.roh.boden), // boden = so hoch liegt das Pflaster darüber
+    [x, y, d, geht] = wo(s.roh, t);
+  B.geht = geht;
   s.roh.zeige(B, t, { ich: [x, y, d ?? 0] });
   if (s.roh.tuer !== undefined) tuer(m, s.roh.tuer, t);
-  const stand = { x, y, z: grund(x, y) + (s.roh.hoch ?? 0), d: d ?? PI - s.w, geht, s: {}, halfter: B.halfter };
+  const stand = { x, y, z: B.grund(x, y) + (s.roh.hoch ?? 0), d: d ?? PI - s.w, geht, s: {}, halfter: B.halfter };
   return { m, stand };
 }
 /** Die beiden Flügel des inneren Osttors; auf = 0 zu, 1 offen, [von, bis] gehen in diesen Sekunden auf, [bis, von] zu */

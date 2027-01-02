@@ -13,6 +13,7 @@ import { tagesplan } from '../simulation/kalender.js';
 import { schedule } from '../simulation/tagesablauf.js';
 import { AUGE, TIEF, aufZug, hoeheBei } from './dienst.js';
 import { EIGENE, dauerVon, grundBei, wo } from './eigen.js';
+import { istPlan, plandienst } from './fahrplan.js';
 import { GIPFEL, OMERFELD, VERSATZ } from './hebe.js';
 import { ALTAR, DUCHAN, HOCH, HOF, INNEN, nachHaus, versperrt } from './jecheskel.js';
 import { OPFER } from './opferliste.js';
@@ -311,6 +312,7 @@ const gebaut = new Map();
  */
 export function opferdienst(id, tag = null) {
   if (EIGENE[id]) return gebaut.get(id) ?? gebaut.set(id, eigenerDienst(id)).get(id);
+  if (istPlan(id)) return gebaut.get(id + tag) ?? gebaut.set(id + tag, plandienst(id, tag)).get(id + tag);
   const dienst = DIENST.get(id),
     iso =
       tag ??

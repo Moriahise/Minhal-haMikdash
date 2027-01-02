@@ -14,13 +14,19 @@ import { Netz } from '../scene/three/umsetzung.js';
 import { baueFeld } from '../mikdash/feld.js';
 import { zeigeGeraete } from '../mikdash/geraete.js';
 import { zeichneHaende } from '../mikdash/haende.js';
+import { erzeugeOpfergang } from '../mikdash/opfergang.js';
 import { HOEHE, LEITER, LEUCHTER, SCHALEN, leiterwinkel, standhoehe } from '../mikdash/masse.js';
 import { F as FARBE, GOLDM, HOLZ, MARMOR, SILBER } from '../mikdash/stoffe.js';
 import { AUGE as PLATZ } from '../mikdash/szene.js';
 import { baueTageslauf } from '../mikdash/tageslauf.js';
+import { WACHT } from '../mikdash/wacht.js';
+import { addDays, tagesplan } from '../simulation/kalender.js';
 import { holzstoss, schattenfleck, spiegel } from './dienstbau.js';
 import { AUGE, MAARACHA, TIEF, erzeugeDienst } from './dienst.js';
-import { eigenesBild, gebaerde } from './eigenbau.js';
+import { grundBei } from './eigen.js';
+import { eigenesBild, gebaerde, helfer } from './eigenbau.js';
+import { platzBei } from './fahrplan.js';
+import { SZENE } from './fahrplanszenen.js';
 import { ALTAR, HOCH, INNEN, setzeGruppeDrin, setzeVonHand, versperrt } from './jecheskel.js';
 import { WEIT, aufJesod, blickpunkt, drehung, hub, imStrahl, opferdienst, ortFuer, rueck, rueckwaerts, stelle, ortJetzt } from './opfer.js'; // prettier-ignore
 
@@ -51,6 +57,8 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
   gruppe.add(drinnen);
   const figuren = new Figuren(drinnen),
     netz = new Netz(drinnen),
+    daneben = new THREE.Group(), // was beim Fahrplan nur in diesem Haus dazukommt
+    dazunetz = new Netz(daneben),
     festes = new THREE.Group(), // bleibt am Haus, auch wenn man weit draußen ist
     fest = new Netz(festes),
     acker = new THREE.Group(), // das Feld des Omer
@@ -66,13 +74,17 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
   );
   fleck.frustumCulled = false;
   fleck.count = 0;
-  drinnen.add(fleck, festes);
+  drinnen.add(fleck, festes, daneben);
 
   let O, // der Dienst aus opfer.js
     d, // sein Stand
     ruht = 0, // so lange wartet man schon; das Volk geht weiter
     letzte = null,
     folge = null, // wo der Dienende beim letzten Bild stand
+    opfergang = null, // zeichnet beim Fahrplan das eigene Opfer; merkt sich das Tier am Strick
+    wer = null, // man selbst: { x, y, fest, w, neigung }
+    dunkel = false, // Nacht im letzten Bild
+    platz = 0, // an welchem Platz des Punktes man steht
     basis = [0, 0, 0]; // Nullpunkt der Zeichnung auf dem Blatt des Hauses: Weit draußen wären die Zahlen sonst zu grob
 
   // ---------- Was feststeht ----------
@@ -118,8 +130,84 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
     if (z.phase === 'da') return [s.zeit.halt, true];
     return z.s < s.dauer ? [s.zeit.halt + z.s, false] : [s.zeit.ende - 0.02, true];
   }
+  /** Ein Augenblick des Tages in den Maßen der Mischna, in das Netz m; t = Sekunde des Tages */
+  function zeichneTag(m, s, t, bild, steht, { id, liste, dazu }) {
+    const steh = (id, x, y, { role = 'priest', z = standhoehe(x, y), k = 1.13, bewegt = false, ...rest } = {}) =>
+      human3(m, { id, role, barfuss: true, ...rest }, x, y, z, { moving: bewegt, working: !!rest.clip && rest.clip !== 'Idle' }, k, t + bild, rest.clip === 'Sit'); // prettier-ignore
+    const tier = (was, id, x, y, dreh, geht = false, z = standhoehe(x, y), { k = 1, ...lage } = {}) => {
+      const [modell, gewand] = TIERE[was];
+      tier3(m, modell, x, y, z, k, { gewand, id: 200 + id, dreh, clip: geht ? 'Walk' : 'Idle', ...lage });
+    };
+    const alt = DREI.renderer;
+    Object.assign(PLATZ, { id, stand: null, steht, versatz: bild });
+    DREI.renderer = NUR_AUFTRAG;
+    try {
+      if (liste)
+        baueTageslauf(
+          { m, steh, tier, instrumente: INSTRUMENTE, chalil: false, kammern: 'mischna', feier: false },
+          { iso: s.wann?.iso ?? O.iso, h: t / 3600, speed: TAG },
+          liste,
+        );
+      dazu?.();
+      return PLATZ.stand;
+    } finally {
+      DREI.renderer = alt;
+      Object.assign(PLATZ, { id: null, stand: null, steht: false, versatz: 0 });
+    }
+  }
+  /** Der Fahrplan: das eigene Opfer aus mikdash/opfergang.js, wo man gerade steht, und im inneren Hof auch der Dienst der anderen */
+  function rechnePlan(s, gang) {
+    const { ort } = s,
+      t = gang || d.z.phase === 'da' ? -1 : max(0, d.z.s),
+      m = new Mesh3D(),
+      da = wer?.fest != null,
+      p = da ? [wer.x - ox, wer.y - oy, wer.fest - oh] : s.plaetze[platz][1],
+      [w, neigung] = da ? [wer.w, wer.neigung] : s.plaetze[platz].slice(2),
+      [x, y, z] = rueckwaerts(ort, ...p),
+      ich = { x, y, z: z + (s.neigt && t >= 0 ? beuge(t, s.dauer) * (AUGE - 0.7) : 0), d: PI - w },
+      { opfer, art, frau } = O.plan,
+      [dx, dy, dz] = ort.d,
+      tage = (feste[s.wann.iso] ??= [s.wann.iso, addDays(s.wann.iso, 1)].map((iso) => tagesplan(iso).fest.code));
+    const opfert = WACHT.opfert;
+    WACHT.opfert = true;
+    try {
+      zeichneTag(m, s, s.zeit.halt + max(0, t), max(0, ruht - max(0, t)), false, {
+        id: null,
+        liste: s.mitTag ? s.liste : null,
+        dazu: () =>
+          opfergang(m, {
+            zustand: { fahrplan: { opfer, art, frau, nr: s.punkt, phase: gang ? 'geht' : 'da' }, figuren: { ich } },
+            punkte: O.punkte,
+            s: t,
+            zeit: ruht,
+            kamera: { auge: [x, z + AUGE, y], d: PI - w, neige: neigung },
+            boden: (a, b) => (s.hof ? z : grundBei(a + dx, b + dy) - dz),
+            nacht: dunkel,
+            mazza: tage[0].includes('pesach'),
+            sukka: tage.some((c) => c.includes('sukkot')),
+          }),
+      });
+    } finally {
+      WACHT.opfert = opfert;
+    }
+    let mehr = null;
+    if (s.dazu) {
+      const { um = [0, 0, 0], boden = 0, zeige, szene } = s.dazu,
+        B = helfer(new Mesh3D(), ruht, um, boden);
+      (zeige ?? SZENE[szene])(B, t, { ich: [p[0] - um[0], p[1] - um[1], PI - w] });
+      mehr = { m: B.m, um };
+    }
+    return { m, mehr, ort, stand: ich, steht: d.z.phase !== 'tut' };
+  }
+  const feste = {};
+  /** Wie tief man sich gebeugt hat, 0 … 1: hinab, liegen, wieder auf */
+  const beuge = (t, dauer) => {
+    const u = max(0, min(1, t / 1.6, (dauer - t) / 1.6));
+    return u * u * (3 - 2 * u);
+  };
   function rechne(gang) {
     const s = d.schritt;
+    if (s.plan) return rechnePlan(s, gang);
     if (s.eigen) {
       const { z } = d,
         t = gang || z.phase === 'da' ? -1 : min(z.s, s.dauer);
@@ -127,29 +215,12 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
     }
     const [t, steht] = gang ? [s.zeit.halt, true] : augenblick(),
       m = new Mesh3D(),
-      alt = DREI.renderer,
       bild = steht ? ruht : 0;
-    const steh = (id, x, y, { role = 'priest', z = standhoehe(x, y), k = 1.13, bewegt = false, ...rest } = {}) =>
-      human3(m, { id, role, barfuss: true, ...rest }, x, y, z, { moving: bewegt, working: !!rest.clip && rest.clip !== 'Idle' }, k, t + bild, rest.clip === 'Sit'); // prettier-ignore
-    const tier = (was, id, x, y, dreh, geht = false, z = standhoehe(x, y), { k = 1, ...lage } = {}) => {
-      const [modell, gewand] = TIERE[was];
-      tier3(m, modell, x, y, z, k, { gewand, id: 200 + id, dreh, clip: geht ? 'Walk' : 'Idle', ...lage });
-    };
-    Object.assign(PLATZ, { id: s.roh.wer, stand: null, steht, versatz: bild });
-    DREI.renderer = NUR_AUFTRAG;
-    let stand;
-    try {
-      baueTageslauf(
-        { m, steh, tier, instrumente: INSTRUMENTE, chalil: false, kammern: 'mischna', feier: false },
-        { iso: O.iso, h: t / 3600, speed: TAG },
-        O.liste,
-      );
-      zeigeGeraete(m, { zeit: t + bild, ich: { ...PLATZ.stand, modell: 'kohen' } });
-      stand = PLATZ.stand;
-    } finally {
-      DREI.renderer = alt;
-      Object.assign(PLATZ, { id: null, stand: null, steht: false, versatz: 0 });
-    }
+    let stand = zeichneTag(m, s, t, bild, steht, {
+      id: s.roh.wer,
+      liste: O.liste,
+      dazu: () => zeigeGeraete(m, { zeit: t + bild, ich: { ...PLATZ.stand, modell: 'kohen' } }),
+    });
     stand ??= letzte?.stand;
     // Wer beim eigenen Opfer zusieht, bleibt an seinem Platz
     if (s.roh.tag && s.roh.platz) stand = { ...stand, geht: false };
@@ -211,6 +282,16 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
     return aus.slice(0, k);
   }
 
+  /** Was ein Punkt des Fahrplans nur in diesem Haus zeigt; seine Maße sind schon die des Blattes */
+  function stelleDaneben(mehr) {
+    daneben.visible = !!mehr;
+    if (!mehr) return [];
+    const [x, y, z] = mehr.um.map((v, i) => v - basis[i]);
+    daneben.position.set(x, z, y);
+    dazunetz.setze(mehr.m.finish().vertices.slice(0, mehr.m.count * 10));
+    return (mehr.m.agenten ?? []).map((a) => ({ ...a, x: a.x + x, y: a.y + y, z: a.z + z }));
+  }
+
   // ---------- Man selbst ----------
   /** Wo man im Tageslauf steht und wohin man sieht; wie in oberflaechen/erleben/tamid.js */
   function ich(L) {
@@ -218,7 +299,7 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
       { ort } = L,
       { stand } = L,
       tut = d.z.phase !== 'da';
-    if ((ort.zug || d.schritt.eigen) && stand) return { x: stand.x, y: stand.y, z: stand.z };
+    if ((ort.zug || d.schritt.eigen || d.schritt.plan) && stand) return { x: stand.x, y: stand.y, z: stand.z };
     if (!stand || !tut || !stand.geht) {
       // Am Platz steht man so nah, wie es die Handlung braucht
       if (!stand || roh.platz || ort.platz || roh.nah || !tut) return { x: platz[0], y: platz[1], z: platz[2] };
@@ -235,7 +316,7 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
       const kamera = { auge: [x, h + AUGE, y], d: PI - geher.w - drehung(L.ort), neige: geher.neigung };
       return gebaerde(L.m, s.roh.geste, kamera, { t: z.s, tut: !gang && z.phase === 'tut', dauer: s.dauer, zeit, geht: !!gang || L.stand.geht, ziel: s.roh.schau, halfter: L.stand.halfter }); // prettier-ignore
     }
-    if (s.eigen) return;
+    if (s.eigen || s.plan) return; // beim Fahrplan zeichnet opfergang.js die Hände mit
     zeichneHaende(L.m, {
       kamera: { auge: [x, h + AUGE, y], d: PI - geher.w - drehung(L.ort), neige: geher.neigung },
       schritt: s.roh,
@@ -254,8 +335,29 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
     gezaehlt = { figuren: 0 },
     gezeigt = 0,
     zuletzt = 0;
+  /** Der nächste Platz desselben Punktes, etwa von der einen Ecke zur anderen; beim Niederwerfen sinkt der Blick zum Boden */
+  function folgePlan(geher, gleich) {
+    const { z, schritt: s } = d,
+      n = z.phase === 'da' ? 0 : platzBei(s, z.s);
+    if (n !== platz) {
+      platz = n;
+      const setze = () => {
+        const [, [x, y, h], w, neigung] = s.plaetze[n];
+        Object.assign(geher, { x: ox + x, y: oy + y, fest: oh + h, w, neigung });
+      };
+      if (gleich || !bau.blende) setze();
+      else bau.blende(setze);
+    }
+    if (!s.neigt) return;
+    const u = z.phase === 'da' ? 0 : beuge(z.s, s.dauer),
+      [, , h] = s.plaetze[platz][1];
+    geher.fest = oh + h - u * (AUGE - 0.7);
+    if (u > 0 && u < 1) geher.neigung = s.neigung + (-0.75 - s.neigung) * u;
+  }
   const bau = {
     gruppe,
+    /** (tu) => void: kurz dunkel, dazwischen geschieht tu; gesetzt von der Ansicht */
+    blende: null,
     get art() {
       return art;
     },
@@ -270,6 +372,8 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
       O = opferdienst(id, tag);
       d = erzeugeDienst(O.schritte);
       letzte = folge = letzterOrt = null;
+      platz = 0;
+      opfergang = O.plan ? erzeugeOpfergang() : null;
       if (gruppe.visible) setzeVonHand(id === 'torhueter' ? 'innen-ost' : null);
       baueFestes();
     },
@@ -295,7 +399,10 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
     /** Wer bei einer Handlung geht, geht mit: stellt geher dorthin, wo der Dienende im Tageslauf ist; gleich = ohne Übergang */
     folge(geher, gang, gleich = ruhig) {
       const { z, schritt: s } = d;
-      if (gang || z.phase !== 'tut' || geher.fest == null) return;
+      wer = geher;
+      if (gang || geher.fest == null) return;
+      if (s.plan) return folgePlan(geher, gleich);
+      if (z.phase !== 'tut') return;
       const L = (letzte = { ...rechne(false), fuer: z.s }),
         p = ich(L),
         [x, y, h] = s.eigen ? rueck(L.ort, p.x, p.y, p.z) : stelle(L.ort, p.x, p.y, p.z),
@@ -328,18 +435,19 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
     },
     zeichne({ zeit, geher, gang, kamera, hoehe, nacht }) {
       uhr.value = zeit;
+      [wer, dunkel] = [geher, !!nacht];
       ruht += max(0, min(0.25, zeit - zuletzt));
       zuletzt = zeit;
       const s = d.schritt,
         L = letzte?.fuer === d.z.s && d.z.phase === 'tut' && !gang ? letzte : rechne(gang);
       letzte = L;
-      setzeGruppeDrin(TOREZU[O.id]?.(s.nr));
+      setzeGruppeDrin((O.toreZu ?? TOREZU[O.id])?.(s.nr));
       if (L.ort !== letzterOrt) stelleAuf((letzterOrt = L.ort));
       const p = ich(L);
       L.ich = [p.x, p.y];
       if (geher.fest != null) haende(L, geher, gang, zeit);
       netz.setze(rueckeDinge(L));
-      const liste = rueckeFiguren(L).slice(0, VIELE);
+      const liste = [...rueckeFiguren(L), ...stelleDaneben(L.mehr)].slice(0, VIELE);
 
       kamera.updateMatrixWorld();
       kegel.setFromProjectionMatrix(produkt.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse));
@@ -400,6 +508,12 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
       folgeTraegern(flammen, getragen);
       for (const f of flammen) if (f.getragen) Object.assign(f, { x: f.x + px, y: f.y + py, z: f.z + ph });
       dazu(L.m.rauch, rauch);
+      if (L.mehr) {
+        const [ux, uy, uh] = L.mehr.um,
+          von = (q) => ({ ...q, x: ox + ux + q.x, y: oy + uy + q.y, z: oh + uh + q.z });
+        flammen.push(...(L.mehr.m.flammen ?? []).map(von));
+        rauch.push(...(L.mehr.m.rauch ?? []).map(von));
+      }
       if (s.ort.hier[2].startsWith('Jecheskel 41:2')) {
         const M = INNEN.menora;
         for (const l of brennen(s.id, d.z)) flammen.push({ x: ox + M.x, y: oy + M.y + l * 0.42, z: oh + hu + M.hoch - 0.02, breite: 0.16, hoehe: 0.4 }); // prettier-ignore

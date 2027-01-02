@@ -1,6 +1,6 @@
 // Prüft »Erleben« im dritten Tempel (src/oberflaechen/erleben3): dass jede Rolle Schritte hat und man bei jedem Schritt zu dem
 // hinsieht, was man tut; die sechs Mikwen mit ihren Plätzen, Wegen und Zeiten; Menü, Kasten, Zoom und Gehen auf Telefon und PC.
-// Aufruf: npm run dev in einem Fenster, dann: node tests/erleben3.mjs; NUR=rechnen|mikwen|telefon|pc|schritte für einen Teil
+// Aufruf: npm run dev in einem Fenster, dann: node tests/erleben3.mjs; NUR=rechnen|mikwen|fahrplan|zusehen|telefon|pc|schritte für einen Teil
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -50,6 +50,41 @@ TEILE.rechnen = async () => {
     }
   }
   pruefe('bei jeder Handlung sieht man zu dem, was man tut', !schief.length, schief);
+
+  // Der Fahrplan mit dem eigenen Opfer: jedes Opfer, jede Art, Mann und Frau, von beiden Seiten
+  const { planname, plandienst } = await lade('kuenftig/fahrplan.js'),
+    { fahrplanFuer, OPFERART } = await lade('daten/fahrplan.js'),
+    [ohne, krumm, fehlt, verdreht, alteOrte, blind] = [[], [], [], [], new Set(), []];
+  let plaene = 0;
+  for (const [opfer, { tiere }] of OPFERART)
+    for (const art of tiere)
+      for (const frau of [false, true])
+        for (const tor of ['nord', 'sued']) {
+          plaene++;
+          const { schritte, alle } = plandienst(planname({ opfer, art, frau, tor })),
+            wer = [opfer, art, frau ? 'f' : 'm', tor].join('/'),
+            gilt = fahrplanFuer({ opfer, art, frau }).filter((p) => p.gilt).map((p) => p.id); // prettier-ignore
+          if (gilt.length !== schritte.length || gilt.some((id) => !schritte.some((s) => s.id === id))) fehlt.push(wer);
+          if (alle.some((p) => !p.gilt && !p.grund)) ohne.push([wer, 'Grund']);
+          const steht = (id) => schritte.find((s) => s.id === id)?.steht[1] ?? 0,
+            [rein, raus] = [steht('aussen') || steht('p-gruppen'), steht('berg-verlassen') || steht('p-auszug')];
+          if (Math.sign(rein) !== (tor === 'sued' ? 1 : -1) || (raus && Math.sign(raus) === Math.sign(rein))) verdreht.push([wer, rein, raus]); // prettier-ignore
+          for (const s of schritte) {
+            if (!s.roh.titel || !s.roh.text || !s.roh.quelle) ohne.push([wer, s.id]);
+            if (!(s.zeit.ende >= s.zeit.halt) || !Number.isFinite(s.dauer)) krumm.push([wer, s.id, s.zeit]);
+            for (const [, p, w, neigung = 0] of s.plaetze) {
+              if (![...p, w, neigung].every(Number.isFinite)) krumm.push([wer, s.id, p]);
+              if (Math.abs(neigung) > 1.1) blind.push([wer, s.id, neigung]);
+            }
+            if (/^Bei Jochanan|Geh rechts|Chulda|Soreg|Nikanor|Ezrat Naschim|Esrat Naschim|fünfzehn Stufen|Marmortisch/.test(`${s.roh.titel} ${s.roh.text}`)) alteOrte.add(s.id); // prettier-ignore
+          }
+        }
+  pruefe(`${plaene} Fahrpläne haben dieselben Punkte wie im Zweiten Tempel`, plaene === 132 && !fehlt.length, fehlt);
+  pruefe('jeder Punkt hat Text und Quelle, und was entfällt, einen Grund', !ohne.length, ohne.slice(0, 9));
+  pruefe('jeder Punkt hat Platz und Zeit', !krumm.length, krumm.slice(0, 9));
+  pruefe('kein Blick geht senkrecht auf den Boden', !blind.length, blind.slice(0, 9));
+  pruefe('wer von Norden kommt, geht nach Süden hinaus, und umgekehrt (Jecheskel 46:9)', !verdreht.length, verdreht.slice(0, 9)); // prettier-ignore
+  pruefe('kein Punkt heißt noch nach einem Ort des Zweiten Tempels', !alteOrte.size, [...alteOrte]);
 
   // Die Mikwen
   const { MIKWENBLICKE } = await lade('kuenftig/mikwenkarten.js'),
@@ -229,6 +264,97 @@ TEILE.telefon = () =>
     pruefe('man kann heranholen', vor < 0.7, vor);
     await s.locator('.er-fp-kopf').click();
     pruefe('die Liste nennt jeden Schritt', (await s.locator('.er-fp li .er-fp-hin').count()) === 39);
+  });
+
+/** Der Fahrplan mit dem eigenen Opfer: vom Menü aus, selbst abhaken, zusehen, weggehen, anderes Tier, am nächsten Tag weiter */
+TEILE.fahrplan = () =>
+  seite(TELEFON, async (s, h) => {
+    const plan = () => s.evaluate(() => JSON.parse(localStorage.getItem('minhal_3d_drittes_fahrplan'))),
+      phase = (p) => s.waitForFunction((p) => document.querySelector('.e3-bild').probe.rolle()?.phase === p, p),
+      zahl = () => s.locator('.er-fp-zahl').textContent(),
+      knopf = () => s.locator('.er-tat').first().innerText(),
+      name = () => s.locator('.er-fp-titel').textContent(),
+      hin = async (titel) => {
+        await s.locator('.er-fp-kopf').click();
+        await s.locator('.er-fp .er-fp-hin').getByText(titel, { exact: true }).click();
+        await s.waitForFunction((t) => document.querySelector('.er-fp-titel').textContent === t && !['laedt', 'kommt'].includes(document.querySelector('.e3-bild').probe.rolle().phase), titel); // prettier-ignore
+      };
+    await s.evaluate(async () => ((await import('/src/simulation/engine.js')).sim.speed = 86400));
+    await s.getByRole('button', { name: /^Ort:/ }).click();
+    await h.waehle('Pilger · Mit einem Opfer');
+    const seite1 = await s.locator('.ob-menue:not([hidden])').innerText();
+    pruefe('im Menü: wer es bringt, von wo man kommt, und jedes Opfer', ['Ein Mann', 'Eine Frau', 'Von Norden', 'Von Süden', 'Ola', 'Schelamim', 'Toda', 'Chatat', 'Ascham', 'Mincha', 'Opfer der Pilger'].every((t) => seite1.includes(t)), seite1); // prettier-ignore
+    await h.waehle('Von Süden');
+    await s
+      .locator('.ob-menue:not([hidden])')
+      .getByText(/^Ola · /)
+      .click();
+    await h.bei(0);
+    pruefe('der Fahrplan beginnt beim ersten Punkt', /^0 von 5\d/.test(await zahl()) && (await plan()).tor === 'sued', [await zahl(), await plan()]); // prettier-ignore
+    await h.tat();
+    await h.bei(1);
+    pruefe('»Erledigt, weiter« hakt ab und führt zum nächsten Punkt', (await plan()).getan.join() === 'anlass' && /^1 von/.test(await zahl()), await plan()); // prettier-ignore
+    await hin('Tahara herstellen');
+    pruefe('untertauchen tut man selbst', (await knopf()) === 'Untertauchen', await knopf());
+    await h.tat();
+    await s.waitForFunction(() => document.querySelector('.er-tat').textContent === 'Erledigt, weiter');
+    await hin('Tier auswählen');
+    const erstes = (await plan()).art;
+    await s.getByRole('button', { name: /^Lieber / }).click();
+    await s.waitForFunction((a) => JSON.parse(localStorage.getItem('minhal_3d_drittes_fahrplan')).art !== a, erstes);
+    await s.waitForFunction(() => document.querySelector('.er-fp-titel')?.textContent === 'Tier auswählen');
+    pruefe('ein anderes Tier, und die Häkchen bleiben', (await plan()).getan.includes('anlass'), await plan());
+    await hin('Semicha');
+    pruefe('die Hände legt man selbst auf', /Hände|aufstützen|Aufstützen/.test(await knopf()), await knopf());
+    await h.tat();
+    await s.waitForFunction(() => document.querySelector('.er-tat').textContent === 'Erledigt, weiter');
+    await hin('Zerikat HaDam');
+    const tief = await s.evaluate(() => document.querySelector('.e3-bild').probe.rolle().schritt.karte.dienst.art);
+    pruefe('was der Kohen tut, geschieht ohne eigenen Knopf', /fahrplan_ola_/.test(tief) && (await h.rolle()).phase === 'getan', [tief, await h.rolle()]); // prettier-ignore
+    await s.evaluate(() => document.querySelector('.e3-bild').probe.rolle().los());
+    pruefe('man darf weggehen, und es wartet', (await h.rolle()).phase === 'frei', await h.rolle());
+    await s.getByRole('button', { name: 'Zurück an deinen Platz' }).click();
+    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.rolle().phase !== 'frei');
+    await s.locator('.er-fp-kopf').click();
+    const liste = await s.locator('.er-fp').innerText();
+    pruefe('die Liste nennt auch, was entfällt, mit dem Grund, und den Vergleich', /Entfällt: \S/.test(liste) && liste.includes('Die Opfer im Vergleich') && liste.includes('Jecheskel 46:9')); // prettier-ignore
+    await s.locator('.er-fp-zu').click();
+    await hin('Durch das Nordtor hinaus');
+    pruefe('von Süden gekommen, geht man nach Norden hinaus', (await h.geher()).y < 0, await h.geher());
+    // Beenden und weitermachen
+    await s.getByRole('button', { name: /^Ort:/ }).click();
+    await h.waehle('Dienst beenden');
+    await s.waitForFunction(() => !document.querySelector('.e3-bild').probe.rolle());
+    const stand = await plan();
+    await s.reload();
+    await s.waitForFunction(() => document.querySelector('.e3-bild')?.probe, null, { timeout: 90000 });
+    await s.getByRole('button', { name: /^Ort:/ }).click();
+    await h.waehle('Pilger · Mit einem Opfer');
+    await h.waehle('Weitermachen');
+    await h.bei(stand.nr);
+    pruefe('»Weitermachen« geht, wo man war', (await name()) === 'Durch das Nordtor hinaus' && (await plan()).getan.length === stand.getan.length, [stand, await plan()]); // prettier-ignore
+    // Von selbst
+    await s.locator('.er-fp-kopf').click();
+    await s.locator('.er-fp-selbst').click();
+    await s.locator('.er-fp-zu').click();
+    await s.waitForFunction((n) => document.querySelector('.e3-bild').probe.rolle().nr > n, stand.nr, { timeout: 60000 }); // prettier-ignore
+    pruefe('»Von selbst« hakt ab und geht weiter', (await plan()).getan.includes('berg-verlassen'), await plan());
+  });
+
+/** Mit Bewegung: Die Zerika läuft ab, von Ecke zu Ecke, und auf Wunsch noch einmal */
+TEILE.zusehen = () =>
+  seite({ viewport: { width: 480, height: 300 }, reducedMotion: 'no-preference' }, async (s, h) => {
+    await s.evaluate(() => document.querySelector('.e3-bild').probe.beginneFahrplan({ opfer: 'ola', art: 'sheep', tor: 'nord', bei: 'zerika' })); // prettier-ignore
+    const phase = (p) => s.waitForFunction((p) => document.querySelector('.e3-bild').probe.rolle()?.phase === p, p);
+    await phase('tut');
+    const erst = await h.geher();
+    pruefe('was der Kohen tut, beginnt von selbst, sobald man da ist', true);
+    await phase('getan');
+    const dann = await h.geher();
+    pruefe('der Blick folgt von der einen Ecke zur anderen', Math.hypot(erst.x - dann.x, erst.y - dann.y) > 30, [erst, dann]); // prettier-ignore
+    await s.getByRole('button', { name: 'Noch einmal zeigen' }).click();
+    await phase('tut');
+    pruefe('und man kann es noch einmal sehen', true);
   });
 
 /** Hingehen, wohin man klickt */

@@ -133,6 +133,14 @@ export async function ladeSchritte(id, iso) {
   if (!d.ganzerTag) return { ...aus, schritte: mit(opferkarten(id, iso)) };
   return { ...aus, schritte: await ganzerTag(d, iso, opferkarten) };
 }
+/** Der Fahrplan mit dem eigenen Opfer: wahl = { opfer, art, frau, tor }, tag = der Tag des Opfers; alle = auch die Punkte, die entfallen */
+export async function ladeFahrplan(wahl, tag) {
+  const { opferkarten } = await import('../../kuenftig/opferkarten.js'),
+    { opferdienst } = await import('../../kuenftig/opfer.js'),
+    { planname } = await import('../../kuenftig/fahrplan.js'),
+    { dienst, alle } = opferdienst(planname(wahl), tag);
+  return { kapitel: dienst.KAPITEL, schritte: mit(opferkarten(planname(wahl), tag)), schluss: dienst.SCHLUSS, alle };
+}
 /** Das Tamid: Schritte mit eigenem Platz in diesem Haus (dienst.js), dazwischen die übrigen aus dem Tageslauf */
 async function tamid(iso, aus) {
   const { DIENSTBLICKE } = await import('../../kuenftig/dienstkarten.js'),

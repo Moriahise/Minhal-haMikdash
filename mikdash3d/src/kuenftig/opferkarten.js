@@ -1,10 +1,11 @@
 // Die Karten der Opfer und Feste im künftigen Haus. Die Texte sind die des Zweiten Tempels (daten/mitdienen.js); hier kommt dazu, wo der
 // Schritt nach Jecheskel geschieht, und was dort anders ist. Wird erst geladen, wenn man zu einem Opfer geht (oberflaechen/kuenftig/index.js).
 import { FOLGE, OPFER, kennung } from './opferliste.js';
-import { opferdienst, rueck } from './opfer.js';
+import { bodenFuer, opferdienst, rueck } from './opfer.js';
 import { DIENST, kapitelAm, schlussAm } from '../daten/mitdienen.js';
 import { GIPFEL } from './hebe.js';
-import { nachWelt } from './jecheskel.js';
+import { nachWelt, versperrt } from './jecheskel.js';
+import { findeWeg } from './weg.js';
 
 // ---------- Was hier anders heißt ----------
 const ERSATZ = [
@@ -85,6 +86,8 @@ const KLANG = {
   'saenger/ruf': ['magrefa', 1.2],
   'segen/ruf': ['magrefa', 1.2],
 };
+/** Beim Fahrplan hört man im Dunkeln das Wasser, sonst nur die Trompeten beim Pessach (Pessachim 5:5) */
+const planklang = (s) => (s.roh.dunkel ? ['wasser', 0.3, ...s.platz] : s.id === 'p-chazozrot' ? ['tekiot', 0.6, 182.4, 52.6, 16.5] : null); // prettier-ignore
 const MAGREFA = [-25, 12, 10.5];
 const satz = (t) => ((t = t.trim()), t[0].toUpperCase() + t.slice(1) + (/[.!?«]$/.test(t) ? '' : '.'));
 /** Woher ein Satz kommt: aus der Tora, aus Jecheskel, von Propheten, aus den Schriften, aus Mischna und Gemara oder von den Weisen danach */
@@ -118,8 +121,8 @@ export function opferkarten(id, tag = null) {
       letzter = n === schritte.length - 1;
     const annahme = anders.annahme ?? ersetze(roh.annahme);
     const punkte = [
-      [stufeVon(roh.quelle), roh.de ? `»${roh.de.replace(/^»|«$/g, '')}«` : frage || !roh.dabei ? roh.spruch : ersetze(roh.dabei), roh.quelle], // prettier-ignore
-      ...(letzter && SCHLUSS?.quelle ? [[stufeVon(SCHLUSS.quelle), `»${(SCHLUSS.de ?? SCHLUSS.he).replace(/^»|«$/g, '')}«`, SCHLUSS.quelle]] : []), // prettier-ignore
+      [stufeVon(roh.quelle), s.plan ? roh.text : roh.de ? `»${roh.de.replace(/^»|«$/g, '')}«` : frage || !roh.dabei ? roh.spruch : ersetze(roh.dabei), roh.quelle], // prettier-ignore
+      ...(letzter && SCHLUSS?.quelle && !s.plan ? [[stufeVon(SCHLUSS.quelle), `»${(SCHLUSS.de ?? SCHLUSS.he).replace(/^»|«$/g, '')}«`, SCHLUSS.quelle]] : []), // prettier-ignore
       ...(!n && BEI_JECHESKEL[id] ? [['vers', ...BEI_JECHESKEL[id]], EINWEIHUNG] : []),
       ...(annahme ? [['annahme', satz(annahme)]] : []),
     ];
@@ -131,7 +134,7 @@ export function opferkarten(id, tag = null) {
       unterzeile: `${name}${teil && kapitel.length > 1 ? ' · ' + teil.name : ''} · ${n + 1} von ${schritte.length}`,
       ...(!n && { kapitel: [name, dienst.titel] }),
       tipp: anders.text ?? ersetze(roh.text),
-      tat: roh.tat ?? 'Jetzt tun',
+      tat: roh.tat ?? (s.plan ? null : 'Jetzt tun'),
       dabei: ersetze(roh.dabei),
       frage: frage && { ...frage, falsch: ersetze(frage.falsch), text: ersetze(frage.text) },
       weiter: nachbar(schritte[n + 1]) ?? (danach && { id: kennung(danach), name: OPFER.find((o) => o.id === danach).name }), // prettier-ignore
@@ -149,17 +152,20 @@ export function opferkarten(id, tag = null) {
       nr: n,
       stunde: () => stunde(n),
       abend: roh.abend ?? ['beit-haschoewa', 'omer-schnitt'].includes(id),
+      // Der Fahrplan: Tag und Stunden, in denen der Punkt möglich ist, und warum er an diesem Ort geschieht
+      ...(s.plan && { plan: true, zeit: s.wann, hier: s.ort.hier, dunkel: roh.dunkel, waehlt: roh.waehlt, dauer: s.dauer }), // prettier-ignore
     };
     // Wo man steht, rechnet erst, wer hingeht: Jeder Schritt braucht dafür den ganzen Tag
     let ort = null;
     const rechne = () => (ort ??= ortskarte(s, schritte[n - 1]));
     Object.defineProperty(karte, 'punkte', { enumerable: true, get: () => [punkte[0], s.ort.hier, ...punkte.slice(1)] }); // prettier-ignore
     Object.defineProperty(karte, 'dienst', { enumerable: true, get: rechne });
-    const laut = KLANG[herkunft];
+    const laut = s.plan ? planklang(s) : KLANG[herkunft];
     if (laut) Object.defineProperty(karte, 'klang', { enumerable: true, get: () => [laut[0], laut[1], laut[2] ? rueck(s.ort, ...laut.slice(2)) : MAGREFA] }); // prettier-ignore
     return karte;
   });
   function ortskarte(s, vorher) {
+    if (s.plan) return plankarte(s, vorher);
     const [x, y, h] = s.steht,
       [a, b] = nachWelt(x, y),
       weit = vorher ? Math.hypot(x - vorher.steht[0], y - vorher.steht[1]) : Infinity;
@@ -172,4 +178,37 @@ export function opferkarten(id, tag = null) {
       sprung: weit > 9 || Math.abs(h - vorher.steht[2]) > 0.3,
     };
   }
+  /** Beim Fahrplan geht man von Platz zu Platz durch die Tore; weit weg oder zu anderer Stunde steht man gleich dort */
+  function plankarte(s, vorher) {
+    const [x, y, h] = s.steht,
+      [a, b] = nachWelt(x, y),
+      aus = { art: `opfer-${id}${tag ? '@' + tag : ''}`, nr: s.nr, fuss: { x: a, y: b, w: s.w, neigung: s.neigung, fest: GIPFEL + h } }, // prettier-ignore
+      von = vorher?.plaetze.at(-1)[1],
+      nah = von && !s.hof && !vorher.hof && s.wann.iso === vorher.wann.iso && s.wann.von === vorher.wann.von;
+    const zug = nah ? fussweg(von, s.steht) : s.hof && vorher?.hof && s.wann === vorher.wann ? [] : null;
+    return { ...aus, zug: zug ?? [], sprung: !zug };
+  }
+}
+/** Der Weg von a nach b auf dem Blatt des Hauses, in kurzen Stücken mit der Höhe des Bodens; null, wenn er weiter als hundert Ellen ist */
+export function fussweg(a, b) {
+  const weit = Math.hypot(a[0] - b[0], a[1] - b[1]);
+  if (weit < 1) return [];
+  if (weit > 100) return null;
+  const frei = (x, y) => !versperrt(x, y, 0.45),
+    weg = findeWeg(frei, a.slice(0, 2), b.slice(0, 2));
+  if (!weg || Math.hypot(weg.at(-1)[0] - b[0], weg.at(-1)[1] - b[1]) > 1.5) return null;
+  const aus = [];
+  let lang = 0,
+    [x0, y0] = a;
+  for (const [x, y] of [...weg, b]) {
+    const l = Math.hypot(x - x0, y - y0),
+      n = Math.ceil(l / 1.2);
+    for (let i = 1; i <= n; i++) {
+      const [u, v] = [x0 + ((x - x0) * i) / n, y0 + ((y - y0) * i) / n];
+      aus.push([...nachWelt(u, v), GIPFEL + bodenFuer(u, v)]);
+    }
+    lang += l;
+    [x0, y0] = [x, y];
+  }
+  return lang > 130 ? null : aus.slice(0, -1);
 }

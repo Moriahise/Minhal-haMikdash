@@ -197,10 +197,24 @@ Jecheskel nennt keine Mikwe. Die sechs Orte des Zweiten Tempels stehen darum als
 
 Aus den Hähnen des Kijor fließt Wasser; man heiligt daran Hände und Füße im Stehen (Joma 3:10; Sewachim 19b).
 
+## Fahrplan mit dem eigenen Opfer (Paket 8.9 b)
+
+Die Halachot und ihre Reihenfolge sind die des Zweiten Tempels. Anders sind die Orte (`src/kuenftig/fahrplan.js`):
+
+| Was                         | Im Modell                                                        | Quelle                       | Annahme                                                      |
+| --------------------------- | ---------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------ |
+| kommen und gehen            | durch das Nordtor herein, durch das Südtor hinaus, und umgekehrt | 46:9                         | Der Vers spricht von den Festen (Metzudat David); hier immer |
+| Grenze für Unreine          | vor dem äußeren Tor                                              | Kelim 1:8                    | Einen Soreg nennt Jecheskel nicht                            |
+| Ola, Chatat, Ascham         | an den Tischen in der Halle des inneren Nordtors                 | 40:39; Sewachim 5:3–5        | der Platz im Hof davor                                       |
+| Schelamim, Toda             | überall im inneren Hof, hier südöstlich des Altars               | Sewachim 5:6–8               |                                                              |
+| Kochen                      | in den Küchen an den Ecken des äußeren Hofs, ehe man hinausgeht  | 46:21–24                     |                                                              |
+| Pessach                     | Die Gruppen gehen gegenüber hinaus                               | Pessachim 5:5–10; 46:9       | dass der Vers auch für den 14. Nissan gilt                   |
+| Siegel, Tauben, Kästen, Bad | im äußeren Hof; das Bad im nordwestlichen Eckhof                 | Schekalim 5–6; Joma 3:3      | Jecheskel nennt keinen dieser Plätze                         |
+| Vorbereitung, Mahl, Nacht   | ein Hof in Jerusalem                                             | Sewachim 5:6–8; Devarim 16:7 | welcher Hof                                                  |
+
 ## Noch nicht gebaut
 
-Es fehlen: der Fahrplan zum Abhaken mit dem eigenen Opfer, die Lose im Tag des Kohen, Posten der Leviim zum Aussuchen und die
-gemeinsame Nachtwache (Pakete 8.9 b bis d). Außerhalb des Dienstes ist der Altar im Rundgang ohne Feuer, die Menora ohne Licht, der
+Es fehlen: die Lose im Tag des Kohen, Posten der Leviim zum Aussuchen und die gemeinsame Nachtwache (Pakete 8.9 c und d). Außerhalb des Dienstes ist der Altar im Rundgang ohne Feuer, die Menora ohne Licht, der
 Tisch ohne Brote. Zwischen Ulam und Altar geht zu Fuß niemand (Kelim 1:9); der Rundgang folgt dort der Schau des Propheten und sagt das
 dazu.
 Der Zweite Tempel nach Middot bleibt mit allen Rollen unverändert.

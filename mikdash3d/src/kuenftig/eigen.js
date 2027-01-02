@@ -29,8 +29,11 @@ const P = (x, y) => nachHaus(x, y);
 const STALL = P(150, -16620), // ebener Boden am Hauptweg, gleich nördlich der Stadt
   TEICH = P(HAUS.x + 40, VERSATZ.weg.y + 1708),
   CHULDA = P(HAUS.x + 40, HAUS.y + HEILIG / 2);
-const KOCHHOF = ECKHOEFE.find((e) => e.x0 > 0 && e.y0 > 0);
-export const ORTE = { STALL, TEICH, CHULDA, KOCHHOF };
+const KOCHHOF = ECKHOEFE.find((e) => e.x0 > 0 && e.y0 > 0),
+  TADI = P(HAUS.x, HAUS.y - HEILIG / 2);
+/** Gegessen wird in der Stadt, innerhalb der Mauern (Sewachim 5:7): auf dem freien Platz vor einer Synagoge */
+const PLATZ = P(IN_JERUSALEM[0] + 78, IN_JERUSALEM[1] + 20);
+export const ORTE = { STALL, TEICH, CHULDA, TADI, KOCHHOF, PLATZ };
 
 // ---------- Wer dabei ist ----------
 /** Der Mann des Berges mit zwei Fackelträgern; k = 0 weit weg … 1 vor dem Posten */
@@ -335,7 +338,7 @@ function lager(B, t) {
 
 // ---------- Der Pilger ----------
 /** Was vor dem Tor bleibt: erst der Stab, dann die Schuhe, dann der Gürtel; hand = [x, y] hält den Stab noch jemand */
-function abgelegt(B, x, y, n, hand) {
+export function abgelegt(B, x, y, n, hand) {
   const h = B.grund(x, y),
     { m } = B;
   if (hand) m.beam([hand[0], h, hand[1]], [hand[0], h + 3.6, hand[1]], 0.06, '#7d5a36', 7);
@@ -394,9 +397,7 @@ function mahl(B, [x, y]) {
   B.flamme(x + 5.4, y - 3.6, h + 2.6, 0.35, 0.6, 1);
   for (const q of [-5.4, 5.4]) m.beam([x + q, h, y - 3.6], [x + q, h + 2.6, y - 3.6], 0.08, '#745637', 7);
 }
-/** Gegessen wird in der Stadt, innerhalb der Mauern (Sewachim 5:7): auf dem freien Platz vor einer Synagoge */
-const PLATZ = P(IN_JERUSALEM[0] + 78, IN_JERUSALEM[1] + 20),
-  MAHL = [0, 0];
+const MAHL = [0, 0];
 const WEGMITTE = P(VERSATZ.weg.x + 190, 0)[0]; // die Mitte des Stufenwegs
 // prettier-ignore
 const WEG = [
@@ -584,6 +585,9 @@ const WEG = [
     },
   },
 ];
+
+/** Zwei Szenen dieses Weges, die auch der Fahrplan zeigt (fahrplan.js): der Tisch mit den Siegeln und das Haus der Köche */
+export const SZENEN = Object.fromEntries(['siegel', 'kochen'].map((id) => [id, WEG.find((s) => s.id === id)]));
 
 // ---------- Die Dienste ----------
 export const EIGENE = {

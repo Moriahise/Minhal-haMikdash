@@ -12,7 +12,7 @@ import { mitZugang, zugangsregel } from '../zugang.js';
 export const ICH = 'ich';
 const NORD = Math.PI,
   WEST = -Math.PI / 2;
-const zu = (x, y, zx, zy, neige = 0) => [x, y, Math.atan2(zx - x, zy - y), neige];
+export const zu = (x, y, zx, zy, neige = 0) => [x, y, Math.atan2(zx - x, zy - y), neige];
 
 /** Wo das Tier steht und geschlachtet wird: Kodschei Kodaschim am Ring im Norden, die anderen überall (Sewachim 5) */
 export const RING = [160.5, 43.5],
