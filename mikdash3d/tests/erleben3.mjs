@@ -345,10 +345,15 @@ TEILE.fahrplan = () =>
 TEILE.zusehen = () =>
   seite({ viewport: { width: 480, height: 300 }, reducedMotion: 'no-preference' }, async (s, h) => {
     await s.evaluate(() => document.querySelector('.e3-bild').probe.beginneFahrplan({ opfer: 'ola', art: 'sheep', tor: 'nord', bei: 'zerika' })); // prettier-ignore
-    const phase = (p) => s.waitForFunction((p) => document.querySelector('.e3-bild').probe.rolle()?.phase === p, p);
+    // Die Handlung dauert zwanzig Sekunden; ohne Grafikkarte zählt jedes Bild höchstens eine Viertelsekunde davon
+    const phase = (p) => s.waitForFunction((p) => document.querySelector('.e3-bild').probe.rolle()?.phase === p, p, { timeout: 180000 }), // prettier-ignore
+      sekunde = () => s.evaluate(() => document.querySelector('.e3-bild').probe.szene.dienst.dienst.z.s);
     await phase('tut');
     const erst = await h.geher();
     pruefe('was der Kohen tut, beginnt von selbst, sobald man da ist', true);
+    const s0 = await sekunde();
+    await s.waitForFunction((s0) => document.querySelector('.e3-bild').probe.szene.dienst.dienst.z.s > s0 + 1, s0);
+    pruefe('und läuft weiter', true);
     await phase('getan');
     const dann = await h.geher();
     pruefe('der Blick folgt von der einen Ecke zur anderen', Math.hypot(erst.x - dann.x, erst.y - dann.y) > 30, [erst, dann]); // prettier-ignore
