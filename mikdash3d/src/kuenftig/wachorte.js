@@ -198,12 +198,12 @@ const KAMMERSPERREN = [
 const treppe = (y) => HOCH.innen - 0.5 * (-56 - y);
 const aufTreppe = (x, y) => y > -64 && abs(x - KM) < 2;
 /** Höhe unter den Füßen; null = hier steht dieser Kohen nicht */
-function kohenhoehe(x, y) {
+export function kohenhoehe(x, y) {
   if (y < -54.4) return aufTreppe(x, y) ? Math.min(HOCH.innen, treppe(y)) : HOCH.aussen;
   return hoeheBei(x, y);
 }
 /** Kammer, Platz der zwanzig Ellen, innerer Hof und Altar; die Tore sind in der Nacht geschlossen */
-function kohenfrei(x, y) {
+export function kohenfrei(x, y) {
   if (y < -54.4) {
     if (y > -56.1 || aufTreppe(x, y)) return abs(x - KM) < 1.6 - (y > -56.1 ? 0.3 : 0) + (y < -56.1 ? 0.3 : 0);
     if (!imRecht(x, y, [R.x0, R.x1, R.y0, R.y1], -LUFT)) return false;

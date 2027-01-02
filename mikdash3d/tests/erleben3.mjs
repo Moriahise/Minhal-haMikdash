@@ -1,6 +1,6 @@
 // Prüft »Erleben« im dritten Tempel (src/oberflaechen/erleben3): dass jede Rolle Schritte hat und man bei jedem Schritt zu dem
 // hinsieht, was man tut; die sechs Mikwen mit ihren Plätzen, Wegen und Zeiten; Menü, Kasten, Zoom und Gehen auf Telefon und PC.
-// Aufruf: npm run dev in einem Fenster, dann: node tests/erleben3.mjs; NUR=rechnen|kern|mikwen|quer|telefon|fahrplan|zusehen|pc|nachtwache|lose|schritte für einen Teil
+// Aufruf: npm run dev in einem Fenster, dann: node tests/erleben3.mjs; NUR=rechnen|tagrechnen|kern|mikwen|quer|telefon|fahrplan|zusehen|pc|nachtwache|lose|folgen|schritte für einen Teil
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -216,6 +216,108 @@ TEILE.kern = async () => {
     const w = wache('levi', posten, 'morgen', 500);
     pruefe(`Wache »${W.POSTEN[posten].name}«: Er kommt, man grüßt, der Morgen graut`, !w.zuLang && w.lagen.includes('vor-dir') && !w.andere.length, [w.lagen, w.andere]); // prettier-ignore
   }
+};
+
+/** Der Dienst, der von selbst läuft: ein ganzes Jahr, jeder Dienst mit Platz und Worten, jeder Mensch im Hof statt in der Mauer */
+TEILE.tagrechnen = async () => {
+  globalThis.localStorage ??= { getItem: () => null, setItem() {} };
+  const Q = new URL('../src/', import.meta.url),
+    lade = (datei) => import(new URL(datei, Q)),
+    F = await lade('oberflaechen/erleben3/tagesfolge.js'),
+    K = await lade('kuenftig/tagkarte.js'),
+    N = await lade('kuenftig/tagwache.js'),
+    { POSTEN } = await lade('kuenftig/wachorte.js'),
+    { schedule } = await lade('simulation/tagesablauf.js'),
+    { floetentag, tagesplan } = await lade('simulation/kalender.js'),
+    { baueTageslauf } = await lade('mikdash/tageslauf.js'),
+    { standhoehe } = await lade('mikdash/masse.js'),
+    { setzeLernend } = await lade('kuenftig/jecheskel.js');
+  setzeLernend(true); // wie in der Oberfläche: Man sieht den Dienst als Lernender auch von innen
+  const ohne = new Set(),
+    titel = new Set();
+  let floeten = 0;
+  for (let i = 0; i < 384; i++) {
+    const iso = new Date(Date.UTC(2026, 8, 12 + i)).toISOString().slice(0, 10);
+    if (iso < '2027-09-12') floeten += floetentag(tagesplan(iso));
+    for (const e of schedule(tagesplan(iso))) {
+      titel.add(e.title);
+      if (!F.folgeVon(e)) ohne.add(e.title);
+    }
+  }
+  pruefe(`ein Jahr lang hat jeder Dienst seinen Platz (${titel.size} verschiedene)`, titel.size > 50 && !ohne.size, [
+    ...ohne,
+  ]);
+  pruefe('zwölf Tage im Jahr spielt die Flöte (Arachin 2:3)', floeten === 12, floeten);
+  const unbenutzt = F.ALLE_FOLGEN.filter((f) => ![...titel].some((t) => F.folgeVon({ title: t }) === f)).map((f) => String(f.muster)); // prettier-ignore
+  pruefe('kein Eintrag ist überflüssig', !unbenutzt.length, unbenutzt);
+  const krumm = [],
+    versperrt = [];
+  for (const { muster, phasen, ende } of F.ALLE_FOLGEN)
+    for (const [i, p] of phasen.entries()) {
+      if (!p.text || !p.quelle || (i ? !(p.ab > phasen[i - 1].ab) : p.ab !== 0) || p.ab >= ende) krumm.push([String(muster), i]); // prettier-ignore
+      if (p.platz.mit) continue;
+      if (Math.abs(p.platz.neigung) > 0.7 || !K.frei(p.platz.x, p.platz.y))
+        versperrt.push([String(muster), i, p.platz]);
+    }
+  pruefe('jeder Abschnitt hat Text, Quelle und seine Zeit', !krumm.length, krumm);
+  pruefe('man steht dabei auf freiem Boden und sieht geradeaus', !versperrt.length, versperrt);
+
+  // Alle, die dienen: an zwölf Zeitpunkten des Tages, an Werktag, Schabbat und Festen
+  const nichts = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : nichts), apply: () => nichts }); // prettier-ignore
+  let zahl = 0;
+  const inMauer = [],
+    verborgen = [];
+  for (const iso of ['2027-01-04', '2027-01-02', '2026-09-21', '2026-09-27', '2027-04-21', '2027-06-11']) {
+    const liste = schedule(tagesplan(iso));
+    for (const e of liste)
+      for (const sek of [30, 110, 400]) {
+        const h = e.h + sek / 3600,
+          merke = (wer, x, y, z, tier, role, bewegt) => {
+            if ((wer >= 3300 && wer < 3340 && !tier) || (z > 22 && y < 9)) return;
+            const p = K.ortVon({ x, y, tier, volk: !tier && K.istVolk(role), steht: !bewegt, id: wer });
+            if (!p) return;
+            zahl++;
+            if (!Number.isFinite(p[0] + p[1])) verborgen.push([iso, e.title, wer]);
+            else if (!K.frei(...p) && !(Math.abs(p[0]) < 15 && Math.abs(p[1]) < 15)) inMauer.push([iso, e.title, sek, role ?? 'Tier', wer, p.map(Math.round)]); // prettier-ignore
+          };
+        K.setzeOrdnung(K.ordnungUm(liste, h));
+        baueTageslauf(
+          {
+            m: nichts,
+            steh: (id, x, y, o = {}) => merke(id, x, y, o.z ?? standhoehe(x, y), false, o.role ?? 'priest', o.bewegt),
+            tier: (was, id, x, y, d, geht, z) => merke(200 + id, x, y, z ?? standhoehe(x, y), true, null, geht),
+            instrumente: Array(12).fill('kinnor'),
+            chalil: false,
+            feier: false,
+            kammern: 'mischna',
+          },
+          { iso, h, speed: 86400 },
+          liste,
+        );
+      }
+  }
+  K.setzeOrdnung();
+  pruefe(`von ${zahl} Dienenden steht kaum einer in einer Mauer`, zahl > 9000 && inMauer.length < zahl * 0.03 && !verborgen.length, [inMauer.length, inMauer.slice(0, 12), verborgen.slice(0, 5)]); // prettier-ignore
+
+  setzeLernend(false);
+
+  // Die Runde des Isch: an allen Posten vorbei, ohne Sprung, nur in der Nacht
+  const wege = N.alleWege(),
+    bei = new Set(),
+    runde = N.ganzeRunde();
+  let vor = null,
+    sprung = 0;
+  for (let s = 0; s < runde; s += 0.5) {
+    const p = N.aufRunde(s, wege);
+    if (p.bei != null) bei.add(p.bei);
+    if (vor) sprung = Math.max(sprung, Math.hypot(p.x - vor.x, p.y - vor.y));
+    vor = p;
+  }
+  pruefe('der Isch kommt auf seiner Runde an allen einundzwanzig Posten vorbei, ohne Sprung', bei.size === POSTEN.length && sprung < 2, [bei.size, sprung]); // prettier-ignore
+  pruefe('er geht nur in der Nacht', N.woIsch('2027-01-04', 12 * 3600) === null && !!N.woIsch('2027-01-04', 2 * 3600));
+  const schabbat = N.wachen({ iso: '2027-01-02', ruhe: true }, 2 * 3600),
+    werktag = N.wachen({ iso: '2027-01-04', ruhe: false }, 2 * 3600);
+  pruefe('am Schabbat trägt niemand eine Fackel, dafür brennen die Lampen vom Vorabend', !schabbat.fackeln.length && schabbat.lampen.length > 0 && werktag.fackeln.length === 2, [schabbat.fackeln.length, schabbat.lampen.length, werktag.fackeln.length]); // prettier-ignore
 };
 
 // ---------- Im Browser ----------
@@ -592,6 +694,93 @@ TEILE.lose = () =>
     await h.waehle('Pajis 2 · Los der Dienste');
     await s.waitForFunction(() => document.querySelector('.e3-bild').probe.rolle()?.rolle === 'kohen');
     pruefe('das zweite Los in der Tagesliste führt zum zweiten Los', (await h.rolle()).nr === 2, await h.rolle());
+  });
+
+/** »Dienst folgen«: Der Tag läuft von selbst, und man steht immer dort, wo gedient wird */
+TEILE.folgen = () =>
+  seite(TELEFON, async (s, h) => {
+    const probe = (tu, mehr) => s.evaluate(([f, mehr]) => new Function('probe', 'mehr', `return (${f})(probe, mehr)`)(document.querySelector('.e3-bild').probe, mehr), [String(tu), mehr]), // prettier-ignore
+      uhr = (iso, titel, sek = 0) =>
+        s.evaluate(
+          async ([iso, titel, sek]) => {
+            const E = await import('/src/simulation/engine.js');
+            if (E.sim.iso !== iso) E.setDay(iso, 6);
+            const e = E.events.find((q) => new RegExp(titel).test(q.title));
+            E.sim.h = e.h + sek / 3600;
+            E.sim.speed = 86400;
+          },
+          [iso, titel, sek],
+        ),
+      titel = () => s.locator('.er-fp-titel').innerText(),
+      wache = () => s.locator('.e3-wache').innerText(),
+      wo = () => probe((p) => ({ ...p.begleiter()?.lage, x: p.szene.geher.x, y: p.szene.geher.y }));
+    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.szene.tagbild);
+    await uhr('2027-01-04', '^Shechitat HaTamid', 5);
+    await s.getByRole('button', { name: /^Dienst:/ }).click();
+    await h.waehle('Dienst folgen');
+    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.begleiter()?.lage.steht);
+    await s.keyboard.press('Escape');
+    pruefe('der Kasten nennt den Dienst und wer ihn tut', /Schechitat/.test(await titel()) && /^Wache .+ Vaterhaus \d/.test(await wache()), [await titel(), await wache()]); // prettier-ignore
+    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.szene.tagbild.gezaehlt().figuren > 20);
+    pruefe('ringsum wird gedient', true);
+    const ring = await wo();
+    await uhr('2027-01-04', '^Shechitat HaTamid', 45);
+    await s.waitForFunction(() => /\|1$/.test(document.querySelector('.e3-bild').probe.begleiter().lage.steht));
+    const ecke = await wo();
+    pruefe('beim Blut steht man an der Ecke des Altars', Math.hypot(ecke.x - ring.x, ecke.y - ring.y) > 15 && /nordöstliche Ecke/.test(await h.text()), [ring, ecke]); // prettier-ignore
+    await h.druecke(s.getByRole('button', { name: 'Zum nächsten Dienst' }));
+    await s.waitForFunction(() => /Menora/.test(document.querySelector('.er-fp-titel').textContent));
+    pruefe('ein Knopf führt zum nächsten Dienst', true);
+    // Ist ein Dienst getan, beginnt von selbst der nächste
+    await uhr('2027-01-04', 'Shir shel Yom', 440);
+    await s.waitForFunction(() => /Jachid/.test(document.querySelector('.er-fp-titel').textContent), null, {
+      timeout: 30000,
+    });
+    pruefe('ist ein Dienst getan, kommt von selbst der nächste', true);
+    // Selbst losgehen und zurückkehren
+    await probe((p) => void (p.szene.geher.x += 4));
+    await h.druecke(s.getByRole('button', { name: 'Zurück zum Dienst' }));
+    await s.waitForFunction(() => !document.querySelector('.e3-bild').probe.begleiter().lage.frei);
+    pruefe('wer losgeht, findet zum Dienst zurück', true);
+    // Mittun und danach weiter zusehen
+    await uhr('2027-01-04', '^Shechitat HaTamid', 5);
+    await h.druecke(s.getByRole('button', { name: 'Selbst mittun' }));
+    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.rolle());
+    pruefe('»Selbst mittun« führt in die Rolle dieses Dienstes', (await h.rolle()).id === 'tamid', await h.rolle());
+    await s.getByRole('button', { name: /^Ort:/ }).click();
+    await h.waehle('Dienst beenden');
+    await s.waitForFunction(() => !document.querySelector('.e3-bild').probe.rolle() && document.querySelector('.e3-bild').probe.begleiter()); // prettier-ignore
+    pruefe('nach der Rolle folgt man wieder dem Dienst', true);
+    await s.keyboard.press('Escape');
+    // Schabbat: Die Wachen wechseln
+    await uhr('2027-01-02', '^Shechitat HaTamid', 5);
+    await s.waitForFunction(() => /löst .+ ab/.test(document.querySelector('.e3-wache').textContent));
+    await uhr('2027-01-02', '^Tamid · Nachmittag', 5);
+    await s.waitForFunction(() => /abgelöst/.test(document.querySelector('.e3-wache').textContent));
+    pruefe('am Schabbat löst die kommende Wache die scheidende ab', true);
+    // Nachts geht man mit dem Isch
+    await uhr('2027-01-04', '^Nachtwache', 7200);
+    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.begleiter().lage.mit && document.querySelector('.e3-bild').probe.szene.tagbild.an); // prettier-ignore
+    await s.waitForTimeout(1500);
+    const naechtens = await s.evaluate(async () => {
+      const { sim } = await import('/src/simulation/engine.js'),
+        { woIsch } = await import('/src/kuenftig/tagwache.js'),
+        { nachHaus } = await import('/src/kuenftig/jecheskel.js'),
+        { szene } = document.querySelector('.e3-bild').probe,
+        p = woIsch(sim.iso, sim.h * 3600),
+        [x, y] = nachHaus(szene.geher.x, szene.geher.y);
+      return Math.hypot(p.x - x, p.y - y);
+    });
+    pruefe('nachts geht man wenige Schritte hinter dem Isch Har HaBajit', naechtens < 30, naechtens);
+    await h.druecke(s.locator('.er-fp-kopf'));
+    const ordnung = await s.getByRole('dialog').filter({ hasText: 'Ordnung des Tages' }).innerText();
+    pruefe('ein Tipp auf den Kopf zeigt die ganze Ordnung des Tages', /Schechitat/.test(ordnung) && /Wache/.test(ordnung) && /Psalm/.test(ordnung), ordnung.slice(0, 200)); // prettier-ignore
+    await s.keyboard.press('Escape');
+    // Die wirkliche Stunde
+    await s.getByRole('button', { name: /^Dienst:/ }).click();
+    await h.waehle('Jetzt in Jerusalem');
+    await s.waitForFunction(async () => (await import('/src/simulation/zeit.js')).mitlaufend());
+    pruefe('»Jetzt in Jerusalem« folgt der wirklichen Uhr', !!(await wo()).steht, await wo());
   });
 
 /** Mit Bewegung: Wie klingen die eigenen Schritte? */

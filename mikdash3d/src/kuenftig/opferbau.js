@@ -37,8 +37,8 @@ const { PI, sin, cos, atan2, min, max, hypot, abs } = Math,
   LAGE = 0.72, // so hoch ist eine Lage Holz: Was im Feuer liegt, liegt im Tageslauf auf vier solchen
   VIELE = 260;
 /** Im Tageslauf gibt es die Figuren nur als Aufträge: Gezeichnet werden sie hier, an ihrem neuen Ort */
-const NUR_AUFTRAG = { figuren: { modelle: new Proxy({}, { get: () => true }), hole() {} } };
-const TIERE = {
+export const NUR_AUFTRAG = { figuren: { modelle: new Proxy({}, { get: () => true }), hole() {} } };
+export const TIERE = {
   cattle: ['rind', '#9a7650'],
   goat: ['ziege', '#7d6a52'],
   ram: ['widder', '#e6dcc6'],
@@ -47,7 +47,7 @@ const TIERE = {
 };
 /** Bei diesen Schritten des Pessach steht die Gruppe im Hof, und seine Tore sind geschlossen */
 const TOREZU = { 'pessach-reihe': (nr) => nr >= 1 && nr <= 7, 'pessach-jisrael': (nr) => nr >= 1 && nr <= 4 };
-const INSTRUMENTE = ['kinor', 'kinor', 'nevel', 'kinor', 'kinor', 'nevel', 'kinor', 'kinor', 'kinor', 'nevel', 'kinor', 'kinor']; // prettier-ignore
+export const INSTRUMENTE = ['kinor', 'kinor', 'nevel', 'kinor', 'kinor', 'nevel', 'kinor', 'kinor', 'kinor', 'nevel', 'kinor', 'kinor']; // prettier-ignore
 
 export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
   const gruppe = new THREE.Group(),
@@ -91,20 +91,7 @@ export async function baueOpfer({ maler, welt, ursprung, ruhig = false }, art) {
   /** Der Altar mit seinem Feuer, die Tische westlich der Rampe, der Ulam und im äußeren Hof die Leuchter */
   function baueFestes() {
     const m = new Mesh3D();
-    holzstoss(m, MAARACHA.gross, 4, LAGE);
-    holzstoss(m, MAARACHA.klein, 2, LAGE);
-    tisch(m, -13.5, 31.5, hi, 4, 2, 2, FARBE.marmor, MARMOR);
-    tisch(m, -13.5, 36.5, hi, 4, 2, 2, FARBE.silber, SILBER);
-    tisch(m, -61, -5, hu, 3, 1.6, 2, FARBE.marmor, MARMOR);
-    tisch(m, -61, 8, hu, 3, 1.6, 2, FARBE.gold, GOLDM);
-    // Zwei silberne Schalen am südwestlichen Horn, westlich das Wasser, östlich der Wein (Sukka 4:9)
-    for (const { x, y } of [SCHALEN.wasser, SCHALEN.wein]) {
-      const [a, b, h] = [x - 149, y - 76.5, oben];
-      m.cylinder(a, b, h, 0.16, 0.12, FARBE.silber, 14, 0.12, SILBER);
-      m.cylinder(a, b, h + 0.12, 0.14, 0.24, FARBE.silber, 18, 0.31, SILBER);
-      m.ellipsoid(a, b, h + 0.345, 0.25, 0.25, 0.012, '#6f7478', 14, 3);
-      m.box(a - 0.05, b + 0.26, h + 0.1, 0.1, 0.12, 0.07, FARBE.silber, SILBER);
-    }
+    altardinge(m);
     if (O.id === 'beit-haschoewa') for (const p of LEUCHTER) leuchter(m, p, O.schritte[0].ort);
     fest.setze(m.finish().vertices.slice(0, m.count * 10));
     acker.visible = O.id === 'omer-schnitt';
@@ -543,7 +530,24 @@ function brennen(id, { phase, s }) {
     return phase === 'da' ? [] : alle.slice(0, phase === 'getan' ? 7 : min(7, Math.ceil(s / 2.8)));
   return id === 'hinausgehen-abend' ? alle : [0];
 }
-function tisch(m, x, y, z, w, t, h, farbe, stoff) {
+/** Der Altar mit seinem Feuerholz, die Tische westlich der Rampe und im Ulam, die Schalen für Wasser und Wein */
+export function altardinge(m) {
+  holzstoss(m, MAARACHA.gross, 4, LAGE);
+  holzstoss(m, MAARACHA.klein, 2, LAGE);
+  tisch(m, -13.5, 31.5, hi, 4, 2, 2, FARBE.marmor, MARMOR);
+  tisch(m, -13.5, 36.5, hi, 4, 2, 2, FARBE.silber, SILBER);
+  tisch(m, -61, -5, hu, 3, 1.6, 2, FARBE.marmor, MARMOR);
+  tisch(m, -61, 8, hu, 3, 1.6, 2, FARBE.gold, GOLDM);
+  // Zwei silberne Schalen am südwestlichen Horn, westlich das Wasser, östlich der Wein (Sukka 4:9)
+  for (const { x, y } of [SCHALEN.wasser, SCHALEN.wein]) {
+    const [a, b, h] = [x - 149, y - 76.5, oben];
+    m.cylinder(a, b, h, 0.16, 0.12, FARBE.silber, 14, 0.12, SILBER);
+    m.cylinder(a, b, h + 0.12, 0.14, 0.24, FARBE.silber, 18, 0.31, SILBER);
+    m.ellipsoid(a, b, h + 0.345, 0.25, 0.25, 0.012, '#6f7478', 14, 3);
+    m.box(a - 0.05, b + 0.26, h + 0.1, 0.1, 0.12, 0.07, FARBE.silber, SILBER);
+  }
+}
+export function tisch(m, x, y, z, w, t, h, farbe, stoff) {
   m.box(x, y, z + h - 0.3, w, t, 0.3, farbe, stoff);
   for (const a of [0.15, w - 0.45]) for (const b of [0.15, t - 0.45]) m.box(x + a, y + b, z, 0.3, 0.3, h - 0.3, farbe, stoff); // prettier-ignore
 }

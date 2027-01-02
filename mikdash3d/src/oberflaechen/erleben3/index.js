@@ -35,18 +35,21 @@ import { STUFE as GEWISS } from '../../kuenftig/karten.js';
 import { wechsle } from '../rahmen.js';
 import { schliesseTafel } from '../verwaltung/tafel.js';
 import { ALLE, ladeFahrplan, ladeSchritte, naechster, rolleZu } from './dienste.js';
+import { erzeugeBegleiter } from './begleiter.js';
 import { erzeugeGehen } from './gehen.js';
 import { KAMMERLISTE, ORTE, bezirk, stufe as heilig } from './orte.js';
 import { erzeugeSpiel, gemerkt } from './spiel.js';
 import { GRUPPEN, POSTEN } from '../../kuenftig/wachorte.js';
 import { LOSE } from '../../dienste/vier-lose.js';
 import { erzeugeFahrplanmenue } from '../erleben/fahrplanmenue.js';
+import { woIsch } from '../../kuenftig/tagwache.js';
 
 const TAKT = 250;
 const WIPPEN = 'minhal_3d_wippen',
   GERAEUSCHE = 'minhal_3d_geraeusche',
   KARTE = 'minhal_3d_drittes_karte',
-  PLATZ = 'minhal_3d_drittes_platz';
+  PLATZ = 'minhal_3d_drittes_platz',
+  PAUSEN = 'minhal_3d_drittes_pausen';
 const RUHIG = matchMedia('(prefers-reduced-motion: reduce)'),
   GROB = matchMedia('(pointer: coarse)'),
   HOCHKANT = matchMedia('(max-width: 700px) and (orientation: portrait)'),
@@ -72,6 +75,8 @@ let T = null, // alles, was start() angelegt hat
   ton = null,
   gang = null,
   auftrag = 0,
+  begleiter = null, // »Dienst folgen«: Der Tag läuft, und man steht, wo gedient wird (begleiter.js)
+  danachFolgen = false, // man ging aus »Dienst folgen« in eine Rolle und kommt danach dorthin zurück
   folgen = false, // nach dem Ende einer Rolle beginnt von selbst der nächste Dienst des Tages
   rolleUhr = null, // { iso, h }: so stand die Uhr der Rolle zuletzt
   abends = null, // in einer Rolle: Abend oder Tag, wie es zum Schritt gehört; sonst null
@@ -264,7 +269,7 @@ async function beginneRolle(
     stelle: stelleSchritt,
     klinge,
     ort: zeigeOrtsgrund,
-    beende: () => beendeRolle(),
+    beende: () => schliesseRolle(),
     plan: folge.plan,
   });
   szene.stand.weite = folge.plan ? 1.16 : 1; // Die Plätze des Fahrplans sind für den Blickwinkel des Zweiten Tempels gewählt
@@ -361,7 +366,7 @@ async function beginneKern(rolle, nr = 0) {
       klang: (name, wo, tempo) => hoert() && ton?.einmal(name, { ...klangort(wo), ...(tempo && { tempo }) }),
       quelle: (id, was) => ton?.quelle(`kern-${id}`, was && { art: was.art, ...klangort(was.ort) }),
       versperrt: keinWeg,
-      beende: () => beendeRolle(),
+      beende: () => schliesseRolle(),
     });
   } catch (e) {
     console.error('Rolle laden', rolle, e);
@@ -417,7 +422,15 @@ function zeigeOrtsgrund([art, text, stelle]) {
   if (!spiel) return;
   zeigeStufe({ name: GEWISS[art] ?? 'Ort', he: '', regel: text, stelle: stelle ?? '' });
 }
+/** Wer aus »Dienst folgen« in eine Rolle ging, folgt nach ihrem Ende weiter */
+function schliesseRolle() {
+  const weiter = danachFolgen;
+  beendeRolle();
+  if (weiter) beginneFolgen();
+}
 function beendeRolle() {
+  beendeFolgen();
+  danachFolgen = false;
   if (!spiel) return;
   clearTimeout(klang);
   const alt = spiel;
@@ -475,6 +488,68 @@ function wahlDienst(id) {
   ];
 }
 
+// ---------- Der Tag, der von selbst läuft ----------
+const pausenweg = () => lies(PAUSEN) !== 'nein';
+function beendeFolgen() {
+  begleiter?.entferne();
+  begleiter = null;
+}
+/** jetzt: Die Uhr geht auf die Stunde in Jerusalem und läuft mit ihr mit; i = Dienst der Tagesliste */
+function beginneFolgen({ jetzt = false, i = null } = {}) {
+  auftrag++;
+  folgen = false;
+  beendeRolle();
+  if (jetzt) jetztInJerusalem();
+  else if (i != null) stelleStunde(events[i].h);
+  if (sim.speed < NACH_UHR) sim.speed = ECHTZEIT;
+  if (!sim.running) sim.running = true;
+  refresh(true);
+  save();
+  T.warten.hidden = true;
+  T.tafel.classList.remove('er-da');
+  begleiter = erzeugeBegleiter({
+    eltern: T.el,
+    szene,
+    ruhig: RUHIG.matches,
+    woIsch: () => woIsch(sim.iso, sim.h * 3600),
+    springe(n) {
+      if (events[n]) stelleStunde(events[n].h);
+      else {
+        // Nach der Nacht beginnt der nächste Tag dort, wo die Ersten zum Los aufstehen
+        setDay(addDays(sim.iso, 1), 0);
+        stelleStunde((events[1] ?? events[0]).h);
+      }
+      lichte();
+      begleiter?.zeige();
+    },
+    vor: (sek) => (stelleStunde(Math.min(23.999, sim.h + sek / 3600)), lichte()),
+    ruhe: () => !!ohneFeuer(),
+    rolle: (e) => (losVon(e) ? 'Lose' : (ALLE.get(rolleZu(e, sim.iso))?.name ?? null)),
+    mittun: (n) => (zeigeDienst(n), (danachFolgen = true)),
+    ueberspringt: pausenweg,
+    beende: () => (beendeFolgen(), zeige()),
+  });
+  lichte();
+  zeige();
+}
+/** Trompeten, Magrefa und Schofar des laufenden Tages, jeder Ruf einmal und von dort, wo geblasen wird */
+const erklungen = new Set();
+let klangtag = '';
+function hoereTag() {
+  const bild = szene.tagbild;
+  if (!bild?.an || spiel || !hoert() || !sim.running || sim.speed < NACH_UHR) return;
+  if (klangtag !== sim.iso) (erklungen.clear(), (klangtag = sim.iso));
+  for (const k of bild.klaenge()) {
+    ton.halteBereit(k.art);
+    if (k.x == null) continue;
+    const id = `${k.art} ${Math.round(k.beginn)}`;
+    // Gleich nach einem Sprung der Uhr ist der Klang noch nicht gerechnet: Dann kommt er einen Atemzug später
+    if (!(k.seit >= 0 && k.seit < 5) || erklungen.has(id) || !ton.liegtBereit(k.art)) continue;
+    erklungen.add(id);
+    ton.einmal(k.art, { ...klangort([k.x, k.y, k.h]), ...(k.laut && { laut: k.laut }) });
+  }
+}
+
 // ---------- Der Tag ----------
 const laufend = () => events[activeIndex()];
 /** Wird in diesem Dienst gelost? Dann lost man mit; nur »Dienst für Dienst« zeigt weiter den Dienst am Altar */
@@ -488,9 +563,7 @@ function zeigeDienst(i, selbst = false) {
   const id = rolleZu(e, sim.iso);
   stelleStunde(e.h);
   if (id) return void beginneRolle(id, { selbst, ab: id === 'tamid' ? (s) => s.findLastIndex((q) => q.stunde != null && q.stunde <= e.h * 3600 + 1) : null }); // prettier-ignore
-  stelle(ORTE.find((o) => o.id === (/Nacht|Tore/.test(e.title) ? 'hof-nord' : 'jisrael')).ort);
-  lichte();
-  toast(`${dienstname(e)}: Zum Mittun gibt es diesen Dienst hier noch nicht. Du stehst im Hof.`);
+  beginneFolgen({ i });
 }
 function zeigeTag(iso, name) {
   beendeRolle();
@@ -519,7 +592,7 @@ const DIENSTE = {
   unterzeile: (e) => {
     const id = rolleZu(e, sim.iso);
     if (losVon(e)) return 'mittun: Kohen · Lose am Morgen';
-    return id ? `mittun: ${ALLE.get(id).name}` : 'im Hof stehen';
+    return id ? `mittun: ${ALLE.get(id).name}` : 'zusehen';
   },
   dazu: () => [
     {
@@ -533,8 +606,31 @@ const DIENSTE = {
   ],
   vonSelbst: () => [
     {
-      text: 'Dienst für Dienst',
-      unterzeile: 'Der Tag läuft von selbst; nur an Fragen wartet er auf dich',
+      text: 'Jetzt in Jerusalem',
+      unterzeile: 'Was zu dieser Stunde im Tempel wäre, im Gang der wirklichen Uhr',
+      gruppe: 'Von selbst',
+      aktiv: !!begleiter && mitlaufend(),
+      wahl: () => beginneFolgen({ jetzt: true }),
+    },
+    {
+      text: 'Dienst folgen',
+      unterzeile: 'Der ganze Tag läuft, und du stehst immer dort, wo gedient wird',
+      gruppe: 'Von selbst',
+      aktiv: !!begleiter,
+      bleibtOffen: true,
+      wahl: () => (begleiter ? (beendeFolgen(), zeige()) : beginneFolgen()),
+    },
+    {
+      text: 'Pausen überspringen',
+      unterzeile: 'Ist ein Dienst getan, beginnt gleich der nächste; nicht bei »Jetzt in Jerusalem«',
+      gruppe: 'Von selbst',
+      aktiv: pausenweg(),
+      bleibtOffen: true,
+      wahl: () => merke(PAUSEN, pausenweg() ? 'nein' : 'ja'),
+    },
+    {
+      text: 'Dienst für Dienst mittun',
+      unterzeile: 'Rolle um Rolle; nur an Fragen wartet der Tag auf dich',
       gruppe: 'Von selbst',
       aktiv: folgen,
       bleibtOffen: true,
@@ -617,7 +713,7 @@ const ortsmenue = (knopf) => {
         titel: () => (spiel ? spiel.dienst.name : 'Zu Fuß im dritten Tempel'),
         inhalt: (gehe) => [
           ...(spiel
-            ? [{ text: 'Dienst beenden', unterzeile: 'deine Häkchen bleiben', gruppe: 'Rolle', handlung: true, wahl: () => ((folgen = false), beendeRolle()) }] // prettier-ignore
+            ? [{ text: 'Dienst beenden', unterzeile: 'deine Häkchen bleiben', gruppe: 'Rolle', handlung: true, wahl: () => ((folgen = false), schliesseRolle()) }] // prettier-ignore
             : []),
           {
             ...unterseite('Pilger · Mit einem Opfer', '', gehe, 'fahrplan', 'Rolle'),
@@ -647,6 +743,14 @@ const ortsmenue = (knopf) => {
             unterzeile: 'eine Nacht an einem der 21 Posten, die Runde mit Fackeln, Kohen auf Wache, Torhüter',
           },
           rolle(gehe, 'gericht'),
+          {
+            text: 'Dienst folgen',
+            unterzeile: 'der Tag läuft von selbst, und du siehst jeden Dienst von nahem',
+            gruppe: 'Jetzt',
+            aktiv: !!begleiter,
+            handlung: true,
+            wahl: () => (begleiter ? (beendeFolgen(), zeige()) : beginneFolgen()),
+          },
           {
             text: 'Zum Dienst',
             unterzeile: dienstname(laufend()),
@@ -791,7 +895,7 @@ function anleitung() {
     ['Rollen', 'Unter »Ort« wählst du, wer du bist. Unten steht immer, was gerade zu tun ist; ein Knopf genügt. Kommt es auf dich an, warten alle, und du darfst dich umsehen.'], // prettier-ignore
     ['Liste', 'Ein Tippen auf die Zeile mit dem Zähler zeigt alle Schritte zum Abhaken, die Quellen zum jetzigen Schritt und »Von selbst«.'], // prettier-ignore
     ['Einklappen', 'Der Winkel oben rechts am Kasten klappt den Text ein. Dann siehst du mehr vom Haus.'],
-    ['Dienst', 'Ein Dienst aus der Tagesliste stellt die Uhr und dich dorthin, wo er geschieht.'],
+    ['Dienst', 'Der Tag läuft von selbst nach der Uhr. »Dienst folgen« stellt dich immer dorthin, wo gedient wird; »Jetzt in Jerusalem« zeigt die wirkliche Stunde. Ein Dienst aus der Tagesliste stellt Uhr und dich dorthin.'], // prettier-ignore
     ['Wer hier stehen darf', 'Du gehst als Lernender durch ein Modell. An jeder Grenze steht, was dort gilt (Jecheskel 42–46; Kelim 1:8–9). Das Kodesch HaKodaschim bleibt verschlossen, das äußere Osttor auch (Jecheskel 44:2).'], // prettier-ignore
   );
   modal(
@@ -827,12 +931,14 @@ function baueKarte(eltern) {
     text = neu('p', 'ob-karte-text'),
     quelle = neu('p', 'ob-karte-quelle er-quelle'),
     klappe = neu('button', 'bt-klappe', zeichen('zu')),
-    karte = neu('section', 'ob-karte', name, text, quelle),
+    jetzt = neu('button', 'e3-mehr', 'Dienst folgen'),
+    karte = neu('section', 'ob-karte', name, text, quelle, jetzt),
     el = neu('div', 'bt-karte ob-farben e3-karte', karte, klappe);
   name.append(wort, ' ', he);
   he.lang = 'he';
   he.dir = 'rtl';
   karte.setAttribute('aria-label', 'Wo du bist');
+  jetzt.onclick = () => beginneFolgen();
   eltern.append(el);
   let zu = (lies(KARTE) ?? (GROB.matches ? 'zu' : 'offen')) === 'zu';
   const male = () => {
@@ -859,7 +965,7 @@ function baueKarte(eltern) {
         ]),
       );
     }
-    if (!spiel) eltern.style.setProperty('--bt-karte', `${el.offsetHeight}px`);
+    if (!spiel && !begleiter) eltern.style.setProperty('--bt-karte', `${el.offsetHeight}px`);
   };
 }
 
@@ -889,15 +995,17 @@ function zeige() {
   if (wo !== letzte) {
     letzte = wo;
     ton.umgebung({ raum: RAUMKLANG[wo] ?? 'berg' });
-    if (!spiel) zeigeStufe(s);
+    if (!spiel && !begleiter) zeigeStufe(s);
   }
+  begleiter?.zeige();
+  hoereTag();
   T.karte(s);
   rahme();
   ton.hoerer(...ohr());
   const nah = Math.hypot(g.x - HAUS.x, g.y - HAUS.y) < HEILIG;
   ton.quelle('altar', nah ? { art: 'feuer', ...klangort([7, -2, 17]) } : null);
 
-  const o = spiel ? spiel.dienst.name : s.name,
+  const o = spiel ? spiel.dienst.name : begleiter ? 'Dienst folgen' : s.name,
     d = dienstname(laufend()),
     uhr = tageFliegen() ? tag(sim.iso) : hh(sim.h),
     an = laeuft(),
@@ -926,7 +1034,7 @@ function zeige() {
 
 /** Was geschieht, steht in der Mitte des freien Bildes: am Telefon über dem Kasten, im Querformat neben ihm */
 function rahme() {
-  const kasten = spiel && T.el.querySelector('.er-aufgabe'),
+  const kasten = (spiel || begleiter) && T.el.querySelector('.er-aufgabe'),
     r = kasten?.getBoundingClientRect(),
     [b, h] = [innerWidth, innerHeight];
   if (!r || !KLEIN.matches) szene.rueckeSanft(0, 0);
@@ -999,6 +1107,11 @@ async function start() {
     const [x, y, z] = ohr();
     ton?.einmal('schritt', { x, y, z: z - 3.5, tempo, laut: 0.6 });
   };
+  szene.aussen.tag = () => (
+    begleiter?.bild(),
+    { iso: sim.iso, h: sim.h, speed: sim.speed, liste: events, plan, ruhe: !!ohneFeuer() }
+  );
+  szene.ladeTag().catch((e) => console.error('Tagesdienst laden', e));
   szene.aussen.dienst = () => spiel?.zeige();
   szene.aussen.amHalt = () => spiel?.zeige();
   let platz = null;
@@ -1012,6 +1125,7 @@ async function start() {
   gang = erzeugeGehen(griff, {
     szene,
     darf() {
+      begleiter?.geht();
       if (spiel && !spiel.los()) return false;
       return szene.geher.fest == null;
     },
@@ -1039,7 +1153,16 @@ async function start() {
   zeige();
   T.uhr = setInterval(zeige, TAKT);
   // Für Prüfungen
-  T.probe = { szene, gang, rolle: () => spiel, beginneRolle, beginneFahrplan, beginneKern };
+  T.probe = {
+    szene,
+    gang,
+    rolle: () => spiel,
+    begleiter: () => begleiter,
+    beginneFolgen,
+    beginneRolle,
+    beginneFahrplan,
+    beginneKern,
+  };
   flaeche.probe = T.probe;
 }
 
@@ -1051,6 +1174,7 @@ function stopp() {
   const alt = T;
   if (szene) {
     beendeRolle();
+    erklungen.clear();
     const { x, y, w } = szene.geher;
     try {
       sessionStorage.setItem(PLATZ, JSON.stringify({ x, y, w }));

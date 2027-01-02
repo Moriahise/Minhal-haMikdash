@@ -904,3 +904,7 @@ export function mussafVon({ items }) {
     ? teile.map((p) => ({ was: welcher(p.titel), tiere: p }))
     : null;
 }
+/** An zwölf Tagen im Jahr spielt die Flöte vor dem Altar: an beiden Pessach, am 15. Nisan, an Schawuot, acht Tage an Sukkot (Arachin 2:3) */
+export const floetentag = ({ fest, heb }) =>
+  ['erevpesach', 'pesachsheni', 'shavuot', 'sukkot', 'sa'].some((c) => fest.code.includes(c)) ||
+  (heb.month === 'Nisan' && heb.day === 15);

@@ -174,3 +174,16 @@
     width: 300px;
   }
 }
+
+/* Dienst folgen: unter dem Namen des Dienstes, welche Wache dient */
+.e3-kopf {
+  display: grid;
+  gap: 2px;
+  text-align: start;
+}
+.e3-wache {
+  color: var(--ob-text);
+  font-size: 13px;
+  font-weight: 400;
+  opacity: 0.8;
+}

@@ -215,6 +215,18 @@ Die Halachot und ihre Reihenfolge sind die des Zweiten Tempels. Anders sind die 
 | Siegel, Tauben, Kästen, Bad | im äußeren Hof; das Bad im nordwestlichen Eckhof                 | Schekalim 5–6; Joma 3:3      | Jecheskel nennt keinen dieser Plätze                         |
 | Vorbereitung, Mahl, Nacht   | ein Hof in Jerusalem                                             | Sewachim 5:6–8; Devarim 16:7 | welcher Hof                                                  |
 
+## Der Tag von selbst (Paket 8.10 a)
+
+Ablauf, Zeiten und Zahlen sind die des Zweiten Tempels; nur die Orte sind hier andere (`src/kuenftig/tagkarte.js`). Annahmen:
+
+| Was                              | Im Modell                          | Quelle                          |
+| -------------------------------- | ---------------------------------- | ------------------------------- |
+| Rufe vor Schabbat                | vom Duchan aus                     | Sukka 5:5 nennt den Ruf         |
+| Ausschau nach dem Morgen         | vor der wartenden Gruppe im Norden | Tamid 3:2; Joma 3:1             |
+| Weg des Hohepriesters zur Tewila | zum inneren Südtor                 | Joma 3:3–4                      |
+| Die zwei Böcke an Jom Kippur     | nördlich des Altars                | Joma 3:9                        |
+| Mischmar von heute               | gerechnet wie im Zweiten Tempel    | Taanit 4:2; Sukka 5:8 (Wechsel) |
+
 ## Noch nicht gebaut
 
 Es fehlt: die gemeinsame Nachtwache, in der mehrere Menschen zugleich Wache halten (Paket 8.9 d). Außerhalb des Dienstes ist der Altar im Rundgang ohne Feuer, die Menora ohne Licht, der

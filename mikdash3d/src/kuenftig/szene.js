@@ -1397,6 +1397,11 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
   const unterwegs = [...Object.values(wagen), kleid, kopf, himmel, sonne, sonne.target, umlicht];
   let dienst = null; // wobei man eben mittut: das Tamid (dienstbau.js) oder das Backen (brotebau.js)
   const dienste = {};
+  let tagbild = null, // der Dienst des Tages, der von selbst läuft (tagbau.js)
+    tagladung = null;
+  /** Man ist beim Haus, und niemand spielt eine Rolle: Dann läuft der Tag von selbst */
+  // Nachts stehen Wachen bis an den Rand des Berges
+  const tagLaeuft = () => !!tagbild && stand.tag && !dienst?.an && hypot(kamera.position.x - HAUS.x, kamera.position.z - HAUS.y) < (stand.nacht ? 2600 : 1400); // prettier-ignore
   /** Worauf man geht: die Stadt des Landes, der eigene Raum einer Mikwe (mikwen.js) oder die Hebe */
   const umher = () => (stand.welt === 'ort' ? hier.ort : (dienst?.an && dienst.raum) || HEBE);
   function zieheUm(welt) {
@@ -1446,8 +1451,12 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
         for (const m of menschen(v, bauart(v.art), ausViertel, t, stand.schabbat)) steht(m, v.h + 0.4);
       }
       // In der Nachtwache ist der Berg leer bis auf die Wachen
-      if (hypot(x - HAUS.x, y - HAUS.y) < 5000 && !(dienst?.an && dienst.allein)) {
-        for (const m of [...HEBE.hofleute(t), ...HEBE.pilger(t)]) steht(m, m.h);
+      if (hypot(x - HAUS.x, y - HAUS.y) < 5000 && !(dienst?.an && dienst.allein) && !(tagbild?.an && stand.nacht)) {
+        // Vor dem inneren Osttor steht schon das Volk des laufenden Dienstes
+        for (const m of [...HEBE.hofleute(t), ...HEBE.pilger(t)]) {
+          const [a, b] = tagbild?.an ? HAUSMASSE.nachHaus(m.x, m.y) : [0, 0];
+          if (!(a > 50 && a < 156 && Math.abs(b) < 54)) steht(m, m.h);
+        }
         // Am Schabbat verbrennt man keine rote Kuh: Dann steht der Übergang leer.
         if (!stand.schabbat) {
           const z = HEBE.kuhzug(t);
@@ -2005,6 +2014,11 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       const g = gang && { s: weich(gang.t) * gang.lang, lang: gang.lang };
       dienst.zeichne({ zeit: ruhig ? 40 : zeit, geher, gang: g, kamera, hoehe, nacht: stand.nacht });
     }
+    if (tagbild) {
+      tagbild.an = tagLaeuft();
+      const tag = tagbild.an && aussen.tag?.();
+      if (tag) tagbild.zeichne({ zeit: ruhig ? 40 : zeit, tag, kamera, hoehe, nacht: stand.nacht });
+    }
     maler.render(stadt, kamera);
   }
   /** Was das Wasser vom Himmel wissen muss */
@@ -2162,6 +2176,23 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
     },
     get dienst() {
       return dienst;
+    },
+    /** Den Dienst des Tages dazuholen, der von selbst läuft; was ist, sagt aussen.tag() → { iso, h, speed, liste, ruhe } */
+    ladeTag() {
+      stand.tag = true;
+      offen = true;
+      return (tagladung ??= (async () => {
+        const { baueTag } = await import('./tagbau.js'),
+          [x, y] = HAUSMASSE.nachWelt(0, 0),
+          neu = await baueTag({ maler, welt: stadt, ursprung: [x, HEBE.GIPFEL, y], ruhig });
+        if (!laeuft) return neu.entferne();
+        tagbild = neu;
+        offen = true;
+        return neu;
+      })());
+    },
+    get tagbild() {
+      return tagbild;
     },
     /** Unterwegs in der Hebe oder im Land, siehe reise.js */
     get reise() {
@@ -2407,6 +2438,7 @@ export function erzeugeSzene(canvas, { klein = false, ruhig = false } = {}) {
       mann.entferne();
       hier?.entferne();
       for (const d of Object.values(dienste)) d.entferne();
+      tagbild?.entferne();
       for (const gruppe of bestand.values()) for (const m of gruppe) m.dispose();
       for (const w of wegwerfen) w.dispose();
       karte?.entferne();

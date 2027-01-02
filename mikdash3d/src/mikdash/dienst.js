@@ -1,5 +1,6 @@
 // Der Tagesdienst als bewegte Szene im maßstäblichen Modell. Grundlage der Abläufe:
 // Mischna Tamid 1–7, Joma 1–7, Sukka 4–5, Arachin 2, Middot 1–2. Schechita und Blutdienst: blutdienst.js.
+import { floetentag } from '../simulation/kalender.js';
 import { Mesh3D } from '../scene/mesh3d.js';
 import { human3 } from '../scene/figuren3d.js';
 import { animal3 } from '../scene/stadt3d.js';
@@ -688,7 +689,7 @@ function gesang(ev) {
     singt = s > 6 && s < 24;
   const hallel = /Pesach|Hallel/.test(ev.title);
   niederwerfen = s >= 24 && !hallel ? Math.min(0.999, (s - 24) / 12) || 0.001 : 0;
-  leviim(singt, chalilTag());
+  leviim(singt, floetentag(plan));
   // Zwei Kohanim mit silbernen Trompeten auf dem Marmortisch
   for (const i of [0, 1])
     steh(3400 + i, 136.4 + i * 2.2, 109, {
@@ -706,13 +707,6 @@ function gesang(ev) {
   });
   steh(3405, 137, 90.2, { clip: 'CarryIdle', prop: 'gefaess', dreh: WEST });
   altardienst(2);
-}
-function chalilTag() {
-  const c = plan.fest.code;
-  return (
-    ['erevpesach', 'pesachsheni', 'shavuot', 'sukkot'].some((x) => c.includes(x)) ||
-    (plan.heb.month === 'Nisan' && plan.heb.day === 15)
-  );
 }
 function simcha() {
   leuchterflammen();
@@ -814,7 +808,7 @@ export function baueDienst(zeit, ev, liste, lage = 'mischna', uhr = sim, lehre =
   if (!wirklich && !/^Ketzirat/.test(ev.title)) zeigeFeld(m, sim.iso, () => istGeschnitten(sim.iso, h));
   if (wirklich) {
     baueTageslauf(
-      { m, steh, tier, instrumente: LEVI_INSTRUMENTE, chalil: chalilTag(), kammern, feier },
+      { m, steh, tier, instrumente: LEVI_INSTRUMENTE, chalil: floetentag(plan), kammern, feier },
       { iso: sim.iso, h, speed: uhr.speed },
       liste,
     );
