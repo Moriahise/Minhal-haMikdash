@@ -8,6 +8,7 @@ import { mikdash } from '../../mikdash/ansicht.js';
 import { TORSTAND } from '../../mikdash/tore.js';
 import { erzeugeKernfiguren } from '../../scene/kernfiguren.js';
 import { scene3d } from '../../scene/mesh3d.js';
+import { gewand as legeGewand } from '../../scene/nachtdinge.js';
 import { elapsed } from '../../simulation/engine.js';
 import { H, W } from '../../ui/karte.js';
 
@@ -91,17 +92,6 @@ function welt(art, tore) {
     });
   }
   return welten.get(k);
-}
-
-/** Ein Gewand, zusammengelegt am Boden, an einer Ecke brennt es */
-function zeichneGewand(netz, { x, y, z }) {
-  for (const [dx, dy, h, b, l] of [
-    [0, 0, 0, 1.9, 1.3],
-    [0.12, -0.08, 0.16, 1.55, 1.05],
-    [-0.1, 0.1, 0.32, 1.1, 0.8],
-  ])
-    netz.box(x + dx - b / 2, y + dy - l / 2, z + h, b, l, 0.17, h > 0.3 ? '#b9ab90' : '#e9e1cf', 0);
-  netz.fuege('flammen', { id: 9001, x: x + 0.45, y: y + 0.2, z: z + 0.4, breite: 0.7, hoehe: 0.9, licht: 0.6 });
 }
 
 /**
@@ -559,7 +549,7 @@ export function erzeugeGang(
     figuren(netz) {
       figuren.zeichne(netz, zeit / SCHRITT, elapsed, ICH);
       spiel?.zeichne?.(netz, camera.ich);
-      if (gewand) zeichneGewand(netz, gewand);
+      if (gewand) legeGewand(netz, gewand);
       const f = ich();
       leute = [];
       if (!netz.agenten) return;

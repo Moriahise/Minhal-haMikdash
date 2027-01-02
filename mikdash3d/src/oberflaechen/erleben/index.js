@@ -45,6 +45,7 @@ import {
 } from '../../simulation/engine.js';
 import { addDays, tagesplan } from '../../simulation/kalender.js';
 import { sunlight } from '../../simulation/tagesablauf.js';
+import { lampenplatz, standlampe } from '../../scene/nachtdinge.js';
 import { erzeugeTon } from '../../ton/index.js';
 import { klangraum } from '../../ton/raum.js';
 import { view } from '../../ui/karte.js';
@@ -166,28 +167,16 @@ function stelleNacht(anteil) {
   refresh(true);
   save();
 }
-/** Hinter dem Wächter und seitlich, wo es frei ist; vor ihm stünde die Lampe im Weg der Runde. */
-function lampenplatz({ x: px, y: py, d }) {
-  const g = gang.kern.gelaende,
-    boden = g.boden(px, py);
-  for (const hinten of [2.4, 1.6, 0.8, 0])
-    for (const seite of [2.8, -2.8, 3.6, -3.6]) {
-      const x = px - Math.sin(d) * hinten + Math.cos(d) * seite,
-        y = py - Math.cos(d) * hinten - Math.sin(d) * seite,
-        z = g.boden(x, y);
-      if (Math.abs(z - boden) < 0.6 && !g.stoesst(x, y, z, { r: 0.4 })) return { x, y, z };
-    }
-}
 /** Am Schabbat brennen Lichter, die seit dem Vorabend stehen: ein Leuchter neben jeder Wache */
 function zeichneLichter(netz) {
+  const g = gang.kern.gelaende;
   for (const [i, p] of POSTEN.entries()) {
-    const l = lampenplatz(p);
-    if (!l) continue;
-    const { x, y, z } = l;
-    netz.cylinder(x, y, z, 0.09, 2.7, '#6d4a2c', 6, 0.12);
-    netz.cylinder(x, y, z, 0.34, 0.12, '#6d4a2c', 8, 0.2); // Fuß
-    netz.cylinder(x, y, z + 2.7, 0.14, 0.2, '#a5673f', 8, 0.34); // Öllampe aus Ton
-    netz.fuege('flammen', { id: 9100 + i, x, y, z: z + 2.84, breite: 0.4, hoehe: 0.65, licht: 0.8 });
+    const boden = g.boden(p.x, p.y),
+      l = lampenplatz(p, (x, y) => {
+        const z = g.boden(x, y);
+        return Math.abs(z - boden) < 0.6 && !g.stoesst(x, y, z, { r: 0.4 }) ? z : null;
+      });
+    if (l) standlampe(netz, 9100 + i, l.x, l.y, l.z);
   }
 }
 function beginneRolle(rolle, posten) {

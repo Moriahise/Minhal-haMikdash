@@ -177,6 +177,9 @@ steht, wohin er nach Jecheskel rückt.
 | Volk, Lesung, Leuchter      | äußerer Hof, weil ein Frauenhof nicht vorkommt                         | Annahme            | 44:19; 46:3, 9                          |
 | Bock am Jom Kippur          | durch das Nordtor, das äußere Osttor bleibt zu                         | Annahme            | 44:2                                    |
 | Lose, Ketoret, zweites Lamm | Süden des inneren Hofes; die Lämmer am Nordtor                         | Annahme            | Joma 2:1; 3:11; Tamid 3:3               |
+| Nacht der Kohanim           | schlafen in der heiligen Kammer im Norden, darunter das Tauchbad       | Annahme            | 46:19; Tamid 1:1; Middot 1:6–9          |
+| Rundgang vor dem ersten Los | Treffpunkt innen am inneren Osttor                                     | Annahme            | Tamid 1:3                               |
+| Die 21 Wachen der Leviim    | 5 Tore und 4 Ecken des Berges, 5 Tore und 4 Ecken des Hofes, 3 Kammern | Mischna, Annahme   | 44:11; Middot 1:1                       |
 | Schiloach                   | südlich des Berges, gebaut wie im Zweiten Tempel                       | Annahme            | Sukka 4:9                               |
 | Zahl der Tiere              | wie in der Tora; 45:18–25 und 46:4–7 als Text                          | Rambam             | Maasse HaKorbanot 2:14–15; Menachot 45a |
 
@@ -214,7 +217,7 @@ Die Halachot und ihre Reihenfolge sind die des Zweiten Tempels. Anders sind die 
 
 ## Noch nicht gebaut
 
-Es fehlen: die Lose im Tag des Kohen, Posten der Leviim zum Aussuchen und die gemeinsame Nachtwache (Pakete 8.9 c und d). Außerhalb des Dienstes ist der Altar im Rundgang ohne Feuer, die Menora ohne Licht, der
+Es fehlt: die gemeinsame Nachtwache, in der mehrere Menschen zugleich Wache halten (Paket 8.9 d). Außerhalb des Dienstes ist der Altar im Rundgang ohne Feuer, die Menora ohne Licht, der
 Tisch ohne Brote. Zwischen Ulam und Altar geht zu Fuß niemand (Kelim 1:9); der Rundgang folgt dort der Schau des Propheten und sagt das
 dazu.
 Der Zweite Tempel nach Middot bleibt mit allen Rollen unverändert.

@@ -1,7 +1,8 @@
 // Die Nachtwache zum Mitspielen: sagt in einem Satz, was gerade geschieht, nennt die Quelle und bietet den einen Knopf an,
 // der weiterführt. Was wann geschieht, entscheidet der Kern (kern/rollen/wache.js); hier stehen nur Worte und Bedienung.
 import blatt, { SAETZE } from '../../dienste/nachtwache.js';
-import { GAENGE, ICH, POSTEN, lageDerWache } from '../../kern/rollen/wache.js';
+import { GAENGE, ICH, lageDerWache } from '../../kern/rollen/wache.js';
+import { ZWEITER } from '../../kern/rollen/zug.js';
 import { erzeugeAufgabe } from './aufgabe.js';
 import { TEXTE, erzeugeFolge } from './folgen.js';
 
@@ -23,7 +24,7 @@ export const KNOEPFE = {
 /** Leise Knöpfe: Man darf, muss aber nicht. */
 export const LEISE = new Set(['setzen', 'ueberspringen']);
 
-/** Lage → was dort steht; o = { nah, name, w, levi, ruhe, wie, gang } */
+/** Lage → was dort steht; o = { nah, name, zahl, w, levi, ruhe, wie, gang } */
 export const LAGEN = {
   antreten: () => ({ text: 'Du trittst deine Wache an.', quelle: 'Middot 1:1' }),
   // ----- Levi -----
@@ -102,8 +103,8 @@ export const LAGEN = {
   'vor-ihm': () => ({ text: 'Du bleibst stehen. Wer wach ist, steht auf und grüßt dich.', quelle: 'Middot 1:2' }),
   gruesst: () => ({ text: 'Er steht vor dir und grüßt: Er ist wach.', quelle: 'Middot 1:2' }),
   still: () => ({ text: 'Er steht nicht auf und sagt nichts.', quelle: 'Middot 1:2; Jachin zu Middot 1:15' }),
-  runde: ({ w }) => ({
-    text: `Du warst bei allen ${POSTEN.length} Wachen der Levi’im. ${w.geweckt ? `${w.geweckt === 1 ? 'Einer hat' : `${w.geweckt} haben`} geschlafen.` : 'Alle waren wach.'}`,
+  runde: ({ w, zahl }) => ({
+    text: `Du warst bei allen ${zahl} Wachen der Levi’im. ${w.geweckt ? `${w.geweckt === 1 ? 'Einer hat' : `${w.geweckt} haben`} geschlafen.` : 'Alle waren wach.'}`,
     quelle: 'Middot 1:1–2',
     knopf: 'beenden',
   }),
@@ -114,9 +115,12 @@ export const LAGEN = {
  * @param o.ruhe Name des Tages, an dem keine Fackel getragen wird (Schabbat, Jom Kippur), sonst null
  * @param o.uhr (anteil) => void: stellt die Zeit der Nacht, 0 = Beginn, 1 = Morgengrauen
  * @param o.beende () => void
+ * @param o.haus Plätze des Hauses (zug.js, ZWEITER); o.texte Lagen, die dort anders heißen
  */
-export function erzeugeWachspiel({ eltern, gang, rolle, ruhe, uhr, beende }) {
+export function erzeugeWachspiel({ eltern, gang, rolle, ruhe, uhr, beende, haus = ZWEITER, texte = {} }) {
   const levi = rolle === 'levi',
+    POSTEN = haus.posten,
+    lagen = { ...LAGEN, ...texte },
     aufgabe = erzeugeAufgabe({ eltern, tue }),
     { schleier } = aufgabe,
     folge = erzeugeFolge({ schleier, gewand: gang.gewand, schabbat: !!ruhe, ich: ICH });
@@ -138,9 +142,9 @@ export function erzeugeWachspiel({ eltern, gang, rolle, ruhe, uhr, beende }) {
   function zeige() {
     const z = gang.zustand,
       w = z.wache,
-      l = lageDerWache(z);
+      l = lageDerWache(z, haus);
     if (!w) return;
-    const t = LAGEN[l.lage]({ ...l, w, levi, ruhe, wie, gang: w.gang, name: POSTEN[w.naechster].name }),
+    const t = lagen[l.lage]({ ...l, w, levi, ruhe, wie, gang: w.gang, name: POSTEN[w.naechster].name, zahl: POSTEN.length, posten: POSTEN[levi ? w.posten : w.naechster] }), // prettier-ignore
       satz = spruch && performance.now() < spruch.bis ? SAETZE[spruch.satz] : null,
       k = l.knopf ?? (t.knopf in KNOEPFE ? t.knopf : null);
     aufgabe.zeige({

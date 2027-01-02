@@ -12,6 +12,7 @@ const HAHN = { innen: 1.5, aussen: 2, hoch: 2.3, unten: 2.16 },
 const richtung = (i) => [sin(((i + 0.5) * PI) / 6), cos(((i + 0.5) * PI) / 6)];
 /** Diese beiden gießen dem, der sich heiligt, über Hände und Füße (dienstbau.js) */
 export const SUEDHAEHNE = [0, 11];
+export const ALLE_HAEHNE = Array.from({ length: 12 }, (_, i) => i);
 
 /** Ein Strahl vom Hahn in die Rinne, entlang +x; art verschiebt ihn ein wenig */
 function strahl(art) {

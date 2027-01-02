@@ -20,10 +20,17 @@ export const DABEI = { x: p0.x, y: p0.y + 3.4, d: Math.PI };
 export const HOERT = 24; // ab hier sieht ein Wächter die Fackeln kommen und steht auf
 const VORAUS = 8; // weiter als das laufen die Fackelträger dem Aufseher nicht davon
 
-/** Nachts sind die Tore der Asara verschlossen: Vom Tor Nikanor führt der Weg außen herum. Posten → Zwischenpunkte */
-const UEBER = new Map([
-  [POSTEN.findIndex((p) => p.ort === 'asara-nordost'), [[348, 67.5], [347, -15]]],
-]); // prettier-ignore
+/**
+ * Das Haus, in dem gewacht wird. Ohne Angabe der Zweite Tempel; der dritte bringt seine eigenen Plätze mit
+ * (kuenftig/wachorte.js).
+ *   posten die 21 Posten der Runde · dabei Platz des zweiten Levi am Parbar
+ *   ueber  Posten → Zwischenpunkte. Nachts sind die Tore der Asara verschlossen: Vom Tor Nikanor führt der Weg außen herum.
+ */
+export const ZWEITER = {
+  posten: POSTEN,
+  dabei: DABEI,
+  ueber: new Map([[POSTEN.findIndex((p) => p.ort === 'asara-nordost'), [[348, 67.5], [347, -15]]]]), // prettier-ignore
+};
 
 export const rund = (v) => Math.round(v * 4096) / 4096;
 export const weit = (a, b) => Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
@@ -32,22 +39,22 @@ export const frei = (k, x, y) => k.gelaende.frei?.(x, y) ?? [x, y];
 const laenge = (weg) => weg.reduce((l, p, i) => l + (i ? weit({ x: p[0], y: p[1] }, { x: weg[i - 1][0], y: weg[i - 1][1] }) : 0), 0); // prettier-ignore
 const wegZu = (k, von, nach) => k.wege?.weg([von.x, von.y], [nach.x, nach.y]) ?? [[von.x, von.y], [nach.x, nach.y]]; // prettier-ignore
 /** Ellen von der Wache davor bis zu dieser */
-export const strecke = (k, nr) => laenge(wegZu(k, POSTEN[(nr + POSTEN.length - 1) % POSTEN.length], POSTEN[nr]));
+export const strecke = (k, nr, { posten: P } = ZWEITER) => laenge(wegZu(k, P[(nr + P.length - 1) % P.length], P[nr]));
 
 const NACHBARN = 60; // kürzere Zuwege beginnen eine Wache früher
 /** Liegen die Posten dicht beieinander, besucht der Zug vorher sichtbar die Nachbarn: { nr, dazu } = erste Wache, Ellen von dort */
-export function anlauf(k, posten) {
+export function anlauf(k, posten, haus = ZWEITER) {
   let nr = posten,
     dazu = 0;
-  for (let l = strecke(k, nr); l + dazu < NACHBARN; l = strecke(k, nr)) {
+  for (let l = strecke(k, nr, haus); l + dazu < NACHBARN; l = strecke(k, nr, haus)) {
     dazu += l;
-    nr = (nr + POSTEN.length - 1) % POSTEN.length;
+    nr = (nr + haus.posten.length - 1) % haus.posten.length;
   }
   return { nr, dazu };
 }
 
 /** Stelle auf einem Weg, von der aus noch `rest` Ellen bis zum Ende fehlen; mit Blickrichtung */
-function vorEnde(weg, rest) {
+export function vorEnde(weg, rest) {
   for (let i = weg.length - 1; i > 0; i--) {
     const [ax, ay] = weg[i - 1],
       [bx, by] = weg[i],
@@ -68,8 +75,16 @@ function vorEnde(weg, rest) {
  * @param o.vonSelbst (k) => führt ihn das Programm? Sonst geht ihn ein Mensch, und die Träger warten auf ihn.
  * @param o.gefuehrt (k, id) => geht dieser Träger von selbst mit? Ein Mensch kann auch selbst gehen.
  * @param o.dabei (k, id) => rückt dieser Träger mit, wenn der Zug ein Stück überspringt?
+ * @param o.haus Plätze des Hauses, siehe ZWEITER
  */
-export function erzeugeZug({ aufseher, waechter, vonSelbst, gefuehrt = () => true, dabei = () => true }) {
+export function erzeugeZug({
+  aufseher,
+  waechter,
+  vonSelbst,
+  gefuehrt = () => true,
+  dabei = () => true,
+  haus: { posten: P, ueber: UEBER } = ZWEITER,
+}) {
   const sekunden = (k) => (k.zustand.nr - k.zustand.wache.ab) * SCHRITT;
   /** Wo die drei vor einem Wächter stehen; sie kommen auf dem Weg `weg` */
   function plaetze(k, ziel, weg) {
@@ -109,7 +124,7 @@ export function erzeugeZug({ aufseher, waechter, vonSelbst, gefuehrt = () => tru
       ziel = waechter(k, w.naechster),
       ueber = UEBER.get(w.naechster) ?? [];
     let weg = [],
-      von = POSTEN[(w.naechster + POSTEN.length - 1) % POSTEN.length];
+      von = P[(w.naechster + P.length - 1) % P.length];
     for (const p of [...ueber.map(([x, y]) => ({ x, y })), ziel]) {
       weg.push(...wegZu(k, von, p));
       von = p;

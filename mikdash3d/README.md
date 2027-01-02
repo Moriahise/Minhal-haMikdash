@@ -85,7 +85,7 @@ An den Pages-Einstellungen ist nichts zu ändern: Der Branch `main` bleibt die Q
 | `npm run test:bewegungen` | alle Figuren und Tiere: Lider, Aufwand; Schleifen ohne Sprung, keine gleitenden Füße                                                              |
 | `npm run test:ton`        | berechnete Geräusche: Pegel, Richtung, Nachhall, Stille beim Ausschalten                                                                          |
 | `npm run test:erleben`    | zu Fuß mit Tasten, Maus und Finger; Mauern, Stufen, Grenzen, Verlassen ohne Rest                                                                  |
-| `npm run test:erleben3`   | dasselbe im dritten Tempel: Dienste, Blickwinkel, Mikwen, Fahrplan, Gehen, Heranholen, Einklappen; `NUR=rechnen` ohne Browser                     |
+| `npm run test:erleben3`   | dasselbe im dritten Tempel: Dienste, Blickwinkel, Mikwen, Fahrplan, Wache, Lose, Gehen, Einklappen; `NUR=rechnen` ohne Browser                    |
 | `npm run test:gemeinsam`  | gemeinsame Räume im Browser: drei Fenster, einladen, zusammen wachen, Abbruch, Beit HaMoked                                                       |
 | `npm run test:live`       | zwei Browser am wirklichen Server, unter der Adresse der Seite; mit `ECHT=1` die veröffentlichte                                                  |
 | `npm run test:themen`     | jedes Bedienelement der klassischen Seite ist auch in Betrachten erreichbar                                                                       |

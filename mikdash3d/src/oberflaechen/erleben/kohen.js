@@ -3,7 +3,8 @@
 // Bedienung und was man selbst vor Augen hat.
 import asche from '../../dienste/terumat-hadeschen.js';
 import blatt, { DIENSTE, LOSE, SAETZE } from '../../dienste/vier-lose.js';
-import { HAUFEN, ICH, MEMUNE, fingerreihe, gasit, lageDesKohen } from '../../kern/rollen/kohen.js';
+import { ICH, MEMUNE, ZWEITER, fingerreihe, lageDesKohen } from '../../kern/rollen/kohen.js';
+import { regelZu } from '../../kern/zugang.js';
 import { ALTAR } from '../../mikdash/masse.js';
 import { LEUCHT } from '../../mikdash/stoffe.js';
 import { H, W } from '../../ui/karte.js';
@@ -117,8 +118,8 @@ function rechnung(w) {
   return `${w.ring.length} Kohanim, ${alle} Finger, vereinbart war ${w.zahl}: Das ist der ${rest}. Finger der ${runde}. Runde.`;
 }
 
-/** Lage → was dort steht; o = { station, w, ich, jomKippur, fackeln } */
-const LAGEN = {
+/** Lage → was dort steht; o = { station, w, ich, jomKippur, fackeln, wege } */
+export const LAGEN = {
   liegt: () => ({
     text: 'Du liegst auf dem Boden im Beit HaMoked, in deinem eigenen Gewand. Die heiligen Kleider liegen gefaltet unter deinem Kopf.',
     he: 'לֹא הָיוּ יְשֵׁנִים בְּבִגְדֵי קֹדֶשׁ',
@@ -129,7 +130,7 @@ const LAGEN = {
     he: 'מִי שֶׁהוּא רוֹצֶה לִתְרֹם אֶת הַמִּזְבֵּחַ, מַשְׁכִּים וְטוֹבֵל',
     quelle: 'Tamid 1:2',
   }),
-  gehen: (o) => WEGE[o.station](o),
+  gehen: (o) => (o.wege?.[o.station] ?? WEGE[o.station])(o),
   tewila: () => ({
     text: 'Hier geht es hinab zum Tauchbad. Niemand betritt den Hof zum Dienst, ehe er untergetaucht ist, auch wer rein ist.',
     he: 'אֵין אָדָם נִכְנָס לָעֲזָרָה לַעֲבוֹדָה, אֲפִלּוּ טָהוֹר, עַד שֶׁיִּטְבֹּל',
@@ -297,7 +298,7 @@ const LAGEN = {
     quelle: asche.folgen.ungeheiligt.quelle,
   }),
   halt: ({ w }) => {
-    const { grund, dann, quelle } = w.halt.regel;
+    const { grund, dann, quelle } = regelZu(w.halt.regel);
     return { text: `${grund} ${dann ?? ''}`.trim(), quelle };
   },
   fuss: () => ({
@@ -330,40 +331,60 @@ for (const [was, [vorher, dabei]] of Object.entries(TATEN)) {
       : { text: dabei, he, quelle };
 }
 
-/** Was man vor Augen hat: die Fackeln in der Gasit, die Kohlen neben der Rampe und die Schaufel in der eigenen Hand */
-export function zeichneAsche(netz, z, kammern, { auge, d, neige, weite }) {
+/** Das silberne Blatt der Schaufel mit seinem Rand: hinten links und rechts, vorn links und rechts */
+function schale(netz, [l, r, L, R], silber = '#c3c9d2') {
+  const hoch = ([x, h, y], um) => [x, h + um, y];
+  netz.quad(l, r, R, L, silber, [0, 1, 0]);
+  netz.quad(l, L, hoch(L, 0.06), hoch(l, 0.07), silber);
+  netz.quad(r, R, hoch(R, 0.06), hoch(r, 0.07), silber);
+  netz.quad(l, r, hoch(r, 0.07), hoch(l, 0.07), silber);
+}
+/**
+ * Was man vor Augen hat: die Fackeln in der Gasit, die Kohlen neben der Rampe und die Schaufel in der eigenen Hand
+ * @returns wo die Hände den Stiel fassen: [links, rechts], oder nichts
+ */
+export function zeichneAsche(
+  netz,
+  z,
+  kammern,
+  { auge, d, neige, weite, bild = [W, H] },
+  { haus = ZWEITER, boden = ALTAR.z } = {},
+) {
   const w = z.kohen;
   if (!w) return;
   if (w.abgestellt)
-    for (const [i, [x, y]] of gasit(kammern).fackeln.entries()) {
-      netz.cylinder(x, y, ALTAR.z, 0.42, 0.14, '#6d4a2c', 9, 0.3); // Fuß
-      netz.cylinder(x, y, ALTAR.z, 0.07, 3.3, '#7a5636', 6, 0.1);
-      netz.fuege('flammen', { id: 9200 + i, x, y, z: ALTAR.z + 3.3, breite: 0.6, hoehe: 1.1, licht: 0.9 });
+    for (const [i, [x, y]] of haus.raum(kammern).fackeln.entries()) {
+      netz.cylinder(x, y, boden, 0.42, 0.14, '#6d4a2c', 9, 0.3); // Fuß
+      netz.cylinder(x, y, boden, 0.07, 3.3, '#7a5636', 6, 0.1);
+      netz.fuege('flammen', { id: 9200 + i, x, y, z: boden + 3.3, breite: 0.6, hoehe: 1.1, licht: 0.9 });
     }
   if (w.haufen) {
-    const [x, y] = HAUFEN;
-    netz.ellipsoid(x, y, ALTAR.z, 0.55, 0.55, 0.3, '#6e655c', 9, 5);
-    netz.ellipsoid(x + 0.1, y - 0.06, ALTAR.z + 0.16, 0.24, 0.22, 0.14, '#b4501f', 7, 4);
+    const [x, y] = haus.haufen;
+    netz.ellipsoid(x, y, boden, 0.55, 0.55, 0.3, '#6e655c', 9, 5);
+    netz.ellipsoid(x + 0.1, y - 0.06, boden + 0.16, 0.24, 0.22, 0.14, '#b4501f', 7, 4);
+  }
+  if (haus.schaufel && w.los === 1 && !Object.values(z.figuren).some((f) => f.prop === 'machta')) {
+    // Sie liegt am Boden, der Stiel zu dem hin, der sie nimmt
+    const [x, y, r] = haus.schaufel,
+      q = (v, q, h) => [x + Math.sin(r) * v - Math.cos(r) * q, boden + h, y + Math.cos(r) * v + Math.sin(r) * q];
+    netz.beam(q(-0.75, 0, 0.1), q(0.45, 0, 0.1), 0.045, '#c3c9d2', 8);
+    schale(netz, [q(0.42, -0.28, 0.06), q(0.42, 0.28, 0.06), q(1.1, -0.34, 0.05), q(1.1, 0.34, 0.05)]);
   }
   if (z.figuren[ICH].prop !== 'machta') return;
   const [s, c] = [Math.sin(d), Math.cos(d)],
-    hochkant = W < H,
+    hochkant = bild[0] < bild[1],
     // Rechts vorn, wo der Aufgabenkasten sie nicht verdeckt
-    seite = Math.min(1.35, 1.5 * Math.tan(weite / 2) * (W / H)),
+    seite = Math.min(1.35, 1.5 * Math.tan(weite / 2) * (bild[0] / bild[1])),
     unten = hochkant ? 0.36 : 0.85,
     tief = Math.min(0, neige) * 0.5,
     // Das Blatt steigt nach vorn etwas an, damit man die Kohlen darauf sieht.
     // v = nach vorn, r = nach rechts, h = unter dem Auge
     p = (v, r, h) => [auge[0] + s * v - c * (seite + r), auge[1] - unten - h + tief, auge[2] + c * v + s * (seite + r)],
-    silber = '#c3c9d2',
-    hoch = ([x, h, y], um) => [x, h + um, y];
+    silber = '#c3c9d2';
   netz.beam(p(0.7, 0.18, 0.3), p(1.92, 0, 0), 0.045, silber, 8);
-  const [l, r, L, R] = [p(1.9, -0.28, 0), p(1.9, 0.28, 0), p(2.6, -0.34, -0.06), p(2.6, 0.34, -0.06)];
-  netz.quad(l, r, R, L, silber, [0, 1, 0]);
-  netz.quad(l, L, hoch(L, 0.06), hoch(l, 0.07), silber);
-  netz.quad(r, R, hoch(R, 0.06), hoch(r, 0.07), silber);
-  netz.quad(l, r, hoch(r, 0.07), hoch(l, 0.07), silber);
-  if (!w.glut) return;
+  schale(netz, [p(1.9, -0.28, 0), p(1.9, 0.28, 0), p(2.6, -0.34, -0.06), p(2.6, 0.34, -0.06)]);
+  const griff = [p(1.32, 0.09, 0.16), p(0.8, 0.165, 0.28)];
+  if (!w.glut) return griff;
   for (const [v, q, g, farbe, stoff] of [
     [2.14, 0, 0.19, '#6e655c'],
     [2.34, -0.15, 0.15, '#7d746a'],
@@ -374,16 +395,19 @@ export function zeichneAsche(netz, z, kammern, { auge, d, neige, weite }) {
     const [x, h, y] = p(v, q, -0.1);
     netz.ellipsoid(x, y, h, g, g, g * 0.75, farbe, 8, 5, stoff);
   }
+  return griff;
 }
 
 /**
  * @param o.gang aus gehen.js, mit den Regeln des Kohen im Kern
  * @param o.uhr (wozu) => void: stellt die Zeit; 'asche' oder die Nummer des Loses
  * @param o.beende () => void
+ * @param o.haus Plätze des Hauses (kern/rollen/kohen.js, ZWEITER); o.texte = { lagen, wege }: was dort anders heißt
  */
-export function erzeugeKohenspiel({ eltern, gang, kammern, jomKippur, fackeln, uhr, beende }) {
+export function erzeugeKohenspiel({ eltern, gang, kammern, jomKippur, fackeln, uhr, beende, haus = ZWEITER, texte }) {
   const aufgabe = erzeugeAufgabe({ eltern, tue }),
-    [mx, my] = gasit(kammern).mitte,
+    lagen = { ...LAGEN, ...texte?.lagen },
+    [mx, my] = haus.raum(kammern).mitte,
     mitte = { x: mx, y: my };
   let spruch = null; // { satz, bis }
 
@@ -394,6 +418,7 @@ export function erzeugeKohenspiel({ eltern, gang, kammern, jomKippur, fackeln, u
         if (was === 'gewand' || was === 'tauschen' || was === 'warten') uhr('asche');
         else if (/^los\d$/.test(was)) uhr(+was[3]);
         gang.kohen(was);
+        if (was === 'tauschen') gang.blicke(mitte); // stand er gleich daneben, bliebe der Blick sonst an der alten Stelle
         zeige();
       };
     if (!DUNKEL.has(was) || zaehlt) return los();
@@ -403,9 +428,9 @@ export function erzeugeKohenspiel({ eltern, gang, kammern, jomKippur, fackeln, u
     const z = gang.zustand,
       w = z.kohen;
     if (!w) return;
-    const l = lageDesKohen(z),
+    const l = lageDesKohen(z, haus),
       ich = w.gewinner === ICH,
-      t = LAGEN[l.lage]({ ...l, w, ich, jomKippur, fackeln }),
+      t = lagen[l.lage]({ ...l, w, ich, jomKippur, fackeln, wege: texte?.wege }),
       satz = spruch && performance.now() < spruch.bis ? SAETZE[spruch.satz] : null,
       knopf = l.knopf ?? t.knopf ?? null,
       zweiter = l.zweiter ?? t.zweiter ?? (/^los/.test(knopf) ? 'beenden' : null);

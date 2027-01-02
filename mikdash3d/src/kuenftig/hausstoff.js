@@ -160,7 +160,12 @@ const oberflaeche = `
     } else if(art == ${HOLZ}.0 || art == ${HOLZ_QUER}.0) {
       vec2 fasern = art == ${HOLZ_QUER}.0 ? uv.yx : uv;
       vec3 maserung = texture2D(holz,fasern/vec2(2.7,6.)).rgb;
-      grundton *= clamp(vec3(1.)+(maserung-.8)*2.9+wolke*.48,vec3(.32),vec3(1.65));
+      float pixel=max(length(dx),length(dy));
+      float brett=fasern.x/.96;
+      float stoss=1.-smoothstep(.0,.018+pixel*.6,abs(fract(brett+.5)-.5));
+      float nuancierung=.16*(fract(floor(brett)*.618)-.5)-.24*stoss;
+      grundton *= vec3(1.06,.92,.79)*clamp(vec3(1.)+(maserung-.8)*3.2+wolke*.48+
+        nuancierung*(1.-smoothstep(.05,.46,pixel)),vec3(.32),vec3(1.65));
       float kante = min(vRand.x,1.-vRand.x);
       if(!oben) grundton *= .73+.27*smoothstep(0.,.045,kante);
       glanz = vec3(.045,.032,.018);
@@ -286,13 +291,14 @@ export function hausstoff(ladeTextur, steinbild, merke, klein) {
           vec3 r = transformDirectionByInverseViewMatrix(reflect(-normalize(vViewPosition),normal),viewMatrix);
           float schimmer = smoothstep(-.35,.04,r.y)*(1.-smoothstep(.05,.65,r.y));
           float seite = .5+.5*sin(6.*r.x+3.*r.z);
-          outgoingLight += reflectedLight.indirectDiffuse*(.10+schimmer*(.85+1.4*seite));
+          outgoingLight += reflectedLight.indirectDiffuse*(.14+schimmer*(1.02+1.55*seite));
         }
         #include <opaque_fragment>`,
       );
   };
   return {
     material,
+    karten,
     beziehe(stein, glatt) {
       bild.fill(0);
       belege(stein, bild);

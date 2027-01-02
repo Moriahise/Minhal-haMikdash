@@ -1,5 +1,6 @@
 // Gehen im dritten Tempel mit denselben Griffen wie im Zweiten (../erleben/gehen.js): auf den Boden tippen und hingehen, mit dem
 // Daumen links unten steuern, ziehen zum Umsehen, Tasten. Dazu zoomt man mit zwei Fingern, dem Mausrad oder + und −.
+import { nachHaus } from '../../kuenftig/jecheskel.js';
 import { findeWeg } from '../../kuenftig/weg.js';
 
 const TASTEN = {
@@ -22,12 +23,13 @@ const sprachfeld = (e) => e.target.closest?.('input, select, textarea, [role="me
 /**
  * @param griff Element über dem Bild, das Maus und Finger entgegennimmt
  * @param o.darf () => boolean: Darf man jetzt selbst losgehen? Eine Rolle löst einen dabei von ihrem Platz.
+ * @param o.fuehrt () => { geheZu([x, y]), steuere(vor, seit, zuegig) } oder null: In dieser Rolle führt der Rechenkern die Figur
  * @param o.daumen (stand) => void: zeichnet das Daumenfeld; stand = { x, y, dx, dy } oder null
  * @param o.ruehrt () => void: erste Berührung; sie erlaubt den Ton
  * @param o.versperrt () => void: Zum angetippten Punkt führt kein Weg
  * @param o.zeigt (punkt) => void: Dorthin geht es
  */
-export function erzeugeGehen(griff, { szene, darf, daumen, ruehrt, versperrt, zeigt }) {
+export function erzeugeGehen(griff, { szene, darf, fuehrt = () => null, daumen, ruehrt, versperrt, zeigt }) {
   const finger = new Map(),
     gedrueckt = new Set();
   let stock = [0, 0],
@@ -39,7 +41,13 @@ export function erzeugeGehen(griff, { szene, darf, daumen, ruehrt, versperrt, ze
 
   function tippe(x, y) {
     const ziel = szene.boden(x, y);
-    if (!ziel || !darf()) return;
+    if (!ziel) return;
+    const kern = fuehrt();
+    if (kern) {
+      kern.geheZu(nachHaus(...ziel));
+      return zeigt(ziel);
+    }
+    if (!darf()) return;
     const { x: a, y: b } = szene.geher,
       punkte = findeWeg(szene.frei, [a, b], ziel);
     if (!punkte) return versperrt();
@@ -151,7 +159,10 @@ export function erzeugeGehen(griff, { szene, darf, daumen, ruehrt, versperrt, ze
     if (wende) szene.drehe(wende * 475 * dt, 0);
     let vor = (gedrueckt.has('vor') ? 1 : 0) - (gedrueckt.has('zurueck') ? 1 : 0) - stock[1],
       seit = (gedrueckt.has('rechts') ? 1 : 0) - (gedrueckt.has('links') ? 1 : 0) + stock[0];
-    const l = Math.hypot(vor, seit);
+    const l = Math.hypot(vor, seit),
+      kern = fuehrt(),
+      eilt = gedrueckt.has('zuegig') || (l > 0.96 && stock[1] < -0.8);
+    if (kern) return kern.steuere(vor, seit, eilt);
     if (!l) {
       if (steuert) szene.geh(0, 0);
       if (steuert) szene.geher.eile = rasch;

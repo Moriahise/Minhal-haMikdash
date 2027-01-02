@@ -1,6 +1,6 @@
 // Prüft »Erleben« im dritten Tempel (src/oberflaechen/erleben3): dass jede Rolle Schritte hat und man bei jedem Schritt zu dem
 // hinsieht, was man tut; die sechs Mikwen mit ihren Plätzen, Wegen und Zeiten; Menü, Kasten, Zoom und Gehen auf Telefon und PC.
-// Aufruf: npm run dev in einem Fenster, dann: node tests/erleben3.mjs; NUR=rechnen|mikwen|fahrplan|zusehen|telefon|pc|schritte für einen Teil
+// Aufruf: npm run dev in einem Fenster, dann: node tests/erleben3.mjs; NUR=rechnen|kern|mikwen|quer|telefon|fahrplan|zusehen|pc|nachtwache|lose|schritte für einen Teil
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -130,6 +130,92 @@ TEILE.rechnen = async () => {
     (b) => b.id,
   );
   pruefe('bei jeder Mikwe steht, dass ihr Platz Annahme ist', !offen.length, offen);
+};
+
+/** Nachtwache, Runde und Lose: Der Rechenkern führt alle Figuren. Ein ganzer Morgen und eine ganze Runde, ohne Bild */
+TEILE.kern = async () => {
+  globalThis.localStorage ??= { getItem: () => null, setItem() {} };
+  const Q = new URL('../src/', import.meta.url),
+    lade = (datei) => import(new URL(datei, Q)),
+    J = await lade('kuenftig/jecheskel.js'),
+    W = await lade('kuenftig/wachorte.js'),
+    { erzeugeKern } = await lade('kern/kern.js'),
+    { erzeugeWache, lageDerWache } = await lade('kern/rollen/wache.js'),
+    { erzeugeKohen, lageDesKohen } = await lade('kern/rollen/kohen.js');
+  J.setzeLernend(true);
+  J.setzeGruppeDrin(true); // in der Nacht sind die inneren Tore geschlossen
+  const berg = W.levigelaende(),
+    hof = W.kohengelaende(),
+    frei = (g, [x, y]) => g.frei(x, y);
+
+  pruefe('es sind die 21 Wachen der Mischna', W.POSTEN.length === 21 && W.GRUPPEN.every(([g]) => W.POSTEN.some((p) => p.gruppe === g)), W.POSTEN.length); // prettier-ignore
+  pruefe('an jedem Posten ist Platz, und jeder hat Namen und Quelle', W.POSTEN.every((p) => frei(berg, [p.x, p.y]) && p.name && p.quelle), W.POSTEN.filter((p) => !frei(berg, [p.x, p.y])).map((p) => p.name)); // prettier-ignore
+  pruefe('zu jeder Gruppe steht, was angenommen ist', W.GRUPPEN.every(([g]) => W.ANNAHMEN[g]?.length === 3), W.GRUPPEN); // prettier-ignore
+  const ohneWeg = W.POSTEN.filter((p, i) => {
+    const v = W.POSTEN[(i + 20) % 21];
+    return !berg.wege.weg([v.x, v.y], [p.x, p.y]);
+  });
+  pruefe(
+    'von Wache zu Wache führt ein Weg',
+    !ohneWeg.length,
+    ohneWeg.map((p) => p.name),
+  );
+  const H = W.KOHENHAUS,
+    plaetze = { lager: H.lager, abstieg: H.abstieg, amFeuer: H.amFeuer, ...Object.fromEntries(H.gang.map((s) => [s.id, s.ort])) }; // prettier-ignore
+  for (let i = 0; i < 22; i++) plaetze[`kreis${i}`] = W.LOSKREIS(i, 22);
+  const besetzt = Object.entries(plaetze).filter(([, p]) => !frei(hof, p));
+  pruefe('in der Kammer, im Kreis und auf dem Weg zur Asche ist überall Platz', !besetzt.length, besetzt);
+
+  /** Lässt eine Rolle laufen, bis ende(lage) gilt; tut, was der Knopf anbietet. @returns { lagen, ich, andere, s } */
+  const laufe = (a, g, lageVon, wahl, ende, sekunden) => {
+    const k = erzeugeKern({ gelaende: a.gelaende?.(g.gelaende) ?? g.gelaende, wege: g.wege, startwert: 21, figuren: a.figuren, regeln: [a.regel], befehle: a.befehle }), // prettier-ignore
+      lagen = [],
+      ich = [],
+      andere = [];
+    for (let n = 0; n < 20 * sekunden; n++) {
+      for (const e of k.schritt())
+        if (['haengt', 'keinWeg', 'abgelehnt'].includes(e.art)) (e.wer === 'ich' ? ich : andere).push([(n / 20).toFixed(0), e.art, e.wer]); // prettier-ignore
+      const l = lageVon(k.zustand);
+      if (l.lage !== lagen.at(-1)) lagen.push(l.lage);
+      if (ende(l)) return { lagen, ich, andere, s: n / 20, z: k.zustand };
+      const was = n % 20 === 0 && wahl(l);
+      if (was) k.befehl({ ...was, wer: 'ich' });
+    }
+    return { lagen, ich, andere, s: sekunden, z: k.zustand, zuLang: true };
+  };
+  for (const gruppe of ['ost', 'west']) {
+    const m = laufe(
+      erzeugeKohen({ los: 1, haus: H }),
+      hof,
+      (z) => lageDesKohen(z, H),
+      (l) =>
+        l.knopf &&
+        l.knopf !== 'voraus' && {
+          art: 'kohen',
+          was: l.lage === 'schluessel' ? gruppe : l.lage === 'verloren' ? 'tauschen' : l.knopf,
+        },
+      (l) => l.lage === 'fertig',
+      600,
+    );
+    pruefe(`Morgen des Kohen, Gruppe ${gruppe}: vom Tauchbad bis die Asche neben der Rampe liegt`, !m.zuLang && m.z.kohen.haufen && ['liegt', 'friede', 'zaehlen', 'rad', 'heiligen', 'asche-heben', 'ablegen'].every((l) => m.lagen.includes(l)), m.lagen); // prettier-ignore
+    pruefe('dabei bleibt man nirgends hängen', !m.ich.length && m.andere.length < 8, [m.ich, m.andere]);
+  }
+  const wache = (rolle, posten, ende, sekunden) =>
+    laufe(
+      erzeugeWache({ rolle, posten, haus: W.WACHHAUS }),
+      berg,
+      (z) => lageDerWache(z, W.WACHHAUS),
+      (l) => l.knopf && l.knopf !== 'setzen' && { art: 'wache', was: l.knopf },
+      (l) => l.lage === ende,
+      sekunden,
+    );
+  const runde = wache('isch', 0, 'runde', 700);
+  pruefe('die Runde des Isch Har HaBajit führt zu allen 21 Wachen', !runde.zuLang && runde.z.wache.besucht === 21, [runde.s, runde.z.wache.besucht]); // prettier-ignore
+  pruefe('ohne Hindernis', !runde.ich.length && !runde.andere.length, [runde.ich, runde.andere]);
+  for (const posten of [5, 8, 12, 14, 17]) {
+    const w = wache('levi', posten, 'morgen', 500);
+    pruefe(`Wache »${W.POSTEN[posten].name}«: Er kommt, man grüßt, der Morgen graut`, !w.zuLang && w.lagen.includes('vor-dir') && !w.andere.length, [w.lagen, w.andere]); // prettier-ignore
+  }
 };
 
 // ---------- Im Browser ----------
@@ -376,6 +462,136 @@ TEILE.pc = () =>
     await s.mouse.click(kasten.width / 2, kasten.height * 0.72);
     await s.waitForFunction(([x, y]) => ((g) => Math.hypot(g.x - x, g.y - y) > 2)(document.querySelector('.e3-bild').probe.szene.geher), [von.x, von.y]); // prettier-ignore
     pruefe('ein Klick auf den Boden, und man geht hin', true);
+  });
+
+/** Levi auf Nachtwache auf dem Telefon, vom Menü bis zum Gruß; danach die Runde */
+TEILE.nachtwache = () =>
+  seite({ ...TELEFON, viewport: { width: 360, height: 640 } }, async (s, h) => {
+    await s.evaluate(async () => (await import('/src/simulation/engine.js')).setDay('2027-01-04', 10));
+    const lage = () =>
+        s.evaluate(async () => {
+          const { szene } = document.querySelector('.e3-bild').probe,
+            [{ lageDerWache }, { WACHHAUS }] = await Promise.all([import('/src/kern/rollen/wache.js'), import('/src/kuenftig/wachorte.js')]); // prettier-ignore
+          return lageDerWache(szene.dienst.zustand, WACHHAUS).lage;
+        }),
+      laeuft = () => s.waitForFunction(() => document.querySelector('.e3-bild').probe.rolle()?.phase === 'laeuft');
+    await s.getByRole('button', { name: /^Ort:/ }).click();
+    await h.waehle('Wachen und Tore');
+    await h.waehle('Levi auf Nachtwache');
+    const liste = await s.locator('.ob-menue:not([hidden])').innerText();
+    pruefe('die 21 Posten stehen zur Wahl', ['Östliches Südtor des Berges', 'Inneres Osttor', 'Kammer der Parochet', 'Hinter dem Haus der Kapporet'].every((t) => liste.includes(t)), liste); // prettier-ignore
+    await h.waehle('Inneres Osttor');
+    await laeuft();
+    const zeit = await h.zeit();
+    pruefe('es ist Nacht, der Tag bleibt', zeit.iso === '2027-01-04' && zeit.h < 2, zeit);
+    pruefe('dabei steht, was angenommen ist', (await s.getByText('Jecheskel 44:2, 11').count()) > 0);
+    // Der Kern rechnet vor, bis der Isch Har HaBajit vor einem steht
+    const vor = (ziel) =>
+      s.evaluate(async (ziel) => {
+        const { szene, rolle } = document.querySelector('.e3-bild').probe,
+          [{ lageDerWache }, { WACHHAUS }] = await Promise.all([import('/src/kern/rollen/wache.js'), import('/src/kuenftig/wachorte.js')]); // prettier-ignore
+        let n = 0;
+        for (; n < 2400 && !ziel.includes(lageDerWache(szene.dienst.zustand, WACHHAUS).lage); n++) szene.dienst.dienst.geh(0.05), szene.dienst.folge(szene.geher); // prettier-ignore
+        for (let i = 0; i < 30; i++) (szene.dienst.dienst.geh(0.05), szene.dienst.folge(szene.geher));
+        rolle().zeige();
+        return n < 2400;
+      }, ziel);
+    pruefe('der Isch Har HaBajit kommt mit seinen Fackeln', await vor(['vor-dir']));
+    const sicht = await s.evaluate(() => {
+      const { szene } = document.querySelector('.e3-bild').probe,
+        f = szene.dienst.zustand.figuren,
+        d = Math.PI - szene.geher.w,
+        hin = Math.atan2(f.isch.x - f.ich.x, f.isch.y - f.ich.y);
+      return { schief: Math.abs(Math.atan2(Math.sin(d - hin), Math.cos(d - hin))), fackeln: [f.f1, f.f2].filter((x) => [x?.prop].flat().includes('fackel')).length }; // prettier-ignore
+    });
+    pruefe('man sieht ihn an, und seine beiden Begleiter tragen Fackeln', sicht.schief < 0.25 && sicht.fackeln === 2, sicht); // prettier-ignore
+    await h.druecke(s.getByRole('button', { name: '»Schalom« sagen' }));
+    for (let i = 0; i < 60 && (await lage()) === 'vor-dir'; i++) await s.waitForTimeout(250); // bis der Kern den nächsten Schritt rechnet
+    pruefe('nach dem Gruß geht er weiter', (await lage()) !== 'vor-dir', await lage());
+
+    // Antippen: Der Kern geht dorthin
+    const ging = await s.evaluate(async () => {
+      const { szene } = document.querySelector('.e3-bild').probe,
+        von = { ...szene.geher };
+      szene.dienst.geheZu([szene.dienst.zustand.figuren.ich.x + 6, szene.dienst.zustand.figuren.ich.y]);
+      for (let n = 0; n < 120; n++) (szene.dienst.dienst.geh(0.05), szene.dienst.folge(szene.geher));
+      return Math.hypot(szene.geher.x - von.x, szene.geher.y - von.y);
+    });
+    pruefe('man kann auf dem Posten auf und ab gehen', ging > 4, ging);
+
+    await s.evaluate(() => document.querySelector('.e3-bild').probe.beginneKern('isch'));
+    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.rolle()?.rolle === 'isch');
+    await h.druecke(s.getByRole('button', { name: 'Den Fackeln folgen' }));
+    // Der eine Wächter grüßt, der andere schläft: Das entscheidet der Startwert
+    pruefe('als Isch Har HaBajit kommt man zur ersten Wache', await vor(['gruesst', 'vor-ihm', 'still']));
+
+    // Am Schabbat trägt niemand eine Fackel; neben den Wachen stehen Lampen
+    await s.evaluate(async () => {
+      (await import('/src/simulation/engine.js')).setDay('2027-01-09', 10);
+      await document.querySelector('.e3-bild').probe.beginneKern('levi', 8);
+    });
+    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.rolle()?.rolle === 'levi');
+    const ohne = await s.evaluate(() => Object.values(document.querySelector('.e3-bild').probe.szene.dienst.zustand.figuren).some((f) => [f.prop].flat().includes('fackel'))); // prettier-ignore
+    pruefe('am Schabbat trägt niemand eine Fackel', !ohne);
+    await s.evaluate(() => document.querySelector('.e3-bild').probe.beginneRolle('tamid', { nr: 14 }));
+    await h.bei(14);
+    pruefe('danach geht jede andere Rolle wie vorher', (await h.rolle())?.id === 'tamid', await h.rolle());
+  });
+
+/** Der Morgen des Kohen mit den Losen auf dem PC */
+TEILE.lose = () =>
+  seite({ viewport: { width: 800, height: 450 } }, async (s, h) => {
+    await s.evaluate(async () => (await import('/src/simulation/engine.js')).setDay('2027-01-04', 10));
+    await s.getByRole('button', { name: /^Ort:/ }).click();
+    await h.waehle('Kohen · Die Lose am Morgen');
+    await h.waehle('Erstes Los');
+    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.rolle()?.rolle === 'kohen');
+    pruefe('man liegt in der Kammer der Kohanim, nicht im Beit HaMoked', /Kammer der Kohanim/.test(await s.locator('.er-aufgabe').innerText()), await s.locator('.er-aufgabe').innerText()); // prettier-ignore
+    await h.druecke(s.getByRole('button', { name: 'Aufstehen' }));
+    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.szene.dienst.zustand.kohen.phase !== 'liegt'); // prettier-ignore
+    /** Rechnet vor bis zu einer Lage und tut dabei, was der Knopf anbietet; `fliesst` = woran man den Kijor erkennt */
+    const bis = (ziel) =>
+      s.evaluate(async (ziel) => {
+        const { szene, rolle } = document.querySelector('.e3-bild').probe,
+          D = szene.dienst,
+          [{ lageDesKohen }, { KOHENHAUS }] = await Promise.all([import('/src/kern/rollen/kohen.js'), import('/src/kuenftig/wachorte.js')]), // prettier-ignore
+          l = () => lageDesKohen(D.zustand, KOHENHAUS);
+        for (let n = 0; n < 12000; n++) {
+          if (l().lage === ziel) break;
+          const { lage, knopf } = l();
+          if (n % 20 === 0 && knopf && knopf !== 'voraus' && lage !== 'fertig') D.kohen(lage === 'verloren' && D.zustand.kohen.los === 1 ? 'tauschen' : knopf); // prettier-ignore
+          D.dienst.geh(0.05);
+          D.folge(szene.geher);
+        }
+        for (let n = 0; n < 24; n++) (D.dienst.geh(0.05), D.folge(szene.geher));
+        rolle().zeige();
+        const f = D.zustand.figuren.ich;
+        return { lage: l().lage, trocken: D.dienst.trocken, neigung: szene.geher.neigung, y: f.y, z: f.z, prop: f.prop, auge: szene.geher.fest - 2600 - f.z, im: Object.keys(D.zustand.figuren).length }; // prettier-ignore
+      }, ziel);
+    const friede = await bis('friede');
+    pruefe('nach Tauchbad und Rundgang treffen sich die Gruppen', friede.lage === 'friede' && friede.im > 20, friede);
+    const rad = await bis('vor-rad');
+    pruefe('am Kijor fließt noch kein Wasser', rad.lage === 'vor-rad' && rad.trocken, rad);
+    const heilig = await bis('heiligen');
+    pruefe('erst wenn er heraufgezogen ist; man beugt sich zu Händen und Füßen', !heilig.trocken && heilig.neigung < -0.6 && heilig.auge < -0.6, heilig); // prettier-ignore
+    const nimm = await bis('vor-schaufel-nehmen');
+    pruefe('vor der Schaufel sieht man zu ihr hinab', nimm.neigung < -0.4, nimm);
+    const oben = await bis('vor-asche-heben');
+    pruefe('oben auf dem Altar hat man die Schaufel in der Hand', oben.z > 14 && oben.prop === 'machta', oben);
+    await bis('fertig');
+    pruefe('am Ende führt ein Knopf zum zweiten Los', await s.getByRole('button', { name: 'Zum zweiten Los' }).isVisible()); // prettier-ignore
+    await h.druecke(s.getByRole('button', { name: 'Zum zweiten Los' }));
+    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.szene.dienst.zustand.kohen.los === 2);
+    await bis('fertig');
+    await h.druecke(s.getByRole('button', { name: 'Beenden' }));
+    await s.waitForFunction(() => !document.querySelector('.e3-bild').probe.rolle());
+    pruefe('danach steht man im Hof und ist wieder frei', (await h.geher()).fest == null, await h.geher());
+    // Aus der Tagesliste: Wo gelost wird, lost man mit
+    await s.getByRole('button', { name: /^Dienst:/ }).click();
+    await h.waehle('Alle Dienste des Tages');
+    await h.waehle('Pajis 2 · Los der Dienste');
+    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.rolle()?.rolle === 'kohen');
+    pruefe('das zweite Los in der Tagesliste führt zum zweiten Los', (await h.rolle()).nr === 2, await h.rolle());
   });
 
 /** Mit Bewegung: Wie klingen die eigenen Schritte? */

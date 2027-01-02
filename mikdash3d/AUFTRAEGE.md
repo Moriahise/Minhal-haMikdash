@@ -460,7 +460,7 @@ Kuh, Wohngebiete der Leviim und Kohanim, Stadt), dann Israel.
 | 8.8 e | Was noch fehlte            | Schnitt des Omer, Torhüter, Wachen der Kohanim und Leviim, Weg des Pilgers; Schatten des Kodesch HaKodaschim unter dem Tuch und des Mannes mit der Messrute; Synagoge am Berg mit dem ersten Beit Din Gadol (71 Bilder aus Azara) und den Aufnahmen zum Abschnitt der Woche                                                                                                                                                        | gebaut |
 | 8.9 a | Erleben im dritten Tempel  | auf Wunsch des Auftraggebers (1. Januar 2027) dieselbe Oberfläche wie im Zweiten Tempel: Ort, Dienst, Zeit, Musik; antippen geht hin, zwei Finger oder Rad holen heran, der Kasten klappt ein; alle Opfer, Feste, Brote, Wachen, Torhüter, Gericht, Weg des Pilgers, ganze Tage; Rundgang durch sechs Mikwen; Wasser am Kijor; Blickwinkel jeder Handlung geprüft                                                                  | gebaut |
 | 8.9 b | Mit einem Opfer            | der Fahrplan zum Abhaken mit dem eigenen Opfer als Erleben: alle Opfer des Zweiten Tempels samt Pessach und den Opfern der Pilger, Mann oder Frau, jedes Tier; von der Vorbereitung in Jerusalem bis zur Heimkehr; wer von Norden kommt, geht nach Süden hinaus, und umgekehrt (46:9); Schritte klingen wie im Zweiten Tempel                                                                                                      | gebaut |
-| 8.9 c | Lose und Posten            | Tag des Kohen mit den Losen, Posten der Leviim zum Aussuchen, Runde des Mannes vom Berg mit Fackeln (Middot 1:2)                                                                                                                                                                                                                                                                                                                   | offen  |
+| 8.9 c | Lose und Posten            | der frühe Morgen des Kohen mit allen vier Losen, vom Schlaf in der Kammer über Tauchbad und Rundgang mit Fackeln bis zur Asche neben der Rampe (Tamid 1:1–2:1); Levi auf Nachtwache an einem der 21 Posten zum Aussuchen; Runde des Isch Har HaBajit mit Fackeln von Wache zu Wache (Middot 1:2), am Schabbat und an Jom Kippur ohne                                                                                               | gebaut |
 | 8.9 d | Gemeinsam in der Nacht     | gemeinsame Nachtwache und Nacht im Beit HaMoked, mehrere Menschen zugleich                                                                                                                                                                                                                                                                                                                                                         | offen  |
 
 Zu 8.7: Maße, Wege und Ablauf stehen in `src/kuenftig/saal.js`, die Sätze mit ihren Quellen in `saalkarten.js`, der Text der
@@ -530,6 +530,18 @@ Zu 8.9 b:
 - Die Schritte folgen dem Takt des Zweiten Tempels (`trete` in `szene.js`), auch wenn man hier schneller vorankommt; jeder Hof hat seinen
   Nachhall.
 - Geprüft in `tests/erleben3.mjs`: `rechnen` (132 Fahrpläne), `fahrplan`, `zusehen`, `schritte`.
+
+Zu 8.9 c:
+
+- Regeln, Worte und Knöpfe sind die des Zweiten Tempels: derselbe Rechenkern (`src/kern/rollen/wache.js`, `kohen.js`) bekommt nur andere
+  Plätze. Sie stehen in `src/kuenftig/wachorte.js`, jeder mit seiner Quelle oder als Annahme. `kernbau.js` zeichnet, `kernspiel.js`
+  sagt, was hier anders heißt.
+- Die 21 Wachen sind die der Mischna (Middot 1:1). Das äußere Osttor bleibt geschlossen (Jecheskel 44:2) und zählt darum nicht mit.
+- Die Kohanim schlafen in der heiligen Kammer im Norden (46:19), treffen sich innen am Osttor und losen im Süden des inneren Hofes. Alle
+  drei Plätze sind Annahme und werden so gezeigt.
+- Aus dem Kijor fließt in der Nacht nichts, erst wenn ihn das Rad heraufgezogen hat (Tamid 1:4; Joma 3:10). Die inneren Tore bleiben bis
+  nach dem zweiten Los geschlossen (Tamid 3:7).
+- In der Tagesliste führen die drei Pajis-Einträge zum Mitlosen; »Dienst für Dienst« zeigt weiter den Dienst am Altar.
 
 Das Quellenblatt zu 8.6 steht in `JECHESKEL.md` (Kapitel 40–44 und 46, mit den Erklärern gelesen und im Code nachgerechnet). Aus
 der früheren Liste bleibt gültig: Weltenwahl, eigene

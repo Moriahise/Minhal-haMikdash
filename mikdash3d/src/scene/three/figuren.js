@@ -251,7 +251,7 @@ function staerkste(si, sw) {
 }
 
 class Modell {
-  constructor(name, gltf, gruppe) {
+  constructor(name, gltf, gruppe, leinen) {
     this.name = name;
     this.gruppe = gruppe;
     const szene = gltf.scene,
@@ -341,7 +341,7 @@ class Modell {
     this.tex = new THREE.DataTexture(f, w, h, THREE.RGBAFormat, THREE.FloatType);
     this.tex.needsUpdate = true;
     this.hatFern = netze.some((n) => /_LOD1$/.test(n.name));
-    this.teile = netze.map((n) => this.teil(n));
+    this.teile = netze.map((n) => this.teil(n, leinen));
     if (this.hatFern)
       for (const t of this.teile.filter((t) => t.stufe === 1)) {
         const g = vergroebert(t.g, this.zelle(FERN));
@@ -355,7 +355,7 @@ class Modell {
   zelle(teiler) {
     return MODEL_CONFIG[this.name].hoehe / this.masstab / this.einheit / teiler;
   }
-  teil(n) {
+  teil(n, leinen) {
     const quelle = n.geometry,
       g = new THREE.BufferGeometry();
     for (const k of ['position', 'normal', 'uv', 'color'])
@@ -382,8 +382,13 @@ class Modell {
       stoff = n.material.name;
     if (['gewand', 'mantel', 'fest'].includes(name) && g.attributes.uv && !fern) {
       const tier = TIERE.has(this.name) && name === 'gewand';
+      // Nur in der Hebe. Die anderen Szenen behalten ihre bisherige Stoffdarstellung.
+      if (leinen && !tier && !m.map) {
+        m.map = leinen.value;
+        m.color.multiplyScalar(1.22);
+      }
       m.normalMap = !tier ? textur('stoff_normal') : WOLLE.has(this.name) ? wolle() : haarkleid();
-      m.normalScale.setScalar(!tier ? 0.35 : WOLLE.has(this.name) ? 0.75 : 0.28);
+      m.normalScale.setScalar(tier ? (WOLLE.has(this.name) ? 0.75 : 0.28) : leinen ? 0.52 : 0.35);
     }
     if (name === 'haar' && !fern) {
       m.normalMap = haarkleid();
@@ -557,7 +562,8 @@ const HAUT = ['#d8ac84', '#c5926a', '#e2bb96', '#cda07a', '#b98660'].map((c) => 
   ].map((c) => new THREE.Color(c));
 
 export class Figuren {
-  constructor(gruppe) {
+  constructor(gruppe, leinen = null) {
+    this.leinen = leinen;
     this.gruppe = gruppe;
     this.modelle = {};
     this.geholt = {}; // Name → Ladevorgang
@@ -577,7 +583,7 @@ export class Figuren {
     try {
       const lader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
         inhalt = await lader.loadAsync(`${import.meta.env.BASE_URL}models/${datei}`);
-      this.modelle[name] = new Modell(name, inhalt, this.gruppe);
+      this.modelle[name] = new Modell(name, inhalt, this.gruppe, this.leinen);
     } catch (e) {
       console.info('Modell nicht geladen, schematische Figur bleibt aktiv:', datei, e.message);
     }

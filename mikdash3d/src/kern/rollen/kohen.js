@@ -74,7 +74,8 @@ export function gasit(kammern = 'mischna') {
       [169.2, y(13)],
       [181.4, y(4)],
     ],
-    /** Wer beim dritten Los nicht mitlost, steht im anderen Teil des Raums. */
+    /** Wer beim dritten Los nicht mitlost, steht im anderen Teil des Raums; der Spieler vorn am Rand. */
+    rand: [169.2, y(GASIT.los[1])],
     abseits: Array.from({ length: 13 }, (_, i) =>
       i < 5 ? [167.6, y(6.45 + i * 1.6)] : [166, y(4.6 + (i - 5) * 1.45)],
     ),
@@ -124,6 +125,42 @@ export const GANG = [
 const FUSS = GANG.findIndex((s) => s.id === 'fuss');
 /** Wo die Kohlen liegen: östlich der Rampe, drei Tefachim (eine halbe Elle) von ihr entfernt */
 export const HAUFEN = [R.x1 + 1, ORTE['rampe-ost'].y];
+
+/**
+ * Das Haus, in dem dieser Morgen spielt. Ohne Angabe der Zweite Tempel; der dritte bringt seine eigenen Plätze mit
+ * (kuenftig/wachorte.js). Plätze sind [x, y, Blickrichtung].
+ *   lager, abstieg, amFeuer der eigene Schlafplatz, vor dem Tauchbad, danach · schlafraum die Plätze der anderen 21
+ *   tuer    vor der Tür klopft der Memune, hier tritt er ein · tafel die Marmorplatte mit den Schlüsseln
+ *   runden, trifft die Wege der beiden Gruppen und wo sie sich finden
+ *   raum    (kammern) => wo gelost wird, wie gasit() · gang, haufen der Weg des Kohen, der die Asche hebt
+ *   amKijor wo die anderen sich waschen; sued = sie kommen von Süden · sprung wohin das Vorausspringen führt
+ *   takt    Sekunden zwischen zweien, die aus der Kammer gehen
+ *   stufe   Stufe der Heiligkeit eines Ortes (zugang.js); ohne Angabe die des Zweiten Tempels
+ */
+export const ZWEITER = {
+  lager: LAGER,
+  abstieg: ABSTIEG,
+  amFeuer: AM_FEUER,
+  schlafraum: IM_MOKED,
+  blickt: [34, -17],
+  tuer: { klopft: [MOKED.tor.x, MOKED.y0 - 0.5], innen: [MOKED.tor.x, MOKED.y0 + 3.4, SUED] },
+  tafel: [MOKED.tafel[0] + 1.5, MOKED.tafel[1], WEST],
+  runden: RUNDEN,
+  trifft,
+  raum: gasit,
+  gang: GANG,
+  haufen: HAUFEN,
+  kijor: [121, 104],
+  amKijor: AM_KIJOR,
+  sued: (raum) => raum.mitte[1] > ASARA.mitte,
+  takt: 1.1,
+  sprung: {
+    kijor: [133.3, 113, NORD], // er ist gleich am Kijor
+    oben: [LINKS, 104, SUED], // er kommt schon herab
+    ost: [RUNDEN.ost.weg.at(-1)[0], 26, SUED],
+    west: [RUNDEN.west.weg.at(-1)[0], 70, NORD],
+  },
+};
 const BLATT = new Map(asche.ablauf.map((s) => [s.id, s]));
 const CLIP = { raeumen: 'Stoke', 'asche-heben': 'Stoke' };
 
@@ -159,13 +196,25 @@ export function beiWem(z, nummer) {
  * @param o.kammern nach welcher Meinung die Kammern der Asara liegen
  * @param o.fackeln in der Nacht des Schabbat und an Jom Kippur trägt niemand eine (Rambam, Beit HaBechira 8:12)
  * @param o.jomKippur Dann gibt es nur das erste Los; alles Weitere tut der Kohen Gadol.
+ * @param o.haus Plätze des Hauses, siehe ZWEITER
  * @returns für erzeugeKern(); gelaende(g) = dasselbe Gelände mit den Grenzen, die für diesen Kohen gelten
  */
-export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jomKippur = false } = {}) {
-  const raum = gasit(kammern),
+export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jomKippur = false, haus = ZWEITER } = {}) {
+  const {
+      lager: LAGER,
+      schlafraum: IM_MOKED,
+      runden: RUNDEN,
+      trifft,
+      gang: GANG,
+      amKijor: AM_KIJOR,
+      kijor,
+      tuer,
+    } = haus,
+    raum = haus.raum(kammern),
+    hinaus = raum.hinaus ?? [...raum.tuer].reverse(), // der Weg vom Kreis zum Kijor
     mensch = { herkunft: 'kohen', anlass: 'dienst', getaucht: los > 1, geheiligt: los > 1 },
     menschen = { [ICH]: mensch },
-    grenze = zugangsregel(menschen, kammern);
+    grenze = zugangsregel(menschen, kammern, haus.stufe);
   let sperre = null; // { x0, x1, y0, y1 }: weiter geht man gerade nicht; jedes Mal neu aus dem Zustand berechnet
 
   const figuren = [
@@ -175,7 +224,7 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
       rolle: 'priest',
       x: IM_MOKED[i][0],
       y: IM_MOKED[i][1],
-      d: Math.atan2(34 - IM_MOKED[i][0], -17 - IM_MOKED[i][1]),
+      d: Math.atan2(haus.blickt[0] - IM_MOKED[i][0], haus.blickt[1] - IM_MOKED[i][1]),
     })),
   ];
 
@@ -306,7 +355,7 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
         // Der Platz 0 vorn gehört dem Spieler, wenn er mitgeht.
         const p = trifft(welche, i + (z.gruppe === welche ? 1 : 0));
         const punkte = [...weg.map(([x, y], j) => [x + (i % 2 && j ? 1.2 : 0), y, j ? tempo : GEHEN]), [p[0], p[1], tempo]]; // prettier-ignore
-        schicke(k, id, punkte, { nach: 0.4 + i * 1.1 + (welche === 'west' ? 0.55 : 0), d });
+        schicke(k, id, punkte, { nach: 0.4 + i * haus.takt + (welche === 'west' ? haus.takt / 2 : 0), d });
       });
     }
     const { weg, tempo } = RUNDEN[z.gruppe];
@@ -373,7 +422,7 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
     z.ring = neue;
     neue.forEach((id, i) => setze(k, id, imKreis(i, neue.length, raum.mitte)));
     rest.forEach((id, i) => {
-      const [x, y] = id === ICH ? [169.2, raum.mitte[1]] : raum.abseits[i];
+      const [x, y] = id === ICH ? raum.rand : raum.abseits[i];
       setze(k, id, [x, y, Math.atan2(raum.mitte[0] - x, raum.mitte[1] - y)]);
     });
     phase(k, 'kreis');
@@ -423,9 +472,9 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
   /** Der Kreis macht auf der Seite der Tür Platz: Wer dort steht, tritt nach innen zur Seite. @returns Weg bis vor die Tür */
   function oeffneKreis(k, z) {
     const [mx, my] = raum.mitte,
-      [, vor, tuer] = raum.tuer,
-      innen = [mx + (tuer[0] - mx) * 0.45, my + (tuer[1] - my) * 0.45],
-      zurTuer = Math.atan2(tuer[1] - my, tuer[0] - mx);
+      [offen, vor] = hinaus,
+      innen = [mx + (offen[0] - mx) * 0.45, my + (offen[1] - my) * 0.45],
+      zurTuer = Math.atan2(offen[1] - my, offen[0] - mx);
     for (const id of ANDERE) {
       const f = k.zustand.figuren[id],
         ab = winkel(Math.atan2(f.y - my, f.x - mx) - zurTuer);
@@ -434,7 +483,7 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
         [x, y] = [mx + Math.cos(a) * 3.8, my + Math.sin(a) * 3.8];
       schicke(k, id, [[x, y, 1.8]], { d: Math.atan2(mx - x, my - y) });
     }
-    return [innen, tuer, vor];
+    return [innen, offen, vor];
   }
   /** Zur nächsten Station des Gangs, für den Spieler wie für einen anderen */
   function geheGang(k, z) {
@@ -462,20 +511,20 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
   function rufeBrueder(k, z) {
     z.unten = true;
     k.melde('unten', z.gang.wer);
-    const [, , tuer] = raum.tuer,
+    const [offen] = hinaus,
       frei = ANDERE.filter((id) => id !== z.gang.wer) // wer der Tür am nächsten steht, läuft zuerst
-        .sort((a, b) => weit(k.zustand.figuren[a], tuer) - weit(k.zustand.figuren[b], tuer))
+        .sort((a, b) => weit(k.zustand.figuren[a], offen) - weit(k.zustand.figuren[b], offen))
         .slice(0, AM_KIJOR.length);
     frei.forEach((id, i) => {
       delete k.zustand.figuren[id].prop;
-      const [x, y] = AM_KIJOR[raum.mitte[1] > ASARA.mitte ? i : AM_KIJOR.length - 1 - i];
+      const [x, y] = AM_KIJOR[haus.sued(raum) ? i : AM_KIJOR.length - 1 - i];
       schicke(
         k,
         id,
-        [...[...raum.tuer].reverse(), [x, y]].map((p) => [...p, LAUFEN]),
+        [...hinaus, [x, y]].map((p) => [...p, LAUFEN]),
         {
           nach: 0.3 + i * 0.45,
-          d: Math.atan2(121 - x, 104 - y),
+          d: Math.atan2(kijor[0] - x, kijor[1] - y),
         },
       );
     });
@@ -503,7 +552,7 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
   // ---------- Was in jeder Lage von selbst geschieht ----------
   const PHASEN = {
     steht(k, z, f) {
-      if (!f.tut) geheNach(k, 'tewila', ABSTIEG);
+      if (!f.tut) geheNach(k, 'tewila', haus.abstieg);
     },
     geht: unterwegs,
     da(k, z) {
@@ -525,11 +574,11 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
     klopft(k) {
       // Er klopft wieder, bis jemand öffnet.
       const n = k.zustand.nr - k.zustand.kohen.ab;
-      if (n % 14 === 1 && n % 120 < 40) klang(k, 'stab', [MOKED.tor.x, MOKED.y0 - 0.5]);
+      if (n % 14 === 1 && n % 120 < 40) klang(k, 'stab', tuer.klopft);
     },
     ruf(k) {
       if (seit(k) < RUF) return;
-      schicke(k, MEMUNE, [[MOKED.tafel[0] + 1.5, MOKED.tafel[1]]], { d: WEST });
+      schicke(k, MEMUNE, [haus.tafel.slice(0, 2)], { d: haus.tafel[2] });
       phase(k, 'schluessel');
     },
     schluessel(k, z) {
@@ -594,10 +643,10 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
     gewarnt(k, z) {
       if (seit(k) < REDET + 1.5) return;
       z.gang = { wer: ICH, nr: 0, i: 0 };
-      geheNach(k, GANG[0].id, GANG[0].ort, { ueber: [...oeffneKreis(k, z), raum.tuer[0]] });
+      geheNach(k, GANG[0].id, GANG[0].ort, { ueber: [...oeffneKreis(k, z), hinaus[2]] });
     },
     warten(k, z) {
-      if (z.unten) geheNach(k, 'laufen', [ORTE.kijor.x, ORTE.kijor.y, WEST], { ueber: [...raum.tuer].reverse(), tempo: LAUFEN }); // prettier-ignore
+      if (z.unten) geheNach(k, 'laufen', GANG[0].ort, { ueber: hinaus, tempo: LAUFEN });
     },
     tut(k, z, f) {
       if (f.tut) return;
@@ -673,14 +722,17 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
           if (z.phase !== 'da' || z.ziel.id !== 'tewila') return NICHT;
           z.getaucht = true;
           z.getan.push(was);
-          setze(k, ICH, AM_FEUER);
+          setze(k, ICH, haus.amFeuer);
           k.melde('getan', ICH, { was });
           return void phase(k, 'wartet');
         case 'oeffnen':
           if (z.phase !== 'klopft') return NICHT;
-          k.jetzt({ art: 'dazu', figur: { id: MEMUNE, rolle: 'priest', x: MOKED.tor.x, y: MOKED.y0 + 3.4, d: SUED } });
+          k.jetzt({
+            art: 'dazu',
+            figur: { id: MEMUNE, rolle: 'priest', x: tuer.innen[0], y: tuer.innen[1], d: tuer.innen[2] },
+          });
           if (fackeln) for (const i of [0, 10]) k.zustand.figuren[ANDERE[i]].prop = 'fackel';
-          for (const id of ANDERE) schau(k, id, [MOKED.tor.x, MOKED.y0 + 3]);
+          for (const id of ANDERE) schau(k, id, tuer.innen);
           sagt(k, MEMUNE, 'aufruf');
           return void phase(k, 'ruf');
         case 'ost':
@@ -729,18 +781,21 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
         case 'warten':
           if (z.phase !== 'gewonnen' || z.los !== 1 || z.gewinner === ICH) return NICHT;
           z.gang = { wer: z.gewinner, nr: 0, i: 0 };
-          schicke(k, z.gewinner, [...oeffneKreis(k, z), raum.tuer[0], GANG[0].ort.slice(0, 2)], { nach: 5, d: WEST });
+          schicke(k, z.gewinner, [...oeffneKreis(k, z), hinaus[2], GANG[0].ort.slice(0, 2)], {
+            nach: 5,
+            d: GANG[0].ort[2],
+          });
           return void phase(k, 'warten');
         case 'greifen': // nach der Schaufel, ehe man sich geheiligt hat
-          if (!greifbar(k.zustand)) return NICHT;
+          if (!greifbar(k.zustand, GANG)) return NICHT;
           z.irrtum++;
           k.jetzt({ art: 'halt', wer: ICH });
           k.melde('folge', ICH, { id: BLATT.get('schaufel-nehmen').sonst });
           return void phase(k, 'folge');
         case 'noch-einmal': {
           if (z.phase !== 'folge') return NICHT;
-          const [x, y] = raum.tuer[1];
-          setze(k, ICH, [x, y, y > ASARA.mitte ? NORD : SUED]);
+          const [x, y] = hinaus[1];
+          setze(k, ICH, [x, y, haus.sued(raum) ? NORD : SUED]);
           z.gang = { wer: ICH, nr: 0, i: 0 };
           return void geheGang(k, z);
         }
@@ -788,16 +843,14 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
       }
       Object.assign(g, { nr: vor, i: 0 });
       delete g.tut;
-      setze(k, g.wer, vor ? [LINKS, 104, SUED] : [133.3, 113, NORD]);
+      setze(k, g.wer, vor ? haus.sprung.oben : haus.sprung.kijor);
       geheGang(k, z);
       return;
     }
     if (z.phase !== 'geht') return NICHT;
     if (z.ziel.id === 'pruefen') {
       stelleTreffen(k, z);
-      const { weg, d } = RUNDEN[z.gruppe],
-        letzter = weg.at(-1);
-      setze(k, ICH, [letzter[0], z.gruppe === 'ost' ? 26 : 70, d]);
+      setze(k, ICH, haus.sprung[z.gruppe]);
       z.ziel.ueber = [];
       z.folgt = true;
       return;
@@ -818,7 +871,7 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
     regel,
     befehle,
     gelaende(g) {
-      const mit = mitZugang(g, menschen, kammern);
+      const mit = mitZugang(g, menschen, kammern, haus.stufe);
       return {
         ...mit,
         bewege(p, dx, dy, o) {
@@ -831,7 +884,7 @@ export function erzeugeKohen({ los = 1, kammern = 'mischna', fackeln = true, jom
   };
 }
 /** Steht man vor der Schaufel, ohne Hände und Füße geheiligt zu haben? */
-function greifbar(z) {
+function greifbar(z, GANG) {
   const w = z.kohen;
   return w.phase === 'geht' && w.gang?.wer === ICH && !w.geheiligt && weit(z.figuren[ICH], GANG[1].ort) < 3.2;
 }
@@ -841,7 +894,7 @@ function greifbar(z) {
  * @returns {{lage: string, knopf: string|null, zweiter: string|null, station: string|null, nah: number, frist: number|null}}
  *   Knöpfe = Worte für den Befehl »kohen«
  */
-export function lageDesKohen(z) {
+export function lageDesKohen(z, { gang: GANG } = ZWEITER) {
   const w = z.kohen,
     ist = (lage, knopf = null, zweiter = null, mehr = {}) => ({ lage, knopf, zweiter, station: w?.ziel?.id ?? null, nah: 0, frist: null, ...mehr }); // prettier-ignore
   if (!w) return ist('liegt');
@@ -885,7 +938,7 @@ export function lageDesKohen(z) {
       const punkte = [...w.ziel.ueber, w.ziel.ort];
       let nah = weit(f, punkte[0]);
       for (let i = 1; i < punkte.length; i++) nah += weit({ x: punkte[i][0], y: punkte[i][1] }, punkte[i - 1]);
-      if (greifbar(z)) return ist('greifen', 'greifen', null, { nah });
+      if (greifbar(z, GANG)) return ist('greifen', 'greifen', null, { nah });
       if (w.halt) return ist('halt', 'folgen', null, { nah });
       return ist('gehen', !w.folgt ? 'folgen' : nah > WEIT && EBEN.has(w.ziel.id) ? 'voraus' : null, null, { nah });
     }

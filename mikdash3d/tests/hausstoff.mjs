@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import * as THREE from 'three';
 import { haus } from '../src/kuenftig/hausbau.js';
 import { hausstoff } from '../src/kuenftig/hausstoff.js';
+import { bergplatz, hebestoff } from '../src/kuenftig/hebestoff.js';
 import { LESARTEN, setzeLesart, setzeSchabbat, setzeGruppeDrin, setzeVonHand } from '../src/kuenftig/jecheskel.js';
 
 const geladen = new Map();
@@ -58,3 +59,47 @@ for (const art of Object.keys(LESARTEN))
       anzahl++;
     }
 console.log(anzahl + ' Zustände geprüft. Positionen, Normalen und Grundfarben unverändert.');
+
+// Die Materialien der Hebe ergänzen nur die Farbberechnung. Auch im Saal
+// und bei Instanzen bleibt der Positionspfad von Three.js unangetastet.
+const probe = (material, typ) => {
+  const basis = THREE.ShaderLib[typ];
+  const shader = { uniforms: {}, vertexShader: basis.vertexShader, fragmentShader: basis.fragmentShader };
+  material.onBeforeCompile(shader);
+  for (const zeile of basis.vertexShader.split('\n').filter((s) => s.trim()))
+    assert.ok(shader.vertexShader.includes(zeile));
+  assert.doesNotMatch(shader.vertexShader, /\b(transformed|gl_Position)\s*[-+*\/]?=/);
+  assert.doesNotMatch(shader.vertexShader + shader.fragmentShader, /undefined|NaN/);
+  assert.equal(shader.uniforms.korn, bezug.karten.korn);
+  material.dispose();
+  return shader;
+};
+const artenHebe = [
+  'berg',
+  'weg',
+  'teich',
+  'halle',
+  'gut',
+  'saal',
+  'wand',
+  'werk',
+  'saeule',
+  'samt',
+  'rahmen',
+  'beschlag',
+  'gewand',
+];
+for (const art of artenHebe) {
+  const st = hebestoff(bezug, art);
+  const shader = probe(st, 'phong');
+  assert.equal(st.vertexColors, !['saal', 'wand'].includes(art));
+  assert.equal(shader.vertexShader.includes('attribute float fuge;'), art === 'teich');
+  assert.ok(shader.fragmentShader.includes('material.specularShininess=haerte'));
+}
+const feld = new THREE.MeshLambertMaterial();
+feld.onBeforeCompile = (shader) => (shader.uniforms.flur = { value: 1 });
+bergplatz(feld, bezug);
+const platz = probe(feld, 'lambert');
+assert.equal(platz.uniforms.flur.value, 1);
+assert.ok(platz.fragmentShader.includes('diffuseColor.rgb=bergplatten'));
+console.log('Platz, Gelände und ' + artenHebe.length + ' Materialvarianten der Hebe geprüft.');
