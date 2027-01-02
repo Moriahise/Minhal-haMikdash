@@ -506,7 +506,7 @@ TEILE.nachtwache = () =>
     });
     pruefe('man sieht ihn an, und seine beiden Begleiter tragen Fackeln', sicht.schief < 0.25 && sicht.fackeln === 2, sicht); // prettier-ignore
     await h.druecke(s.getByRole('button', { name: '»Schalom« sagen' }));
-    await s.waitForFunction(() => document.querySelector('.e3-bild').probe.szene.dienst.zustand.wache.phase !== 'vor-dir'); // prettier-ignore
+    for (let i = 0; i < 60 && (await lage()) === 'vor-dir'; i++) await s.waitForTimeout(250); // bis der Kern den nächsten Schritt rechnet
     pruefe('nach dem Gruß geht er weiter', (await lage()) !== 'vor-dir', await lage());
 
     // Antippen: Der Kern geht dorthin
