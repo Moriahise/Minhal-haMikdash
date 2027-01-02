@@ -211,11 +211,18 @@ export async function baueKern({ maler, welt, ursprung, ruhig = false }) {
     if (griff) return arme(m, kamera, ...griff, false, { griff: [true, true] });
     if (['schaufel-nehmen', 'gruessen'].includes(tut?.was)) return gebaerde(m, 'reicht', kamera, lage);
     if (tut?.was === 'finger') {
-      // Einen Finger oder zwei, nie den Daumen (Joma 2:1)
-      gebaerde(m, 'weist', kamera, { ...lage, t: min(t, 1.5) });
-      if (t > 0.5 && kern.zustand.kohen?.finger[ICH] === 2) {
-        const P = vorn(kamera);
-        m.beam(P(0.43, -0.33, 1.44), P(0.42, -0.3, 1.66), 0.024, HAUT, 8);
+      // Einen Finger oder zwei, nie den Daumen (Joma 2:1): die Faust gehoben, damit man sieht, wie viele es sind
+      const P = vorn(kamera),
+        an = min(1, t / 0.7),
+        y = -1.15 + 0.87 * an * an * (3 - 2 * an);
+      arme(m, kamera, null, P(0.34, y, 1.3), false, { griff: [true, true], senkt: 0.16 });
+      for (const k of kern.zustand.kohen?.finger[ICH] === 2 ? [0, 1] : [0]) {
+        const wurzel = P(0.285 + k * 0.075, y + 0.03, 1.34),
+          mitte = P(0.28 + k * 0.085, y + 0.17, 1.37),
+          spitze = P(0.28 + k * 0.09, y + (k ? 0.31 : 0.29), 1.36);
+        m.beam(wurzel, mitte, 0.033, HAUT, 10);
+        m.beam(mitte, spitze, 0.029, HAUT, 10);
+        for (const [[x, h, yy], r] of [[mitte, 0.032], [spitze, 0.029]]) m.ellipsoid(x, yy, h, r, r, r, HAUT, 10, 8); // prettier-ignore
       }
       return;
     }
